@@ -188,8 +188,21 @@ public sealed class AnimationPane : UserControl
         };
         if (target is MediaElement media && effect is { Category: AnimationCategory.Media, Preset: MediaPresets.Play } && _services.Lengths is { } lengths)
             _ = AddMeasuredAsync(effect, media, lengths);
+        else if (FirstLevelBuild(target, effect) is { } built)
+        {
+            _selectedId = effect.Id;
+            _context.Replace(built);
+        }
         else Append(effect with { DurationMs = effect.Category == AnimationCategory.Media ? 1 : effect.DurationMs });
     }
+
+    private IReadOnlyList<AnimationEffect>? FirstLevelBuild(SlideElement target, AnimationEffect effect) =>
+        _services.Grouping is { } grouping
+        && effect.Category is AnimationCategory.Entrance or AnimationCategory.Exit
+        && target is TextElement { Text: { Role: PulseOffice.Text.Rich.PlaceholderRole.Body or PulseOffice.Text.Rich.PlaceholderRole.Text } text }
+        && text.Paragraphs.Count(paragraph => paragraph.Text.Trim().Length > 0) > 1
+            ? grouping.ByLevel([.. Effects, effect], effect, [.. text.Paragraphs.Select(paragraph => paragraph.BulletLevel)], 1)
+            : null;
 
     private async Task AddMeasuredAsync(AnimationEffect effect, MediaElement media, IMediaLengths lengths)
     {
@@ -243,7 +256,7 @@ public sealed class AnimationPane : UserControl
         ToolTip.SetTip(trigger, looks.TriggerName(effect.Trigger));
         var name = new TextBlock
         {
-            Text = $"{_context.TargetName(effect.TargetId)} · {looks.PresetName(effect.Preset)}",
+            Text = $"{EffectTarget(effect)} · {looks.PresetName(effect.Preset)}",
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center,
         }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
@@ -454,4 +467,14 @@ public sealed class AnimationPane : UserControl
         row.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
         return row;
     }
+
+    private string EffectTarget(AnimationEffect effect) =>
+        effect.Paragraph is { } paragraph
+        && _context.Slide.Find(effect.TargetId) is TextElement text
+        && paragraph >= 0 && paragraph < text.Text.Paragraphs.Count
+        && text.Text.Paragraphs[paragraph].Text.Trim() is { Length: > 0 } line
+            ? line[..Math.Min(ParagraphNameLength, line.Length)]
+            : _context.TargetName(effect.TargetId);
+
+    private const int ParagraphNameLength = 32;
 }

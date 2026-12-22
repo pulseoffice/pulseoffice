@@ -197,7 +197,15 @@ public sealed class PresentationWindow : Window, IShowSteering
         return true;
     }
 
-    private void Look(Func<string, ElementVisual>? visuals) => _front.PlaybackVisual = Concealing(_front.Slide, visuals);
+    private void Look(Func<string, ElementVisual>? visuals)
+    {
+        _front.PlaybackVisual = Concealing(_front.Slide, visuals);
+        VisualsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public event EventHandler? VisualsChanged;
+
+    public Func<string, ElementVisual>? CurrentVisual => ReferenceEquals(_front.Slide, CurrentSlide) ? _front.PlaybackVisual : null;
 
     private Func<string, ElementVisual>? Concealing(Slide? slide, Func<string, ElementVisual>? visuals) =>
         slide?.Elements.Any(element => element is MediaElement { HideWhenStopped: true }) != true ? visuals

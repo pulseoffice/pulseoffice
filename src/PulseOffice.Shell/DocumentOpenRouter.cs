@@ -126,9 +126,7 @@ public sealed class DocumentOpenRouter(
         var allExtensions = moduleFilters.SelectMany(f => f.Extensions).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (allExtensions.Count == 0) return moduleFilters;
         var all = new FileFilter(texts["dialog.open.allSupported"], allExtensions);
-        if (current is null) return [all, .. moduleFilters];
-        var activeCount = ordered.TakeWhile(o => o.Module == current).Sum(o => o.ReadableFilters.Count);
-        return [.. moduleFilters.Take(activeCount), all, .. moduleFilters.Skip(activeCount)];
+        return [all, .. moduleFilters];
     }
 
     private static int DialogRank(ModuleKind module) => module switch

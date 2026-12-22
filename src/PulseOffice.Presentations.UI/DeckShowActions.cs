@@ -127,11 +127,33 @@ public sealed class DeckShowActions(Presentation deck, ITextCatalog texts, DeckA
     public void SetHeaderFooter(HeaderFooterSettings settings)
     {
         var before = deck.HeaderFooter;
+        var overrides = deck.Slides.Where(slide => slide.HeaderFooter is not null).Select(slide => (Slide: slide, Settings: slide.HeaderFooter)).ToList();
+        if (before == settings && overrides.Count == 0) return;
+
+        Do(texts["deck.action.headerFooter"],
+            () =>
+            {
+                deck.HeaderFooter = settings;
+                foreach (var (slide, _) in overrides) slide.HeaderFooter = null;
+                deck.Raise();
+            },
+            () =>
+            {
+                deck.HeaderFooter = before;
+                foreach (var (slide, own) in overrides) slide.HeaderFooter = own;
+                deck.Raise();
+            });
+    }
+
+    public void SetSlideHeaderFooter(Slide slide, HeaderFooterSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(slide);
+        var before = slide.HeaderFooter;
         if (before == settings) return;
 
         Do(texts["deck.action.headerFooter"],
-            () => { deck.HeaderFooter = settings; deck.Raise(); },
-            () => { deck.HeaderFooter = before; deck.Raise(); });
+            () => { slide.HeaderFooter = settings; deck.Raise(); },
+            () => { slide.HeaderFooter = before; deck.Raise(); });
     }
 
     public void SetShowSetup(ShowSetup setup)

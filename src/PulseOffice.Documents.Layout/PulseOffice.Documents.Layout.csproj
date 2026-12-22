@@ -9,6 +9,7 @@
     <ProjectReference Include="../PulseOffice.Text.Rich/PulseOffice.Text.Rich.csproj" />
     <ProjectReference Include="../PulseOffice.Text.Spelling/PulseOffice.Text.Spelling.csproj" />
     <ProjectReference Include="../PulseOffice.Documents/PulseOffice.Documents.csproj" />
+    <ProjectReference Include="../PulseOffice.Formulas/PulseOffice.Formulas.csproj" />
     <ProjectReference Include="../PulseOffice.Typography/PulseOffice.Typography.csproj" />
   </ItemGroup>
 

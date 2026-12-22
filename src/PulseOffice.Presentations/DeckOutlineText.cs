@@ -11,8 +11,13 @@ public interface IDeckOutlineText
     IReadOnlyList<OutlineEntry> Parse(string text);
 }
 
-public sealed class DeckOutlineText : IDeckOutlineText
+public sealed class DeckOutlineText(IOutlinePlaceholders bodies) : IDeckOutlineText
 {
+    public DeckOutlineText()
+        : this(new OutlinePlaceholders())
+    {
+    }
+
     private const int MaxLevel = 8;
     private const string SpaceIndent = "    ";
     private const char TitleMark = '\u00B6';
@@ -26,9 +31,9 @@ public sealed class DeckOutlineText : IDeckOutlineText
         foreach (var slide in slides)
         {
             lines.Add(TitleLine(slide.Placeholder(PlaceholderRole.Title)?.Text.PlainText ?? string.Empty));
-            if ((slide.Placeholder(PlaceholderRole.Body) ?? slide.Placeholder(PlaceholderRole.Subtitle))?.Text is not { IsEmpty: false } body) continue;
-            foreach (var paragraph in body.Paragraphs)
-                lines.Add(new string('\t', Math.Clamp(paragraph.BulletLevel, 0, MaxLevel) + 1) + paragraph.Text);
+            foreach (var body in bodies.Of(slide).Select(element => element.Text).Where(text => !text.IsEmpty))
+                foreach (var paragraph in body.Paragraphs)
+                    lines.Add(new string('\t', Math.Clamp(paragraph.BulletLevel, 0, MaxLevel) + 1) + paragraph.Text);
         }
         return string.Join(Environment.NewLine, lines);
     }

@@ -37,6 +37,7 @@ public sealed class HeaderFooterResolver(IHeaderFooterDateFormats formats, Pulse
 
     public SlideChrome Resolve(HeaderFooterSettings settings, Slide slide, int number, DateTime now, MasterElements? elements = null, string? language = null)
     {
+        settings = slide?.HeaderFooter ?? settings;
         var culture = cultures.For(language);
         var shown = elements ?? MasterElements.All;
         ArgumentNullException.ThrowIfNull(settings);

@@ -24,6 +24,7 @@ public sealed class LedgerFunctionCommands(
             IconKey = "ledger.formula.wizard",
             MenuPath = "insert/formula",
             DefaultGesture = "Ctrl+F2",
+            SecondaryGestures = ["Shift+F3"],
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,

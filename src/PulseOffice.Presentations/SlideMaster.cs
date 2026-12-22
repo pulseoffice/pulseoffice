@@ -49,11 +49,13 @@ public sealed record SlideLayoutTemplate
 
     private PlaceholderSlot Derived(PlaceholderRole role, int index) => role switch
     {
-        PlaceholderRole.Title => new PlaceholderSlot("title"),
+        PlaceholderRole.Title => new PlaceholderSlot(Kind == SlideLayout.TitleSlide ? "ctrTitle" : "title") { Vertical = IsVertical(index) },
         PlaceholderRole.Subtitle => new PlaceholderSlot("subTitle", Ordinal(index)),
         PlaceholderRole.Picture => new PlaceholderSlot("pic", Ordinal(index)),
-        _ => new PlaceholderSlot("body", Ordinal(index)),
+        _ => new PlaceholderSlot("body", Ordinal(index)) { Vertical = IsVertical(index) },
     };
+
+    private bool IsVertical(int index) => Placeholders[index].Frame.Layout.IsVertical;
 
     private uint Ordinal(int index) =>
         (uint)Placeholders.Take(index + 1).Count(placeholder => placeholder.Role != PlaceholderRole.Title && !placeholder.IsChrome);

@@ -88,7 +88,7 @@ public sealed class DeckTableFormatTarget(DeckTarget target, Slide slide, string
                 var span = Cells?.Columns(changed.Snapshot.Columns.Count);
                 var at = after ? (span?.Last ?? changed.Snapshot.Columns.Count - 1) + 1 : span?.First ?? 0;
                 changed = services.Structure.InsertColumn(changed, at,
-                    new DataColumn($"{Texts["deck.table.column"]} {changed.Snapshot.Columns.Count + 1}", DataValueKind.Text));
+                    new DataColumn(string.Empty, DataValueKind.Text));
             }
         }
         var bounds = rows ? element.Bounds with { Height = new Twip((int)Math.Round(TableMetrics.TotalHeight(changed) * 20)) } : element.Bounds;

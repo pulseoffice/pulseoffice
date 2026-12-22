@@ -222,9 +222,12 @@ public sealed class Evaluator(IFunctionRegistry functions, ISpecialFormRegistry 
             var line = new List<CellValue>(columns);
             for (var column = 0; column < columns; column++)
             {
-                var a = EvalValue.Scalar(Element(leftGrid, row, column));
-                var b = EvalValue.Scalar(Element(rightGrid, row, column));
-                line.Add(_coercion.ToScalar(ApplyToScalars(op, a, b, ctx), ctx));
+                if (Element(leftGrid, row, column) is not { } a || Element(rightGrid, row, column) is not { } b)
+                {
+                    line.Add(CellValue.FromError(CellError.NotAvailable));
+                    continue;
+                }
+                line.Add(_coercion.ToScalar(ApplyToScalars(op, EvalValue.Scalar(a), EvalValue.Scalar(b), ctx), ctx));
             }
             result.Add(line);
         }
@@ -234,7 +237,7 @@ public sealed class Evaluator(IFunctionRegistry functions, ISpecialFormRegistry 
             grid.Count == 0 ? 0 : grid.Max(line => line.Count);
 
         static int Extent(int left, int right) =>
-            left == 1 ? right : right == 1 ? left : Math.Min(left, right);
+            Math.Max(left, right);
     }
 
     private bool ExceedsArrayLimit(EvalValue value) =>
@@ -266,14 +269,16 @@ public sealed class Evaluator(IFunctionRegistry functions, ISpecialFormRegistry 
         }
     }
 
-    private CellValue Element(List<IReadOnlyList<CellValue>> grid, int row, int column)
+    private CellValue? Element(List<IReadOnlyList<CellValue>> grid, int row, int column)
     {
         if (grid.Count == 0) return CellValue.Empty;
+        if (grid.Count > 1 && row >= grid.Count) return null;
 
-        var line = grid[grid.Count == 1 ? 0 : Math.Min(row, grid.Count - 1)];
+        var line = grid[grid.Count == 1 ? 0 : row];
         if (line.Count == 0) return CellValue.Empty;
+        if (line.Count > 1 && column >= line.Count) return null;
 
-        return line[line.Count == 1 ? 0 : Math.Min(column, line.Count - 1)];
+        return line[line.Count == 1 ? 0 : column];
     }
 
     private EvalValue ApplyToScalars(

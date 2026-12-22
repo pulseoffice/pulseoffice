@@ -13,6 +13,8 @@ public interface IPivotCoordinator
     void Remove(Workbook workbook, string id);
 
     int FollowCharts(Workbook workbook);
+
+    PulseOffice.Charts.ChartDefinition LinkChart(Workbook workbook, PivotDefinition definition, PulseOffice.Charts.ChartDefinition chart);
 }
 
 public sealed class PivotCoordinator(IPivotEngine engine, IPivotRenderer renderer, IPivotSources? sources = null, IPivotChartLinks? charts = null, Slicers.ISlicerFollower? slicers = null) : IPivotCoordinator
@@ -97,6 +99,14 @@ public sealed class PivotCoordinator(IPivotEngine engine, IPivotRenderer rendere
         return problems.Count == 0
             ? OperationResult<int>.Ok(refreshed)
             : OperationResult<int>.Fail([.. problems]);
+    }
+
+    public PulseOffice.Charts.ChartDefinition LinkChart(Workbook workbook, PivotDefinition definition, PulseOffice.Charts.ChartDefinition chart)
+    {
+        ArgumentNullException.ThrowIfNull(workbook);
+        ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(chart);
+        return _sources.Open(workbook, definition) is { } source ? _charts.Derive(chart, definition, engine.Build(definition, source)) : chart;
     }
 
     public int FollowCharts(Workbook workbook)

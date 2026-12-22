@@ -15,7 +15,7 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
-internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, DeckFilmstrip filmstrip, DeckShapeTextEditing shapes, DeckTextCorrection correction, DeckRulers rulers, ControlAncestry ancestry, PulseOffice.UI.Controls.Text.Rich.ITextFrameComposer composer, PulseOffice.UI.Controls.Text.Rich.ITextCaretGeometry caretGeometry, IPlainTextPositions plainPositions, PulseOffice.UI.Controls.Text.Editing.InlineEditingServices editingServices, ITextEditSplice splice, ICaretWord caretWord, PulseOffice.UI.Controls.Text.ITextEditingFocus editingFocus)
+internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, DeckFilmstrip filmstrip, DeckShapeTextEditing shapes, DeckTextCorrection correction, DeckRulers rulers, ControlAncestry ancestry, PulseOffice.UI.Controls.Text.Rich.ITextFrameComposer composer, PulseOffice.UI.Controls.Text.Rich.ITextCaretGeometry caretGeometry, IPlainTextPositions plainPositions, PulseOffice.UI.Controls.Text.Editing.InlineEditingServices editingServices, ITextEditSplice splice, ICaretWord caretWord, PulseOffice.UI.Controls.Text.ITextEditingFocus editingFocus, IOutlineLevelFormats levels)
 {
     private readonly DeckViewState _state = state;
     private readonly IDeckViewHost _host = host;
@@ -149,7 +149,7 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
 
     public void BeginEdit(TextElement element)
     {
-        if (_actions.IsReadOnly) return;
+        if (_actions.IsReadOnly || element.Text.Role == PlaceholderRole.Picture) return;
         _shapes.Editor.Commit();
 
         CommitEditor();
@@ -309,6 +309,7 @@ internal sealed class DeckTextEditing(DeckViewState state, IDeckViewHost host, D
         var shifted = committed.Text with
         {
             Paragraphs = [.. committed.Text.Paragraphs.Select((paragraph, index) => index < first || index > last ? paragraph
+                : outlined ? levels.AtLevel(paragraph, paragraph.BulletLevel + step)
                 : paragraph with { BulletLevel = Math.Clamp(paragraph.BulletLevel + step, 0, OutlineLevels - 1), MarginLeft = null })],
         };
         _actions.EditText(slide, live.Id, shifted);

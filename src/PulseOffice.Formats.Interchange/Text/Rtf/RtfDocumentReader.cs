@@ -81,12 +81,14 @@ internal sealed class RtfReadSession(TextDocumentAssembler assembler, ICodePages
     private const int DefaultRowGap = 108;
     private const int MaximumRowGap = 2880;
     private const int MaximumCellDefinitions = 4096;
+    private const int MaximumTabs = 64;
 
     private readonly Stack<(RtfGroupState State, int Marker)> _stack = new();
     private readonly Dictionary<int, RtfFont> _fonts = [];
     private readonly List<uint?> _colors = [];
     private readonly Dictionary<int, string> _paragraphStyles = [];
     private readonly Dictionary<int, string> _characterStyles = [];
+    private readonly Dictionary<int, int> _styleFonts = [];
     private readonly Dictionary<int, List<NumberFormat>> _lists = [];
     private readonly Dictionary<int, int> _overrides = [];
     private readonly Dictionary<int, List<int>> _listStarts = [];
@@ -119,6 +121,7 @@ internal sealed class RtfReadSession(TextDocumentAssembler assembler, ICodePages
     private int _shapeDepth = -1;
     private int[] _shape = new int[4];
     private bool _fitToText = true;
+    private RtfShapeFloat _floating = new();
     private string? _shapeProperty;
     private bool _pageBreak;
     private bool _tableOpen;
@@ -515,6 +518,7 @@ internal sealed class RtfReadSession(TextDocumentAssembler assembler, ICodePages
             case "nosupersub": character.Baseline = TextBaseline.Normal; break;
             case "v": character.Hidden = value != 0; break;
             case "fs": character.FontSize = Math.Clamp(value, 2, 3276); break;
+            case "f" when _state.Destination == RtfDestination.StyleSheet && _entryIndex >= 0 && !_entryIsCharacter && _styleFonts.Count < 4096: _styleFonts[_entryIndex] = value; break;
             case "f": character.Font = value; break;
             case "cf": character.Color = value; break;
             case "highlight" or "chcbpat" or "cb": character.Highlight = value; break;
@@ -537,6 +541,13 @@ internal sealed class RtfReadSession(TextDocumentAssembler assembler, ICodePages
             case "ilvl": paragraph.ListLevel = Math.Clamp(value, 0, ListStyle.LevelCount - 1); break;
             case "outlinelevel": paragraph.OutlineLevel = Math.Clamp(value, 0, 9); break;
             case "intbl": paragraph.InTable = true; break;
+            case "tqr": paragraph.TabAlignment = TabAlignment.Right; break;
+            case "tqc": paragraph.TabAlignment = TabAlignment.Center; break;
+            case "tqdec": paragraph.TabAlignment = TabAlignment.Decimal; break;
+            case "tldot" or "tlmdot": paragraph.TabLeader = TabLeader.Dots; break;
+            case "tlhyph": paragraph.TabLeader = TabLeader.Dashes; break;
+            case "tlul" or "tlth" or "tleq": paragraph.TabLeader = TabLeader.Underline; break;
+            case "tx" or "tb" when parameter is >= 0 and <= MaximumTwips && paragraph.Tabs is not { Count: >= MaximumTabs }: paragraph.AddTab(value); break;
             case "par":
                 Par();
                 break;
@@ -566,6 +577,8 @@ internal sealed class RtfReadSession(TextDocumentAssembler assembler, ICodePages
                 break;
             case "shpleft" or "shpright" or "shptop" or "shpbottom" when _shapeDepth >= 0:
                 _shape[word switch { "shpleft" => 0, "shpright" => 1, "shptop" => 2, _ => 3 }] = value;
+                break;
+            case var floating when _shapeDepth >= 0 && _floating.Apply(floating, value):
                 break;
             case "trowd":
                 _paragraphBordering = false;
@@ -697,6 +710,7 @@ internal sealed class RtfReadSession(TextDocumentAssembler assembler, ICodePages
             case "shpinst":
                 _shapeDepth = _depth;
                 _shape = new int[4];
+                _floating = new RtfShapeFloat();
                 _fitToText = true;
                 _state.Destination = RtfDestination.Skip;
                 return;
@@ -762,7 +776,7 @@ internal sealed class RtfReadSession(TextDocumentAssembler assembler, ICodePages
         var height = picture.Height(pixels?.Height);
         var size = new DocumentSize(new Twip(Math.Clamp(width, 20, 40000)), new Twip(Math.Clamp(height, 20, 40000)));
         Content();
-        assembler.Image(new RasterImageObject
+        var image = new RasterImageObject
         {
             Id = assembler.Document.NextId("img"),
             Data = data,
@@ -770,7 +784,14 @@ internal sealed class RtfReadSession(TextDocumentAssembler assembler, ICodePages
             PixelWidth = pixels?.Width ?? 0,
             PixelHeight = pixels?.Height ?? 0,
             NaturalSize = size,
-        }, size);
+        };
+        if (_shapeDepth >= 0 && _notes == 0 && _floating.Wrap is { } wrap && _shape[1] > _shape[0] && _shape[3] > _shape[2])
+        {
+            var box = new DocumentSize(new Twip(Math.Clamp(_shape[1] - _shape[0], 20, 40000)), new Twip(Math.Clamp(_shape[3] - _shape[2], 20, 40000)));
+            assembler.FloatingImage(image, box, _floating.Placement(new Twip(Math.Clamp(_shape[0], -MaximumTwips, MaximumTwips)), new Twip(Math.Clamp(_shape[2], -MaximumTwips, MaximumTwips))), wrap);
+            return;
+        }
+        assembler.Image(image, size);
     }
 
     private void Content()
@@ -959,6 +980,7 @@ internal sealed class RtfReadSession(TextDocumentAssembler assembler, ICodePages
             Direction = paragraph.Direction,
             Borders = paragraph.Borders is { } borders && (borders.HasLines || borders.HasSpace) ? Box(borders) : null,
             Fill = paragraph.Shading is { } shading && Color(shading) is { } shade ? PulseOffice.Drawing.Shapes.ShapeFill.FromArgb(shade) : null,
+            TabStops = paragraph.Tabs,
         };
         _pageBreak = false;
         if (paragraph.InTable && style is null) style = DefaultStyleNames.TableContents;
@@ -1020,6 +1042,9 @@ internal sealed class RtfReadSession(TextDocumentAssembler assembler, ICodePages
         return paragraph.OutlineLevel is { } outline && outline < 9 ? DefaultStyleNames.HeadingLevel(outline + 1) : null;
     }
 
+    private int? StyleFont(RtfParagraphState paragraph) =>
+        paragraph.Style is { } index && ParagraphStyleName(paragraph) is null && _styleFonts.TryGetValue(index, out var font) ? font : null;
+
     private string? RegionStyle(RtfGroupState state)
     {
         if (state.RegionStyle is { } own) return own;
@@ -1036,7 +1061,7 @@ internal sealed class RtfReadSession(TextDocumentAssembler assembler, ICodePages
     {
         var character = _state.Character;
         string? fontName = null;
-        if (character.Font is { } font && _fonts.TryGetValue(font, out var found) && found.Name.Length > 0) fontName = found.Name;
+        if ((character.Font ?? StyleFont(_state.Paragraph)) is { } font && _fonts.TryGetValue(font, out var found) && found.Name.Length > 0) fontName = found.Name;
         string? language = null;
         if (character.Language is { } lcid && lcid > 0 && lcid != 1024)
         {

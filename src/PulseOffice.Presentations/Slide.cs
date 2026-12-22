@@ -262,6 +262,8 @@ public sealed class Slide
         else _elements[index] = element;
     }
 
+    public HeaderFooterSettings? HeaderFooter { get; set; }
+
     public Slide Copy()
     {
         var copy = new Slide(Id, Layout)
@@ -280,6 +282,7 @@ public sealed class Slide
             SectionName = SectionName,
             SectionId = SectionId,
             Transition = Transition,
+            HeaderFooter = HeaderFooter,
         };
         copy._elements.AddRange(_elements);
         copy._animations.AddRange(_animations);

@@ -13,10 +13,15 @@ public sealed class InlineChartParts
     private readonly ChartDataWorkbook _workbook = new();
 
     public InlineChartParts()
+        : this(false)
+    {
+    }
+
+    public InlineChartParts(bool themedSeries)
     {
         var families = new ChartFamilies();
-        _builder = new ChartSpaceBuilder(families);
-        _reader = new ChartSpaceReader(families, new PulseOffice.Formats.OpenXml.DrawingML.DrawingPlainText());
+        _builder = new ChartSpaceBuilder(families, themedSeries);
+        _reader = new ChartSpaceReader(families, new PulseOffice.Formats.OpenXml.DrawingML.DrawingPlainText(), themedSeries);
     }
 
     public string Write(OpenXmlPart owner, ChartDefinition chart)

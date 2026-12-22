@@ -251,7 +251,7 @@ public abstract class ChartPlotBase : IChartPlot
             : Brush(data, series, opacity);
 
     protected Color Colour(ChartData data, int index) =>
-        ChartColours.Resolve(index < data.Series.Count ? data.Series[index].ColorHex : null, index);
+        ChartColours.Resolve(index < data.Series.Count ? data.Series[index].ColorHex : null, index, data.Palette);
 
     protected PlotScale ValueScale(ChartData data, Rect plot, bool horizontal = false)
     {
@@ -290,10 +290,11 @@ public abstract class ChartPlotBase : IChartPlot
         frame.Context.DrawText(formatted, origin);
     }
 
-    protected Color FieldColour(double fraction)
+    protected Color FieldColour(double fraction, ChartData data)
     {
-        var cold = Color.Parse(ChartPalette.For(0));
-        var warm = Color.Parse(ChartPalette.For(6));
+        ArgumentNullException.ThrowIfNull(data);
+        var cold = ChartColours.Resolve(null, 0, data.Palette);
+        var warm = ChartColours.Resolve(null, 6, data.Palette);
 
         byte Mix(byte from, byte to) => (byte)(from + (to - from) * Math.Clamp(fraction, 0, 1));
 
@@ -320,6 +321,8 @@ public abstract class ChartPlotBase : IChartPlot
 
 public static class ChartColours
 {
-    public static Color Resolve(string? hex, int index) =>
-        hex is not null && Color.TryParse(hex, out var colour) ? colour : Color.Parse(ChartPalette.For(index));
+    private static readonly IChartPalette Standard = new ChartPalette();
+
+    public static Color Resolve(string? hex, int index, IChartPalette? palette = null) =>
+        hex is not null && Color.TryParse(hex, out var colour) ? colour : Color.Parse((palette ?? Standard).For(index));
 }

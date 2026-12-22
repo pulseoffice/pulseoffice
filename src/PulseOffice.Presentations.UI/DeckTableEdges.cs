@@ -72,6 +72,6 @@ internal sealed class DeckTableEdges(DeckViewState state, ITableStructure struct
         state.Actions.EditTable(slide, id, table => row
             ? structure.InsertRow(table, table.Snapshot.Rows.Count)
             : structure.InsertColumn(table, table.Snapshot.Columns.Count,
-                new DataColumn($"{state.Texts["deck.table.column"]} {table.Snapshot.Columns.Count + 1}", DataValueKind.Text)));
+                new DataColumn(string.Empty, DataValueKind.Text)));
     }
 }

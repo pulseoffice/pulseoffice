@@ -12,7 +12,7 @@ public sealed class PptxDeckChartMapper
 {
     private const string ChartUri = "http://schemas.openxmlformats.org/drawingml/2006/chart";
 
-    private readonly InlineChartParts _charts = new();
+    private readonly InlineChartParts _charts = new(themedSeries: true);
 
     public P.GraphicFrame Build(ObjectElement element, ChartDefinition chart, uint id, SlidePart slidePart)
     {

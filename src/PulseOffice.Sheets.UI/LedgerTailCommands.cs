@@ -411,40 +411,67 @@ public sealed class LedgerTailCommands(
     {
         if (Context.Workbook is not { } workbook) return;
 
-        var values = await dialogs.ShowAsync<Dictionary<string, object>>(
-            new PulseOffice.UI.Controls.Dialogs.SteppedDialog(Steps(0), nextLabel: texts["dialog.step.next"], inner: new FormPromptView(
-                texts["xmlSource.explanation"],
-                [
-                    Location("file", texts["xmlSource.file"], string.Empty, "command.ledger.data.xmlSource.title", ".xml"),
-                    new RangeField("destination", texts["xmlSource.target"], SuggestedDestination(workbook), sources.For(Dialogs.ReferenceShape.Cell)),
-                ],
-                texts)),
-            new DialogOptions { TitleKey = "command.ledger.data.xmlSource.title" }, ct).ConfigureAwait(true);
-
-        if (values is null || values["file"] is not string { Length: > 0 } file) return;
-        if (reader.ReadLocal(workbook, values["destination"] as string ?? string.Empty, Context.SheetIndex, Dialogs.ReferenceShape.Cell) is not { Start: var destination })
+        var file = string.Empty;
+        var target = SuggestedDestination(workbook);
+        string? problem = null;
+        while (true)
         {
-            status.Report(texts["xmlSource.badTarget"], NotificationSeverity.Error);
+            var explanation = problem is null ? texts["xmlSource.explanation"] : problem + "\n\n" + texts["xmlSource.explanation"];
+            var values = await dialogs.ShowAsync<Dictionary<string, object>>(
+                new PulseOffice.UI.Controls.Dialogs.SteppedDialog(Steps(0), nextLabel: texts["dialog.step.next"], inner: new FormPromptView(
+                    explanation,
+                    [
+                        Location("file", texts["xmlSource.file"], file, "command.ledger.data.xmlSource.title", ".xml"),
+                        new RangeField("destination", texts["xmlSource.target"], target, sources.For(Dialogs.ReferenceShape.Cell)),
+                    ],
+                    texts)),
+                new DialogOptions { TitleKey = "command.ledger.data.xmlSource.title" }, ct).ConfigureAwait(true);
+
+            if (values is null || values["file"] is not string { Length: > 0 } chosen) return;
+            file = chosen;
+            target = values["destination"] as string ?? string.Empty;
+            if (reader.ReadLocal(workbook, target, Context.SheetIndex, Dialogs.ReferenceShape.Cell) is not { Start: var destination })
+            {
+                problem = Refuse("xmlSource.badTarget");
+                continue;
+            }
+
+            if (await OpenAsync(file, ExternalDataFormat.Xml, ct).ConfigureAwait(true) is not { } document) return;
+            if (await ChooseTableAsync(document, "command.ledger.data.xmlSource.title", string.Empty, ct, stepped: true).ConfigureAwait(true) is not { } path) return;
+
+            if (Read(document, path) is not { } data) return;
+            if (data.RowCount == 0)
+            {
+                status.Report(texts["externalData.noTables"], NotificationSeverity.Warning);
+                return;
+            }
+
+            var sheet = workbook.Sheets[Context.SheetIndex];
+            var area = _destinations.Area(destination, data.RowCount, data.ColumnCount);
+            if (_destinations.RefusalKey(workbook, sheet, area, null) is { } refusal)
+            {
+                problem = Refuse(refusal);
+                continue;
+            }
+            var replaced = _destinations.Overwritten(sheet, area, null);
+            if (replaced > 0 && !await _overwrite.ConfirmAsync(replaced, ct).ConfigureAwait(true))
+            {
+                problem = null;
+                continue;
+            }
+            var written = Checkpointed(checkpoints, texts["command.ledger.data.xmlSource.title"],
+                () => TryWrite(sheet, () => writer.Write(sheet, destination, data.Rows, null), out _), done => done);
+
+            Context.RequestRefresh();
+            if (written) status.Report(texts.Format("xmlSource.imported", data.RowCount - 1, destination.ToA1()), NotificationSeverity.Success);
             return;
         }
+    }
 
-        if (await OpenAsync(file, ExternalDataFormat.Xml, ct).ConfigureAwait(true) is not { } document) return;
-        if (await ChooseTableAsync(document, "command.ledger.data.xmlSource.title", string.Empty, ct, stepped: true).ConfigureAwait(true) is not { } path) return;
-
-        if (Read(document, path) is not { } data) return;
-        if (data.RowCount == 0)
-        {
-            status.Report(texts["externalData.noTables"], NotificationSeverity.Warning);
-            return;
-        }
-
-        var sheet = workbook.Sheets[Context.SheetIndex];
-        if (!await DestinationAcceptsAsync(workbook, sheet, destination, data, null, ct).ConfigureAwait(true)) return;
-        var written = Checkpointed(checkpoints, texts["command.ledger.data.xmlSource.title"],
-            () => TryWrite(sheet, () => writer.Write(sheet, destination, data.Rows, null), out _), done => done);
-
-        Context.RequestRefresh();
-        if (written) status.Report(texts.Format("xmlSource.imported", data.RowCount - 1, destination.ToA1()), NotificationSeverity.Success);
+    private string Refuse(string key)
+    {
+        status.Report(texts[key], NotificationSeverity.Error);
+        return texts[key];
     }
 
     private async Task ProviderAsync(CancellationToken ct)

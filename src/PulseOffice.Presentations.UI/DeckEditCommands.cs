@@ -112,6 +112,11 @@ public sealed class DeckEditCommands(
             new Design.HeaderFooterView(t.Deck, slide, headerFooter), preview => ApplyHeaderFooter(t, preview), ct).ConfigureAwait(true);
         if (result is null || Context.Target is not { } target) return;
         using var step = target.Actions.History.BeginTransaction(title);
+        if (result.CurrentSlideOnly && target.CurrentSlide() is { } current)
+        {
+            target.Actions.SetSlideHeaderFooter(current, result.Slides with { ShowOnTitleSlide = true });
+            return;
+        }
         ApplyHeaderFooter(target, result);
     }
 

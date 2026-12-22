@@ -56,6 +56,7 @@ internal static class ShellWindowComposition
             provider.GetRequiredService<ILoggerFactory>().CreateLogger<DocumentRecovery>(),
             paths.RecoveryDirectory, provider.GetRequiredService<PulseOffice.Shell.IDocumentPasswordGate>(),
             provider.GetRequiredService<PulseOffice.Platform.IPrivateFiles>()));
+        services.AddSingleton<IRecoverySchedule, RecoverySchedule>();
         services.AddSingleton<AutosaveCoordinator>();
         services.AddSingleton<IInterfaceFaultGuard, InterfaceFaultGuard>();
         services.AddSingleton<RecoveryCoordinator>();

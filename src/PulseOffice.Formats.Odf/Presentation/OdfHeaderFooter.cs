@@ -40,6 +40,66 @@ internal sealed class OdfHeaderFooter(IHeaderFooterDateFormats formats)
                 settings.DateIsFixed ? settings.FixedDate : string.Empty);
     }
 
+    public IEnumerable<XElement> SlideDeclarations(HeaderFooterSettings shared, IReadOnlyList<Slide> slides)
+    {
+        ArgumentNullException.ThrowIfNull(shared);
+        ArgumentNullException.ThrowIfNull(slides);
+        for (var index = 0; index < slides.Count; index++)
+            if (OwnFooter(shared, slides[index]) is { } text)
+                yield return new XElement(Presentation + "footer-decl", new XAttribute(Presentation + "name", SlideFooterName(index)), text);
+    }
+
+    public void Use(XElement page, HeaderFooterSettings shared, Slide slide, int index)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(slide);
+        var settings = slide.HeaderFooter ?? shared;
+        if (OwnFooter(shared, slide) is not null) page.Add(new XAttribute(Presentation + "use-footer-name", SlideFooterName(index)));
+        else if (settings.ShowFooter) page.Add(new XAttribute(Presentation + "use-footer-name", FooterName));
+        if (settings.ShowDate) page.Add(new XAttribute(Presentation + "use-date-time-name", DateName));
+    }
+
+    private string? OwnFooter(HeaderFooterSettings shared, Slide slide) =>
+        slide.HeaderFooter is { ShowFooter: true } own && (!shared.ShowFooter || own.FooterText != shared.FooterText) ? own.FooterText : null;
+
+    private string SlideFooterName(int index) => $"ftr-s{index + 1}";
+
+    public void ReadOverrides(XElement presentation, IReadOnlyDictionary<string, XElement> pageStyles, Presentation deck)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        ArgumentNullException.ThrowIfNull(deck);
+        var footers = presentation.Elements(Presentation + "footer-decl")
+            .ToDictionary(element => (string?)element.Attribute(Presentation + "name") ?? string.Empty, element => element.Value, StringComparer.Ordinal);
+        var pages = presentation.Elements(OdfPackage.Namespaces.Draw + "page").ToList();
+        if (pages.Count != deck.Slides.Count) return;
+        var shared = deck.HeaderFooter;
+        for (var index = 0; index < pages.Count; index++)
+        {
+            var slide = deck.Slides[index];
+            if (!slide.ShowMasterObjects) continue;
+            var name = (string?)pages[index].Attribute(OdfPackage.Namespaces.Draw + "style-name");
+            if (name is null || !pageStyles.TryGetValue(name, out var style) || style.Element(Style + "drawing-page-properties") is not { } properties) continue;
+            bool Flag(string attribute) => (string?)properties.Attribute(Presentation + attribute) == "true";
+            var footerName = (string?)pages[index].Attribute(Presentation + "use-footer-name");
+            var own = new HeaderFooterSettings
+            {
+                ShowDate = Flag("display-date-time"),
+                DateIsFixed = shared.DateIsFixed,
+                FixedDate = shared.FixedDate,
+                DateFormat = shared.DateFormat,
+                ShowFooter = Flag("display-footer"),
+                FooterText = footerName is not null && footers.TryGetValue(footerName, out var text) ? text : shared.FooterText,
+                ShowSlideNumber = Flag("display-page-number"),
+                ShowOnTitleSlide = true,
+            };
+            var shown = shared.Any && (slide.Layout != SlideLayout.TitleSlide || shared.ShowOnTitleSlide);
+            var expected = shown ? shared : new HeaderFooterSettings();
+            if (own.ShowDate != expected.ShowDate || own.ShowFooter != expected.ShowFooter || own.ShowSlideNumber != expected.ShowSlideNumber
+                || own.ShowFooter && own.FooterText != expected.FooterText)
+                slide.HeaderFooter = own;
+        }
+    }
+
     public void Use(XElement page, HeaderFooterSettings settings)
     {
         if (settings.ShowFooter) page.Add(new XAttribute(Presentation + "use-footer-name", FooterName));
@@ -48,7 +108,8 @@ internal sealed class OdfHeaderFooter(IHeaderFooterDateFormats formats)
 
     public void Display(XElement properties, HeaderFooterSettings settings, Slide slide)
     {
-        var shown = slide.ShowMasterObjects && (slide.Layout != SlideLayout.TitleSlide || settings.ShowOnTitleSlide);
+        settings = slide.HeaderFooter ?? settings;
+        var shown = slide.ShowMasterObjects && (slide.HeaderFooter is not null || slide.Layout != SlideLayout.TitleSlide || settings.ShowOnTitleSlide);
         properties.Add(
             new XAttribute(Presentation + "display-footer", Flag(shown && settings.ShowFooter)),
             new XAttribute(Presentation + "display-page-number", Flag(shown && settings.ShowSlideNumber)),

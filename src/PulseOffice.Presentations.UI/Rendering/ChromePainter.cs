@@ -22,17 +22,21 @@ public sealed class ChromePainter
         if (chrome.Number is { } number) band.Draw(number, TextAlignment.Right);
     }
 
+    public const double ChromePointSize = 12;
+
+    private const double SlideHeightPoints = 540;
+
     private sealed class ChromeBand(DrawingContext context, Rect target, Theme theme, IBrush ink)
     {
-        private readonly double _fontSize = Math.Max(0.1, target.Height * 0.030);
+        private readonly double _fontSize = Math.Max(0.1, target.Height * ChromePointSize / SlideHeightPoints);
         private readonly double _margin = target.Width * 0.035;
-        private readonly double _top = target.Bottom - target.Height * 0.06;
+        private readonly double _top = target.Bottom - target.Height * 0.07;
         private readonly double _height = target.Height * 0.05;
 
         public void Draw(string text, TextAlignment align)
         {
             var formatted = new FormattedText(text, System.Globalization.CultureInfo.CurrentCulture,
-                FlowDirection.LeftToRight, new Typeface(theme.Fonts.Minor), _fontSize, ink);
+                FlowDirection.LeftToRight, new Typeface($"{theme.Fonts.Minor}, Inter, Helvetica, Arial"), _fontSize, ink);
             var x = align switch
             {
                 TextAlignment.Right => target.Right - _margin - formatted.Width,

@@ -14,6 +14,7 @@ public interface IContentSlots
 
 public sealed class ContentSlots(IFreeAreaPlacement placement) : IContentSlots
 {
+    private const double Gap = 0.4;
     private static readonly double[] Shrinking = [1, 0.75, 0.5, 0.35];
 
     public ContentSlot For(Slide slide, DocumentSize page, DocumentSize size)
@@ -27,7 +28,10 @@ public sealed class ContentSlots(IFreeAreaPlacement placement) : IContentSlots
     public DocumentRect FreeArea(Slide slide, DocumentSize page, DocumentSize size)
     {
         ArgumentNullException.ThrowIfNull(slide);
-        var occupied = slide.Elements.Select(element => element.Bounds).Where(rect => !rect.IsEmpty).ToList();
+        var gap = Twip.FromCentimeters(Gap).Value;
+        var occupied = slide.Elements.Select(element => element.Bounds).Where(rect => !rect.IsEmpty)
+            .Select(rect => new DocumentRect(new Twip(rect.Left.Value - gap), new Twip(rect.Top.Value - gap), new Twip(rect.Width.Value + 2 * gap), new Twip(rect.Height.Value + 2 * gap)))
+            .ToList();
         var fitted = Fit(page, size);
         foreach (var factor in Shrinking)
         {

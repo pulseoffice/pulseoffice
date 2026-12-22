@@ -44,12 +44,15 @@ public abstract class SettingField(SettingEditorContext context)
 
     public virtual bool IsWide => false;
 
-    public void Refresh()
+    public void Refresh() => Quietly(Show);
+
+    protected void Quietly(Action change)
     {
+        ArgumentNullException.ThrowIfNull(change);
         _refreshing++;
         try
         {
-            Show();
+            change();
         }
         finally
         {
@@ -135,13 +138,7 @@ public abstract class ChoiceFieldBase : SettingField
         {
             VerticalAlignment = VerticalAlignment.Center,
             ItemTemplate = new FuncDataTemplate<SettingChoiceItem>((item, _) => Item(item), supportsRecycling: false),
-            SelectionBoxItemTemplate = new FuncDataTemplate<SettingChoiceItem>((item, _) => new TextBlock
-            {
-                Text = item?.Title,
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                VerticalAlignment = VerticalAlignment.Center,
-                [ToolTip.TipProperty] = item?.Title,
-            }, supportsRecycling: false),
+            SelectionBoxItemTemplate = new FuncDataTemplate<SettingChoiceItem>((item, _) => SelectionBox(item), supportsRecycling: false),
         }.Sized(ComboBox.WidthProperty, m => m.Scaled(context.FieldWidth));
 
         _combo.SelectionChanged += (_, _) =>
@@ -162,6 +159,19 @@ public abstract class ChoiceFieldBase : SettingField
     {
         var current = Context.Settings.Get<object>(Definition.Key)?.ToString();
         _combo.SelectedItem = _items.FirstOrDefault(item => item.Value == current);
+    }
+
+    private static TextBlock SelectionBox(SettingChoiceItem? item)
+    {
+        var box = new TextBlock
+        {
+            Text = item?.Title,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            VerticalAlignment = VerticalAlignment.Center,
+            [ToolTip.TipProperty] = item?.Description ?? item?.Title,
+        };
+        ToolTip.AddToolTipOpeningHandler(box, (_, args) => args.Cancel = item?.Description is null && !box.TextLayout.TextLines.Any(line => line.HasCollapsed));
+        return box;
     }
 
     private Control Item(SettingChoiceItem? item)
@@ -235,7 +245,7 @@ public sealed class OptionSourceSettingEditor(ISettingOptionSources sources) : I
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 _hint = options.Count == 0 ? Context.Text("settings.options.none") : null;
-                Fill(Items(options));
+                Quietly(() => Fill(Items(options)));
                 Refresh();
             });
         }

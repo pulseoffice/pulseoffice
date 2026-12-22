@@ -95,6 +95,29 @@ public sealed class TextElementPainter(ITextCatalog texts, IRichTextFramePainter
             _ => 0,
         };
         scene.Context.DrawText(formatted, new Point(area.Inner.X, y));
+        if (element.Text.Role == PlaceholderRole.Picture) PaintPictureIcon(scene, area.Inner);
+    }
+
+    private void PaintPictureIcon(SlideScene scene, Rect inner)
+    {
+        var side = Math.Min(inner.Width, inner.Height) * 0.28;
+        if (side < 6) return;
+        var centre = inner.Center;
+        var box = new Rect(centre.X - side / 2, centre.Y - side * 0.38, side, side * 0.76);
+        var pen = new Pen(new SolidColorBrush(scene.Palette.Placeholder), Math.Max(1, side * 0.05));
+        scene.Context.DrawRectangle(null, pen, box);
+        scene.Context.DrawEllipse(null, pen, new Point(box.X + box.Width * 0.72, box.Y + box.Height * 0.3), side * 0.08, side * 0.08);
+        var hills = new StreamGeometry();
+        using (var figure = hills.Open())
+        {
+            figure.BeginFigure(new Point(box.X + box.Width * 0.08, box.Bottom - box.Height * 0.1), false);
+            figure.LineTo(new Point(box.X + box.Width * 0.38, box.Y + box.Height * 0.42));
+            figure.LineTo(new Point(box.X + box.Width * 0.6, box.Y + box.Height * 0.68));
+            figure.LineTo(new Point(box.X + box.Width * 0.74, box.Y + box.Height * 0.54));
+            figure.LineTo(new Point(box.Right - box.Width * 0.08, box.Bottom - box.Height * 0.1));
+            figure.EndFigure(false);
+        }
+        scene.Context.DrawGeometry(null, pen, hills);
     }
 
     private string PromptFor(PlaceholderRole role) => role switch

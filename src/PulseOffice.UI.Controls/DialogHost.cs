@@ -54,11 +54,37 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
             e.Handled = true;
             return;
         }
+        if (_dialogs.Count > 0 && _collapsed is null && TurnsPage(e))
+        {
+            e.Handled = true;
+            return;
+        }
         if (e.Key != Key.Escape || _dialogs.Count == 0 || _collapsed is not null) return;
         if (HasOpenDropDown(e.Source) || ContentKeepsEscape(e.Source)) return;
 
         if (_dialogs[^1].Options.CanCancelWithEscape) Close(null);
         e.Handled = true;
+    }
+
+    private bool TurnsPage(KeyEventArgs e)
+    {
+        if (!e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Alt) || e.Source is not Visual source) return false;
+        var step = e.Key switch
+        {
+            Key.Tab => e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1,
+            Key.PageDown when !e.KeyModifiers.HasFlag(KeyModifiers.Shift) => 1,
+            Key.PageUp when !e.KeyModifiers.HasFlag(KeyModifiers.Shift) => -1,
+            _ => 0,
+        };
+        if (step == 0) return false;
+        var strip = source.GetSelfAndVisualAncestors().TakeWhile(ancestor => !ReferenceEquals(ancestor, this))
+            .Select(ancestor => ancestor.GetVisualDescendants().OfType<PulseOffice.UI.Controls.Tabs.PageTabStrip>()
+                .FirstOrDefault(candidate => candidate.IsEffectivelyVisible && candidate.Titles.Count > 1))
+            .FirstOrDefault(found => found is not null);
+        if (strip is null) return false;
+        strip.Select((strip.Selected + step + strip.Titles.Count) % strip.Titles.Count);
+        strip.Focus(NavigationMethod.Tab);
+        return true;
     }
 
     private bool RunsDefaultFromChoice(object? source)

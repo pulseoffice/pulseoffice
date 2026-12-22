@@ -10,7 +10,7 @@ public interface IWorkSessionRecorder
 public sealed class LiveWorkSessionRecorder(IShellWindowFocus focus, IOpenDocumentPaths open, IWorkSessionStore store) : IWorkSessionRecorder
 {
     private readonly HashSet<IDocumentWorkspace> _watched = [];
-    private IReadOnlyList<string> _recorded = [];
+    private IReadOnlyList<IReadOnlyList<string>> _recorded = [];
     private bool _started;
 
     public void Start()
@@ -22,7 +22,7 @@ public sealed class LiveWorkSessionRecorder(IShellWindowFocus focus, IOpenDocume
             Record();
             return;
         }
-        _recorded = store.Last;
+        _recorded = store.LastWindows;
         focus.Entered += (_, scope) => Watch(scope.Workspace);
         focus.Left += (_, scope) => Forget(scope.Workspace);
         foreach (var scope in focus.Scopes) Watch(scope.Workspace);
@@ -54,9 +54,9 @@ public sealed class LiveWorkSessionRecorder(IShellWindowFocus focus, IOpenDocume
     private void Record()
     {
         if (!_started) return;
-        var paths = open.Current();
-        if (paths.SequenceEqual(_recorded, StringComparer.Ordinal)) return;
-        _recorded = paths;
-        store.RememberLast(paths);
+        var windows = open.ByWindow();
+        if (windows.Count == _recorded.Count && windows.Zip(_recorded).All(pair => pair.First.SequenceEqual(pair.Second, StringComparer.Ordinal))) return;
+        _recorded = windows;
+        store.RememberLast(windows);
     }
 }

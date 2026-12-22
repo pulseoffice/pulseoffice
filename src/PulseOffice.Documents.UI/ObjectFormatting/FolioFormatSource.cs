@@ -176,7 +176,7 @@ public sealed class FolioFormatTarget(FolioEditor editor, string id, FolioFormat
     {
         switch (key)
         {
-            case "wrap" when index >= 0 && index < Wraps.Length: target.Wrap = Wraps[index]; break;
+            case "wrap" when index >= 0 && index < Wraps.Length: target.WrapText(Wraps[index]); break;
             case "horizontalAlign" when index >= 0 && index < HorizontalAligns.Length: target.Placement = target.Placement with { HorizontalAlign = HorizontalAligns[index].Value }; break;
             case "horizontal" when index >= 0 && index < Horizontal.Length: target.Placement = target.Placement with { Horizontal = Horizontal[index] }; break;
             case "verticalAlign" when index >= 0 && index < VerticalAligns.Length: target.Placement = target.Placement with { VerticalAlign = VerticalAligns[index].Value }; break;

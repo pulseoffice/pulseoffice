@@ -49,7 +49,7 @@ public sealed class StemAndLeafPlot(IChartFields fields) : ChartPlotBase
 
     private void Sketch(ChartFrame frame, StemAndLeafDisplay display)
     {
-        var leaf = new SolidColorBrush(Color.Parse(frame.Data.Series[0].ColorHex ?? ChartPalette.For(0)));
+        var leaf = new SolidColorBrush(ChartColours.Resolve(frame.Data.Series[0].ColorHex, 0, frame.Data.Palette));
         var line = frame.Plot.Height / display.Rows.Count;
         var longest = Math.Max(1, display.Rows.Max(row => row.Leaves.Count));
         var step = frame.Plot.Width / (longest + 2);

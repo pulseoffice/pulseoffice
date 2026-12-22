@@ -19159,3 +19159,152 @@ Tests that encoded behaviour the rounds changed on purpose, updated:
   test target stores the selection; the find debounce test lets the posted `TextChanged` run; the drawing replay test
   moved to Documents.UI, whose headless session renders with Skia (platform geometry has no contour without it); the
   English index title is "Table of contents".
+
+## Round 354 (2026-12-22): Ledger fixes
+- 354-6 (serious): duplicate removal and the "no duplicates" option of standard and advanced filters compared one
+  joined string per row under a culture comparer, which ignores the control-character separator, so rows like
+  (209, 990) and (2099, 90) were taken as duplicates. `IFilterRowKey` is now the one row-key service: a `RowKey` holds
+  the cells and `Distinct(caseSensitive)` gives a set whose comparer compares cell by cell (ordinal or current culture
+  ignoring case); `DuplicateRemover`, `RangeFilterEvaluator` and `SheetFilterService` use it.
+- 354-13 (serious): the print renderer clipped numbers that did not fit, so 1 100,00 € printed as 100,00 €.
+  `CellHashRule` moved to `PulseOffice.Sheets/Formatting` (public, `ICellHashRule`, with the hash count) and both the
+  grid painter and `SheetCellTextPainter` use it: a number too wide for its column prints as `#` like the screen.
+- 354-1: the XLSX reader makes the file's first cell format the catalog default style (`StyleCatalog.ReplaceDefault`),
+  so new cells take the workbook's Normal font and `cellXfs[0]` is written back unchanged.
+- 354-2: array arithmetic takes the larger size of each dimension and fills missing elements with #N/A.
+- 354-3: Replace and Replace all clear the Find all list.
+- 354-4: not a defect here: Calibri is not installed and the fallback font's digits are wider, so eight digits do not
+  fit 64 px; the general format already picks the widest text that fits the measured width.
+- 354-5: the shared `ChecklistControl` toggles the focused row with Space (tunnel handler, CheckBox kept in sync).
+- 354-7: inserting a chart on a pivot derives its series through `IPivotCoordinator.LinkChart` (the same
+  `PivotChartLinks.Derive` the refresh uses), so the grand total is never a category.
+- 354-8: the pivot panel judges "update later" by the time of the pivot computation alone (`LastPivotTime`), not by
+  the whole apply with recalculation.
+- 354-9: the XML source wizard comes back on its first step, file and destination kept and the refusal shown, when the
+  destination is invalid, refused or the overwrite is declined.
+- 354-10: one-variable data tables are written without `r2` and with explicit `dt2D`/`dtr`.
+- 354-11: `ICellEditText.Value` takes the workbook's date epoch; the formula bar no longer depends on the ambient one.
+- 354-12: `TabbedDialogView` switches tabs with Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+PageDown and Ctrl+PageUp (all modules);
+  the invisible stop was the primary button, whose focus border (dark on the accent) is now the surface colour.
+- 354-14: the Ledger print dialog starts on "Active sheet".
+- 354-15: `AnchoredPanelPopup` honours `IDialogInitialFocus`; the AutoFilter menu opens with the focus in its search box.
+- 354-17: the named Default cell style declared `text-underline-type="single"` and `fo:color="#000000"` as neutral
+  values; the reference suite exported them into XLSX headers as underlined white text. The neutrals are now
+  `text-underline-type="none"` and `style:use-window-font-color="true"` (checked with the reference suite headless).
+- 354-18: Ctrl+G (Go to), Shift+F3 (function wizard) and Ctrl+Alt+V (paste special) are bound in Ledger.
+- 354-16 waits for a user decision; 354-19 stays open (queued).
+## Round 355 (2026-12-22): Folio fixes
+Fixes of the round 355 audit (Folio) and of the two formula details queued at the join of rounds 350-353.
+- Typing over a selection keeps the format of its first character with or without change tracking (`FolioEditor.ReplacedFormat`).
+- Word completion: letters after a digit or letter are not a prefix; an all-capitals prefix gets a capitalised completion.
+- Folio's hyperlink command has the same Italian title as Ledger's and Deck's; the three carry search keywords in five languages.
+- Formula dialog: the formula field takes the first focus, Tab and Shift+Tab move focus, Ctrl+Tab inserts an indent, Esc cancels.
+- Formula syntax: `from`/`to` give the lower and upper limits of a large operator. A single italic letter carries an
+  italic correction, so an integrand no longer runs into the next fence. The formula frame inset grows with the font
+  size (`FormulaFrame`), so the first letter no longer touches the frame.
+- Inline formulas sit on their own baseline: `IInlineObjectBaseline` (Documents.Layout, `FormulaInlineBaseline`)
+  gives an as-character object a descent below the text baseline, carried by `InlineInsertion.Descent` and `GlyphRun.Descent`.
+- Turning on side wrapping gives an object a 9 pt gap left and right when it had none (`AnchoredObject.WrapText`), as Word does.
+- The Find panel clears its result line while a typed search is pending.
+- Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+PageDown and Ctrl+PageUp turn the pages of any dialog with a `PageTabStrip` (`DialogHost`, UI.Controls), in all modules.
+- The language picker of the review side panel takes the keyboard; Esc in the review panel cancels the pending question.
+- After a long insertion or paste the caret is revealed again once layout has grown the scroll extent.
+- RTF: tab stops (`tx`, `tb`, `tqr`, `tqc`, `tqdec`, `tldot`, `tlmdot`, `tlhyph`, `tlul`, `tlth`, `tleq`) are read and written;
+  pictures inside a shape with a wrap (`shpwr`) become paragraph-anchored floating objects with their position and wrap;
+  a paragraph style with no counterpart keeps the font named in the stylesheet.
+- HTML import: rules of `style` elements with simple selectors (`*`, element, `.class`, `element.class`) apply under inline
+  styles; body margins, padding and widths are screen layout and no longer become paragraph margins.
+- DOCX: when theme font references are written, a theme part naming their faces is written too (`DocxThemePart`).
+Tests: Round355ReplacementFormatTests, Round355WordCompletionPrefixTests, Round355HyperlinkNameTests,
+Round355FormulaDialogKeysTests, Round355FormulaTests, Round355FormulaBaselineTests, Round355WrapSpacingTests,
+Round355FindPendingSummaryTests, Round355DialogPageKeysTests, Round355LanguagePickerFocusTests,
+Round355RevealAfterPasteTests, Round355RtfTests, Round355HtmlTests, Round355DocxThemeTests.
+## Round 356 (2026-12-22): Deck fixes
+Deck fixes of audit round 356. Tables: a new table starts editing its first cell (typing and Tab work at once), typing on
+a selected table goes to its active or first cell, a click on a cell of the selected table puts the caret there, and new
+columns have empty headers. PPTX of decks made in the app: layouts without their own date, footer and number
+placeholders get `dt`/`ftr`/`sldNum` idx 10/11/12 inheriting from the master (whose chrome keeps idx 2-4 and now has a
+12 pt `+mn-lt` list style with alignment), slide chrome uses the layout's chrome index and aligns the number right,
+title slides use `ctrTitle`, vertical bodies and titles `orient="vert"`, and the master writes `p:txStyles` (title, body
+levels 1-9 with `marL`/`indent`/bullet/size from `IOutlineLevelFormats`, other); the slide layout id list now sits after
+the colour map. Outline levels: Tab in a body placeholder applies the level's size factor, glyph (dash on level 2) and a
+36 pt step (`OutlineLevelFormats`). Charts: `ChartPalette` is an instance behind `IChartPalette`; `AccentChartPalette`
+follows the deck theme through `ShapeSurroundings.Accents` and `ChartInk.Palette`, `ChartDefinition.Themed` colours
+unformatted series, PPTX charts write and read `schemeClr accentN` for them (XLSX and DOCX keep explicit colours; the
+ODP chart keeps writing resolved colours, as before). Footer fields draw in the theme minor font with the usual fallback
+chain at 12 pt, slightly higher so they clear the bottom bands of the themes. The presenter's current slide mirrors the
+audience build (`PresentationWindow.VisualsChanged`/`CurrentVisual`). Picture placeholders show a picture icon, refuse
+text, open the picture chooser on double click, and Insert Picture fills the selected (or first) empty picture
+placeholder cropped to cover it (`IPicturePlaceholders`); the placeholder slot itself is not kept on the picture.
+Tagged PDF: unlabelled plain shapes are no figures and charts are described by title or series names. Outline: every
+body, text and subtitle placeholder is listed (`IOutlinePlaceholders`, lines go back to the placeholder they came from),
+the slide follows the outline caret, and the master command works from the outline pane (the pane tabs no longer switch
+the mode back while they are synchronised). Open dialog: "all supported documents" is always the first filter. Search
+keywords for the slide sorter. Undo names for inserted pictures, charts and tables. Animation text grouping: as one
+object, all at once, or by level 1-5 (deeper paragraphs start with their parent); new body animations default to level
+1; rows name their paragraph; changing the effect of a paragraph build changes the whole build. Header and footer:
+"Apply" sets the current slide only (`Slide.HeaderFooter`), "Apply to all" clears those; PPTX reads per-slide
+differences back from the slide chrome and ODP writes per-page display flags and footer declarations and reads them back.
+Ribbon: Start, Duration and Delay on the Animations tab, transition Duration and Apply to all on the Transitions tab.
+Pictures decode at their display width in power-of-two steps from 384 px (`IBitmapPixels.Decode(data, widest)`).
+Not fixed: 356-9 (slides keep resolved run sizes, needs inheritance-aware run formatting) and part of 356-12 (see
+docs/audit-queue.md, "Leftovers of round 356"). Tests written, not run: Round356DeckTests, Round356PlaceholderBindingTests,
+Round356ThemedChartTests, Round356SlideTagTests, Round356OutlineTests, Round356PicturePlaceholderTests,
+Round356AnimationGroupingTests, Round356SlideHeaderFooterTests, Round356DecodeSizeTests, and the updated
+DocumentArrivalsTests (Round356_the_open_dialog_starts_on_every_supported_format_then_the_module_in_use),
+ChartPaletteTests, ChartColoursTests, Round328ChartStyleTests.
+
+## Round 357 (2026-12-22): cross-cutting fixes
+- Status-bar totals: six Boolean settings `ledger.status.aggregates.<total>` replace the bit mask; the old integer key is ignored.
+- Protection prompt: the method row is hidden when only a password can be offered.
+- Tooltips get square corners in opaque popups (`OpaquePopupSurfaces`); settings combo tooltips show the choice description, or the title only when trimmed.
+- English command titles and dialog tabs in sentence case (210 strings), guarded by a test; slide size explanation names the real label.
+- Ledger range pasted into Deck: `ITableWordFit` (Data.UI) widens columns to the longest word at the table font; `ContentSlots.FreeArea` keeps 0.4 cm from other objects.
+- ODP: master pages carry the theme's major and minor fonts and decoration in our namespace, the colours are read back from the theme colour table, and placeholder seeds keep `color-role`; ODP010 removed. Notifications carry their origin window (`INotificationOrigin`, `FocusedNotificationOrigin`) and each window's toasts show only its own.
+- Crash recovery: `IRunMarker` (`running.marker` in the configuration folder) reports an unclean exit at the next start (notice with "Open log folder", crash-worded session prompt); `AutosaveCoordinator` watches every window's documents through `IWorkspaceSet` and `IRecoverySchedule`: a snapshot 5 s after the first change, then at most once per autosave period while changes continue (default 1 minute, was 10).
+- Accessibility (AT-SPI): Folio surface role Edit (Avalonia maps Document to the heading role number); `TabStripAutomationPeer` exposes tabs as a tab list; the class-name fallback is blanked by the theme; Ledger and Deck views are panes, the font picker a combo box; `ScrollBarAutomationNames` names scroll-bar parts in the interface language.
+- Settings: advanced switch remembered for the session (`ISettingsViewMemory`); descriptions for logging detail and scan resolution; option-source lists filled without writing a value back; plain-text export warnings no longer say CSV.
+- Sessions: `lastWindows` keeps the documents of each window; restoring tears the extra windows off again (`IDocumentWindowPlacement`).
+- Tests (written, not run): Round357StatusAggregateSettingsTests, Round357PromptTests, Round357OpaqueToolTipTests, Round357TextTests, Round357RangeTableTests, Round357ContentSlotTests, Round357OdpThemeTests, Round357NotificationOriginTests, Round357RecoveryTests, Round357AutomationTests, Round357WorkSessionWindowsTests; OdpRoundTripTests, Round353FolioAutomationTests, WorkSessionTests and Round345WorkSessionRecorderTests updated.
+
+## Join of rounds 354-357: fixes of the join test run (2026-12-22)
+
+The join run failed 19 tests; each was fixed at its root.
+
+- Architecture: the chart palette fields built in place are gone (`ChartDataExtractor` takes an `IChartPalette` and hands
+  it to its series readers; the ODF and OOXML chart builders hold the concrete standard `ChartPalette`, a format default),
+  `DeckTextActions` gets `IOutlinePlaceholders` from `DeckActions`, `PptxMasterTextStyles` uses `Emu.FromPoints`, and
+  `SlideBackdrop` reads the accents from the `ColorScheme` (the colour-literal check took `theme.Colors.Accent1` for
+  `Colors.X`).
+- Exchange: round 356 put an `IChartPalette` (a service) on `ChartData`, which is model data inside
+  `ChartDefinition.InlineData`, so a populated chart no longer crossed the native exchange form. `ChartData.Palette` is now
+  the data record `ChartColourSet` (the palette's colours, itself an `IChartPalette`); `IChartPalette` exposes `Colours`.
+  It crosses the exchange form and old packages without it still paste.
+- PPTX: layouts carry inherited `dt`/`ftr`/`sldNum` placeholders since round 356; the reader skips those that carry
+  nothing of their own (no geometry, no list style, no text), so a layout reads back with its own placeholders only.
+  The master `p:txStyles` written since round 356 are read through `MasterDefaultsLayer`: margin and indent equal to what
+  `PptxMasterTextStyles` writes for that level are the model's defaults and stay unset on the paragraphs, so paragraph
+  directions and margins cross ODP and PPTX alike again; foreign masters with other values still apply.
+- ODP: round 357 keeps placeholder colour roles; `OdpMasterRoundTripTests` now expects the role (`Accent4`) instead of
+  the resolved colour.
+- HTML: the tokenizer dropped the text of `<style>`, so round 355's style rules never applied. It now yields an
+  `HtmlStyleSheet` token (with its `media`); sheets for screen only are ignored, the writer puts its screen defaults (body
+  width, cell padding) in a `media="screen"` sheet, and class rules do not apply to elements carrying `data-style` (the
+  reader keeps those as named styles), so our own HTML still round-trips unchanged.
+- Ledger arrays: Excel pads arithmetic between arrays of different sizes to the larger size with `#N/A` (round 354-2);
+  `ArrayBroadcastTests` encoded the old smaller-size result and now checks the Excel result (3 rows, `#N/A` in the
+  padding, `SUMPRODUCT` over it is `#N/A`).
+- Localization: "By level {0} paragraphs" read as a count; it is "By paragraphs of level {0}".
+- Deck chart ink: a slide without theme accents gets `ChartInk.Print` itself again.
+- Dialog page keys: rounds 354 (`TabbedDialogView`) and 355 (`DialogHost`) both handled Ctrl+Tab and Ctrl+PageUp/Down.
+  Only `DialogHost` keeps it (it serves every dialog with a `PageTabStrip`) and moves the focus to the strip; the round 354
+  test now opens the tabbed view in a `DialogHost`.
+- Folio: the reveal after a long insertion was scheduled only when the stale caret rectangle lay past the extent; it is
+  now scheduled whenever the canvas layout is stale. The test looked at the first scroll viewer with an extent (a text
+  box) and now takes the document's.
+- The language picker focuses its search box on `Loaded` (on attach the inner box was not attached yet); the anchored
+  popup retries the initial focus after layout when it fails at opening.
+- Tests that could not pass where they ran: the find-panel test did not run the dispatcher after typing (`TextChanged` is
+  raised asynchronously); the decode-size test needs real bitmaps and moved to `PulseOffice.Presentations.UI.Tests`
+  (Skia session); the filter-menu focus test needs a themed window with an overlay layer and moved to
+  `AutoFilterPopupAnswerTests` in `PulseOffice.Desktop.Tests`.

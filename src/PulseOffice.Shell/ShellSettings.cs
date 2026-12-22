@@ -132,7 +132,7 @@ public sealed class ShellSettings : ISettingsProvider
         {
             Key = ShellSettingKeys.AutoSaveMinutes,
             Kind = SettingKind.Integer,
-            DefaultValue = 10,
+            DefaultValue = 1,
             Minimum = 0,
             Maximum = 120,
             Category = "documents/saving",

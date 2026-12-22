@@ -97,7 +97,7 @@ internal sealed class PptxMasterReader(
             normalizer.Normalize(tree, masterPart.ThemePart, () => backgrounds.FillElement(
                 layoutPart.SlideLayout?.CommonSlideData?.Background ?? masterPart.SlideMaster?.CommonSlideData?.Background, masterPart.ThemePart));
             var placeholders = (tree?.Elements<P.Shape>() ?? [])
-                .Where(shapes.IsPlaceholder)
+                .Where(shape => shapes.IsPlaceholder(shape) && !shapes.IsInheritedChrome(shape))
                 .Select(shape => Placeholder(shape, masterPart, template, theme))
                 .ToList();
 

@@ -97,7 +97,7 @@ public sealed class FormulaVocabulary : IFormulaVocabulary
 
     public IReadOnlySet<string> Constructs { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
-        "frac", "over", "sqrt", "nroot", "matrix", "bar", "vec", "hat", "dot", "tilde", "left", "right",
+        "frac", "over", "from", "to", "sqrt", "nroot", "matrix", "bar", "vec", "hat", "dot", "tilde", "left", "right",
     };
 
     public IReadOnlyDictionary<string, string> Delimiters { get; } = new Dictionary<string, string>(StringComparer.Ordinal)

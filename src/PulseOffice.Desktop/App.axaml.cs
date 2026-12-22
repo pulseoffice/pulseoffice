@@ -188,10 +188,12 @@ public partial class App : Application
 
         var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger<App>();
 
+        services.GetRequiredService<PulseOffice.Shell.IRunMarker>().Begin();
         _ = services.GetRequiredService<AutosaveCoordinator>();
         services.GetRequiredService<PulseOffice.Agent.UI.IAgentStatusIndicator>().Start();
         services.GetRequiredService<PulseOffice.Agent.Transport.IAgentServerController>().Start();
         services.GetRequiredService<IInterfaceFaultGuard>().Attach(Avalonia.Threading.Dispatcher.UIThread);
+        services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IScrollBarAutomationNames>().Attach();
         var recovery = services.GetRequiredService<RecoveryCoordinator>();
 
         logger.LogInformation("Registered commands: {Count}", registry.All.Count);
@@ -213,6 +215,7 @@ public partial class App : Application
         {
             logger.LogInformation("Main window opened");
             _ = Task.Run(() => services.GetRequiredService<PulseOffice.Platform.ILegacyDesktopIntegrationCleanup>().RunOnceAsync());
+            services.GetRequiredService<PulseOffice.Desktop.Composition.UncleanExitNotice>().Show();
             try
             {
                 await recovery.OfferPendingAsync();

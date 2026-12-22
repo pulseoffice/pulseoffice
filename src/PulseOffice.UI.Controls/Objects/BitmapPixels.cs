@@ -12,6 +12,8 @@ public interface IBitmapPixels
 
     Bitmap? Decode(byte[] data);
 
+    Bitmap? Decode(byte[] data, int widestPixels);
+
     (int Width, int Height)? Dimensions(byte[] data);
 
     byte[] EncodePng(Bitmap bitmap);
@@ -114,6 +116,21 @@ public sealed class BitmapPixels(PulseOffice.Drawing.Assets.IVectorRasterizer ve
         if (_header.Size(data) is { Width: > 0, Height: > 0 } declared) return declared;
         using var bitmap = Decode(data);
         return bitmap is null ? null : (bitmap.PixelSize.Width, bitmap.PixelSize.Height);
+    }
+
+    public Bitmap? Decode(byte[] data, int widestPixels)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        if (widestPixels <= 0 || _header.MediaType(data) is null || _header.Size(data) is not { Width: > 0, Height: > 0 } size || size.Width <= widestPixels) return Decode(data);
+        try
+        {
+            using var stream = new MemoryStream(data);
+            return Bitmap.DecodeToWidth(stream, widestPixels, BitmapInterpolationMode.MediumQuality);
+        }
+        catch (Exception failure) when (failure is ArgumentException or NotSupportedException or IOException or InvalidOperationException)
+        {
+            return null;
+        }
     }
 
     public Bitmap? Decode(byte[] data)

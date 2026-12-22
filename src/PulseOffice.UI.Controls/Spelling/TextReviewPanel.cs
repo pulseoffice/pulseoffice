@@ -63,6 +63,17 @@ public sealed class TextReviewPanel : UserControl
         _session.Dismiss();
     }
 
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && _session.Pending is not null)
+        {
+            _session.Dismiss();
+            e.Handled = true;
+            return;
+        }
+        base.OnKeyDown(e);
+    }
+
     private void OnChanged(object? sender, EventArgs e)
     {
         var answered = _shown is not null && _session.Pending is null && IsKeyboardFocusWithin;
@@ -353,6 +364,7 @@ public sealed class TextReviewPanel : UserControl
         Fill();
         Languages = list;
         LanguageSearch = search;
+        search.Loaded += (_, _) => search.FocusQuery();
 
         return Stack(
             Heading(_texts[request.TitleKey]),

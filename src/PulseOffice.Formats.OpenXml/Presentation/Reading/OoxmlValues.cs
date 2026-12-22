@@ -149,6 +149,12 @@ internal sealed class ShapeClassifier
         shape.NonVisualShapeProperties?.ApplicationNonVisualDrawingProperties?.GetFirstChild<P.PlaceholderShape>()?.Type?.Value is { } type
         && (type == P.PlaceholderValues.DateAndTime || type == P.PlaceholderValues.Footer || type == P.PlaceholderValues.SlideNumber);
 
+    public bool IsInheritedChrome(P.Shape shape) =>
+        IsChrome(shape)
+        && shape.ShapeProperties?.HasChildren != true
+        && shape.TextBody?.ListStyle?.HasChildren != true
+        && (shape.TextBody?.Elements<D.Paragraph>() ?? []).All(paragraph => string.IsNullOrEmpty(paragraph.InnerText));
+
     public bool IsPlaceholder(P.Shape shape) =>
         shape.NonVisualShapeProperties?.ApplicationNonVisualDrawingProperties?.GetFirstChild<P.PlaceholderShape>() is not null;
 

@@ -16,10 +16,12 @@ public class ArrayBroadcastTests(EngineFixture fixture) : IClassFixture<EngineFi
     }
 
     [Fact]
-    public void ConMatriciDiverseIlRisultatoHaLaDimensioneMinoreComeNelRiferimento()
+    public void Mismatched_arrays_take_the_larger_size_and_pad_with_not_available_as_Excel_does()
     {
-        Assert.Equal(2d, Evaluate("=ROWS({1|2|3}+{10|20})").AsNumber());
-        Assert.Equal(33d, Evaluate("=SUMPRODUCT({1|2|3}+{10|20})").AsNumber());
+        Assert.Equal(3d, Evaluate("=ROWS({1|2|3}+{10|20})").AsNumber());
+        Assert.Equal(22d, Evaluate("=INDEX({1|2|3}+{10|20};2)").AsNumber());
+        Assert.Equal("#N/A", Evaluate("=INDEX({1|2|3}+{10|20};3)").ToString());
+        Assert.Equal("#N/A", Evaluate("=SUMPRODUCT({1|2|3}+{10|20})").ToString());
     }
 
     [Fact]
@@ -31,6 +33,6 @@ public class ArrayBroadcastTests(EngineFixture fixture) : IClassFixture<EngineFi
         Assert.Equal(32d, Evaluate("=INDEX({1|2}+{10;20;30};2;3)").AsNumber());
 
     [Fact]
-    public void LeColonneSiFermanoAllaMatricePiuStretta() =>
-        Assert.Equal(2d, Evaluate("=COLUMNS({1;2|3;4}+{1;2;3|4;5;6})").AsNumber());
+    public void Columns_reach_the_wider_array() =>
+        Assert.Equal(3d, Evaluate("=COLUMNS({1;2|3;4}+{1;2;3|4;5;6})").AsNumber());
 }

@@ -35,11 +35,19 @@ public sealed class DeckElementActions(Presentation deck, ITextCatalog texts, De
             () => { foreach (var element in elements) slide.Remove(element.Id); deck.FormSettings = before; deck.Raise(); });
     }
 
+    private string InsertionName(PulseOffice.Document.Embedding.EmbeddedObject content) => content switch
+    {
+        PulseOffice.Drawing.Assets.RasterImageObject => "deck.action.insertPicture",
+        PulseOffice.Charts.ChartDefinition => "deck.action.insertChart",
+        PulseOffice.Document.Embedding.DataTableObject => "deck.action.insertTable",
+        _ => "deck.action.insertObject",
+    };
+
     public void InsertObject(Slide slide, ObjectElement element)
     {
         var top = Top(slide);
         if (element.ZOrder < top) element = element with { ZOrder = top };
-        Do(texts["deck.action.insertObject"],
+        Do(texts[InsertionName(element.Content)],
             () => { slide.Add(element); deck.Raise(); },
             () => { slide.Remove(element.Id); deck.Raise(); });
     }

@@ -16,6 +16,7 @@ internal sealed class OdfMasterPages
     private static readonly XNamespace Pulse = "urn:pulseoffice:presentation-master";
 
     private readonly OdfUnits _units = new();
+    private readonly OdfValues _values = new();
     private readonly PulseOffice.Drawing.Assets.ImageHeader _header = new();
 
     private readonly OdfPrintMasters _print = new();
@@ -101,7 +102,8 @@ internal sealed class OdfMasterPages
                 new XAttribute(Style + "page-layout-name", "PL1"),
                 new XAttribute(Draw + "style-name", styleName),
                 new XAttribute(Pulse + "theme", theme.Name),
-                LoextTheme(theme));
+                ThemeAttributes(theme),
+                    LoextTheme(theme));
             if (master.Elements.Date) page.Add(Frame("date-time", 1.27, 17.4));
             if (master.Elements.Footer) page.Add(Frame("footer", 11.6, 17.4));
             if (master.Elements.SlideNumber) page.Add(Frame("page-number", 24.0, 17.4));
@@ -135,6 +137,7 @@ internal sealed class OdfMasterPages
                     new XAttribute(Pulse + "master", baseName),
                     new XAttribute(Pulse + "layout", layout.Kind.ToString()),
                     new XAttribute(Pulse + "hide-master-objects", layout.HideMasterObjects ? "true" : "false"),
+                    ThemeAttributes(theme),
                     LoextTheme(theme));
                 if (layout.Background is { } role) page.Add(new XAttribute(Pulse + "background", role.ToString()));
                 if (master.Elements.Date) page.Add(Frame("date-time", 1.27, 17.4));
@@ -260,11 +263,43 @@ internal sealed class OdfMasterPages
     private Theme? ThemeOf(XElement page, XElement? automatic, IThemeCatalog themes)
     {
         var loext = OdfPackage.Namespaces.Loext;
-        foreach (var name in new[] { (string?)page.Attribute(Pulse + "theme"), (string?)page.Element(loext + "theme")?.Attribute(loext + "name"), (string?)page.Attribute(Style + "display-name"), (string?)page.Attribute(Style + "name") })
-            if (name is { Length: > 0 } && themes.Find(name) is { } named) return named;
+        var own = page.Element(loext + "theme");
+        foreach (var name in new[] { (string?)page.Attribute(Pulse + "theme"), (string?)own?.Attribute(loext + "name"), (string?)page.Attribute(Style + "display-name"), (string?)page.Attribute(Style + "name") })
+            if (name is { Length: > 0 } && themes.Find(name) is { } named) return Stored(page, named);
+
+        if ((string?)page.Attribute(Pulse + "theme") is { Length: > 0 } custom && own is not null) return Stored(page, new Theme { Name = custom });
 
         var color = FillOf(page, automatic);
         return color is null ? null : themes.Themes.FirstOrDefault(theme => (theme.Colors.Background & 0x00FFFFFFu) == color);
+    }
+
+    private Theme Stored(XElement page, Theme named)
+    {
+        var loext = OdfPackage.Namespaces.Loext;
+        var entries = new Dictionary<string, uint>(StringComparer.Ordinal);
+        foreach (var entry in page.Element(loext + "theme")?.Element(loext + "theme-colors")?.Elements(loext + "color") ?? [])
+            if ((string?)entry.Attribute(loext + "name") is { } name && _values.Color((string?)entry.Attribute(loext + "color")) is { } rgb)
+                entries[name] = 0xFF000000u | rgb;
+        var colors = named.Colors;
+        uint Of(string name, uint fallback) => entries.GetValueOrDefault(name, fallback);
+        colors = colors with
+        {
+            Text = Of("dark1", colors.Text), Background = Of("light1", colors.Background), Text2 = Of("dark2", colors.Text2),
+            Background2 = Of("light2", colors.Background2), Accent1 = Of("accent1", colors.Accent1), Accent2 = Of("accent2", colors.Accent2),
+            Accent3 = Of("accent3", colors.Accent3), Accent4 = Of("accent4", colors.Accent4), Accent5 = Of("accent5", colors.Accent5),
+            Accent6 = Of("accent6", colors.Accent6), Hyperlink = Of("hyperlink", colors.Hyperlink),
+            FollowedHyperlink = Of("followed-hyperlink", colors.FollowedHyperlink),
+        };
+        var fonts = named.Fonts with
+        {
+            Major = (string?)page.Attribute(Pulse + "theme-major-font") is { Length: > 0 } major ? major : named.Fonts.Major,
+            Minor = (string?)page.Attribute(Pulse + "theme-minor-font") is { Length: > 0 } minor ? minor : named.Fonts.Minor,
+        };
+        var decoration = Enum.TryParse<ThemeDecorationKind>((string?)page.Attribute(Pulse + "theme-decoration"), out var kind) && Enum.IsDefined(kind)
+            ? kind
+            : named.Decoration;
+        var stored = named with { Colors = colors, Fonts = fonts, Decoration = decoration };
+        return stored == named ? named : stored;
     }
 
     private const uint NoFill = 0x00FFFFFF;
@@ -447,6 +482,13 @@ internal sealed class OdfMasterPages
             ? MasterElements.All
             : new MasterElements(classes.Contains("date-time"), classes.Contains("footer"), classes.Contains("page-number"));
     }
+
+    private static XAttribute[] ThemeAttributes(Theme theme) =>
+    [
+        new(Pulse + "theme-major-font", theme.Fonts.Major),
+        new(Pulse + "theme-minor-font", theme.Fonts.Minor),
+        new(Pulse + "theme-decoration", theme.Decoration.ToString()),
+    ];
 
     private XElement LoextTheme(Theme theme)
     {

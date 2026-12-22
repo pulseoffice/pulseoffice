@@ -55,9 +55,10 @@ public sealed class FolioTypingAssist(
         if (!char.IsLetter(text[0]) || caret.Offset < paragraph.Length && char.IsLetterOrDigit(paragraph[caret.Offset])) return;
         var start = caret.Offset;
         while (start > 0 && char.IsLetter(paragraph[start - 1])) start--;
+        if (start > 0 && char.IsLetterOrDigit(paragraph[start - 1])) return;
         var prefix = paragraph[start..caret.Offset];
         if (completion.Suggest(prefix) is not { } word) return;
-        var rest = word[prefix.Length..];
+        var rest = prefix.Length > 1 && prefix.All(char.IsUpper) ? word[prefix.Length..].ToUpperInvariant() : word[prefix.Length..];
         editor.Insert((writer, at) => writer.InsertText(editor.Document, editor.History, at, rest), "word-completion", TypingRun.Of(caret, rest));
         var end = caret with { Offset = caret.Offset + rest.Length };
         editor.Select(caret, end);

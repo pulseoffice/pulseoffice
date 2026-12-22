@@ -80,6 +80,7 @@ public sealed class PresenterWindow : Window
         _timer.Start();
 
         _show.SlideChanged += OnSlideChanged;
+        _show.VisualsChanged += OnVisualsChanged;
         AddHandler(KeyDownEvent, OnKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Opened += (_, _) => { Refresh(); Focus(); };
     }
@@ -324,10 +325,18 @@ public sealed class PresenterWindow : Window
         Refresh();
     }
 
+    private void OnVisualsChanged(object? sender, EventArgs e)
+    {
+        if (!ReferenceEquals(_current.Slide, _show.CurrentSlide)) return;
+        _current.PlaybackVisual = _show.CurrentVisual;
+        _current.InvalidateVisual();
+    }
+
     private void Refresh()
     {
         _shownSlide = _show.CurrentSlide;
         _setup.Show(_current, _deck, _show.CurrentSlide);
+        _current.PlaybackVisual = _show.CurrentVisual;
         _setup.Show(_next, _deck, _show.NextSlide);
         _notes.Text = string.IsNullOrWhiteSpace(_show.CurrentSlide?.Notes)
             ? _texts["deck.presenter.noNotes"]
@@ -359,6 +368,7 @@ public sealed class PresenterWindow : Window
     {
         _timer.Stop();
         _show.SlideChanged -= OnSlideChanged;
+        _show.VisualsChanged -= OnVisualsChanged;
         base.OnClosed(e);
     }
 }

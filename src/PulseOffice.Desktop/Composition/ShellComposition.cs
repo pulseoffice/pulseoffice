@@ -137,6 +137,7 @@ public sealed class ShellComposition(IServiceProvider services)
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckFormFieldCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckFontworkCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckMotionCommands>().GetCommands());
+        registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckMotionTimingCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckStyleCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckPanelCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckExtraInsertCommands>().GetCommands());

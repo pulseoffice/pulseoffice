@@ -360,7 +360,7 @@ public sealed class FolioEditor : IDisposable
     }
 
     private CharacterProperties? ReplacedFormat() =>
-        Document.Changes.IsRecording && _services.DirectFormatOf(Document, Selection.Start) is { } format && format != CharacterProperties.None ? format : null;
+        _services.DirectFormatOf(Document, Selection.Start) is { } format && format != CharacterProperties.None ? format : null;
 
     public PulseOffice.Documents.Controls.ContentControlSpan? ControlAt(DocumentPosition position) => _services.Controls.Catalog.At(Document, position);
 

@@ -72,7 +72,7 @@ public sealed class SheetFilterService(NumericText numbers, IFilterRowKey rowKey
 
         var conditions = ReadCriteria(sheet, request);
         var hidden = new HashSet<int>();
-        var seen = new HashSet<string>(StringComparer.CurrentCultureIgnoreCase);
+        var seen = rowKeys.Distinct(caseSensitive: false);
 
         var firstRow = request.Data.Start.Row + (request.HasHeader ? 1 : 0);
 

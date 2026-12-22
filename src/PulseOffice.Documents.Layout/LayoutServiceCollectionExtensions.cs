@@ -82,6 +82,9 @@ public static class LayoutServiceCollectionExtensions
         services.AddSingleton<IHiddenParagraphs, HiddenParagraphs>();
         services.TryAddSingleton<PulseOffice.Documents.Annotations.ISectionNoteCollection, PulseOffice.Documents.Annotations.SectionNoteCollection>();
         services.AddTransient<IFlowBuilder, FlowBuilder>();
+        services.TryAddSingleton<PulseOffice.Formulas.IFormulaParser, PulseOffice.Formulas.FormulaParser>();
+        services.TryAddSingleton<PulseOffice.Formulas.IFormulaLayout>(_ => new PulseOffice.Formulas.FormulaLayout());
+        services.TryAddSingleton<IInlineObjectBaseline, FormulaInlineBaseline>();
         services.AddTransient<ITableMeasure, TableMeasure>();
         services.AddTransient<IPageFrames, PageFrames>();
         services.AddSingleton<IPaginator, Paginator>();

@@ -78,7 +78,7 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
             _ => new Choices.IconChoice("remove", "encrypt.remove", texts["encrypt.remove"]),
         }).ToList();
         bool Chosen(IReadOnlyDictionary<string, object> values, Method method) =>
-            values.TryGetValue("method", out var value) && Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture) is var index
+            methods.Count == 1 ? methods[0] == method : values.TryGetValue("method", out var value) && Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture) is var index
             && index >= 0 && index < methods.Count && methods[index] == method;
 
         var explanation = texts.Format("encrypt.question", documentName) + Environment.NewLine + texts["encrypt.explanation"]
@@ -86,7 +86,9 @@ public sealed class DocumentPasswordPrompt(IDialogService dialogs, IFileDialogSe
         var answers = await AskFormAsync(
             explanation,
             [
-                new Choices.IconChoiceField("method", texts["encrypt.method"], choices, icons) { ShowLabels = true, Columns = choices.Count },
+                .. methods.Count > 1
+                    ? new FormField[] { new Choices.IconChoiceField("method", texts["encrypt.method"], choices, icons) { ShowLabels = true, Columns = choices.Count } }
+                    : [],
                 new TextField("password", texts["password.field"]) { Secret = true, ShownWhen = values => Chosen(values, Method.Password) },
                 new TextField("confirm", texts["password.confirm"])
                 {

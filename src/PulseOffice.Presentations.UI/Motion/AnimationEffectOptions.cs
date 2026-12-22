@@ -37,7 +37,7 @@ internal sealed class AnimationEffectOptions(AnimationPane pane, AnimationPaneCo
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
         };
         AutomationProperties.SetName(change, Texts["deck.animationDialog.preset"]);
-        change.Flyout = pane.GalleryFlyout(choice => pane.Edit(services.Ordering.Rechosen(effect, choice.Category, choice.Preset)), effect);
+        change.Flyout = pane.GalleryFlyout(choice => Rechoose(effect, choice), effect);
         section.Add(Texts["deck.animationDialog.preset"], change);
 
         if (Directions(effect) is { Count: > 0 } directions) section.Add(Texts["deck.transitionDialog.direction"], DirectionBox(effect, directions));
@@ -132,19 +132,42 @@ internal sealed class AnimationEffectOptions(AnimationPane pane, AnimationPaneCo
             ? text.Text.Paragraphs.Count
             : 0;
 
+    private void Rechoose(AnimationEffect effect, AnimationPresetChoice choice)
+    {
+        if (effect.Paragraph is null)
+        {
+            pane.Edit(services.Ordering.Rechosen(effect, choice.Category, choice.Preset));
+            return;
+        }
+        pane.ReplaceAll([.. pane.CurrentEffects.Select(other => InBuild(other, effect) ? services.Ordering.Rechosen(other, choice.Category, choice.Preset) : other)], effect.Id);
+    }
+
+    private bool InBuild(AnimationEffect other, AnimationEffect effect) =>
+        other.Paragraph is not null && other.TargetId == effect.TargetId && other.Category == effect.Category && other.Preset == effect.Preset;
+
+    private IReadOnlyList<int> Levels(AnimationEffect effect) =>
+        context.Slide.Elements.FirstOrDefault(element => element.Id == effect.TargetId) is TextElement text
+            ? [.. text.Text.Paragraphs.Select(paragraph => paragraph.BulletLevel)]
+            : [];
+
     private ComboBox GroupTextBox(AnimationEffect effect, IAnimationParagraphGrouping grouping)
     {
-        var byParagraph = effect.Paragraph is not null;
+        var levels = Levels(effect);
+        var current = effect.Paragraph is null ? 0 : grouping.GroupLevel(pane.CurrentEffects, effect, levels) + 1;
         return Combo(Texts["deck.motion.groupText"],
-            [Texts["deck.motion.groupText.whole"], Texts["deck.motion.groupText.paragraphs"]],
-            byParagraph ? 1 : 0,
+            [
+                Texts["deck.motion.groupText.whole"],
+                Texts["deck.motion.groupText.allAtOnce"],
+                .. Enumerable.Range(1, AnimationParagraphGrouping.MaxGroupLevel).Select(level => Texts.Format("deck.motion.groupText.level", level)),
+            ],
+            current,
             chosen =>
             {
-                if ((chosen == 1) == byParagraph) return;
+                if (chosen == current) return;
                 var effects = pane.CurrentEffects;
-                pane.ReplaceAll(chosen == 1
-                    ? grouping.ByParagraph(effects, effect, Paragraphs(effect))
-                    : grouping.AsOneObject(effects, effect), effect.Id);
+                pane.ReplaceAll(chosen == 0
+                    ? grouping.AsOneObject(effects, effect)
+                    : grouping.ByLevel(effects, effect, levels, chosen - 1), effect.Id);
             });
     }
 

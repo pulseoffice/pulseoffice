@@ -221,8 +221,22 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
         Announce();
     }
 
-    private void RevealCaret()
+    private bool _revealPending;
+
+    private void RevealCaret() => RevealCaret(afterLayout: false);
+
+    private void RevealCaret(bool afterLayout)
     {
+        if (!afterLayout && !_revealPending && (!_canvas.IsMeasureValid || _canvas.CaretRectangle.Bottom > _scroll.Extent.Height))
+        {
+            _revealPending = true;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                _revealPending = false;
+                UpdateLayout();
+                RevealCaret(afterLayout: true);
+            }, Avalonia.Threading.DispatcherPriority.Loaded);
+        }
         var before = _scroll.Offset.Y;
         _canvas.EnsureCaretVisible();
         var viewport = _scroll.Viewport.Height;

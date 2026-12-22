@@ -12,6 +12,8 @@ public sealed record ChartData(IReadOnlyList<string> Categories, IReadOnlyList<C
 {
     public static readonly ChartData Empty = new([], []);
 
+    public ChartColourSet? Palette { get; init; }
+
     public bool OrdinalCategories { get; init; }
 
     public IReadOnlyList<IReadOnlyList<string>>? CategoryLevels { get; init; }
@@ -90,7 +92,18 @@ public sealed record ChartDefinition : EmbeddedObject
     public string? ExplicitSeriesColor(int series) =>
         SeriesColors is { } colors && series >= 0 && series < colors.Count && !string.IsNullOrEmpty(colors[series]) ? colors[series] : null;
 
-    public string SeriesColor(int series) => ExplicitSeriesColor(series) ?? ChartPalette.For(series);
+    public string SeriesColor(int series, IChartPalette palette)
+    {
+        ArgumentNullException.ThrowIfNull(palette);
+        return ExplicitSeriesColor(series) ?? palette.For(series);
+    }
+
+    public ChartData Themed(ChartData data, IChartPalette palette)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(palette);
+        return data with { Palette = new ChartColourSet([.. palette.Colours]), Series = [.. data.Series.Select((series, index) => series with { ColorHex = SeriesColor(index, palette) })] };
+    }
 
     public ChartData Coloured(ChartData data) =>
         SeriesColors is null
@@ -160,13 +173,43 @@ public sealed record ChartDefinition : EmbeddedObject
     [ModuleKind.Sheets, ModuleKind.Documents, ModuleKind.Presentations];
 }
 
-public static class ChartPalette
+public interface IChartPalette
 {
-    private static readonly string[] Colors =
+    IReadOnlyList<string> Colours { get; }
+
+    string For(int index);
+}
+
+public sealed record ChartColourSet(IReadOnlyList<string> Colours) : IChartPalette
+{
+    public string For(int index) =>
+        Colours.Count == 0 ? "#000000" : Colours[((index % Colours.Count) + Colours.Count) % Colours.Count];
+}
+
+public sealed class ChartPalette : IChartPalette
+{
+    private readonly string[] _colors =
     [
         "#2563EB", "#EA580C", "#16A34A", "#9333EA",
         "#0891B2", "#CA8A04", "#DC2626", "#4B5563",
     ];
 
-    public static string For(int index) => Colors[((index % Colors.Length) + Colors.Length) % Colors.Length];
+    public IReadOnlyList<string> Colours => _colors;
+
+    public string For(int index) => _colors[((index % _colors.Length) + _colors.Length) % _colors.Length];
+}
+
+public sealed class AccentChartPalette(IReadOnlyList<uint> accents) : IChartPalette
+{
+    private readonly IReadOnlyList<uint> _accents = accents.Count > 0 ? accents : throw new ArgumentException("At least one accent is required.", nameof(accents));
+
+    public IReadOnlyList<string> Colours => [.. _accents.Select(Hex)];
+
+    public string For(int index)
+    {
+        var count = _accents.Count;
+        return Hex(_accents[((index % count) + count) % count]);
+    }
+
+    private string Hex(uint argb) => $"#{(argb >> 16) & 0xFF:X2}{(argb >> 8) & 0xFF:X2}{argb & 0xFF:X2}";
 }

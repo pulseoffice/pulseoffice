@@ -1309,7 +1309,6 @@ preview at once.
 ## Leftovers of round 352 (2026-12-22)
 - 352-3: caps and tinted colours from a layout list style reach the slide runs, but the layout's own list style still
   does not store caps (seeds have no case).
-- 352-5: realized slide tiles decode pictures at source size; decoding at tile size is still to do.
 - 352-9: the Home tab's font, colour and alignment commands do not act on the master placeholder in master view (the
   master toolbar has its own tools).
 - 352-14: photo album captions under pictures, all pictures in black and white, rotation, frame shapes, fit to slide and
@@ -1350,14 +1349,40 @@ preview at once.
 - Word built-in styles without a counterpart of ours (List Paragraph, No Spacing, macro, Body Text 2/3) keep their
   English names in the styles panel; a localized display-name table for Word built-ins is needed.
 
+## Leftovers of round 354 (2026-12-22)
+- 354-16 (user decision needed): Italian interface mixes `.` and `!` as sheet separator (same question as 350-13).
+- 354-19: a call to a LAMBDA defined name is upper-cased (`=DOPPIO(21)`): the parser upper-cases every function name
+  and knows no list of built-in functions, so it cannot keep the spelling of names that are not functions. Fix by
+  giving the canonical printing the workbook's defined names (print a defined name's own spelling) or the parser the
+  function registry.
+- 354-1 (follow-up): ODS files keep the model default style; check that a workbook's ODS default cell style also
+  becomes the catalog default style.
+## Leftovers of round 356 (2026-12-22)
+- 356-9 (suspected, needs PowerPoint): slide runs carry resolved size, bold, italic and theme font because paragraph
+  formatting in the model is not nullable (`TextParagraph.FontSize` and friends), so the writer cannot tell inherited
+  from direct formatting; `TextRun.Explicit` exists but is not filled consistently. Needs run and paragraph formatting
+  that knows its source before the PPTX writer can leave inherited `rPr` empty.
+- 356-12: the reference suite shows the time with a header/footer date written as `presentation:date-time-decl` with a
+  `number:date-style` (tried: no automatic order, long day and month, the style in styles.xml; all still show date and
+  time), so it ignores declaration data styles; writing the date as a text:date field on each page is the next thing to
+  try. OnlyOffice showing the footer on the title slide and no slide numbers comes from its ODP import ignoring
+  `presentation:display-*`; not reproducible as our defect.
+- 356-2: a picture that fills a picture placeholder does not keep the placeholder's `pic idx` (an `ObjectElement` has no
+  slot); the layout's picture placeholder is still inherited by PowerPoint, but the picture is a free picture there.
+- 356-14: wrapped outline lines wrap back under the bullet instead of hanging (the outline editor is a plain text box).
+
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 16 (rounds 338-353, 2026-12-22). Next release after 20.
+rule 2-quater): 0 since release 0.23.2 (rounds 338-357, 20 audits, 2026-12-22). Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
 - ~~The command palette's first result for "densita" is "Impostazioni"~~: done 2026-12-22, same log.
 
 ## Found at the join of rounds 350-353 (visual check, 2026-12-22)
-- Folio formula dialog: on opening, the keyboard focus is in the symbol search box instead of the linear formula field, so typed text goes to the search (expected: the formula field, as the dialog's purpose).
-- Folio formula inserted inline: the leading "x" of x = ... touches the left edge of its frame; check the frame's left inset at natural size.
+- Fixed in round 355: Folio formula dialog: on opening, the keyboard focus is in the symbol search box instead of the linear formula field, so typed text goes to the search (expected: the formula field, as the dialog's purpose).
+- Fixed in round 355: Folio formula inserted inline: the leading "x" of x = ... touches the left edge of its frame; check the frame's left inset at natural size.
+
+## Found at the join of rounds 354-357 (2026-12-22)
+- Deck outline level margins disagree between the model and PPTX: `OutlineLevelFormats.AtLevel` uses n x 36 pt, the PPTX master text styles write n x 36 + 18 pt, and the Deck rulers treat an unset margin as level x 18 pt. Make one source of truth.
+- Deck, inserted table (visual check at the join of rounds 354-357): typing right after Insert > Table goes to the first cell of the SECOND row, not the header row's first cell; the "Predefinito" style with a header row shows no visible header styling in the editor; the table sits close under the subtitle placeholder.

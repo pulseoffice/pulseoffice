@@ -38,7 +38,7 @@ public sealed class FieldPlot(IChartFields fields) : ChartPlotBase
             var fraction = (index + 1.0) / (levels.Count + 1);
             var pen = frame.Definition.Type is ChartType.Surface
                 ? new Pen(frame.Marks.Separator, 0.8)
-                : new Pen(new SolidColorBrush(FieldColour(fraction)), 1.5);
+                : new Pen(new SolidColorBrush(FieldColour(fraction, frame.Data)), 1.5);
             foreach (var segment in fields.Isolines(grid, levels[index]))
                 frame.Context.DrawLine(pen, At(segment.X1, segment.Y1), At(segment.X2, segment.Y2));
         }
@@ -62,7 +62,7 @@ public sealed class FieldPlot(IChartFields fields) : ChartPlotBase
                         var value = corners[0] * (1 - u) * (1 - v) + corners[1] * u * (1 - v) + corners[2] * (1 - u) * v + corners[3] * u * v;
                         var band = maximum > minimum ? Math.Clamp((int)((value - minimum) / (maximum - minimum) * bands), 0, bands - 1) : 0;
                         var origin = at(column + (double)across / Subdivisions, row + (double)down / Subdivisions);
-                        frame.Context.FillRectangle(new SolidColorBrush(FieldColour((band + 0.5) / bands)), new Rect(origin, step).Inflate(0.3));
+                        frame.Context.FillRectangle(new SolidColorBrush(FieldColour((band + 0.5) / bands, frame.Data)), new Rect(origin, step).Inflate(0.3));
                     }
             }
     }

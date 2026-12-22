@@ -13,6 +13,8 @@ public interface IPivotPanelTarget
     string? Apply(string pivotId, IReadOnlyList<PivotField> fields, PivotTableOptions options);
 
     string? ChangeSource(string pivotId, string reference);
+
+    TimeSpan LastPivotTime { get; }
 }
 
 public sealed class PivotFieldPanel : UserControl
@@ -134,7 +136,6 @@ public sealed class PivotFieldPanel : UserControl
             return;
         }
 
-        var timer = System.Diagnostics.Stopwatch.StartNew();
         if (_target.Apply(PivotId, Model.Fields(), Model.Options) is { } problem)
         {
             ShowNote(problem);
@@ -142,7 +143,7 @@ public sealed class PivotFieldPanel : UserControl
         }
 
         Pending = false;
-        if (!Deferred && _cost.Slow(timer.Elapsed))
+        if (!Deferred && _cost.Slow(_target.LastPivotTime))
         {
             _deferred.IsChecked = true;
             ShowNote(_kit["pivot.panel.deferredSlow"]);

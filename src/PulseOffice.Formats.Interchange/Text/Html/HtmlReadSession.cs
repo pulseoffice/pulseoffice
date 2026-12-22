@@ -17,6 +17,8 @@ namespace PulseOffice.Formats.Interchange.Text.Html;
 
 internal sealed class HtmlReadSession(TextDocumentAssembler assembler, ICssDeclarations css, IHtmlCellBorders borders, ImageHeader header)
 {
+    private readonly HtmlStyleRules _rules = new(css);
+
     private const int MaximumDepth = 256;
     private const int MaximumImageBytes = 32 * 1024 * 1024;
     private const int MaximumColumns = 1024;
@@ -70,11 +72,14 @@ internal sealed class HtmlReadSession(TextDocumentAssembler assembler, ICssDecla
     {
         switch (token)
         {
+            case HtmlStyleSheet sheet:
+                if (sheet.AppliesToTheDocument) _rules.Add(sheet.Css);
+                break;
             case HtmlText text:
                 Text(text.Text);
                 break;
             case HtmlStartTag start:
-                Start(start);
+                Start(_rules.Apply(start));
                 break;
             case HtmlEndTag end:
                 End(end.Name);

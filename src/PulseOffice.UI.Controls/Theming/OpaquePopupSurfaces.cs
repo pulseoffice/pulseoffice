@@ -30,7 +30,7 @@ public sealed class OpaquePopupSurfaces
             card.SetCurrentValue(Border.CornerRadiusProperty, default(CornerRadius));
             card.SetCurrentValue(Border.BoxShadowProperty, default(BoxShadows));
         }
-        foreach (var presenter in root.GetVisualDescendants().OfType<TemplatedControl>().Where(control => control is FlyoutPresenter or MenuFlyoutPresenter))
+        foreach (var presenter in root.GetVisualDescendants().OfType<TemplatedControl>().Where(control => control is FlyoutPresenter or MenuFlyoutPresenter or ToolTip))
             presenter.SetCurrentValue(TemplatedControl.CornerRadiusProperty, default(CornerRadius));
     }
 }

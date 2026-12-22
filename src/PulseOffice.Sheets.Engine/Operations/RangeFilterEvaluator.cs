@@ -78,7 +78,7 @@ public sealed class RangeFilterEvaluator(ISheetFilter filters, IFilterRowKey row
 
     private IEnumerable<int> Duplicates(Worksheet sheet, CellRange range, bool hasHeader, IReadOnlySet<int> hidden)
     {
-        var seen = new HashSet<string>(StringComparer.CurrentCultureIgnoreCase);
+        var seen = rowKeys.Distinct(caseSensitive: false);
         for (var row = range.Start.Row + (hasHeader ? 1 : 0); row <= range.End.Row; row++)
         {
             if (hidden.Contains(row)) continue;

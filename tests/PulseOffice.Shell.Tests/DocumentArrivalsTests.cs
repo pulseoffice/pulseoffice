@@ -222,8 +222,8 @@ public sealed class DocumentOpenRouterTests
     [InlineData(PulseOffice.Foundation.Modules.ModuleKind.Documents, "Documents")]
     [InlineData(PulseOffice.Foundation.Modules.ModuleKind.Sheets, "Sheets")]
     [InlineData(PulseOffice.Foundation.Modules.ModuleKind.Presentations, "Presentations")]
-    [InlineData(null, "allSupported")]
-    public async Task The_open_dialog_first_offers_the_files_of_the_module_in_use(PulseOffice.Foundation.Modules.ModuleKind? active, string expected)
+    [InlineData(null, "Documents")]
+    public async Task Round356_the_open_dialog_starts_on_every_supported_format_then_the_module_in_use(PulseOffice.Foundation.Modules.ModuleKind? active, string expected)
     {
         var workspace = new DocumentWorkspace();
         if (active is { } module)
@@ -234,7 +234,8 @@ public sealed class DocumentOpenRouterTests
 
         await router.OpenDialogAsync(TestContext.Current.CancellationToken);
 
-        Assert.Equal(expected, dialogs.Offered[0].Name);
+        Assert.Equal("allSupported", dialogs.Offered[0].Name);
+        Assert.Equal(expected, dialogs.Offered[1].Name);
         Assert.Single(dialogs.Offered, filter => filter.Name == "allSupported");
         Assert.Equal(4, dialogs.Offered.Count);
     }

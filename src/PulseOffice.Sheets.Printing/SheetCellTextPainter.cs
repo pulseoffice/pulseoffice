@@ -16,10 +16,10 @@ public interface ISheetCellTextPainter
     void Paint(IPageCanvas canvas, SheetCellText cell);
 }
 
-public sealed class SheetCellTextPainter(IPrintTextBlock block, IPrintRotatedText rotated, ICellTextPlacement placement) : ISheetCellTextPainter
+public sealed class SheetCellTextPainter(IPrintTextBlock block, IPrintRotatedText rotated, ICellTextPlacement placement, ICellHashRule hashes) : ISheetCellTextPainter
 {
     public SheetCellTextPainter()
-        : this(new PrintTextBlock(), new PrintRotatedText(), new CellTextPlacement())
+        : this(new PrintTextBlock(), new PrintRotatedText(), new CellTextPlacement(), new CellHashRule())
     {
     }
 
@@ -64,6 +64,13 @@ public sealed class SheetCellTextPainter(IPrintTextBlock block, IPrintRotatedTex
         if (wraps || multiline)
         {
             block.Draw(canvas, new PrintTextBlockRequest(text, cell.Text, font, cell.Color, alignment, Baseline(cell.Style), wraps));
+            return;
+        }
+
+        if (hashes.ShowsHashesWhenWide(cell.Formatted, cell.Style) && canvas.MeasureText(text, font).Value > cell.Text.Width.Value)
+        {
+            var count = hashes.HashCount(cell.Text.Width.Value, canvas.MeasureText("#", font).Value);
+            canvas.DrawText(new string('#', count), cell.Text, font, cell.Color, TextAlignment.Right, Baseline(cell.Style));
             return;
         }
 

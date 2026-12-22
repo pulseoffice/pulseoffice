@@ -63,7 +63,8 @@ public sealed class DeckDocumentFactory(
     PulseOffice.UI.Controls.Review.ICommentInPlace? commentInPlace = null,
     PulseOffice.UI.Controls.Spelling.ISpellingMenu? spellingMenu = null,
     ICommandRecorder? recorder = null,
-    IDeckPosterFill? posters = null) : IDeckDocumentFactory, IDocumentViewSource
+    IDeckPosterFill? posters = null,
+    IDeckFileInsertion? fileInsertion = null) : IDeckDocumentFactory, IDocumentViewSource
 {
     public PulseOffice.Foundation.Modules.ModuleKind Module => PulseOffice.Foundation.Modules.ModuleKind.Presentations;
 
@@ -118,6 +119,7 @@ public sealed class DeckDocumentFactory(
             CommentInPlace = commentInPlace,
             SpellingMenu = spellingMenu,
             ObjectEditing = objectEditing,
+            FileInsertion = fileInsertion,
             ChartParts = chartParts,
             DictionaryChanges = dictionaryChanges,
             RichInsertion = richInsertion,

@@ -175,7 +175,7 @@ public sealed class ChartSourceLayout(IChartSourceReferences references) : IChar
         references.Write(sheet, new CellRange(new CellAddress(top, left), new CellAddress(bottom, right)));
 }
 
-internal sealed class SeriesSourceReader(IChartSourceReferences references, IChartSeriesNames names, IChartCellText cells, ISelectionWorkArea workArea)
+internal sealed class SeriesSourceReader(IChartSourceReferences references, IChartSeriesNames names, IChartCellText cells, ISelectionWorkArea workArea, IChartPalette palette)
 {
     private const int MaximumPoints = 100_000;
 
@@ -193,7 +193,7 @@ internal sealed class SeriesSourceReader(IChartSourceReferences references, ICha
             var name = definition.ExplicitSeriesName(series.Count) ?? Name(workbook, source.Name);
             series.Add(new ChartSeries(string.IsNullOrWhiteSpace(name) ? names.Fallback(series.Count + 1) : name, values)
             {
-                ColorHex = definition.SeriesColor(series.Count),
+                ColorHex = definition.SeriesColor(series.Count, palette),
             });
         }
 

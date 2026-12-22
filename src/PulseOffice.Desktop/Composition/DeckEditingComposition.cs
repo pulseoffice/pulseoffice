@@ -203,6 +203,7 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Presentations.UI.DeckFormFieldCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckFontworkCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckMotionCommands>();
+        services.AddSingleton<PulseOffice.Presentations.UI.DeckMotionTimingCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckStyleCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.Panels.DeckAccessibilitySource>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckPanelCommands>();

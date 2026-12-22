@@ -91,6 +91,7 @@ public sealed class FindPanelView : UserControl
                 Refresh();
                 return;
             }
+            _summary.Text = string.Empty;
             _typing.Stop();
             _typing.Start();
         };
@@ -271,6 +272,7 @@ public sealed class FindPanelView : UserControl
         var request = Request();
         if (!Searchable(request) || _source.Target() is not { IsReadOnly: false, SupportsReplace: true } target) return;
         _summary.Text = target.Replace(request);
+        ClearFound();
         if (_summary.Text.Length == 0) _summary.Text = target.Summarize(request) ?? string.Empty;
     }
 
@@ -279,6 +281,13 @@ public sealed class FindPanelView : UserControl
         var request = Request();
         if (!Searchable(request) || _source.Target() is not { IsReadOnly: false } target) return;
         _summary.Text = target.ReplaceAll(request);
+        ClearFound();
+    }
+
+    private void ClearFound()
+    {
+        _found.Items.Clear();
+        _found.IsVisible = false;
     }
 
     private bool Searchable(FindRequest request) => request.Query.Length > 0 || _choices.SearchesByFormat(request);

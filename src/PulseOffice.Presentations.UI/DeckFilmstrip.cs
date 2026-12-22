@@ -64,8 +64,18 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         if (!ReferenceEquals(_paneHost.Child, pane)) _paneHost.Child = pane;
         _paneHost.IsVisible = pane is not null;
         if (_slidesScroll is not null) _slidesScroll.IsVisible = pane is null;
-        _paneTabs?.Select(pane is null ? 0 : 1);
+        _syncingTabs = true;
+        try
+        {
+            _paneTabs?.Select(pane is null ? 0 : 1);
+        }
+        finally
+        {
+            _syncingTabs = false;
+        }
     }
+
+    private bool _syncingTabs;
 
     private IReadOnlyList<string> PaneTitles() => [_texts["deck.slides"], _texts["deck.slides.outline"]];
 
@@ -76,7 +86,10 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
 
         var caption = new PageTabStrip(PaneTitles(), 0)
             .Sized(PageTabStrip.MarginProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall, m.SpacingMedium, m.SpacingSmall));
-        caption.SelectionChanged += (_, index) => _host.SetViewMode(index == 1 ? DeckViewMode.Outline : DeckViewMode.Normal);
+        caption.SelectionChanged += (_, index) =>
+        {
+            if (!_syncingTabs) _host.SetViewMode(index == 1 ? DeckViewMode.Outline : DeckViewMode.Normal);
+        };
         _paneTabs = caption;
 
         _filmstrip.AddHandler(InputElement.KeyDownEvent, OnFilmstripKey, Avalonia.Interactivity.RoutingStrategies.Bubble);

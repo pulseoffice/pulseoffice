@@ -6,7 +6,7 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
-public sealed class DeckTextActions(Presentation deck, ITextCatalog texts, DeckActionRecorder recorder, ITextEditSplice _splice, IParagraphLineMerge _lines, IDeckElementTextRewrite rewriter)
+public sealed class DeckTextActions(Presentation deck, ITextCatalog texts, DeckActionRecorder recorder, ITextEditSplice _splice, IParagraphLineMerge _lines, IDeckElementTextRewrite rewriter, IOutlinePlaceholders _bodies)
 {
     public void EditText(Slide slide, string elementId, RichText updated, string labelKey = "deck.action.editText")
     {
@@ -172,11 +172,13 @@ public sealed class DeckTextActions(Presentation deck, ITextCatalog texts, DeckA
                 && _lines.Merge(heading.Text, title.Split('\n')) is var retitled && !ReferenceEquals(retitled, heading.Text))
                 swaps.Add((slide, heading, Fitted(slide, heading with { Text = retitled })));
 
-            if ((slide.Placeholder(PlaceholderRole.Body) ?? slide.Placeholder(PlaceholderRole.Subtitle)) is not { } placeholder) continue;
-            var before = placeholder.Text;
-            var after = Levelled(_lines.Merge(before, [.. body.Select(line => line.Text)]), body);
-            if (ReferenceEquals(after, before)) continue;
-            swaps.Add((slide, placeholder, Fitted(slide, placeholder with { Text = after })));
+            foreach (var (placeholder, part) in _bodies.Split(slide, body))
+            {
+                var before = placeholder.Text;
+                var after = part.Count == 0 && before.IsEmpty ? before : Levelled(_lines.Merge(before, [.. part.Select(line => line.Text)]), part);
+                if (ReferenceEquals(after, before)) continue;
+                swaps.Add((slide, placeholder, Fitted(slide, placeholder with { Text = after })));
+            }
         }
         if (swaps.Count == 0) return;
 

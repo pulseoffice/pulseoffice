@@ -31,30 +31,40 @@ public sealed class FixedStatusAggregates : IStatusAggregates
 
 public sealed class SettingsStatusAggregates(ISettingsService settings) : IStatusAggregates
 {
-    public StatusAggregate Shown => (StatusAggregate)settings.Get<int>(StatusAggregateSettings.Key);
+    public StatusAggregate Shown => StatusAggregateSettings.All
+        .Where(aggregate => settings.Get<bool>(StatusAggregateSettings.KeyOf(aggregate)))
+        .Aggregate(StatusAggregate.None, (shown, aggregate) => shown | aggregate);
 
-    public void Toggle(StatusAggregate aggregate) => settings.Set(StatusAggregateSettings.Key, (int)(Shown ^ aggregate));
+    public void Toggle(StatusAggregate aggregate)
+    {
+        foreach (var single in StatusAggregateSettings.All.Where(single => aggregate.HasFlag(single)))
+        {
+            var key = StatusAggregateSettings.KeyOf(single);
+            settings.Set(key, !settings.Get<bool>(key));
+        }
+    }
 }
 
 public sealed class StatusAggregateSettings : ISettingsProvider
 {
-    public const string Key = "ledger.status.aggregates";
+    public const string KeyPrefix = "ledger.status.aggregates.";
 
     public const StatusAggregate Default = StatusAggregate.Average | StatusAggregate.Count | StatusAggregate.Sum;
 
+    public static readonly IReadOnlyList<StatusAggregate> All =
+        [StatusAggregate.Average, StatusAggregate.Count, StatusAggregate.NumericalCount, StatusAggregate.Minimum, StatusAggregate.Maximum, StatusAggregate.Sum];
+
+    public static string KeyOf(StatusAggregate aggregate) =>
+        KeyPrefix + char.ToLowerInvariant(aggregate.ToString()[0]) + aggregate.ToString()[1..];
+
     public IEnumerable<SettingDefinition> GetSettings() =>
-    [
-        new()
+        All.Select(aggregate => new SettingDefinition
         {
-            Key = Key,
-            Kind = SettingKind.Integer,
-            DefaultValue = (int)Default,
-            Minimum = 0,
-            Maximum = 63,
+            Key = KeyOf(aggregate),
+            Kind = SettingKind.Boolean,
+            DefaultValue = Default.HasFlag(aggregate),
             Category = "documents/spreadsheets",
             Module = ModuleKind.Sheets,
             IsAdvanced = true,
-            Keywords = ["status", "sum", "average", "count", "minimum", "maximum"],
-        },
-    ];
+        });
 }

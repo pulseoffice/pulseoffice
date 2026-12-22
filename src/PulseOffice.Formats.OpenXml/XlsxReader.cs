@@ -159,9 +159,11 @@ public sealed class XlsxReader
                 workbook.NamedStyles.Define(builtIn?.Name ?? name, style with { NumberFormatId = NumberFormatIdOf(workbook, numberCodes, style.NumberFormatId) },
                     builtIn?.Parent, builtIn is not null, declared);
             }
+            var cellStyles = _styles.ReadStyles(stylesheet).Select(style => style with { NumberFormatId = NumberFormatIdOf(workbook, numberCodes, style.NumberFormatId) }).ToList();
+            if (cellStyles.Count > 0) workbook.Styles.ReplaceDefault(cellStyles[0]);
             var context = new XlsxReadContext(
                 workbook, _strings.Read(workbookPart),
-                [.. _styles.ReadStyles(stylesheet).Select(style => style with { NumberFormatId = NumberFormatIdOf(workbook, numberCodes, style.NumberFormatId) }).Select(workbook.Styles.Intern)],
+                [.. cellStyles.Select(workbook.Styles.Intern)],
                 _styles.ReadStyleNames(stylesheet), stylesheet, diagnostics)
             {
                 DynamicArrays = new XlsxDynamicArrays().DynamicCells(workbookPart),

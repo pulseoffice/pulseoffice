@@ -35,7 +35,7 @@ public enum ReopenAnswer { NotNow, Reopen, Always, Never }
 
 public interface IWorkSessionPrompts
 {
-    Task<ReopenAnswer> AskReopenAsync(int count, CancellationToken ct = default);
+    Task<ReopenAnswer> AskReopenAsync(int count, bool afterCrash, CancellationToken ct = default);
 
     Task<string?> AskNameAsync(IReadOnlyList<string> existing, CancellationToken ct = default);
 
@@ -44,11 +44,11 @@ public interface IWorkSessionPrompts
 
 public sealed class WorkSessionPrompts(IDialogService dialogs, ITextCatalog texts) : IWorkSessionPrompts
 {
-    public async Task<ReopenAnswer> AskReopenAsync(int count, CancellationToken ct = default)
+    public async Task<ReopenAnswer> AskReopenAsync(int count, bool afterCrash, CancellationToken ct = default)
     {
         var view = new ChoicePromptView(
             texts["session.reopen.question"],
-            texts.Format("session.reopen.explanation", count),
+            texts.Format(afterCrash ? "session.reopen.explanation.crash" : "session.reopen.explanation", count),
             [
                 new PromptChoice(texts["session.reopen.yes"], ReopenAnswer.Reopen, IsDefault: true),
                 new PromptChoice(texts["session.reopen.always"], ReopenAnswer.Always),
@@ -118,6 +118,8 @@ public sealed class WorkSessionCoordinator(
     IStatusBarService status,
     ITextCatalog texts,
     IWorkSessionRecorder recorder,
+    IDocumentWindowPlacement placement,
+    IRunMarker marker,
     ILogger<WorkSessionCoordinator> logger) : IWorkSessions, IQuitListener
 {
     private bool _recordedAtQuit;
@@ -134,9 +136,9 @@ public sealed class WorkSessionCoordinator(
 
     public void RecordLast()
     {
-        var paths = open.Current();
-        store.RememberLast(paths);
-        logger.LogInformation("Work session recorded at exit: {Count} documents", paths.Count);
+        var windows = open.ByWindow();
+        store.RememberLast(windows);
+        logger.LogInformation("Work session recorded at exit: {Count} documents in {Windows} windows", windows.Sum(window => window.Count), windows.Count);
     }
 
     public async Task OfferLastAsync(bool startupOpenedFiles, CancellationToken ct = default)
@@ -154,6 +156,7 @@ public sealed class WorkSessionCoordinator(
     private async Task OfferAsync(bool startupOpenedFiles, CancellationToken ct)
     {
         var already = open.Current().ToHashSet(StringComparer.Ordinal);
+        var windows = store.LastWindows;
         var last = store.Last.Where(files.Exists).Where(path => !already.Contains(path)).ToList();
         if (last.Count == 0 || startupOpenedFiles) return;
         var mode = settings.Get<string>(WorkSessionSettingKeys.Reopen);
@@ -161,16 +164,17 @@ public sealed class WorkSessionCoordinator(
         store.RememberLast([]);
         if (mode != WorkSessionSettingKeys.Always)
         {
-            var answer = await prompts.AskReopenAsync(last.Count, ct).ConfigureAwait(true);
+            var answer = await prompts.AskReopenAsync(last.Count, marker.PreviousRunCrashed, ct).ConfigureAwait(true);
             if (answer == ReopenAnswer.Always) settings.Set(WorkSessionSettingKeys.Reopen, WorkSessionSettingKeys.Always);
             if (answer == ReopenAnswer.Never) settings.Set(WorkSessionSettingKeys.Reopen, WorkSessionSettingKeys.Never);
             if (answer is ReopenAnswer.NotNow or ReopenAnswer.Never)
             {
-                store.RememberLast(last);
+                store.RememberLast(windows);
                 return;
             }
         }
         await OpenAllAsync(last, ct).ConfigureAwait(true);
+        placement.Place(windows);
     }
 
     public async Task<bool> SaveCurrentAsync(CancellationToken ct = default)

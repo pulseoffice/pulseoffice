@@ -329,7 +329,7 @@ public sealed class DeckTableCommands(
 
     private DataTableObject InsertColumnLeft(DataTableObject table) =>
         structure.InsertColumn(table, Columns(table) is { } columns ? columns.First : 0,
-            new DataColumn($"{texts["deck.table.column"]} {table.Snapshot.Columns.Count + 1}", DataValueKind.Text));
+            new DataColumn(string.Empty, DataValueKind.Text));
 
     private bool CanRemoveRows(DataTableObject table)
     {
@@ -358,7 +358,7 @@ public sealed class DeckTableCommands(
         var snapshot = table.Snapshot;
         var at = Columns(table) is { } columns ? columns.Last + 1 : snapshot.Columns.Count;
         return structure.InsertColumn(table, at,
-            new DataColumn($"{texts["deck.table.column"]} {snapshot.Columns.Count + 1}", DataValueKind.Text));
+            new DataColumn(string.Empty, DataValueKind.Text));
     }
 
     private DataTableObject RemoveColumn(DataTableObject table)

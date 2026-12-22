@@ -37,7 +37,7 @@ public sealed class DeckActions
             refit ?? new FreeformRefit(), optionGroups ?? new PulseOffice.Document.Forms.OptionGroups(),
             behaviourCloning ?? new ElementBehaviourCloning(), tableFrames ?? new Rendering.StoredTableFrames());
         var textSplice = splice ?? new TextEditSplice();
-        _text = new DeckTextActions(deck, texts, _recorder, textSplice, new ParagraphLineMerge(textSplice), new DeckElementTextRewrite());
+        _text = new DeckTextActions(deck, texts, _recorder, textSplice, new ParagraphLineMerge(textSplice), new DeckElementTextRewrite(), new OutlinePlaceholders());
         _design = new DeckDesignActions(deck, texts, _recorder, styleRelinker ?? new GraphicStyleRelinker());
         _layouts = new DeckLayoutActions(deck, history, texts, _recorder, slides, layoutCatalog ?? new SlideLayoutCatalog(), _slides, _design);
     }
@@ -283,6 +283,9 @@ public sealed class DeckActions
 
     public void SetHeaderFooter(HeaderFooterSettings settings) =>
         _show.SetHeaderFooter(settings);
+
+    public void SetSlideHeaderFooter(Slide slide, HeaderFooterSettings settings) =>
+        _show.SetSlideHeaderFooter(slide, settings);
 
     public void SetShowSetup(ShowSetup setup) =>
         _show.SetShowSetup(setup);

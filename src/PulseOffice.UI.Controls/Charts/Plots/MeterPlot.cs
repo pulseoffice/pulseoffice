@@ -154,7 +154,7 @@ public sealed class MeterPlot : ChartPlotBase
                 var fraction = range <= 0 ? 0.5 : (cell - minimum) / range;
 
                 frame.Context.FillRectangle(
-                    new SolidColorBrush(FieldColour(fraction)),
+                    new SolidColorBrush(FieldColour(fraction, frame.Data)),
                     new Rect(
                         frame.Plot.X + cellWidth * column,
                         frame.Plot.Y + cellHeight * row,
@@ -200,7 +200,7 @@ public sealed class MeterPlot : ChartPlotBase
                     foreach (var corner in corners.Skip(1)) sink.LineTo(corner);
                     sink.EndFigure(true);
                 }
-                frame.Context.DrawGeometry(new SolidColorBrush(FieldColour(average)), pen, geometry);
+                frame.Context.DrawGeometry(new SolidColorBrush(FieldColour(average, frame.Data)), pen, geometry);
             }
     }
 

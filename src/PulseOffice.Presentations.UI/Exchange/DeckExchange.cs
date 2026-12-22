@@ -37,7 +37,8 @@ public sealed class DeckExchange(
     IExchangePictures taken,
     PulseOffice.UI.Controls.Objects.IRangePictures rangePictures,
     IRangeDigests digests,
-    PulseOffice.Drawing.Assets.IImageExtents extents) : IExchangeParticipant
+    PulseOffice.Drawing.Assets.IImageExtents extents,
+    PulseOffice.Data.UI.ITableWordFit wordFit) : IExchangeParticipant
 {
     private const int PasteOffset = 200;
     private const double FreeFontSize = 18;
@@ -133,10 +134,10 @@ public sealed class DeckExchange(
             case ExchangePasteMode.Objects when package.Content is ObjectsContent content:
                 return PlaceForeign(target, slide, Elements(target.Deck, slide, content.Objects, aim));
             case ExchangePasteMode.Table when (package.Content as CellRangeContent ?? htmlTables.Grid(package)) is { } grid:
-                var table = grids.Table(grid, target.Deck.NextId());
+                var table = wordFit.Widen(grids.Table(grid, target.Deck.NextId()), System.Globalization.CultureInfo.CurrentCulture);
                 return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(table, table.NaturalSize)], aim), 0, 0, []);
             case ExchangePasteMode.LinkedTable when package.Content is CellRangeContent { Source: { } link } linkedGrid:
-                var linked = grids.Table(linkedGrid, target.Deck.NextId()) with { RangeLink = link with { Digest = digests.Of(linkedGrid) } };
+                var linked = wordFit.Widen(grids.Table(linkedGrid, target.Deck.NextId()), System.Globalization.CultureInfo.CurrentCulture) with { RangeLink = link with { Digest = digests.Of(linkedGrid) } };
                 return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(linked, linked.NaturalSize)], aim), 0, 0, []);
             case ExchangePasteMode.LinkedPicture when package.Content is CellRangeContent { Source: { } origin }:
                 if (rangePictures.Take(package) is not { } drawn

@@ -113,6 +113,24 @@ internal sealed class ChartPalette
             : new C.ChartShapeProperties(new A.SolidFill(new A.RgbColorModelHex { Val = hex }));
     }
 
+    public C.ChartShapeProperties Accent(int index, bool line)
+    {
+        var accent = new A.SchemeColor { Val = Accents[index % Accents.Length] };
+        return line
+            ? new C.ChartShapeProperties(new A.Outline(new A.SolidFill(accent)) { Width = 28575 })
+            : new C.ChartShapeProperties(new A.SolidFill(accent));
+    }
+
+    public IEnumerable<C.DataPoint> AccentPoints(int count) =>
+        Enumerable.Range(0, count).Select(i => new C.DataPoint(
+            new C.Index { Val = (uint)i }, new C.Bubble3D { Val = false }, Accent(i, false)));
+
+    private static readonly A.SchemeColorValues[] Accents =
+    [
+        A.SchemeColorValues.Accent1, A.SchemeColorValues.Accent2, A.SchemeColorValues.Accent3,
+        A.SchemeColorValues.Accent4, A.SchemeColorValues.Accent5, A.SchemeColorValues.Accent6,
+    ];
+
     public bool IsAutomatic(int index, string colour) =>
         index >= 0 && string.Equals(colour.TrimStart('#'), _colours[index % _colours.Length], StringComparison.OrdinalIgnoreCase);
 
@@ -121,9 +139,11 @@ internal sealed class ChartPalette
             new C.Index { Val = (uint)i }, new C.Bubble3D { Val = false }, Fill(i)));
 }
 
-internal sealed class ChartSpaceBuilder(ChartFamilies families)
+internal sealed class ChartSpaceBuilder(ChartFamilies families, bool themedSeries = false)
 {
     private readonly ChartPalette _palette = new();
+
+    private readonly PulseOffice.Charts.ChartPalette _standard = new();
 
     private const uint CategoryAxis = 111111111u;
     private const uint ValueAxis = 222222222u;
@@ -157,8 +177,11 @@ internal sealed class ChartSpaceBuilder(ChartFamilies families)
                 series.AppendChild(new C.Index { Val = (uint)index });
                 series.AppendChild(new C.Order { Val = (uint)index });
                 series.AppendChild(source.Name(index, definition.ExplicitSeriesName(index) ?? data.Series[index].Name));
-                series.AppendChild(family.ColoursPoints ? _palette.Fill(index) : _palette.Solid(definition.SeriesColor(index), family.DrawsLines(type) || definition.IsLineSeries(index, data.Series.Count), index));
-                if (family.ColoursPoints) series.Append(_palette.Points(data.Categories.Count));
+                var lined = family.DrawsLines(type) || definition.IsLineSeries(index, data.Series.Count);
+                series.AppendChild(themedSeries && definition.ExplicitSeriesColor(index) is null
+                    ? _palette.Accent(index, lined && !family.ColoursPoints)
+                    : family.ColoursPoints ? _palette.Fill(index) : _palette.Solid(definition.SeriesColor(index, _standard), lined, index));
+                if (family.ColoursPoints) series.Append(themedSeries ? _palette.AccentPoints(data.Categories.Count) : _palette.Points(data.Categories.Count));
                 if (definition.ShowDataLabels) series.AppendChild(_labels.Write(definition.DataLabels, series));
                 series.Append(family.Data(source, data, bundle));
                 family.Finish(series, definition with { Type = type });
@@ -345,7 +368,7 @@ internal sealed class ModelSeriesSlots
         [.. series.SelectMany(element => element is C.BubbleChartSeries ? [null, element, null] : new OpenXmlCompositeElement?[] { element })];
 }
 
-internal sealed class ExplicitSeriesColours
+internal sealed class ExplicitSeriesColours(bool themedSeries = false)
 {
     private readonly ChartThemeColours _themes = new();
     private readonly ChartFillColour _fills = new();
@@ -359,7 +382,7 @@ internal sealed class ExplicitSeriesColours
         var scheme = _themes.For(first);
         var style = _styles.Style(first.Ancestors<C.ChartSpace>().FirstOrDefault());
         var count = slots.Count(element => element is not null);
-        var colours = slots.Select((series, slot) => series is null ? null
+        var colours = slots.Select((series, slot) => series is null || themedSeries && AutomaticAccent(series, Order(series, slots, slot)) ? null
             : Colour(series, scheme) ?? (Unfilled(series) ? _styles.Automatic(Order(series, slots, slot), count, style, scheme) : null)).ToList();
         return colours.Any(colour => colour is not null) ? colours : null;
     }
@@ -372,6 +395,14 @@ internal sealed class ExplicitSeriesColours
     private bool Lined(OpenXmlCompositeElement series) =>
         series is C.LineChartSeries or C.ScatterChartSeries
         || series is C.RadarChartSeries && (series.Parent as C.RadarChart)?.GetFirstChild<C.RadarStyle>()?.Val?.Value != C.RadarStyleValues.Filled;
+
+    private bool AutomaticAccent(OpenXmlCompositeElement series, int order)
+    {
+        var properties = series.GetFirstChild<C.ChartShapeProperties>();
+        var owner = Lined(series) ? (OpenXmlCompositeElement?)properties?.GetFirstChild<A.Outline>() : properties;
+        return owner?.GetFirstChild<A.SolidFill>()?.GetFirstChild<A.SchemeColor>() is { HasChildren: false } accent
+            && accent.Val?.InnerText == $"accent{order % 6 + 1}";
+    }
 
     private bool Unfilled(OpenXmlCompositeElement series)
     {
@@ -462,12 +493,12 @@ internal sealed class DeclaredChartType
             .FirstOrDefault(type => type is not null);
 }
 
-internal sealed class ChartSpaceReader(ChartFamilies families, PulseOffice.Formats.OpenXml.DrawingML.IDrawingPlainText plainText)
+internal sealed class ChartSpaceReader(ChartFamilies families, PulseOffice.Formats.OpenXml.DrawingML.IDrawingPlainText plainText, bool themedSeries = false)
 {
     private readonly DeclaredChartType _declared = new();
 
     private readonly ExplicitSeriesNames _names = new();
-    private readonly ExplicitSeriesColours _colours = new();
+    private readonly ExplicitSeriesColours _colours = new(themedSeries);
     private readonly ModelSeriesSlots _slots = new();
     private readonly OoxmlAxisScales _scales = new();
     private readonly OoxmlDataLabels _labels = new();

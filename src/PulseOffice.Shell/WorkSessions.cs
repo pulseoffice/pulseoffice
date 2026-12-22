@@ -10,9 +10,11 @@ public interface IWorkSessionStore
 {
     IReadOnlyList<string> Last { get; }
 
+    IReadOnlyList<IReadOnlyList<string>> LastWindows { get; }
+
     IReadOnlyList<WorkSession> Named { get; }
 
-    void RememberLast(IReadOnlyList<string> paths);
+    void RememberLast(IReadOnlyList<IReadOnlyList<string>> windows);
 
     void Save(WorkSession session);
 
@@ -36,7 +38,12 @@ public sealed class JsonWorkSessionStore : IWorkSessionStore
 
     public IReadOnlyList<string> Last
     {
-        get { lock (_gate) return _stored.Last; }
+        get { lock (_gate) return [.. _stored.Windows.SelectMany(window => window).Distinct(StringComparer.Ordinal)]; }
+    }
+
+    public IReadOnlyList<IReadOnlyList<string>> LastWindows
+    {
+        get { lock (_gate) return _stored.Windows; }
     }
 
     public IReadOnlyList<WorkSession> Named
@@ -44,11 +51,19 @@ public sealed class JsonWorkSessionStore : IWorkSessionStore
         get { lock (_gate) return [.. _stored.Named.OrderBy(session => session.Name, StringComparer.CurrentCultureIgnoreCase)]; }
     }
 
-    public void RememberLast(IReadOnlyList<string> paths)
+    public void RememberLast(IReadOnlyList<IReadOnlyList<string>> windows)
     {
-        ArgumentNullException.ThrowIfNull(paths);
-        lock (_gate) _stored = _stored with { Last = [.. paths.Distinct(StringComparer.Ordinal)] };
+        ArgumentNullException.ThrowIfNull(windows);
+        lock (_gate) _stored = _stored with { Last = null, Windows = Grouped(windows) };
         Write();
+    }
+
+    private static IReadOnlyList<IReadOnlyList<string>> Grouped(IEnumerable<IReadOnlyList<string>?> windows)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        return [.. windows
+            .Select(window => (IReadOnlyList<string>)[.. (window ?? []).Where(path => !string.IsNullOrWhiteSpace(path) && seen.Add(path))])
+            .Where(window => window.Count > 0)];
     }
 
     public void Save(WorkSession session)
@@ -82,9 +97,10 @@ public sealed class JsonWorkSessionStore : IWorkSessionStore
             if (!File.Exists(_path)) return Stored.Empty;
             var read = JsonSerializer.Deserialize<Stored>(File.ReadAllText(_path));
             return read is null ? Stored.Empty : new Stored(
-                [.. (read.Last ?? []).Where(path => !string.IsNullOrWhiteSpace(path))],
+                null,
                 [.. (read.Named ?? []).Where(session => !string.IsNullOrWhiteSpace(session.Name))
-                    .Select(session => session with { Paths = [.. (session.Paths ?? []).Where(path => !string.IsNullOrWhiteSpace(path))] })]);
+                    .Select(session => session with { Paths = [.. (session.Paths ?? []).Where(path => !string.IsNullOrWhiteSpace(path))] })],
+                Grouped([.. read.Windows ?? [], read.Last ?? []]));
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or NotSupportedException)
         {
@@ -111,24 +127,33 @@ public sealed class JsonWorkSessionStore : IWorkSessionStore
     }
 
     private sealed record Stored(
-        [property: JsonPropertyName("last")] IReadOnlyList<string> Last,
-        [property: JsonPropertyName("named")] IReadOnlyList<WorkSession> Named)
+        [property: JsonPropertyName("last"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Last,
+        [property: JsonPropertyName("named")] IReadOnlyList<WorkSession> Named,
+        [property: JsonPropertyName("lastWindows")] IReadOnlyList<IReadOnlyList<string>> Windows)
     {
-        public static Stored Empty { get; } = new([], []);
+        public static Stored Empty { get; } = new(null, [], []);
     }
 }
 
 public interface IOpenDocumentPaths
 {
     IReadOnlyList<string> Current();
+
+    IReadOnlyList<IReadOnlyList<string>> ByWindow();
 }
 
 public sealed class WindowOpenDocumentPaths(IShellWindowFocus focus) : IOpenDocumentPaths
 {
-    public IReadOnlyList<string> Current() =>
-        [.. focus.Scopes
-            .SelectMany(scope => scope.Workspace.Documents)
-            .Where(document => !document.IsLoading && !document.IsHostBound && document.Path is { Length: > 0 })
-            .Select(document => document.Path!)
-            .Distinct(StringComparer.Ordinal)];
+    public IReadOnlyList<string> Current() => [.. ByWindow().SelectMany(window => window)];
+
+    public IReadOnlyList<IReadOnlyList<string>> ByWindow()
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        return [.. focus.Scopes
+            .Select(scope => (IReadOnlyList<string>)[.. scope.Workspace.Documents
+                .Where(document => !document.IsLoading && !document.IsHostBound && document.Path is { Length: > 0 })
+                .Select(document => document.Path!)
+                .Where(seen.Add)])
+            .Where(window => window.Count > 0)];
+    }
 }

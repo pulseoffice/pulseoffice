@@ -243,6 +243,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         PulseOffice.UI.Controls.Links.ILinkTips? linkTips = null,
         PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys? nudges = null)
     {
+        Avalonia.Automation.AutomationProperties.SetControlTypeOverride(this, Avalonia.Automation.Peers.AutomationControlType.Pane);
         _menuKey = menuKey ?? new ContextMenuKey();
         _contextMenus = contextMenus;
 

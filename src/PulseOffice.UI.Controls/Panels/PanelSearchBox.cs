@@ -12,6 +12,8 @@ namespace PulseOffice.UI.Controls.Panels;
 public sealed class PanelSearchBox : UserControl
 {
     private readonly TextBox _box;
+
+    public TextBox Input => _box;
     private readonly Button _clear;
 
     public PanelSearchBox(IIconCatalog icons, string placeholder)
@@ -69,6 +71,8 @@ public sealed class PanelSearchBox : UserControl
     }
 
     public void Clear() => _box.Text = string.Empty;
+
+    public bool FocusQuery() => _box.Focus(Avalonia.Input.NavigationMethod.Tab);
 
     private Control Icon(IIconCatalog icons, string key, double size) =>
         icons.Find(key) is { } geometry

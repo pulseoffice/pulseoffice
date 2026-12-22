@@ -28,7 +28,7 @@ internal sealed class PageStyleBuilder(OdfUnits units, SmilTransitionMapper tran
         if (slide.Hidden) properties.Add(new XAttribute(Presentation + "visibility", "hidden"));
         if (!slide.ShowMasterBackground) properties.Add(new XAttribute(Presentation + "background-visible", "false"));
         if (!slide.ShowMasterObjects) properties.Add(new XAttribute(Presentation + "background-objects-visible", "false"));
-        if (session.Deck.HeaderFooter.Any) new OdfHeaderFooter().Display(properties, session.Deck.HeaderFooter, slide);
+        if (session.Deck.HeaderFooter.Any || slide.HeaderFooter is not null) new OdfHeaderFooter().Display(properties, session.Deck.HeaderFooter, slide);
 
         var name = $"dp{number}";
         session.AddStyle(new XElement(Style + "style",
@@ -161,6 +161,9 @@ internal sealed class SeedStyleBuilder(OdfUnits units, OdfTextFrameWriter frames
                 new XAttribute(Fo + "font-weight", seed.Bold ? "bold" : "normal"),
                 new XAttribute(Fo + "font-style", seed.Italic ? "italic" : "normal"),
                 new XAttribute(Fo + "font-family", seed.MajorFont ? theme.Fonts.Major : theme.Fonts.Minor),
-                new XAttribute(Fo + "color", units.Hex(seed.Color ?? theme.Colors.Resolve(seed.ColorRole ?? ColorRole.Text)))));
+                new XAttribute(Fo + "color", units.Hex(seed.Color ?? theme.Colors.Resolve(seed.ColorRole ?? ColorRole.Text))),
+                seed.Color is null && seed.ColorRole is { } role ? new XAttribute(SeedRole, role.ToString()) : null));
     }
+
+    public static readonly XName SeedRole = XNamespace.Get("urn:pulseoffice:presentation-master") + "color-role";
 }

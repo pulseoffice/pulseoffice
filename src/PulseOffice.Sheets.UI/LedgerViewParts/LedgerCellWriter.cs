@@ -52,7 +52,7 @@ internal sealed class LedgerCellWriter(
         cell.HasFormula && sheet.Protection.IsEnabled && workbook.Styles.Get(sheet.StyleIdAt(address)).HideFormula ? string.Empty
         : cell.HasFormula
         ? Formulas?.ToDisplay(cell.Formula!, FormulaLanguage) ?? cell.Formula!
-        : EditTexts.Value(cell.Value, workbook.NumberFormats.CodeOf(workbook.Styles.Get(sheet.StyleIdAt(address)).NumberFormatId));
+        : EditTexts.Value(cell.Value, workbook.NumberFormats.CodeOf(workbook.Styles.Get(sheet.StyleIdAt(address)).NumberFormatId), workbook.Calculation.DateEpoch);
 
     public void Write(string text, CellAddress address, int sheetIndex)
     {

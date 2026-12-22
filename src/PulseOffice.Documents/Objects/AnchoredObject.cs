@@ -193,6 +193,14 @@ public sealed class AnchoredObject(string id, ObjectAnchor anchor, AnchoredConte
 
     public Margins WrapSpacing { get; set; } = Margins.Zero;
 
+    public static Margins SideWrapSpacing { get; } = new(Twip.FromPoints(9), Twip.Zero, Twip.FromPoints(9), Twip.Zero);
+
+    public void WrapText(WrapMode mode)
+    {
+        if (Wrap != mode && WrapSpacing == Margins.Zero && mode is WrapMode.Left or WrapMode.Right or WrapMode.Parallel or WrapMode.Optimal) WrapSpacing = SideWrapSpacing;
+        Wrap = mode;
+    }
+
     public string? StyleName { get; set; }
 
     public string? Name { get; set; }

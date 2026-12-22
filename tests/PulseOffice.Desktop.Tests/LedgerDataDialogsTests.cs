@@ -409,5 +409,7 @@ public sealed class LedgerDataDialogsTests(HeadlessDesktopSession headless)
         }
 
         public string? ChangeSource(string pivotId, string reference) => null;
+
+        public TimeSpan LastPivotTime => TimeSpan.Zero;
     }
 }

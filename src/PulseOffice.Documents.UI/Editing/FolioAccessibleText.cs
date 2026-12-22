@@ -13,7 +13,7 @@ public sealed class FolioAccessibleText : IAccessibleSurface
         _editor.Changed += (_, _) => AccessibleValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public AutomationControlType AccessibleRole => AutomationControlType.Document;
+    public AutomationControlType AccessibleRole => AutomationControlType.Edit;
 
     public string AccessibleValue => _editor.HasSelection ? _editor.SelectedText() : _editor.CurrentParagraph().Text;
 

@@ -9,6 +9,8 @@ public interface ICellEditText
     string Number(double number, string formatCode);
 
     string Value(CellValue value, string formatCode);
+
+    string Value(CellValue value, string formatCode, DateOnly epoch);
 }
 
 public sealed class CellEditText(ISpreadsheetLocale locale, INumberFormatParser parser, IDateEpoch epochs) : ICellEditText
@@ -21,15 +23,19 @@ public sealed class CellEditText(ISpreadsheetLocale locale, INumberFormatParser 
     {
     }
 
-    public string Value(CellValue value, string formatCode) => value.Kind switch
+    public string Value(CellValue value, string formatCode) => Value(value, formatCode, epochs.Current);
+
+    public string Value(CellValue value, string formatCode, DateOnly epoch) => value.Kind switch
     {
-        ValueKind.Number => Number(value.AsNumber(), formatCode),
+        ValueKind.Number => Number(value.AsNumber(), formatCode, epoch),
         ValueKind.Boolean => new CultureBooleanNames(locale.Culture).Name(value.AsBoolean()),
         ValueKind.Error => new CultureErrorNames(locale.Culture).Name(value.Error),
         _ => value.ToString(),
     };
 
-    public string Number(double number, string formatCode)
+    public string Number(double number, string formatCode) => Number(number, formatCode, epochs.Current);
+
+    private string Number(double number, string formatCode, DateOnly epoch)
     {
         var culture = locale.Culture;
         var plain = number.ToString("R", culture);
@@ -45,7 +51,7 @@ public sealed class CellEditText(ISpreadsheetLocale locale, INumberFormatParser 
         if (!date) return time ? Clock(number) : plain;
         if (number < 0 || number > 2958465) return plain;
 
-        var day = epochs.ToDate(Math.Floor(number));
+        var day = epoch.ToDateTime(TimeOnly.MinValue).AddDays(Math.Floor(number));
         var text = Day(day, culture);
         var fraction = number - Math.Floor(number);
         return time || Math.Round(fraction * 86400) > 0 ? $"{text} {Clock(fraction)}" : text;

@@ -23,6 +23,8 @@ public sealed class Round203PivotKeyboardTests(HeadlessDesktopSession headless)
         public string? Apply(string pivotId, IReadOnlyList<PivotField> fields, PivotTableOptions options) => pivotId;
 
         public string? ChangeSource(string pivotId, string reference) => null;
+
+        public TimeSpan LastPivotTime => TimeSpan.Zero;
     }
 
     [Fact]

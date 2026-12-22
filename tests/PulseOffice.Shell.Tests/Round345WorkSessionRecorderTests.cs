@@ -28,9 +28,10 @@ public sealed class Round345WorkSessionRecorderTests
 
     private sealed class Store : IWorkSessionStore
     {
-        public IReadOnlyList<string> Last { get; private set; } = [];
+        public IReadOnlyList<string> Last => [.. LastWindows.SelectMany(window => window)];
+        public IReadOnlyList<IReadOnlyList<string>> LastWindows { get; private set; } = [];
         public IReadOnlyList<WorkSession> Named => [];
-        public void RememberLast(IReadOnlyList<string> paths) => Last = paths;
+        public void RememberLast(IReadOnlyList<IReadOnlyList<string>> windows) => LastWindows = windows;
         public void Save(WorkSession session) { }
         public bool Delete(string name) => false;
     }

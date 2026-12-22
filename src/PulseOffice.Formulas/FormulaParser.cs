@@ -289,9 +289,8 @@ public sealed class FormulaParser : IFormulaParser
                 MathNode? lower = null;
                 MathNode? upper = null;
 
-                while (_position < _tokens.Count && _tokens[_position].Kind == TokenKind.Script)
+                while (_position < _tokens.Count && LimitOf(_tokens[_position]) is { } script)
                 {
-                    var script = _tokens[_position].Text;
                     _position++;
 
                     var value = ParseTerm() ?? MathRow.Empty;
@@ -545,5 +544,13 @@ public sealed class FormulaParser : IFormulaParser
                 };
             }
         }
+
+        private static string? LimitOf(Token token) => token switch
+        {
+            { Kind: TokenKind.Script } => token.Text,
+            { Kind: TokenKind.Word, Text: "from" } => "_",
+            { Kind: TokenKind.Word, Text: "to" } => "^",
+            _ => null,
+        };
     }
 }

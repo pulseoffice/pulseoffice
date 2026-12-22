@@ -154,9 +154,13 @@ internal static class CommandingComposition
         services.AddSingleton<IWorkSessionStore>(provider => new JsonWorkSessionStore(
             paths.Configuration("sessions.json"), provider.GetRequiredService<ILoggerFactory>().CreateLogger<JsonWorkSessionStore>()));
         services.AddSingleton<IOpenDocumentPaths, WindowOpenDocumentPaths>();
+        services.AddSingleton<IRunMarker>(provider => new FileRunMarker(
+            paths.Configuration("running.marker"), provider.GetRequiredService<ILoggerFactory>().CreateLogger<FileRunMarker>()));
+        services.AddSingleton<UncleanExitNotice>();
         services.AddSingleton<IRecentFileProbe, RecentFileProbe>();
         services.AddSingleton<IWorkSessionPrompts, WorkSessionPrompts>();
         services.AddSingleton<IWorkSessionRecorder, LiveWorkSessionRecorder>();
+        services.AddSingleton<IDocumentWindowPlacement>(provider => new DocumentWindowPlacement(provider.GetRequiredService<IShellWindowHost>));
         services.AddSingleton<WorkSessionCoordinator>();
         services.AddSingleton<IWorkSessions>(provider => provider.GetRequiredService<WorkSessionCoordinator>());
         services.AddSingleton<IQuitListener>(provider => provider.GetRequiredService<WorkSessionCoordinator>());

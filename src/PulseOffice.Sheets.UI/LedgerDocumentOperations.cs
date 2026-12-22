@@ -79,6 +79,7 @@ public sealed class LedgerDocumentOperations(
     public PrintProfile Print(OpenDocument document) =>
         new(texts["ledger.print.scope"], [texts["ledger.print.scope.all"], texts["ledger.print.scope.active"], texts["ledger.print.scope.selection"]])
         {
+            InitialLayout = 1,
             InitialScaling = ActiveScaling(),
         };
 

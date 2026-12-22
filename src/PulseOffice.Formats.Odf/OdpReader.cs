@@ -189,6 +189,7 @@ public sealed class OdpReader : IPresentationReader
             if (!deck.HeaderFooter.Any && body is not null
                 && new OdfHeaderFooter().Read(body, PageStyles(content), DataStyles(content, styles)) is { } headerFooter)
                 deck.HeaderFooter = headerFooter;
+            if (body is not null) new OdfHeaderFooter().ReadOverrides(body, PageStyles(content), deck);
             new OdfMasterPages().Read(styles, body, deck, _themes, (masterTheme, masterName) => _master.Read(styles, masterTheme, deck.Size, masterName), package.ReadBytes);
             new OdfGraphicStyles().Read(styles, deck);
             _sounds.Read(deck, package.ReadBytes);

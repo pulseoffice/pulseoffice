@@ -78,7 +78,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
         if (_hashes.ShowsHashesWhenWide(presented, style, alignRight) && text.Width > bounds.Width - padding * 2)
         {
             var hash = Layout("#", brush, style.Font).Width;
-            var count = hash > 0 ? Math.Max((int)Math.Floor((bounds.Width - padding * 2) / hash), 1) : 1;
+            var count = _hashes.HashCount(bounds.Width - padding * 2, hash);
             var hashes = Layout(new string('#', count), brush, style.Font);
 
             using (context.PushClip(bounds))

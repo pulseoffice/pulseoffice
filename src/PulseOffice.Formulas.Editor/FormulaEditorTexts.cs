@@ -77,7 +77,6 @@ public sealed class FormulaPrompt(IDialogService dialogs, IFormulaEditorTexts fo
                 TitleKey = titleKey,
                 PreferredWidth = 1120,
                 PreferredHeight = 720,
-                CanCancelWithEscape = false,
             },
             ct).ConfigureAwait(true);
         return source?.Trim() is { Length: > 0 } trimmed ? trimmed : null;

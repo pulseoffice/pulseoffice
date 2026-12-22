@@ -141,9 +141,24 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         editor.AddHandler(TextBox.CuttingToClipboardEvent, (_, _) => DetachCutBlocks(editor), Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
         editor.TextChanged += (_, _) => ReattachCutBlocks(editor.Text ?? string.Empty);
+        editor.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == TextBox.CaretIndexProperty && editor.IsKeyboardFocusWithin) FollowOutlineCaret(editor);
+        };
         _outlineEditor = editor;
 
         return new Border { Child = editor }.Themed(Border.BackgroundProperty, Palette.Keys.Canvas);
+    }
+
+    private void FollowOutlineCaret(DeckOutlineEditor editor)
+    {
+        var text = editor.Text ?? string.Empty;
+        var caret = Math.Clamp(editor.CaretIndex, 0, text.Length);
+        var lines = text[..caret].Replace("\r\n", "\n").Split('\n');
+        var index = lines.Count(line => line.Length == 0 || line[0] is not ('\t' or ' ')) - 1;
+        if (index < 0 || index >= _outlineSlides.Count || index >= _deck.Slides.Count) return;
+        if (_state.Current is { } current && _deck.IndexOf(current) == index) return;
+        _host.GoToSlide(index);
     }
 
     private string BuildOutlineText()

@@ -45,7 +45,7 @@ public sealed class ChartSampleData(ITextCatalog texts) : IChartSampleData
 
     public ChartData For(ChartFamily family, ChartType type) => type == ChartType.StemAndLeaf
         ? new ChartData([.. _leaves.Select((_, index) => (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture))],
-            [new ChartSeries(texts.Format("chart.series.fallback", 1), _leaves) { ColorHex = ChartPalette.For(0) }])
+            [new ChartSeries(texts.Format("chart.series.fallback", 1), _leaves)])
         : For(family);
 
     public ChartData For(ChartFamily family)
@@ -62,7 +62,7 @@ public sealed class ChartSampleData(ITextCatalog texts) : IChartSampleData
         return new ChartData(categories,
         [
             .. Values.Take(count).Select((values, index) =>
-                new ChartSeries(texts.Format("chart.series.fallback", index + 1), values) { ColorHex = ChartPalette.For(index) }),
+                new ChartSeries(texts.Format("chart.series.fallback", index + 1), values)),
         ]);
     }
 

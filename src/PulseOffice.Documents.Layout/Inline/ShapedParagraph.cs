@@ -89,6 +89,8 @@ public enum InlineKind
 
 public sealed record InlineInsertion(int Offset, InlineKind Kind, string Id, string Text, double Width, double Height)
 {
+    public double Descent { get; init; }
+
     public uint? Ink { get; init; }
 
     public bool Underlined { get; init; }

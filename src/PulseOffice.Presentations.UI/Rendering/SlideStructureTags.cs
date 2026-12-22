@@ -60,6 +60,11 @@ public sealed class SlideStructureTags(ISlideTextSegments segments, ITextSegment
             {
                 Alternate = new[] { shape.Description, shape.Title }.FirstOrDefault(text => !string.IsNullOrWhiteSpace(text)),
             },
+            ObjectElement { Content: PulseOffice.Drawing.Shapes.ShapeObject shape } when Described(shape) is null => null,
+            ObjectElement { Content: PulseOffice.Charts.ChartDefinition chart } => new PrintTag(key, PrintRole.Figure, parent)
+            {
+                Alternate = Described(chart) ?? ChartSummary(chart),
+            },
             ObjectElement { Content: var content } => new PrintTag(key, PrintRole.Figure, parent)
             {
                 Alternate = new[] { content.Description, content.Title, content.Name }.FirstOrDefault(text => !string.IsNullOrWhiteSpace(text)),
@@ -67,6 +72,14 @@ public sealed class SlideStructureTags(ISlideTextSegments segments, ITextSegment
             _ => null,
         };
     }
+
+    private string? Described(PulseOffice.Document.Embedding.EmbeddedObject content) =>
+        new[] { content.Description, content.Title }.FirstOrDefault(text => !string.IsNullOrWhiteSpace(text));
+
+    private string? ChartSummary(PulseOffice.Charts.ChartDefinition chart) =>
+        !string.IsNullOrWhiteSpace(chart.ChartTitle) ? chart.ChartTitle
+            : chart.InlineData is { Series.Count: > 0 } data ? string.Join(", ", data.Series.Select(series => series.Name).Where(name => !string.IsNullOrWhiteSpace(name)))
+            : null;
 
     private bool Lettered(PulseOffice.Drawing.Shapes.ShapeObject shape) =>
         shape.Dimension is null

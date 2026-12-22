@@ -42,8 +42,12 @@ public sealed class PresentedChartCellText(PulseOffice.Sheets.Formatting.ICellPr
     }
 }
 
-public sealed class ChartDataExtractor(IChartSeriesNames names, IChartCellText cells, ISelectionWorkArea workArea) : IChartDataExtractor
+public sealed class ChartDataExtractor(IChartSeriesNames names, IChartCellText cells, ISelectionWorkArea workArea, IChartPalette palette) : IChartDataExtractor
 {
+    public ChartDataExtractor(IChartSeriesNames names, IChartCellText cells, ISelectionWorkArea workArea) : this(names, cells, workArea, new ChartPalette())
+    {
+    }
+
     public ChartDataExtractor() : this(new CanonicalSeriesNames())
     {
     }
@@ -58,7 +62,7 @@ public sealed class ChartDataExtractor(IChartSeriesNames names, IChartCellText c
 
     private readonly SeriesLayout _columns = new ColumnSeriesLayout();
     private readonly SeriesLayout _rows = new RowSeriesLayout();
-    private readonly SeriesSourceReader _sources = new(new ChartSourceReferences(), names, cells, workArea);
+    private readonly SeriesSourceReader _sources = new(new ChartSourceReferences(), names, cells, workArea, palette);
     private readonly ChartTableSources _tables = new();
 
     public ChartData Extract(Workbook workbook, ChartDefinition definition, bool visibleOnly = false)
@@ -77,7 +81,7 @@ public sealed class ChartDataExtractor(IChartSeriesNames names, IChartCellText c
         if ((workArea.Bound(whole, null) ?? workArea.Bound(whole, sheet.UsedRange())) is not { } range) return ChartData.Empty;
 
         var layout = definition.SeriesInColumns ? _columns : _rows;
-        return layout.Read(new SheetGrid(workbook, sheet, visibleOnly, cells), names, range, layout.Fit(definition, range));
+        return layout.Read(new SheetGrid(workbook, sheet, visibleOnly, cells), names, palette, range, layout.Fit(definition, range));
     }
 }
 
@@ -98,7 +102,7 @@ internal sealed class SheetGrid(Workbook workbook, Worksheet sheet, bool visible
 
 internal abstract class SeriesLayout
 {
-    public ChartData Read(SheetGrid grid, IChartSeriesNames names, CellRange range, ChartDefinition definition)
+    public ChartData Read(SheetGrid grid, IChartSeriesNames names, IChartPalette palette, CellRange range, ChartDefinition definition)
     {
         var firstValue = FirstValue(range, definition);
         var indices = Enumerable.Range(firstValue, Math.Max(0, LastValue(range) - firstValue + 1))
@@ -116,7 +120,7 @@ internal abstract class SeriesLayout
 
             series.Add(new ChartSeries(string.IsNullOrWhiteSpace(name) ? names.Fallback(ordinal + 1) : name, values)
             {
-                ColorHex = definition.SeriesColor(ordinal),
+                ColorHex = definition.SeriesColor(ordinal, palette),
             });
         }
 

@@ -205,9 +205,8 @@ internal sealed class ObjectFlow(PaginationRun pagination, PaginationRequest req
     {
         foreach (var run in box.Line.Runs.Where(run => run.Kind == GlyphRunKind.Object && run.ObjectId is not null).ToList())
         {
-            var height = run.Ascent;
             var item = request.Object(run.ObjectId!);
-            var rect = new LayoutRect(box.Left + run.X, box.Baseline - height, run.Width, height);
+            var rect = new LayoutRect(box.Left + run.X, box.Baseline - run.Ascent, run.Width, run.Ascent + run.Descent);
             var content = item is null ? [] : FrameContent(item.Id, rect);
             _objects.Add(new ObjectBox(run.ObjectId!, rect, ObjectLayer.Inline)
             {

@@ -38,7 +38,7 @@ internal sealed class OdpPageWriter(
             new XAttribute(Draw + "style-name", pageStyles.Build(slide, number, session)),
             new XAttribute(Draw + "master-page-name", new OdfMasterPages().NameOf(session.Deck, slide)),
             new XAttribute(Presentation + "presentation-page-layout-name", layouts.OdfName(slide.Layout)));
-        if (session.Deck.HeaderFooter.Any) _headerFooter.Use(page, session.Deck.HeaderFooter);
+        if (session.Deck.HeaderFooter.Any || slide.HeaderFooter is { Any: true }) _headerFooter.Use(page, session.Deck.HeaderFooter, slide, number - 1);
         _layoutCatalog.WriteSlide(page, session.Deck.MasterOf(slide), slide);
         _sections.Write(page, slide, session.Deck);
 
@@ -176,6 +176,7 @@ internal sealed class OdpContentBuilder(
     {
         var presentation = new XElement(Office + "presentation");
         if (session.Deck.HeaderFooter.Any) presentation.Add(new OdfHeaderFooter().Declarations(session.Deck.HeaderFooter, session.AutomaticStyles));
+        presentation.Add(new OdfHeaderFooter().SlideDeclarations(session.Deck.HeaderFooter, session.Deck.Slides));
         for (var index = 0; index < session.Deck.Slides.Count; index++)
             presentation.Add(pages.Write(session.Deck.Slides[index], index + 1, session));
 
@@ -318,8 +319,6 @@ internal sealed class OdpFidelityRules
         new FidelityRule<PulseOffice.Presentations.Presentation>(deck => Objects(deck).Any(o => o.Content is PulseOffice.Drawing.Assets.RasterImageObject image
                 && image.Filter is not (PulseOffice.Drawing.Assets.ImageFilter.None or PulseOffice.Drawing.Assets.ImageFilter.Grayscale)),
             Diagnostic.Info("ODP015", "Image filters other than grayscale have no cross-format native representation and are shown on screen only; grayscale and crop round-trip.")),
-        new FidelityRule<PulseOffice.Presentations.Presentation>(_ => true,
-            Diagnostic.Info("ODP010", "Theme colour roles degrade to absolute colours and theme major/minor fonts to font names in ODP; the theme itself is not preserved.")),
         new FidelityRule<PulseOffice.Presentations.Presentation>(deck => deck.Slides.Any(slide => !_transitions.ReachesOdf(slide.Transition)),
             Diagnostic.Warning("ODP023", "PowerPoint transitions without an ODF counterpart (such as the 3D and dynamic content transitions) are written as their nearest basic kind in ODP. PPTX keeps them.")),
         new FidelityRule<PulseOffice.Presentations.Presentation>(

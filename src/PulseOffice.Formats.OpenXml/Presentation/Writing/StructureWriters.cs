@@ -2,6 +2,7 @@ using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using PulseOffice.Formats.OpenXml.DrawingML;
 using PulseOffice.Presentations;
+using PulseOffice.Text.Rich;
 using D = DocumentFormat.OpenXml.Drawing;
 using P = DocumentFormat.OpenXml.Presentation;
 
@@ -48,7 +49,7 @@ internal sealed class PptxThemeWriter(OoxmlWriteUnits units, ColorMapCodec maps,
 
 internal sealed class PptxMasterWriter(
     OoxmlWriteUnits units, ShapeTreeFactory trees, SeedListStyleBuilder seeds, ISlideLayoutRegistry layouts,
-    BodyPropertiesBuilder bodies, ColorMapCodec maps, PptxDeckShapeMapper shapes)
+    BodyPropertiesBuilder bodies, ColorMapCodec maps, PptxDeckShapeMapper shapes, PptxMasterTextStyles textStyles, PptxChromeSlots chromeSlots)
 {
     private readonly OoxmlPendingImages _pending = new();
     private readonly DrawingML.DrawingDuotone _duotones = new();
@@ -74,9 +75,9 @@ internal sealed class PptxMasterWriter(
         var part = presentation.AddNewPart<SlideMasterPart>();
         var tree = trees.Empty();
         uint shapeId = 2;
-        if (master.Elements.Date) tree.Append(Element(shapeId++, "Date", P.PlaceholderValues.DateAndTime, 2, 0.04));
-        if (master.Elements.Footer) tree.Append(Element(shapeId++, "Footer", P.PlaceholderValues.Footer, 3, 0.36));
-        if (master.Elements.SlideNumber) tree.Append(Element(shapeId++, "SlideNumber", P.PlaceholderValues.SlideNumber, 4, 0.72));
+        if (master.Elements.Date) tree.Append(Element(shapeId++, "Date", P.PlaceholderValues.DateAndTime, 2, 0.04, D.TextAlignmentTypeValues.Left));
+        if (master.Elements.Footer) tree.Append(Element(shapeId++, "Footer", P.PlaceholderValues.Footer, 3, 0.36, D.TextAlignmentTypeValues.Center));
+        if (master.Elements.SlideNumber) tree.Append(Element(shapeId++, "SlideNumber", P.PlaceholderValues.SlideNumber, 4, 0.72, D.TextAlignmentTypeValues.Right));
         Decorate(tree, master.Objects, ref shapeId);
         var background = master.BackgroundImage is { } image
             ? new P.Background(new P.BackgroundProperties(
@@ -90,7 +91,8 @@ internal sealed class PptxMasterWriter(
         var common = new P.CommonSlideData(background, tree) { Name = master.Name };
         part.SlideMaster = new P.SlideMaster(
             common,
-            maps.Build(maps.For(theme.Colors)));
+            maps.Build(maps.For(theme.Colors)),
+            textStyles.Build(master));
         return part;
     }
 
@@ -101,7 +103,7 @@ internal sealed class PptxMasterWriter(
             anchor = tree.InsertAfter(shapes.BuildDecoration(element, shapeId++), anchor);
     }
 
-    private P.Shape Element(uint id, string name, P.PlaceholderValues type, uint index, double left) =>
+    private P.Shape Element(uint id, string name, P.PlaceholderValues type, uint index, double left, D.TextAlignmentTypeValues align) =>
         new(new P.NonVisualShapeProperties(
                 new P.NonVisualDrawingProperties { Id = id, Name = name },
                 new P.NonVisualShapeDrawingProperties(new D.ShapeLocks { NoGrouping = true }),
@@ -109,7 +111,7 @@ internal sealed class PptxMasterWriter(
             new P.ShapeProperties(new D.Transform2D(
                 new D.Offset { X = (long)(left * 12192000), Y = 6356350 },
                 new D.Extents { Cx = 2743200, Cy = 365125 })),
-            new P.TextBody(new D.BodyProperties(), new D.ListStyle(), new D.Paragraph()));
+            new P.TextBody(new D.BodyProperties(), textStyles.Chrome(align), new D.Paragraph()));
 
     public SlideLayoutPart Layout(SlideMasterPart master, SlideLayoutTemplate template)
     {
@@ -124,6 +126,9 @@ internal sealed class PptxMasterWriter(
                 units.Transform(placeholder.Bounds),
                 new P.TextBody(bodies.Build(placeholder.Frame), seeds.Build(placeholder.Seed), new D.Paragraph())));
         }
+        if (!template.Placeholders.Any(placeholder => placeholder.IsChrome))
+            foreach (var chrome in ChromeSlots(master))
+                tree.Append(InheritedChrome(shapeId++, chrome));
         Decorate(tree, template.Objects, ref shapeId);
 
         var common = template.Background is { } background
@@ -141,11 +146,29 @@ internal sealed class PptxMasterWriter(
         if (ids is null)
         {
             ids = new P.SlideLayoutIdList();
-            master.SlideMaster.Append(ids);
+            master.SlideMaster.InsertAfter(ids, master.SlideMaster.GetFirstChild<P.ColorMap>());
         }
         ids.Append(new P.SlideLayoutId { Id = _nextLayoutId++, RelationshipId = master.GetIdOfPart(part) });
 
         return part;
+    }
+
+    private P.Shape InheritedChrome(uint id, PlaceholderSlot slot) =>
+        new(new P.NonVisualShapeProperties(
+                new P.NonVisualDrawingProperties { Id = id, Name = chromeSlots.Name(slot) },
+                new P.NonVisualShapeDrawingProperties(new D.ShapeLocks { NoGrouping = true }),
+                new P.ApplicationNonVisualDrawingProperties(trees.Slot(slot))),
+            new P.ShapeProperties(),
+            new P.TextBody(new D.BodyProperties(), new D.ListStyle(), new D.Paragraph()));
+
+    private IEnumerable<PlaceholderSlot> ChromeSlots(SlideMasterPart master)
+    {
+        var types = (master.SlideMaster?.CommonSlideData?.ShapeTree?.Elements<P.Shape>() ?? [])
+            .Select(shape => shape.NonVisualShapeProperties?.ApplicationNonVisualDrawingProperties?.GetFirstChild<P.PlaceholderShape>()?.Type?.Value)
+            .ToList();
+        if (types.Contains(P.PlaceholderValues.DateAndTime)) yield return chromeSlots.Date;
+        if (types.Contains(P.PlaceholderValues.Footer)) yield return chromeSlots.Footer;
+        if (types.Contains(P.PlaceholderValues.SlideNumber)) yield return chromeSlots.Number;
     }
 }
 

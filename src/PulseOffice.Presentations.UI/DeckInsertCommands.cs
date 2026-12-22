@@ -339,11 +339,12 @@ public sealed class DeckInsertCommands(
             Query = new DataQuerySource { ConnectionId = string.Empty, Sql = string.Empty },
             Snapshot = new DataSnapshot
             {
-                Columns = [.. Enumerable.Range(1, choice.Columns).Select(index => new DataColumn($"{texts["deck.table.column"]} {index}", DataValueKind.Text))],
+                Columns = [.. Enumerable.Range(1, choice.Columns).Select(index => new DataColumn(string.Empty, DataValueKind.Text))],
                 Rows = [.. Enumerable.Range(0, body).Select(_ => (IReadOnlyList<object?>)[.. Enumerable.Repeat<object?>(string.Empty, choice.Columns)])],
             },
         };
         InsertContent(t, slide, tableLooks.Apply(table, quick is null ? choice.Look : tableLooks.Themed(t.Deck.ThemeOf(slide)), choice.HeaderRow, choice.Banding), 16, 0, intoPlaceholder: true);
+        t.EditTableCell();
     }
 
     private CommandDefinition Insert(string id, Func<DeckTarget, EmbeddedObject> build, double widthCm, double heightCm) =>
@@ -424,7 +425,7 @@ public sealed class DeckInsertCommands(
                 ZOrder = placeholder.ZOrder,
                 Content = content,
             };
-            t.Actions.ReplaceElementsWith(slide, [placeholder.Id], taking, "deck.action.insertObject");
+            t.Actions.ReplaceElementsWith(slide, [placeholder.Id], taking, content switch { DataTableObject => "deck.action.insertTable", PulseOffice.Charts.ChartDefinition => "deck.action.insertChart", PulseOffice.Drawing.Assets.RasterImageObject => "deck.action.insertPicture", _ => "deck.action.insertObject" });
             t.Select([taking]);
             return;
         }

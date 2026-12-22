@@ -22,7 +22,18 @@ public sealed record SettingsViewServices(
     ISettingEditorFactory Editors,
     IIconCatalog Icons,
     ITextCatalog Texts,
-    ISettingsPageTitles PageTitles);
+    ISettingsPageTitles PageTitles,
+    ISettingsViewMemory Memory);
+
+public interface ISettingsViewMemory
+{
+    bool ShowsAdvanced { get; set; }
+}
+
+public sealed class SettingsViewMemory : ISettingsViewMemory
+{
+    public bool ShowsAdvanced { get; set; }
+}
 
 public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwner, IDialogInitialFocus
 {
@@ -52,11 +63,15 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         _services = services ?? throw new ArgumentNullException(nameof(services));
         var target = initialSetting is null ? null : services.Settings.Definitions.FirstOrDefault(definition => definition.Key == initialSetting);
         _pageId = target is null ? initialPage : SettingCategoryPath.Of(target).Page;
-        _advanced.IsOn = target is { IsAdvanced: true };
+        _advanced.IsOn = target is { IsAdvanced: true } || services.Memory.ShowsAdvanced;
         _revealed = target?.Key;
 
         _search.TextChanged += (_, _) => Rebuild();
-        _advanced.Toggled += (_, _) => Rebuild();
+        _advanced.Toggled += (_, _) =>
+        {
+            services.Memory.ShowsAdvanced = _advanced.IsOn;
+            Rebuild();
+        };
         _advancedRow = AdvancedRow();
 
         Footer = new DialogFooter()

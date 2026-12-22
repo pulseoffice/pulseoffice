@@ -123,7 +123,7 @@ public sealed class FolioObjectEditing(
         return item;
     }
 
-    public bool Wrap(FolioEditor editor, WrapMode mode) => Change(editor, item => item.Wrap = mode);
+    public bool Wrap(FolioEditor editor, WrapMode mode) => Change(editor, item => item.WrapText(mode));
 
     public bool Contour(FolioEditor editor, bool on)
     {

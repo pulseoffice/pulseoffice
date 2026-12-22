@@ -520,7 +520,7 @@ public sealed class OdpRoundTripTests
 
         var report = new OdpWriter().CheckFidelity(deck);
 
-        Assert.Contains(report.Losses, l => l.Code == "ODP010");
+        Assert.DoesNotContain(report.Losses, l => l.Code == "ODP010");
     }
 
     [Theory]

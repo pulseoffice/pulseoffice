@@ -47,6 +47,8 @@ public sealed record Notification(string Message, NotificationSeverity Severity,
 
     public bool Succeeded { get; init; }
 
+    public object? Origin { get; init; }
+
     public bool SameAs(Notification other) =>
         Severity == other.Severity && string.Equals(Message, other.Message, StringComparison.Ordinal);
 }
@@ -54,4 +56,9 @@ public sealed record Notification(string Message, NotificationSeverity Severity,
 public interface INotificationActionRunner
 {
     void Run(NotificationAction action);
+}
+
+public interface INotificationOrigin
+{
+    object? Current { get; }
 }

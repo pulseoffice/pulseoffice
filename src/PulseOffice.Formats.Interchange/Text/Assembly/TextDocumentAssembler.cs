@@ -157,6 +157,16 @@ public sealed class TextDocumentAssembler
         Mark(offset => new ObjectMark(offset, id));
     }
 
+    public void FloatingImage(EmbeddedObject image, DocumentSize size, ObjectPlacement placement, WrapMode wrap)
+    {
+        Document.Objects.Add(new AnchoredObject(Document.NextId("obj"), new ParagraphAnchor(ParagraphId), new EmbeddedContent(image), size)
+        {
+            Placement = placement,
+            Wrap = wrap,
+        });
+        Current.Anchored = true;
+    }
+
     public (string Id, BlockContainer Content) ReserveNote(NoteKind kind)
     {
         var id = Document.NextId(kind == NoteKind.Footnote ? "ftn" : "end");

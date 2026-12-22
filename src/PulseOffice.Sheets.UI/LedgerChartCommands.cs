@@ -31,7 +31,8 @@ public sealed class LedgerChartCommands(
     PulseOffice.UI.Controls.Formatting.IChartPartFocus parts,
     PulseOffice.Sheets.Formatting.ISpreadsheetLocale? locale = null,
     IChartSelectionShape? selectionShape = null,
-    IChartSourceLayout? sourceLayout = null) : LedgerCommandSet(context)
+    IChartSourceLayout? sourceLayout = null,
+    Pivot.IPivotCoordinator? pivots = null) : LedgerCommandSet(context)
 {
     private readonly IChartSourceLayout _sourceLayout = sourceLayout ?? new ChartSourceLayout();
     private readonly IChartSelectionShape _selectionShape = selectionShape ?? new ChartSelectionShape();
@@ -166,7 +167,7 @@ public sealed class LedgerChartCommands(
         var format = workbook.Sheets.SelectMany(each => each.Objects)
             .Select(item => item.Content is ChartDefinition { PivotSource: { } link } ? link.FormatId + 1 : 0)
             .DefaultIfEmpty(0).Max();
-        return new ChartDefinition
+        var draft = new ChartDefinition
         {
             Id = Guid.NewGuid().ToString("N"),
             Type = type,
@@ -174,6 +175,7 @@ public sealed class LedgerChartCommands(
             SourceRange = range.ToString(),
             PivotSource = new ChartPivotSource(chosen.Name) { FormatId = format },
         };
+        return pivots?.LinkChart(workbook, chosen, draft) ?? draft;
     }
 
     private ChartDefinition? Draft(ChartType type)

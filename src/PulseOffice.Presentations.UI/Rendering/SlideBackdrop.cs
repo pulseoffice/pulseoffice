@@ -37,6 +37,11 @@ public sealed class SlideBackdrop : ISlideBackdrop
     public ShapeSurroundings For(Slide slide, SlideMaster master, Theme theme) =>
         Fill(slide, master) is { IsVisible: true } painted && painted.Kind is not ShapeFillKind.Bitmap
             && Color.TryParse(painted.Kind is ShapeFillKind.Gradient ? painted.Gradient.StartHex : painted.ColorHex, out var colour)
-            ? new ShapeSurroundings(colour)
-            : new ShapeSurroundings(Background(slide, master, theme));
+            ? new ShapeSurroundings(colour) { Accents = Accents(theme) }
+            : new ShapeSurroundings(Background(slide, master, theme)) { Accents = Accents(theme) };
+
+    private IReadOnlyList<uint> Accents(Theme theme) => Accents(theme.Colors);
+
+    private IReadOnlyList<uint> Accents(ColorScheme scheme) =>
+        [scheme.Accent1, scheme.Accent2, scheme.Accent3, scheme.Accent4, scheme.Accent5, scheme.Accent6];
 }

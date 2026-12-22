@@ -60,7 +60,7 @@ public sealed class InlineInserter(ITextMeasurer measurer, IRunFonts fonts) : II
     {
         if (item.Kind == InlineKind.Object)
         {
-            return new InlineGlyph(item.Kind, item.Id, string.Empty, run.Font, [item.Width], item.Height, 0, 0);
+            return new InlineGlyph(item.Kind, item.Id, string.Empty, run.Font, [item.Width], item.Height - item.Descent, item.Descent, 0);
         }
         if (item.Kind == InlineKind.Deleted)
         {

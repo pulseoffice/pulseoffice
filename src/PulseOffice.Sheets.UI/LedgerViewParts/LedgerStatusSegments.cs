@@ -18,9 +18,6 @@ internal sealed class LedgerStatusSegments(
     private Worksheet? _sheet;
     private IStatusAggregates _aggregates = aggregates;
 
-    private static readonly StatusAggregate[] Order =
-        [StatusAggregate.Average, StatusAggregate.Count, StatusAggregate.NumericalCount, StatusAggregate.Minimum, StatusAggregate.Maximum, StatusAggregate.Sum];
-
     public IStatusAggregates Aggregates
     {
         get => _aggregates;
@@ -34,7 +31,7 @@ internal sealed class LedgerStatusSegments(
     }
 
     private IReadOnlyList<StatusSegmentOption> AggregateOptions() =>
-        [.. Order.Select(aggregate => new StatusSegmentOption(
+        [.. StatusAggregateSettings.All.Select(aggregate => new StatusSegmentOption(
             texts["status.aggregate." + Key(aggregate)],
             () => _aggregates.Shown.HasFlag(aggregate),
             () =>
@@ -102,7 +99,7 @@ internal sealed class LedgerStatusSegments(
 
         var shown = _aggregates.Shown;
         var parts = new List<string>();
-        foreach (var aggregate in Order.Where(aggregate => shown.HasFlag(aggregate)))
+        foreach (var aggregate in StatusAggregateSettings.All.Where(aggregate => shown.HasFlag(aggregate)))
         {
             var numeric = aggregate is StatusAggregate.Average or StatusAggregate.Minimum or StatusAggregate.Maximum or StatusAggregate.Sum;
             if (numeric && totals.Numbers == 0) continue;

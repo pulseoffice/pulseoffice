@@ -127,7 +127,7 @@ public sealed class LedgerPivotCommands(
         _applying = true;
         try
         {
-            var result = Checkpointed(checkpoints, texts["command.ledger.pivot.edit.title"], () => pivots.Apply(workbook, updated, Labels()), outcome => outcome.Succeeded);
+            var result = Checkpointed(checkpoints, texts["command.ledger.pivot.edit.title"], () => TimedApply(workbook, updated), outcome => outcome.Succeeded);
             Context.RequestRefresh();
             return result.Succeeded ? null : Describe(result.Diagnostics[0]);
         }
@@ -135,6 +135,16 @@ public sealed class LedgerPivotCommands(
         {
             _applying = false;
         }
+    }
+
+    public TimeSpan LastPivotTime { get; private set; }
+
+    private PulseOffice.Foundation.Diagnostics.OperationResult<PulseOffice.Sheets.Addressing.CellRange> TimedApply(Workbook workbook, PivotDefinition updated)
+    {
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var result = pivots.Apply(workbook, updated, Labels());
+        LastPivotTime = System.Diagnostics.Stopwatch.GetElapsedTime(started);
+        return result;
     }
 
     public string? FilterPage(string pivotId, PivotField field, IReadOnlyCollection<string> excluded)

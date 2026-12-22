@@ -20,9 +20,14 @@ public interface IDuplicateRemover
     DuplicateRemovalPlan Plan(Worksheet sheet, DuplicateRemovalRequest request);
 }
 
-public sealed class DuplicateRemover(ISelectionWorkArea workArea, PulseOffice.Sheets.Formatting.ICellPresenter presenter, IDateEpoch epochs) : IDuplicateRemover
+public sealed class DuplicateRemover(ISelectionWorkArea workArea, PulseOffice.Sheets.Formatting.ICellPresenter presenter, IDateEpoch epochs, IFilterRowKey rowKeys) : IDuplicateRemover
 {
     private const double UnboundedWidth = 1000;
+
+    public DuplicateRemover(ISelectionWorkArea workArea, PulseOffice.Sheets.Formatting.ICellPresenter presenter, IDateEpoch epochs)
+        : this(workArea, presenter, epochs, new FilterRowKey())
+    {
+    }
 
     public DuplicateRemover(ISelectionWorkArea workArea, PulseOffice.Sheets.Formatting.ICellPresenter presenter)
         : this(workArea, presenter, new AmbientDateEpoch())
@@ -51,15 +56,14 @@ public sealed class DuplicateRemover(ISelectionWorkArea workArea, PulseOffice.Sh
         var columns = request.KeyColumns
             ?? [.. Enumerable.Range(range.Start.Column, range.End.Column - range.Start.Column + 1)];
 
-        var seen = new HashSet<string>(
-            request.CaseSensitive ? StringComparer.Ordinal : StringComparer.CurrentCultureIgnoreCase);
+        var seen = rowKeys.Distinct(request.CaseSensitive);
 
         var duplicates = new List<int>();
         var kept = 0;
 
         for (var row = first; row <= range.End.Row; row++)
         {
-            var key = string.Join('\u001f', columns.Select(column => Shown(sheet, new CellAddress(row, column))));
+            var key = rowKeys.Of([.. columns.Select(column => Shown(sheet, new CellAddress(row, column)))]);
 
             if (seen.Add(key)) kept++;
             else duplicates.Add(row);

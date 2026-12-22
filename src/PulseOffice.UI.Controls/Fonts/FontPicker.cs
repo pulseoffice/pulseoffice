@@ -62,6 +62,7 @@ public sealed class FontPicker : UserControl
 
     public FontPicker(string initial, FontPickerServices services)
     {
+        Avalonia.Automation.AutomationProperties.SetControlTypeOverride(this, Avalonia.Automation.Peers.AutomationControlType.ComboBox);
         ArgumentNullException.ThrowIfNull(services);
         _services = services;
         Family = initial ?? string.Empty;

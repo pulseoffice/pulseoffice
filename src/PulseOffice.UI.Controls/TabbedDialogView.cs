@@ -67,6 +67,8 @@ public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFoote
         Show(Math.Clamp(initialTab, 0, Math.Max(0, _tabs.Count - 1)));
     }
 
+    public int CurrentTab => _current;
+
     public double StripWidth
     {
         get

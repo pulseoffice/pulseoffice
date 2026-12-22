@@ -25,6 +25,14 @@ public sealed class StyleCatalog
         return id;
     }
 
+    public void ReplaceDefault(CellStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        if (_index.TryGetValue(_styles[DefaultStyleId], out var previous) && previous == DefaultStyleId) _index.Remove(_styles[DefaultStyleId]);
+        _styles[DefaultStyleId] = style;
+        _index[style] = DefaultStyleId;
+    }
+
     public void CopyTo(StyleCatalog target)
     {
         ArgumentNullException.ThrowIfNull(target);

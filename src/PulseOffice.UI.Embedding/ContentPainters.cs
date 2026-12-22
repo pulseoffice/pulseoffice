@@ -53,8 +53,11 @@ public sealed class ChartContentPainter(ChartRenderer charts, PulseOffice.Text.R
     protected override void Paint(DrawingContext context, ChartDefinition chart, Rect bounds, double pixelsPerPoint, PulseOffice.UI.Controls.Shapes.ShapeSurroundings surroundings) =>
         charts.Render(context, chart, chart.InlineData ?? ChartData.Empty, bounds, ChartRenderMode.Full, cultures.For(surroundings.Language), Ink(surroundings));
 
-    public ChartInk Ink(PulseOffice.UI.Controls.Shapes.ShapeSurroundings surroundings) =>
-        Color.TryParse(surroundings.Hex, out var paper) ? ChartInk.Over(paper, contrast) : ChartInk.Print;
+    public ChartInk Ink(PulseOffice.UI.Controls.Shapes.ShapeSurroundings surroundings)
+    {
+        var ink = Color.TryParse(surroundings.Hex, out var paper) ? ChartInk.Over(paper, contrast) : ChartInk.Print;
+        return surroundings.Accents is { Count: > 0 } accents ? ink with { Palette = new AccentChartPalette(accents) } : ink;
+    }
 
     protected override void Paint(DrawingContext context, ChartDefinition chart, Rect bounds) =>
         Paint(context, chart, bounds, 1, new PulseOffice.UI.Controls.Shapes.ShapeSurroundings());

@@ -13,6 +13,8 @@ public readonly record struct ShapeSurroundings(string Hex)
 
     public string? Language { get; init; }
 
+    public IReadOnlyList<uint>? Accents { get; init; }
+
     public PulseOffice.Text.Rich.TextFields? Fields { get; init; }
 
     public PulseOffice.UI.Controls.Text.Rich.IPaintedTextLines? Painted { get; init; }

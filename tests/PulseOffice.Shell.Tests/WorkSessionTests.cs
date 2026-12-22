@@ -14,7 +14,7 @@ public sealed class WorkSessionTests : IDisposable
     public void Named_sessions_and_the_last_session_survive_a_new_store()
     {
         var store = new JsonWorkSessionStore(File, NullLogger<JsonWorkSessionStore>.Instance);
-        store.RememberLast(["/a.odt", "/a.odt", "/b.ods"]);
+        store.RememberLast([["/a.odt", "/a.odt", "/b.ods"]]);
         store.Save(new WorkSession(" Report ", ["/a.odt"]));
         store.Save(new WorkSession("report", ["/c.odp"]));
         store.Save(new WorkSession("Budget", ["/b.ods"]));

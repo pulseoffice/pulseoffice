@@ -2,6 +2,8 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Input;
+using Avalonia.VisualTree;
 using Avalonia.Layout;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls.Theming;
@@ -89,6 +91,7 @@ public sealed class ChecklistControl : UserControl
             SelectionMode = SelectionMode.Single,
         };
         _list.Classes.Add("checklist");
+        _list.AddHandler(KeyDownEvent, ToggleFocusedRow, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 
         _empty = new TextBlock
         {
@@ -163,6 +166,27 @@ public sealed class ChecklistControl : UserControl
     public event EventHandler? Changed;
 
     public int RealizedRows => _list.GetRealizedContainers().Count();
+
+    public bool ToggleSelected() => _list.SelectedItem is ChecklistItem item && Toggle(item);
+
+    private bool Toggle(ChecklistItem item)
+    {
+        if (_list.ContainerFromItem(item) is { } container && container.FindDescendantOfType<CheckBox>() is { } box)
+        {
+            box.IsChecked = box.IsChecked != true;
+            return true;
+        }
+        item.IsChecked = !item.IsChecked;
+        Count();
+        return true;
+    }
+
+    private void ToggleFocusedRow(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Space || e.KeyModifiers != KeyModifiers.None || e.Source is TextBox) return;
+        var focused = (e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true);
+        e.Handled = focused is not null && _list.ItemFromContainer(focused) is ChecklistItem item ? Toggle(item) : ToggleSelected();
+    }
 
     private void SetVisible(bool isChecked)
     {

@@ -19,7 +19,7 @@ public sealed class PiePlot(IPieSplitter splitter) : ChartPlotBase
         var series = data.Series.FirstOrDefault();
         if (series is null) return [];
         return [.. Enumerable.Range(0, series.Values.Count)
-            .Select(index => new ChartLegendItem(index < data.Categories.Count ? data.Categories[index] : (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), Slice(definition, index)))];
+            .Select(index => new ChartLegendItem(index < data.Categories.Count ? data.Categories[index] : (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), Slice(definition, index, data.Palette)))];
     }
 
     public override IEnumerable<ChartDataLabel> DataLabels(ChartFrame frame)
@@ -46,9 +46,9 @@ public sealed class PiePlot(IPieSplitter splitter) : ChartPlotBase
         }
     }
 
-    private IBrush SliceBrush(ChartDefinition definition, int index) => new SolidColorBrush(Slice(definition, index));
+    private IBrush SliceBrush(ChartDefinition definition, int index, IChartPalette? palette) => new SolidColorBrush(Slice(definition, index, palette));
 
-    private Color Slice(ChartDefinition definition, int index) => ChartColours.Resolve(definition.PointFormat(0, index).ColorHex, index);
+    private Color Slice(ChartDefinition definition, int index, IChartPalette? palette) => ChartColours.Resolve(definition.PointFormat(0, index).ColorHex, index, palette);
 
     private double Explosion(ChartDefinition definition, int index) =>
         definition.PointFormat(0, index).ExplosionPercent / 100.0;
@@ -138,7 +138,7 @@ public sealed class PiePlot(IPieSplitter splitter) : ChartPlotBase
         var pen = new Pen(frame.Marks.Separator, 1);
         foreach (var slice in slices)
         {
-            var brush = slice.Index < 0 ? new SolidColorBrush(ChartColours.Resolve(null, frame.Data.Series[0].Values.Count)) : SliceBrush(frame.Definition, slice.Index);
+            var brush = slice.Index < 0 ? new SolidColorBrush(ChartColours.Resolve(null, frame.Data.Series[0].Values.Count, frame.Data.Palette)) : SliceBrush(frame.Definition, slice.Index, frame.Data.Palette);
             if (slice.Box is { } box)
             {
                 frame.Context.DrawRectangle(brush, pen, box);

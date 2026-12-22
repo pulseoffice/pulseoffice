@@ -379,6 +379,8 @@ public static class PulseRibbonLayout
         ("deck.slideSize", "design/setup"),
         ("deck.transition.gallery", "transitions/kinds"),
         ("deck.transition.dialog", "transitions/kinds"),
+        ("deck.transition.duration", "transitions/kinds"),
+        ("deck.transition.applyAll", "transitions/kinds"),
         ("deck.anim.gallery", "animations/effects"),
         ("deck.animation.dialog", "animations/effects"),
         ("deck.anim.", "animations/effects"),

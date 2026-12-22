@@ -243,7 +243,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         layout.Children.Add(_statusBar);
 
         dialogHost.Content = layout;
-        _toasts = new NotificationToastHost(notifications, _icons, _texts, this);
+        _toasts = new NotificationToastHost(notifications, _icons, _texts, this, entry => entry.Notification.Origin is null || ReferenceEquals(entry.Notification.Origin, Scope));
         var surface = new Panel
         {
             Children =

@@ -41,6 +41,7 @@ public sealed class FormulaLayout(IGlyphMetrics metrics) : IFormulaLayout
     private const double ScriptRatio = 0.7;
     private const double Gap = 2;
     private const double OperatorBearing = 0.15;
+    private const double ItalicCorrection = 0.1;
 
     public FormulaLayout() : this(new ApproximateGlyphMetrics()) { }
 
@@ -117,7 +118,8 @@ public sealed class FormulaLayout(IGlyphMetrics metrics) : IFormulaLayout
 
         public override MathBox VisitNumber(MathNumber node) => Simple(metrics.Width(node.Text, size));
 
-        public override MathBox VisitIdentifier(MathIdentifier node) => Simple(metrics.Width(node.Text, size));
+        public override MathBox VisitIdentifier(MathIdentifier node) =>
+            Simple(metrics.Width(node.Text, size) + (node.Text.Length == 1 ? size * ItalicCorrection : 0));
 
         public override MathBox VisitText(MathText node) => Simple(metrics.Width(node.Content, size));
 

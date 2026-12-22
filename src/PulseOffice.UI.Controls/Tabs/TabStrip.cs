@@ -13,8 +13,10 @@ public readonly record struct TabGeometry(double Start, double Padding, double G
 
 public readonly record struct PlacedTab(int Index, Rect Bounds, FormattedText Text, IconGeometry? Icon);
 
-public abstract class TabStrip<TItem> : ThemedSurface
+public abstract class TabStrip<TItem> : ThemedSurface, ITabStripAccess
 {
+    private TabStripAutomationPeer? _peer;
+
     private readonly List<PlacedTab> _tabs = [];
 
     private IReadOnlyList<TItem> _items = [];
@@ -137,8 +139,24 @@ public abstract class TabStrip<TItem> : ThemedSurface
         Announce();
     }
 
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => _peer = new TabStripAutomationPeer(this, this);
+
+    int ITabStripAccess.TabCount => _items.Count;
+
+    string ITabStripAccess.TabTitle(int index) => Title(_items[index]);
+
+    bool ITabStripAccess.IsTabSelected(int index) => index == _selected;
+
+    bool ITabStripAccess.IsTabShown(int index) => index < _items.Count && Visible(_items[index]);
+
+    void ITabStripAccess.ChooseTab(int index)
+    {
+        if (index >= 0 && index < _items.Count) Chosen(index, _items[index]);
+    }
+
     private void Announce()
     {
+        _peer?.Refresh();
         if (_selected >= 0 && _selected < _items.Count) Avalonia.Automation.AutomationProperties.SetName(this, Title(_items[_selected]));
     }
 

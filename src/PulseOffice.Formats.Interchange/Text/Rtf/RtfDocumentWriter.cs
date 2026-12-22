@@ -471,7 +471,27 @@ internal sealed class RtfWriteSession(TextDocument document, IParagraphSemantics
         if (properties.Direction is { } direction) rtf.Append(direction == PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft ? @"\rtlpar" : @"\ltrpar");
         if (properties.Borders is { } borders) ParagraphBox(borders, rtf);
         if (properties.Fill?.RepresentativeArgb is { } shading) rtf.Append(@"\cbpat").Append(Color(shading));
+        foreach (var stop in properties.TabStops ?? []) TabStop(stop, rtf);
         return rtf.ToString();
+    }
+
+    private void TabStop(TabStop stop, StringBuilder rtf)
+    {
+        rtf.Append(stop.Alignment switch
+        {
+            TabAlignment.Center => @"\tqc",
+            TabAlignment.Right => @"\tqr",
+            TabAlignment.Decimal => @"\tqdec",
+            _ => string.Empty,
+        });
+        rtf.Append(stop.Leader switch
+        {
+            TabLeader.Dots => @"\tldot",
+            TabLeader.Dashes => @"\tlhyph",
+            TabLeader.Underline => @"\tlul",
+            _ => string.Empty,
+        });
+        rtf.Append(@"\tx").Append(Twips(stop.Position));
     }
 
     private string CharacterControls(CharacterProperties properties, bool registerFont)

@@ -17,7 +17,7 @@ public sealed class Round353FolioAutomationTests
 
         scene.Editor.Type("Round 353");
 
-        Assert.Equal(AutomationControlType.Document, peer.GetAutomationControlType());
+        Assert.Equal(AutomationControlType.Edit, peer.GetAutomationControlType());
         Assert.Equal("Round 353", Assert.IsAssignableFrom<IValueProvider>(peer).Value);
         Assert.False(string.IsNullOrEmpty(peer.GetName()));
     }, TestContext.Current.CancellationToken);

@@ -366,6 +366,9 @@ public class LedgerCommandsRound6Tests
         public void Remove(Workbook workbook, string id) => inner.Remove(workbook, id);
 
         public int FollowCharts(Workbook workbook) => inner.FollowCharts(workbook);
+
+        public PulseOffice.Charts.ChartDefinition LinkChart(Workbook workbook, PulseOffice.Sheets.Pivot.PivotDefinition definition, PulseOffice.Charts.ChartDefinition chart) =>
+            inner.LinkChart(workbook, definition, chart);
     }
 
     private static (Scene Scene, Pivot.PivotCoordinator Real) PivotScene()

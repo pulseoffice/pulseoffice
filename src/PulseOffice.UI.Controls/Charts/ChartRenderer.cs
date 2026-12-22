@@ -72,7 +72,7 @@ public sealed partial class ChartRenderer
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(definition);
         definition = _inlineErrorValues.Refresh(definition);
-        data = definition.Coloured(data);
+        data = ink.Palette is { } palette ? definition.Themed(data, palette) : definition.Coloured(data);
 
         var scale = Math.Min(1, Math.Min(bounds.Width / ReferenceWidth, bounds.Height / ReferenceHeight));
         if (scale >= 1 || scale <= 0)

@@ -14,7 +14,7 @@ internal sealed class PptxHeaderFooter(IHeaderFooterDateFormats formats, PulseOf
 
     private readonly IHeaderFooterDateFormats _formats = formats;
 
-    public IEnumerable<P.Shape> Shapes(HeaderFooterSettings settings, Slide slide, int number, SlideSize size, uint firstId, string? language = null, MasterElements? elements = null)
+    public IEnumerable<P.Shape> Shapes(HeaderFooterSettings settings, Slide slide, int number, SlideSize size, uint firstId, string? language = null, MasterElements? elements = null, SlideLayoutTemplate? layout = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         var shown = elements ?? MasterElements.All;
@@ -26,18 +26,21 @@ internal sealed class PptxHeaderFooter(IHeaderFooterDateFormats formats, PulseOf
         var id = firstId;
 
         if (settings.ShowDate && shown.Date)
-            yield return Shape(id++, "Date Placeholder", P.PlaceholderValues.DateAndTime, 10, width, height, 0.04, settings.DateIsFixed
+            yield return Shape(id++, "Date Placeholder", P.PlaceholderValues.DateAndTime, Index(layout, "dt", 10), width, height, 0.04, settings.DateIsFixed
                 ? Run(settings.FixedDate)
                 : Field(_formats.For(settings.DateFormat).PptxType,
                     _formats.Render(settings.DateFormat, DateTime.Now, cultures.For(language))));
 
         if (settings.ShowFooter && shown.Footer)
-            yield return Shape(id++, "Footer Placeholder", P.PlaceholderValues.Footer, 11, width, height, 0.36, Run(settings.FooterText));
+            yield return Shape(id++, "Footer Placeholder", P.PlaceholderValues.Footer, Index(layout, "ftr", 11), width, height, 0.36, Run(settings.FooterText));
 
         if (settings.ShowSlideNumber && shown.SlideNumber)
-            yield return Shape(id, "Slide Number Placeholder", P.PlaceholderValues.SlideNumber, 12, width, height, 0.72,
+            yield return Shape(id, "Slide Number Placeholder", P.PlaceholderValues.SlideNumber, Index(layout, "sldNum", 12), width, height, 0.72,
                 Field("slidenum", number.ToString(System.Globalization.CultureInfo.InvariantCulture)));
     }
+
+    private uint Index(SlideLayoutTemplate? layout, string kind, uint standard) =>
+        layout?.Placeholders.Select(placeholder => placeholder.Slot).FirstOrDefault(slot => slot?.Kind == kind)?.Index ?? standard;
 
     public HeaderFooterSettings? Read(IEnumerable<SlidePart> slides)
     {
@@ -92,7 +95,16 @@ internal sealed class PptxHeaderFooter(IHeaderFooterDateFormats formats, PulseOf
             new P.ShapeProperties(new D.Transform2D(
                 new D.Offset { X = (long)(left * width), Y = (long)(height * 0.925) },
                 new D.Extents { Cx = (long)(width * 0.24), Cy = (long)(height * 0.053) })),
-            new P.TextBody(new D.BodyProperties(), new D.ListStyle(), paragraph));
+            new P.TextBody(new D.BodyProperties(), new D.ListStyle(), Aligned(paragraph, type)));
+
+    private D.Paragraph Aligned(D.Paragraph paragraph, P.PlaceholderValues type)
+    {
+        var align = type == P.PlaceholderValues.SlideNumber ? D.TextAlignmentTypeValues.Right
+            : type == P.PlaceholderValues.Footer ? D.TextAlignmentTypeValues.Center
+            : D.TextAlignmentTypeValues.Left;
+        paragraph.PrependChild(new D.ParagraphProperties { Alignment = align });
+        return paragraph;
+    }
 
     private D.Paragraph Run(string text) =>
         new(new D.Run(new D.RunProperties(), new D.Text(text)));

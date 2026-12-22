@@ -103,6 +103,33 @@ internal sealed class NativeHeaderFooterReader : IPptxPresentationPartReader
     }
 }
 
+internal sealed class SlideHeaderFooterReader : IPptxPresentationPartReader
+{
+    private readonly PptxHeaderFooter _chrome = new();
+
+    public void Read(PresentationPart part, Presentation deck, SlideIndex index)
+    {
+        var slides = deck.Slides.GroupBy(slide => slide.Id, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+        foreach (var (relationship, slideId) in index.ByRelationship)
+        {
+            if (!part.TryGetPartById(relationship, out var found) || found is not SlidePart slidePart || !slides.TryGetValue(slideId, out var slide)) continue;
+            var own = _chrome.Read([slidePart]);
+            if (!Differs(deck.HeaderFooter, slide, own)) continue;
+            slide.HeaderFooter = (own ?? new HeaderFooterSettings()) with { ShowOnTitleSlide = true };
+        }
+    }
+
+    private bool Differs(HeaderFooterSettings shared, Slide slide, HeaderFooterSettings? own)
+    {
+        var shown = shared.Any && slide.ShowMasterObjects && (slide.Layout != SlideLayout.TitleSlide || shared.ShowOnTitleSlide);
+        var expected = shown ? shared : new HeaderFooterSettings();
+        var actual = own ?? new HeaderFooterSettings();
+        if (!slide.ShowMasterObjects) return false;
+        return expected.ShowDate != actual.ShowDate || expected.ShowSlideNumber != actual.ShowSlideNumber || expected.ShowFooter != actual.ShowFooter
+            || expected.ShowFooter && actual.ShowFooter && expected.FooterText != actual.FooterText;
+    }
+}
+
 internal sealed class CustomShowReader : IPptxPresentationPartReader
 {
     public void Read(PresentationPart part, Presentation deck, SlideIndex index)

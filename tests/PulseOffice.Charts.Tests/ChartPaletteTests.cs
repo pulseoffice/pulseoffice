@@ -7,7 +7,8 @@ public sealed class ChartPaletteTests
     [Fact]
     public void UnIndiceNegativoDaComunqueUnColoreDellaTavolozza()
     {
-        Assert.Equal(ChartPalette.For(7), ChartPalette.For(-1));
-        Assert.Equal(ChartPalette.For(0), ChartPalette.For(-8));
+        var palette = new ChartPalette();
+        Assert.Equal(palette.For(7), palette.For(-1));
+        Assert.Equal(palette.For(0), palette.For(-8));
     }
 }

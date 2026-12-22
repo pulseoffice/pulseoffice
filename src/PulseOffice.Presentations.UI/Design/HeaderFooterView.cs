@@ -22,7 +22,10 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Presentations.UI.Design;
 
-public sealed record HeaderFooterResult(HeaderFooterSettings Slides, NotesMaster Notes, HandoutMaster Handout);
+public sealed record HeaderFooterResult(HeaderFooterSettings Slides, NotesMaster Notes, HandoutMaster Handout)
+{
+    public bool CurrentSlideOnly { get; init; }
+}
 
 public sealed record HeaderFooterServices(
     IDeckSlidePictures Pictures, IPageSketchLayout Pages, IIconCatalog Icons, ITextCatalog Texts,
@@ -65,7 +68,7 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
         _deck = deck ?? throw new ArgumentNullException(nameof(deck));
         _slide = slide ?? throw new ArgumentNullException(nameof(slide));
         _services = services ?? throw new ArgumentNullException(nameof(services));
-        var current = deck.HeaderFooter;
+        var current = slide.HeaderFooter ?? deck.HeaderFooter;
 
         Check(_date, "deck.headerFooter.showDate", current.ShowDate);
         _dateMode = new IconChoiceGroup(
@@ -109,6 +112,7 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
         Footer = new DialogFooter()
             .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
             .WithNote(Texts["deck.headerFooter.explanation"])
+            .WithAction(Texts["deck.headerFooter.apply"], () => Completed?.Invoke(this, Result() with { CurrentSlideOnly = true }))
             .WithAction(Texts["deck.motion.applyAll"], () => Completed?.Invoke(this, Result()), primary: true);
         Refresh();
     }

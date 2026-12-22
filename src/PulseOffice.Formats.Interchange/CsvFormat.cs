@@ -198,19 +198,19 @@ public sealed class CsvSpreadsheetWriter(
         var sheet = Saved(workbook);
 
         if (workbook.Sheets.Count > 1)
-            losses.Add(Diagnostic.Warning("CSV001", $"CSV holds a single sheet: only '{sheet.Name}' is saved.").With(sheet.Name));
+            losses.Add(Diagnostic.Warning("CSV001", $"A text file holds a single sheet: only '{sheet.Name}' is saved.").With(sheet.Name));
 
         if (sheet.NonEmptyCells().Any(pair => pair.Value.HasFormula))
             losses.Add(Diagnostic.Warning("CSV002", "Formulas are saved as their result."));
 
         if (sheet.NonEmptyCells().Any(pair => pair.Value.HasStyle))
-            losses.Add(Diagnostic.Warning("CSV003", "Formatting does not exist in CSV."));
+            losses.Add(Diagnostic.Warning("CSV003", "Formatting does not exist in text files."));
 
         if (sheet.Objects.Count > 0 || sheet.Merges.Count > 0)
-            losses.Add(Diagnostic.Warning("CSV004", "Objects and merged cells do not exist in CSV."));
+            losses.Add(Diagnostic.Warning("CSV004", "Objects and merged cells do not exist in text files."));
 
         if (!_options.GuardFormulas && sheet.NonEmptyCells().Any(pair => pair.Value.Value.Kind == ValueKind.Text && LooksLikeFormula(pair.Value.Value.AsText())))
-            losses.Add(Diagnostic.Warning("CSV005", "Some text cells start with =, +, - or @: other spreadsheet programs may run them as formulas when they open the CSV file."));
+            losses.Add(Diagnostic.Warning("CSV005", "Some text cells start with =, +, - or @: other spreadsheet programs may run them as formulas when they open the file."));
 
         return new FidelityReport(losses);
     }

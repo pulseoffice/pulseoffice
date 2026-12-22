@@ -67,8 +67,8 @@ public class Round328ChartStyleTests
         });
 
         var chart = Assert.IsType<ChartDefinition>(placed.Content);
-        Assert.Equal("#ED7D31", chart.SeriesColor(0));
-        Assert.Equal("#808080", chart.SeriesColor(1));
+        Assert.Equal("#ED7D31", chart.SeriesColor(0, new PulseOffice.Charts.ChartPalette()));
+        Assert.Equal("#808080", chart.SeriesColor(1, new PulseOffice.Charts.ChartPalette()));
     }
 
     [Fact]
@@ -80,8 +80,8 @@ public class Round328ChartStyleTests
         });
 
         var chart = Assert.IsType<ChartDefinition>(placed.Content);
-        Assert.Equal("#4472C4", chart.SeriesColor(0));
-        Assert.Equal("#ED7D31", chart.SeriesColor(1));
+        Assert.Equal("#4472C4", chart.SeriesColor(0, new PulseOffice.Charts.ChartPalette()));
+        Assert.Equal("#ED7D31", chart.SeriesColor(1, new PulseOffice.Charts.ChartPalette()));
     }
 
     [Fact]
@@ -96,8 +96,8 @@ public class Round328ChartStyleTests
         });
 
         var chart = Assert.IsType<ChartDefinition>(placed.Content);
-        Assert.NotEqual(chart.SeriesColor(0), chart.SeriesColor(1));
-        Assert.DoesNotContain("#ED7D31", new[] { chart.SeriesColor(0), chart.SeriesColor(1) });
+        Assert.NotEqual(chart.SeriesColor(0, new PulseOffice.Charts.ChartPalette()), chart.SeriesColor(1, new PulseOffice.Charts.ChartPalette()));
+        Assert.DoesNotContain("#ED7D31", new[] { chart.SeriesColor(0, new PulseOffice.Charts.ChartPalette()), chart.SeriesColor(1, new PulseOffice.Charts.ChartPalette()) });
     }
 
     [Fact]

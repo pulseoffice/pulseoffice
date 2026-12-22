@@ -28,7 +28,7 @@ public sealed record FilterChoice(IReadOnlySet<string>? AllowedValues, string? C
     public AverageFilter? Average { get; init; }
 }
 
-public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
+public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint, IDialogInitialFocus
 {
     private readonly LedgerDialogKit _kit;
     private readonly IFilterCriteriaCodec _codec;
@@ -191,6 +191,8 @@ public sealed class FilterMenuView : UserControl, IDialogContent, IDialogFooterO
     public FilterMenuModel Model { get; }
 
     public PanelSearchBox Search { get; }
+
+    public Avalonia.Input.InputElement? InitialFocus => Search.Input;
 
     public Button SortAscending { get; }
 

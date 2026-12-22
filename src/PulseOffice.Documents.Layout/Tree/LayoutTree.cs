@@ -168,6 +168,8 @@ public sealed record GlyphRun(
 
     public double Ascent { get; init; }
 
+    public double Descent { get; init; }
+
     public IReadOnlyList<double>? TurnedAdvances { get; init; }
 
     public byte Level { get; init; }

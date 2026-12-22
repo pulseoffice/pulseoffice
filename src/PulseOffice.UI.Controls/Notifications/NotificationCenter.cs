@@ -27,12 +27,16 @@ public sealed class NotificationCenter : INotificationCenter, IDisposable
     private readonly Lock _gate = new();
     private static readonly TimeSpan MinimumDelay = TimeSpan.FromMilliseconds(1);
 
+    private readonly INotificationOrigin? _origin;
     private ITimer? _timer;
 
     public NotificationCenter(TimeProvider time)
         : this(time, NotificationPolicy.Standard)
     {
     }
+
+    public NotificationCenter(TimeProvider time, INotificationOrigin origin)
+        : this(time, NotificationPolicy.Standard) => _origin = origin ?? throw new ArgumentNullException(nameof(origin));
 
     public NotificationCenter(TimeProvider time, NotificationPolicy policy)
     {
@@ -52,6 +56,8 @@ public sealed class NotificationCenter : INotificationCenter, IDisposable
 
     public void Post(Notification notification)
     {
+        ArgumentNullException.ThrowIfNull(notification);
+        if (notification.Origin is null && _origin?.Current is { } origin) notification = notification with { Origin = origin };
         var changes = new List<NotificationChange>();
         lock (_gate)
         {

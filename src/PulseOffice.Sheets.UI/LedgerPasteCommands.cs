@@ -37,6 +37,7 @@ public sealed class LedgerPasteCommands(
             MenuPath = "edit/clipboard",
             ContextPaths = ["cell/clipboard"],
             DefaultGesture = "Ctrl+Shift+V",
+            SecondaryGestures = ["Ctrl+Alt+V"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,

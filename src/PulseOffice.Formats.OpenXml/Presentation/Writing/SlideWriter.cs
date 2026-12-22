@@ -133,7 +133,7 @@ internal sealed class PptxSlideWriter(
         }
 
         foreach (var (connection, placed, connector) in glued) _glue.Write(connection, placed, connector, targets);
-        foreach (var chrome in _headerFooter.Shapes(session.Deck.HeaderFooter, slide, session.Deck.NumberOf(slide), session.Deck.Size, shapeId, session.Deck.TextLanguage, session.Deck.MasterOf(slide).Elements))
+        foreach (var chrome in _headerFooter.Shapes(slide.HeaderFooter ?? session.Deck.HeaderFooter, slide, session.Deck.NumberOf(slide), session.Deck.Size, shapeId, session.Deck.TextLanguage, session.Deck.MasterOf(slide).Elements, session.Deck.MasterOf(slide).Template(slide)))
             tree.Append(chrome);
         nodes.Declare(slide.Groups);
         _groups.Wrap(nodes);

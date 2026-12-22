@@ -46,6 +46,8 @@ internal abstract class OdfChartXml
 
 internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, OdfUnits units, IOdfParagraphText paragraphs) : OdfChartXml
 {
+    private readonly ChartPalette _palette = new();
+
     protected IOdfParagraphText Paragraphs => paragraphs;
 
     private readonly OdfChartAxisScales _scales = new();
@@ -126,7 +128,7 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
             new XAttribute(XNamespace.Xmlns + "pulseoffice", PulseChart.NamespaceName),
             new XAttribute(Office + "version", "1.3"),
             new XElement(Office + "automatic-styles", PlotStyle(definition), AxisStyles(definition, secondary, extraStyles), FrameStyles(),
-                Enumerable.Range(0, data.Series.Count).Select(index => SeriesStyle(index, definition, circular ? null : definition.SeriesColor(index), extraStyles)).ToList(), extraStyles),
+                Enumerable.Range(0, data.Series.Count).Select(index => SeriesStyle(index, definition, circular ? null : definition.SeriesColor(index, (IChartPalette?)data.Palette ?? _palette), extraStyles)).ToList(), extraStyles),
             new XElement(Office + "body", new XElement(Office + "chart", chart))));
     }
 

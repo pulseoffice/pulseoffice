@@ -150,8 +150,9 @@ internal sealed class DeckStageKeys(DeckViewState state, IDeckViewHost host, Dec
     {
         if (_state.Current is not { } slide || _state.Selected is null || typed.Length == 0 || typed.Any(char.IsControl)) return false;
         if (slide.Find(_state.Selected.Id) is not ObjectElement { Content: PulseOffice.Document.Embedding.DataTableObject } element) return false;
-        if (_state.Options.TableCells is not { } cells || cells.ElementId != element.Id) return false;
-        return cellEditor.Begin(slide, element, cells.Range, typed);
+        if (_actions.IsReadOnly) return false;
+        var range = _state.Options.TableCells is { } cells && cells.ElementId == element.Id ? cells.Range : new PulseOffice.Document.Tables.TableCellRange(0, 0, 0, 0);
+        return cellEditor.Begin(slide, element, range, typed);
     }
 
     private bool TableKey(KeyEventArgs e, Slide slide, SlideElement element)

@@ -230,7 +230,9 @@ internal sealed class OdpMasterReader(IMasterFactory masters, ISlideLayoutRegist
             Indent = frames.Indents(paragraph).Indent ?? fallback.Indent,
         };
 
-        if (values.Color((string?)text?.Attribute(Fo + "color")) is { } color)
+        if (Enum.TryParse<ColorRole>((string?)text?.Attribute(SeedStyleBuilder.SeedRole), out var role) && Enum.IsDefined(role))
+            seed = seed with { Color = null, ColorRole = role };
+        else if (values.Color((string?)text?.Attribute(Fo + "color")) is { } color)
             seed = seed with { Color = color, ColorRole = null };
 
         if ((string?)text?.Attribute(Fo + "font-family") is { } font

@@ -35,7 +35,7 @@ public sealed class EmbeddedChartPrompt(IChartPicker charts, IChartSettingsMappe
     private ChartData Sample() => new(
         texts["chart.sample.categories"].Split(';'),
         [
-            new ChartSeries(texts.Format("chart.series.fallback", 1), [12, 19, 14, 22]) { ColorHex = ChartPalette.For(0) },
-            new ChartSeries(texts.Format("chart.series.fallback", 2), [8, 11, 9, 15]) { ColorHex = ChartPalette.For(1) },
+            new ChartSeries(texts.Format("chart.series.fallback", 1), [12, 19, 14, 22]),
+            new ChartSeries(texts.Format("chart.series.fallback", 2), [8, 11, 9, 15]),
         ]);
 }

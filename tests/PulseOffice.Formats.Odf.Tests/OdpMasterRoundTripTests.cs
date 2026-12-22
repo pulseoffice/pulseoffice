@@ -62,7 +62,8 @@ public sealed class OdpMasterRoundTripTests
         Assert.False(seed.Bold);
         Assert.True(seed.Italic);
         Assert.Equal(TextAlign.Right, seed.Align);
-        Assert.Equal(theme.Colors.Resolve(ColorRole.Accent4) & 0x00FFFFFF, seed.Color!.Value & 0x00FFFFFF);
+        Assert.Equal(ColorRole.Accent4, seed.ColorRole);
+        Assert.Null(seed.Color);
         Assert.True(seed.Bullet);
     }
 }

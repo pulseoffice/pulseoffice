@@ -204,7 +204,7 @@ internal sealed class HtmlWriteSession(TextDocument document, IParagraphSemantic
         }
         _html.Append(">\n<head>\n<meta charset=\"utf-8\"").Append(Close).Append("\n<title>").Append(Escape(title)).Append("</title>\n");
         if (document.Properties.Author is { Length: > 0 } author) _html.Append("<meta name=\"author\" content=\"").Append(Attribute(author)).Append('"').Append(Close).Append('\n');
-        _html.Append("<style>\nbody{max-width:48em;margin:2em auto;line-height:1.4}\ntable{border-collapse:collapse}\ntd,th{padding:2px 6px;vertical-align:top}\n");
+        _html.Append("<style media=\"screen\">\nbody{max-width:48em;margin:2em auto;line-height:1.4}\ntable{border-collapse:collapse}\ntd,th{padding:2px 6px;vertical-align:top}\n</style>\n<style>\n");
         foreach (var name in _paragraphStyles.Order(StringComparer.Ordinal)) _html.Append('.').Append(ClassName("p", name)).Append('{').Append(ParagraphCss(name)).Append("}\n");
         foreach (var name in _characterStyles.Order(StringComparer.Ordinal)) _html.Append('.').Append(ClassName("c", name)).Append('{').Append(CharacterCss(resolver.ResolveCharacterStyle(document.Styles, name))).Append("}\n");
         _html.Append("</style>\n</head>\n<body>\n").Append(body).Append("</body>\n</html>\n");

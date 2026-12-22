@@ -14,7 +14,7 @@ public interface IFormulaObjectRenderer
 
 public sealed class FormulaObjectRenderer(IFormulaRenderer formulas, IFormulaParser parser) : IFormulaObjectRenderer
 {
-    private const double Margin = 2;
+    private const double RendererInset = 2;
 
     private const double SmallestGlyph = 8;
 
@@ -32,20 +32,24 @@ public sealed class FormulaObjectRenderer(IFormulaRenderer formulas, IFormulaPar
         var parsed = Parsed(formula.Expression);
         var size = Glyph(formula.FontSize);
         var measured = formulas.Measure(parsed, size);
+        var inset = FormulaFrame.Inset(size);
         var fit = measured.Width <= 0 || measured.Height <= 0
             ? 1
-            : Math.Min((bounds.Width - Margin * 2) / measured.Width, (bounds.Height - Margin * 2) / measured.Height);
-        formulas.Render(context, parsed, bounds, Glyph(size * Math.Max(0, fit)),
+            : Math.Max(0, Math.Min(bounds.Width / (measured.Width + inset * 2), bounds.Height / (measured.Height + inset * 2)));
+        var inner = bounds.Deflate(Math.Max(0, (inset * fit) - RendererInset));
+        formulas.Render(context, parsed, inner, Glyph(size * fit),
             new SolidColorBrush(Color.TryParse(formula.ColorHex, out var colour) ? colour : Colors.Black));
     }
 
     public PulseOffice.Foundation.Units.DocumentSize NaturalSize(FormulaObject formula)
     {
         ArgumentNullException.ThrowIfNull(formula);
-        var measured = formulas.Measure(Parsed(formula.Expression), Glyph(formula.FontSize));
+        var size = Glyph(formula.FontSize);
+        var measured = formulas.Measure(Parsed(formula.Expression), size);
+        var inset = FormulaFrame.Inset(size);
         return new PulseOffice.Foundation.Units.DocumentSize(
-            PulseOffice.Foundation.Units.Twip.FromPoints(Math.Ceiling(measured.Width + Margin * 2)),
-            PulseOffice.Foundation.Units.Twip.FromPoints(Math.Ceiling(measured.Height + Margin * 2)));
+            PulseOffice.Foundation.Units.Twip.FromPoints(Math.Ceiling(measured.Width + inset * 2)),
+            PulseOffice.Foundation.Units.Twip.FromPoints(Math.Ceiling(measured.Height + inset * 2)));
     }
 
     private double Glyph(double size) =>

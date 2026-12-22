@@ -9,6 +9,8 @@ public sealed record ChartInk(IBrush Text, IBrush Paper)
 {
     public static readonly ChartInk Print = new(Brushes.Black, Brushes.White);
 
+    public PulseOffice.Charts.IChartPalette? Palette { get; init; }
+
     public IBrush Muted => Faded(Text, 0.5, Brushes.Gray);
 
     public IBrush Stroke => Faded(Text, 0.55, Brushes.Gray);

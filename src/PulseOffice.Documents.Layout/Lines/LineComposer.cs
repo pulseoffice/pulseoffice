@@ -136,6 +136,7 @@ public sealed class LineComposer(ILineBidi bidi, ILineBreakOpportunities opportu
             ObjectId = glyph.Kind == InlineKind.Object ? glyph.Id : null,
             NoteId = glyph.Kind == InlineKind.Citation ? glyph.Id : null,
             Ascent = glyph.Ascent,
+            Descent = glyph.Kind == InlineKind.Object ? glyph.Descent : 0,
             Level = directions?.LevelAt(at) ?? 0,
         });
         return x + width;

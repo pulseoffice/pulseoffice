@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using AvaloniaEdit;
 using PulseOffice.Formulas;
 using PulseOffice.UI.Controls;
@@ -14,7 +15,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Formulas.Editor;
 
-public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFooterOwner, PulseOffice.UI.Controls.Text.ITextEditingTarget
+public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFooterOwner, IDialogInitialFocus, PulseOffice.UI.Controls.Text.ITextEditingTarget
 {
     private readonly IFormulaParser _parser;
     private readonly IFormulaDiagnostics _diagnostics;
@@ -39,6 +40,8 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
     public event EventHandler<object?>? Completed;
 
     public Control? Footer { get; private set; }
+
+    public Avalonia.Input.InputElement? InitialFocus => _editor.TextArea;
 
     public FormulaEditorView(
         string expression,
@@ -72,6 +75,7 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
         _editor.Options.AllowScrollBelowDocument = false;
         _editor.Options.HighlightCurrentLine = true;
         _editor.TextArea.TextView.LineTransformers.Add(new FormulaColorizer(_vocabulary, BrushFor));
+        _editor.TextArea.AddHandler(KeyDownEvent, OnEditorKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         _editor.TextChanged += (_, _) => Refresh();
         _editor.TextArea.Caret.PositionChanged += (_, _) => SyncFromCaret();
 
@@ -175,6 +179,25 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
         _detail.ShowGuide();
 
         return layout;
+    }
+
+    private void OnEditorKeyDown(object? sender, Avalonia.Input.KeyEventArgs e)
+    {
+        if (e.Key != Avalonia.Input.Key.Tab) return;
+        e.Handled = true;
+        if (e.KeyModifiers.HasFlag(Avalonia.Input.KeyModifiers.Control))
+        {
+            _editor.TextArea.PerformTextInput(_editor.Options.IndentationString);
+            return;
+        }
+        var stops = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(this).OfType<Avalonia.Input.InputElement>()
+            .Where(element => ReferenceEquals(element, _editor.TextArea) || element.Focusable && element.IsTabStop && element.IsEffectivelyVisible && element.IsEffectivelyEnabled
+                && !_editor.IsVisualAncestorOf(element) && element is not ScrollViewer)
+            .ToList();
+        var index = stops.IndexOf(_editor.TextArea);
+        if (index < 0 || stops.Count < 2) return;
+        var step = e.KeyModifiers.HasFlag(Avalonia.Input.KeyModifiers.Shift) ? -1 : 1;
+        stops[(index + step + stops.Count) % stops.Count].Focus(Avalonia.Input.NavigationMethod.Tab);
     }
 
     private Border Surface(Control child)

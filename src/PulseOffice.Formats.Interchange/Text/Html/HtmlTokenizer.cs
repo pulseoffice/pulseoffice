@@ -7,6 +7,11 @@ public abstract record HtmlToken;
 
 public sealed record HtmlText(string Text) : HtmlToken;
 
+public sealed record HtmlStyleSheet(string Css, string? Media) : HtmlToken
+{
+    public bool AppliesToTheDocument => Media is null || Media.Split(',', StringSplitOptions.TrimEntries).Any(medium => medium is "all" or "print");
+}
+
 public sealed record HtmlStartTag(string Name, IReadOnlyDictionary<string, string> Attributes, bool SelfClosing) : HtmlToken
 {
     public string? Attribute(string name) => Attributes.TryGetValue(name, out var value) ? value : null;
@@ -74,6 +79,7 @@ public sealed class HtmlTokenizer : IHtmlTokenizer
                 var end = html.IndexOf("</" + start.Name, position, StringComparison.OrdinalIgnoreCase);
                 var content = end < 0 ? html[position..] : html[position..end];
                 if (start.Name == "title") yield return new HtmlText(WebUtility.HtmlDecode(content));
+                if (start.Name == "style") yield return new HtmlStyleSheet(content, start.Attribute("media")?.ToLowerInvariant());
                 if (end < 0)
                 {
                     position = html.Length;

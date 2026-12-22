@@ -41,11 +41,11 @@ internal sealed class XlsxDataTableWriter(XlsxFormulaSyntax formulas)
             {
                 FormulaType = CellFormulaValues.DataTable,
                 Reference = $"{range.Start.ToA1()}:{range.End.ToA1()}",
-                DataTable2D = key.TwoDimensional ? true : null,
-                DataTableRow = key.RowInput ? true : null,
+                DataTable2D = key.TwoDimensional,
+                DataTableRow = key.RowInput,
                 R1 = key.First,
-                R2 = key.Second,
             };
+            if (key.Second is { } second) plan[range.Start]!.R2 = second;
         }
         return new XlsxDataTablePlan(plan);
     }

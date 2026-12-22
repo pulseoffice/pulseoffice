@@ -106,6 +106,7 @@ public sealed class LedgerSheetToolsCommands(
         Prototype("ledger.worksheet.goTo") with
         {
             MenuPath = "sheet/navigate",
+            DefaultGesture = "Ctrl+G",
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => Context.Workbook is { Sheets.Count: > 1 },

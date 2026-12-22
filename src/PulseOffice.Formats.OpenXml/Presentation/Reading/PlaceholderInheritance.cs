@@ -88,7 +88,7 @@ internal sealed class PlaceholderMatcher(IReadOnlyList<IPlaceholderMatchRule> la
     }
 }
 
-internal sealed class PlaceholderInheritance(PlaceholderMatcher matcher, LevelStyleReader reader, OoxmlValues values)
+internal sealed class PlaceholderInheritance(PlaceholderMatcher matcher, LevelStyleReader reader, OoxmlValues values, PptxMasterTextStyles defaults)
 {
     public PlaceholderChain ForSlide(P.Shape shape, SlidePart slide, PresentationPart? presentation)
     {
@@ -125,14 +125,25 @@ internal sealed class PlaceholderInheritance(PlaceholderMatcher matcher, LevelSt
         layers.Add(FontReference(shape));
         layers.AddRange(shapes.Skip(1).Select(Own));
         var styles = master?.TextStyles;
-        layers.Add(new ListStyleLayer(
+        layers.Add(new MasterDefaultsLayer(new ListStyleLayer(
             key.Family == PlaceholderFamily.Title ? styles?.TitleStyle
             : key.Family == PlaceholderFamily.Body ? styles?.BodyStyle
-            : styles?.OtherStyle, reader));
+            : styles?.OtherStyle, reader), defaults));
         return new PlaceholderChain(shapes, new CompositeTextStyle(layers));
     }
 
     private ITextStyleLayer FontReference(P.Shape shape) => new UniformStyleLayer(reader.FontReference(shape.ShapeStyle?.FontReference));
 
     private ITextStyleLayer Own(P.Shape shape) => new ListStyleLayer(shape.TextBody?.ListStyle, reader);
+}
+
+internal sealed class MasterDefaultsLayer(ITextStyleLayer master, PptxMasterTextStyles defaults) : ITextStyleLayer
+{
+    public LevelStyle At(int level)
+    {
+        var style = master.At(level);
+        return defaults.Writes(level, style.Bullet == true, style.MarginLeft, style.Indent)
+            ? style with { MarginLeft = null, Indent = null }
+            : style;
+    }
 }

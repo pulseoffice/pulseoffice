@@ -118,8 +118,20 @@ public sealed class AnchoredPanelPopup : IAnchoredPanelPopup
         ((ISetLogicalParent)popup).SetParent(request.Host);
         _popup = popup;
         popup.IsOpen = true;
-        surface.GetVisualDescendants().OfType<InputElement>().FirstOrDefault(element => element.Focusable && element.IsEffectivelyEnabled)?.Focus(NavigationMethod.Tab);
+        if (!FocusFirst(content, surface))
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                if (ReferenceEquals(_popup, popup)) FocusFirst(content, surface);
+            }, Avalonia.Threading.DispatcherPriority.Loaded);
         return answer.Task;
+    }
+
+    private bool FocusFirst(IDialogContent content, Control surface)
+    {
+        var first = content is IDialogInitialFocus { InitialFocus: { IsEffectivelyVisible: true, IsEffectivelyEnabled: true } chosen }
+            ? chosen
+            : surface.GetVisualDescendants().OfType<InputElement>().FirstOrDefault(element => element.Focusable && element.IsEffectivelyEnabled);
+        return first?.Focus(NavigationMethod.Tab) == true && first.IsFocused;
     }
 
     private static double RoomFor(AnchoredPanelRequest request)

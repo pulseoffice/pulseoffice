@@ -362,7 +362,7 @@ public sealed class LedgerSheetExtraCommands(
     {
         var value = sheet[address].Value;
         return value.Kind is Values.ValueKind.Number or Values.ValueKind.Boolean
-            ? editTexts.Value(value, workbook.NumberFormats.CodeOf(workbook.Styles.Get(sheet.StyleIdAt(address)).NumberFormatId))
+            ? editTexts.Value(value, workbook.NumberFormats.CodeOf(workbook.Styles.Get(sheet.StyleIdAt(address)).NumberFormatId), workbook.Calculation.DateEpoch)
             : value.AsText();
     }
 

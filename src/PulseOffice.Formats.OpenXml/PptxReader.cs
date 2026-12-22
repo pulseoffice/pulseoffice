@@ -21,6 +21,7 @@ public sealed class PptxReader : IPresentationReader
         new ShowPropertiesReader(),
         new HeaderFooterReader(),
         new NativeHeaderFooterReader(),
+        new SlideHeaderFooterReader(),
         new PrintMastersReader(new PptxPrintMasters()),
     ];
 
@@ -48,7 +49,7 @@ public sealed class PptxReader : IPresentationReader
             new PlaceholderMatcher(
                 [new ExactMatchRule(), new IndexMatchRule(), new TypeMatchRule(), new FamilyMatchRule()],
                 [new TypeMatchRule(), new FamilyMatchRule()]),
-            styles, values);
+            styles, values, new PptxMasterTextStyles(new PulseOffice.Presentations.OutlineLevelFormats()));
         _theme = new PptxThemeReader(themes, values, maps);
         var colourModifiers = new DrawingColourModifiers();
         var colourReader = new RunColorReader(values, schemes, new PresetColors());

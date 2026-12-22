@@ -76,6 +76,8 @@ internal static class LedgerToolsComposition
         services.AddSingleton<PulseOffice.Data.UI.ITabularSnapshots, PulseOffice.Data.UI.TabularSnapshots>();
         services.AddSingleton<PulseOffice.Data.UI.ITableCellTextStyles, PulseOffice.Data.UI.TableCellTextStyles>();
         services.AddSingleton<PulseOffice.Data.UI.ITableCellBox, PulseOffice.Data.UI.TableCellBox>();
+        services.AddSingleton<PulseOffice.Data.UI.ITableCellDrafts>(_ => new PulseOffice.Data.UI.TableCellDrafts());
+        services.AddSingleton<PulseOffice.Data.UI.ITableWordFit, PulseOffice.Data.UI.TableWordFit>();
         services.AddSingleton<PulseOffice.Data.UI.IDataTableRenderer, PulseOffice.Data.UI.DataTableRenderer>();
         services.AddSingleton<LedgerTailCommands>();
         services.AddSingleton<ISeriesFill, SeriesFill>();

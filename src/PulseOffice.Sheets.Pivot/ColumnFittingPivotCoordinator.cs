@@ -23,6 +23,9 @@ public sealed class ColumnFittingPivotCoordinator(IPivotCoordinator inner, IColu
 
     public int FollowCharts(Workbook workbook) => inner.FollowCharts(workbook);
 
+    public PulseOffice.Charts.ChartDefinition LinkChart(Workbook workbook, PivotDefinition definition, PulseOffice.Charts.ChartDefinition chart) =>
+        inner.LinkChart(workbook, definition, chart);
+
     private void Widen(Workbook workbook, Worksheet sheet, CellRange written)
     {
         for (var column = written.Start.Column; column <= written.End.Column; column++)

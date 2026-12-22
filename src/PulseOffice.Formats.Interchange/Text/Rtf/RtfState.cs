@@ -75,6 +75,19 @@ public sealed class RtfParagraphState
     public PulseOffice.Text.Rich.Bidi.TextDirection? Direction { get; set; }
     public RtfParagraphBorders? Borders { get; set; }
 
+    public IReadOnlyList<TabStop>? Tabs { get; set; }
+
+    public TabAlignment TabAlignment { get; set; }
+
+    public TabLeader TabLeader { get; set; }
+
+    public void AddTab(int twips)
+    {
+        Tabs = [.. Tabs ?? [], new TabStop(twips / 20.0) { Alignment = TabAlignment, Leader = TabLeader }];
+        TabAlignment = TabAlignment.Left;
+        TabLeader = TabLeader.None;
+    }
+
     public RtfParagraphState Copy() => (RtfParagraphState)MemberwiseClone();
 }
 

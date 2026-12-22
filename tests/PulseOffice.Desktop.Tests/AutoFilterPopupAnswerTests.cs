@@ -55,4 +55,25 @@ public sealed class AutoFilterPopupAnswerTests(HeadlessDesktopSession headless)
         Assert.Null(await dismissed);
         window.Close();
     }, CancellationToken.None);
+
+    [Fact]
+    public Task The_filter_menu_opens_with_the_focus_in_its_search_box() => Session.Dispatch(() =>
+    {
+        var (workbook, range) = Table();
+        var facts = new FilterColumnFactsReader().Read(workbook.Sheets[0], range, 0, true, null);
+        var host = new Border { Width = 200, Height = 100 };
+        var window = new Window { Content = host };
+        window.Show();
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        var popup = new AnchoredPanelPopup();
+        var view = new FilterMenuView("Score", facts, null, Kit(), new FilterCriteriaCodec());
+
+        _ = popup.ShowAsync(new AnchoredPanelRequest(host, new Rect(0, 0, 16, 16), "Score"), view);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+        Assert.True(view.Search.Input.IsFocused);
+        popup.Close();
+        window.Close();
+        return Task.CompletedTask;
+    }, CancellationToken.None);
 }

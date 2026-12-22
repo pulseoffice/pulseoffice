@@ -112,7 +112,7 @@ public sealed class VectorPainter(IVectorOutlineReader vectors, IVectorRasterize
 
 public sealed class RasterPainter(IPixelFilterCatalog filters, PulseOffice.UI.Controls.Objects.IBitmapPixels pixels, PulseOffice.Drawing.Assets.Gif.IGifCodec gifs)
 {
-    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Dictionary<(ImageFilter, ImageDuotone?, ImageTone), Avalonia.Media.Imaging.Bitmap>> _bitmaps = new();
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Dictionary<((ImageFilter, ImageDuotone?, ImageTone) Look, int Widest), Avalonia.Media.Imaging.Bitmap>> _bitmaps = new();
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Dictionary<(ImageFilter, ImageDuotone?, ImageTone), AnimatedFrames>> _animations = new();
     private readonly System.Threading.Lock _gate = new();
 
@@ -125,7 +125,7 @@ public sealed class RasterPainter(IPixelFilterCatalog filters, PulseOffice.UI.Co
             PaintUnloadedLink(context, link, bounds);
             return;
         }
-        if ((AnimationOf(raster) is { Frames.Count: > 1 } animated ? animated.At(Environment.TickCount64) : BitmapOf(raster)) is not { } bitmap) return;
+        if ((AnimationOf(raster) is { Frames.Count: > 1 } animated ? animated.At(Environment.TickCount64) : BitmapOf(raster, Widest(raster, bounds))) is not { } bitmap) return;
 
         var (left, top, right, bottom) = raster.Crop;
         left = Math.Clamp(double.IsFinite(left) ? left : 0, 0, 0.99);
@@ -161,25 +161,44 @@ public sealed class RasterPainter(IPixelFilterCatalog filters, PulseOffice.UI.Co
         context.DrawText(label, new Point(bounds.X + 4, bounds.Y + 4));
     }
 
-    private Avalonia.Media.Imaging.Bitmap? BitmapOf(RasterImageObject raster)
+    private const int SmallestDecode = 384;
+
+    private const double DisplayDensity = 2;
+
+    private int Widest(RasterImageObject raster, Rect bounds)
+    {
+        var (left, _, right, _) = raster.Crop;
+        var shown = 1 - Math.Clamp(double.IsFinite(left) ? left : 0, 0, 0.99) - Math.Clamp(double.IsFinite(right) ? right : 0, 0, 0.99);
+        var needed = bounds.Width * DisplayDensity / Math.Max(0.01, shown);
+        if (!double.IsFinite(needed) || needed <= 0) return 0;
+        var widest = SmallestDecode;
+        while (widest < needed && widest < int.MaxValue / 2) widest *= 2;
+        return raster.PixelWidth > 0 && widest >= raster.PixelWidth ? 0 : widest;
+    }
+
+    private Avalonia.Media.Imaging.Bitmap? BitmapOf(RasterImageObject raster, int widest)
     {
         var identity = PulseOffice.UI.Controls.Objects.RasterIdentity.Of(raster);
 
         lock (_gate)
         {
             var variants = _bitmaps.GetValue(identity, _ => []);
-            if (variants.TryGetValue(Key(raster), out var cached)) return cached;
+            var key = (Key(raster), widest);
+            if (variants.TryGetValue(key, out var cached)) return cached;
+            if (widest > 0 && variants.FirstOrDefault(entry => entry.Key.Look == key.Item1 && (entry.Key.Widest == 0 || entry.Key.Widest > widest)).Value is { } sharper) return sharper;
 
-            if (pixels.Decode(raster.Data.ToArray()) is not { } bitmap) return null;
+            if ((widest > 0 ? pixels.Decode(raster.Data.ToArray(), widest) : pixels.Decode(raster.Data.ToArray())) is not { } bitmap) return null;
             var result = Apply(bitmap, raster);
 
-            foreach (var stale in variants.Where(entry => entry.Key != (ImageFilter.None, null, ImageTone.Neutral)).ToList())
+            foreach (var stale in variants.Where(entry => entry.Key.Look != (ImageFilter.None, null, ImageTone.Neutral) && entry.Key.Look != key.Item1).ToList())
             {
                 variants.Remove(stale.Key);
                 stale.Value.Dispose();
             }
+            foreach (var smaller in variants.Keys.Where(entry => entry.Look == key.Item1 && entry.Widest > 0 && (widest == 0 || entry.Widest < widest)).ToList())
+                variants.Remove(smaller);
 
-            variants[Key(raster)] = result;
+            variants[key] = result;
             return result;
         }
     }

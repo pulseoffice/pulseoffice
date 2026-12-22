@@ -56,7 +56,7 @@ public sealed class PptxWriter : IPresentationWriter
 
         _theme = new PptxThemeWriter(units, maps, new OoxmlFormatScheme());
         var bodies = new BodyPropertiesBuilder(new DrawingTextAnchors());
-        _master = new PptxMasterWriter(units, trees, new SeedListStyleBuilder(units), new SlideLayoutRegistry(), bodies, maps, shapes);
+        _master = new PptxMasterWriter(units, trees, new SeedListStyleBuilder(units), new SlideLayoutRegistry(), bodies, maps, shapes, new PptxMasterTextStyles(new PulseOffice.Presentations.OutlineLevelFormats()), new PptxChromeSlots());
         _slides = new SlideListWriter(_master, new PptxSlideWriter(
             units,
             trees,

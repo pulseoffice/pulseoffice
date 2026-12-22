@@ -9,7 +9,7 @@ public class ChartColoursTests
 {
     [Fact]
     public void UnColoreIllegibileRicadeSullaTavolozza() =>
-        Assert.Equal(Color.Parse(ChartPalette.For(2)), ChartColours.Resolve("non-un-colore", 2));
+        Assert.Equal(Color.Parse(new ChartPalette().For(2)), ChartColours.Resolve("non-un-colore", 2));
 
     [Fact]
     public void UnColoreValidoVieneUsato() =>

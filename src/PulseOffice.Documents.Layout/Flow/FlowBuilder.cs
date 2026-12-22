@@ -82,7 +82,7 @@ public sealed class HiddenParagraphs : IHiddenParagraphs
     public bool Show { get; set; }
 }
 
-public sealed class FlowBuilder(IBlockTree tree, IParagraphEntries entries, IListLabeling labeling, IEnumerable<INumberFormatter> formatters, IPageFieldText fields, PageFlowOptions options, ITableAppearance appearance, IChangeMarkup markup, IHiddenParagraphs hidden, IPlaceholderMarkup placeholders, ISectionNoteCollection sectionNotes, ITableMeasure measure) : IFlowBuilder
+public sealed class FlowBuilder(IBlockTree tree, IParagraphEntries entries, IListLabeling labeling, IEnumerable<INumberFormatter> formatters, IPageFieldText fields, PageFlowOptions options, ITableAppearance appearance, IChangeMarkup markup, IHiddenParagraphs hidden, IPlaceholderMarkup placeholders, ISectionNoteCollection sectionNotes, ITableMeasure measure, IInlineObjectBaseline baselines) : IFlowBuilder
 {
     private readonly IReadOnlyDictionary<NumberFormat, INumberFormatter> _formatters = formatters.ToDictionary(formatter => formatter.Format);
     private readonly ConditionalWeakTable<TextParagraph, TextParagraph> _styled = new();
@@ -294,7 +294,7 @@ public sealed class FlowBuilder(IBlockTree tree, IParagraphEntries entries, ILis
             }
             else if (mark is ObjectMark objectMark && document.Objects.Find(objectMark.ObjectId) is { Anchor: AsCharacterAnchor } inline)
             {
-                inlines.Add(new InlineInsertion(mark.Offset, InlineKind.Object, inline.Id, string.Empty, inline.Size.Width.ToPoints(), inline.Size.Height.ToPoints()));
+                inlines.Add(new InlineInsertion(mark.Offset, InlineKind.Object, inline.Id, string.Empty, inline.Size.Width.ToPoints(), inline.Size.Height.ToPoints()) { Descent = baselines.Descent(inline) });
             }
         }
         var objects = new List<string>();
@@ -303,7 +303,7 @@ public sealed class FlowBuilder(IBlockTree tree, IParagraphEntries entries, ILis
             parts.Add(Snapshot(item));
             if (item.Anchor is AsCharacterAnchor)
             {
-                if (inlines.All(inline => inline.Id != item.Id)) inlines.Add(new InlineInsertion(0, InlineKind.Object, item.Id, string.Empty, item.Size.Width.ToPoints(), item.Size.Height.ToPoints()));
+                if (inlines.All(inline => inline.Id != item.Id)) inlines.Add(new InlineInsertion(0, InlineKind.Object, item.Id, string.Empty, item.Size.Width.ToPoints(), item.Size.Height.ToPoints()) { Descent = baselines.Descent(item) });
             }
             else
             {

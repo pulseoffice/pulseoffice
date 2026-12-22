@@ -59,7 +59,11 @@ internal static class SharedControlsComposition
         services.AddSingleton<PulseOffice.UI.Controls.Shapes.IShapeChooser, PulseOffice.UI.Controls.Shapes.ShapeChooser>();
         services.AddSingleton<PulseOffice.UI.Controls.Shapes.IConnectorSitesDialog, PulseOffice.UI.Controls.Shapes.ConnectorSitesDialog>();
         services.AddSingleton<PulseOffice.UI.Controls.Rulers.IParagraphRuler, PulseOffice.UI.Controls.Rulers.ParagraphRuler>();
-        services.AddSingleton<PulseOffice.UI.Controls.Notifications.INotificationCenter, PulseOffice.UI.Controls.Notifications.NotificationCenter>();
+        services.AddSingleton<PulseOffice.UI.Controls.Accessibility.IScrollBarAutomationNames, PulseOffice.UI.Controls.Accessibility.ScrollBarAutomationNames>();
+        services.AddSingleton<PulseOffice.UI.Controls.Notifications.INotificationOrigin>(provider =>
+            new PulseOffice.Shell.FocusedNotificationOrigin(provider.GetRequiredService<PulseOffice.Shell.IShellWindowFocus>));
+        services.AddSingleton<PulseOffice.UI.Controls.Notifications.INotificationCenter>(provider => new PulseOffice.UI.Controls.Notifications.NotificationCenter(
+            provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<PulseOffice.UI.Controls.Notifications.INotificationOrigin>()));
         services.AddSingleton<PulseOffice.UI.Controls.Notifications.INotificationHistory, PulseOffice.UI.Controls.Notifications.NotificationHistory>();
         services.AddSingleton<IStatusBarService, StatusBarService>();
         services.AddSingleton<IUnsavedWorkRegistry, UnsavedWorkRegistry>();

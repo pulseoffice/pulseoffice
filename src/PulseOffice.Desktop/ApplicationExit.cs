@@ -19,6 +19,7 @@ public sealed class ApplicationExit(ServiceProvider services)
             foreach (var store in owned.GetServices<ISettingsStore>().OfType<JsonSettingsStore>())
                 store.Flush();
             owned.GetService<IDocumentRecovery>()?.DiscardSession();
+            owned.GetService<IRunMarker>()?.End();
         }
         finally
         {

@@ -71,6 +71,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     public PulseOffice.UI.Controls.Services.IRibbonStateNotifier? RibbonState { get; init; }
 
     public ObjectDialogs.IDeckObjectEditing? ObjectEditing { get; init; }
+    public IDeckFileInsertion? FileInsertion { get; init; }
 
     public PulseOffice.UI.Controls.Formatting.IChartPartFocus? ChartParts { get; init; }
 
@@ -148,8 +149,10 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         PulseOffice.Drawing.Assets.IImageExtents? extents = null,
         IDeckLinkTips? linkTips = null,
         IDeckPaneSizes? paneSizes = null,
-        PulseOffice.UI.Controls.Tables.ITableEdgeChrome? tableEdges = null)
+        PulseOffice.UI.Controls.Tables.ITableEdgeChrome? tableEdges = null,
+        IOutlineLevelFormats? outlineLevels = null)
     {
+        Avalonia.Automation.AutomationProperties.SetControlTypeOverride(this, Avalonia.Automation.Peers.AutomationControlType.Pane);
         _masters = masters;
         _connectors = connectors;
         _chords.Attach(this);
@@ -195,7 +198,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             caretGeometry ?? new PulseOffice.UI.Controls.Text.Rich.TextCaretGeometry(),
             plainPositions ?? new PlainTextPositions(),
             editing ?? new PulseOffice.UI.Controls.Text.Editing.InlineEditingServices(new CaretRowNavigation(), new PulseOffice.Text.Input.PreeditComposer(), null),
-            splice ?? new TextEditSplice(), word, focus);
+            splice ?? new TextEditSplice(), word, focus, outlineLevels ?? new OutlineLevelFormats());
         _navigation = new DeckStageNavigation(_state, this, zoomLadder ?? new PulseOffice.UI.Controls.Zoom.ZoomLadder());
         _menus = new DeckCanvasMenus(_state, this, _text, _shapes, _filmstrip, _ancestry, contextMenus, contextChooser,
             menuKey ?? new PulseOffice.UI.Controls.Services.ContextMenuKey(), drawing) { Spelling = spelling };
@@ -216,7 +219,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             new DeckMasterViews(_state, this, renderer, handoutLayout ?? new HandoutLayout(), masterSlides ?? new SlideFactory(), new DeckChoiceNames(_state.Texts),
                 new Design.LayoutChoices(new DeckChoiceNames(_state.Texts))), _correction, stillImages, new DeckOutlineText(), new OutlineSlideMatching(), new OutlineBlockMove(new DeckOutlineText()), new OutlineBlockTransfer(new DeckOutlineText()),
             new DeckSectionHeaders(actions, texts, stripLayout, _deck), stripLayout, sizes);
-        _insertion = new DeckObjectInsertion(_state, this, new DeckImagePlacement(images, extents ?? new PulseOffice.Drawing.Assets.ImageExtents()));
+        _insertion = new DeckObjectInsertion(_state, this, new DeckImagePlacement(images, extents ?? new PulseOffice.Drawing.Assets.ImageExtents()), new PicturePlaceholders());
 
         AddHandler(KeyDownEvent, _menus.OnMenuKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         _text.Attach();
@@ -229,6 +232,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         Avalonia.Automation.AutomationProperties.SetName(_rulers.Vertical, texts["ruler.vertical"]);
         _canvas.SelectionChanged += (_, _) => _rulers.Update();
         _canvasEditing.Attach();
+        _canvas.TableCellPicked += (_, picked) => _ = !picked.Extend && BeginTableCell();
         _canvas.Drawing = _drawing;
 
         Content = Build();
@@ -285,7 +289,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
         var stage = new Panel { Background = Brushes.Transparent, Children = { _canvas, _state.Overlay } };
         _transitionPreview = new Motion.StageTransitionPreview(stage, _canvas, new SlideImageRenderer(_slideRenderer), new TransitionStage());
-        stage.DoubleTapped += new DeckStageDoubleTap(_state, _actions, _canvas, _text, _shapes, () => ChartParts, () => ObjectEditing).OnDoubleTapped;
+        stage.DoubleTapped += new DeckStageDoubleTap(_state, _actions, _canvas, _text, _shapes, () => ChartParts, () => ObjectEditing, () => FileInsertion).OnDoubleTapped;
         stage.AddHandler(PointerPressedEvent, OnStagePressed,
             Avalonia.Interactivity.RoutingStrategies.Tunnel);
 
