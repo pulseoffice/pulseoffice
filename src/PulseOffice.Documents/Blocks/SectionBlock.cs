@@ -83,7 +83,11 @@ public sealed class SectionBlock(string id, string name, BlockContainer content)
 
     public override Block Clone() => WithContent(Content.Clone(), Index);
 
-    public SectionBlock WithContent(BlockContainer content, Indexes.IndexDefinition? index) => new(Id, Name, content)
+    public SectionBlock WithContent(BlockContainer content, Indexes.IndexDefinition? index) => CopyAs(Id, content, index);
+
+    public SectionBlock CopyAs(string id, BlockContainer content) => CopyAs(id, content, Index);
+
+    private SectionBlock CopyAs(string id, BlockContainer content, Indexes.IndexDefinition? index) => new(id, Name, content)
     {
         Columns = Columns,
         StartsInNextColumn = StartsInNextColumn,

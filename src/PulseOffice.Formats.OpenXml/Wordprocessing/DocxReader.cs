@@ -70,6 +70,7 @@ public sealed class DocxReader : ITextDocumentReader
         ["DOCX173"] = Diagnostic.Info("DOCX173", "Picture bullets of Word lists whose picture is missing are imported as the character bullet Word keeps beside them."),
         ["DOCX172"] = Diagnostic.Warning("DOCX172", "Floating tables longer than a page are imported as ordinary tables in the text, not as floating frames: their position and the text wrapping around them are lost."),
         ["DOCX222"] = Diagnostic.Warning("DOCX222", "Tables wider than 1,024 columns, larger than 1,000,000 cells, or beyond 2,000,000 table cells in the whole document are cut: the excess rows and columns are not imported."),
+        ["DOCX285"] = Diagnostic.Info("DOCX285", "Footnote and endnote numbering set differently on some Word sections is imported as one setting for the whole document, the one of the last section."),
         ["DOCX221"] = Diagnostic.Warning("DOCX221", "Some fonts embedded in the DOCX file are damaged or in an unknown format and are not imported: the text uses an installed font instead."),
     };
 
@@ -171,6 +172,7 @@ public sealed class DocxReader : ITextDocumentReader
                 document.Body.Add(new ParagraphBlock(document.NextId("p"), string.Empty, DefaultStyleNames.Standard));
             Settings(main.DocumentSettingsPart?.Settings, document);
             _noteSettings.Read(main.Document?.Body?.Elements<W.SectionProperties>().LastOrDefault(), document);
+            if (_noteSettings.MergesSections(body.Descendants<W.ParagraphProperties>().Select(properties => properties.SectionProperties).OfType<W.SectionProperties>(), document)) context.Losses.Add("DOCX285");
             document.Notes.ContinuousEndnotes = true;
             if (_unanchored.Remove(document).Any) context.Losses.Add("DOCX113");
             if (body.Descendants<W.DeletedFieldCode>().Any(code => !WholeDeletedField(code)) || body.Descendants<W.InsertedRun>().Concat<OpenXmlElement>(body.Descendants<W.MoveToRun>()).Any(run => run.Descendants<W.FieldCode>().Any())) context.Losses.Add("DOCX117");

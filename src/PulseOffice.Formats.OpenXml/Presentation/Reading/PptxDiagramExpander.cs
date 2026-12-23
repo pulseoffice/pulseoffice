@@ -15,6 +15,7 @@ internal sealed class PptxDiagramExpander(Diagrams.IDiagramDrawingGenerator gene
 
     private readonly PptxDiagramRoles _roles = new();
     private readonly SafeXmlLoader _xml = new();
+    private readonly PptxDiagramRelationships _relationships = new();
 
     public IReadOnlyList<PptxDiagramSource> Expand(SlidePart slide)
     {
@@ -26,13 +27,21 @@ internal sealed class PptxDiagramExpander(Diagrams.IDiagramDrawingGenerator gene
         foreach (var frame in tree.Descendants<P.GraphicFrame>().Where(IsDiagram).ToList())
         {
             var drawing = DrawingPart(slide, frame);
-            var shapes = drawing is not null ? Shapes(drawing) : Generated(slide, frame);
+            var shapes = drawing is not null ? Shapes(drawing) : [];
+            var source = drawing;
+            if (shapes.Count == 0)
+            {
+                shapes = Generated(slide, frame);
+                source = DataPart(slide, frame);
+            }
             if (shapes.Count == 0) continue;
+            if (source is not null)
+                foreach (var shape in shapes) _relationships.Rebind(shape, source, slide);
             var associations = Associations(slide, frame);
             var points = shapes.Select(shape => (string?)shape.Attribute("modelId") is { } model ? associations.GetValueOrDefault(model, model) : null).ToList();
             var group = Group(frame, shapes, nextId);
             var members = group.Descendants<P.NonVisualDrawingProperties>().Where(item => item.Parent is P.NonVisualShapeProperties).Select(item => item.Id!.Value).ToList();
-            var source = new PptxDiagramSource(frame.OuterXml, group.NonVisualGroupShapeProperties!.NonVisualDrawingProperties!.Id!.Value,
+            var expandedSource = new PptxDiagramSource(frame.OuterXml, group.NonVisualGroupShapeProperties!.NonVisualDrawingProperties!.Id!.Value,
                 members, Parts(slide, frame, drawing))
             {
                 PointsByMember = members.Count == points.Count
@@ -40,7 +49,7 @@ internal sealed class PptxDiagramExpander(Diagrams.IDiagramDrawingGenerator gene
                     : new Dictionary<uint, string>(),
             };
             frame.Parent!.ReplaceChild(group, frame);
-            expanded.Add(source);
+            expanded.Add(expandedSource);
         }
         return expanded;
     }
@@ -55,6 +64,13 @@ internal sealed class PptxDiagramExpander(Diagrams.IDiagramDrawingGenerator gene
             .Where(pair => pair.Id is not null && pair.Associated is not null)
             .GroupBy(pair => pair.Id!, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First().Associated!, StringComparer.Ordinal);
+    }
+
+    private OpenXmlPart? DataPart(SlidePart slide, P.GraphicFrame frame)
+    {
+        var relIds = frame.Graphic!.GraphicData!.ChildElements.FirstOrDefault(child => child.LocalName == "relIds");
+        return relIds?.GetAttributes().FirstOrDefault(attribute => attribute.LocalName == PptxDiagramRoles.Data).Value is { } id
+            && slide.TryGetPartById(id, out var part) ? part : null;
     }
 
     private List<XElement> Generated(SlidePart slide, P.GraphicFrame frame)
@@ -99,7 +115,7 @@ internal sealed class PptxDiagramExpander(Diagrams.IDiagramDrawingGenerator gene
         using var stream = part.GetStream();
         using var buffer = new MemoryStream();
         stream.CopyTo(buffer);
-        return new PulseOffice.Presentations.NativeDiagramPart(role, part.ContentType, buffer.ToArray());
+        return new PulseOffice.Presentations.NativeDiagramPart(role, part.ContentType, buffer.ToArray()) { Relationships = _relationships.Read(part) };
     }
 
     private bool IsDiagram(P.GraphicFrame frame) =>

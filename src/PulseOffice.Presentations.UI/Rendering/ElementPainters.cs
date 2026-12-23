@@ -14,14 +14,21 @@ public sealed record SlideScene(
     public PulseOffice.UI.Controls.Shapes.ShapeSurroundings Backdrop { get; init; } = new();
 }
 
-public sealed class MediaElementPainter
+public sealed class MediaElementPainter(PulseOffice.UI.Controls.Shapes.IDrawingObjectRenderer objects, PulseOffice.Drawing.Assets.ImageHeader header)
 {
     private readonly IBrush _screen = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromArgb(255, 24, 24, 28));
     private readonly IBrush _glyph = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromArgb(235, 245, 245, 250));
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<byte[], PulseOffice.Drawing.Assets.RasterImageObject> _posters = [];
 
     public void Paint(SlideScene scene, MediaElement media)
     {
         var (context, bounds) = (scene.Context, scene.Bounds);
+        if (media.Kind == MediaKind.Video && Poster(media) is { } poster && objects.CanRender(poster))
+        {
+            objects.Render(context, poster, bounds);
+            if (scene.Palette.Placeholder.A > 0) Badge(context, bounds);
+            return;
+        }
         context.FillRectangle(_screen, bounds);
         context.DrawRectangle(null, new Avalonia.Media.Immutable.ImmutablePen(scene.Palette.Border.ToUInt32(), 1), bounds);
 
@@ -45,6 +52,33 @@ public sealed class MediaElementPainter
 
         context.FillRectangle(glyph, new Rect(centre.X - side * 0.15, centre.Y - side * 0.7, side * 0.3, side * 1.1));
         context.DrawEllipse(glyph, null, new Point(centre.X - side * 0.3, centre.Y + side * 0.4), side * 0.35, side * 0.28);
+    }
+
+    private PulseOffice.Drawing.Assets.RasterImageObject? Poster(MediaElement media)
+    {
+        if (media.PosterData is not { Length: > 0 } data || header.MediaType(data) is not { } type) return null;
+        return _posters.GetValue(data, bytes => new PulseOffice.Drawing.Assets.RasterImageObject
+        {
+            Id = media.Id + "-poster",
+            Data = bytes,
+            MediaType = type,
+        });
+    }
+
+    private void Badge(DrawingContext context, Rect bounds)
+    {
+        var side = Math.Clamp(Math.Min(bounds.Width, bounds.Height) * 0.18, 8, 48);
+        var centre = new Point(bounds.Left + side * 0.9, bounds.Bottom - side * 0.9);
+        using (context.PushOpacity(0.65)) context.DrawEllipse(_screen, null, centre, side * 0.6, side * 0.6);
+        var geometry = new StreamGeometry();
+        using (var figure = geometry.Open())
+        {
+            figure.BeginFigure(new Point(centre.X - side * 0.2, centre.Y - side * 0.3), true);
+            figure.LineTo(new Point(centre.X - side * 0.2, centre.Y + side * 0.3));
+            figure.LineTo(new Point(centre.X + side * 0.32, centre.Y));
+            figure.EndFigure(true);
+        }
+        context.DrawGeometry(_glyph, null, geometry);
     }
 }
 

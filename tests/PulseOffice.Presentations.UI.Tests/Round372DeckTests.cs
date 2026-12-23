@@ -22,7 +22,7 @@ public sealed class Round372DeckTests
         var composer = new PulseOffice.UI.Controls.Text.Rich.TextFrameComposer(new ListLabels());
         return new RichTextFieldServices(composer, new PulseOffice.UI.Controls.Text.Rich.RichTextFramePainter(composer),
             new PulseOffice.UI.Controls.Text.Rich.TextCaretGeometry(), new PlainTextPositions(),
-            new InlineEditingServices(new CaretRowNavigation(), new PulseOffice.Text.Input.PreeditComposer(), null), new CaretWord(), new TextEditSplice());
+            new InlineEditingServices(new CaretRowNavigation(), new PulseOffice.Text.Input.PreeditComposer(), null), new CaretWord(), new TextEditSplice(), new PulseOffice.UI.Controls.Text.TextEditingFocus());
     }
 
     [Fact]

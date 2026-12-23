@@ -12,14 +12,15 @@ internal sealed class DeckTextServices
         IPlainTextPositions? positions,
         InlineEditingServices? editing,
         ITextEditSplice? splice,
-        ICaretWord word)
+        ICaretWord word,
+        PulseOffice.UI.Controls.Text.ITextEditingFocus focus)
     {
         Composer = composer ?? new TextFrameComposer(new ListLabels());
         Caret = caret ?? new TextCaretGeometry();
         Positions = positions ?? new PlainTextPositions();
         Editing = editing ?? new InlineEditingServices(new CaretRowNavigation(), new PulseOffice.Text.Input.PreeditComposer(), null);
         Splice = splice ?? new TextEditSplice();
-        Field = new RichTextFieldServices(Composer, new RichTextFramePainter(Composer), Caret, Positions, Editing, word, Splice);
+        Field = new RichTextFieldServices(Composer, new RichTextFramePainter(Composer), Caret, Positions, Editing, word, Splice, focus);
     }
 
     public ITextFrameComposer Composer { get; }

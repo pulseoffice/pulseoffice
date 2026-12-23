@@ -38,7 +38,7 @@ public sealed class Round238NotesOverflowTests
     private static List<(string Text, PrintFont Font)> Notes(string notes)
     {
         var setup = new PageSetup { Paper = new PaperCatalog().Default, Margins = Margins.Zero, HeaderHeight = Twip.Zero, FooterHeight = Twip.Zero };
-        var printable = new DeckPrintable(setup, [new Blank()], [notes], DeckExportLayout.Notes, new NotesMaster { PageNumber = false });
+        var printable = new DeckPrintable(setup, [new Blank()], [new PlainPrintableNotes(notes)], DeckExportLayout.Notes, new NotesMaster { PageNumber = false });
         var canvas = new Texts();
         printable.PaintPage(0, canvas);
         return canvas.Drawn;

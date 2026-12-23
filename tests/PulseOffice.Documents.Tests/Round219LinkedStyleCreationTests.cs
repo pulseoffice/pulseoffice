@@ -14,7 +14,7 @@ public sealed class Round219LinkedStyleCreationTests
         _f.Type("hello world");
     }
 
-    private StyleEditing Styles() => new(new StyleReferences(_f.Stories, _f.Tree), new PulseOffice.Documents.Clipboard.FragmentRemapper(_f.Stories, _f.Tree));
+    private StyleEditing Styles() => new(new StyleReferences(_f.Stories, _f.Tree), new PulseOffice.Documents.Clipboard.FragmentRemapper(_f.Stories, _f.Tree, new PulseOffice.Documents.Objects.FrameChains()));
 
     [Fact]
     public void A_partial_selection_creates_the_char_partner_in_one_undo_step()

@@ -158,6 +158,7 @@ internal static class LedgerToolsComposition
         services.AddSingleton<PulseOffice.Sheets.UI.IValidationAlertContents, PulseOffice.Sheets.UI.ValidationAlertContents>();
         services.AddSingleton<PulseOffice.Sheets.UI.IValidationAlertPrompt, PulseOffice.Sheets.UI.ValidationAlertPrompt>();
         services.AddSingleton<LedgerToolCommands>();
+        services.AddSingleton<LedgerFlashFillCommands>();
         services.AddSingleton<LedgerStyleCommands>();
         services.AddSingleton<ISheetSnapshots, SheetSnapshots>();
         services.AddSingleton<IWorkbookCheckpoints, WorkbookCheckpoints>();

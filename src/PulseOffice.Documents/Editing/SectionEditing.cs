@@ -59,13 +59,7 @@ public sealed class SectionEditing(IStoryCatalog stories, IBlockTree tree) : ISe
         recorder.Touch(location.Container);
         var section = (SectionBlock)location.Container[location.Index];
         location.Container.RemoveAt(location.Index);
-        location.Container.Insert(location.Index, Apply(new SectionBlock(section.Id, settings.Name, section.Content)
-        {
-            Condition = section.Condition,
-            LinkedFile = section.LinkedFile,
-            Index = section.Index,
-            StartsInNextColumn = section.StartsInNextColumn,
-        }, settings));
+        location.Container.Insert(location.Index, Apply(section.CopyAs(section.Id, section.Content), settings));
         return recorder.Commit(history);
     }
 
@@ -82,6 +76,7 @@ public sealed class SectionEditing(IStoryCatalog stories, IBlockTree tree) : ISe
 
     private SectionBlock Apply(SectionBlock section, SectionSettings settings)
     {
+        section.Name = settings.Name;
         section.Columns = settings.Columns;
         section.Protected = settings.Protected;
         section.ProtectionKey = settings.Protected ? settings.ProtectionKey : null;

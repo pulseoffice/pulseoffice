@@ -28,6 +28,12 @@ public sealed class CommandMenuBar : Menu, PulseOffice.UI.Controls.Text.ITextEdi
         base.OnDetachedFromVisualTree(e);
     }
 
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsKeyboardFocusWithinProperty && !IsKeyboardFocusWithin && !IsOpen) SelectedIndex = -1;
+    }
+
     private void OnTopKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key is Key.LeftAlt or Key.RightAlt) _chord = false;

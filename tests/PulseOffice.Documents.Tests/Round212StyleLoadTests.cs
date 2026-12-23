@@ -14,7 +14,7 @@ public sealed class Round212StyleLoadTests
 
     public Round212StyleLoadTests()
     {
-        _styles = new StyleEditing(new StyleReferences(_f.Stories, _f.Tree), new FragmentRemapper(_f.Stories, _f.Tree));
+        _styles = new StyleEditing(new StyleReferences(_f.Stories, _f.Tree), new FragmentRemapper(_f.Stories, _f.Tree, new PulseOffice.Documents.Objects.FrameChains()));
     }
 
     [Fact]

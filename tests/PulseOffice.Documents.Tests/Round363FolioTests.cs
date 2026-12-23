@@ -26,7 +26,7 @@ public sealed class Round363FolioTests
         public int? PageCount => 1;
     }
 
-    private StyleEditing Styles() => new(new StyleReferences(_f.Stories, _f.Tree), new FragmentRemapper(_f.Stories, _f.Tree));
+    private StyleEditing Styles() => new(new StyleReferences(_f.Stories, _f.Tree), new FragmentRemapper(_f.Stories, _f.Tree, new PulseOffice.Documents.Objects.FrameChains()));
 
     [Fact]
     public void A_landscape_page_style_is_made_from_the_current_one_when_the_document_has_none()

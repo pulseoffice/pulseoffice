@@ -12,6 +12,8 @@ public sealed class CachedPivotSource(PivotRecordCache cache) : IPivotSource
         row >= 0 && row < cache.Records.Count && column >= 0 && column < cache.Records[row].Count
             ? cache.Records[row][column]
             : CellValue.Empty;
+
+    public bool IsDateColumn(int column) => cache.DateColumns.Contains(column);
 }
 
 public interface IPivotSources

@@ -50,7 +50,7 @@ public sealed class SlideRenderer : ISlideRenderer
 {
     private readonly IDrawingObjectRenderer _objects;
     private readonly TextElementPainter _text;
-    private readonly MediaElementPainter _media = new();
+    private readonly MediaElementPainter _media;
     private readonly ChromePainter _chrome = new();
     private readonly IContentPainter _content;
     private readonly IShapeBrushes _brushes;
@@ -70,6 +70,7 @@ public sealed class SlideRenderer : ISlideRenderer
         PulseOffice.Presentations.UI.Rendering.ISlideBackdrop backdrops)
     {
         _objects = objects;
+        _media = new MediaElementPainter(objects, _header);
         _backdrops = backdrops;
         _brushes = brushes;
         _text = new TextElementPainter(texts, new ListLabels());

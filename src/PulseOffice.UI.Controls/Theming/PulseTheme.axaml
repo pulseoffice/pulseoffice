@@ -997,7 +997,7 @@
   <Style Selector="Button.startCreate">
     <Setter Property="FocusAdorner">
       <FocusAdornerTemplate>
-        <Border Margin="-3" BorderThickness="2" BorderBrush="{DynamicResource PulseTextPrimary}" CornerRadius="11" />
+        <Border AdornerLayer.IsClipEnabled="False" Margin="-3" BorderThickness="2" BorderBrush="{DynamicResource PulseFocusRing}" CornerRadius="11" />
       </FocusAdornerTemplate>
     </Setter>
   </Style>

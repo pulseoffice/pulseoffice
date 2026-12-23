@@ -57,6 +57,8 @@ public sealed class TabbedForms(IDialogService dialogs, ITextCatalog texts) : IT
     {
         ArgumentNullException.ThrowIfNull(tabs);
         var panels = tabs.Select(tab => new FormPromptView(tab.Explanation, tab.Fields, texts) { ShowButtons = false }).ToList();
+        var labels = panels.Max(panel => panel.Layout.LabelColumnWidth);
+        foreach (var panel in panels) panel.Layout.AlignLabels(labels);
         var feed = new FormValuesFeed();
         foreach (var panel in panels) feed.Attach(panel);
         for (var index = 0; index < tabs.Count; index++)

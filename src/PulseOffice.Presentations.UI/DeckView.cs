@@ -173,7 +173,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         Avalonia.Automation.AutomationProperties.SetName(_canvas, texts["a11y.slideEditor"]);
         _state = new DeckViewState(deck, actions, texts, _canvas, _options);
         _comments = new DeckCommentInPlace(_state, _canvas);
-        var text = new DeckTextServices(composer, caretGeometry, plainPositions, editing, splice, word);
+        var text = new DeckTextServices(composer, caretGeometry, plainPositions, editing, splice, word, focus);
         _notes = new DeckNotesSync(_state, actions, _options, new DeckNotesPane(texts, text.Field, 90, 220) { IsVisible = false });
         if (linkTips is not null)
         {
@@ -530,8 +530,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             _state.MasterLayoutId = id;
             if (_state.Mode == DeckViewMode.Master) RefreshMode();
         },
-        ShapeText = () => ActiveNotes()?.Text ?? _shapes.ShapeRichTextInFocus(),
-        ShapeRange = () => ActiveNotes() is { } notes ? notes.Selection : _shapes.Editor.PendingProbe() is { } probe ? (probe.Start, probe.End) : _shapes.Editor.IsEditing ? _shapes.Editor.Selection : null,
+        ShapeText = () => ActiveNotes() is { } field ? field.PendingProbe()?.Text ?? field.Text : _shapes.ShapeRichTextInFocus(),
+        ShapeRange = () => ActiveNotes() is { } notes ? notes.PendingProbe() is { } pended ? (pended.Start, pended.End) : notes.Selection : _shapes.Editor.PendingProbe() is { } probe ? (probe.Start, probe.End) : _shapes.Editor.IsEditing ? _shapes.Editor.Selection : null,
         InsertParagraphsAtCaret = _text.InsertParagraphsAtCaret,
         EditTableCell = BeginTableCell,
         EditText = id =>

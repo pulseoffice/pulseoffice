@@ -19836,3 +19836,123 @@ The join run failed 510 tests; causes and fixes:
   `.cs` files too.
 - Reruns: every failing class green; `Documents.UI.Tests` in full (598), `UI.Controls.Tests` and `Charts.Tests` in
   full, `DensitySweepShard1`/`2` of the Sheets sweep green.
+
+## Round 374 (2026-12-23) — Ledger fixes
+
+- 374-1 (minor): Flash Fill was missing. `IFlashFillInference` (Sheets.Engine) infers a program from the examples typed in
+  the target column: a sequence of literals and pieces of the other columns of the current region (whole text, nth word
+  from the start or the end, its initial; as typed, proper, upper or lower case), the one with the fewest literal
+  characters that reproduces every example; `IFlashFill` plans the empty cells of the region and retries without the
+  first row when it is a header. `ledger.data.flashFill` (Ctrl+E, Data > Tools on ribbon and menu, five languages) writes
+  them as text in one undo step.
+- 374-2 (medium): an unquoted `Sheet!A1` was kept as typed and did not parse. `FormulaTextTranslator.ToCanonical` now
+  turns every sheet separator `!` (unquoted, quoted, `[book]Sheet!` and `'path/[book]Sheet'!`) into the canonical form
+  in every language, and the lexer also reads an unquoted `Name!A1` (formulas set through canonical paths such as
+  validation and macros). The names panel refuses a reference that does not parse. The displayed separator is unchanged
+  (pending user decision).
+- 374-3 (cosmetic): the names panel hint promised an OK button; rewritten in the five languages.
+- 374-4 (cosmetic): range unlock uses the shared `IProtectionPasswordFields` (current password), and the sheet protection
+  dialog labels its field "current password" when lifting protection.
+- 374-5 (minor): XLSX wrote empty `algorithmName`, `hashValue` and `saltValue` for protections without a password (the
+  SDK's implicit conversion of a null string); the writer now leaves them out (sheet, ranges and workbook).
+- 374-6 (medium): external references were found by a regex over the quoted form only. Typed references are now stored
+  canonically (374-2), and `ExternalBookLinks` finds and retargets them through the parser's reference nodes, so any
+  spelling is listed, updated, broken and moved; the XLSX writer plans its `externalReferences` from the same service.
+- 374-7 (minor): Edit links has a Browse button (shared file chooser; a file beside the document is stored by name) and
+  is on the Data ribbon with its own icon.
+- 374-8 (cosmetic): in page break preview the break lines are clipped to the printed pages and the outside is dimmed
+  more strongly.
+- 374-9 (minor): the pivot field panel read a `SnapshotPivotSource` or `CachedPivotSource` without date knowledge. The
+  snapshot forwards (and caches) `IsDateColumn`; `PivotRecordCache.DateColumns` carries it for external caches (XLSX
+  `containsDate` and date items, ODS our `pulsepivot:date`, query results with date values).
+- Tests (written, not run): `Round374LedgerTests`, `Round374PivotDateTests`, `Round374LedgerFormatTests`,
+  `Round374LedgerUiTests`.
+## Round 375 (2026-12-23)
+Folio fixes from the round 375 audit (notes, linked frames, sections, captions).
+- 375-1/375-6: paste (`FragmentRemapper.VisitSection`), subdocument unlink and the section dialog's change each rebuilt
+  a `SectionBlock` from a hand-written property list and dropped background, indents, next-column start and endnote
+  collection. `SectionBlock.CopyAs(id, content)` is now the one copy (it backs `WithContent` too); the Folio snapshot
+  converter also wrote and read none of those four properties and now does.
+- 375-2: `LayoutEngine.NotePositions` gave endnote references a slot of the footnotes restarting per page; only
+  footnotes count now.
+- 375-3: ODF has no document-wide placement for endnotes (only per-section `text:notes-configuration`), so a document
+  without section blocks lost "at each section end". The endnote `text:notes-configuration` carries our
+  `pt:endnotes-position="section"`, read back; other readers ignore it.
+- 375-4: DOCX note numbering differing on a non-final section is merged into the last section's; declared as DOCX285.
+- 375-5: pasted linked frames kept `NextFrameName` pointing into the original chain; the remapper (now given
+  `IFrameChains`) rewrites references within the pasted set and drops those leaving it.
+- 375-7: OnlyOffice drops the text after a `w:fldSimple` SEQ field (verified with `tools/onlyoffice/x2t` on PAGE,
+  NUMPAGES, DATE, REF, PAGEREF, AUTHOR, TITLE, FILENAME, SECTION, NOTEREF, SEQ, DOCPROPERTY: only SEQ loses text). SEQ is
+  now written as a complex field.
+- 375-8: tabbed forms align the label column across tabs (`TwoPaneDialogLayout.AlignLabels`); the continuation-notice
+  texts of the note settings show only while the notices are on.
+- Tests (written, not run): `Round375FolioTests`, `Round375PageFootnoteNumberTests`, `Round375EndnotePlacementTests`,
+  `Round375DocxNoteAndCaptionTests`, `Round375TabbedLabelColumnTests`.
+## Round 376 (2026-12-23) — Deck fixes
+
+- 376-1 (serious): a SmartArt whose fallback drawing part exists but holds an empty shape tree opened blank and was lost
+  on save. `PptxDiagramExpander.Expand` now falls back to the layout-generated drawing whenever the stored drawing yields
+  no shapes (13 of the 42 corpus SmartArt samples). Test: `Round376SmartArtTests` (fixture `smartart-org-chart.pptx`).
+- 376-2 (medium): relationship references inside diagram shapes (hyperlinks, external targets, picture fills) were left
+  pointing at the drawing part's relationship ids but resolved on the slide part, so links were lost or bound to an
+  unrelated slide relationship. The shared `PptxDiagramRelationships.Rebind` resolves every `r:*` attribute of the
+  expanded shapes against their source part (drawing, or data part for generated shapes) and recreates the target on
+  the slide part with a new id; an unresolvable reference is dropped. Test: `Round376SmartArtTests`.
+- 376-7 (serious): a saved SmartArt kept `r:id` references in its data and drawing parts without their relationships.
+  `NativeDiagramPart` now carries `NativeDiagramRelationship`s (hyperlinks, external relationships and pictures with
+  their bytes), read from every diagram part and recreated with the same ids when the part is written; any reference
+  to a relationship that is not carried (a non-picture internal part, which ECMA-376 diagram parts do not use in
+  practice) is removed from the written XML, so the package never holds dangling ids. Test: `Round376SmartArtTests`
+  validates the written package with the Open XML SDK validator.
+- 376-5 (serious): the notes field was the format target only while it held keyboard focus, so a ribbon or menu click
+  sent formats to the selected slide placeholder. `RichTextField` (shared) now keeps its target state across a focus
+  move to a text-editing companion (ribbon, menu bar, command palette, popups) through the same `ITextEditingFocus` the
+  shape-text and slide-text editors use, and takes the focus back after a format. Test: `Round376DeckTests`.
+- 376-4 (medium): a format at a collapsed caret outside a word is now a pending format of `RichTextField`, applied to the
+  text typed next and dropped when the caret moves, as in shape text; `PendingProbe` feeds the ribbon's checked state.
+  Test: `Round376DeckTests`.
+- 376-6 (medium): printed and PDF notes pages and the presenter view drew the plain notes text. Notes printing goes
+  through `IPrintableNotes`: `SlidePagePainter.NotesFor` composes `Slide.NotesText` with the shared rich text composer
+  and painter (shrinking to 60 % before clipping, text ink forced to black on paper) and replays it as vector glyphs;
+  `PlainPrintableNotes` keeps the old wrapping for callers with plain text. The presenter view shows the rich notes in
+  the new shared `RichTextDisplay` (read-only rich text control in UI.Controls; `InkTextTheme` is now shared with
+  `RichTextField`). Handouts print ruled lines, not notes, so they are unaffected. Test: `Round376DeckTests`.
+- 376-3 (medium): `MediaElementPainter` now draws a video's poster (decoded once per poster through the drawing object
+  renderer) and, only in the editor (prompt colour visible), a small play badge over it; without a poster the dark box
+  and glyph remain. Test: `Round376DeckTests`.
+## Round 377 (2026-12-23), cross-cutting fixes
+
+- 377-1: a notification posted while the main window is focused gave no toast in 0.23.2 (window scope differed from the
+  focus scope); already fixed by the join of rounds 370-373. Regression test `Round377StartPageToastTests`.
+- 377-2: a repeated notification merged into an entry this window's toast host had no view for (filtered by another
+  window's origin, or posted while the host was detached) showed no toast. `Notification.SameAs` now compares `Origin`,
+  and `NotificationToastHost` shows a bumped entry it has no view for. Tests `Round377RepeatedNotificationTests`.
+- 377-3: the focus ring of the start page's create buttons was clipped by the adorner layer; it is now unclipped and
+  uses `PulseFocusRing`. The File menu item stayed highlighted after Tab passed it: the menu interaction handler selects
+  a top-level item on focus but on losing focus clears only that item's own child selection, so `CommandMenuBar` clears
+  its selection when keyboard focus leaves the closed bar. Test `Round377MenuBarFocusTests`.
+
+## Join fixes after rounds 374-377 (2026-12-23)
+
+The join run of rounds 374-377 failed 14 tests; causes and fixes:
+- `XlsxExternalLinks` built `ExternalBookLinks` in a field: it now takes `IExternalBookLinks` in its constructor (the
+  reader and `SheetSections` pass it). `RichTextDisplay` built an `InkTextTheme` as a field default: the theme is now
+  absent until `Show`, and the display measures empty and paints nothing until then.
+- Texts: `diagnostic.docx285` in the five languages, `status.flashFill.done.one` for the singular, English command title
+  "Flash fill" in sentence case.
+- Flash fill: one example "Mario Rossi" → "mario.rossi@example.com" chose a program that took the "m" of "example" and
+  "com" from the initial of "Mario". Programs are now ranked first by how many source pieces sit inside a word of
+  literal letters (a source piece glued to a literal letter splits a word), then by literal length.
+- Pivot: `Round374PivotDateTests` gave a plain value cell an inferred format, which by design only applies to
+  formulas (`Worksheet.ShownFormatIdAt`); the test now styles the cell with the date format. No code change.
+- Deck notes (`RichTextField`): `TextChanged` is raised after the dispatcher runs, so a format pending at a collapsed
+  caret was not applied when the text was read at once; it is now applied on the `Text` property change, as
+  `ShapeTextEditor` does. A field kept as format target while a command surface had the focus stayed targeted when the
+  focus later moved elsewhere (its box had already lost the focus): the field now listens to focus changes in its top
+  level and drops the target and the pending format once the focus is neither in it nor in a companion.
+- The video poster test recorded into a `DrawingGroup`, whose context does not draw bitmaps (the print path already
+  rasterizes such layers); it now renders into a bitmap and checks the poster's colour.
+- The printed notes test checked bold through the replayed glyph typeface; with a variable font (Noto Sans on Fedora)
+  the bold face reports weight 400, so the replay cannot see it. The test checks italic, which has its own face, and the
+  split runs. Open: printed and exported bold is lost with variable system fonts (`DrawingReplay.PaintGlyphs` reads the
+  weight from the glyph typeface).

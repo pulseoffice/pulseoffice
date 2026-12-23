@@ -268,6 +268,13 @@ public sealed class Lexer(string input, char decimalSeparator = '.')
 
         var text = _text[start.._pos];
 
+        if (_pos + 1 < _text.Length && _text[_pos] == '!' && (char.IsAsciiLetterOrDigit(_text[_pos + 1]) || _text[_pos + 1] == '$'))
+        {
+            var refStart = ++_pos;
+            while (_pos < _text.Length && (char.IsLetterOrDigit(_text[_pos]) || _text[_pos] == '$')) _pos++;
+            return new Token(TokenKind.Reference, $"{text}!{_text[refStart.._pos]}", start);
+        }
+
         var isCall = _pos < _text.Length && _text[_pos] == '(';
 
         if (_pos < _text.Length && _text[_pos] == '[') return ReadTableReference(start);

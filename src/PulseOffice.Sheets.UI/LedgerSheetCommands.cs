@@ -20,8 +20,11 @@ public sealed class LedgerSheetCommands(
     IWorksheetTabPolicy tabs,
     DataDialogs.LedgerDialogKit kit,
     PulseOffice.UI.Commands.IRibbonPaletteBuilder palettes,
-    IProtectionKeys? protectionKeys = null) : LedgerCommandSet(context)
+    IProtectionKeys? protectionKeys = null,
+    PulseOffice.UI.Controls.Prompts.IProtectionPasswordFields? passwordFields = null) : LedgerCommandSet(context)
 {
+    private PulseOffice.UI.Controls.Prompts.IProtectionPasswordFields Passwords => passwordFields ?? new PulseOffice.UI.Controls.Prompts.ProtectionPasswordFields(texts);
+
     private readonly IProtectionKeys _protectionKeys = protectionKeys ?? new PortableProtectionKeys();
 
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -408,10 +411,10 @@ public sealed class LedgerSheetCommands(
         var sheet = workbook.Sheets[Context.SheetIndex];
         if (sheet.PasswordRangeAt(Context.Selection.Start) is not { } range) return;
         var values = await dialogs.ShowAsync<Dictionary<string, object>>(
-            new FormPromptView(texts.Format("protect.ranges.unlock.explanation", range.Title), [new TextField("password", texts["protect.password"]) { Secret = true }], texts),
+            new FormPromptView(texts.Format("protect.ranges.unlock.explanation", range.Title), Passwords.For(lifting: true), texts),
             new DialogOptions { TitleKey = "command.ledger.worksheet.unlockRange.title", PreferredWidth = 380 }, ct).ConfigureAwait(true);
         if (values is null) return;
-        if (!range.Accepts(values["password"] as string))
+        if (!range.Accepts(values.GetValueOrDefault(PulseOffice.UI.Controls.Prompts.ProtectionPasswordFields.Password) as string))
         {
             status.Report(texts["protect.wrongPassword"], NotificationSeverity.Error);
             return;

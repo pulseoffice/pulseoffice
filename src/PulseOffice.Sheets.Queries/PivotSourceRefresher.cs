@@ -131,6 +131,7 @@ public sealed class PivotSourceRefresher(
     {
         Headers = [.. result.Columns.Select(column => column.Name)],
         Records = [.. result.Rows.Select(row => (IReadOnlyList<CellValue>)[.. row.Select(value => _values.Convert(value, calculation))])],
+        DateColumns = [.. Enumerable.Range(0, result.Columns.Count).Where(column => result.Rows.Any(row => column < row.Length && row[column] is DateTime or DateTimeOffset or DateOnly))],
     };
 
     private IReadOnlyList<PivotField> Rebound(IReadOnlyList<PivotField> fields, IReadOnlyList<string> headers)

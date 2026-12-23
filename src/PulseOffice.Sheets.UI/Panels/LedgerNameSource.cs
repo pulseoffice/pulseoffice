@@ -19,7 +19,8 @@ public sealed class LedgerNameSource(
     Dialogs.ISheetReferenceSources sources,
     ISheetRangeReferences ranges,
     IDefinedNameRenaming renaming,
-    PulseOffice.Sheets.Engine.Localization.IFormulaLocalization localization) : LedgerListSource(context)
+    PulseOffice.Sheets.Engine.Localization.IFormulaLocalization localization,
+    PulseOffice.Sheets.Engine.Parsing.IFormulaExpressionParser parser) : LedgerListSource(context)
 {
     public override string Name => texts["panel.names.title"];
 
@@ -104,6 +105,11 @@ public sealed class LedgerNameSource(
             return null;
         }
         var typed = Canonical(reference.Trim());
+        if (!Parses(typed))
+        {
+            status.Report(texts.Format("names.problem.reference", reference.Trim()), NotificationSeverity.Error);
+            return null;
+        }
         var kept = current is not null && anchoring.ToCell(current.Expression, anchor) == typed ? current.Expression : anchoring.FromCell(typed, anchor);
         return new DefinedName(name, kept, chosenScope);
     }
@@ -125,6 +131,19 @@ public sealed class LedgerNameSource(
 
     private string Canonical(string typed) =>
         localization.ToCanonical("=" + typed.TrimStart('='), texts.Language.ToCode()) is { Length: > 1 } canonical ? canonical[1..] : typed;
+
+    private bool Parses(string expression)
+    {
+        try
+        {
+            parser.Parse("=" + expression);
+            return true;
+        }
+        catch (PulseOffice.Sheets.Engine.Parsing.FormulaSyntaxException)
+        {
+            return false;
+        }
+    }
 
     private static string Key(DefinedName name) => (name.Scope ?? string.Empty) + "!" + name.Name;
 

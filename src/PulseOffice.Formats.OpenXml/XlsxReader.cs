@@ -253,7 +253,7 @@ public sealed class XlsxReader
                 };
             workbook.Calculation = workbook.Calculation with { DateEpoch = _epochs.Read(workbookPart.Workbook?.WorkbookProperties?.Date1904?.Value == true) };
             new XlsxFormulaMapper().Read(workbookPart, workbook);
-            new XlsxExternalLinks().Read(workbookPart, workbook);
+            new XlsxExternalLinks(new PulseOffice.Sheets.Engine.Operations.ExternalBookLinks()).Read(workbookPart, workbook);
             _revisions.Read(workbookPart, workbook);
             if (new XlsxPivotMapper().Read(workbookPart, workbook) is var external and > 0)
                 diagnostics.Add(Diagnostic.Warning("XLSX081",

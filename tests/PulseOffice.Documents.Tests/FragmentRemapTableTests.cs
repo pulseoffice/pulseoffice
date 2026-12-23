@@ -26,7 +26,7 @@ public sealed class FragmentRemapTableTests
         };
         var fragment = new DocumentFragment(new BlockContainer([table]), _f.Document.Styles.Clone(), [], [], []);
 
-        var remapped = (TableBlock)new FragmentRemapper(_f.Stories, _f.Tree).Remap(_f.Document, fragment).Blocks[0];
+        var remapped = (TableBlock)new FragmentRemapper(_f.Stories, _f.Tree, new PulseOffice.Documents.Objects.FrameChains()).Remap(_f.Document, fragment).Blocks[0];
 
         var copy = remapped.Rows[0].Cells[0];
         Assert.True(copy.Protected);

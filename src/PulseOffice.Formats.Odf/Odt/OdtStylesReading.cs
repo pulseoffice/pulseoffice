@@ -140,7 +140,10 @@ internal sealed class OdtStylesReader(
         {
             var settings = Notes(configuration, context);
             if (vocabulary.NoteClass.Value((string?)configuration.Attribute(Text + "note-class")) == NoteKind.Endnote)
-                context.Document.Notes.EndnoteSettings = settings with { Placement = context.Document.Notes.EndnoteSettings.Placement };
+                context.Document.Notes.EndnoteSettings = settings with
+                {
+                    Placement = (string?)configuration.Attribute(Pt + "endnotes-position") == "section" ? NotePlacement.SectionEnd : context.Document.Notes.EndnoteSettings.Placement,
+                };
             else context.Document.Notes.FootnoteSettings = settings with { Placement = FootnotePlacement((string?)configuration.Attribute(Text + "footnotes-position")) };
         }
 

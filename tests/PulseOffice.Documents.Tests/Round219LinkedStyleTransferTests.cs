@@ -43,7 +43,7 @@ public sealed class Round219LinkedStyleTransferTests
     [Fact]
     public void Loading_styles_keeps_complete_links_and_drops_dangling_ones()
     {
-        var styles = new StyleEditing(new StyleReferences(_f.Stories, _f.Tree), new FragmentRemapper(_f.Stories, _f.Tree));
+        var styles = new StyleEditing(new StyleReferences(_f.Stories, _f.Tree), new FragmentRemapper(_f.Stories, _f.Tree, new PulseOffice.Documents.Objects.FrameChains()));
 
         styles.Load(_f.Document, _f.History, Source(), overwrite: false);
 

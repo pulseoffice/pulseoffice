@@ -543,6 +543,7 @@ public static class PulseMenuLayout
         ("ledger.outline.", "data/pivot/outline"),
 
         ("ledger.data.textToColumns", "data/tools"),
+        ("ledger.data.flashFill", "data/tools"),
         ("ledger.data.removeDuplicates", "data/tools"),
         ("ledger.data.subtotals", "data/tools"),
         ("ledger.data.consolidate", "data/tools"),

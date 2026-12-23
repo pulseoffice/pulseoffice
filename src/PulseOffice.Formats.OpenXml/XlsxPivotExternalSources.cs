@@ -154,7 +154,12 @@ internal sealed class XlsxPivotExternalSources
             }
             records.Add(values);
         }
-        return new PivotRecordCache { Headers = [.. fields.Select(field => _escape.Decode(field.Name?.Value ?? string.Empty))], Records = records };
+        return new PivotRecordCache
+        {
+            Headers = [.. fields.Select(field => _escape.Decode(field.Name?.Value ?? string.Empty))],
+            Records = records,
+            DateColumns = [.. fields.Select((field, index) => (field, index)).Where(pair => pair.field.SharedItems?.ContainsDate?.Value == true).Select(pair => pair.index)],
+        };
     }
 
     private CellValue Item(OpenXmlElement item, PulseOffice.Sheets.CalculationSettings calendar) => item switch

@@ -237,7 +237,7 @@ public sealed class DocxInlineWriter(IDirectFormatting formatting, DocxCharacter
     public IReadOnlyList<W.Run>? ComplexField(TextRun run, DocxWriteContext context, bool deleted)
     {
         var parts = fields.Composite(run, context.Document.Variables, name => Referenced(context, name))
-                    ?? (deleted && run.Field != TextFieldKind.None && fields.Instruction(run, context.Document.Variables) is { } instruction ? [new DocxInstructionPart(instruction)] : null);
+                    ?? ((deleted || run.Field == TextFieldKind.Sequence) && run.Field != TextFieldKind.None && fields.Instruction(run, context.Document.Variables) is { } instruction ? [new DocxInstructionPart(instruction)] : null);
         if (parts is null) return null;
         var properties = characters.Elements(formatting.Run(run), context.Styles.IdOf(StyleFamily.Character, run.StyleName)).ToList();
         W.Run Piece(params OpenXmlElement[] children)

@@ -46,6 +46,10 @@ public sealed class BlockConverter : SnapshotConverter<Block>
             Section => new SectionBlock(id, node.Get("name", string.Empty), node.Get("content", new BlockContainer()))
             {
                 Columns = node.Get("columns", SectionColumns.Single),
+                StartsInNextColumn = node.Get("startsInNextColumn", false),
+                IndentLeft = node.Get("indentLeft", Twip.Zero),
+                IndentRight = node.Get("indentRight", Twip.Zero),
+                Background = node.Get<uint?>("background"),
                 Protected = node.Get("protected", false),
                 ProtectionKey = node.Get<byte[]>("protectionKey"),
                 Hidden = node.Get("hidden", false),
@@ -74,6 +78,7 @@ public sealed class BlockConverter : SnapshotConverter<Block>
 
         public SnapshotWriter VisitSection(SectionBlock section) =>
             node.Put("block", Section).Put("name", section.Name).Put("content", section.Content).Put("columns", section.Columns)
+                .Put("startsInNextColumn", section.StartsInNextColumn).Put("indentLeft", section.IndentLeft).Put("indentRight", section.IndentRight).Put("background", section.Background)
                 .Put("protected", section.Protected).Put("protectionKey", section.ProtectionKey).Put("hidden", section.Hidden).Put("collectsEndnotes", section.CollectsEndnotes).Put("condition", section.Condition).Put("linkedFile", section.LinkedFile).Put("index", section.Index);
     }
 }

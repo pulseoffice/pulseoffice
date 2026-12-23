@@ -18,7 +18,7 @@ public sealed class Round305LinkedStyleSyncTests
     [Fact]
     public void Changing_a_linked_paragraph_style_font_changes_its_character_partner_and_undo_restores_both()
     {
-        var styles = new StyleEditing(new StyleReferences(_f.Stories, _f.Tree), new PulseOffice.Documents.Clipboard.FragmentRemapper(_f.Stories, _f.Tree));
+        var styles = new StyleEditing(new StyleReferences(_f.Stories, _f.Tree), new PulseOffice.Documents.Clipboard.FragmentRemapper(_f.Stories, _f.Tree, new PulseOffice.Documents.Objects.FrameChains()));
 
         styles.Change(_f.Document, _f.History, _f.Document.Styles.Paragraph, "Lead", style => style.Character = new CharacterProperties { Bold = true }, "style-edit");
         Assert.True(_f.Document.Styles.Character.Find("Lead Char")!.Character.Bold);

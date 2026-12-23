@@ -40,7 +40,17 @@ public sealed record NativeDiagram(IReadOnlyList<SlideElement> Members, string F
     public IReadOnlyDictionary<string, string> PointsByMember { get; init; } = new Dictionary<string, string>();
 }
 
-public sealed record NativeDiagramPart(string Role, string ContentType, byte[] Data);
+public sealed record NativeDiagramPart(string Role, string ContentType, byte[] Data)
+{
+    public IReadOnlyList<NativeDiagramRelationship> Relationships { get; init; } = [];
+}
+
+public sealed record NativeDiagramRelationship(string Id, string Type, string Target, bool External)
+{
+    public string? ContentType { get; init; }
+
+    public byte[]? Data { get; init; }
+}
 
 public sealed class Slide
 {

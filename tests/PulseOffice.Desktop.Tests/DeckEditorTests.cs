@@ -770,7 +770,8 @@ public sealed class DeckEditorTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         try
         {
-            string[] Texts() => [.. presenter.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().Select(block => block.Text ?? string.Empty)];
+            string[] Texts() => [.. presenter.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>().Select(block => block.Text ?? string.Empty),
+                .. presenter.GetVisualDescendants().OfType<PulseOffice.UI.Controls.Text.Rich.RichTextDisplay>().Where(display => display.IsVisible).Select(display => display.Text.PlainText)];
             Assert.Contains("Saluta il pubblico", Texts());
             Assert.Contains("1 / 2", Texts());
 

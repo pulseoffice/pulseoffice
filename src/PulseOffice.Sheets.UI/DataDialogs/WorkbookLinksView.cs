@@ -15,7 +15,7 @@ public sealed class WorkbookLinksView : LedgerDialogView
     private readonly IReadOnlyList<ExternalBookUse> _uses;
     private WorkbookLinkChoice? _choice;
 
-    public WorkbookLinksView(LedgerDialogKit kit, IReadOnlyList<ExternalBookUse> uses)
+    public WorkbookLinksView(LedgerDialogKit kit, IReadOnlyList<ExternalBookUse> uses, Func<CancellationToken, Task<string?>>? browse = null)
         : base(kit, "workbookLinks.explanation")
     {
         _uses = uses ?? throw new ArgumentNullException(nameof(uses));
@@ -23,6 +23,11 @@ public sealed class WorkbookLinksView : LedgerDialogView
         Source = new TextBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         ChangeButton = new Button { Content = kit["workbookLinks.changeSource"] };
         BreakButton = new Button { Content = kit["workbookLinks.break"] };
+        BrowseButton = new Button { Content = kit["workbookLinks.browse"], IsVisible = browse is not null };
+        BrowseButton.Click += async (_, _) =>
+        {
+            if (browse is not null && await browse(CancellationToken.None).ConfigureAwait(true) is { Length: > 0 } chosen) Source.Text = chosen;
+        };
         ChangeButton.Click += (_, _) => Choose(WorkbookLinkAction.ChangeSource);
         BreakButton.Click += (_, _) => Choose(WorkbookLinkAction.Break);
         List.SelectionChanged += (_, _) => Refresh();
@@ -31,7 +36,11 @@ public sealed class WorkbookLinksView : LedgerDialogView
         var links = Layout.AddSection(kit["workbookLinks.section.links"]);
         links.Add(null, uses.Count == 0 ? kit.Note(kit["workbookLinks.none"]) : List, DialogRowKind.Wide);
         var source = Layout.AddSection(kit["workbookLinks.section.source"]);
-        source.Add(kit["workbookLinks.newSource"], Source);
+        var origin = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
+        origin.Children.Add(Source);
+        Grid.SetColumn(BrowseButton, 1);
+        origin.Children.Add(BrowseButton);
+        source.Add(kit["workbookLinks.newSource"], origin);
         var buttons = new WrapPanel().Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall);
         buttons.Children.Add(ChangeButton);
         buttons.Children.Add(BreakButton);
@@ -47,6 +56,8 @@ public sealed class WorkbookLinksView : LedgerDialogView
     public Button ChangeButton { get; }
 
     public Button BreakButton { get; }
+
+    public Button BrowseButton { get; }
 
     private string? Selected => List.SelectedIndex is var index and >= 0 && index < _uses.Count ? _uses[index].Target : null;
 

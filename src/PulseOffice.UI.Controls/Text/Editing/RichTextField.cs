@@ -14,7 +14,13 @@ public sealed record RichTextFieldServices(
     IPlainTextPositions Positions,
     InlineEditingServices Editing,
     ICaretWord Words,
-    ITextEditSplice Splice);
+    ITextEditSplice Splice,
+    ITextEditingFocus Focus);
+
+public sealed record RichTextFieldProbe(RichText Text, int Start, int End)
+{
+    public const string Character = "x";
+}
 
 public sealed class RichTextField : Decorator
 {
@@ -24,6 +30,8 @@ public sealed class RichTextField : Decorator
     private RichText _text = RichText.Empty(PlaceholderRole.Body);
     private ITextTheme? _theme;
     private ComposedTextFrame? _frame;
+    private bool _targeted;
+    private PendingFormat? _pending;
 
     public RichTextField(RichTextFieldServices services, double pixelsPerPoint)
     {
@@ -34,11 +42,48 @@ public sealed class RichTextField : Decorator
         _placeholder = new TextBlock { TextWrapping = TextWrapping.Wrap, IsHitTestVisible = false }
             .Themed(TextBlock.ForegroundProperty, PulseOffice.UI.Theming.Palette.Keys.TextSecondary);
         Child = new Panel { Children = { _placeholder, _editor } };
-        Box.TextChanged += (_, _) => Recompose();
+        Box.TextChanged += (_, _) =>
+        {
+            ApplyPending();
+            Recompose();
+        };
+        Box.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == TextBox.TextProperty) ApplyPending();
+            if ((change.Property == TextBox.SelectionStartProperty || change.Property == TextBox.SelectionEndProperty)
+                && _pending is { } pending && Box.Text == pending.Before && Selection != (pending.Caret, pending.Caret)) _pending = null;
+        };
+        Box.GotFocus += (_, _) => _targeted = true;
+        Box.LostFocus += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(Untarget, Avalonia.Threading.DispatcherPriority.Input);
         _editor.PreeditChanged += (_, _) => Recompose();
     }
 
     public TextBox Box { get; }
+
+    private TopLevel? _focusScope;
+
+    private void Untarget()
+    {
+        if (!_targeted || Box.IsKeyboardFocusWithin || _services.Focus.KeepsEditing(this)) return;
+        _targeted = false;
+        _pending = null;
+    }
+
+    private void OnScopeGotFocus(object? sender, Avalonia.Input.FocusChangedEventArgs e) => Untarget();
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _focusScope = TopLevel.GetTopLevel(this);
+        _focusScope?.AddHandler(Avalonia.Input.InputElement.GotFocusEvent, OnScopeGotFocus, Avalonia.Interactivity.RoutingStrategies.Bubble, true);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _focusScope?.RemoveHandler(Avalonia.Input.InputElement.GotFocusEvent, OnScopeGotFocus);
+        _focusScope = null;
+        base.OnDetachedFromVisualTree(e);
+    }
 
     public double PixelsPerPoint { get; }
 
@@ -50,7 +95,14 @@ public sealed class RichTextField : Decorator
 
     public RichText Text => _services.Splice.Apply(_text, Box.Text ?? string.Empty);
 
-    public bool IsActive => Box.IsKeyboardFocusWithin;
+    public bool IsActive => Box.IsKeyboardFocusWithin || (_targeted && TopLevel.GetTopLevel(this) is not null);
+
+    public RichTextFieldProbe? PendingProbe()
+    {
+        if (_pending is not { } pending || (Box.Text ?? string.Empty) != pending.Before) return null;
+        var probed = _services.Splice.Apply(_text, pending.Before.Insert(pending.Caret, RichTextFieldProbe.Character));
+        return new RichTextFieldProbe(pending.Transform(probed, (pending.Caret, pending.Caret + 1)), pending.Caret, pending.Caret + 1);
+    }
 
     public (int Start, int End) Selection => (Math.Min(Box.SelectionStart, Box.SelectionEnd), Math.Max(Box.SelectionStart, Box.SelectionEnd));
 
@@ -68,13 +120,36 @@ public sealed class RichTextField : Decorator
         ArgumentNullException.ThrowIfNull(transform);
         var (start, end) = Selection;
         var plain = Box.Text ?? string.Empty;
-        var range = start == end ? _services.Words.Around(plain, start) : (start, end);
+        (int Start, int End) range = start == end ? _services.Words.Around(plain, start) : (start, end);
+        if (range.Start == range.End)
+        {
+            _pending = _pending is { } previous && previous.Caret == start && previous.Before == plain
+                ? previous with { Transform = (text, span) => transform(previous.Transform(text, span), span) }
+                : new PendingFormat(start, plain, transform);
+            Box.Focus();
+            return;
+        }
+        _pending = null;
         _text = transform(Text, range);
         var formatted = _text.PlainText;
         if (formatted != plain) Box.Text = formatted;
         Box.SelectionStart = Math.Min(start, formatted.Length);
         Box.SelectionEnd = Math.Min(end, formatted.Length);
+        Box.Focus();
         Recompose();
+    }
+
+    private void ApplyPending()
+    {
+        if (_pending is not { } pending) return;
+        var after = Box.Text ?? string.Empty;
+        if (after == pending.Before) return;
+        _pending = null;
+        var grown = after.Length - pending.Before.Length;
+        if (grown <= 0 || pending.Caret > pending.Before.Length
+            || !after.StartsWith(pending.Before[..pending.Caret], StringComparison.Ordinal)
+            || !after.EndsWith(pending.Before[pending.Caret..], StringComparison.Ordinal)) return;
+        _text = pending.Transform(Text, (pending.Caret, pending.Caret + grown));
     }
 
     public void Focus(int start, int end)
@@ -85,7 +160,7 @@ public sealed class RichTextField : Decorator
         Box.SelectionEnd = Math.Clamp(end, 0, length);
     }
 
-    private ITextTheme TextTheme() => new InkTheme(_theme, Ink(), string.Empty);
+    private ITextTheme TextTheme() => new InkTextTheme(_theme, Ink(), string.Empty);
 
     private uint Ink() => Box.Foreground is ISolidColorBrush brush ? brush.Color.ToUInt32() : _editor.CaretBrush is ISolidColorBrush caret ? caret.Color.ToUInt32() : 0xFF000000;
 
@@ -135,12 +210,5 @@ public sealed class RichTextField : Decorator
 
     private RichText Shown() => _services.Splice.Apply(_text, _editor.IsComposing ? _editor.DisplayText : Box.Text ?? string.Empty);
 
-    private sealed class InkTheme(ITextTheme? inner, uint ink, string font) : ITextTheme
-    {
-        public uint Resolve(ColorRole role) => role is ColorRole.Text or ColorRole.Text2 || inner is null ? ink : inner.Resolve(role);
-
-        public string MajorFont => inner?.MajorFont ?? font;
-
-        public string MinorFont => inner?.MinorFont ?? font;
-    }
+    private sealed record PendingFormat(int Caret, string Before, Func<RichText, (int Start, int End)?, RichText> Transform);
 }

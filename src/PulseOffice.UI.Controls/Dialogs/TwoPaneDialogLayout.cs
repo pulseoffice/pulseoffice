@@ -126,6 +126,13 @@ public sealed class TwoPaneDialogLayout : UserControl
         return section;
     }
 
+    public double LabelColumnWidth => _sections.SelectMany(section => section.Rows).Select(row => row.LabelColumnWidth).DefaultIfEmpty(0).Max();
+
+    public void AlignLabels(double width)
+    {
+        foreach (var row in _sections.SelectMany(section => section.Rows)) row.LabelColumnMinimum = width;
+    }
+
     public double SuggestedWidth
     {
         get

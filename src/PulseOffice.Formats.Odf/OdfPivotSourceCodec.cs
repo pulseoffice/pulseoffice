@@ -68,7 +68,9 @@ public sealed partial class OdfPivotSourceCodec
         ArgumentNullException.ThrowIfNull(source);
         var cache = new XElement(_pivot + "cache", new XAttribute(XNamespace.Xmlns + "pulsepivot", _pivot.NamespaceName));
         if (source.ConnectionId is { Length: > 0 } connection) cache.Add(new XAttribute(_pivot + "connection", connection));
-        foreach (var header in source.Cache.Headers) cache.Add(new XElement(_pivot + "field", new XAttribute(_pivot + "name", header)));
+        foreach (var (header, index) in source.Cache.Headers.Select((header, index) => (header, index)))
+            cache.Add(new XElement(_pivot + "field", new XAttribute(_pivot + "name", header),
+                source.Cache.DateColumns.Contains(index) ? new XAttribute(_pivot + "date", "true") : null));
         foreach (var record in source.Cache.Records)
             cache.Add(new XElement(_pivot + "record", record.Select(Value)));
         return cache;
@@ -147,11 +149,17 @@ public sealed partial class OdfPivotSourceCodec
     private PivotRecordCache Cache(XElement? cache)
     {
         if (cache is null) return PivotRecordCache.Empty;
-        var headers = cache.Elements(_pivot + "field").Select(field => field.Attribute(_pivot + "name")?.Value ?? string.Empty).ToList();
+        var fields = cache.Elements(_pivot + "field").ToList();
+        var headers = fields.Select(field => field.Attribute(_pivot + "name")?.Value ?? string.Empty).ToList();
         var records = cache.Elements(_pivot + "record")
             .Select(record => (IReadOnlyList<CellValue>)[.. record.Elements(_pivot + "value").Select(ReadValue)])
             .ToList();
-        return new PivotRecordCache { Headers = headers, Records = records };
+        return new PivotRecordCache
+        {
+            Headers = headers,
+            Records = records,
+            DateColumns = [.. fields.Select((field, index) => (field, index)).Where(pair => pair.field.Attribute(_pivot + "date")?.Value == "true").Select(pair => pair.index)],
+        };
     }
 
     private CellValue ReadValue(XElement value)

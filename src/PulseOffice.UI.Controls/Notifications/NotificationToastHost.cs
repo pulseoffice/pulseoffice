@@ -78,6 +78,7 @@ public sealed class NotificationToastHost : Panel
                 break;
             case NotificationChangeKind.Bumped:
                 if (_views.TryGetValue(change.Entry.Id, out var bumped)) _ = bumped.ShakeAsync();
+                else Show(change.Entry);
                 break;
             case NotificationChangeKind.Removed:
                 Hide(change.Entry.Id);

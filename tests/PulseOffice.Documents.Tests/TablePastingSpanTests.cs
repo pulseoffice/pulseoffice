@@ -19,7 +19,7 @@ public sealed class TablePastingSpanTests
     public TablePastingSpanTests()
     {
         _tables = new TableEditing(_f.Stories, _f.Deletion);
-        _pasting = new TablePasting(new FragmentAdoption(new FragmentRemapper(_f.Stories, _f.Tree), new StyleMerger()), new TableSpanCutting());
+        _pasting = new TablePasting(new FragmentAdoption(new FragmentRemapper(_f.Stories, _f.Tree, new PulseOffice.Documents.Objects.FrameChains()), new StyleMerger()), new TableSpanCutting());
     }
 
     private TableBlock Table()

@@ -43,8 +43,11 @@ public sealed class PresenterWindow : Window
     private readonly IBrush _ink = new SolidColorBrush(Color.FromRgb(236, 238, 244));
     private readonly IBrush _edge = new SolidColorBrush(Color.FromArgb(90, 236, 238, 244));
 
-    public PresenterWindow(Presentation deck, ISlideRenderer renderer, PresentationWindow show, ITextCatalog texts)
+    private readonly PulseOffice.UI.Controls.Text.Rich.RichTextDisplay _richNotes;
+
+    public PresenterWindow(Presentation deck, ISlideRenderer renderer, PresentationWindow show, ITextCatalog texts, PulseOffice.UI.Controls.Text.Rich.ITextFrameComposer? composer = null)
     {
+        _richNotes = new PulseOffice.UI.Controls.Text.Rich.RichTextDisplay(composer ?? new PulseOffice.UI.Controls.Text.Rich.TextFrameComposer(new PulseOffice.Text.Rich.ListLabels()));
         _show = show;
         _texts = texts;
         _deck = deck;
@@ -145,7 +148,7 @@ public sealed class PresenterWindow : Window
         var notesPanel = new StackPanel
         {
             Orientation = Orientation.Vertical,
-            Children = { notesTitle, _notes },
+            Children = { notesTitle, _notes, _richNotes },
         };
 
         var rightColumn = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto,2*") };
@@ -338,9 +341,12 @@ public sealed class PresenterWindow : Window
         _setup.Show(_current, _deck, _show.CurrentSlide);
         _current.PlaybackVisual = _show.CurrentVisual;
         _setup.Show(_next, _deck, _show.NextSlide);
-        _notes.Text = string.IsNullOrWhiteSpace(_show.CurrentSlide?.Notes)
-            ? _texts["deck.presenter.noNotes"]
-            : _show.CurrentSlide!.Notes;
+        var notes = _show.CurrentSlide is { } current && !string.IsNullOrWhiteSpace(current.Notes) ? current : null;
+        _notes.Text = _texts["deck.presenter.noNotes"];
+        _notes.IsVisible = notes is null;
+        _richNotes.IsVisible = notes is not null;
+        if (notes is not null)
+            _richNotes.Show(notes.NotesText, new PulseOffice.UI.Controls.Text.Rich.InkTextTheme(_deck.ThemeOf(notes), Ink(), string.Empty), _notes.FontSize / NotesMaster.DefaultFontSize);
         _nextLabel.Text = _show.NextSlide is null
             ? _texts["deck.presenter.end"]
             : _texts["deck.presenter.next"];
@@ -358,6 +364,8 @@ public sealed class PresenterWindow : Window
     }
 
     private static string Format(TimeSpan span) => $"{(int)span.TotalMinutes:00}:{span.Seconds:00}";
+
+    private uint Ink() => _ink is ISolidColorBrush brush ? brush.Color.ToUInt32() : 0xFFFFFFFF;
 
     private void Tint(params TextBlock[] blocks)
     {

@@ -41,7 +41,7 @@ public sealed class SheetProtectionView : LedgerDialogView
         Current = current;
 
         var password = Layout.AddSection(kit["protect.section.password"]);
-        password.Add(kit["protect.password"], Password);
+        password.Add(kit[_unprotect ? "protect.password.current" : "protect.password"], Password);
         if (!_unprotect)
         {
             password.Add(kit["protect.confirm"], Confirmation);

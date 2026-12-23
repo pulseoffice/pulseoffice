@@ -149,7 +149,7 @@ public sealed class DeckSceneAndDimensionTests
             HeaderHeight = Twip.Zero,
             FooterHeight = Twip.Zero,
         };
-        var printable = new DeckPrintable(setup, [painter.For(deck, slide)], [string.Empty], DeckExportLayout.Slides);
+        var printable = new DeckPrintable(setup, [painter.For(deck, slide)], [new PlainPrintableNotes(string.Empty)], DeckExportLayout.Slides);
         var canvas = new ImageCanvas(new DocumentSize(deck.Size.Width, deck.Size.Height));
         printable.PaintPage(0, canvas);
         Assert.Contains(canvas.Images, image => image.Rgb.Where((_, index) => index % 3 == 2).Any(blue => blue > 150) && image.Rgb.Any(channel => channel < 200));

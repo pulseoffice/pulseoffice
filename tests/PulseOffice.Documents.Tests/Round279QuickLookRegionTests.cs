@@ -13,7 +13,7 @@ public sealed class Round279QuickLookRegionTests
     public void A_quick_look_sets_total_row_and_column_formats()
     {
         var fixture = new Fixture();
-        var formatting = new TableFormatting(new TableGrid(fixture.Tree), new StyleEditing(new StyleReferences(fixture.Stories, fixture.Tree), new PulseOffice.Documents.Clipboard.FragmentRemapper(fixture.Stories, fixture.Tree)), fixture.Tree);
+        var formatting = new TableFormatting(new TableGrid(fixture.Tree), new StyleEditing(new StyleReferences(fixture.Stories, fixture.Tree), new PulseOffice.Documents.Clipboard.FragmentRemapper(fixture.Stories, fixture.Tree, new PulseOffice.Documents.Objects.FrameChains())), fixture.Tree);
         var look = new TableStylePresets().Find("boxListGreen")!;
 
         var name = formatting.EnsurePreset(fixture.Document, fixture.History, look, look.Name);

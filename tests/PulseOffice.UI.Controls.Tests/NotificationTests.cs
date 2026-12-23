@@ -298,3 +298,44 @@ public sealed class NotificationToastHostTests
         Assert.Single(host.Toasts);
     }, CancellationToken.None);
 }
+
+public sealed class Round377RepeatedNotificationTests
+{
+    private static UiThreadSession Session => MacroEventsViewTests.Session;
+
+    [Fact]
+    public void The_same_text_from_another_window_is_a_new_entry()
+    {
+        var queue = new NotificationQueue(NotificationPolicy.Standard);
+        var now = DateTimeOffset.UnixEpoch;
+
+        queue.Post(new Notification("x", NotificationSeverity.Success) { Origin = new object() }, now);
+        var second = queue.Post(new Notification("x", NotificationSeverity.Success) { Origin = new object() }, now);
+
+        Assert.Equal(NotificationPostKind.Added, second.Kind);
+    }
+
+    [Fact]
+    public Task A_repeat_shows_a_toast_where_the_first_copy_had_none() => Session.Dispatch(() =>
+    {
+        var center = new NotificationCenter(new ManualTime());
+        var accepts = false;
+        var host = new NotificationToastHost(center, new IconCatalog(), new TextCatalog(UiLanguage.English), new NullRunner(), _ => accepts);
+        var window = new Window { Width = 400, Height = 300, Content = host };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        center.Post(new Notification("x", NotificationSeverity.Success));
+        accepts = true;
+        center.Post(new Notification("x", NotificationSeverity.Success));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Single(host.Toasts);
+        window.Close();
+    }, CancellationToken.None);
+
+    private sealed class NullRunner : INotificationActionRunner
+    {
+        public void Run(NotificationAction action) { }
+    }
+}

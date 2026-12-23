@@ -89,6 +89,22 @@ public sealed class DialogRow : Grid
         }
     }
 
+    public double LabelColumnWidth
+    {
+        get
+        {
+            if (Label is null) return 0;
+            Label.Measure(Size.Infinity);
+            return Label.DesiredSize.Width;
+        }
+    }
+
+    public double LabelColumnMinimum
+    {
+        get => ColumnDefinitions[0].MinWidth;
+        set => ColumnDefinitions[0].MinWidth = value;
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
         var stacked = Kind != DialogRowKind.Wide

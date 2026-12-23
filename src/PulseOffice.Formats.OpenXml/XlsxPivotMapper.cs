@@ -28,6 +28,7 @@ public sealed class XlsxPivotMapper
     private readonly XlsxPivotValueFunctions _functions = new();
     private PulseOffice.Sheets.CalculationSettings _calendar = PulseOffice.Sheets.CalculationSettings.Default;
     private const int DataLayoutField = -2;
+    private const string CachedDateFormat = "yyyy-mm-dd";
 
 
     private const string DataFieldExtensionUri = "{E15A36E0-9728-4e99-A89B-3F7291B0FE68}";
@@ -165,7 +166,10 @@ public sealed class XlsxPivotMapper
         if (cache.Headers.Count > 0)
             columns = [.. cache.Headers.Select((header, index) => new XlsxPivotCacheColumn(
                 header.Length > 0 ? header : "Column" + (index + 1).ToString(CultureInfo.InvariantCulture),
-                [.. cache.Records.Select(record => index < record.Count ? record[index] : CellValue.Empty)]))];
+                [.. cache.Records.Select(record => index < record.Count ? record[index] : CellValue.Empty)])
+            {
+                DateFormat = cache.DateColumns.Contains(index) ? CachedDateFormat : null,
+            })];
         else
             columns = [.. pivot.Fields.Where(field => !field.IsCalculated)
                 .GroupBy(field => field.SourceName, StringComparer.Ordinal)

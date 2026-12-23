@@ -71,7 +71,7 @@ public sealed class DocumentLayoutEngine(
             }
             if (perPage)
             {
-                var positions = NotePositions(pages);
+                var positions = NotePositions(document, pages);
                 if (onPage is null || positions.Count != onPage.Count || positions.Any(pair => !onPage.TryGetValue(pair.Key, out var value) || value != pair.Value))
                 {
                     onPage = positions;
@@ -85,13 +85,14 @@ public sealed class DocumentLayoutEngine(
 
     private bool PageNotes(TextDocument document) => document.Notes.FootnoteSettings.Restart == NoteNumbering.Page && document.Notes.All.Any(note => note.Kind == NoteKind.Footnote);
 
-    private Dictionary<string, int> NotePositions(IReadOnlyList<PageBox> pages)
+    private Dictionary<string, int> NotePositions(TextDocument document, IReadOnlyList<PageBox> pages)
     {
+        var footnotes = document.Notes.All.Where(note => note.Kind == NoteKind.Footnote).Select(note => note.Id).ToHashSet(StringComparer.Ordinal);
         var positions = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var page in pages)
         {
             var index = 0;
-            foreach (var id in page.Lines.SelectMany(line => line.Line.Notes))
+            foreach (var id in page.Lines.SelectMany(line => line.Line.Notes).Where(footnotes.Contains))
             {
                 if (positions.TryAdd(id, index)) index++;
             }

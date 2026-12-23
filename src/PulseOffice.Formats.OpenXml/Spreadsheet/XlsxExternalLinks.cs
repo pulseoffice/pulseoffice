@@ -9,8 +9,9 @@ using ModelValue = PulseOffice.Sheets.Values.CellValue;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal sealed class XlsxExternalLinks
+internal sealed class XlsxExternalLinks(PulseOffice.Sheets.Engine.Operations.IExternalBookLinks links)
 {
+
     private const string LinkPathType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/externalLinkPath";
 
     private static readonly Regex IndexedBook = new(
@@ -66,11 +67,8 @@ internal sealed class XlsxExternalLinks
     public XlsxExternalPlan Plan(Book workbook)
     {
         var books = workbook.ExternalBooks.All.Select(book => book.Target).ToList();
-        foreach (var sheet in workbook.Sheets)
-            foreach (var (_, cell) in sheet.NonEmptyCells())
-                if (cell.Formula is { } formula && formula.Contains("'[", StringComparison.Ordinal))
-                    foreach (Match match in NamedBook.Matches(formula))
-                        if (!books.Contains(Unquoted(match.Groups["book"].Value))) books.Add(Unquoted(match.Groups["book"].Value));
+        foreach (var use in links.Uses(workbook))
+            if (!books.Contains(use.Target)) books.Add(use.Target);
         return new XlsxExternalPlan(books);
     }
 

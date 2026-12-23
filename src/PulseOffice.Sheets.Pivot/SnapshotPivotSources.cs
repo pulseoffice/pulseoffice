@@ -8,6 +8,7 @@ public sealed class SnapshotPivotSource : IPivotSource
 {
     private readonly IPivotSource _live;
     private readonly CellValue[]?[] _columns;
+    private readonly bool?[] _dates;
 
     public SnapshotPivotSource(IPivotSource live)
     {
@@ -16,6 +17,7 @@ public sealed class SnapshotPivotSource : IPivotSource
         RowCount = live.RowCount;
         DateEpoch = live.DateEpoch;
         _columns = new CellValue[]?[Headers.Count];
+        _dates = new bool?[Headers.Count];
     }
 
     public IReadOnlyList<string> Headers { get; }
@@ -29,6 +31,9 @@ public sealed class SnapshotPivotSource : IPivotSource
         if (column < 0 || column >= _columns.Length) return _live.ValueAt(row, column);
         return (_columns[column] ??= Load(column))[row];
     }
+
+    public bool IsDateColumn(int column) =>
+        column < 0 || column >= _dates.Length ? _live.IsDateColumn(column) : _dates[column] ??= _live.IsDateColumn(column);
 
     private CellValue[] Load(int column)
     {

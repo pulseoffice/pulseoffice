@@ -103,15 +103,8 @@ public sealed class Subdocuments(
         {
             if (tree.Locate(story, sectionId) is not { Block: SectionBlock section } location) continue;
             recorder.Touch(location.Container);
-            var copy = new SectionBlock(section.Id, section.Name, section.Content)
-            {
-                Columns = section.Columns,
-                Protected = section.Protected,
-                ProtectionKey = section.ProtectionKey,
-                Hidden = section.Hidden,
-                Condition = section.Condition,
-                Index = section.Index,
-            };
+            var copy = section.CopyAs(section.Id, section.Content);
+            copy.LinkedFile = null;
             location.Container.RemoveAt(location.Index);
             location.Container.Insert(location.Index, copy);
             break;

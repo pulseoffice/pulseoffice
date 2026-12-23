@@ -161,9 +161,13 @@ internal sealed class GridOverlayPainter(
             Follow(sheet);
         }
         var automatic = options.AutomaticPageBreaks;
-        PaintBreakLines(context, new Pen(brush, 1.5) { DashStyle = DashStyle.Dash }, automatic.Rows, automatic.Columns, visible);
-        PaintBreakLines(context, new Pen(brush, 2), sheet.RowBreaks, sheet.ColumnBreaks, visible);
-        PaintPrintedPages(context, automatic.Pages, brush);
+        var boxes = PageBoxes(automatic.Pages);
+        using (boxes.Count == 0 ? null : (IDisposable?)context.PushGeometryClip(Union(boxes)))
+        {
+            PaintBreakLines(context, new Pen(brush, 1.5) { DashStyle = DashStyle.Dash }, automatic.Rows, automatic.Columns, visible);
+            PaintBreakLines(context, new Pen(brush, 2), sheet.RowBreaks, sheet.ColumnBreaks, visible);
+        }
+        PaintPrintedPages(context, boxes, brush);
         PaintBreakPreview(context);
     }
 
@@ -225,17 +229,26 @@ internal sealed class GridOverlayPainter(
         }
     }
 
-    private void PaintPrintedPages(DrawingContext context, IReadOnlyList<CellRange> pages, IBrush brush)
+    private List<Rect> PageBoxes(IReadOnlyList<CellRange> pages) =>
+        [.. pages.Select(page => new Rect(viewport.CellRect(page.Start).TopLeft, viewport.CellRect(page.End).BottomRight))];
+
+    private static Geometry Union(IReadOnlyList<Rect> boxes)
     {
-        if (pages.Count == 0) return;
+        Geometry union = new RectangleGeometry(boxes[0]);
+        for (var index = 1; index < boxes.Count; index++) union = new CombinedGeometry(GeometryCombineMode.Union, union, new RectangleGeometry(boxes[index]));
+        return union;
+    }
+
+    private void PaintPrintedPages(DrawingContext context, IReadOnlyList<Rect> boxes, IBrush brush)
+    {
+        if (boxes.Count == 0) return;
         var area = viewport.GridArea();
-        var boxes = pages.Select(page => new Rect(viewport.CellRect(page.Start).TopLeft, viewport.CellRect(page.End).BottomRight)).ToList();
         var outside = new RectangleGeometry(area);
         Geometry dimmed = outside;
         foreach (var box in boxes) dimmed = new CombinedGeometry(GeometryCombineMode.Exclude, dimmed, new RectangleGeometry(box));
         using (context.PushClip(area))
         {
-            using (context.PushOpacity(0.55)) context.DrawGeometry(theme.Brush(Palette.Keys.SurfaceSunken, Brushes.Transparent), null, dimmed);
+            using (context.PushOpacity(OutsidePagesOpacity)) context.DrawGeometry(theme.Brush(Palette.Keys.SurfaceSunken, Brushes.Transparent), null, dimmed);
             var border = new Pen(brush, 2);
             for (var index = 0; index < boxes.Count; index++)
             {
@@ -253,6 +266,8 @@ internal sealed class GridOverlayPainter(
     }
 
     internal const double PageWatermarkOpacity = 0.16;
+
+    internal const double OutsidePagesOpacity = 0.85;
 
     internal static double PageWatermarkSize(Rect box) => Math.Clamp(Math.Min(box.Height / 2.5, box.Width / 4), 28, 160);
 

@@ -1376,7 +1376,7 @@ preview at once.
 
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 16 since release 0.23.2 (rounds 358-373, 2026-12-23). Next release after 20.
+rule 2-quater): 20 since release 0.23.2 (rounds 358-377, 2026-12-23): patch release due. Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
@@ -1442,3 +1442,11 @@ rule 2-quater): 16 since release 0.23.2 (rounds 358-373, 2026-12-23). Next relea
 ## Round 371 (Folio) open points
 - 371-9 follow-up: re-check the bibliography DOCX with the second OOXML reader after the field-shape fix (end in its own paragraph); that reader also dropped the chapter number of a heading numbered through chapter numbering, which is a separate check of how outline numbering is written to DOCX.
 - 371-1 follow-up: a DOCX protected by Word 2007/2010 (legacy `w:hash`) has not been opened here; the verifier was checked against the specification's example password only.
+
+## Not covered by rounds 374-377 (2026-12-23): give to the next cycle
+- Ledger: secondary-axis chart and trendline style re-checks (370-1/2); "Change source" on a workbook link; ODS side of external references; our files opened in the reference suite's window.
+- Folio: re-checks of 371 (editing exceptions by offset and shading, outline presets, caption next style, clock fields from templates, Find Special labels, Ledger protect dialogs); legacy Word 2007/2010 protection with a real file; table handles under forms-only, comments-only and change tracking; master documents live; style export to a file.
+- Deck: notes bullets and levels from the keyboard; notes print and handouts live; ODP round trip of rich notes.
+- Cross-cutting: multi-window behaviour (needs a window manager on the virtual display); agent confirmations with the MCP client; macro file-chooser refusal from nested dialogs; recorded undo/redo; JS booleans; About list; palette reasons; second-launch hand-off; Keep PPTX; DOCX salvage naming; keyboard navigation of dialogs.
+- Printed and PDF bold lost with variable system fonts (Noto Sans): DrawingReplay.PaintGlyphs reads the weight from the glyph typeface, which reports 400 for bold faces of a variable font; take the weight from the run's requested font instead (found at the join of 374-377, 2026-12-23).
+- Flash fill refuses when another filled column sits right of the example column inside the current region (Excel ignores columns that do not help); seen live 2026-12-23.

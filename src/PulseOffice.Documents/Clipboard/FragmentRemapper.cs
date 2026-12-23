@@ -13,7 +13,7 @@ public interface IFragmentRemapper
     DocumentFragment Remap(TextDocument target, DocumentFragment fragment);
 }
 
-public sealed class FragmentRemapper(IStoryCatalog stories, IBlockTree tree) : IFragmentRemapper
+public sealed class FragmentRemapper(IStoryCatalog stories, IBlockTree tree, IFrameChains chains) : IFragmentRemapper
 {
     public DocumentFragment Remap(TextDocument target, DocumentFragment fragment)
     {
@@ -42,8 +42,18 @@ public sealed class FragmentRemapper(IStoryCatalog stories, IBlockTree tree) : I
             }
         }
         var objects = fragment.Objects.Select(item => session.Object(item)).ToList();
+        Relink(fragment.Objects, objects);
         var changes = fragment.Changes.Select(change => change.CopyAs(session.Changes[change.Id], session.Changes, session.Container)).ToList();
         return new DocumentFragment(blocks, styles, notes, comments, objects, changes);
+    }
+
+    private void Relink(IReadOnlyList<AnchoredObject> originals, IReadOnlyList<AnchoredObject> copies)
+    {
+        var references = new Dictionary<string, string>(StringComparer.Ordinal);
+        for (var index = 0; index < originals.Count; index++)
+            if (originals[index].Content is TextBoxContent) references.TryAdd(chains.Reference(originals[index]), chains.Reference(copies[index]));
+        foreach (var copy in copies)
+            if (copy.Content is TextBoxContent { NextFrameName: { } next } box) box.NextFrameName = references.GetValueOrDefault(next);
     }
 
     private HashSet<string> Used(TextDocument document)
@@ -147,18 +157,7 @@ public sealed class FragmentRemapper(IStoryCatalog stories, IBlockTree tree) : I
                 RangeLink = table.RangeLink,
             };
 
-        public Block VisitSection(SectionBlock section) =>
-            new SectionBlock(Fresh(section.Id), section.Name, Container(section.Content))
-            {
-                Columns = section.Columns,
-                Protected = section.Protected,
-                ProtectionKey = section.ProtectionKey,
-                Hidden = section.Hidden,
-                CollectsEndnotes = section.CollectsEndnotes,
-                Condition = section.Condition,
-                LinkedFile = section.LinkedFile,
-                Index = section.Index,
-            };
+        public Block VisitSection(SectionBlock section) => section.CopyAs(Fresh(section.Id), Container(section.Content));
 
         public AnchoredObject Object(AnchoredObject item)
         {

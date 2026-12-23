@@ -50,7 +50,9 @@ public sealed record Notification(string Message, NotificationSeverity Severity,
     public object? Origin { get; init; }
 
     public bool SameAs(Notification other) =>
-        Severity == other.Severity && string.Equals(Message, other.Message, StringComparison.Ordinal);
+        Severity == other.Severity
+        && string.Equals(Message, other.Message, StringComparison.Ordinal)
+        && ReferenceEquals(Origin, other.Origin);
 }
 
 public interface INotificationActionRunner

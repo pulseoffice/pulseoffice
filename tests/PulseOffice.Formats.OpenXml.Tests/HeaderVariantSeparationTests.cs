@@ -27,7 +27,7 @@ public sealed class HeaderVariantSeparationTests
         page.Footer.Default.Add(new ParagraphBlock(document.NextId("p"), "Foot", DefaultStyleNames.Footer));
         page.FirstPageDifferent = true;
         page.EvenPagesDifferent = true;
-        if (separate) new HeaderVariantCopies(new FragmentRemapper(new StoryCatalog(_tree), _tree)).Separate(document, page);
+        if (separate) new HeaderVariantCopies(new FragmentRemapper(new StoryCatalog(_tree), _tree, new PulseOffice.Documents.Objects.FrameChains())).Separate(document, page);
         return (document, page);
     }
 

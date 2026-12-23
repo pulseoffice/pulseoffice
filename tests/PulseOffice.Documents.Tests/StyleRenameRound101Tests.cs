@@ -14,7 +14,7 @@ public sealed class StyleRenameRound101Tests
 
     public StyleRenameRound101Tests()
     {
-        _styles = new StyleEditing(new StyleReferences(_f.Stories, _f.Tree), new PulseOffice.Documents.Clipboard.FragmentRemapper(_f.Stories, _f.Tree));
+        _styles = new StyleEditing(new StyleReferences(_f.Stories, _f.Tree), new PulseOffice.Documents.Clipboard.FragmentRemapper(_f.Stories, _f.Tree, new PulseOffice.Documents.Objects.FrameChains()));
     }
 
     [Fact]
@@ -188,7 +188,7 @@ public sealed class StyleRenameRound101Tests
         var other = new ParagraphBlock("y", new TextParagraph("Copia") { ListStyleName = DefaultStyleNames.Numbering123, Numbered = true, ListId = "list1" });
         var fragment = new PulseOffice.Documents.Clipboard.DocumentFragment(new BlockContainer([copied, other]), _f.Document.Styles.Clone(), [], [], []);
 
-        var remapped = new PulseOffice.Documents.Clipboard.FragmentRemapper(_f.Stories, _f.Tree).Remap(_f.Document, fragment);
+        var remapped = new PulseOffice.Documents.Clipboard.FragmentRemapper(_f.Stories, _f.Tree, new PulseOffice.Documents.Objects.FrameChains()).Remap(_f.Document, fragment);
 
         var threads = remapped.Blocks.Blocks.OfType<ParagraphBlock>().Select(paragraph => paragraph.Content.ListId).ToList();
         Assert.NotEqual("list1", threads[0]);

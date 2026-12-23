@@ -123,6 +123,8 @@ internal static class LedgerDataComposition
         services.AddSingleton<ICellEditText, CellEditText>();
         services.AddSingleton<LedgerSelectionCommands>();
         services.AddSingleton<ISheetRegions, SheetRegions>();
+        services.AddSingleton<IFlashFillInference, FlashFillInference>();
+        services.AddSingleton<IFlashFill, FlashFill>();
         services.AddSingleton<PulseOffice.UI.Controls.Sorting.ISortLevelsDialog, PulseOffice.UI.Controls.Sorting.SortLevelsDialog>();
         services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.CultureSortOrders>();
         services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.ISortListText, PulseOffice.Sheets.UI.DataDialogs.SortListText>();

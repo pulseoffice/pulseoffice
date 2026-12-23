@@ -160,7 +160,7 @@ internal sealed class XlsxWriteContext(Book workbook, XlsxStyleMapper styles, Xl
     public string Formula(string formula, int sheetIndex, CellAddress address) =>
         ExternalLinks.Indexed(_tableReferences.Flatten(formula, workbook, new SheetCell(sheetIndex, address), Tables.Writes), ExternalPlan);
 
-    public XlsxExternalLinks ExternalLinks { get; } = new();
+    public XlsxExternalLinks ExternalLinks { get; } = new(new PulseOffice.Sheets.Engine.Operations.ExternalBookLinks());
 
     public XlsxExternalPlan ExternalPlan => _externalPlan ??= ExternalLinks.Plan(workbook);
     private XlsxExternalPlan? _externalPlan;

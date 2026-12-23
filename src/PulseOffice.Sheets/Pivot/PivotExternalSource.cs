@@ -12,11 +12,14 @@ public sealed record PivotRecordCache
 
     public IReadOnlyList<IReadOnlyList<CellValue>> Records { get; init; } = [];
 
+    public IReadOnlyList<int> DateColumns { get; init; } = [];
+
     public bool HasRecords => Headers.Count > 0 && Records.Count > 0;
 
     public bool Equals(PivotRecordCache? other) =>
         other is not null
         && Headers.SequenceEqual(other.Headers, StringComparer.Ordinal)
+        && DateColumns.SequenceEqual(other.DateColumns)
         && Records.Count == other.Records.Count
         && Records.Zip(other.Records).All(pair => pair.First.SequenceEqual(pair.Second));
 

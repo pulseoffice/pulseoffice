@@ -542,6 +542,7 @@ public static class PulseRibbonLayout
         ("ledger.data.providerRefresh", "data/external"),
         ("ledger.data.refresh", "data/external"),
         ("ledger.data.externalLinks", "data/external"),
+        ("ledger.data.workbookLinks", "data/external"),
         ("ledger.data.xmlSource", "data/external"),
         ("ledger.data.streams", "data/external"),
 
@@ -554,6 +555,7 @@ public static class PulseRibbonLayout
         ("ledger.data.filterClear", "data/sortFilter"),
 
         ("ledger.data.textToColumns", "data/tools"),
+        ("ledger.data.flashFill", "data/tools"),
         ("ledger.data.removeDuplicates", "data/tools"),
         ("ledger.data.validation", "data/tools"),
         ("ledger.data.consolidate", "data/tools"),

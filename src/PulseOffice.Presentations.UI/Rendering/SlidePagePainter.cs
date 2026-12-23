@@ -21,10 +21,27 @@ public interface IPrintableSlide
 public interface ISlidePagePainter
 {
     IPrintableSlide For(Presentation deck, Slide slide);
+
+    IPrintableNotes NotesFor(Presentation deck, Slide slide);
 }
 
-public sealed class SlidePagePainter(ISlideRenderer renderer, IDrawingReplay replay, IObjectPathBuilder paths, IPageImageCapture capture, ISlideLinkAreas links, ISlideStructureTags structure) : ISlidePagePainter
+public sealed class SlidePagePainter(ISlideRenderer renderer, IDrawingReplay replay, IObjectPathBuilder paths, IPageImageCapture capture, ISlideLinkAreas links, ISlideStructureTags structure,
+    PulseOffice.UI.Controls.Text.Rich.ITextFrameComposer composer, PulseOffice.UI.Controls.Text.Rich.IRichTextFramePainter frames) : ISlidePagePainter
 {
+    private const double MinimumNotesScale = 0.6;
+    private const uint PrintedInk = 0xFF000000;
+
+    public SlidePagePainter(ISlideRenderer renderer, IDrawingReplay replay, IObjectPathBuilder paths, IPageImageCapture capture, ISlideLinkAreas links, ISlideStructureTags structure)
+        : this(renderer, replay, paths, capture, links, structure, new PulseOffice.UI.Controls.Text.Rich.TextFrameComposer(new PulseOffice.Text.Rich.ListLabels()))
+    {
+    }
+
+    private SlidePagePainter(ISlideRenderer renderer, IDrawingReplay replay, IObjectPathBuilder paths, IPageImageCapture capture, ISlideLinkAreas links, ISlideStructureTags structure,
+        PulseOffice.UI.Controls.Text.Rich.ITextFrameComposer composer)
+        : this(renderer, replay, paths, capture, links, structure, composer, new PulseOffice.UI.Controls.Text.Rich.RichTextFramePainter(composer))
+    {
+    }
+
     public SlidePagePainter(ISlideRenderer renderer, IDrawingReplay replay, IObjectPathBuilder paths, IPageImageCapture capture)
         : this(renderer, replay, paths, capture, new SlideLinkAreas(), new SlideStructureTags())
     {
@@ -45,6 +62,40 @@ public sealed class SlidePagePainter(ISlideRenderer renderer, IDrawingReplay rep
         ArgumentNullException.ThrowIfNull(deck);
         ArgumentNullException.ThrowIfNull(slide);
         return new PrintableSlide(this, deck, slide);
+    }
+
+    public IPrintableNotes NotesFor(Presentation deck, Slide slide)
+    {
+        ArgumentNullException.ThrowIfNull(deck);
+        ArgumentNullException.ThrowIfNull(slide);
+        return new PrintableNotes(this, deck, slide);
+    }
+
+    private void PaintNotes(Presentation deck, Slide slide, IPageCanvas canvas, DocumentRect area, double fontSize)
+    {
+        var bounds = new Rect(area.Left.ToPoints(), area.Top.ToPoints(), area.Width.ToPoints(), area.Height.ToPoints());
+        var theme = new PulseOffice.UI.Controls.Text.Rich.InkTextTheme(deck.ThemeOf(slide), PrintedInk, string.Empty);
+        var text = slide.NotesText;
+        var factor = fontSize / NotesMaster.DefaultFontSize;
+        var minimum = factor * MinimumNotesScale;
+        while (factor > minimum && NotesHeight(text, bounds.Width, theme, factor) > bounds.Height)
+            factor = Math.Max(minimum, factor - 0.5 / NotesMaster.DefaultFontSize);
+
+        var recording = new DrawingGroup();
+        using (var context = recording.Open())
+            frames.Paint(new PulseOffice.UI.Controls.Text.Rich.RichTextScene(context, bounds, NotesScale(factor), theme, default(PulseOffice.Text.Rich.TextFields)), text);
+        var clipped = new ClippedPageCanvas(canvas, area);
+        var parts = replay.Split(recording);
+        if (parts.Rest is { } rest) Rasterize(clipped, rest.Draw, rest.GetBounds().Intersect(bounds));
+        parts.PaintVector(clipped);
+    }
+
+    private double NotesScale(double factor) => factor / PulseOffice.UI.Controls.Text.Rich.ParagraphTypesetter.PointToTwip;
+
+    private double NotesHeight(PulseOffice.Text.Rich.RichText text, double width, PulseOffice.Text.Rich.ITextTheme theme, double factor)
+    {
+        var frame = composer.Compose(text, new Rect(0, 0, width, 1_000_000), theme, default(PulseOffice.Text.Rich.TextFields), NotesScale(factor));
+        return frame.Lines.Count == 0 ? 0 : frame.Tops[^1] + frame.Lines[^1].Advance;
     }
 
     private void Paint(Presentation deck, Slide slide, IPageCanvas canvas, DocumentRect area)
@@ -156,6 +207,13 @@ public sealed class SlidePagePainter(ISlideRenderer renderer, IDrawingReplay rep
 
     private DocumentRect Twips(Rect rect) =>
         new(Twip.FromPoints(rect.X), Twip.FromPoints(rect.Y), Twip.FromPoints(Math.Max(0, rect.Width)), Twip.FromPoints(Math.Max(0, rect.Height)));
+
+    private sealed class PrintableNotes(SlidePagePainter painter, Presentation deck, Slide slide) : IPrintableNotes
+    {
+        public bool IsEmpty => slide.NotesText.PlainText.Trim().Length == 0;
+
+        public void Paint(IPageCanvas canvas, DocumentRect area, double fontSize) => painter.PaintNotes(deck, slide, canvas, area, fontSize);
+    }
 
     private sealed class PrintableSlide(SlidePagePainter painter, Presentation deck, Slide slide) : IPrintableSlide
     {

@@ -1,5 +1,4 @@
-using System.Text.RegularExpressions;
-using PulseOffice.Sheets.Addressing;
+using PulseOffice.Sheets.Engine.Parsing;
 
 namespace PulseOffice.Sheets.Engine.Operations;
 
@@ -20,10 +19,6 @@ public interface IExternalBookLinks
 
 public sealed class ExternalBookLinks : IExternalBookLinks
 {
-    private static readonly Regex Reference = new(
-        @"'\[(?<book>(?:[^\]']|'')+)\](?<sheet>(?:[^']|'')+)'[.!]",
-        RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
-
     public IReadOnlyList<ExternalBookUse> Uses(Workbook workbook)
     {
         ArgumentNullException.ThrowIfNull(workbook);
@@ -87,12 +82,8 @@ public sealed class ExternalBookLinks : IExternalBookLinks
         foreach (var sheet in workbook.Sheets)
             foreach (var (address, cell) in sheet.NonEmptyCells().Where(pair => Refers(pair.Value.Formula, target)).ToList())
             {
-                sheet[address] = cell with
-                {
-                    Formula = Reference.Replace(cell.Formula!, match => Unquoted(match.Groups["book"].Value) == target
-                        ? $"'[{replacement.Replace("'", "''", StringComparison.Ordinal)}]{match.Groups["sheet"].Value}'{match.Value[^1]}"
-                        : match.Value),
-                };
+                var retarget = new ExternalBookRetarget(target, replacement);
+                if (retarget.Rewrite(cell.Formula!) is { } rewritten) sheet[address] = cell with { Formula = rewritten };
                 count++;
             }
         if (workbook.ExternalBooks.Find(target) is { } book) book.Target = replacement;
@@ -102,13 +93,56 @@ public sealed class ExternalBookLinks : IExternalBookLinks
     private bool Refers(string? formula, string target) =>
         formula is not null && References(formula).Any(pair => pair.Book == target);
 
-    private IEnumerable<(string Book, string Sheet)> References(string formula) =>
-        formula.Contains("'[", StringComparison.Ordinal)
-            ? Reference.Matches(formula).Select(match => (Unquoted(match.Groups["book"].Value), Unquoted(match.Groups["sheet"].Value)))
-            : [];
+    private IEnumerable<(string Book, string Sheet)> References(string formula)
+    {
+        if (!formula.Contains('[', StringComparison.Ordinal)) return [];
+        var collector = new ExternalBookCollector();
+        return collector.Rewrite(formula) is null ? [] : collector.Found;
+    }
 
     private IEnumerable<string> Formulas(Workbook workbook) =>
         workbook.Sheets.SelectMany(sheet => sheet.NonEmptyCells()).Select(pair => pair.Value.Formula).OfType<string>();
+}
 
-    private string Unquoted(string text) => text.Replace("''", "'", StringComparison.Ordinal);
+internal sealed class ExternalSheetName
+{
+    public (string Book, string Sheet)? Split(string? sheetName)
+    {
+        if (sheetName is not { Length: > 2 } || sheetName[0] != '[') return null;
+        var close = sheetName.IndexOf(']', StringComparison.Ordinal);
+        return close < 2 ? null : (sheetName[1..close], sheetName[(close + 1)..]);
+    }
+}
+
+internal sealed class ExternalBookCollector : FormulaRewriter
+{
+    private readonly ExternalSheetName _names = new();
+
+    public List<(string Book, string Sheet)> Found { get; } = [];
+
+    public override FormulaNode VisitReference(ReferenceNode node) => Seen(node, node.SheetName);
+
+    public override FormulaNode VisitRange(RangeNode node) => Seen(node, node.SheetName);
+
+    public override FormulaNode VisitSpillReference(SpillReferenceNode node) => Seen(node, node.SheetName);
+
+    private FormulaNode Seen(FormulaNode node, string? sheetName)
+    {
+        if (_names.Split(sheetName) is { } external) Found.Add(external);
+        return node;
+    }
+}
+
+internal sealed class ExternalBookRetarget(string target, string replacement) : FormulaRewriter
+{
+    private readonly ExternalSheetName _names = new();
+
+    public override FormulaNode VisitReference(ReferenceNode node) => node with { SheetName = Retargeted(node.SheetName) };
+
+    public override FormulaNode VisitRange(RangeNode node) => node with { SheetName = Retargeted(node.SheetName), LastSheetName = Retargeted(node.LastSheetName) };
+
+    public override FormulaNode VisitSpillReference(SpillReferenceNode node) => node with { SheetName = Retargeted(node.SheetName) };
+
+    private string? Retargeted(string? sheetName) =>
+        _names.Split(sheetName) is { } external && external.Book == target ? $"[{replacement}]{external.Sheet}" : sheetName;
 }

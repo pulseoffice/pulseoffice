@@ -15,15 +15,17 @@ public sealed class LedgerWorkbookLinkCommands(
     PulseOffice.Sheets.Engine.Operations.IExternalBookLinks links,
     PulseOffice.Sheets.Engine.Operations.IWorkbookCheckpoints checkpoints,
     PulseOffice.Shell.IDocumentWorkspace workspace,
-    DataDialogs.LedgerDialogKit kit) : LedgerCommandSet(context)
+    DataDialogs.LedgerDialogKit kit,
+    PulseOffice.Platform.IFileDialogService files,
+    PulseOffice.Shell.IFileChooserFilters choosers) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Prototype("ledger.data.workbookLinks") with
         {
-            IconKey = "ledger.data.externalLinks",
+            IconKey = "ledger.data.workbookLinks",
             MenuPath = "data/external",
-            Surface = CommandSurface.Advanced,
+            Surface = CommandSurface.Common,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             ReachesOutsideDocument = true,
@@ -35,7 +37,7 @@ public sealed class LedgerWorkbookLinkCommands(
     {
         if (Context.Workbook is not { } workbook) return;
         var choice = await dialogs.ShowAsync<DataDialogs.WorkbookLinkChoice>(
-            new DataDialogs.WorkbookLinksView(kit, links.Uses(workbook)),
+            new DataDialogs.WorkbookLinksView(kit, links.Uses(workbook), BrowseAsync),
             new DialogOptions { TitleKey = "command.ledger.data.workbookLinks.title" }, ct).ConfigureAwait(true);
         if (choice is null) return;
 
@@ -85,6 +87,18 @@ public sealed class LedgerWorkbookLinkCommands(
         });
         Context.RequestRefresh();
         status.Report(texts.Format("workbookLinks.updated", target), NotificationSeverity.Success);
+    }
+
+    private async Task<string?> BrowseAsync(CancellationToken ct)
+    {
+        await using var chosen = await files.OpenFileAsync(
+            texts["workbookLinks.browse.title"],
+            choosers.WithAllSupported([.. formats.ReadableFormats.Select(format =>
+                new PulseOffice.Platform.FileFilter(format.DisplayName, [.. format.Extensions.Select(item => "*" + item)]))]),
+            ct).ConfigureAwait(true);
+        if (chosen?.Path is not { Length: > 0 } path) return null;
+        var folder = workspace.Active?.Path is { Length: > 0 } document ? Path.GetDirectoryName(document) : null;
+        return folder is not null && string.Equals(Path.GetDirectoryName(path), folder, StringComparison.Ordinal) ? Path.GetFileName(path) : path;
     }
 
     private string PathOf(string target)

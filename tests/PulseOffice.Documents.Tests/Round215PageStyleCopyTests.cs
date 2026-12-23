@@ -19,7 +19,7 @@ public sealed class Round215PageStyleCopyTests
         source.Footer.Enabled = true;
         source.Footer.Default.Add(new ParagraphBlock("fp1", new TextParagraph("Foot")));
         source.NextStyleName = DefaultStyleNames.Standard;
-        var styles = new StyleEditing(new StyleReferences(_f.Stories, _f.Tree), new PulseOffice.Documents.Clipboard.FragmentRemapper(_f.Stories, _f.Tree));
+        var styles = new StyleEditing(new StyleReferences(_f.Stories, _f.Tree), new PulseOffice.Documents.Clipboard.FragmentRemapper(_f.Stories, _f.Tree, new PulseOffice.Documents.Objects.FrameChains()));
 
         var copy = styles.PageCopy(_f.Document, source, "Copied");
 

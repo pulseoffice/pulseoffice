@@ -34,7 +34,7 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
     {
         ArgumentNullException.ThrowIfNull(typed);
         ArgumentNullException.ThrowIfNull(local);
-        return Translate(typed, '.', functionName, bareName, reference => reference, (text, index, inArray) =>
+        return CanonicalSheets(Translate(typed, '.', functionName, bareName, reference => reference, (text, index, inArray) =>
         {
             var character = text[index];
             if (local.Decimal != '.' && character == local.Decimal && IsDecimalPoint(text, index)) return '.';
@@ -44,8 +44,102 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
             if (!inArray && character == local.Argument) return CanonicalSeparator;
             if (character is ',' or ';') return CanonicalSeparator;
             return character;
-        });
+        }));
     }
+
+    private string CanonicalSheets(string text)
+    {
+        var builder = new StringBuilder(text.Length);
+        var index = 0;
+        while (index < text.Length)
+        {
+            var character = text[index];
+            if (character == '"')
+            {
+                var end = QuotedEnd(text, index, '"');
+                builder.Append(text, index, end - index);
+                index = end;
+                continue;
+            }
+            if (character == '\'')
+            {
+                var end = QuotedEnd(text, index, '\'');
+                if (end < text.Length && text[end] is '!' or '.' && StartsReference(text, end + 1))
+                {
+                    builder.Append('\'').Append(BookFirst(text[(index + 1)..(end - 1)])).Append("'.");
+                    index = end + 1;
+                }
+                else
+                {
+                    builder.Append(text, index, end - index);
+                    index = end;
+                }
+                continue;
+            }
+            if (character == '#')
+            {
+                var end = index + 1;
+                while (end < text.Length && (char.IsLetterOrDigit(text[end]) || text[end] is '/' or '!' or '?' or '_')) end++;
+                builder.Append(text, index, end - index);
+                index = end;
+                continue;
+            }
+            if (character == '[')
+            {
+                if (IsNamePart(Previous(text, index)) || Previous(text, index) == '.')
+                {
+                    var close = _tableReferences.End(text, index);
+                    builder.Append(text, index, close - index);
+                    index = close;
+                    continue;
+                }
+                if (BracketedBook(text, index) is { } book)
+                {
+                    builder.Append('\'').Append(book.Name.Replace("'", "''", StringComparison.Ordinal)).Append("'.");
+                    index = book.Reference;
+                    continue;
+                }
+            }
+            if (IsNameStart(character) && !IsNamePart(Previous(text, index)) && Previous(text, index) != '.')
+            {
+                var end = index + 1;
+                while (end < text.Length && (IsNamePart(text[end]) || text[end] == '.')) end++;
+                if (end < text.Length && text[end] == '!' && StartsReference(text, end + 1))
+                {
+                    builder.Append(text, index, end - index).Append('.');
+                    index = end + 1;
+                    continue;
+                }
+                builder.Append(text, index, end - index);
+                index = end;
+                continue;
+            }
+            builder.Append(character);
+            index++;
+        }
+        return builder.ToString();
+    }
+
+    private (string Name, int Reference)? BracketedBook(string text, int open)
+    {
+        var close = text.IndexOf(']', open);
+        if (close < open + 2) return null;
+        var sheetEnd = close + 1;
+        while (sheetEnd < text.Length && (IsNamePart(text[sheetEnd]) || text[sheetEnd] == ' ')) sheetEnd++;
+        if (sheetEnd == close + 1 || sheetEnd >= text.Length || text[sheetEnd] is not ('!' or '.') || !StartsReference(text, sheetEnd + 1)) return null;
+        return (text[open..sheetEnd], sheetEnd + 1);
+    }
+
+    private string BookFirst(string quoted)
+    {
+        var open = quoted.IndexOf('[', StringComparison.Ordinal);
+        var close = quoted.IndexOf(']', StringComparison.Ordinal);
+        if (open <= 0 || close < open + 2) return quoted;
+        return $"[{quoted[..open]}{quoted[(open + 1)..close]}]{quoted[(close + 1)..]}";
+    }
+
+    private bool StartsReference(string text, int index) =>
+        index < text.Length && (char.IsAsciiLetterOrDigit(text[index]) || text[index] == '$');
 
     private string Parameter(string name) =>
         name.StartsWith(ParameterPrefix, StringComparison.OrdinalIgnoreCase) ? name[ParameterPrefix.Length..] : name;

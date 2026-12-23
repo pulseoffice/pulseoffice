@@ -16,7 +16,7 @@ public sealed class Round371CaptionStyleTests
         _f.Document.Body.Replace([new ParagraphBlock("p0", "Testo")]);
         _f.Editor.InsertTable(_f.Document, _f.History, new DocumentPosition("p0", 5), 1, 1);
         var table = _f.Document.Body.Blocks.OfType<TableBlock>().Single();
-        var captions = new Captions(_f.Stories, _f.Tree, new StyleEditing(new StyleReferences(_f.Stories, _f.Tree), new FragmentRemapper(_f.Stories, _f.Tree)), _f.Sequences);
+        var captions = new Captions(_f.Stories, _f.Tree, new StyleEditing(new StyleReferences(_f.Stories, _f.Tree), new FragmentRemapper(_f.Stories, _f.Tree, new PulseOffice.Documents.Objects.FrameChains())), _f.Sequences);
 
         captions.CaptionTable(_f.Document, _f.History, table.Id, new CaptionRequest("Tabellina", "Tabellina", "Dati", false));
 

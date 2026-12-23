@@ -348,6 +348,7 @@ internal sealed class OdtStylesWriter(
             settings.CitationStyleName is { } citation ? new XAttribute(Text + "citation-style-name", names.Encode(citation)) : null,
             settings.ParagraphStyleName is { } paragraph ? new XAttribute(Text + "default-style-name", names.Encode(paragraph)) : null,
             kind == NoteKind.Footnote ? new XAttribute(Text + "footnotes-position", FootnotesPosition(settings.Placement)) : null,
+            kind == NoteKind.Endnote && settings.Placement == NotePlacement.SectionEnd ? new XAttribute(Pt + "endnotes-position", "section") : null,
             settings.ContinuationForward is { } forward ? new XElement(Text + "note-continuation-notice-forward", forward) : null,
             settings.ContinuationBackward is { } backward ? new XElement(Text + "note-continuation-notice-backward", backward) : null);
 

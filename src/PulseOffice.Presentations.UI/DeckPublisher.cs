@@ -81,7 +81,7 @@ public sealed class DeckPublisher(IDrawingObjectRenderer objectRenderer, ITextCa
         var painter = new PulseOffice.Presentations.UI.Rendering.SlidePagePainter(new SlideRenderer(objectRenderer, texts)) { Exported = included };
         var shown = deck.Slides.Where(included).ToList();
         var images = shown.Select(slide => painter.For(deck, slide)).ToList();
-        var notes = shown.Select(slide => slide.Notes ?? string.Empty).ToList();
+        var notes = shown.Select(slide => painter.NotesFor(deck, slide)).ToList();
 
         var fields = new SlideFieldsFactory();
         return new DeckPrintable(setup, images, notes, layout, deck.NotesMaster, deck.Handout)

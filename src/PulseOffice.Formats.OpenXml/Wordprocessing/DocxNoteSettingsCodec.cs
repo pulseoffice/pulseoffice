@@ -58,6 +58,14 @@ public sealed class DocxNoteSettingsCodec
         if (section.GetFirstChild<W.EndnoteProperties>() is { } endnote) notes.EndnoteSettings = Read(endnote, notes.EndnoteSettings);
     }
 
+    public bool MergesSections(IEnumerable<W.SectionProperties> earlier, TextDocument document)
+    {
+        var notes = document.Notes;
+        return earlier.Any(section =>
+            section.GetFirstChild<W.FootnoteProperties>() is { } footnote && Read(footnote, notes.FootnoteSettings) != notes.FootnoteSettings
+            || section.GetFirstChild<W.EndnoteProperties>() is { } endnote && Read(endnote, notes.EndnoteSettings) != notes.EndnoteSettings);
+    }
+
     private IEnumerable<OpenXmlElement> Common(NoteSettings settings, NoteKind kind)
     {
         yield return new W.NumberingFormat { Val = Word(settings.FormatName) };

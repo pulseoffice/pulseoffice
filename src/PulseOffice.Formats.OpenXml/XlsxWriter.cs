@@ -77,10 +77,10 @@ public sealed class XlsxWriter
                     AutoFilter = !sheet.Protection.AllowFilter,
                     SelectLockedCells = sheet.Protection.AllowSelectLockedCells ? null : true,
                     SelectUnlockedCells = sheet.Protection.AllowSelectUnlockedCells ? null : true,
-                    AlgorithmName = _keys.Decode(sheet.Protection.PasswordHash)?.Algorithm,
+                    AlgorithmName = Present(_keys.Decode(sheet.Protection.PasswordHash)?.Algorithm),
                     SpinCount = _keys.Decode(sheet.Protection.PasswordHash)?.SpinCount,
-                    SaltValue = _keys.Decode(sheet.Protection.PasswordHash)?.Salt,
-                    HashValue = _keys.Decode(sheet.Protection.PasswordHash)?.Hash,
+                    SaltValue = PresentBinary(_keys.Decode(sheet.Protection.PasswordHash)?.Salt),
+                    HashValue = PresentBinary(_keys.Decode(sheet.Protection.PasswordHash)?.Hash),
                     Password = _keys.Decode(sheet.Protection.PasswordHash)?.LegacyPassword is { } legacy ? new DocumentFormat.OpenXml.HexBinaryValue(legacy) : null,
                 }
                 : null),
@@ -92,10 +92,10 @@ public sealed class XlsxWriter
                     {
                         Name = range.Title,
                         SequenceOfReferences = new DocumentFormat.OpenXml.ListValue<DocumentFormat.OpenXml.StringValue>(range.Ranges.Select(cells => new DocumentFormat.OpenXml.StringValue(cells.ToString()))),
-                        AlgorithmName = key?.Algorithm,
+                        AlgorithmName = Present(key?.Algorithm),
                         SpinCount = key?.SpinCount,
-                        SaltValue = key?.Salt,
-                        HashValue = key?.Hash,
+                        SaltValue = PresentBinary(key?.Salt),
+                        HashValue = PresentBinary(key?.Hash),
                         Password = key?.LegacyPassword is { } legacy ? new DocumentFormat.OpenXml.HexBinaryValue(legacy) : null,
                     };
                 }))),
@@ -166,10 +166,10 @@ public sealed class XlsxWriter
             {
                 LockStructure = true,
                 LockWindows = workbook.Protection.Windows,
-                WorkbookAlgorithmName = key?.Algorithm,
+                WorkbookAlgorithmName = Present(key?.Algorithm),
                 WorkbookSpinCount = key?.SpinCount,
-                WorkbookSaltValue = key?.Salt,
-                WorkbookHashValue = key?.Hash,
+                WorkbookSaltValue = PresentBinary(key?.Salt),
+                WorkbookHashValue = PresentBinary(key?.Hash),
                 WorkbookPassword = key?.LegacyPassword is { } legacy ? new DocumentFormat.OpenXml.HexBinaryValue(legacy) : null,
             });
         }
@@ -240,4 +240,8 @@ public sealed class XlsxWriter
             if (ReferenceEquals(workbook.Sheets[index], sheet)) return index;
         return 0;
     }
+
+    private static DocumentFormat.OpenXml.Base64BinaryValue? PresentBinary(string? value) => value is null ? null : new DocumentFormat.OpenXml.Base64BinaryValue(value);
+
+    private static DocumentFormat.OpenXml.StringValue? Present(string? value) => value is null ? null : new DocumentFormat.OpenXml.StringValue(value);
 }

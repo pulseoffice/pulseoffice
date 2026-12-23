@@ -15,6 +15,7 @@ internal sealed class PptxDiagramWriter(Diagrams.IDiagramDrawingGenerator genera
 
     private readonly PptxDiagramRoles _roles = new();
     private readonly PptxDiagramDataProbe _probe = new();
+    private readonly PptxDiagramRelationships _relationships = new();
 
     public P.GraphicFrame Write(NativeDiagram diagram, uint id, SlidePart slide, IReadOnlyDictionary<string, IReadOnlyList<string>> edits)
     {
@@ -76,7 +77,7 @@ internal sealed class PptxDiagramWriter(Diagrams.IDiagramDrawingGenerator genera
 
         var identifiers = new Dictionary<string, string>(StringComparer.Ordinal);
         if (diagram.Parts.FirstOrDefault(part => part.Role == PptxDiagramRoles.Drawing) is { } persisted)
-            identifiers[PptxDiagramRoles.Drawing] = Add(slide.AddNewPart<DiagramPersistLayoutPart>(), persisted.Data, slide);
+            identifiers[PptxDiagramRoles.Drawing] = Add(slide.AddNewPart<DiagramPersistLayoutPart>(), persisted, persisted.Data, slide);
 
         foreach (var part in diagram.Parts.Where(part => part.Role != PptxDiagramRoles.Drawing))
         {
@@ -90,7 +91,7 @@ internal sealed class PptxDiagramWriter(Diagrams.IDiagramDrawingGenerator genera
             var data = part.Role == PptxDiagramRoles.Data && identifiers.TryGetValue(PptxDiagramRoles.Drawing, out var drawingId)
                 ? Relinked(part.Data, drawingId)
                 : part.Data;
-            identifiers[part.Role] = Add(created, data, slide);
+            identifiers[part.Role] = Add(created, part, data, slide);
         }
 
         var relIds = frame.Graphic?.GraphicData?.ChildElements.FirstOrDefault(child => child.LocalName == "relIds");
@@ -101,11 +102,17 @@ internal sealed class PptxDiagramWriter(Diagrams.IDiagramDrawingGenerator genera
         return frame;
     }
 
-    private string Add(OpenXmlPart part, byte[] data, SlidePart slide)
+    private string Add(OpenXmlPart part, NativeDiagramPart source, byte[] data, SlidePart slide)
     {
+        _relationships.Write(part, source.Relationships);
+        var carried = source.Relationships.Select(relationship => relationship.Id).ToHashSet(StringComparer.Ordinal);
+        if (_probe.Document(data) is { } document && Pruned(document, carried) is { } pruned) data = pruned;
         using (var stream = part.GetStream(FileMode.Create)) stream.Write(data);
         return slide.GetIdOfPart(part);
     }
+
+    private byte[]? Pruned(XDocument document, IReadOnlyCollection<string> carried) =>
+        _relationships.Prune(document, carried) ? Save(document) : null;
 
     private byte[] Relinked(byte[] data, string drawingId)
     {

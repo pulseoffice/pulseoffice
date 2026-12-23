@@ -302,8 +302,8 @@ public sealed class FolioFieldCommands(
         FormField[] notices =
         [
             new CheckField("foot.notices", texts["folio.note.continuation"], settings.ContinuationForward is not null || settings.ContinuationBackward is not null),
-            new TextField("foot.forward", texts["folio.note.continuation.forward"], settings.ContinuationForward ?? texts["folio.note.continuation.forward.default"]),
-            new TextField("foot.backward", texts["folio.note.continuation.backward"], settings.ContinuationBackward ?? texts["folio.note.continuation.backward.default"]),
+            new TextField("foot.forward", texts["folio.note.continuation.forward"], settings.ContinuationForward ?? texts["folio.note.continuation.forward.default"]) { ShownWhen = values => values.TryGetValue("foot.notices", out var shown) && shown is true },
+            new TextField("foot.backward", texts["folio.note.continuation.backward"], settings.ContinuationBackward ?? texts["folio.note.continuation.backward.default"]) { ShownWhen = values => values.TryGetValue("foot.notices", out var shown) && shown is true },
         ];
         var tabs = new List<FormTab>
         {

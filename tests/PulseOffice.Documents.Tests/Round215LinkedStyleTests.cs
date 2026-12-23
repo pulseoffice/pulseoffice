@@ -39,7 +39,7 @@ public sealed class Round215LinkedStyleTests
     [Fact]
     public void Renaming_and_deleting_a_linked_style_updates_its_partner()
     {
-        var styles = new StyleEditing(new StyleReferences(_f.Stories, _f.Tree), new PulseOffice.Documents.Clipboard.FragmentRemapper(_f.Stories, _f.Tree));
+        var styles = new StyleEditing(new StyleReferences(_f.Stories, _f.Tree), new PulseOffice.Documents.Clipboard.FragmentRemapper(_f.Stories, _f.Tree, new PulseOffice.Documents.Objects.FrameChains()));
 
         styles.Rename(_f.Document, _f.History, StyleFamily.Character, "Title Linked Char", "Renamed Char");
         Assert.Equal("Renamed Char", _f.Document.Styles.Paragraph.Find("Title Linked")!.LinkedStyleName);
