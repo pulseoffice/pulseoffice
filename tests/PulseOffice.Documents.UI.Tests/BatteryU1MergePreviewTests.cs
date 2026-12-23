@@ -23,7 +23,7 @@ public sealed class BatteryU1MergePreviewTests
         document.Body.Replace([new ParagraphBlock(document.NextId("p"), "Prima riga."), table]);
         var letters = new FolioMergeLetters(new BlockTree(), services.GetRequiredService<IMailMergeEngine>());
 
-        var blocks = letters.Blocks(document, new MergeData(["region"], [["Nord"]]), 0, 14);
+        var blocks = letters.Blocks(document, new MergeData(["region"], [["Nord"]]), 0, 0, 14);
 
         Assert.Equal(new MergePreviewLine("Prima riga."), blocks[0]);
         var shown = Assert.IsType<MergePreviewTable>(blocks[1]);

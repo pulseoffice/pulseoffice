@@ -52,7 +52,7 @@ public sealed class ThemeChoices(IThemeCatalog catalog, IMasterFactory masters) 
     public DocumentDesign Design(Presentation deck, ThemeChoice choice) =>
         choice is { Origin: ThemeOrigin.Document, Master: { } master }
             ? new DocumentDesign(choice.Theme, master)
-            : new DocumentDesign(choice.Theme, masters.CreateStandard(choice.Theme, deck.Size) with { Id = deck.Master.Id, Elements = deck.Master.Elements });
+            : new DocumentDesign(choice.Theme, masters.Rethemed(deck.Master, choice.Theme, deck.Size));
 
     public void Remember(Presentation deck)
     {

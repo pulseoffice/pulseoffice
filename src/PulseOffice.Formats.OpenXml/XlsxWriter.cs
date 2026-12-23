@@ -20,7 +20,7 @@ public sealed class XlsxWriter
     private readonly XlsxPackagedObjectMapper _packages = new();
     private readonly XlsxFormulaMapper _formulas = new();
     private readonly IReadOnlyList<WorksheetSection> _sections;
-    private readonly SheetDataSection _sheetData = new(new XlsxDataTableWriter(new XlsxFormulaSyntax()));
+    private readonly SheetDataSection _sheetData;
     private readonly XlsxVmlDocuments _vml = new();
     private readonly XlsxCommentMapper _comments;
     private readonly XlsxSignatureLineMapper _signatures;
@@ -48,10 +48,17 @@ public sealed class XlsxWriter
     }
 
     public XlsxWriter(SignatureLineImage signatureImages, VectorFallback vectors)
+        : this(signatureImages, vectors, new OpenXmlCharacterGuard(new PulseOffice.Foundation.Text.XmlTextCharacters()))
     {
+    }
+
+    public XlsxWriter(SignatureLineImage signatureImages, VectorFallback vectors, IOpenXmlCharacterGuard characters)
+    {
+        ArgumentNullException.ThrowIfNull(characters);
         _drawings = new XlsxDrawingMapper(new XlsxChartMapper(), new XlsxShapeMapper(), new XlsxVectorMapper(), new XlsxImageMapper(vectors));
         _comments = new XlsxCommentMapper(_vml);
-        _characters = new OpenXmlCharacterGuard();
+        _characters = characters;
+        _sheetData = new SheetDataSection(new XlsxDataTableWriter(new XlsxFormulaSyntax()), characters);
         _signatures = new XlsxSignatureLineMapper(new VmlSignatureLineCodec(signatureImages), new VmlStyle(), new XlsxVmlAnchor(new PulseOffice.Sheets.SheetPlacement()), _vml);
         _sections =
         [

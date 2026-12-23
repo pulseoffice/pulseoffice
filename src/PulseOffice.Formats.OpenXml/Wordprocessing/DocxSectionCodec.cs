@@ -8,7 +8,7 @@ using W = DocumentFormat.OpenXml.Wordprocessing;
 
 namespace PulseOffice.Formats.OpenXml.Wordprocessing;
 
-public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader reader, DocxValues values, DocxBorders borders, DocxWatermarks watermarks, DocxHeaderFooterExtent extents, DocxSectionStarts starts, IUnusedHeaderVariants hiddenHeaders, DocxNumberFormats formats)
+public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader reader, DocxValues values, DocxBorders borders, DocxWatermarks watermarks, DocxHeaderFooterExtent extents, DocxSectionStarts starts, IUnusedHeaderVariants hiddenHeaders, DocxNumberFormats formats, DocxNoteSettingsCodec notes)
 {
     private const int DefaultColumnGap = 720;
 
@@ -32,7 +32,7 @@ public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader rea
             References(style.Footer, isHeader: false, style, main, context, section);
         }
         var inset = style.Borders ?? new PulseOffice.Text.Rich.BoxBorders();
-
+        section.Append(notes.WriteSection(context.Document));
         if (continuous) section.Append(new W.SectionType { Val = nextColumn ? W.SectionMarkValues.NextColumn : W.SectionMarkValues.Continuous });
         else if (Starts.Mark(style, context.Document) is { } mark) section.Append(new W.SectionType { Val = mark });
         section.Append(new W.PageSize

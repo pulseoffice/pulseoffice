@@ -124,7 +124,6 @@ internal static class SettingsComposition
         services.AddSingleton<UpdateInstallerProvider>();
         services.AddSingleton(provider => provider.GetRequiredService<UpdateInstallerProvider>().Select());
         services.AddSingleton<LegacyDesktopIntegrationCleanupProvider>();
-        services.AddSingleton<PulseOffice.Platform.Linux.IX11SelectionConnectionFactory, PulseOffice.Platform.Linux.X11SelectionConnectionFactory>();
         services.AddSingleton<SelectionClipboardProvider>();
         services.AddSingleton(provider => provider.GetRequiredService<SelectionClipboardProvider>().Select());
         services.AddSingleton<PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection, PulseOffice.UI.Controls.Text.TextBoxPrimarySelection>();

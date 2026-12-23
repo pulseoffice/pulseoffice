@@ -73,7 +73,7 @@ public sealed class FolioLabelCommands(
         document.Styles.DefaultCharacter = document.Styles.DefaultCharacter with { Language = template.Styles.DefaultCharacter.Language ?? template.Language };
         if (merge)
         {
-            document.MergeSource = template.MergeSource;
+            document.MergeSource = template.MergeSource is { } source ? source with { Kind = MergeDocumentKind.Labels } : null;
             records.Load(document, data!);
         }
         workspace.Open(documents.CreateFrom(document, texts.Format("folio.labels.title", sheet.Name)));

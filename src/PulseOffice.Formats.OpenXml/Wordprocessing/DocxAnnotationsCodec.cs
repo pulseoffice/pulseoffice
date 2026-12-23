@@ -29,7 +29,7 @@ public sealed class DocxAnnotationsCodec(DocxBlockWriter writer, DocxBlockReader
             {
                 context.OpenInsertion = null;
                 context.OpenDeletion = null;
-                root.Append(new W.Footnote(writer.Write(note.Content, context)) { Id = context.Footnotes[note.Id] });
+                root.Append(new W.Footnote(Marked(writer.Write(note.Content, context), note, new W.FootnoteReferenceMark())) { Id = context.Footnotes[note.Id] });
             }
             if (context.Document.Notes.FootnoteSettings.ContinuationForward is { } forward)
                 root.Append(new W.Footnote(Notice(forward)) { Type = W.FootnoteEndnoteValues.ContinuationNotice, Id = NoticeId(root.Elements<W.Footnote>()) });
@@ -49,13 +49,40 @@ public sealed class DocxAnnotationsCodec(DocxBlockWriter writer, DocxBlockReader
             {
                 context.OpenInsertion = null;
                 context.OpenDeletion = null;
-                root.Append(new W.Endnote(writer.Write(note.Content, context)) { Id = context.Endnotes[note.Id] });
+                root.Append(new W.Endnote(Marked(writer.Write(note.Content, context), note, new W.EndnoteReferenceMark())) { Id = context.Endnotes[note.Id] });
             }
             if (context.Document.Notes.EndnoteSettings.ContinuationForward is { } forward)
                 root.Append(new W.Endnote(Notice(forward)) { Type = W.FootnoteEndnoteValues.ContinuationNotice, Id = NoticeId(root.Elements<W.Endnote>()) });
             part.Endnotes = root;
             context.Part = previous;
         }
+    }
+
+    private IEnumerable<OpenXmlElement> Marked(IEnumerable<OpenXmlElement> blocks, Note note, OpenXmlElement mark)
+    {
+        var written = blocks.ToList();
+        if (note.Citation is { Length: > 0 }) return written;
+        var run = new W.Run(new W.RunProperties(new W.VerticalTextAlignment { Val = W.VerticalPositionValues.Superscript }), mark);
+        if (written.OfType<W.Paragraph>().FirstOrDefault() is not { } first)
+        {
+            written.Insert(0, new W.Paragraph(run));
+            return written;
+        }
+        if (first.ParagraphProperties is { } properties) properties.InsertAfterSelf(run);
+        else first.PrependChild(run);
+        return written;
+    }
+
+    private W.FootnoteEndnoteType Unmarked(W.FootnoteEndnoteType note)
+    {
+        if (!note.Descendants().Any(element => element is W.FootnoteReferenceMark or W.EndnoteReferenceMark)) return note;
+        var copy = (W.FootnoteEndnoteType)note.CloneNode(true);
+        foreach (var run in copy.Descendants<W.Run>().Where(run => run.Elements().Any(element => element is W.FootnoteReferenceMark or W.EndnoteReferenceMark)).ToList())
+        {
+            foreach (var mark in run.Elements().Where(element => element is W.FootnoteReferenceMark or W.EndnoteReferenceMark).ToList()) mark.Remove();
+            if (!run.Elements().Any(element => element is not W.RunProperties)) run.Remove();
+        }
+        return copy;
     }
 
     private W.Paragraph Notice(string text) => new(new W.Run(new W.Text(text) { Space = SpaceProcessingModeValues.Preserve }));
@@ -100,7 +127,7 @@ public sealed class DocxAnnotationsCodec(DocxBlockWriter writer, DocxBlockReader
         foreach (var note in notes.Where(item => item.Type is null || item.Type.Value == W.FootnoteEndnoteValues.Normal))
         {
             if (note.Id?.Value is not { } id) continue;
-            var model = new Note(context.Document.NextId("note"), kind, new BlockContainer(reader.Read(note.ChildElements, context)));
+            var model = new Note(context.Document.NextId("note"), kind, new BlockContainer(reader.Read(Unmarked(note).ChildElements, context)));
             context.Document.Notes.Add(model);
             map[id.ToString(CultureInfo.InvariantCulture)] = model.Id;
             read.Add((id, model.Id));

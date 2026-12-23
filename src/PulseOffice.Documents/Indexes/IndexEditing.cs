@@ -100,11 +100,20 @@ public sealed class IndexComposer(IEnumerable<IIndexEntrySource> sources, IIndex
         runs.Add(new TextRun(entry.Text) { Hyperlink = link, StyleName = link is null ? null : DefaultStyleNames.IndexLink });
         if (definition.PageNumbers && entry.ParagraphIds.Count > 0)
         {
-            var pages = entry.ParagraphIds.Select(id => facts.PageOf(id) ?? "?").Distinct(StringComparer.Ordinal).ToList();
             var alphabetical = definition.Kind is IndexKind.Alphabetical;
             runs.Add(new TextRun(alphabetical ? ", " : "\t"));
-            runs.Add(new TextRun(string.Join(", ", pages)) { Hyperlink = link, StyleName = link is null ? null : DefaultStyleNames.IndexLink });
+            var pages = entry.ParagraphIds.Select(id => (Page: facts.PageOf(id) ?? "?", Id: id))
+                .GroupBy(page => page.Page, StringComparer.Ordinal)
+                .Select(group => (Page: group.Key, Bold: group.Any(page => entry.MainParagraphs.Contains(page.Id)), Italic: group.Any(page => entry.ItalicParagraphs.Contains(page.Id))))
+                .ToList();
+            for (var index = 0; index < pages.Count; index++)
+            {
+                if (index > 0) runs.Add(new TextRun(", "));
+                runs.Add(new TextRun(pages[index].Page) { Hyperlink = link, StyleName = link is null ? null : DefaultStyleNames.IndexLink, Bold = pages[index].Bold, Italic = pages[index].Italic });
+            }
         }
+        foreach (var see in entry.SeeAlso)
+            runs.Add(new TextRun(", " + see));
         var content = new TextParagraph(string.Empty) { StyleName = styles.Entry(definition, entry.Level) }.WithRuns(runs);
         if (runs.Any(run => run.Text == "\t")) content = WithPageTab(document, content);
         return new ParagraphBlock(document.NextId("p"), content);

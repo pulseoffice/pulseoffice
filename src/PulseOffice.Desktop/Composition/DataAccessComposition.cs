@@ -55,11 +55,11 @@ internal static class DataAccessComposition
             var registry = new Data.DatabaseProviderRegistry();
             var credentials = provider.GetRequiredService<Data.ICredentialStore>();
 
-            registry.Register(new Data.Sqlite.SqliteDatabaseProvider(credentials));
-            registry.Register(new Data.PostgreSql.PostgreSqlDatabaseProvider(credentials));
-            registry.Register(new Data.MySql.MySqlDatabaseProvider(credentials));
-            registry.Register(new Data.SqlServer.SqlServerDatabaseProvider(credentials));
-            registry.Register(new Data.Odbc.OdbcDatabaseProvider(credentials));
+            registry.Register(Data.DatabaseProviderKind.Sqlite, () => new Data.Sqlite.SqliteDatabaseProvider(credentials));
+            registry.Register(Data.DatabaseProviderKind.PostgreSql, () => new Data.PostgreSql.PostgreSqlDatabaseProvider(credentials));
+            registry.Register(Data.DatabaseProviderKind.MySql, () => new Data.MySql.MySqlDatabaseProvider(credentials));
+            registry.Register(Data.DatabaseProviderKind.SqlServer, () => new Data.SqlServer.SqlServerDatabaseProvider(credentials));
+            registry.Register(Data.DatabaseProviderKind.Odbc, () => new Data.Odbc.OdbcDatabaseProvider(credentials));
 
             return registry;
         });

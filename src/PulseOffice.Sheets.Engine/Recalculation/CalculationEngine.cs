@@ -274,19 +274,21 @@ public sealed class CalculationEngine
                 ? direct
                 : GetValue(formulaCell);
 
-        var context = new SubstitutingContext(
-            new WorkbookEvaluationContext(this, formulaCell),
+        var context = Substituting(formulaCell, substitutions);
+
+        foreach (var cell in _graph.SubstitutionOrder(formulaCell, substitutions.Keys, _formulas.ContainsKey)) context.Prepare(cell);
+
+        return Evaluate(formula, context);
+    }
+
+    private SubstitutingContext Substituting(SheetCell origin, IReadOnlyDictionary<SheetCell, CellValue> substitutions) =>
+        new(new WorkbookEvaluationContext(this, origin),
             new SubstitutionSources(
                 substitutions,
                 cell => SheetAt(cell.SheetIndex)?[cell.Address].Formula,
                 (text, inner) => Evaluate(text, inner),
                 cell => new WorkbookEvaluationContext(this, cell),
                 name => Workbook.FindSheet(name) is { } sheet ? Workbook.IndexOf(sheet) : -1));
-
-        foreach (var cell in _graph.SubstitutionOrder(formulaCell, substitutions.Keys, _formulas.ContainsKey)) context.Prepare(cell);
-
-        return Evaluate(formula, context);
-    }
 
     private CellValue Evaluate(string formula, IEvaluationContext context)
     {
@@ -564,12 +566,15 @@ public sealed class CalculationEngine
         Notify();
     }
 
-    public IReadOnlyList<CellValue> EvaluateExpression(string formula, SheetCell origin)
+    public IReadOnlyList<CellValue> EvaluateExpression(
+        string formula, SheetCell origin, IReadOnlyDictionary<SheetCell, CellValue>? substitutions = null)
     {
         ArgumentNullException.ThrowIfNull(formula);
 
         var ast = _parser.Parse(formula);
-        var context = new WorkbookEvaluationContext(this, origin);
+        IEvaluationContext context = substitutions is { Count: > 0 }
+            ? Substituting(origin, substitutions)
+            : new WorkbookEvaluationContext(this, origin);
 
         return _evaluator.EvaluateRaw(ast, context) switch
         {

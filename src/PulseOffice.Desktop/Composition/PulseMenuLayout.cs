@@ -689,6 +689,7 @@ public static class PulseMenuLayout
         ("folio.insert.tableOfContents", "insert/indexes"),
         ("folio.insert.index", "insert/indexes"),
         ("folio.insert.indexEntry", "insert/indexes"),
+        ("folio.index.concordance", "insert/indexes"),
         ("folio.insert.bibliographyEntry", "insert/indexes"),
         ("folio.edit.field", "edit/fields"),
         ("folio.edit.footnote", "edit/fields"),

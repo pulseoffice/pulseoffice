@@ -20456,3 +20456,156 @@ Fixes for the findings of the Folio audit round 391.
   focusing the notes, as `App` does on every deck context change (headless tests do not build `App`).
 - Density (Touch): the find panel's "Special" button carried a "▾" text glyph whose fallback font made it 42 px beside
   40 px buttons; the chevron is now the shared `InterfaceGlyphs.ChevronDown` icon and the texts lost the glyph.
+
+## Round 394 (2026-12-23): Ledger fixes
+
+- 394-2 (serious): a custom validation rule that refers to its own cell was judged on the cell's old value, because the
+  validator evaluated the rule formula against the stored sheet. `CalculationEngine.EvaluateExpression` now takes
+  optional substitutions and evaluates through the same `SubstitutingContext` the data tables use (dependent formulas
+  are recomputed lazily with the substituted value, nothing is written, no change is tracked); `DataValidator` passes the
+  candidate value of the target cell for every rule formula (custom, and the bounds of the comparison kinds). Typing,
+  fill and form controls all go through `DataValidator`, so they share the fix; paste and macros do not validate, as in
+  the reference applications. Test: `Round394CustomValidationCandidateTests` (composed `LedgerCellWriter`).
+- 394-1: an XLSX sheet with none of `pageMargins`, `pageSetup`, `printOptions` and `headerFooter` kept the app's
+  new-document page style (file/sheet header, page-number footer, 0.7875" margins). `XlsxPageSetupCodec.Read` no longer
+  returns early: absent elements mean the SpreadsheetML defaults (no header or footer, 0.7"/0.75" margins, 0.3"
+  header and footer). Test: `Round394MissingPageSetupTests` (whole read and write).
+- 394-3: `diagnostic.odf020`/`odf040` (and `.one`) now say, in the five languages, that the option is kept in a
+  PulseOffice extension and only other applications ignore it, as the log messages already did.
+- 394-4: "Clear conditional formatting" and the four quick rules required a range; they now accept a single cell like
+  the gallery commands. Test: `Round394SingleCellConditionalCommandsTests`.
+- 394-5: keywords for "Mark invalid data" (circle invalid data), "Remove arrows" (also clears validation circles),
+  "Clear conditional formatting" and "Highlight high values" (above average) in the five languages. Test:
+  `Round394LedgerTextsTests`.
+## Round 395 (2026-12-23): Folio fixes
+
+Fixes of the thirteen findings of audit round 395 (long documents, notes, mail merge, labels, index).
+- Word number pictures: an explicit negative section prints its own `-`/`+` as "-"; the implicit sign stays off.
+- Number cross-references (`\n`, `\r`, `\w`) to a paragraph without a number are empty once the layout knows the
+  target; the cached text is kept only before layout.
+- DOCX notes: format, start, restart and position are also written in every section's `w:sectPr` (other readers use only
+  those); note bodies start with a superscript `w:footnoteRef`/`w:endnoteRef` run, dropped again when read.
+- ODT notes: `text:note-citation` comes from the new `INoteCitations` (Documents), per note class with format, start and
+  section or chapter restart; page restarts are not knowable without layout and count on.
+- Labels: the trailing paragraph is 1 pt with exact line height and the bottom margin makes room for it, so a full sheet
+  is one page.
+- Mail merge: `IMailMergeEngine.Starts` replays the record cursor (NEXT, NEXTIF, SKIPIF) without building letters; the
+  wizard preview steps letter by letter ("Letter n of m") with the right sequence number, and label tables keep their own
+  borders and cell lines. The done message counts letters and records. File sources (`MailMergeSource.IsFile`) are
+  written to DOCX as `textFile`/`spreadsheet` with `SELECT * FROM <path>` instead of an ODBC DSN, and the main document
+  type follows the new `MailMergeSource.Kind` (labels → `mailingLabels`, envelopes → `envelopes`); ODT keeps the kind in
+  the `PulseMergeDocumentKind` settings item. The envelope dialog always explains «Column».
+- Forms-only protection: paragraph-scoped commands (alignment, direction, lists, indents, spacing, borders, shading,
+  paragraph dialog, paragraph styles) use the `ParagraphEditing` prototype and `FolioEditGate.ParagraphLocked`: disabled
+  unless the fillable control covers the whole paragraphs.
+- Proofing skips field runs (merge fields, record controls, references and the like).
+- Index entries: `IndexEntryMark.MainEntry`, `Italic` and `SeeAlso`; the alphabetical index shows bold or italic pages and
+  ", <see text>" instead of a page. DOCX maps them to XE `\b`, `\i`, `\t`; ODT to `text:main-entry` (our `pt:main-entry`
+  on user index marks) and our `pt:italic-page`, `pt:see-also`. The entry panel and the edit dialog offer them, the panel
+  can mark every whole-word occurrence of the selection, and `folio.index.concordance` marks entries from a concordance
+  file (`search;entry;key1;key2;match case;whole word` lines, two tab-separated columns, or a document whose table has
+  the two columns), all through `IIndexMarking` in one undo step. Concordance entries are materialised as marks, as Word's
+  AutoMark does, so both formats carry them without a concordance reference.
+- Not verified in Word: the section note properties, the note reference runs and the file merge sources.
+## Round 396 (2026-12-23): Deck masters, themes, sections, notes undo
+- Placeholder inheritance in PPTX (396-4): the model's notion of "follows the layout" stays equality (a placeholder at
+  its layout's bounds, unrotated, follows it; `PlaceholderTemplate.IsFollowedBy`, now also used by master bound edits).
+  An explicit stored flag was considered and rejected: every move, paste, nudge and macro would have to keep it in step,
+  while equality is what the master view already relied on. The slide writer now writes such a placeholder with an
+  empty `p:spPr` (no `a:xfrm`), as PowerPoint does, and drops every run attribute and child (size, bold, italic, colour,
+  theme font, alignment) equal to the layout's level-one list style that it writes from the same seed
+  (`PlaceholderRunInheritance`), only when the slide's slot is the layout's slot and the paragraph is at level 0. A
+  master edit made in another program now moves and restyles our slides; our reader already resolved missing geometry
+  and run properties through the layout chain. ODP needs nothing: we never write `presentation:user-transformed`.
+- Theme application (396-5): catalog themes no longer replace the master with a fresh standard one.
+  `IMasterFactory.Rethemed` keeps the current master's layouts (geometry, seeds, custom layouts, names), its id, name
+  and header/footer elements and its own objects, swaps the old theme's decoration for the new one (objects recognised
+  by id, or by bounds and shape kind after a round trip) and takes the new background only when the master still had
+  the standard one. Slides and layouts therefore stay in agreement.
+- Master name (396-6): the gallery click, its hover preview and the theme dialog share one naming step in
+  `DeckThemeCommands`: a master whose name is still its theme's name (raw or localised) takes the localised name of the
+  new theme; a name chosen by the user is kept.
+- Theme effects (396-10): `Theme.Effects` (`EffectScheme`: subtle, moderate, intense `ThemeEffect` with shadow, glow and
+  soft edge). PPTX reads the theme's `a:effectStyleLst` (`OoxmlThemeEffectReader`, colours resolved against the theme,
+  `phClr` as black) and writes it back (`OoxmlThemeEffects` through `OoxmlFormatScheme.Build`); a shape's
+  `a:effectRef idx="N"` is resolved like fill and line references (`DrawingShapeColourNormalizer.ApplyEffect`, the
+  reference colour replacing `phClr`) when the shape has no effect list of its own, so the existing shadow, glow and
+  soft-edge readers take over and the effect is saved explicitly. ODP keeps the scheme in our master-page attributes
+  `theme-effect-1..3` (`OdfThemeEffects`). The theme dialog offers no effect choice yet (queued).
+- ODP chart area (396-7): `pulseoffice-chart` was always written with a white solid fill, while the app draws no chart
+  area in any module and the PPTX/XLSX writers write none; it is now `draw:fill="none"`. The chart model has no area
+  fill, so there is nothing to read back.
+- ODP layout page names (396-9): layout master pages are shown as "Master - Section Header" (the layout's own name for
+  custom layouts, the standard English name otherwise, as the PPTX writer does since 380-7); the fallback reader that
+  rebuilds layout pages without our attributes recognises both the new and the old suffix. The format layer has no
+  interface texts, so the names are not localised (queued).
+- Notes undo (396-8): the notes field's `TextBox` no longer keeps its own plain-text undo (`IsUndoEnabled = false`), so
+  Ctrl+Z reaches the document history; typing is stored live as merged history steps (`DeckActions.TypeNotes` with a
+  `NotesTyping` merge key that starts a new step at each word), ribbon formats are their own steps, and after an undo or
+  redo the focused field reloads from the slide (status-bar pane and notes page view; the notes page keeps its field
+  while it has focus instead of rebuilding).
+- Sections (396-1, 396-2): `deck.section.moveUp`, `deck.section.moveDown` and `deck.section.removeWithSlides` (slide
+  menu, thumbnail and header context menus; one undo step each). `SectionReordering` moves a section's slides as a
+  block, re-anchoring empty sections to the next non-empty block. A folded header shows its slide count
+  (`deck.section.foldedCount`); headers are focusable: Left/Right/Space fold, Enter/F2 rename, Shift+F10 or the menu
+  key open the menu, focus is kept across the rebuild. Dragging a header is not done (queued).
+- Master view (396-3): a layout can get placeholders (content, text, picture, title, subtitle) and lose them, a new
+  layout starts from a title-only custom layout, "Hide background graphics" is a check box, and objects of the layout or
+  of the master ("Insert on" choice) are shown as editable elements on the master canvas (move, Delete key, Delete
+  button). `IDeckMasterSurface` lets the Insert tab work there: shapes, the shape gallery and pictures go to the chosen
+  master or layout. Other Insert commands (text box, chart, table, media, Fontwork) stay disabled in master view (queued).
+- Tests: Round396PptxInheritanceAndEffectsTests, Round396OdpThemeAndChartTests, Round396MasterAndSectionModelTests,
+  Round396DeckSectionsNotesAndLayoutsTests, Round396DeckComposedTests (written, not run; the join runs them).
+## Round 397 (2026-12-23), cross-cutting fixes
+
+- **397-1 Windows first-start cost.** A cold Windows start pays about a second per assembly opened, so composition now
+  loads only what the first window needs. Measured on Linux (Debug, warm, uiprobe, the new startup log line
+  "Assemblies loaded at the first frame"): 157 assemblies before, 142 after; registrations 2126 → 2111; the services
+  stage loads 48 instead of 54. Platform providers pick through `IPlatformChoice` (one delegate per system, so only the
+  chosen system's types are compiled and loaded; the Linux-only providers create their Linux objects in methods called
+  only on Linux and take an `ILoggerFactory` instead of a logger typed on a Linux class). `DatabaseProviderRegistry`
+  registers the five drivers by factory. Script engines are `DeferredScriptEngine` proxies built by
+  `ScriptEngineFactory` (the CPython graph is wired there, no longer in the container). OOXML readers and writers are
+  `Deferred*Reader/Writer` proxies (PulseOffice.Formats) built by `OpenXmlCodecs`; the format descriptors moved to
+  `OoxmlFormats`, because `PptxFlavour` and `DocxFlavour` carry an OpenXml SDK enum and touching them loaded the 7.8 MB
+  SDK. Cloud storages and sign-in are `DeferredRemoteStorage`/`DeferredRemoteSignIn` built by `CloudStorages` (the
+  cloud graph left the container; WebDAV is deferred too). `AgentHttpServer.IsRunning` reads its address instead of
+  the listener and the controller skips `StopAsync` when nothing runs, so `HttpListener` loads only when the agent is
+  switched on. `EcdsaUpdateTrust` parses its key on first use. Guard: `PulseOffice.Startup.Tests` (one class, its own
+  process): composition up to the first frame must not load the deferred assemblies nor a foreign platform, and every
+  PulseOffice assembly loaded must be on an allow-list. Still loaded before the first frame and queued: PulseOffice.Agent,
+  System.Net.Http/Security (font sources take an HttpClient when the catalog is built), Formats.OpenXml (descriptors),
+  Data.UI and Scripting.Editor (command constructors), CodePages (CSV reader), Runtime.Numerics (engineering functions).
+- **397-5** `ShellStartup` holds the wiring that only `App` ran (settings, service starts, window attachments,
+  surface refreshes through `ShellSurfaceRefresher`); `App` and the headless tests (`ComposeHeadless`) run the same code.
+- **397-4** `IOpenXmlCharacterGuard` registered once and injected through the OOXML writers; no `?? new` fallbacks.
+- **397-3** a missing required selection gives a specific palette reason (table, chart, image, object).
+- **397-2** choosing a setting's default again removes the stored key; Reset all clears stored defaults.
+- **397-6** Spanish uses tú everywhere; unavailable reasons end with a full stop in all five languages.
+- Tests (written, not run): `Round397StartupAssembliesTests`, `Round397ShellStartupTests`, `Round397DefaultValueTests`,
+  `Round397MissingSelectionReasonTests`, `Round397InjectedCharacterGuardTests`, `Round397TextRegisterTests`,
+  `Round397DeferredProviderTests`.
+
+## Join of rounds 394-397: test fixes (2026-12-23)
+- Theme gallery regression (396-5): `IMasterFactory.Rethemed` kept only the current master's layouts, so a master with
+  none (a bare `Presentation`, or an imported master missing some kinds) lost the title placeholders and layout
+  decorations in the theme previews and after applying a theme. It now adds the new theme's standard layouts for every
+  kind the master lacks. The gallery golden image was not changed: the rendering is again identical to it.
+- Index entry panel: its field labels wrap, so the long cross-reference label of round 395 is no longer cut.
+- `folio.index.concordance.done.one` in five languages; the `index-concordance` history step joins the "index" family.
+
+## Deck notes: accented characters lost while typing (2026-12-23)
+
+Seen live with xdotool on X11: accented characters typed into the speaker notes were dropped ("città" gave "citt"),
+while the command palette kept them. Cause: since round 396 every keystroke in the notes stores a merged history step,
+and `DeckTextActions.SetNotes` raised `Presentation.Changed`, so each keystroke ran the whole `DeckView.Sync` (filmstrip,
+inspector, canvas, rulers) and republished the deck context (surface refresh): about 60 ms per key in a Debug build.
+xdotool types a character missing from the keymap by remapping a spare keycode and restoring it right after; with the
+interface thread that far behind, the key press was translated after the restore and came with no text. A real keyboard
+does not race this way, but the per-keystroke cost was real. Fix: notes changes raise `Presentation.NotesChanged`
+instead; `DeckNotesSync.Follow` refreshes only the notes pane and, outside Normal view, the mode view, and
+`DeckAnnouncer` republishes the context only when the announced facets (slide, has notes, undo and redo labels) change.
+Storing a keystroke dropped from about 25 ms to 0.3 ms and the live typing keeps every accent; undo still goes back by
+words. Test: `Round398DeckNotesTypingTests` (text input of accented characters through the composed notes field; no
+`Presentation.Changed`, undo by word). The first keystroke into an empty Deck placeholder can still lose an xdotool
+accent, because entering text editing is slow in Debug; that is the tool's race, not a lost input.

@@ -1,3 +1,5 @@
+using PulseOffice.Text.Rich;
+
 namespace PulseOffice.Presentations;
 
 public sealed record LayoutDuplication(SlideMaster Master, SlideLayoutTemplate Copy);
@@ -13,6 +15,8 @@ public interface ISlideLayoutCatalog
     LayoutDuplication Duplicate(SlideMaster master, string layoutId, string name);
 
     SlideMaster Remove(SlideMaster master, string layoutId);
+
+    LayoutDuplication AddBlank(SlideMaster master, string name);
 }
 
 public sealed class SlideLayoutCatalog : ISlideLayoutCatalog
@@ -57,6 +61,21 @@ public sealed class SlideLayoutCatalog : ISlideLayoutCatalog
     {
         if (Find(master, layoutId) is not { } layout || IsStandard(master, layout)) return master;
         return master with { Layouts = [.. master.Layouts.Where(candidate => !ReferenceEquals(candidate, layout))] };
+    }
+
+    public LayoutDuplication AddBlank(SlideMaster master, string name)
+    {
+        ArgumentNullException.ThrowIfNull(master);
+        var title = master.Template(SlideLayout.TitleOnly).Placeholders.Where(placeholder => placeholder.Role == PlaceholderRole.Title).Take(1);
+        var trimmed = (name ?? string.Empty).Trim();
+        var layout = new SlideLayoutTemplate
+        {
+            Id = NextCustomId(master),
+            Name = trimmed.Length > 0 ? trimmed : StandardLayoutNames.Of(SlideLayout.TitleOnly),
+            Kind = SlideLayout.TitleOnly,
+            Placeholders = [.. title],
+        };
+        return new LayoutDuplication(master with { Layouts = [.. master.Layouts, layout] }, layout);
     }
 
     private string NextCustomId(SlideMaster master)

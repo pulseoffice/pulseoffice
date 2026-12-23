@@ -88,7 +88,7 @@ public sealed class LedgerConditionalRuleCommands(
         MenuPath = "format/conditional",
         Surface = CommandSurface.Common,
         RequiredState = DocumentState.DocumentOpen,
-        RequiredSelection = SelectionKind.CellRange,
+        RequiredSelection = SelectionKind.Cell | SelectionKind.CellRange,
         ForbiddenState = DocumentState.ReadOnly,
         EnabledWhen = _ => formatting.CanFormat,
         Execute = (_, _) =>
@@ -112,7 +112,7 @@ public sealed class LedgerConditionalRuleCommands(
         DefaultGesture = gesture,
         Surface = CommandSurface.Common,
         RequiredState = DocumentState.DocumentOpen,
-        RequiredSelection = SelectionKind.CellRange,
+        RequiredSelection = SelectionKind.Cell | SelectionKind.CellRange,
         ForbiddenState = DocumentState.ReadOnly,
         EnabledWhen = _ => formatting.CanFormat && (enabled?.Invoke() ?? true),
         Execute = (_, _) =>

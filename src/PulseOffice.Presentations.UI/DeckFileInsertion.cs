@@ -19,7 +19,7 @@ public sealed class DeckFileInsertion(IActiveDeckContext context, IRasterImageFi
 {
     public async Task InsertImageAsync(CancellationToken ct)
     {
-        if (context.Target is not { } target || target.CurrentSlide() is null) return;
+        if (context.Target is not { } target || (target.CurrentSlide() is null && target.MasterSurface() is null)) return;
         if (await images.PickAsync(ct).ConfigureAwait(true) is not { } source) return;
         target.InsertImageBytes(source.Data, source.FileName);
     }

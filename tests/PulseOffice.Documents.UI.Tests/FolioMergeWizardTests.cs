@@ -38,7 +38,7 @@ public sealed class FolioMergeWizardTests
         var view = new FolioMergeSteps(scene.Document, People, new FolioMergeLetters(scene.Services.GetRequiredService<IBlockTree>(), scene.Services.GetRequiredService<IMailMergeEngine>()), new MergeRecipients(), new TextCatalog(UiLanguage.Italian), new PulseOffice.UI.Icons.IconCatalog());
 
         Assert.Equal(["Cara Anna, da Roma", "Saluti"], view.Letter);
-        view.ShowRecord(int.MaxValue);
+        view.ShowLetter(int.MaxValue);
         Assert.Equal(2, view.Record);
         Assert.Equal("Cara Carla, da Torino", view.Letter[0]);
 

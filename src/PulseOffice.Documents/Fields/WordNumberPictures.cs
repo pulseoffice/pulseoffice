@@ -34,8 +34,8 @@ public sealed class WordNumberPictures : IWordNumberPictures
         var whole = point < 0 ? digits : digits[..point];
         var fraction = point < 0 ? string.Empty : digits[(point + 1)..];
         var builder = new StringBuilder();
-        var negative = number < 0 && magnitude != 0 && !explicitNegative;
-        if (negative && !parsed.Signed) builder.Append(format.NegativeSign);
+        var negative = number < 0 && magnitude != 0;
+        if (negative && !explicitNegative && !parsed.Signed) builder.Append(format.NegativeSign);
         AppendWhole(builder, parsed, whole, format, negative);
         if (parsed.HasDecimal && (fraction.Length > 0 || parsed.Fraction.Count > 0))
             AppendFraction(builder, parsed, fraction, format.NumberDecimalSeparator, negative);

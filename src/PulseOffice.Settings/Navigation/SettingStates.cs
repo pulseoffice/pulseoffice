@@ -56,7 +56,10 @@ public sealed class SettingStates(ISettingsService settings, ISettingValueCompar
     }
 
     public bool AnyResettable(IEnumerable<SettingDefinition> definitions) =>
-        definitions.Any(definition => Of(definition).CanReset);
+        definitions.Any(definition => Of(definition).CanReset || HoldsUserValue(definition));
+
+    private bool HoldsUserValue(SettingDefinition definition) =>
+        !_settings.IsLocked(definition.Key) && _settings.EffectiveScope(definition.Key) == SettingScope.User;
 
     public void Reset(SettingDefinition definition)
     {
@@ -71,8 +74,8 @@ public sealed class SettingStates(ISettingsService settings, ISettingValueCompar
     {
         ArgumentNullException.ThrowIfNull(definitions);
 
-        var resettable = definitions.Where(definition => Of(definition).CanReset).ToList();
-        resettable.ForEach(Reset);
+        var resettable = definitions.Where(definition => Of(definition).CanReset || HoldsUserValue(definition)).ToList();
+        resettable.ForEach(definition => _settings.Reset(definition.Key));
 
         return resettable.Count;
     }

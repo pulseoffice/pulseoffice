@@ -5,16 +5,16 @@ using PulseOffice.Foundation.Text;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal interface IOpenXmlCharacterGuard
+public interface IOpenXmlCharacterGuard
 {
     void Watch(OpenXmlPackage package);
 
     void Clean(OpenXmlElement element);
 }
 
-internal sealed class OpenXmlCharacterGuard(IXmlTextCharacters? characters = null) : IOpenXmlCharacterGuard
+public sealed class OpenXmlCharacterGuard(IXmlTextCharacters characters) : IOpenXmlCharacterGuard
 {
-    private readonly IXmlTextCharacters _characters = characters ?? new XmlTextCharacters();
+    private readonly IXmlTextCharacters _characters = characters;
 
     public void Watch(OpenXmlPackage package)
     {

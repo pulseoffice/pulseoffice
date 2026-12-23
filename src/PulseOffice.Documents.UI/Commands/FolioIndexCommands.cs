@@ -28,7 +28,10 @@ public sealed class FolioIndexCommands(
     PulseOffice.UI.Controls.Services.IStatusBarService status,
     PulseOffice.Documents.UI.Indexes.IFolioIndexStyleCandidates candidates,
     IListPanels lists,
-    ISectionEditing? sectionEditing = null) : FolioCommandSet(context)
+    ISectionEditing? sectionEditing = null,
+    PulseOffice.Platform.IFileDialogService? files = null,
+    IIndexMarking? marking = null,
+    PulseOffice.Formats.ITextDocumentFormatRegistry? formats = null) : FolioCommandSet(context)
 {
     private readonly ColorFieldValue _colors = new();
 
@@ -84,6 +87,7 @@ public sealed class FolioIndexCommands(
             EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && EntryAt(editor) is not null,
             Execute = (_, ct) => EditEntryAsync(ct),
         },
+        Editing("folio.index.concordance") with { Surface = CommandSurface.Advanced, ReachesOutsideDocument = true, Execute = (_, ct) => ConcordanceAsync(ct) },
         Editing("folio.insert.bibliographyEntry") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => CitationAsync(ct) },
         Editing("folio.edit.citation") with
         {
@@ -366,6 +370,45 @@ public sealed class FolioIndexCommands(
         return Task.CompletedTask;
     }
 
+    private async Task ConcordanceAsync(CancellationToken ct)
+    {
+        if (Editor is null || files is null || marking is null) return;
+        var filters = new List<PulseOffice.Platform.FileFilter> { new(texts["folio.index.concordance.text"], ["txt", "sdi", "csv"]) };
+        if (formats is not null) filters.AddRange(formats.ReadableFormats.Select(format => new PulseOffice.Platform.FileFilter(format.DisplayName, format.Extensions)));
+        await using var chosen = await files.OpenFileAsync(texts["command.folio.index.concordance.title"], filters, ct).ConfigureAwait(true);
+        if (chosen is null || Editor is not { } editor) return;
+        await using var stream = await chosen.OpenRead(ct).ConfigureAwait(true);
+        var copy = new MemoryStream();
+        await stream.CopyToAsync(copy, ct).ConfigureAwait(true);
+        copy.Position = 0;
+        var entries = marking.Parse(ConcordanceText(chosen.Path, copy));
+        if (entries.Count == 0)
+        {
+            status.Report(texts["folio.index.concordance.empty"], PulseOffice.UI.Controls.Notifications.NotificationSeverity.Warning);
+            return;
+        }
+        var marked = 0;
+        editor.Change(() =>
+        {
+            var recorder = new EditRecorder(editor.Document, "index-concordance");
+            marked = marking.Apply(editor.Document, recorder, entries);
+            recorder.Commit(editor.History);
+        });
+        status.Report(texts.Format("folio.index.concordance.done", marked));
+    }
+
+    private string ConcordanceText(string path, MemoryStream content)
+    {
+        if (Path.GetExtension(path).ToLowerInvariant() is ".txt" or ".sdi" or ".csv" || formats?.Read(path, content).Value is not { } document)
+        {
+            content.Position = 0;
+            return new StreamReader(content).ReadToEnd();
+        }
+        var lines = document.Body.Blocks.OfType<TableBlock>()
+            .SelectMany(table => table.Rows.Select(row => string.Join('\t', row.Cells.Select(cell => string.Join(' ', cell.Content.Blocks.OfType<ParagraphBlock>().Select(paragraph => paragraph.Text)).Trim()))));
+        return string.Join('\n', lines);
+    }
+
     private IndexEntryMark? EntryAt(FolioEditor editor)
     {
         var caret = editor.Caret;
@@ -384,6 +427,9 @@ public sealed class FolioIndexCommands(
         [
             new TextField("entry", texts["folio.indexEntry.entry"], entry),
             new TextField("key", texts["folio.indexEntry.key"], key),
+            new CheckField("main", texts["folio.indexEntry.main"], mark.MainEntry),
+            new CheckField("italic", texts["folio.indexEntry.italic"], mark.Italic),
+            new TextField("see", texts["folio.indexEntry.seeAlso"], mark.SeeAlso ?? string.Empty),
             new CheckField("delete", texts["folio.indexEntry.delete"]),
         ], ct).ConfigureAwait(true);
         if (values is null || Editor is not { } current) return;
@@ -394,7 +440,9 @@ public sealed class FolioIndexCommands(
         {
             var recorder = new EditRecorder(current.Document, "index-entry-edit").Touch(paragraph);
             var marks = paragraph.Marks.Where(existing => !ReferenceEquals(existing, mark)).ToList();
-            if (!values.Flag("delete") && text.Length > 0) marks.Add(mark with { Entry = newKey.Length > 0 ? newKey + ", " + text : text });
+            var see = values.Text("see").Trim();
+            if (!values.Flag("delete") && text.Length > 0)
+                marks.Add(mark with { Entry = newKey.Length > 0 ? newKey + ", " + text : text, MainEntry = values.Flag("main"), Italic = values.Flag("italic"), SeeAlso = see.Length > 0 ? see : null });
             paragraph.State = paragraph.State with { Marks = marks };
             recorder.Commit(current.History);
         });

@@ -14,10 +14,10 @@ public sealed class FolioDialogCommands(IActiveFolioContext context, IFolioForms
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Editing("folio.format.character") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => CharacterAsync(ct) },
-        Editing("folio.format.paragraph") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => ParagraphAsync(ct) },
-        Editing("folio.format.tabs") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => ParagraphAsync(FolioParagraphTabs.TabsTab, ct) },
-        Editing("folio.format.borders") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => ParagraphAsync(FolioParagraphTabs.BordersTab, ct) },
-        Editing("folio.format.dropCap") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => ParagraphAsync(FolioParagraphTabs.DropCapTab, ct) },
+        ParagraphEditing("folio.format.paragraph") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => ParagraphAsync(ct) },
+        ParagraphEditing("folio.format.tabs") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => ParagraphAsync(FolioParagraphTabs.TabsTab, ct) },
+        ParagraphEditing("folio.format.borders") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => ParagraphAsync(FolioParagraphTabs.BordersTab, ct) },
+        ParagraphEditing("folio.format.dropCap") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => ParagraphAsync(FolioParagraphTabs.DropCapTab, ct) },
     ];
 
     public async Task CharacterAsync(CancellationToken ct)

@@ -170,6 +170,25 @@ public sealed class DeckEditCommands(
                 return Task.CompletedTask;
             },
         },
+        SectionMove("deck.section.moveUp", -1),
+        SectionMove("deck.section.moveDown", 1),
+        Prototype("deck.section.removeWithSlides") with
+        {
+            Irreversible = true,
+            Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
+            ContextPaths = ["slide/section"],
+            RequiredState = DocumentState.DocumentOpen,
+            ForbiddenState = DocumentState.ReadOnly,
+            EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is { } s
+                && new SlideSections().StartOf(t.Deck.Slides, s) is { } start && t.Actions.Sections.CanRemoveWithSlides(start),
+            Execute = (_, _) =>
+            {
+                if (Context.Target is { } t && t.CurrentSlide() is { } s
+                    && new SlideSections().StartOf(t.Deck.Slides, s) is { } start)
+                    t.Actions.Sections.RemoveWithSlides(start);
+                return Task.CompletedTask;
+            },
+        },
         Prototype("deck.section.renameEmptyHere") with
         {
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
@@ -208,6 +227,20 @@ public sealed class DeckEditCommands(
             },
         },
     ];
+
+    private CommandDefinition SectionMove(string id, int offset) => Prototype(id) with
+    {
+        Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
+        ContextPaths = ["slide/section"],
+        RequiredState = DocumentState.DocumentOpen,
+        ForbiddenState = DocumentState.ReadOnly,
+        EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is { } s && t.Actions.Sections.CanMove(t.Actions.Sections.IndexAt(s), offset),
+        Execute = (_, _) =>
+        {
+            if (Context.Target is { } t && t.CurrentSlide() is { } s) t.Actions.Sections.Move(t.Actions.Sections.IndexAt(s), offset);
+            return Task.CompletedTask;
+        },
+    };
 
     private async Task RenameSectionAsync(CancellationToken ct)
     {

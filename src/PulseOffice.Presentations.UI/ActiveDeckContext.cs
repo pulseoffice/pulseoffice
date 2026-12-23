@@ -79,6 +79,8 @@ public sealed record DeckTarget(
 
     public Func<string?> MasterLayoutId { get; init; } = () => null;
 
+    public Func<IDeckMasterSurface?> MasterSurface { get; init; } = () => null;
+
     public Func<string?> EditedMasterId { get; init; } = () => null;
 
     public SlideMaster EditedMaster() => Deck.MasterById(EditedMasterId());

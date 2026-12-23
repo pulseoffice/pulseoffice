@@ -149,6 +149,8 @@ public sealed class Presentation : PulseOffice.Security.IMacroSignatureHolder, P
 
     public event EventHandler? Changed;
 
+    public event EventHandler? NotesChanged;
+
     public string NextId()
     {
         string candidate;
@@ -234,4 +236,6 @@ public sealed class Presentation : PulseOffice.Security.IMacroSignatureHolder, P
     }
 
     public void Raise() => Changed?.Invoke(this, EventArgs.Empty);
+
+    public void RaiseNotes() => NotesChanged?.Invoke(this, EventArgs.Empty);
 }

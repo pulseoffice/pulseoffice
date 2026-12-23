@@ -63,6 +63,7 @@ internal static class PlatformIntegrationComposition
         services.AddSingleton<PulseOffice.Foundation.Network.INetworkSharePaths, PulseOffice.Foundation.Network.NetworkSharePaths>();
         services.AddSingleton<IObjectOrdering, ObjectOrdering>();
         services.AddSingleton<IObjectAlignment, ObjectAlignment>();
+        services.AddSingleton<IPlatformChoice, PlatformChoice>();
         services.AddSingleton<ISecretVaultProvider, SecretVaultProvider>();
         services.AddSingleton<IExternalProcess, ExternalProcess>();
         services.AddSingleton<IMailComposerProvider, MailComposerProvider>();

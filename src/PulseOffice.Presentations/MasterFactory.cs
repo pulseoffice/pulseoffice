@@ -9,6 +9,8 @@ public interface IMasterFactory
     SlideMaster CreateStandard(Theme theme);
 
     SlideMaster CreateStandard(Theme theme, SlideSize size);
+
+    SlideMaster Rethemed(SlideMaster current, Theme theme, SlideSize size);
 }
 
 public sealed class MasterFactory(ITextFrameDefaults frames, IThemeDecorations decorations, ISlideResize resize) : IMasterFactory
@@ -33,6 +35,42 @@ public sealed class MasterFactory(ITextFrameDefaults frames, IThemeDecorations d
             })],
         };
     }
+
+    public SlideMaster Rethemed(SlideMaster current, Theme theme, SlideSize size)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+        var before = CreateStandard(current.Theme, size);
+        var after = CreateStandard(theme, size);
+        var standardBackground = current.Background == before.Background && current.BackgroundColor == before.BackgroundColor
+            && current.BackgroundImage is null && current.BackgroundFill is null;
+        return current with
+        {
+            Theme = theme,
+            Background = standardBackground ? after.Background : current.Background,
+            Objects = [.. after.Objects, .. Own(current.Objects, before.Objects)],
+            Layouts =
+            [
+                .. current.Layouts.Select(layout => Rethemed(layout, before.Template(layout.Kind), after.Template(layout.Kind))),
+                .. after.Layouts.Where(layout => current.Layouts.All(own => own.Kind != layout.Kind)),
+            ],
+        };
+    }
+
+    private SlideLayoutTemplate Rethemed(SlideLayoutTemplate layout, SlideLayoutTemplate before, SlideLayoutTemplate after) => layout with
+    {
+        Objects = [.. after.Objects, .. Own(layout.Objects, before.Objects)],
+        HideMasterObjects = layout.HideMasterObjects == before.HideMasterObjects ? after.HideMasterObjects : layout.HideMasterObjects,
+    };
+
+    private IEnumerable<SlideElement> Own(IReadOnlyList<SlideElement> objects, IReadOnlyList<SlideElement> decoration) =>
+        objects.Where(element => !decoration.Any(old => Same(old, element)));
+
+    private bool Same(SlideElement decoration, SlideElement element) =>
+        string.Equals(decoration.Id, element.Id, StringComparison.Ordinal)
+        || (decoration.Bounds == element.Bounds
+            && decoration is ObjectElement { Content: PulseOffice.Drawing.Shapes.ShapeObject a }
+            && element is ObjectElement { Content: PulseOffice.Drawing.Shapes.ShapeObject b }
+            && a.Shape == b.Shape);
 
     private SlideLayoutTemplate Decorated(SlideLayoutTemplate layout, MasterDecoration decoration) =>
         decoration.Layouts.TryGetValue(layout.Kind, out var own)

@@ -34,9 +34,8 @@ public sealed class FolioBreakCommands(IActiveFolioContext context, IFolioForms 
             new ChoiceField("format", texts["folio.envelope.format"], [.. formats.Select(format => $"{format.Name} ({format.WidthMillimetres:0.#} × {format.HeightMillimetres:0.#} mm)")]),
         ];
         IReadOnlyList<string> columns = records?.Data(Editor.Document)?.Columns ?? [];
-        var explanation = columns.Count > 0
-            ? texts["folio.envelope.explanation"] + " " + texts.Format("folio.envelope.mergeFields", "«" + columns[0] + "»")
-            : texts["folio.envelope.explanation"];
+        var explanation = texts["folio.envelope.explanation"] + " "
+            + texts.Format("folio.envelope.mergeFields", "«" + (columns.Count > 0 ? columns[0] : texts["folio.envelope.column"]) + "»");
         var view = new FormPromptView(explanation, fields, texts);
         var preview = new EnvelopePreview(envelopes.Placement);
         EnvelopeRequest Read(IReadOnlyDictionary<string, object> current) =>

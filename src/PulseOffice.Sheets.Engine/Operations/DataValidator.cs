@@ -51,21 +51,22 @@ public sealed class DataValidator(IValidationChoiceOrder order) : IDataValidator
         if (rule is null || rule.Kind == ValidationKind.Any) return ValidationOutcome.Valid;
         if (value.IsEmpty) return rule.AllowBlank ? ValidationOutcome.Valid : new ValidationOutcome(false, rule);
 
+        var candidate = new Candidate(new SheetCell(sheetIndex, address), value);
         var valid = rule.Kind switch
         {
             ValidationKind.List => ChoicesOf(engine, sheetIndex, rule)
                 .Contains(Describe(value), StringComparer.CurrentCultureIgnoreCase),
 
-            ValidationKind.TextLength => Compare(engine, sheetIndex, address, rule, Describe(value).Length),
+            ValidationKind.TextLength => Compare(engine, candidate, rule, Describe(value).Length),
 
             ValidationKind.WholeNumber => value.TryCoerceToNumber(out var whole)
                 && Math.Abs(whole - Math.Round(whole)) < 1e-9
-                && Compare(engine, sheetIndex, address, rule, whole),
+                && Compare(engine, candidate, rule, whole),
 
             ValidationKind.Decimal or ValidationKind.Date or ValidationKind.Time =>
-                value.TryCoerceToNumber(out var number) && Compare(engine, sheetIndex, address, rule, number),
+                value.TryCoerceToNumber(out var number) && Compare(engine, candidate, rule, number),
 
-            ValidationKind.Custom => IsTrue(engine, sheetIndex, address, rule, rule.FirstFormula),
+            ValidationKind.Custom => IsTrue(engine, candidate, rule, rule.FirstFormula),
 
             _ => true,
         };
@@ -81,16 +82,16 @@ public sealed class DataValidator(IValidationChoiceOrder order) : IDataValidator
         if (rule.ListValues.Count > 0) return order.Arrange(rule.ListValues, rule.SortDropdown);
         if (string.IsNullOrWhiteSpace(rule.FirstFormula)) return [];
 
-        var values = Evaluate(engine, sheetIndex, rule, rule.FirstFormula, rule.Range.Start);
+        var values = Evaluate(engine, new SheetCell(sheetIndex, rule.Range.Start), null, rule, rule.FirstFormula);
 
         return order.Arrange([.. values.Where(value => !value.IsEmpty).Select(Describe)], rule.SortDropdown);
     }
 
     private bool Compare(
-        CalculationEngine engine, int sheetIndex, CellAddress address, DataValidation rule, double value)
+        CalculationEngine engine, Candidate candidate, DataValidation rule, double value)
     {
-        var first = Number(engine, sheetIndex, address, rule, rule.FirstFormula);
-        var second = Number(engine, sheetIndex, address, rule, rule.SecondFormula);
+        var first = Number(engine, candidate, rule, rule.FirstFormula);
+        var second = Number(engine, candidate, rule, rule.SecondFormula);
 
         if (first is null) return true;
 
@@ -108,24 +109,24 @@ public sealed class DataValidator(IValidationChoiceOrder order) : IDataValidator
     }
 
     private double? Number(
-        CalculationEngine engine, int sheetIndex, CellAddress address, DataValidation rule, string? formula)
+        CalculationEngine engine, Candidate candidate, DataValidation rule, string? formula)
     {
         if (string.IsNullOrWhiteSpace(formula)) return null;
 
         if (double.TryParse(formula, System.Globalization.NumberStyles.Any,
             System.Globalization.CultureInfo.InvariantCulture, out var literal)) return literal;
 
-        var values = Evaluate(engine, sheetIndex, rule, formula, address);
+        var values = Evaluate(engine, candidate.Cell, candidate, rule, formula);
 
         return values.FirstOrDefault().TryCoerceToNumber(out var number) ? number : null;
     }
 
     private bool IsTrue(
-        CalculationEngine engine, int sheetIndex, CellAddress address, DataValidation rule, string? formula)
+        CalculationEngine engine, Candidate candidate, DataValidation rule, string? formula)
     {
         if (string.IsNullOrWhiteSpace(formula)) return true;
 
-        var values = Evaluate(engine, sheetIndex, rule, formula, address);
+        var values = Evaluate(engine, candidate.Cell, candidate, rule, formula);
         var first = values.FirstOrDefault();
 
         return first.Kind switch
@@ -138,8 +139,9 @@ public sealed class DataValidator(IValidationChoiceOrder order) : IDataValidator
     }
 
     private IReadOnlyList<CellValue> Evaluate(
-        CalculationEngine engine, int sheetIndex, DataValidation rule, string formula, CellAddress address)
+        CalculationEngine engine, SheetCell origin, Candidate? candidate, DataValidation rule, string formula)
     {
+        var address = origin.Address;
         var written = formula.StartsWith('=') ? formula : "=" + formula;
         var translated = _translator.Translate(
             written, address.Row - rule.Range.Start.Row, address.Column - rule.Range.Start.Column);
@@ -148,13 +150,17 @@ public sealed class DataValidator(IValidationChoiceOrder order) : IDataValidator
 
         try
         {
-            return engine.EvaluateExpression(translated, new SheetCell(sheetIndex, address));
+            return engine.EvaluateExpression(translated, origin, candidate is { } placed
+                ? new Dictionary<SheetCell, CellValue> { [placed.Cell] = placed.Value }
+                : null);
         }
         catch (FormulaSyntaxException)
         {
             return [];
         }
     }
+
+    private sealed record Candidate(SheetCell Cell, CellValue Value);
 
     private string Describe(CellValue value) =>
         value.Kind == ValueKind.Text ? value.AsText() : value.ToString();

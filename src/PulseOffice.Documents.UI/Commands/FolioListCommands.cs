@@ -124,42 +124,42 @@ public sealed class FolioListCommands(IActiveFolioContext context, IListEditing 
                 lists.Restart(editor.Document, editor.History, editor.ParagraphRange(), current.ListRestart is null ? start : null);
             }),
         },
-        Editing("folio.list.continue") with
+        ParagraphEditing("folio.list.continue") with
         {
-            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && lists.CanContinue(editor.Document, editor.ParagraphRange()),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ParagraphLocked() && lists.CanContinue(editor.Document, editor.ParagraphRange()),
             Execute = (_, _) => Run(editor => lists.Continue(editor.Document, editor.History, editor.ParagraphRange())),
         },
-        Editing("folio.list.none") with
+        ParagraphEditing("folio.list.none") with
         {
-            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && editor.EffectiveParagraph().ListStyleName is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ParagraphLocked() && editor.EffectiveParagraph().ListStyleName is not null,
             Execute = (_, _) => Run(editor => editor.Services.Editor.SetList(editor.Document, editor.History, editor.ParagraphRange(), null, 0)),
         },
         Jump("folio.list.nextInLevel", 1),
         Jump("folio.list.previousInLevel", -1),
         .. _styles.Select(ApplyStyle),
-        Editing("folio.list.bulletsNumbering") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => ListAsync(ct) },
-        Editing("folio.list.chapterNumbering") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => OutlineAsync(ct) },
+        ParagraphEditing("folio.list.bulletsNumbering") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => ListAsync(ct) },
+        ParagraphEditing("folio.list.chapterNumbering") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => OutlineAsync(ct) },
     ];
 
     private CommandDefinition InList(string id) =>
-        Editing(id) with
+        ParagraphEditing(id) with
         {
-            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && editor.CurrentParagraph().ListStyleName is not null,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ParagraphLocked() && editor.CurrentParagraph().ListStyleName is not null,
         };
 
     private CommandDefinition Shift(string id, int delta, bool withSubpoints, string? gesture) =>
-        Editing(id) with
+        ParagraphEditing(id) with
         {
             DefaultGesture = gesture,
-            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && (editor.CurrentParagraph().ListStyleName is not null || editor.EffectiveParagraph().OutlineLevel is not null),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ParagraphLocked() && (editor.CurrentParagraph().ListStyleName is not null || editor.EffectiveParagraph().OutlineLevel is not null),
             Execute = (_, _) => Run(editor => lists.ShiftLevel(editor.Document, editor.History, editor.ParagraphRange(), delta, withSubpoints)),
         };
 
     private CommandDefinition Move(string id, int direction, bool withSubpoints, string? gesture) =>
-        Editing(id) with
+        ParagraphEditing(id) with
         {
             DefaultGesture = gesture,
-            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && lists.CanMove(editor.Document, editor.ParagraphRange(), direction, withSubpoints),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ParagraphLocked() && lists.CanMove(editor.Document, editor.ParagraphRange(), direction, withSubpoints),
             Execute = (_, _) => Run(editor => lists.Move(editor.Document, editor.History, editor.ParagraphRange(), direction, withSubpoints)),
         };
 
@@ -176,7 +176,7 @@ public sealed class FolioListCommands(IActiveFolioContext context, IListEditing 
         };
 
     private CommandDefinition ApplyStyle((string Id, string Style) entry) =>
-        Editing(entry.Id) with
+        ParagraphEditing(entry.Id) with
         {
             CheckedWhen = _ => Editor?.EffectiveParagraph().ListStyleName == entry.Style,
             Execute = (_, _) => Run(editor =>

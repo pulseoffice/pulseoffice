@@ -15,28 +15,33 @@ public interface IUpdateTrust
 
 public sealed class EcdsaUpdateTrust : IUpdateTrust, IDisposable
 {
-    private readonly ECDsa? _key;
+    private readonly Lazy<ECDsa?> _key;
 
     public EcdsaUpdateTrust(IUpdateTrustKey key)
     {
         ArgumentNullException.ThrowIfNull(key);
-        if (key.PublicKeyPem() is not { Length: > 0 } pem) return;
-        var loaded = ECDsa.Create();
-        loaded.ImportFromPem(pem);
-        if (loaded.KeySize != 256)
-        {
-            loaded.Dispose();
-            throw new CryptographicException("The update key must be an ECDSA P-256 public key.");
-        }
-        _key = loaded;
+        _key = new Lazy<ECDsa?>(() => Load(key));
     }
 
-    public bool IsConfigured => _key is not null;
+    public bool IsConfigured => _key.Value is not null;
 
     public bool Verifies(ReadOnlySpan<byte> content, ReadOnlySpan<byte> signature) =>
-        _key is { } key && key.VerifyData(content, signature, HashAlgorithmName.SHA256, DSASignatureFormat.Rfc3279DerSequence);
+        _key.Value is { } key && key.VerifyData(content, signature, HashAlgorithmName.SHA256, DSASignatureFormat.Rfc3279DerSequence);
 
-    public void Dispose() => _key?.Dispose();
+    public void Dispose()
+    {
+        if (_key.IsValueCreated) _key.Value?.Dispose();
+    }
+
+    private static ECDsa? Load(IUpdateTrustKey key)
+    {
+        if (key.PublicKeyPem() is not { Length: > 0 } pem) return null;
+        var loaded = ECDsa.Create();
+        loaded.ImportFromPem(pem);
+        if (loaded.KeySize == 256) return loaded;
+        loaded.Dispose();
+        throw new CryptographicException("The update key must be an ECDSA P-256 public key.");
+    }
 }
 
 public interface IUpdateTrustKey

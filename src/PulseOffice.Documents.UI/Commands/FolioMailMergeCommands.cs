@@ -222,7 +222,7 @@ public sealed class FolioMailMergeCommands(
                 await printing.PrintAsync(merged, ct).ConfigureAwait(true);
                 return;
             }
-            status.Report(texts.Format("folio.mailMerge.done", single.Letters), NotificationSeverity.Success);
+            status.Report(texts.Format("folio.mailMerge.done", single.Letters, rows.Count), NotificationSeverity.Success);
             return;
         }
 
@@ -232,7 +232,7 @@ public sealed class FolioMailMergeCommands(
             if (file is null) return;
             try
             {
-                Report(await atomic.WriteAsync(file, stream => output.Pdf(template, data, rows, stream, stem), written => written.Succeeded, ct).ConfigureAwait(true));
+                Report(await atomic.WriteAsync(file, stream => output.Pdf(template, data, rows, stream, stem), written => written.Succeeded, ct).ConfigureAwait(true), rows.Count);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -247,7 +247,7 @@ public sealed class FolioMailMergeCommands(
         await first.DisposeAsync().ConfigureAwait(true);
         try
         {
-            Report(output.Files(template, data, rows, target, folder, Path.GetFileNameWithoutExtension(first.Path), nameColumn));
+            Report(output.Files(template, data, rows, target, folder, Path.GetFileNameWithoutExtension(first.Path), nameColumn), rows.Count);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -255,7 +255,7 @@ public sealed class FolioMailMergeCommands(
         }
     }
 
-    private void Report(PulseOffice.Foundation.Diagnostics.OperationResult<int> result) =>
-        status.Report(result.Succeeded ? texts.Format("folio.mailMerge.done", result.Value) : texts["folio.mailMerge.failed"],
+    private void Report(PulseOffice.Foundation.Diagnostics.OperationResult<int> result, int records) =>
+        status.Report(result.Succeeded ? texts.Format("folio.mailMerge.done", result.Value, records) : texts["folio.mailMerge.failed"],
             result.Succeeded ? NotificationSeverity.Success : NotificationSeverity.Error);
 }

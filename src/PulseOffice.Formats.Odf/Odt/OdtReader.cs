@@ -435,13 +435,14 @@ internal sealed class OdtDocumentReader(
         var items = settings?.Descendants(Config + "config-item").GroupBy(item => (string?)item.Attribute(Config + "name") ?? string.Empty, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First().Value, StringComparer.Ordinal);
         if (items?.GetValueOrDefault("PulseMergeSelection") is { Length: > 0 } selection) document.MergeSelection = new PulseOffice.Documents.Fields.MergeSelectionText().Read(selection);
-        if (items is null || document.MergeSource is null && !items.ContainsKey("PulseMergeConnection")) return;
+        if (items is null || document.MergeSource is null && !items.ContainsKey("PulseMergeConnection") && !items.ContainsKey("PulseMergeDocumentKind")) return;
         if (!items.TryGetValue("CurrentDatabaseDataSource", out var database) || database.Length == 0) return;
         var type = int.TryParse(items.GetValueOrDefault("CurrentDatabaseCommandType"), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var number)
             && Enum.IsDefined(typeof(PulseOffice.Documents.Fields.MergeCommandType), number) ? (PulseOffice.Documents.Fields.MergeCommandType)number : PulseOffice.Documents.Fields.MergeCommandType.Table;
         document.MergeSource = new PulseOffice.Documents.Fields.MailMergeSource(database, items.GetValueOrDefault("CurrentDatabaseCommand") ?? string.Empty, type)
         {
             ConnectionId = items.GetValueOrDefault("PulseMergeConnection"),
+            Kind = Enum.TryParse<PulseOffice.Documents.Fields.MergeDocumentKind>(items.GetValueOrDefault("PulseMergeDocumentKind"), out var kind) ? kind : PulseOffice.Documents.Fields.MergeDocumentKind.Letters,
         };
     }
 

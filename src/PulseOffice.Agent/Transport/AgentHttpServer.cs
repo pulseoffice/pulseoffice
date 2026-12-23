@@ -39,7 +39,7 @@ public sealed class AgentHttpServer(
 
     public TimeSpan DrainTimeout { get; init; } = TimeSpan.FromSeconds(5);
 
-    public bool IsRunning => _listener?.IsListening == true;
+    public bool IsRunning => Address is not null;
 
     public Uri? Address { get; private set; }
 

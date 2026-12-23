@@ -49,7 +49,7 @@ public sealed class DeckDesignActions(Presentation deck, ITextCatalog texts, Dec
         var followers = deck.Slides
             .Where(slide => ReferenceEquals(deck.MasterOf(slide), master) && ReferenceEquals(master.Template(slide), layout))
             .Select(slide => (Slide: slide, Element: slide.Elements.OfType<TextElement>().Where(text => text.Text.Role == old.Role).ElementAtOrDefault(occurrence)))
-            .Where(entry => entry.Element is { } element && element.Bounds == old.Bounds)
+            .Where(entry => entry.Element is { } element && old.IsFollowedBy(element))
             .Select(entry => (entry.Slide, Before: entry.Element!, After: entry.Element! with { Bounds = bounds }))
             .ToList();
 

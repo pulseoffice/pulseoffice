@@ -68,17 +68,30 @@ public interface ICredentialStore
 
 public sealed class DatabaseProviderRegistry
 {
-    private readonly Dictionary<DatabaseProviderKind, IDatabaseProvider> _providers = [];
+    private readonly Dictionary<DatabaseProviderKind, Lazy<IDatabaseProvider>> _providers = [];
 
-    public void Register(IDatabaseProvider provider) => _providers[provider.Kind] = provider;
+    public void Register(IDatabaseProvider provider)
+    {
+        ArgumentNullException.ThrowIfNull(provider);
+        _providers[provider.Kind] = new Lazy<IDatabaseProvider>(provider);
+    }
+
+    public void Register(DatabaseProviderKind kind, Func<IDatabaseProvider> create)
+    {
+        ArgumentNullException.ThrowIfNull(create);
+        _providers[kind] = new Lazy<IDatabaseProvider>(create);
+    }
 
     public IDatabaseProvider Get(DatabaseProviderKind kind) =>
         _providers.TryGetValue(kind, out var p)
-            ? p
+            ? p.Value
             : throw new NotSupportedException($"Provider '{kind}' is not registered in this installation.");
 
     public bool IsAvailable(DatabaseProviderKind kind) => _providers.ContainsKey(kind);
-    public IReadOnlyCollection<IDatabaseProvider> All => _providers.Values;
+
+    public bool IsCreated(DatabaseProviderKind kind) => _providers.TryGetValue(kind, out var p) && p.IsValueCreated;
+
+    public IReadOnlyCollection<IDatabaseProvider> All => _providers.Values.Select(provider => provider.Value).ToList();
 }
 
 public interface IDatabaseProviderNames

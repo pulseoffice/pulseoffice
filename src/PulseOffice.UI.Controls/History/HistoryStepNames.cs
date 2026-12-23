@@ -107,6 +107,7 @@ public sealed class HistoryStepNames(ITextCatalog texts) : IHistoryStepNames
         ("index",
         [
             "index-entry-edit",
+            "index-concordance",
         ]),
         ("object",
         [

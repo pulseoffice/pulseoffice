@@ -38,6 +38,13 @@ public abstract class FolioCommandSet(IActiveFolioContext context)
             UnavailableReasonKeyWhen = _ => Editor is { } editor && editor.Gate.FormsOnly() ? FormsOnlyReason : null,
         };
 
+    protected CommandDefinition ParagraphEditing(string id) =>
+        Editing(id) with
+        {
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ParagraphLocked(),
+            UnavailableReasonKeyWhen = _ => Editor is { } editor && editor.Gate.FormsOnly() && editor.Gate.ParagraphLocked() ? FormsOnlyReason : null,
+        };
+
     protected CommandDefinition Annotating(string id) =>
         Prototype(id) with
         {

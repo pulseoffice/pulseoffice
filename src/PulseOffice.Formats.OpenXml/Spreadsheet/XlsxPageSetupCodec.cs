@@ -60,6 +60,9 @@ internal sealed class XlsxPageSetupCodec
     private const int MaxRow = 1048575;
     private const double MaximumMarginInches = 49;
     private const uint DefaultFitPages = 1;
+    private const double DefaultSideInches = 0.7;
+    private const double DefaultEdgeInches = 0.75;
+    private const double DefaultHeaderInches = 0.3;
 
     private readonly IPaperCatalog _papers;
 
@@ -164,14 +167,12 @@ internal sealed class XlsxPageSetupCodec
         var page = worksheet.GetFirstChild<PageSetup>();
         var options = worksheet.GetFirstChild<PrintOptions>();
         var headerFooter = worksheet.GetFirstChild<XlsxHeaderFooter>();
-        if (margins is null && page is null && options is null && headerFooter is null) return;
-
         var fallback = workbook.PageStyles.Default.Setup;
         var fits = worksheet.GetFirstChild<SheetProperties>()?.PageSetupProperties?.FitToPage?.Value == true;
-        var top = Inches(margins?.Top?.Value);
-        var bottom = Inches(margins?.Bottom?.Value);
-        var header = Inches(margins?.Header?.Value);
-        var footer = Inches(margins?.Footer?.Value);
+        var top = Inches(margins is null ? DefaultEdgeInches : margins.Top?.Value);
+        var bottom = Inches(margins is null ? DefaultEdgeInches : margins.Bottom?.Value);
+        var header = Inches(margins is null ? DefaultHeaderInches : margins.Header?.Value);
+        var footer = Inches(margins is null ? DefaultHeaderInches : margins.Footer?.Value);
 
         var setup = fallback with
         {
@@ -183,10 +184,10 @@ internal sealed class XlsxPageSetupCodec
             Scale = page?.Scale?.Value is { } scale and > 0 ? Math.Clamp(scale, 10u, 400u) / 100.0 : 1.0,
             FitToWidthPages = fits ? Pages(page?.FitToWidth?.Value) : null,
             FitToHeightPages = fits ? Pages(page?.FitToHeight?.Value) : null,
-            Margins = margins is null
-                ? fallback.Margins
-                : new Margins(Inches(margins.Left?.Value) ?? fallback.Margins.Left, header ?? fallback.Margins.Top,
-                    Inches(margins.Right?.Value) ?? fallback.Margins.Right, footer ?? fallback.Margins.Bottom),
+            Margins = new Margins(Inches(margins is null ? DefaultSideInches : margins.Left?.Value) ?? fallback.Margins.Left,
+                header ?? fallback.Margins.Top,
+                Inches(margins is null ? DefaultSideInches : margins.Right?.Value) ?? fallback.Margins.Right,
+                footer ?? fallback.Margins.Bottom),
             HeaderHeight = top is { } t && header is { } h && t.Value >= h.Value ? t - h : fallback.HeaderHeight,
             FooterHeight = bottom is { } b && footer is { } f && b.Value >= f.Value ? b - f : fallback.FooterHeight,
             Header = _text.Read(headerFooter?.OddHeader?.Text),

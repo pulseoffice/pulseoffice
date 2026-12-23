@@ -210,7 +210,7 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
 
     private IEnumerable<XElement> FrameStyles()
     {
-        yield return Graphic(ChartStyleName, new XAttribute(Draw + "stroke", "none"), new XAttribute(Draw + "fill", "solid"), new XAttribute(Draw + "fill-color", "#ffffff"));
+        yield return Graphic(ChartStyleName, new XAttribute(Draw + "stroke", "none"), new XAttribute(Draw + "fill", "none"));
         yield return Graphic(WallStyleName, new XAttribute(Draw + "stroke", "solid"), new XAttribute(Svg + "stroke-color", Hairline), new XAttribute(Draw + "fill", "none"));
         yield return Graphic(GridStyleName, new XAttribute(Svg + "stroke-color", Hairline));
         yield return new XElement(Style + "style",

@@ -115,13 +115,22 @@ public sealed class CommandRegistry(ITextCatalog texts, IDefaultGestureChoice? g
             _ when (blocking & DocumentState.ReadOnly) != 0 => "palette.unavailable.readOnly",
             _ when (missing & DocumentState.CanUndo) != 0 => "palette.unavailable.nothingToUndo",
             _ when (missing & DocumentState.CanRedo) != 0 => "palette.unavailable.nothingToRedo",
-            _ when (missing & (DocumentState.HasSelection | DocumentState.ObjectSelected)) != 0
-                || (command.RequiredSelection != SelectionKind.None && (ctx.Selection & command.RequiredSelection) == 0)
-                => "palette.unavailable.selection",
+            _ when command.RequiredSelection != SelectionKind.None && (ctx.Selection & command.RequiredSelection) == 0
+                => MissingSelectionKey(command.RequiredSelection),
+            _ when (missing & (DocumentState.HasSelection | DocumentState.ObjectSelected)) != 0 => "palette.unavailable.selection",
             _ => "palette.unavailable.context",
         };
         return texts[key];
     }
+
+    private static string MissingSelectionKey(SelectionKind required) => required switch
+    {
+        SelectionKind.Table => "palette.unavailable.needsTable",
+        SelectionKind.Chart => "palette.unavailable.needsChart",
+        SelectionKind.Image => "palette.unavailable.needsImage",
+        _ when (required & ~SelectionKind.AnyObject) == 0 => "palette.unavailable.needsObject",
+        _ => "palette.unavailable.selection",
+    };
 
     public string? CategoryOf(CommandDefinition command)
     {

@@ -93,7 +93,7 @@ public sealed class FolioRibbonCommands(
                 await Runs(run => run with { Highlight = colour.Hex is { } hex ? Argb(hex) : null }).ConfigureAwait(true);
             },
         },
-        Editing("folio.paragraph.shading") with
+        ParagraphEditing("folio.paragraph.shading") with
         {
             RibbonControl = new ColorSplitSpec(Palette, () => _shading, "ribbon.colour.none")
             {
@@ -110,7 +110,7 @@ public sealed class FolioRibbonCommands(
                         paragraph => paragraph with { Fill = colour.Hex is { } hex ? PulseOffice.Drawing.Shapes.ShapeFill.FromArgb(Argb(hex)) : null }), editor.ParagraphRange());
             },
         },
-        Editing("folio.paragraph.lineSpacing") with
+        ParagraphEditing("folio.paragraph.lineSpacing") with
         {
             RibbonControl = new ChoiceSpec(SpacingChoices, () => Editor is { } editor ? Key(editor.EffectiveParagraph().LineSpacing) : null)
             {
@@ -121,7 +121,7 @@ public sealed class FolioRibbonCommands(
                 ? Paragraph(new ParagraphProperties { LineSpacing = spacing })
                 : dialogs.ParagraphAsync(ct),
         },
-        Editing("folio.style.paragraph") with
+        ParagraphEditing("folio.style.paragraph") with
         {
             RibbonControl = new ChoiceSpec(StyleChoices, () => Editor?.CurrentParagraph().StyleName ?? DefaultStyleNames.Standard)
             {
@@ -198,7 +198,7 @@ public sealed class FolioRibbonCommands(
     }
 
     private CommandDefinition QuickStyle(string id, string style, string gesture) =>
-        Editing(id) with
+        ParagraphEditing(id) with
         {
             DefaultGesture = gesture,
             Surface = CommandSurface.Advanced,

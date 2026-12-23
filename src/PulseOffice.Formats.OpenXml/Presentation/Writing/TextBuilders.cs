@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml;
 using PulseOffice.Formats.OpenXml.DrawingML;
 using PulseOffice.Presentations;
 using PulseOffice.Text.Rich;
@@ -6,24 +7,30 @@ using P = DocumentFormat.OpenXml.Presentation;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal sealed class TextShapeBuilder(OoxmlWriteUnits units, ShapeTreeFactory trees, ParagraphBuilder paragraphs, BodyPropertiesBuilder bodies)
+internal sealed record LayoutPlaceholder(PlaceholderTemplate Template, PlaceholderSlot Slot, bool Grouped);
+
+internal sealed class TextShapeBuilder(OoxmlWriteUnits units, ShapeTreeFactory trees, ParagraphBuilder paragraphs, BodyPropertiesBuilder bodies, PlaceholderRunInheritance inheritance)
 {
-    public P.Shape Build(uint id, TextElement element, Theme theme, IDrawingRunLinks links, PlaceholderSlot? layoutSlot = null)
+    public P.Shape Build(uint id, TextElement element, Theme theme, IDrawingRunLinks links, LayoutPlaceholder? layout = null)
     {
         var body = new P.TextBody(bodies.Build(element.Text.Frame), new D.ListStyle());
         foreach (var paragraph in element.Text.Paragraphs) body.Append(paragraphs.Build(paragraph, theme, links));
         if (element.Text.Paragraphs.Count == 0) body.Append(new D.Paragraph());
 
-        var slot = element.Text.Slot ?? layoutSlot ?? new PlaceholderSlot(element.Text.Role switch
+        var slot = element.Text.Slot ?? layout?.Slot ?? new PlaceholderSlot(element.Text.Role switch
         {
             PlaceholderRole.Title => "title",
             PlaceholderRole.Subtitle => "subTitle",
             PlaceholderRole.Picture => "pic",
             _ => "body",
         });
+        var matched = layout is not null && element.Text.Role != PlaceholderRole.Free
+            && slot.Kind == layout.Slot.Kind && slot.Index == layout.Slot.Index;
+        if (matched) inheritance.Trim(body, layout!.Template.Seed);
+        var follows = matched && !layout!.Grouped && layout.Template.IsFollowedBy(element);
         var shape = element.Text.Role == PlaceholderRole.Free
             ? trees.TextBox(id, units.Transform(element.Bounds), body)
-            : trees.Placeholder(id, element.Text.Role, slot, units.Transform(element.Bounds), body);
+            : trees.Placeholder(id, element.Text.Role, slot, follows ? null : units.Transform(element.Bounds), body);
         if (element.Backdrop is { } backdrop && shape.ShapeProperties is { } properties)
         {
             properties.GetFirstChild<D.PresetGeometry>()?.Remove();
@@ -67,5 +74,37 @@ internal sealed class SeedListStyleBuilder(OoxmlWriteUnits units)
         if (seed.MarginLeft is { } margin && double.IsFinite(margin)) level.LeftMargin = (int)Math.Clamp(Math.Round(margin * 12700), 0, MaximumIndentEmu);
         if (seed.Indent is { } indent && double.IsFinite(indent)) level.Indent = (int)Math.Clamp(Math.Round(indent * 12700), -MaximumIndentEmu, MaximumIndentEmu);
         return new D.ListStyle(level);
+    }
+}
+
+internal sealed class PlaceholderRunInheritance(SeedListStyleBuilder seeds)
+{
+    public void Trim(P.TextBody body, TextParagraph seed)
+    {
+        var level = seeds.Build(seed).Level1ParagraphProperties!;
+        var defaults = level.GetFirstChild<D.DefaultRunProperties>()!;
+        foreach (var paragraph in body.Elements<D.Paragraph>())
+        {
+            if (paragraph.ParagraphProperties is { } properties)
+            {
+                if ((properties.Level?.Value ?? 0) != 0) continue;
+                if (properties.Alignment?.Value == level.Alignment?.Value) properties.Alignment = null;
+            }
+            foreach (var run in paragraph.Descendants<D.RunProperties>()) Trim(run, defaults);
+            if (paragraph.GetFirstChild<D.EndParagraphRunProperties>() is { } end) Trim(end, defaults);
+        }
+    }
+
+    private void Trim(OpenXmlCompositeElement run, D.DefaultRunProperties defaults)
+    {
+        foreach (var name in new[] { "sz", "b", "i" })
+        {
+            var own = run.GetAttributes().FirstOrDefault(attribute => attribute.LocalName == name && attribute.NamespaceUri.Length == 0);
+            var inherited = defaults.GetAttributes().FirstOrDefault(attribute => attribute.LocalName == name && attribute.NamespaceUri.Length == 0);
+            if (!string.IsNullOrEmpty(own.LocalName) && !string.IsNullOrEmpty(inherited.LocalName) && own.Value == inherited.Value) run.RemoveAttribute(name, string.Empty);
+        }
+        foreach (var child in run.ChildElements.ToList())
+            if ((child is D.SolidFill || child is D.LatinFont) && defaults.ChildElements.Any(candidate => candidate.GetType() == child.GetType() && candidate.OuterXml == child.OuterXml))
+                child.Remove();
     }
 }

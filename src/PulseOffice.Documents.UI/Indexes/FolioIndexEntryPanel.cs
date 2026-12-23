@@ -17,14 +17,27 @@ namespace PulseOffice.Documents.UI.Indexes;
 
 public sealed record FolioIndexTarget(string Index, string Title);
 
+public sealed record FolioIndexEntryOptions
+{
+    public static readonly FolioIndexEntryOptions Plain = new();
+
+    public bool MainEntry { get; init; }
+
+    public bool Italic { get; init; }
+
+    public string? SeeAlso { get; init; }
+
+    public bool AllOccurrences { get; init; }
+}
+
 public interface IFolioIndexEntries
 {
     IReadOnlyList<FolioIndexTarget> Targets(FolioEditor editor);
 
-    bool Insert(FolioEditor editor, string index, string entry, string key);
+    bool Insert(FolioEditor editor, string index, string entry, string key, FolioIndexEntryOptions? options = null);
 }
 
-public sealed class FolioIndexEntries(IIndexEditing indexes, ITextCatalog texts) : IFolioIndexEntries
+public sealed class FolioIndexEntries(IIndexEditing indexes, IIndexMarking marking, ITextCatalog texts) : IFolioIndexEntries
 {
     public const string Alphabetical = "alphabetical";
 
@@ -41,22 +54,37 @@ public sealed class FolioIndexEntries(IIndexEditing indexes, ITextCatalog texts)
         ];
     }
 
-    public bool Insert(FolioEditor editor, string index, string entry, string key)
+    public bool Insert(FolioEditor editor, string index, string entry, string key, FolioIndexEntryOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(editor);
         if (entry.Trim().Length == 0 || editor.RefusesEdit()) return false;
+        var chosen = options ?? FolioIndexEntryOptions.Plain;
         var trimmed = entry.Trim();
         var keyed = key.Trim();
         var at = editor.HasSelection ? editor.Selection.Start : editor.Caret;
+        var searched = editor.HasSelection ? editor.SelectedText().ReplaceLineEndings(" ").Trim() : string.Empty;
+        var text = index == Alphabetical || keyed.Length == 0 ? trimmed : keyed + ", " + trimmed;
+        var mark = new IndexEntryMark(at.Offset, text, MarkEdge.Point)
+        {
+            Index = index,
+            Key1 = keyed.Length > 0 && index == Alphabetical ? keyed : null,
+            MainEntry = chosen.MainEntry,
+            Italic = chosen.Italic,
+            SeeAlso = chosen.SeeAlso is { } see && see.Trim().Length > 0 ? see.Trim() : null,
+        };
         return editor.Change(() =>
         {
-            var paragraph = editor.Services.Stories.Find(editor.Document, at.ParagraphId).Paragraph;
-            var recorder = new EditRecorder(editor.Document, "index-entry").Touch(paragraph);
-            var text = index == Alphabetical || keyed.Length == 0 ? trimmed : keyed + ", " + trimmed;
-            paragraph.State = paragraph.State with
+            var recorder = new EditRecorder(editor.Document, "index-entry");
+            if (chosen.AllOccurrences && searched.Length > 0)
             {
-                Marks = [.. paragraph.Marks, new IndexEntryMark(at.Offset, text, MarkEdge.Point) { Index = index, Key1 = keyed.Length > 0 && index == Alphabetical ? keyed : null }],
-            };
+                marking.MarkAll(editor.Document, recorder, new ConcordanceEntry(searched, mark) { MatchCase = true, WholeWord = true });
+            }
+            else
+            {
+                var paragraph = editor.Services.Stories.Find(editor.Document, at.ParagraphId).Paragraph;
+                recorder.Touch(paragraph);
+                paragraph.State = paragraph.State with { Marks = [.. paragraph.Marks, mark] };
+            }
             recorder.Commit(editor.History);
         });
     }
@@ -70,6 +98,10 @@ public sealed class FolioIndexEntryPanel : UserControl
     private readonly ComboBox _index = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly TextBox _entry = new();
     private readonly TextBox _key = new();
+    private readonly CheckBox _main = new();
+    private readonly CheckBox _italic = new();
+    private readonly TextBox _see = new();
+    private readonly CheckBox _all = new();
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button _insert;
     private IReadOnlyList<FolioIndexTarget> _targets = [];
@@ -86,6 +118,10 @@ public sealed class FolioIndexEntryPanel : UserControl
         AutomationProperties.SetName(_index, texts["folio.indexEntry.index"]);
         AutomationProperties.SetName(_entry, texts["folio.indexEntry.entry"]);
         AutomationProperties.SetName(_key, texts["folio.indexEntry.key"]);
+        AutomationProperties.SetName(_see, texts["folio.indexEntry.seeAlso"]);
+        _main.Content = texts["folio.indexEntry.main"];
+        _italic.Content = texts["folio.indexEntry.italic"];
+        _all.Content = texts["folio.indexEntry.allOccurrences"];
         _status.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _status.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
@@ -114,6 +150,10 @@ public sealed class FolioIndexEntryPanel : UserControl
                 Label(texts["folio.indexEntry.index"]), _index,
                 Label(texts["folio.indexEntry.entry"]), _entry,
                 Label(texts["folio.indexEntry.key"]), _key,
+                _main,
+                _italic,
+                Label(texts["folio.indexEntry.seeAlso"]), _see,
+                _all,
                 _insert,
                 _status,
             },
@@ -133,11 +173,19 @@ public sealed class FolioIndexEntryPanel : UserControl
 
     public string Status => _status.Text ?? string.Empty;
 
+    public CheckBox MainBox => _main;
+
+    public CheckBox AllOccurrencesBox => _all;
+
+    public TextBox SeeAlsoBox => _see;
+
     public void Insert()
     {
         if (_watched is not { } editor || _index.SelectedIndex < 0 || _index.SelectedIndex >= _targets.Count) return;
         var entry = _entry.Text ?? string.Empty;
-        if (!_entries.Insert(editor, _targets[_index.SelectedIndex].Index, entry, _key.Text ?? string.Empty)) return;
+        var options = new FolioIndexEntryOptions { MainEntry = _main.IsChecked == true, Italic = _italic.IsChecked == true, SeeAlso = _see.Text, AllOccurrences = _all.IsChecked == true };
+        if (!_entries.Insert(editor, _targets[_index.SelectedIndex].Index, entry, _key.Text ?? string.Empty, options)) return;
+        _see.Text = string.Empty;
         _status.Text = _texts.Format("folio.fields.inserted", entry.Trim());
         _typed = false;
         Seed();
@@ -171,5 +219,5 @@ public sealed class FolioIndexEntryPanel : UserControl
     }
 
     private TextBlock Label(string text) =>
-        new TextBlock { Text = text, FontWeight = FontWeight.SemiBold }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
+        new TextBlock { Text = text, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
 }

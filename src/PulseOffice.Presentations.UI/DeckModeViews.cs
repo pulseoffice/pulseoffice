@@ -28,6 +28,8 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
     private readonly DeckTextCorrection _correction = correction;
 
     private DeckNotesPane? _modeNotes;
+    private Control? _modeNotesRoot;
+    private DeckNotesTyping? _modeNotesTyping;
     private Slide? _modeNotesSlide;
     private TextBox? _outlineEditor;
     private readonly OutlineTypingPause _outlinePause = new(TimeSpan.FromMilliseconds(400));
@@ -110,6 +112,18 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
 
     private Control BuildNotes()
     {
+        if (_modeNotes is { } kept && _modeNotesRoot is { } root && _modeNotesTyping is { } typing && kept.Box.IsKeyboardFocusWithin
+            && ReferenceEquals(_modeNotesSlide, _state.Current) && _state.Current is { } editing)
+        {
+            if (typing.Differs(editing))
+            {
+                var caret = kept.Box.CaretIndex;
+                kept.Load(editing, _deck.ThemeOf(editing));
+                kept.Box.CaretIndex = Math.Clamp(caret, 0, kept.Box.Text?.Length ?? 0);
+            }
+            return root;
+        }
+
         var canvas = new SlideView(_renderer)
         {
             Deck = _deck,
@@ -132,6 +146,7 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
         };
         pane.Engaged += (_, _) => _host.Reannounce();
         _modeNotes = pane;
+        _modeNotesTyping = new DeckNotesTyping(pane, _actions, () => _modeNotesSlide is { } slide && _deck.Slides.Contains(slide) ? slide : null);
 
         var grid = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
         Grid.SetRow(canvas, 0);
@@ -139,7 +154,8 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
         grid.Children.Add(canvas);
         grid.Children.Add(pane);
 
-        return new Border { Child = grid }.Themed(Border.BackgroundProperty, Palette.Keys.Canvas);
+        _modeNotesRoot = new Border { Child = grid }.Themed(Border.BackgroundProperty, Palette.Keys.Canvas);
+        return _modeNotesRoot;
     }
 
     public Control OutlinePane()

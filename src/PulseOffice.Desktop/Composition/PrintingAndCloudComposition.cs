@@ -122,23 +122,12 @@ internal static class PrintingAndCloudComposition
         services.AddSingleton<PulseOffice.Sheets.Engine.Operations.IExternalBookLinks, PulseOffice.Sheets.Engine.Operations.ExternalBookLinks>();
         services.AddSingleton<WebDavResponseReader>();
         services.AddSingleton(_ => new HttpClient { Timeout = TimeSpan.FromSeconds(30) });
-        services.AddSingleton<IRemoteStorage, WebDavStorage>();
+        services.AddSingleton<IRemoteStorage>(provider => new DeferredRemoteStorage(RemoteProtocol.WebDav, () => ActivatorUtilities.CreateInstance<WebDavStorage>(provider)));
         services.AddSingleton<ISyncedFolderLocator, SyncedFolderLocator>();
-        services.AddSingleton<IProofKeys, ProofKeys>();
-        services.AddSingleton<ILoopbackListener, LoopbackListener>();
-        services.AddSingleton<IOAuthFlow, OAuthFlow>();
-        services.AddSingleton<ICloudApplications>(_ => new CloudApplications(
-            paths.Configuration("cloud.json")));
-        services.AddSingleton<CloudSessions>();
-        services.AddSingleton<ICloudSessions>(provider => provider.GetRequiredService<CloudSessions>());
-        services.AddSingleton<IRemoteSignIn>(provider => provider.GetRequiredService<CloudSessions>());
-        services.AddSingleton<OneDriveReader>();
-        services.AddSingleton<DropboxReader>();
-        services.AddSingleton<GoogleDriveReader>();
-        services.AddSingleton<IRemoteStorage, OneDriveStorage>();
-        services.AddSingleton<IRemoteStorage, DropboxStorage>();
-        services.AddSingleton<IRemoteStorage, GoogleDriveStorage>();
-        services.AddSingleton<IRemoteStorage, ICloudDriveStorage>();
+        services.AddSingleton(provider => new CloudStorages(provider, paths.Configuration("cloud.json")));
+        services.AddSingleton<IRemoteSignIn>(provider => provider.GetRequiredService<CloudStorages>().SignIn());
+        foreach (var protocol in new[] { RemoteProtocol.OneDrive, RemoteProtocol.Dropbox, RemoteProtocol.GoogleDrive, RemoteProtocol.ICloudDrive })
+            services.AddSingleton<IRemoteStorage>(provider => provider.GetRequiredService<CloudStorages>().Storage(protocol));
         services.AddSingleton<IRemoteStorageProvider, RemoteStorageProvider>();
         services.AddSingleton<IRemoteDocuments, RemoteDocuments>();
         services.AddSingleton<IRemoteCredentials, RemoteCredentials>();

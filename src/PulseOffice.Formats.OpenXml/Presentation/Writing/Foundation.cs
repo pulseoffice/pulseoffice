@@ -45,12 +45,12 @@ internal sealed class ShapeTreeFactory
                 new P.ApplicationNonVisualDrawingProperties()),
             new P.GroupShapeProperties(new D.TransformGroup()));
 
-    public P.Shape Placeholder(uint id, PlaceholderRole role, PlaceholderSlot slot, D.Transform2D transform, P.TextBody body) =>
+    public P.Shape Placeholder(uint id, PlaceholderRole role, PlaceholderSlot slot, D.Transform2D? transform, P.TextBody body) =>
         new(new P.NonVisualShapeProperties(
                 new P.NonVisualDrawingProperties { Id = id, Name = role.ToString() },
                 new P.NonVisualShapeDrawingProperties(new D.ShapeLocks { NoGrouping = true }),
                 new P.ApplicationNonVisualDrawingProperties(Slot(slot))),
-            new P.ShapeProperties(transform, new D.PresetGeometry { Preset = D.ShapeTypeValues.Rectangle }),
+            transform is null ? new P.ShapeProperties() : new P.ShapeProperties(transform, new D.PresetGeometry { Preset = D.ShapeTypeValues.Rectangle }),
             body);
 
     public P.PlaceholderShape Slot(PlaceholderSlot slot)

@@ -121,6 +121,7 @@ The rules below apply to every build and test run, by hand or by agents:
   (`TestTemp.Root`, `TestTemp.CreateFolder`, `TempFolder`): one `pulse-test-<pid>-…` folder under `$TMPDIR` per test
   process, removed when the process ends or, after a kill, at the next start. `Round373TestTemporaryFolderRuleTests`
   forbids the raw temporary-folder calls elsewhere in `tests/`.
+- **Startup assemblies are guarded** (round 397, 2026-12-23): `tests/PulseOffice.Startup.Tests` composes the app up to the first frame and fails when a deferred assembly (OpenXml SDK, database drivers, script engines, cloud, the agent listener) or another platform's assembly loads, or a PulseOffice assembly outside its allow-list; on a cold Windows each assembly loaded before the first window costs about a second (Defender scan). Platform providers choose through `IPlatformChoice`; heavy services are deferred proxies. `ShellStartup` holds the startup wiring that App and `ComposeHeadless()` share.
 - **Test processes use the workstation GC and give memory back**: `DOTNET_gcServer=0`, `DOTNET_GCConserveMemory=7`,
   `DOTNET_TieredPGO=0`.
 - **Direct tests are manual only** (user rule, 2026-11-28): `./pulse-cmd.py direct generate` and `./pulse-cmd.py direct

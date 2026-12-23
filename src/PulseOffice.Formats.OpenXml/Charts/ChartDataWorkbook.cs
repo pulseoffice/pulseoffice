@@ -8,9 +8,9 @@ using S = DocumentFormat.OpenXml.Spreadsheet;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal sealed class ChartDataWorkbook(IOpenXmlCharacterGuard? characters = null)
+internal sealed class ChartDataWorkbook(IOpenXmlCharacterGuard characters)
 {
-    private readonly IOpenXmlCharacterGuard _characters = characters ?? new OpenXmlCharacterGuard();
+    private readonly IOpenXmlCharacterGuard _characters = characters;
 
     public const string SheetName = "Sheet1";
 

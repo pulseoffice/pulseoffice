@@ -5,17 +5,12 @@ using PulseOffice.Platform.Windows;
 
 namespace PulseOffice.Desktop.Composition;
 
-public sealed class WindowChromeProvider(IHostSystem host) : IWindowChromeProvider
+public sealed class WindowChromeProvider(IPlatformChoice platform) : IWindowChromeProvider
 {
-    private readonly Lazy<IWindowChrome> _chrome = new(() => Select(host));
+    private readonly Lazy<IWindowChrome> _chrome = new(() => platform.Pick<IWindowChrome>(
+        () => new MacWindowChrome(),
+        () => new WindowsWindowChrome(),
+        () => new LinuxWindowChrome()));
 
     public IWindowChrome Current => _chrome.Value;
-
-    private static IWindowChrome Select(IHostSystem host)
-    {
-        if (host.IsMacOS) return new MacWindowChrome();
-        if (host.IsWindows) return new WindowsWindowChrome();
-
-        return new LinuxWindowChrome();
-    }
 }

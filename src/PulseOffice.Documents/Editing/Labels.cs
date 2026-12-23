@@ -76,6 +76,10 @@ public sealed class Labels(ITextDocumentFactory documents, IMergeFieldText mergi
 {
     private const double CellInsetPoints = 4;
 
+    private const double TrailingParagraphPoints = 1;
+
+    private const double MillimetersPerPoint = 25.4 / 72;
+
     public TextDocument Build(LabelRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -84,7 +88,10 @@ public sealed class Labels(ITextDocumentFactory documents, IMergeFieldText mergi
         var document = documents.Create();
         var page = document.Styles.Page.Find(document.InitialPageStyle) ?? new PageStyle(document.InitialPageStyle);
         var right = Math.Max(0, sheet.PageWidth - sheet.Left - (sheet.Columns - 1) * sheet.HorizontalPitch - sheet.Width);
-        var bottom = Math.Max(0, sheet.PageHeight - sheet.Top - (sheet.Rows - 1) * sheet.VerticalPitch - sheet.Height);
+        var room = Math.Max(0, sheet.PageHeight - sheet.Top - (sheet.Rows - 1) * sheet.VerticalPitch - sheet.Height);
+        var trailing = TrailingParagraphPoints * MillimetersPerPoint;
+        var bottom = Math.Max(0, room - trailing);
+        var lastRowHeight = sheet.Height - Math.Max(0, trailing - room);
         page.Size = new DocumentSize(Twip.FromMillimeters(sheet.PageWidth), Twip.FromMillimeters(sheet.PageHeight));
         page.Orientation = sheet.PageWidth > sheet.PageHeight ? PageOrientation.Landscape : PageOrientation.Portrait;
         page.Margins = new Margins(Twip.FromMillimeters(sheet.Left), Twip.FromMillimeters(sheet.Top), Twip.FromMillimeters(right), Twip.FromMillimeters(bottom));
@@ -102,7 +109,7 @@ public sealed class Labels(ITextDocumentFactory documents, IMergeFieldText mergi
         for (var row = 0; row < sheet.Rows; row++)
         {
             if (row > 0 && rowGap > 0.01) rows.Add(Row(document, widths.Count, rowGap, _ => null));
-            rows.Add(Row(document, widths.Count, sheet.Height, cell =>
+            rows.Add(Row(document, widths.Count, row == sheet.Rows - 1 ? lastRowHeight : sheet.Height, cell =>
             {
                 if (columnGap > 0.01 && cell % 2 == 1) return null;
                 var column = columnGap > 0.01 ? cell / 2 : cell;
@@ -111,9 +118,18 @@ public sealed class Labels(ITextDocumentFactory documents, IMergeFieldText mergi
             }));
         }
         var table = new TableBlock(document.NextId("t"), rows, widths) { AllowSplit = false, Direct = new TableProperties { BorderWidth = 0 } };
-        document.Body.Replace([table, new ParagraphBlock(document.NextId("p"), string.Empty)]);
+        document.Body.Replace([table, new ParagraphBlock(document.NextId("p"), Trailing())]);
         return document;
     }
+
+    private static TextParagraph Trailing() => new(string.Empty)
+    {
+        FontSize = TrailingParagraphPoints,
+        LineHeight = ParagraphLineHeight.Exact(TrailingParagraphPoints),
+        SpaceBefore = 0,
+        SpaceAfter = 0,
+        Explicit = ParagraphOverrides.LineSpacing | ParagraphOverrides.SpaceBefore | ParagraphOverrides.SpaceAfter,
+    };
 
     private TableRow Row(TextDocument document, int cells, double height, Func<int, IReadOnlyList<TextParagraph>?> content) =>
         new(Enumerable.Range(0, cells).Select(cell =>

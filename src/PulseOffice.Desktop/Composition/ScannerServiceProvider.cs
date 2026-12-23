@@ -3,24 +3,21 @@ using PulseOffice.Platform.Windows;
 
 namespace PulseOffice.Desktop.Composition;
 
-public sealed class ScannerServiceProvider(IExecutableLocator executables, IHostSystem host, IExternalProcess processes) : IScannerServiceProvider
+public sealed class ScannerServiceProvider(IPlatformChoice platform, IExecutableLocator executables, IExternalProcess processes) : IScannerServiceProvider
 {
     private IScannerService? _scanner;
 
-    public IScannerService Current => _scanner ??= Select();
+    public IScannerService Current => _scanner ??= platform.Pick(Sane, Wia, Sane);
 
-    private IScannerService Select()
+    private IScannerService Wia()
     {
-        if (host.IsWindows)
-        {
-            var wia = new WiaScannerService(processes);
-            return wia.IsAvailable ? wia : new UnavailableScannerService("WIA");
-        }
+        var wia = new WiaScannerService(processes);
+        return wia.IsAvailable ? wia : new UnavailableScannerService("WIA");
+    }
 
+    private IScannerService Sane()
+    {
         var sane = new SaneScannerService(executables, processes);
-
-        if (sane.IsAvailable) return sane;
-
-        return new UnavailableScannerService("scanimage (SANE)");
+        return sane.IsAvailable ? sane : new UnavailableScannerService("scanimage (SANE)");
     }
 }

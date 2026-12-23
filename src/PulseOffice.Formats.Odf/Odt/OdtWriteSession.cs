@@ -34,7 +34,7 @@ internal sealed record OdtMediaEntry(string Path, byte[] Data, string MediaType)
 
 internal sealed class OdtWriteSession(TextDocument document)
 {
-    private int _note;
+    private IReadOnlyDictionary<string, string>? _citations;
     private readonly Dictionary<string, string> _indexIds = new(StringComparer.Ordinal);
     private int _index;
 
@@ -89,7 +89,8 @@ internal sealed class OdtWriteSession(TextDocument document)
         return path;
     }
 
-    public int NextNote() => ++_note;
+    public string Citation(string noteId, Func<TextDocument, IReadOnlyDictionary<string, string>> number) =>
+        (_citations ??= number(Document)).GetValueOrDefault(noteId) ?? string.Empty;
 
     public string IndexId(string key, bool opening)
     {

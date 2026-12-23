@@ -39,7 +39,7 @@ public sealed class RichTextField : Decorator
     {
         _services = services ?? throw new ArgumentNullException(nameof(services));
         PixelsPerPoint = pixelsPerPoint;
-        Box = new TextBox { AcceptsReturn = true, AcceptsTab = false, TextWrapping = TextWrapping.Wrap, ContextFlyout = null };
+        Box = new TextBox { AcceptsReturn = true, AcceptsTab = false, TextWrapping = TextWrapping.Wrap, ContextFlyout = null, IsUndoEnabled = false };
         _editor = new InlineTextEditor(Box, services.Caret, services.Positions, services.Editing.Navigation, services.Editing.Preedit, services.Words);
         _placeholder = new TextBlock { TextWrapping = TextWrapping.Wrap, IsHitTestVisible = false }
             .Themed(TextBlock.ForegroundProperty, PulseOffice.UI.Theming.Palette.Keys.TextSecondary);

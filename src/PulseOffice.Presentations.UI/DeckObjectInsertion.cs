@@ -4,6 +4,12 @@ internal sealed class DeckObjectInsertion(DeckViewState state, IDeckViewHost hos
 {
     public bool InsertImageBytes(byte[] data, string name, string? linkPath = null)
     {
+        if (state.Mode == DeckViewMode.Master && state.MasterSurface is { } surface)
+        {
+            if (placement.Element(state.Deck, surface.Slide, data, name, linkPath) is not { } placed) return false;
+            surface.Place(placed);
+            return true;
+        }
         if (state.Current is not { } slide || placement.Element(state.Deck, slide, data, name, linkPath) is not { } element) return false;
         if (pictures.Target(slide, state.Selected) is { } placeholder)
         {

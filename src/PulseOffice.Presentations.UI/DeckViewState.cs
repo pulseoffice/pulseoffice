@@ -54,6 +54,12 @@ internal sealed class DeckViewState(Presentation deck, DeckActions actions, ITex
 
     public string? EditedMasterId { get; set; }
 
+    public MasterObjectScope MasterObjectScope { get; set; }
+
+    public IDeckMasterSurface? MasterSurface { get; set; }
+
+    public string? MasterSelectedObjectId { get; set; }
+
     public DeckTarget? Target { get; set; }
 
     public bool Syncing { get; set; }

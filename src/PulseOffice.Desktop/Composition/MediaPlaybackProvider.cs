@@ -5,43 +5,29 @@ using PulseOffice.Platform.Media;
 namespace PulseOffice.Desktop.Composition;
 
 public sealed class MediaPlaybackProvider(
+    IPlatformChoice platform,
     IExecutableLocator executables,
     IExternalProcess processes,
-    IHostSystem host,
     ITemporaryFiles temporary,
     ILogger<DecodedMediaPlayback> logger) : IMediaPlaybackFactory
 {
-    private readonly Lazy<IMediaPlaybackFactory> _chosen = new(() => Select(executables, processes, host, temporary, logger));
+    private readonly Lazy<IMediaPlaybackFactory> _chosen = new(() => platform.Pick(
+        () => Choose(MacDecoder(executables, processes), new AudioQueueOutputFactory(), temporary, logger),
+        () => Choose(new MediaFoundationMediaDecoder(), new WaveOutAudioOutputFactory(), temporary, logger),
+        () => Choose(new FfmpegMediaDecoder(executables, processes), new ProcessAudioOutputFactory(executables), temporary, logger)));
 
     public bool IsAvailable => _chosen.Value.IsAvailable;
 
     public IMediaPlayback Create() => _chosen.Value.Create();
 
-    private static IMediaPlaybackFactory Select(
-        IExecutableLocator executables, IExternalProcess processes, IHostSystem host, ITemporaryFiles temporary, ILogger<DecodedMediaPlayback> logger)
+    private static IMediaDecoder MacDecoder(IExecutableLocator executables, IExternalProcess processes)
     {
-        var ffmpeg = new FfmpegMediaDecoder(executables, processes);
-        IMediaDecoder decoder;
-        IAudioOutputFactory audio;
-        if (host.IsMacOS)
-        {
-            var native = new AvFoundationMediaDecoder();
-            decoder = native.IsAvailable ? native : ffmpeg;
-            audio = new AudioQueueOutputFactory();
-        }
-        else if (host.IsWindows)
-        {
-            decoder = new MediaFoundationMediaDecoder();
-            audio = new WaveOutAudioOutputFactory();
-        }
-        else
-        {
-            decoder = ffmpeg;
-            audio = new ProcessAudioOutputFactory(executables);
-        }
+        var native = new AvFoundationMediaDecoder();
+        return native.IsAvailable ? native : new FfmpegMediaDecoder(executables, processes);
+    }
 
-        return decoder.IsAvailable
+    private static IMediaPlaybackFactory Choose(IMediaDecoder decoder, IAudioOutputFactory audio, ITemporaryFiles temporary, ILogger<DecodedMediaPlayback> logger) =>
+        decoder.IsAvailable
             ? new DecodedMediaPlaybackFactory(decoder, audio, temporary, logger)
             : new UnavailableMediaPlaybackFactory();
-    }
 }

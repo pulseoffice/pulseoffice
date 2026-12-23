@@ -16,7 +16,9 @@ public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, 
 {
     private sealed record Entry(SlideSectionHeader Header, Control Control);
 
-    private sealed record EntryKey(SlideSectionHeader Header, bool Folded);
+    private sealed record EntryKey(SlideSectionHeader Header, bool Folded, int Count);
+
+    private SlideSectionHeader? _refocus;
 
     private Dictionary<EntryKey, Entry> _entries = [];
     private Dictionary<EntryKey, Entry> _next = [];
@@ -25,9 +27,16 @@ public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, 
 
     public Control For(SlideSectionHeader header)
     {
-        var key = new EntryKey(header, folding.IsFolded(header));
+        var folded = folding.IsFolded(header);
+        var key = new EntryKey(header, folded, folded && header.StartSlide is { } start ? actions.Sections.SlidesIn(start) : 0);
         var entry = _entries.TryGetValue(key, out var kept) ? kept : new Entry(header, Build(header));
         _next[key] = entry;
+        if (Equals(_refocus, header))
+        {
+            _refocus = null;
+            var control = entry.Control;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => control.Focus(NavigationMethod.Tab));
+        }
         return entry.Control;
     }
 
@@ -53,7 +62,9 @@ public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, 
     {
         var label = new TextBlock
         {
-            Text = section.Name.ToUpperInvariant(),
+            Text = !section.IsEmpty && folding.IsFolded(section) && section.StartSlide is { } start
+                ? string.Format(System.Globalization.CultureInfo.CurrentCulture, texts["deck.section.foldedCount"], section.Name.ToUpperInvariant(), actions.Sections.SlidesIn(start))
+                : section.Name.ToUpperInvariant(),
             FontWeight = FontWeight.SemiBold,
             LetterSpacing = 0.6,
             VerticalAlignment = VerticalAlignment.Center,
@@ -97,7 +108,41 @@ public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, 
 
         header.DoubleTapped += (_, _) => Rename(section, header, row);
         header.ContextMenu = Menu(section, header, row);
+        Keyboard(section, header, row);
         return header;
+    }
+
+    private void Keyboard(SlideSectionHeader section, Border header, Control row)
+    {
+        header.Focusable = true;
+        header.IsTabStop = true;
+        header.Themed(Border.BorderBrushProperty, AccentService.FocusRingKey);
+        header.GotFocus += (_, _) => header.BorderThickness = new Thickness(2);
+        header.LostFocus += (_, _) => header.BorderThickness = default;
+        header.PointerPressed += (_, _) => header.Focus();
+        header.KeyDown += (_, e) =>
+        {
+            var folded = !section.IsEmpty && folding.IsFolded(section);
+            switch (e.Key)
+            {
+                case Key.Left when !section.IsEmpty && !folded:
+                case Key.Right when folded:
+                case Key.Space when !section.IsEmpty:
+                    _refocus = section;
+                    folding.Toggle(section);
+                    break;
+                case Key.Enter or Key.F2:
+                    Rename(section, header, row);
+                    break;
+                case Key.F10 when e.KeyModifiers.HasFlag(KeyModifiers.Shift):
+                case Key.Apps:
+                    header.ContextMenu?.Open(header);
+                    break;
+                default:
+                    return;
+            }
+            e.Handled = true;
+        };
     }
 
     private ContextMenu Menu(SlideSectionHeader section, Border header, Control content)
@@ -106,13 +151,30 @@ public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, 
         rename.Click += (_, _) => Rename(section, header, content);
         var remove = new MenuItem { Header = texts["command.deck.section.remove.title"] };
         remove.Click += (_, _) => Remove(section);
+        var up = new MenuItem { Header = texts["command.deck.section.moveUp.title"] };
+        up.Click += (_, _) => actions.Sections.Move(actions.Sections.IndexOf(section), -1);
+        var down = new MenuItem { Header = texts["command.deck.section.moveDown.title"] };
+        down.Click += (_, _) => actions.Sections.Move(actions.Sections.IndexOf(section), 1);
+        var removeAll = new MenuItem { Header = texts["command.deck.section.removeWithSlides.title"] };
+        removeAll.Click += (_, _) => { if (section.StartSlide is { } first) actions.Sections.RemoveWithSlides(first); };
         var collapseAll = new MenuItem { Header = texts["deck.section.collapseAll"] };
         collapseAll.Click += (_, _) => folding.FoldAll(deck);
         var expandAll = new MenuItem { Header = texts["deck.section.expandAll"] };
         expandAll.Click += (_, _) => folding.UnfoldAll();
         var menu = new ContextMenu();
+        menu.Opening += (_, _) =>
+        {
+            var index = actions.Sections.IndexOf(section);
+            up.IsEnabled = actions.Sections.CanMove(index, -1);
+            down.IsEnabled = actions.Sections.CanMove(index, 1);
+            removeAll.IsEnabled = section.StartSlide is { } first && actions.Sections.CanRemoveWithSlides(first);
+        };
         menu.Items.Add(rename);
         menu.Items.Add(remove);
+        menu.Items.Add(removeAll);
+        menu.Items.Add(new Separator());
+        menu.Items.Add(up);
+        menu.Items.Add(down);
         menu.Items.Add(new Separator());
         menu.Items.Add(collapseAll);
         menu.Items.Add(expandAll);

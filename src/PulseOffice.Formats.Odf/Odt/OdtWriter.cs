@@ -47,9 +47,9 @@ public sealed class OdtWriter : ITextDocumentWriter
             new ConnectorObjectWriter(shapes, altText),
             new ImageObjectWriter(shapes, new OdfUnits(), altText, new OdfImageClip(new PulseOffice.Formats.Odf.Odt.OdtMeasure())),
         ]), new OdfFormControlMapper());
-        var marks = new OdtMarkWriter(new OdtCommentWriter(), new OdtNoteWriter(vocabulary),
-            new OdtObjectWriter(measure, frames, names, new OdfImageTypes(), new OdfImageMapCodec(), drawings, new OdtContours(measure), new OdfSignatureLineCodec(signatureImages)));
         var tree = new PulseOffice.Documents.Blocks.BlockTree();
+        var marks = new OdtMarkWriter(new OdtCommentWriter(), new OdtNoteWriter(vocabulary, new PulseOffice.Documents.Annotations.NoteCitations(tree, resolver, new PulseOffice.Documents.Fields.SequenceNumerals())),
+            new OdtObjectWriter(measure, frames, names, new OdfImageTypes(), new OdfImageMapCodec(), drawings, new OdtContours(measure), new OdfSignatureLineCodec(signatureImages)));
         var catalog = new PulseOffice.Documents.Controls.ContentControlCatalog(new PulseOffice.Documents.Editing.StoryCatalog(tree), tree);
         _fidelity = new OdtFidelityRules(catalog);
         var inline = new OdtInlineWriter(characters, new OdtFieldTable(new OdtPreservedFields(new PreservedFieldTable(), new OdfParagraphText()), new OdfParagraphText(), new OdtDatePictures()), direct, names, new OdfParagraphText(), marks,
@@ -314,6 +314,7 @@ internal sealed class OdtDocumentWriter(
             set.Add(Item("CurrentDatabaseCommand", "string", merge.Command));
             set.Add(Item("CurrentDatabaseCommandType", "int", ((int)merge.Type).ToString(System.Globalization.CultureInfo.InvariantCulture)));
             if (merge.ConnectionId is { Length: > 0 } connection) set.Add(Item("PulseMergeConnection", "string", connection));
+            if (merge.Kind != PulseOffice.Documents.Fields.MergeDocumentKind.Letters) set.Add(Item("PulseMergeDocumentKind", "string", merge.Kind.ToString()));
         }
         if (!document.MergeSelection.IsEmpty) set.Add(Item("PulseMergeSelection", "string", new PulseOffice.Documents.Fields.MergeSelectionText().Write(document.MergeSelection)));
         if (!protection.IsActive) return settings;

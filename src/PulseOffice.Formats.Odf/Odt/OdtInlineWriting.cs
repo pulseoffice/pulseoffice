@@ -223,6 +223,12 @@ internal sealed class OdtMarkWriter(OdtCommentWriter comments, OdtNoteWriter not
             if (mark.Key1 is { } key1) element.Add(new XAttribute(Text + "key1", key1));
             if (mark.Key2 is { } key2) element.Add(new XAttribute(Text + "key2", key2));
         }
+        if (kind != "toc-mark" && mark.Edge != MarkEdge.End)
+        {
+            if (mark.MainEntry) element.Add(new XAttribute((kind == "alphabetical-index-mark" ? Text : Pt) + "main-entry", "true"));
+            if (mark.Italic) element.Add(new XAttribute(Pt + "italic-page", "true"));
+            if (mark.SeeAlso is { Length: > 0 } see) element.Add(new XAttribute(Pt + "see-also", see));
+        }
         if (kind == "user-index-mark" && mark.Edge != MarkEdge.End) element.Add(new XAttribute(Text + "index-name", mark.Index));
         if (kind == "toc-mark" && mark.Index != "toc") element.Add(new XAttribute(Pt + "index", mark.Index));
         if (kind == "toc-mark" && mark.Edge != MarkEdge.End && mark.Level is { } level)
@@ -262,13 +268,12 @@ internal sealed class OdtCommentWriter : OdtXml
     }
 }
 
-internal sealed class OdtNoteWriter(OdtVocabulary vocabulary) : OdtXml
+internal sealed class OdtNoteWriter(OdtVocabulary vocabulary, PulseOffice.Documents.Annotations.INoteCitations citations) : OdtXml
 {
     public XElement? Write(NoteMark mark, OdtStyleSink sink, OdtWriteSession session, IOdtBlockWriter blocks)
     {
         if (session.Document.Notes.Find(mark.NoteId) is not { } note) return null;
-        var number = session.NextNote();
-        var citation = new XElement(Text + "note-citation", note.Citation ?? number.ToString(CultureInfo.InvariantCulture));
+        var citation = new XElement(Text + "note-citation", note.Citation ?? session.Citation(note.Id, citations.Of));
         if (note.Citation is { } label) citation.Add(new XAttribute(Text + "label", label));
         var body = new XElement(Text + "note-body");
         blocks.Write(body, note.Content.Blocks, sink, session);

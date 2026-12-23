@@ -10,6 +10,9 @@ public sealed record PlaceholderTemplate(PlaceholderRole Role, DocumentRect Boun
     public PlaceholderSlot? Slot { get; init; }
 
     public bool IsChrome => Slot?.IsChrome == true;
+
+    public bool IsFollowedBy(SlideElement element) =>
+        element is not null && element.Bounds == Bounds && element.RotationDegrees == 0;
 }
 
 public sealed record SlideLayoutTemplate
@@ -39,12 +42,18 @@ public sealed record SlideLayoutTemplate
             : slot with { Index = slot.Index ?? (slot.Kind is "title" or "ctrTitle" ? null : derived.Index) };
     }
 
-    public PlaceholderSlot? SlotFor(PlaceholderRole role, int occurrence)
+    public PlaceholderSlot? SlotFor(PlaceholderRole role, int occurrence) =>
+        IndexFor(role, occurrence) is { } index ? SlotAt(index) : null;
+
+    public PlaceholderTemplate? PlaceholderFor(PlaceholderRole role, int occurrence) =>
+        IndexFor(role, occurrence) is { } index ? Placeholders[index] : null;
+
+    private int? IndexFor(PlaceholderRole role, int occurrence)
     {
         var matches = Placeholders.Select((placeholder, index) => (placeholder, index))
             .Where(pair => !pair.placeholder.IsChrome && pair.placeholder.Role == role)
             .ToList();
-        return occurrence < matches.Count ? SlotAt(matches[occurrence].index) : null;
+        return occurrence >= 0 && occurrence < matches.Count ? matches[occurrence].index : null;
     }
 
     private PlaceholderSlot Derived(PlaceholderRole role, int index) => role switch

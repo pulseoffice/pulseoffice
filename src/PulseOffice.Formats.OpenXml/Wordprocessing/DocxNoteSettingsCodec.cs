@@ -31,6 +31,16 @@ public sealed class DocxNoteSettingsCodec
         yield return endnote;
     }
 
+    public IEnumerable<OpenXmlElement> WriteSection(TextDocument document)
+    {
+        var notes = document.Notes;
+        if (notes.OfKind(NoteKind.Footnote).Any())
+            yield return new W.FootnoteProperties(new OpenXmlElement[] { FootnotePosition(notes.FootnoteSettings.Placement) }.Concat(Common(notes.FootnoteSettings, NoteKind.Footnote)));
+        if (notes.OfKind(NoteKind.Endnote).Any())
+            yield return new W.EndnoteProperties(new OpenXmlElement[] { new W.EndnotePosition { Val = notes.EndnoteSettings.Placement == NotePlacement.SectionEnd ? W.EndnotePositionValues.SectionEnd : W.EndnotePositionValues.DocumentEnd } }
+            .Concat(Common(notes.EndnoteSettings, NoteKind.Endnote)));
+    }
+
     public bool Expressible(TextDocument document)
     {
         var notes = document.Notes;

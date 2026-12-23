@@ -170,7 +170,8 @@ public sealed class SettingsService : ISettingsService
         if (!definition.IsValid(value))
             throw new ArgumentException($"Value not allowed for '{key}'.", nameof(value));
 
-        Store(scope).Set(key, value);
+        if (scope != SettingScope.Policy && SameValue(value, ResolveBelow(key, scope) ?? definition.DefaultValue)) Store(scope).Remove(key);
+        else Store(scope).Set(key, value);
         Changed?.Invoke(this, new SettingChangedEventArgs(key, value, scope));
     }
 
@@ -200,6 +201,20 @@ public sealed class SettingsService : ISettingsService
     private static bool Has(string text, string term) =>
         System.Globalization.CultureInfo.CurrentCulture.CompareInfo.IndexOf(
             text, term, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
+
+    private object? ResolveBelow(string key, SettingScope scope)
+    {
+        var precedence = SettingScopes.Precedence(scope);
+        for (var i = _stores.Count - 1; i >= 0; i--)
+            if (SettingScopes.Precedence(_stores[i].Scope) < precedence && _stores[i].TryGet(key, out var value)) return value;
+
+        return null;
+    }
+
+    private static bool SameValue(object? left, object? right) =>
+        Equals(left, right)
+        || (left is not null && right is not null && NumericTypes.Contains(left.GetType()) && NumericTypes.Contains(right.GetType())
+            && Convert.ToDecimal(left, System.Globalization.CultureInfo.InvariantCulture) == Convert.ToDecimal(right, System.Globalization.CultureInfo.InvariantCulture));
 
     private object? Resolve(string key)
     {

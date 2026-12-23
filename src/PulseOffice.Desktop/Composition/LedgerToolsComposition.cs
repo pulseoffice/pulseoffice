@@ -93,25 +93,11 @@ internal static class LedgerToolsComposition
         services.AddSingleton<ILedgerChangeResolution, LedgerChangeResolution>();
         services.AddSingleton<LedgerReviewSource>();
         services.AddSingleton<PulseOffice.Sheets.ICommentMentions, PulseOffice.Sheets.CommentMentions>();
-        services.AddSingleton<PulseOffice.Scripting.IScriptEngine, PulseOffice.Scripting.JavaScript.JavaScriptEngine>();
-        services.AddSingleton<PulseOffice.Scripting.Python.IronPythonScriptEngine>();
-        services.AddSingleton<PulseOffice.Scripting.CPython.IPythonDiscovery>(provider => new PulseOffice.Scripting.CPython.PythonDiscovery(provider.GetRequiredService<PulseOffice.Platform.IHostSystem>()));
-        services.AddSingleton(provider => new PulseOffice.Scripting.CPython.StandalonePythonCatalog(provider.GetRequiredService<PulseOffice.Platform.IHostSystem>()));
-        services.AddSingleton<PulseOffice.Scripting.CPython.IStandalonePythonStore>(provider => new PulseOffice.Scripting.CPython.StandalonePythonStore(
-            Path.Combine(provider.GetRequiredService<IUserDataPaths>().ConfigurationDirectory, "python-runtime"),
-            provider.GetRequiredService<HttpClient>(),
-            provider.GetRequiredService<PulseOffice.Scripting.CPython.StandalonePythonCatalog>(),
-            provider.GetRequiredService<PulseOffice.Scripting.CPython.IPythonDiscovery>(),
-            provider.GetRequiredService<ILogger<PulseOffice.Scripting.CPython.StandalonePythonStore>>(),
-            provider.GetRequiredService<PulseOffice.Platform.IHostSystem>()));
-        services.AddSingleton<PulseOffice.Scripting.CPython.IPythonRuntimeLocator, PulseOffice.Scripting.CPython.PythonRuntimeLocator>();
-        services.AddSingleton<PulseOffice.Scripting.CPython.ICPythonHost, PulseOffice.Scripting.CPython.CPythonHost>();
-        services.AddSingleton<PulseOffice.Scripting.CPython.IPythonDownloadConsent, PulseOffice.Scripting.Editor.PythonDownloadConsent>();
-        services.AddSingleton<PulseOffice.Scripting.CPython.CPythonScriptEngine>();
+        services.AddSingleton<ScriptEngineFactory>();
         services.AddSingleton<PulseOffice.Scripting.IScriptEngine>(provider =>
-            provider.GetRequiredService<ISettingsService>().Get<string>(ShellSettingKeys.PythonEngine) == "cpython"
-                ? provider.GetRequiredService<PulseOffice.Scripting.CPython.CPythonScriptEngine>()
-                : provider.GetRequiredService<PulseOffice.Scripting.Python.IronPythonScriptEngine>());
+            new PulseOffice.Scripting.DeferredScriptEngine(PulseOffice.Scripting.ScriptLanguage.JavaScript, provider.GetRequiredService<ScriptEngineFactory>().JavaScript));
+        services.AddSingleton<PulseOffice.Scripting.IScriptEngine>(provider =>
+            new PulseOffice.Scripting.DeferredScriptEngine(PulseOffice.Scripting.ScriptLanguage.Python, provider.GetRequiredService<ScriptEngineFactory>().Python));
         services.AddSingleton<LedgerMacroCommands>();
         services.AddSingleton<ActiveShellViewOptions>();
         services.AddSingleton<IShellViewOptions>(

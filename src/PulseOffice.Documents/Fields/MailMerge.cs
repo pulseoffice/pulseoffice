@@ -13,9 +13,20 @@ public enum MergeCommandType
     Command,
 }
 
+public enum MergeDocumentKind
+{
+    Letters,
+    Labels,
+    Envelopes,
+}
+
 public sealed record MailMergeSource(string Database, string Command, MergeCommandType Type)
 {
     public string? ConnectionId { get; init; }
+
+    public MergeDocumentKind Kind { get; init; }
+
+    public bool IsFile => ConnectionId is null && Command.Length == 0 && Database.Length > 0;
 }
 
 public sealed record MergeData(IReadOnlyList<string> Columns, IReadOnlyList<IReadOnlyList<string>> Rows)
@@ -182,7 +193,9 @@ public interface IMailMergeEngine
 {
     IReadOnlyList<string> Fields(TextDocument template);
 
-    TextDocument Record(TextDocument template, MergeData data, int row);
+    TextDocument Record(TextDocument template, MergeData data, int row, int sequence = 0);
+
+    IReadOnlyList<int> Starts(TextDocument template, MergeData data, IReadOnlyList<int> rows);
 
     IReadOnlyList<MergeLetter> Letters(TextDocument template, MergeData data, IReadOnlyList<int> rows);
 
@@ -227,13 +240,38 @@ public sealed class MailMergeEngine(
             .Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 
-    public TextDocument Record(TextDocument template, MergeData data, int row)
+    public TextDocument Record(TextDocument template, MergeData data, int row, int sequence = 0)
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(data);
         IReadOnlyList<int> rows = row < 0 || row >= data.Rows.Count ? [row] : [.. Enumerable.Range(row, data.Rows.Count - row)];
-        return Letter(template, new Cursor(template, data, rows, merged), data);
+        return Letter(template, new Cursor(template, data, rows, merged) { Sequence = sequence }, data);
     }
+
+    public IReadOnlyList<int> Starts(TextDocument template, MergeData data, IReadOnlyList<int> rows)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(rows);
+        var merging = stories.Paragraphs(template).Select(paragraph => paragraph.Content.Runs).Where(runs => Merges(runs, template, data)).ToList();
+        var cursor = new Cursor(template, data, rows, merged);
+        var starts = new List<int>();
+        while (!cursor.Exhausted)
+        {
+            var first = cursor.Row;
+            cursor.Skipped = false;
+            foreach (var runs in merging)
+                foreach (var run in runs) Resolved(run, template, data, cursor);
+            cursor.Position++;
+            if (cursor.Skipped) continue;
+            starts.Add(first);
+            cursor.Sequence++;
+        }
+        return starts;
+    }
+
+    private bool Merges(IReadOnlyList<TextRun> runs, TextDocument template, MergeData data) =>
+        runs.Any(run => run.Field == TextFieldKind.Database || RecordControl(run) || Conditional(run, template, data));
 
     public IReadOnlyList<MergeLetter> Letters(TextDocument template, MergeData data, IReadOnlyList<int> rows)
     {
@@ -261,7 +299,7 @@ public sealed class MailMergeEngine(
         foreach (var paragraph in stories.Paragraphs(copy).ToList())
         {
             var runs = paragraph.Content.Runs;
-            if (!runs.Any(run => run.Field == TextFieldKind.Database || RecordControl(run) || Conditional(run, template, data))) continue;
+            if (!Merges(runs, template, data)) continue;
             var replaced = runs.Select(run => Resolved(run, template, data, cursor)).ToList();
             paragraph.State = rewriter.Rewrite(paragraph.State, replaced);
         }

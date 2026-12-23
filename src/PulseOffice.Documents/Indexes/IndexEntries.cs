@@ -16,6 +16,12 @@ public sealed record IndexEntry(string Text, int Level, IReadOnlyList<string> Pa
     public string? Prefix { get; init; }
 
     public string? HeadingId { get; init; }
+
+    public IReadOnlyCollection<string> MainParagraphs { get; init; } = [];
+
+    public IReadOnlyCollection<string> ItalicParagraphs { get; init; } = [];
+
+    public IReadOnlyList<string> SeeAlso { get; init; } = [];
 }
 
 public interface IIndexEntrySource
@@ -75,25 +81,25 @@ public sealed class AlphabeticalEntrySource(IIndexScope scope, ITextCultures cul
     public IReadOnlyList<IndexEntry> Collect(TextDocument document, IndexDefinition definition)
     {
         var index = definition.Kind == IndexKind.User ? definition.UserName ?? "user" : "alphabetical";
-        var collected = new List<(IReadOnlyList<string> Path, string ParagraphId)>();
+        var collected = new List<Located>();
         foreach (var paragraph in scope.Paragraphs(document))
         {
             foreach (var mark in paragraph.Marks.OfType<IndexEntryMark>().Where(mark => mark.Index == index && mark.Edge != MarkEdge.End))
-                collected.Add((mark.Path, paragraph.Id));
+                collected.Add(new Located(mark.Path, paragraph.Id, mark));
         }
         if (definition.Kind == IndexKind.User && definition.SortByPosition)
-            return [.. collected.Select(entry => new IndexEntry(string.Join(", ", entry.Path), 1, [entry.ParagraphId]))];
+            return [.. collected.Select(entry => Entry(string.Join(", ", entry.Path), 1, [entry]))];
         var culture = cultures.For(document.Language);
         var comparer = StringComparer.Create(culture, definition.CaseSensitive ? CompareOptions.None : CompareOptions.IgnoreCase);
         var paths = new PathComparer(comparer);
         var groups = definition.CombineEntries
-            ? collected.GroupBy(entry => entry.Path, paths).Select(group => (group.Key, (IReadOnlyList<string>)[.. group.Select(entry => entry.ParagraphId)]))
-            : collected.Select(entry => (entry.Path, (IReadOnlyList<string>)[entry.ParagraphId]));
+            ? collected.GroupBy(entry => entry.Path, paths).Select(group => (group.Key, (IReadOnlyList<Located>)[.. group]))
+            : collected.Select(entry => (entry.Path, (IReadOnlyList<Located>)[entry]));
         var sorted = groups.OrderBy(entry => entry.Item1, paths).ToList();
         var entries = new List<IndexEntry>();
         IReadOnlyList<string> previous = [];
         string? letter = null;
-        foreach (var (path, paragraphs) in sorted)
+        foreach (var (path, located) in sorted)
         {
             var initial = Initial(path[0], culture);
             if (definition.LetterSeparators && initial != letter)
@@ -104,10 +110,23 @@ public sealed class AlphabeticalEntrySource(IIndexScope scope, ITextCultures cul
             var shared = 0;
             while (shared < previous.Count && shared < path.Count - 1 && comparer.Equals(previous[shared], path[shared])) shared++;
             for (var level = shared; level < path.Count - 1; level++) entries.Add(new IndexEntry(path[level], level + 1, []));
-            entries.Add(new IndexEntry(path[^1], path.Count, paragraphs));
+            entries.Add(Entry(path[^1], path.Count, located));
             previous = path;
         }
         return entries;
+    }
+
+    private sealed record Located(IReadOnlyList<string> Path, string ParagraphId, IndexEntryMark Mark);
+
+    private IndexEntry Entry(string text, int level, IReadOnlyList<Located> located)
+    {
+        var pages = located.Where(entry => entry.Mark.SeeAlso is not { Length: > 0 }).ToList();
+        return new IndexEntry(text, level, [.. pages.Select(entry => entry.ParagraphId)])
+        {
+            MainParagraphs = [.. pages.Where(entry => entry.Mark.MainEntry).Select(entry => entry.ParagraphId)],
+            ItalicParagraphs = [.. pages.Where(entry => entry.Mark.Italic).Select(entry => entry.ParagraphId)],
+            SeeAlso = [.. located.Select(entry => entry.Mark.SeeAlso).OfType<string>().Where(see => see.Length > 0).Distinct(StringComparer.Ordinal)],
+        };
     }
 
     private string Initial(string text, CultureInfo culture)

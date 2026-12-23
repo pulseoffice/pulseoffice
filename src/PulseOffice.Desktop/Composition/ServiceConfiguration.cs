@@ -72,7 +72,8 @@ public static class ServiceConfiguration
         services.AddSingleton(TimeProvider.System);
 
         services.AddSingleton<IWindowChromeProvider, WindowChromeProvider>();
-        services.AddSingleton<IApplicationVisibility>(provider => provider.GetRequiredService<PulseOffice.Platform.IHostSystem>().IsMacOS ? new PulseOffice.Platform.MacOS.MacApplicationVisibility() : new UnsupportedApplicationVisibility());
+        services.AddSingleton<IApplicationVisibility>(provider => provider.GetRequiredService<IPlatformChoice>().Pick<IApplicationVisibility>(
+            () => new PulseOffice.Platform.MacOS.MacApplicationVisibility(), () => new UnsupportedApplicationVisibility(), () => new UnsupportedApplicationVisibility()));
 
         services.AddPlatformIntegration();
         services.AddDataAccess(paths);

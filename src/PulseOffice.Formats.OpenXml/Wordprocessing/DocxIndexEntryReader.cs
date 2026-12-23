@@ -19,9 +19,28 @@ public sealed class DocxIndexEntryReader
         };
         if (System.Text.RegularExpressions.Regex.Match(instruction!, @"(?<=\s)\\f\s+""?([^\s""\\]+)") is { Success: true } named)
             entry = entry with { Index = named.Groups[1].Value };
+        var switches = Switches(instruction!);
+        var flags = System.Text.RegularExpressions.Regex.Replace(switches, @"""(?:[^""\\]|\\.)*""", string.Empty);
+        entry = entry with
+        {
+            MainEntry = System.Text.RegularExpressions.Regex.IsMatch(flags, @"(?<=\s|^)\\b(?=\s|$)"),
+            Italic = System.Text.RegularExpressions.Regex.IsMatch(flags, @"(?<=\s|^)\\i(?=\s|$)"),
+            SeeAlso = System.Text.RegularExpressions.Regex.Match(switches, @"(?<=\s|^)\\t\s+""((?:[^""\\]|\\.)*)""") is { Success: true } see
+                ? see.Groups[1].Value.Replace("\\\"", "\"", StringComparison.Ordinal)
+                : null,
+        };
         if (System.Text.RegularExpressions.Regex.Match(instruction!, @"(?<=\s)\\r\s+""?([^\s""\\]+)") is { Success: true } range)
             context.IndexRanges.Add((entry, range.Groups[1].Value));
         return entry;
+    }
+
+    private string Switches(string instruction)
+    {
+        var text = instruction.Trim()[3..].Trim();
+        if (!text.StartsWith('"')) return text.Split(' ', 2) is [_, var rest] ? rest : string.Empty;
+        var end = text.IndexOf('"', 1);
+        while (end > 0 && text[end - 1] == '\\') end = text.IndexOf('"', end + 1);
+        return end > 0 ? text[(end + 1)..] : string.Empty;
     }
 
     private IndexEntryMark? ContentsEntry(string? instruction, int offset)

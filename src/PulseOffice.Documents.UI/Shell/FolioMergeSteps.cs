@@ -29,20 +29,28 @@ public abstract record MergePreviewBlock;
 
 public sealed record MergePreviewLine(string Text) : MergePreviewBlock;
 
-public sealed record MergePreviewTable(IReadOnlyList<IReadOnlyList<string>> Rows) : MergePreviewBlock;
+public sealed record MergePreviewTable(IReadOnlyList<IReadOnlyList<string>> Rows, bool Bordered) : MergePreviewBlock;
 
 public interface IFolioMergeLetters
 {
-    IReadOnlyList<MergePreviewBlock> Blocks(TextDocument document, MergeData data, int row, int maximum);
+    IReadOnlyList<int> Starts(TextDocument document, MergeData data);
+
+    IReadOnlyList<MergePreviewBlock> Blocks(TextDocument document, MergeData data, int row, int sequence, int maximum);
 }
 
 public sealed class FolioMergeLetters(IBlockTree tree, IMailMergeEngine engine) : IFolioMergeLetters
 {
-    public IReadOnlyList<MergePreviewBlock> Blocks(TextDocument document, MergeData data, int row, int maximum)
+    public IReadOnlyList<int> Starts(TextDocument document, MergeData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return engine.Starts(document, data, [.. Enumerable.Range(0, data.Rows.Count)]);
+    }
+
+    public IReadOnlyList<MergePreviewBlock> Blocks(TextDocument document, MergeData data, int row, int sequence, int maximum)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(data);
-        var letter = engine.Record(document, data, row);
+        var letter = engine.Record(document, data, row, sequence);
         var blocks = new List<MergePreviewBlock>();
         foreach (var block in letter.Body.Blocks)
         {
@@ -54,7 +62,7 @@ public sealed class FolioMergeLetters(IBlockTree tree, IMailMergeEngine engine) 
                     break;
                 case TableBlock table:
                     blocks.Add(new MergePreviewTable([.. table.Rows.Select(tableRow => (IReadOnlyList<string>)[.. tableRow.Cells.Select(cell =>
-                        string.Join(" ", tree.Paragraphs(cell.Content).Where(paragraph => !Hidden(paragraph)).Select(Shown)))])]));
+                        string.Join("\n", tree.Paragraphs(cell.Content).Where(paragraph => !Hidden(paragraph)).Select(Shown)))])], table.Direct?.BorderWidth is not 0));
                     break;
                 default:
                     foreach (var paragraph in tree.Paragraphs(new BlockContainer([block])).Where(paragraph => !Hidden(paragraph)))
@@ -89,6 +97,8 @@ public sealed class FolioMergeSteps
     private readonly FolioMergeRecipientsStep _recipientsStep;
     private readonly ComboBox _naming;
     private int _record;
+    private int _letterIndex;
+    private readonly IReadOnlyList<int> _starts;
 
     public FolioMergeSteps(TextDocument document, MergeData data, IFolioMergeLetters letters, IMergeRecipients recipients, ITextCatalog texts, IIconCatalog? icons)
     {
@@ -107,27 +117,30 @@ public sealed class FolioMergeSteps
         _stepNames = [texts["folio.mailMerge.step.letters"], texts["folio.mailMerge.step.records"], texts["folio.mailMerge.step.output"]];
         _recipientsStep = new FolioMergeRecipientsStep(data, recipients, texts, document.MergeSelection);
         _steps = [RecordsStep(icons), _recipientsStep, OutputStep(icons)];
-        _steps[0].AttachedToVisualTree += (_, _) => ShowRecord(_record);
-        ShowRecord(0);
+        _starts = letters.Starts(document, data);
+        _steps[0].AttachedToVisualTree += (_, _) => ShowLetter(_letterIndex);
+        ShowLetter(0);
     }
 
     public int Record => _record;
 
     public int StartRecord
     {
-        init => ShowRecord(value);
+        init => ShowLetter(Math.Max(0, _starts.Count(start => start <= value) - 1));
     }
 
     public IReadOnlyList<string> Letter => [.. _letter.Children.OfType<TextBlock>().Select(line => line.Text ?? string.Empty)];
 
     public IReadOnlyList<ToggleButton> TargetTiles => _targetChoices.Items;
 
-    public void ShowRecord(int record)
+    public void ShowLetter(int letter)
     {
-        _record = Math.Clamp(record, 0, Math.Max(0, _data.Rows.Count - 1));
-        _position.Text = _texts.Format("folio.mailMerge.record", _record + 1, _data.Rows.Count);
+        _letterIndex = Math.Clamp(letter, 0, Math.Max(0, _starts.Count - 1));
+        _record = _starts.Count == 0 ? 0 : _starts[_letterIndex];
+        _position.Text = _texts.Format("folio.mailMerge.letterOf", Math.Min(_letterIndex + 1, _starts.Count), _starts.Count);
         _letter.Children.Clear();
-        foreach (var block in _letters.Blocks(_document, _data, _record, PreviewLines))
+        if (_starts.Count == 0) return;
+        foreach (var block in _letters.Blocks(_document, _data, _record, _letterIndex, PreviewLines))
             _letter.Children.Add(block switch
             {
                 MergePreviewTable table => PreviewTable(table),
@@ -149,13 +162,13 @@ public sealed class FolioMergeSteps
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             for (var column = 0; column < table.Rows[row].Count; column++)
             {
-                var cell = new Border { BorderThickness = new Thickness(0, 0, 1, 1), BorderBrush = Brushes.Gray, Padding = new Thickness(2), Child = PreviewText(table.Rows[row][column]) };
+                var cell = new Border { BorderThickness = table.Bordered ? new Thickness(0, 0, 1, 1) : default, BorderBrush = Brushes.Gray, Padding = new Thickness(2), Child = PreviewText(table.Rows[row][column]) };
                 Grid.SetRow(cell, row);
                 Grid.SetColumn(cell, column);
                 grid.Children.Add(cell);
             }
         }
-        return new Border { BorderThickness = new Thickness(1, 1, 0, 0), BorderBrush = Brushes.Gray, Margin = new Thickness(0, 2), Child = grid };
+        return new Border { BorderThickness = table.Bordered ? new Thickness(1, 1, 0, 0) : default, BorderBrush = Brushes.Gray, Margin = new Thickness(0, 2), Child = grid };
     }
 
     public IReadOnlyList<PulseOffice.UI.Controls.Panels.FlowStep> FlowSteps() =>
@@ -187,16 +200,16 @@ public sealed class FolioMergeSteps
     private Control RecordsStep(IIconCatalog? icons)
     {
         var navigation = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
-        navigation.Children.Add(NavigationButton(icons, "folio.mailMerge.first", "command.folio.mailMerge.first.title", () => ShowRecord(0)));
-        navigation.Children.Add(NavigationButton(icons, "folio.mailMerge.previous", "command.folio.mailMerge.previous.title", () => ShowRecord(_record - 1)));
+        navigation.Children.Add(NavigationButton(icons, "folio.mailMerge.first", "command.folio.mailMerge.first.title", () => ShowLetter(0)));
+        navigation.Children.Add(NavigationButton(icons, "folio.mailMerge.previous", "command.folio.mailMerge.previous.title", () => ShowLetter(_letterIndex - 1)));
         _position.VerticalAlignment = VerticalAlignment.Center;
         _position.Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingSmall, 0));
         _position.Sized(Avalonia.Layout.Layoutable.MinWidthProperty, m => m.Scaled(110));
         _position.TextAlignment = TextAlignment.Center;
         AutomationProperties.SetLiveSetting(_position, AutomationLiveSetting.Polite);
         navigation.Children.Add(_position);
-        navigation.Children.Add(NavigationButton(icons, "folio.mailMerge.next", "command.folio.mailMerge.next.title", () => ShowRecord(_record + 1)));
-        navigation.Children.Add(NavigationButton(icons, "folio.mailMerge.last", "command.folio.mailMerge.last.title", () => ShowRecord(int.MaxValue)));
+        navigation.Children.Add(NavigationButton(icons, "folio.mailMerge.next", "command.folio.mailMerge.next.title", () => ShowLetter(_letterIndex + 1)));
+        navigation.Children.Add(NavigationButton(icons, "folio.mailMerge.last", "command.folio.mailMerge.last.title", () => ShowLetter(int.MaxValue)));
 
         var paper = new Border
         {

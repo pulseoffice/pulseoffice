@@ -24,7 +24,7 @@ public sealed class Round359MergePreviewConditionTests
         var letters = new FolioMergeLetters(new BlockTree(), services.GetRequiredService<IMailMergeEngine>());
         var data = new MergeData(["Sesso"], [["M"], ["F"]]);
 
-        Assert.Equal(new MergePreviewLine("(cliente)"), letters.Blocks(document, data, 0, 14)[0]);
-        Assert.Equal(new MergePreviewLine("(cliente donna)"), letters.Blocks(document, data, 1, 14)[0]);
+        Assert.Equal(new MergePreviewLine("(cliente)"), letters.Blocks(document, data, 0, 0, 14)[0]);
+        Assert.Equal(new MergePreviewLine("(cliente donna)"), letters.Blocks(document, data, 1, 1, 14)[0]);
     }
 }

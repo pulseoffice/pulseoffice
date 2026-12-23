@@ -33,6 +33,8 @@ internal sealed class DrawingShapeColourNormalizer(IDrawingColorReader colours, 
                 ApplyFill(properties, fillReference, scheme?.FillStyleList?.ChildElements.ToList(), scheme?.BackgroundFillStyleList?.ChildElements.ToList());
 
             if (style?.GetFirstChild<D.LineReference>() is { } lineReference) ApplyLine(properties, lineReference, scheme?.LineStyleList?.Elements<D.Outline>().ToList());
+            if (style?.GetFirstChild<D.EffectReference>() is { } effectReference && !HasEffects(properties))
+                ApplyEffect(properties, effectReference, scheme?.EffectStyleList?.Elements<D.EffectStyle>().ToList());
             if (style is null && !Placeholder(shape)) Unstyled(shape, properties);
 
             Resolve(properties);
@@ -95,6 +97,21 @@ internal sealed class DrawingShapeColourNormalizer(IDrawingColorReader colours, 
         if (outline.GetFirstChild<D.PresetDash>() is null && themed.GetFirstChild<D.PresetDash>() is { } dash)
             outline.InsertAfter(dash.CloneNode(true), outline.ChildElements.FirstOrDefault(IsFill));
     }
+
+    private void ApplyEffect(OpenXmlCompositeElement properties, D.EffectReference reference, List<D.EffectStyle>? styles)
+    {
+        var index = (int)Math.Min(reference.Index?.Value ?? 0, int.MaxValue);
+        if (index < ThemeStyleBase || styles is null || index - ThemeStyleBase >= styles.Count) return;
+        if (styles[index - ThemeStyleBase].GetFirstChild<D.EffectList>() is not { HasChildren: true } list) return;
+        var effects = (D.EffectList)list.CloneNode(true);
+        Substitute(effects, Colour(reference));
+        var anchor = (OpenXmlElement?)properties.GetFirstChild<D.Outline>() ?? properties.ChildElements.LastOrDefault(IsFill) ?? Geometry(properties);
+        if (anchor is null) properties.PrependChild(effects);
+        else properties.InsertAfter(effects, anchor);
+    }
+
+    private bool HasEffects(OpenXmlElement properties) =>
+        properties.ChildElements.Any(child => child is D.EffectList or D.EffectDag);
 
     private void Substitute(OpenXmlElement fill, uint? placeholder)
     {

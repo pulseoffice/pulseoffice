@@ -7,7 +7,7 @@ using P = DocumentFormat.OpenXml.Presentation;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal sealed class PptxThemeReader(IThemeCatalog themes, OoxmlValues values, ColorMapCodec maps)
+internal sealed class PptxThemeReader(IThemeCatalog themes, OoxmlValues values, ColorMapCodec maps, OoxmlThemeEffectReader effects)
 {
     public Theme Read(PresentationPart presentation) =>
         presentation.SlideMasterParts.FirstOrDefault() is { } master ? Read(master) : Read(presentation.ThemePart, OoxmlColorMap.Standard);
@@ -53,7 +53,8 @@ internal sealed class PptxThemeReader(IThemeCatalog themes, OoxmlValues values, 
                 Minor = fonts?.MinorFont?.LatinFont?.Typeface?.Value ?? "Inter",
             },
         };
-        return themes.Find(read.Name) is { } known && known.Colors == read.Colors && known.Fonts == read.Fonts
+        read = read with { Effects = effects.Read(part, read.Colors) };
+        return themes.Find(read.Name) is { } known && known.Colors == read.Colors && known.Fonts == read.Fonts && known.Effects == read.Effects
             ? known
             : read;
     }

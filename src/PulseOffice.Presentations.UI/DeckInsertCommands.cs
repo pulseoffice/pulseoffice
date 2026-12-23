@@ -80,7 +80,7 @@ public sealed class DeckInsertCommands(
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is not null,
+            EnabledWhen = _ => Context.Target is { } t && (t.CurrentSlide() is not null || t.MasterSurface() is not null),
             Execute = (_, ct) => ChooseShapeAsync(ct),
         },
         Gallery("deck.insert.symbolShapes", ShapeSection.Symbols),
@@ -92,7 +92,7 @@ public sealed class DeckInsertCommands(
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is not null,
+            EnabledWhen = _ => Context.Target is { } t && (t.CurrentSlide() is not null || t.MasterSurface() is not null),
             Execute = (_, ct) => insertion.InsertImageAsync(ct),
         },
 
@@ -286,7 +286,7 @@ public sealed class DeckInsertCommands(
             Surface = CommandSurface.Palette,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is not null,
+            EnabledWhen = _ => Context.Target is { } t && (t.CurrentSlide() is not null || t.MasterSurface() is not null),
             Execute = (_, ct) => ChooseShapeAsync(ct, section),
         };
 
@@ -301,9 +301,9 @@ public sealed class DeckInsertCommands(
     private async Task ChooseShapeAsync(CancellationToken ct, ShapeSection? section = null)
     {
         if (await shapes.ChooseAsync(ShapeTools(), section, ct).ConfigureAwait(true) is not { } kind) return;
-        if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
-
-        InsertContent(t, slide, new ShapeObject { Id = NewId(), Shape = kind }, 8, 5);
+        if (Context.Target is not { } t) return;
+        if (t.CurrentSlide() is { } slide) InsertContent(t, slide, new ShapeObject { Id = NewId(), Shape = kind }, 8, 5);
+        else if (t.MasterSurface() is { } surface) PlaceOnMaster(t, surface, new ShapeObject { Id = NewId(), Shape = kind }, 8, 5);
     }
 
     private IReadOnlyList<ShapeTool> ShapeTools() =>
@@ -359,14 +359,23 @@ public sealed class DeckInsertCommands(
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is not null,
+            EnabledWhen = _ => Context.Target is { } t && (t.CurrentSlide() is not null || t.MasterSurface() is not null),
             Execute = (_, _) =>
             {
                 if (Context.Target is { } t && t.CurrentSlide() is { } slide)
                     InsertContent(t, slide, build(t), widthCm, heightCm);
+                else if (Context.Target is { } master && master.MasterSurface() is { } surface)
+                    PlaceOnMaster(master, surface, build(master), widthCm, heightCm);
                 return Task.CompletedTask;
             },
         };
+
+    private void PlaceOnMaster(DeckTarget t, IDeckMasterSurface surface, EmbeddedObject content, double widthCm, double heightCm)
+    {
+        var w = Twip.FromCentimeters(widthCm);
+        var h = Twip.FromCentimeters(heightCm);
+        surface.Place(new ObjectElement { Id = content.Id, Bounds = FreeArea(t, surface.Slide, w, h), Content = content });
+    }
 
     private void InsertTextBox(DeckTarget t, Slide slide)
     {

@@ -87,6 +87,8 @@ public sealed class FolioTableCommands(
 
     public bool InTable(FolioEditor editor) => editor.InTable;
 
+    private string? NeedsTableReason => Editor is { } editor && editor.TableAt() is null ? "folio.table.needsTable" : null;
+
     private string Key(CellBorderPreset preset) => char.ToLowerInvariant(preset.ToString()[0]) + preset.ToString()[1..];
 
     private CommandDefinition Contextual(string id, Func<TableSelection, bool>? when) =>
@@ -95,7 +97,7 @@ public sealed class FolioTableCommands(
             Surface = CommandSurface.Common,
             RequiredSelection = SelectionKind.Table,
             EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && editor.TableAt() is { } at && (when?.Invoke(at) ?? true),
-            UnavailableReasonKeyWhen = _ => Editor is { } editor && editor.TableAt() is null ? "folio.table.needsTable" : null,
+            UnavailableReasonKeyWhen = _ => NeedsTableReason,
         };
 
     private CommandDefinition Table(string id, Func<FolioEditor, TableSelection, DocumentEdit> change, Func<TableSelection, bool>? when = null, Func<TableSelection, bool>? checkedWhen = null) =>
@@ -161,6 +163,7 @@ public sealed class FolioTableCommands(
             Surface = CommandSurface.Common,
             RequiredSelection = SelectionKind.Table,
             EnabledWhen = _ => Editor?.TableAt() is not null,
+            UnavailableReasonKeyWhen = _ => NeedsTableReason,
             Execute = (_, _) =>
             {
                 if (Editor is { } editor && editor.TableAt() is { } at) editor.Cells.SelectCells(at.Table, range(at));

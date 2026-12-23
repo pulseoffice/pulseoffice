@@ -102,6 +102,7 @@ internal static class ShellWindowComposition
         services.AddSingleton<IAppActivations, AppActivations>();
         services.AddSingleton<IShellWindowWiring, ShellWindowWiring>();
         services.AddSingleton<IShellWindowFactory, ShellWindowFactory>();
+        services.AddSingleton<ShellSurfaceRefresher>();
         services.AddSingleton(provider => ActivatorUtilities.CreateInstance<ShellWindow>(
             provider, provider.GetRequiredService<DocumentWorkspace>()));
         services.AddSingleton<IShellWindowHost>(provider => new ShellWindowHost(

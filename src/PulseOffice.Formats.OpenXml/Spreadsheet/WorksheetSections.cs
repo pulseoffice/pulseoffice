@@ -161,10 +161,10 @@ internal sealed class ColumnsSection : WorksheetSection
         && left.Style?.Value == right.Style?.Value && left.Collapsed?.Value == right.Collapsed?.Value;
 }
 
-internal sealed class SheetDataSection(XlsxDataTableWriter dataTables, IOpenXmlCharacterGuard? characters = null) : WorksheetSection
+internal sealed class SheetDataSection(XlsxDataTableWriter dataTables, IOpenXmlCharacterGuard characters) : WorksheetSection
 {
     private readonly XlsxHiddenRowTail _tail = new();
-    private readonly IOpenXmlCharacterGuard _characters = characters ?? new OpenXmlCharacterGuard();
+    private readonly IOpenXmlCharacterGuard _characters = characters;
 
     public override void Write(WorksheetPart part, Sheet sheet, XlsxWriteContext context) => Append(part, new SheetData());
 

@@ -30,6 +30,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     private DeckNotesPane _notesPanel => _notes.Pane;
     private readonly Panel _modeHost = new();
     private readonly IActiveDeckContext _deckContext;
+    private readonly DeckAnnouncer _announcer;
     private readonly IMasterFactory _masters;
     private readonly IDeckConnectors _connectors;
     private readonly DeckCurrentSlideKeeper _currentKeeper = new();
@@ -172,10 +173,11 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _canvas.Accessible = new SlideAccessibleSelection(_canvas, texts);
         Avalonia.Automation.AutomationProperties.SetName(_canvas, texts["a11y.slideEditor"]);
         _state = new DeckViewState(deck, actions, texts, _canvas, _options);
+        _announcer = new DeckAnnouncer(_state, actions, deckContext);
         _comments = new DeckCommentInPlace(_state, _canvas);
         var text = new DeckTextServices(composer, caretGeometry, plainPositions, editing, splice, word, focus);
         _notes = new DeckNotesSync(_state, actions, _options, new DeckNotesPane(texts, text.Field, 90, 220) { IsVisible = false }, formatter ?? new RichTextFormatter());
-        _notes.Pane.Engaged += (_, _) => Reannounce();
+        _notes.Pane.Engaged += (_, _) => _announcer.Announce();
         if (linkTips is not null)
         {
             _canvas.PointerMoved += (_, e) => linkTips.Show(_canvas, linkTips.At(_canvas, e.GetPosition(_canvas)));
@@ -238,6 +240,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         Content = Build();
 
         _deck.Changed += OnDeckChanged;
+        _notes.Follow(() => { if (_state.Mode != DeckViewMode.Normal) RefreshMode(); _announcer.AnnounceIfChanged(); });
         _actions.SlideFocusRequested += (_, slide) =>
         {
             _lastEditedId = slide.Id;
@@ -425,12 +428,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _inspector.ResetMotion();
     }
 
-    private void OnDrawingStateChanged(object? sender, EventArgs e) => Reannounce();
-
-    private void Reannounce()
-    {
-        if (_state.Target is not null) _deckContext.Reannounce(_state.Target);
-    }
+    private void OnDrawingStateChanged(object? sender, EventArgs e) => _announcer.Announce();
 
     public PulseOffice.UI.Controls.Forms.IFormControlFieldEditor? FieldEditor { get; init; }
 
@@ -459,7 +457,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     {
         _canvas.DesignMode = _design?.IsDesigning ?? true;
         _canvas.InvalidateVisual();
-        Reannounce();
+        _announcer.Announce();
     }
 
     private DeckTarget BuildTarget() => new(
@@ -522,6 +520,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             return aim;
         },
         MasterLayoutId = () => _state.MasterLayoutId,
+        MasterSurface = () => _state.Mode == DeckViewMode.Master ? _state.MasterSurface : null,
         EditedMasterId = () => _state.EditedMasterId,
         SelectMasterLayout = id =>
         {
@@ -611,7 +610,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
         if (_state.Mode != DeckViewMode.Normal) RefreshMode();
         _rulers.Update();
-        Reannounce();
+        _announcer.Announce();
     }
 
     private void RefreshMode()
@@ -642,7 +641,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _canvas.Quality = _options.Quality;
         _canvas.OpenSlideGroupId = _options.OpenGroup?.SlideGroupId;
         _canvas.InvalidateVisual();
-        Reannounce();
+        _announcer.Announce();
     }
 
     private void Select(Slide slide)
@@ -787,7 +786,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
     TextOffsetMap IDeckViewHost.CommitEditor() => _text.CommitEditor();
 
-    void IDeckViewHost.Reannounce() => Reannounce();
+    void IDeckViewHost.Reannounce() => _announcer.Announce();
 
     void IDeckViewHost.RefreshMode() => RefreshMode();
 
@@ -808,6 +807,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     public void ReleaseSharedModel()
     {
         _deck.Changed -= OnDeckChanged;
+        _notes.Unfollow();
         IsSharedModelReleased = true;
     }
 }

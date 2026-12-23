@@ -98,6 +98,12 @@ public sealed record IndexEntryMark(int Offset, string Entry, MarkEdge Edge) : I
 
     public int? Level { get; init; }
 
+    public bool MainEntry { get; init; }
+
+    public bool Italic { get; init; }
+
+    public string? SeeAlso { get; init; }
+
     public IReadOnlyList<string> Path => [.. new[] { Key1, Key2 }.OfType<string>(), Entry];
 
     public override string Key => "index:" + Index + ":" + string.Join("\u001F", Path);

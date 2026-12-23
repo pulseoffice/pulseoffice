@@ -21,6 +21,15 @@ public sealed class FolioEditGate(FolioEditor editor, FolioEditingServices servi
 
     public bool FormBlocks() => FormsOnly() && !FillsForm();
 
+    public bool ParagraphLocked() => ContentLocked() || FormsOnly() && !services.Controls.Forms.Fills(editor.Document, WholeParagraphs());
+
+    private DocumentRange WholeParagraphs()
+    {
+        var selection = editor.Selection;
+        var last = services.Stories.Find(editor.Document, selection.End.ParagraphId).Paragraph;
+        return new DocumentRange(new DocumentPosition(selection.Start.ParagraphId, 0), new DocumentPosition(last.Id, last.Text.Length));
+    }
+
     public bool CanComment() => !editor.ReadOnly() && services.Guard.CanComment(editor.Document);
 
     public bool RefusesComment() =>

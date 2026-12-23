@@ -67,12 +67,12 @@ internal static class Program
             startedAt);
     }
 
+    private static IActiveDisplayProbe MacProbe() => new PulseOffice.Platform.MacOS.MacActiveDisplayProbe();
+
     private static bool DisplayIsReady()
     {
         IHostSystem host = new RuntimeHostSystem();
-        IActiveDisplayProbe probe = host.IsMacOS
-            ? new PulseOffice.Platform.MacOS.MacActiveDisplayProbe()
-            : new AlwaysActiveDisplayProbe();
+        IActiveDisplayProbe probe = host.IsMacOS ? MacProbe() : new AlwaysActiveDisplayProbe();
         var gate = new DisplayReadinessGate(probe, new SystemDisplayWaitClock());
         if (!probe.HasActiveDisplay()) Log.Warning("No active display (screen off or locked); waiting for one before starting the UI");
         var outcome = gate.WaitForActiveDisplay(DisplayWaitTimeout);

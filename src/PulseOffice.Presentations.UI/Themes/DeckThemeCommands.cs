@@ -19,7 +19,7 @@ public sealed class DeckThemeCommands(
     PulseOffice.UI.Controls.Galleries.IGalleryNavigator navigator,
     ThemeMasterLookup lookup) : DeckCommandSet(context)
 {
-    private readonly Dictionary<(Theme, SlideSize), SlideMaster> _masters = [];
+    private readonly Dictionary<(Theme, SlideMaster), SlideMaster> _masters = [];
     private PulseOffice.UI.Controls.Panels.LivePreviewSession? _hover;
 
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -63,8 +63,8 @@ public sealed class DeckThemeCommands(
     private SlideMaster MasterOf(Presentation deck, ThemeChoice choice)
     {
         if (choice.Origin == ThemeOrigin.Document) return choices.Design(deck, choice).Master;
-        if (!_masters.TryGetValue((choice.Theme, deck.Size), out var master))
-            _masters[(choice.Theme, deck.Size)] = master = choices.Design(deck, choice).Master;
+        if (!_masters.TryGetValue((choice.Theme, deck.Master), out var master))
+            _masters[(choice.Theme, deck.Master)] = master = choices.Design(deck, choice).Master;
         return master;
     }
 
@@ -91,7 +91,7 @@ public sealed class DeckThemeCommands(
         _hover = new PulseOffice.UI.Controls.Panels.LivePreviewSession(t.Actions.History, texts["deck.action.theme"]);
         _hover.Show(() =>
         {
-            var design = choices.Design(t.Deck, chosen);
+            var design = Design(t, chosen, chosen.Theme);
             t.Actions.ApplyTheme(design.Theme, design.Master);
         });
     }
@@ -108,9 +108,19 @@ public sealed class DeckThemeCommands(
         if (Context.Target is not { } t || Chosen(t, key) is not { } chosen) return Task.CompletedTask;
 
         choices.Remember(t.Deck);
-        var design = choices.Design(t.Deck, chosen);
+        var design = Design(t, chosen, chosen.Theme);
         t.Actions.ApplyTheme(design.Theme, design.Master);
         return Task.CompletedTask;
+    }
+
+    private DocumentDesign Design(DeckTarget t, ThemeChoice choice, Theme theme)
+    {
+        var design = choices.Design(t.Deck, choice);
+        if (choice.Origin != ThemeOrigin.Catalog) return new DocumentDesign(theme, design.Master with { Theme = theme });
+        var current = t.Deck.Master;
+        var automatic = string.Equals(current.Name, current.Theme.Name, StringComparison.Ordinal)
+            || string.Equals(current.Name, names.Display(current.Theme), StringComparison.Ordinal);
+        return new DocumentDesign(theme, design.Master with { Theme = theme, Name = automatic ? names.Display(theme) : current.Name });
     }
 
     private async Task DialogAsync(CancellationToken ct)
@@ -127,8 +137,7 @@ public sealed class DeckThemeCommands(
 
     private void Apply(DeckTarget t, Slide? opened, Theme current, ThemeDialogChoice result, bool remember)
     {
-        var design = choices.Design(t.Deck, result.Choice);
-        var theme = design.Theme with { Fonts = result.Fonts };
+        var theme = result.Choice.Theme with { Fonts = result.Fonts };
 
         if (result.Scope == ThemeScope.CurrentSlide)
         {
@@ -138,8 +147,9 @@ public sealed class DeckThemeCommands(
         }
 
         if (remember) choices.Remember(t.Deck);
-        if (design.Theme == current && result.Fonts == current.Fonts) return;
-        t.Actions.ApplyTheme(theme, result.Choice.Origin == ThemeOrigin.Catalog ? design.Master with { Theme = theme, Name = names.Display(theme) } : design.Master with { Theme = theme });
+        if (result.Choice.Theme == current && result.Fonts == current.Fonts) return;
+        var design = Design(t, result.Choice, theme);
+        t.Actions.ApplyTheme(design.Theme, design.Master);
     }
 
     private void ApplyToSlide(DeckTarget t, Slide slide, Theme theme)

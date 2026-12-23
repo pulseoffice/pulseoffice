@@ -285,7 +285,10 @@ public sealed class DocxInlineWriter(IDirectFormatting formatting, DocxCharacter
                    + (entry.Level ?? 1).ToString(CultureInfo.InvariantCulture) + " ";
         return " XE \"" + string.Join(":", entry.Path.Select(level => level.Replace(":", "\\:", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal))) + "\" "
                + (entry.Index == "alphabetical" ? string.Empty : "\\f \"" + entry.Index + "\" ")
-               + (range is null ? string.Empty : "\\r " + range + " ");
+               + (range is null ? string.Empty : "\\r " + range + " ")
+               + (entry.MainEntry ? "\\b " : string.Empty)
+               + (entry.Italic ? "\\i " : string.Empty)
+               + (entry.SeeAlso is { Length: > 0 } see ? "\\t \"" + see.Replace("\"", "\\\"", StringComparison.Ordinal) + "\" " : string.Empty);
     }
 
     private bool Referenced(DocxWriteContext context, string name) =>

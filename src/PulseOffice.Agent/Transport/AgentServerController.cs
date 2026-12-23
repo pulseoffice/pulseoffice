@@ -54,7 +54,8 @@ public sealed class AgentServerController(
         {
             if (!preferences.Enabled)
             {
-                if (server.IsRunning) logger.LogInformation("Agent access switched off");
+                if (!server.IsRunning) return;
+                logger.LogInformation("Agent access switched off");
                 await server.StopAsync().ConfigureAwait(false);
                 return;
             }

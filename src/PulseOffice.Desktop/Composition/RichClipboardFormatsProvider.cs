@@ -5,17 +5,12 @@ using PulseOffice.Platform.Windows;
 
 namespace PulseOffice.Desktop.Composition;
 
-public sealed class RichClipboardFormatsProvider(IHostSystem host) : IRichClipboardFormatsProvider
+public sealed class RichClipboardFormatsProvider(IPlatformChoice platform) : IRichClipboardFormatsProvider
 {
-    private readonly Lazy<IRichClipboardFormats> _formats = new(() => Select(host));
+    private readonly Lazy<IRichClipboardFormats> _formats = new(() => platform.Pick<IRichClipboardFormats>(
+        () => new MacClipboardFormats(),
+        () => new WindowsClipboardFormats(),
+        () => new LinuxClipboardFormats()));
 
     public IRichClipboardFormats Current => _formats.Value;
-
-    private static IRichClipboardFormats Select(IHostSystem host)
-    {
-        if (host.IsMacOS) return new MacClipboardFormats();
-        if (host.IsWindows) return new WindowsClipboardFormats();
-
-        return new LinuxClipboardFormats();
-    }
 }

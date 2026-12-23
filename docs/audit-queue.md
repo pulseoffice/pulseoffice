@@ -8,6 +8,12 @@ a real Windows or macOS, Word, Excel or PowerPoint, another application opening 
 large enough for its own round (said in the item), unless the item says otherwise.
 
 ## Deck
+- Round 396 leftovers: dragging a section header to move the whole section (the commands move it up and down); the
+  theme dialog offers no choice of theme effects (the scheme is in the model and crosses PPTX and ODP); layout master
+  page names in ODP and layout names in PPTX are written with the standard English names, not localised (the format
+  layer has no interface texts); in master view only shapes, the shape gallery and pictures reach the master or layout
+  from the Insert tab (text box, chart, table, media, Fontwork, symbols stay disabled there); free text on a master or
+  layout cannot be typed in master view. (396)
 - Agent table description now counts the header row of Deck tables (rows, cells, merges, SetTableCell row 1 is the
   header); other agent clients that relied on the old data-only numbering were not reviewed.
 - PPTX: a filled rectangle autoshape with text and a `p:style` (no `txBox`) is read as a shape; a filled rectangle
@@ -1376,7 +1382,7 @@ preview at once.
 
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 16 since release 0.23.3 (rounds 378-393, 2026-12-23). Next release after 20.
+rule 2-quater): 20 since release 0.23.3 (rounds 378-397, 2026-12-23): patch release due. Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
@@ -1477,7 +1483,7 @@ rule 2-quater): 16 since release 0.23.3 (rounds 378-393, 2026-12-23). Next relea
 - Folio: Compare with inserted paragraphs live; paste a real table into the chart grid (isolated clipboard); style organizer and update-style-from-selection live; lists restarting or continuing across sections; the reference suite exporting our ODT chapter field as empty.
 - Deck: presenter view; handout printing; corpus SmartArt; org chart connectors; show animations beyond spin; Paste table in the chart data editor; subtitle relayout (384-6).
 - Cross-cutting: multi-window; a real input method (IBus); recent-list focus after pinning.
-- Windows: very slow first start after an install, update or new unpacked build (2026-12-23 on the VM: Avalonia set-up 54 s and the "Services" stage 153 s on the first run of a freshly unpacked build, 6 s on the second run; installed 0.23.3 took 21 s in Services right after install). Defender (MsMpEng) used more CPU than the app during that start: each assembly loaded for the first time is scanned. Look at fewer or merged assemblies loaded before the main window, deferring module composition, and measure the installed ReadyToRun build on its first start after an update.
+- Windows: very slow first start of a new build (measured 2026-12-23 on the VM with a ReadyToRun Release build of rounds 390-393, freshly unpacked): Avalonia set-up 24.6 s, then the "Services" step 56 s, all of it in the service registrations (2124 registrations, 53 assemblies loaded meanwhile, about 1 s per assembly); the provider build itself now takes 6.5 ms; the watchdog showed the interface thread responsive throughout. Total 87 s to the first frame; the next start takes about 11 s. The cost is the first load of each assembly (Windows Defender scans it). Options to study: fewer, larger assemblies on the startup path; registrations that do not load module assemblies until needed; letting the installer pre-load the assemblies once after an install or update so the scan happens before the user starts the app.
 
 ## Open after round 388 (2026-12-23)
 - Ledger and Folio OOXML connector writers still map Top/Left/Bottom/Right to sites 0-3 for every shape (`SheetShapes.SiteIndex`, `DocxConnectorCodec`); use `OoxmlConnectionSites.Index(target, site, end)` as Deck does.
@@ -1493,3 +1499,15 @@ rule 2-quater): 16 since release 0.23.3 (rounds 378-393, 2026-12-23). Next relea
 - Cross-cutting: a real printer; Folio .dotx templates and Folio print preview; a PDF/A validator.
 - The PPTX, XLSX and DOCX writers build OpenXmlCharacterGuard in their constructors instead of receiving it by injection (join of 390-393).
 - Ribbon refresh on module context changes is wired only in App.axaml.cs, so headless shell tests must call RefreshSurfaces by hand; move that wiring into the shell composition (join of 390-393).
+
+## Not covered by rounds 394-397 (2026-12-23): give to the next cycle
+- Startup (round 397-1 follow-up): still loaded before the first frame without being needed: PulseOffice.Agent (its registrations name its types; move them behind a factory when `agent.enabled` is off), System.Net.Http/Security (Google Fonts and Fontsource sources take an HttpClient when the font catalog is built), Formats.OpenXml (format descriptors; move them to PulseOffice.Formats), Data.UI and Scripting.Editor (command constructors), System.Text.Encoding.CodePages (CSV reader constructor), System.Runtime.Numerics (engineering functions); measure the first start on the Windows VM with the new "Assemblies loaded at the first frame" log line.
+- Ledger: round 390 re-checks of scenarios, lone surrogate saves, XLSX outline attributes, &Z/&F print fields, goal seek and solver with thousands; names in charts; name manager scopes; conditional formatting on large sheets.
+- Folio: master documents; OnlyOffice cross-checks; labels and envelopes in the reference suite beyond the page count.
+- Deck: items left from rounds 390-393; the round 388 table-text check; theme font changes through the theme dialog; applying a theme from a file (no command).
+- Cross-cutting: a real printer; a PDF/A validator; Folio .dotx templates; shortcut import/export live (duplicate keys may throw inside ImportAsync; conflicting imported bindings accepted); palette live in English, Spanish, French.
+
+## Round 395 (Folio) open points
+- 395-2/395-4/395-9 follow-up: section note properties, note reference runs in note bodies and file merge sources (`textFile`/`spreadsheet`, `mailingLabels`) not yet opened in Word; check with the second OOXML reader too.
+- 395-3 remainder: ODT note citations restarting per page are written as a running count (pages are known only to the layout).
+- Deck: entering text editing in a placeholder on the first key is slow (Debug), so the first typed character can be lost to the X11 keymap race with xdotool; measure in Release and make the first key cheap (2026-12-23).

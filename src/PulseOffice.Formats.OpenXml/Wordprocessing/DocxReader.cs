@@ -477,6 +477,7 @@ public sealed class DocxComposer
 
     private readonly SignatureLineImage _signatureImages;
     private readonly VectorFallback _vectors;
+    private readonly IOpenXmlCharacterGuard _characters;
 
     public DocxComposer(IDirectFormatting formatting, IDefaultStyleSheetFactory defaults)
         : this(formatting, defaults, new SignatureLineImage())
@@ -489,7 +490,14 @@ public sealed class DocxComposer
     }
 
     public DocxComposer(IDirectFormatting formatting, IDefaultStyleSheetFactory defaults, SignatureLineImage signatureImages, VectorFallback vectors)
+        : this(formatting, defaults, signatureImages, vectors, new OpenXmlCharacterGuard(new PulseOffice.Foundation.Text.XmlTextCharacters()))
     {
+    }
+
+    public DocxComposer(IDirectFormatting formatting, IDefaultStyleSheetFactory defaults, SignatureLineImage signatureImages, VectorFallback vectors, IOpenXmlCharacterGuard characters)
+    {
+        ArgumentNullException.ThrowIfNull(characters);
+        _characters = characters;
         _formatting = formatting;
         _defaults = defaults;
         _signatureImages = signatureImages;
@@ -500,7 +508,7 @@ public sealed class DocxComposer
     {
         var parts = Parts();
         return new DocxWriter(flavour, parts.Styles, parts.Numbering, parts.Writer, parts.Sections, parts.Annotations, parts.Fonts, new DocxFidelityRules(parts.Drawings, new DocxBibliography()), _values, new DocxBibliography(),
-            new DocxStoredPageStyles(parts.Sections, _defaults, new DocxCustomXmlParts()), BlockProperties());
+            new DocxStoredPageStyles(parts.Sections, _defaults, new DocxCustomXmlParts()), BlockProperties(), _characters);
     }
 
     public DocxReader Reader(DocxFlavour flavour)
@@ -531,7 +539,7 @@ public sealed class DocxComposer
             new DocxFontworkCodec(new FontworkWarps()),
             new DocxFreeformCodec(shapeStyles, vectorPaths),
             new DocxShapeCodec(shapeStyles, new PulseOffice.Drawing.Shapes.ShapePresets(), new PulseOffice.Documents.Objects.FrameChains(), new DocxTextBoxLook(shapeStyles)),
-            new DocxChartCodec(new InlineChartParts()),
+            new DocxChartCodec(new InlineChartParts(false, _characters)),
         ];
         var vmlStyles = new VmlStyle();
         var objects = new DocxObjectCodecs(
@@ -558,6 +566,6 @@ public sealed class DocxComposer
         var fonts = new DocxEmbeddedFonts(new PulseOffice.Typography.OpenType.OpenTypeReader(), new PulseOffice.Typography.OpenType.EmbeddedOpenTypeCodec(), new DocxFontObfuscation());
         var numberFormats = new DocxNumberFormats();
         return new Composition(new DocxStylesCodec(characters, paragraphs, tableStyles, tabPositions, new DocxBuiltInStyles()), new DocxNumberingCodec(_values, new DocxPictureBullets(new OoxmlImageTypes(), new VmlStyle()), numberFormats), writer, reader,
-            new DocxSectionCodec(writer, reader, _values, borders, new DocxWatermarks(_values), new DocxHeaderFooterExtent(new StyleResolver()), new DocxSectionStarts(), new UnusedHeaderVariants(new BlockTree()), numberFormats), new DocxAnnotationsCodec(writer, reader), drawings, fonts);
+            new DocxSectionCodec(writer, reader, _values, borders, new DocxWatermarks(_values), new DocxHeaderFooterExtent(new StyleResolver()), new DocxSectionStarts(), new UnusedHeaderVariants(new BlockTree()), numberFormats, new DocxNoteSettingsCodec()), new DocxAnnotationsCodec(writer, reader), drawings, fonts);
     }
 }

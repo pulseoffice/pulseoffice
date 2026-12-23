@@ -5,52 +5,32 @@ using PulseOffice.Platform.Windows;
 
 namespace PulseOffice.Desktop.Composition;
 
-public sealed class MailComposerProvider : IMailComposerProvider
+public sealed class MailComposerProvider(IPlatformChoice platform, IExecutableLocator executables, IExternalProcess processes) : IMailComposerProvider
 {
-    private readonly Lazy<IMailComposer> _composer;
+    private IMailComposer? _composer;
 
-    public MailComposerProvider(IExecutableLocator executables, IExternalProcess processes, IHostSystem host)
+    public IMailComposer Current => _composer ??= platform.Pick(
+        () => Available(new MailAppComposer(executables, processes)),
+        Mapi,
+        () => Available(new XdgMailComposer(executables, processes)));
+
+    private static IMailComposer Mapi()
     {
-        _composer = new(() => Select(executables, processes, host));
+        var mapi = new MapiMailComposer();
+        return mapi.IsAvailable ? mapi : new ShellMailComposer();
     }
 
-    public IMailComposer Current => _composer.Value;
-
-    private static IMailComposer Select(IExecutableLocator executables, IExternalProcess processes, IHostSystem host)
-    {
-        if (host.IsWindows)
-        {
-            var mapi = new MapiMailComposer();
-            return mapi.IsAvailable ? mapi : new ShellMailComposer();
-        }
-
-        IMailComposer composer = host.IsMacOS
-            ? new MailAppComposer(executables, processes)
-            : new XdgMailComposer(executables, processes);
-
-        return composer.IsAvailable ? composer : new UnavailableMailComposer();
-    }
+    private static IMailComposer Available(IMailComposer composer) => composer.IsAvailable ? composer : new UnavailableMailComposer();
 }
 
-public sealed class FileSharingProvider : IFileSharingProvider
+public sealed class FileSharingProvider(IPlatformChoice platform, ISharingProcessRunner processes, IExecutableLocator executables) : IFileSharingProvider
 {
-    private readonly Lazy<IFileSharing> _sharing;
+    private IFileSharing? _sharing;
 
-    public FileSharingProvider(ISharingProcessRunner processes, IExecutableLocator executables, IHostSystem host)
-    {
-        _sharing = new(() => Select(processes, executables, host));
-    }
+    public IFileSharing Current => _sharing ??= Available(platform.Pick<IFileSharing>(
+        () => new BluetoothExchangeSharing(processes),
+        () => new FsquirtSharing(processes),
+        () => new BluetoothSendToSharing(processes, executables)));
 
-    public IFileSharing Current => _sharing.Value;
-
-    private static IFileSharing Select(ISharingProcessRunner processes, IExecutableLocator executables, IHostSystem host)
-    {
-        IFileSharing sharing = host.IsMacOS
-            ? new BluetoothExchangeSharing(processes)
-            : host.IsWindows
-                ? new FsquirtSharing(processes)
-                : new BluetoothSendToSharing(processes, executables);
-
-        return sharing.IsAvailable ? sharing : new UnavailableFileSharing();
-    }
+    private static IFileSharing Available(IFileSharing sharing) => sharing.IsAvailable ? sharing : new UnavailableFileSharing();
 }

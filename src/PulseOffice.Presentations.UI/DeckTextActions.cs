@@ -141,8 +141,8 @@ public sealed class DeckTextActions(Presentation deck, ITextCatalog texts, DeckA
         if (before.Paragraphs.SequenceEqual(after.Paragraphs) || (before.IsEmpty && after.IsEmpty)) return;
 
         Do(texts["deck.action.notes"],
-            () => { slide.NotesText = after; deck.Raise(); },
-            () => { slide.NotesText = before; deck.Raise(); });
+            () => { slide.NotesText = after; deck.RaiseNotes(); },
+            () => { slide.NotesText = before; deck.RaiseNotes(); });
     }
 
     public void SetSlideText(Slide slide, PlaceholderRole role, string text) =>

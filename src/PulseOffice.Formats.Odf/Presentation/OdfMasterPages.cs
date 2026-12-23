@@ -17,6 +17,7 @@ internal sealed class OdfMasterPages
 
     private readonly OdfUnits _units = new();
     private readonly OdfValues _values = new();
+    private readonly OdfThemeEffects _themeEffects = new();
     private readonly PulseOffice.Drawing.Assets.ImageHeader _header = new();
 
     private readonly OdfPrintMasters _print = new();
@@ -42,7 +43,7 @@ internal sealed class OdfMasterPages
 
     public IEnumerable<XElement> NotesStyles(PulseOffice.Presentations.Presentation deck) =>
         _print.NotesStyles(deck.Masters.Select(master => master.Name)
-            .Concat(deck.Masters.SelectMany(master => master.Layouts.DistinctBy(layout => layout.Kind).Where(HasOwnPage).Select(layout => LayoutDisplayName(master, layout.Kind))))
+            .Concat(deck.Masters.SelectMany(master => master.Layouts.DistinctBy(layout => layout.Kind).Where(HasOwnPage).Select(layout => LayoutDisplayName(master, layout))))
             .Distinct(StringComparer.Ordinal), deck.NotesMaster);
 
     private string BaseName(PulseOffice.Presentations.Presentation deck, SlideMaster master) =>
@@ -52,7 +53,8 @@ internal sealed class OdfMasterPages
 
     private string LayoutPageName(string master, SlideLayout kind) => $"{master}-{kind}";
 
-    private string LayoutDisplayName(SlideMaster master, SlideLayout kind) => $"{master.Name} {kind}";
+    private string LayoutDisplayName(SlideMaster master, SlideLayoutTemplate layout) =>
+        $"{master.Name} - {(layout.HasOwnName ? layout.Name : StandardLayoutNames.Of(layout.Kind))}";
 
     public XElement MasterStyles(PulseOffice.Presentations.Presentation deck, List<XElement> automaticStyles, OdpWriteSession session)
     {
@@ -130,7 +132,7 @@ internal sealed class OdfMasterPages
                         : new XElement(masterPages[index])));
                 var page = new XElement(Style + "master-page",
                     new XAttribute(Style + "name", LayoutPageName(baseName, layout.Kind)),
-                    new XAttribute(Style + "display-name", LayoutDisplayName(master, layout.Kind)),
+                    new XAttribute(Style + "display-name", LayoutDisplayName(master, layout)),
                     new XAttribute(Style + "page-layout-name", "PL1"),
                     new XAttribute(Draw + "style-name", styleName),
                     new XAttribute(Pulse + "theme", theme.Name),
@@ -235,8 +237,8 @@ internal sealed class OdfMasterPages
             var display = (string?)page.Attribute(Style + "display-name") ?? (string?)page.Attribute(Style + "name") ?? string.Empty;
             foreach (var kind in Enum.GetValues<SlideLayout>())
             {
-                var suffix = " " + kind;
-                if (!display.EndsWith(suffix, StringComparison.Ordinal)) continue;
+                var suffix = new[] { " - " + StandardLayoutNames.Of(kind), " " + kind }.FirstOrDefault(candidate => display.EndsWith(candidate, StringComparison.Ordinal));
+                if (suffix is null) continue;
                 var prefix = display[..^suffix.Length];
                 if (all.FirstOrDefault(other => other != page && ((string?)other.Attribute(Style + "display-name") ?? (string?)other.Attribute(Style + "name")) == prefix) is { } owner
                     && (string?)owner.Attribute(Style + "name") is { } ownerName)
@@ -298,7 +300,10 @@ internal sealed class OdfMasterPages
         var decoration = Enum.TryParse<ThemeDecorationKind>((string?)page.Attribute(Pulse + "theme-decoration"), out var kind) && Enum.IsDefined(kind)
             ? kind
             : named.Decoration;
-        var stored = named with { Colors = colors, Fonts = fonts, Decoration = decoration };
+        var effects = new EffectScheme();
+        for (var index = 0; index < 3; index++)
+            effects = effects.With(index, (string?)page.Attribute(Pulse + $"theme-effect-{index + 1}") is { Length: > 0 } text ? _themeEffects.Read(text) : new ThemeEffect());
+        var stored = named with { Colors = colors, Fonts = fonts, Decoration = decoration, Effects = effects };
         return stored == named ? named : stored;
     }
 
@@ -484,11 +489,13 @@ internal sealed class OdfMasterPages
             : new MasterElements(classes.Contains("date-time"), classes.Contains("footer"), classes.Contains("page-number"));
     }
 
-    private static XAttribute[] ThemeAttributes(Theme theme) =>
+    private XAttribute[] ThemeAttributes(Theme theme) =>
     [
         new(Pulse + "theme-major-font", theme.Fonts.Major),
         new(Pulse + "theme-minor-font", theme.Fonts.Minor),
         new(Pulse + "theme-decoration", theme.Decoration.ToString()),
+        .. theme.Effects.Styles.Select((effect, index) => (effect, index)).Where(entry => !entry.effect.IsEmpty)
+            .Select(entry => new XAttribute(Pulse + $"theme-effect-{entry.index + 1}", _themeEffects.Write(entry.effect))),
     ];
 
     private XElement LoextTheme(Theme theme)

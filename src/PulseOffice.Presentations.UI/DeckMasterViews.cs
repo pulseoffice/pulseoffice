@@ -30,6 +30,8 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
 
     private readonly Design.ILayoutChoices _layouts = layouts;
 
+    private readonly DeckMasterLayoutTools _tools = new(state, host);
+
     private SlideMaster EditedMaster()
     {
         var master = _deck.MasterById(_state.EditedMasterId);
@@ -50,20 +52,28 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
     {
         var master = EditedMaster();
         var template = MasterTemplate(master);
+        var surface = new DeckMasterSurface(_actions, master, template, _state.MasterObjectScope, _masterSlides.Create("__master__", template), id => _state.MasterSelectedObjectId = id);
+        _state.MasterSurface = surface;
         var canvas = new SlideView(_renderer)
         {
-            Size = _deck.Size, DeckTheme = _deck.ThemeOfMaster(master), Master = master,
+            Size = _deck.Size, DeckTheme = _deck.ThemeOfMaster(master), Master = surface.Displayed,
             Editable = true,
         }.Sized(SlideView.PaddingProperty, m => m.SpacingLarge);
-        var shown = _masterSlides.Create("__master__", template);
+        var shown = surface.Slide;
         canvas.Fields = new PulseOffice.Presentations.SlideFieldsFactory().For(_deck, null);
         canvas.Show(shown);
         var editable = template.Placeholders.Select((placeholder, index) => (placeholder, index))
             .Where(pair => !pair.placeholder.IsChrome).Select(pair => pair.index).ToList();
         int TemplateIndex(string elementId) =>
-            shown.Elements.OfType<TextElement>().Select(element => element.Id).ToList().IndexOf(elementId) is var at && at >= 0 && at < editable.Count ? editable[at] : -1;
+            surface.PlaceholderIds.ToList().IndexOf(elementId) is var at && at >= 0 && at < editable.Count ? editable[at] : -1;
         canvas.ElementChangeRequested += (_, change) =>
         {
+            if (surface.Owns(change.Element.Id))
+            {
+                _state.MasterSelectedObjectId = change.Element.Id;
+                surface.Move(change.Element.Id, change.Bounds);
+                return;
+            }
             if (change.Element is not TextElement) return;
             var index = TemplateIndex(change.Element.Id);
             if (index >= 0) _actions.SetPlaceholderBounds(master, template.Id, index, change.Bounds);
@@ -180,17 +190,28 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
             foreach (var tool in styleTools) tool.IsEnabled = at >= 0 && !_actions.IsReadOnly;
             inkPicker.SelectedItem = at >= 0 ? colours.FirstOrDefault(choice => choice.Value == template.Placeholders[at].Seed.ColorRole) : null;
         }
+        var tools = _tools.Build(master, template, surface, canvas, PlaceholderIndex);
         canvas.SelectionChanged += (_, _) =>
         {
             _state.MasterPlaceholderIndex = PlaceholderIndex() is var at && at >= 0 ? at : null;
+            _state.MasterSelectedObjectId = canvas.SelectedElement is { } chosen && surface.Owns(chosen.Id) ? chosen.Id : null;
             Enable();
+            tools.Refresh();
         };
-        if (_state.MasterPlaceholderIndex is { } kept && editable.IndexOf(kept) is var position && position >= 0
-            && shown.Elements.OfType<TextElement>().ElementAtOrDefault(position) is { } reselected)
+        if (_state.MasterSelectedObjectId is { } keptObject && shown.Find(keptObject) is { } placedObject)
+            canvas.EnsureSelected(placedObject);
+        else if (_state.MasterPlaceholderIndex is { } kept && editable.IndexOf(kept) is var position && position >= 0
+            && surface.PlaceholderIds.ElementAtOrDefault(position) is { } keptId && shown.Find(keptId) is { } reselected)
             canvas.EnsureSelected(reselected);
         Enable();
+        tools.Refresh();
         canvas.AddHandler(InputElement.KeyDownEvent, (_, e) =>
         {
+            if (e.Key is Key.Delete or Key.Back && e.KeyModifiers == KeyModifiers.None && tools.DeleteSelected())
+            {
+                e.Handled = true;
+                return;
+            }
             if ((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) == 0 || e.KeyModifiers.HasFlag(KeyModifiers.Alt)) return;
             if (e.Key == Key.B) Restyle(seed => seed with { Bold = !seed.Bold });
             else if (e.Key == Key.I) Restyle(seed => seed with { Italic = !seed.Italic });
@@ -207,6 +228,7 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
             Labelled(_texts["deck.master.layout"], layoutPicker),
             custom ? Labelled(_texts["deck.master.layoutName"], nameBox) : null,
             new StackPanel { Orientation = Orientation.Horizontal, Children = { duplicate, delete } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
+            tools.Bar,
             Labelled(_texts["deck.master.backgroundColour"], backgroundPicker));
 
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };

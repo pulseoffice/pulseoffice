@@ -5,7 +5,7 @@ using PulseOffice.Platform.Windows;
 
 namespace PulseOffice.Desktop.Composition;
 
-public sealed class SecretVaultProvider(IHostSystem host, IExternalProcess processes, IExecutableResolver executables) : ISecretVaultProvider
+public sealed class SecretVaultProvider(IPlatformChoice platform, IHostSystem host, IExternalProcess processes, IExecutableResolver executables) : ISecretVaultProvider
 {
     private ISecretVault? _vault;
 
@@ -13,12 +13,13 @@ public sealed class SecretVaultProvider(IHostSystem host, IExternalProcess proce
 
     private ISecretVault Select()
     {
-        ISecretVault vault = host.IsMacOS
-            ? new KeychainSecretVault(processes, executables)
-            : host.IsWindows
-                ? new CredentialManagerVault()
-                : new SecretToolVault(processes, executables);
+        var vault = platform.Pick<ISecretVault>(
+            () => new KeychainSecretVault(processes, executables),
+            CredentialManager,
+            () => new SecretToolVault(processes, executables));
 
         return vault.IsAvailable ? vault : new SessionSecretVault();
     }
+
+    private ISecretVault CredentialManager() => host.IsWindows ? new CredentialManagerVault() : new SessionSecretVault();
 }

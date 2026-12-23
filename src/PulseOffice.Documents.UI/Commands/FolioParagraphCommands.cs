@@ -39,17 +39,17 @@ public sealed class FolioParagraphCommands(IActiveFolioContext context) : FolioC
         .. _aligns.Select(Align),
         .. _directions.Select(Direction),
         .. _lists.Select(List),
-        Action(Editing("folio.paragraph.indentMore"), editor => Indent(editor, IndentStep)),
-        Action(Editing("folio.paragraph.indentLess") with
+        Action(ParagraphEditing("folio.paragraph.indentMore"), editor => Indent(editor, IndentStep)),
+        Action(ParagraphEditing("folio.paragraph.indentLess") with
         {
-            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && ((editor.EffectiveParagraph().MarginLeft ?? 0) > 0 || editor.CurrentParagraph().ListStyleName is not null),
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ParagraphLocked() && ((editor.EffectiveParagraph().MarginLeft ?? 0) > 0 || editor.CurrentParagraph().ListStyleName is not null),
         }, editor => Indent(editor, -IndentStep)),
-        Action(Editing("folio.paragraph.spacingMore"), editor => Space(editor, SpacingStep)),
-        Action(Editing("folio.paragraph.spacingLess") with
+        Action(ParagraphEditing("folio.paragraph.spacingMore"), editor => Space(editor, SpacingStep)),
+        Action(ParagraphEditing("folio.paragraph.spacingLess") with
         {
-            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && editor.EffectiveParagraph() is { } p && p.SpaceBefore + p.SpaceAfter > 0,
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ParagraphLocked() && editor.EffectiveParagraph() is { } p && p.SpaceBefore + p.SpaceAfter > 0,
         }, editor => Space(editor, -SpacingStep)),
-        Action(Editing("folio.paragraph.border") with
+        Action(ParagraphEditing("folio.paragraph.border") with
         {
             CheckedWhen = _ => Editor is { } editor && Bordered(editor),
         }, editor =>
@@ -57,18 +57,18 @@ public sealed class FolioParagraphCommands(IActiveFolioContext context) : FolioC
             var on = !Bordered(editor);
             Paragraph(editor, new ParagraphProperties { Borders = on ? BoxBorders.Uniform(new BorderLine(0.5, BorderColour), 4) : new BoxBorders() });
         }),
-        Action(Editing("folio.paragraph.keepWithNext") with
+        Action(ParagraphEditing("folio.paragraph.keepWithNext") with
         {
             CheckedWhen = _ => Editor?.EffectiveParagraph().KeepWithNext == true,
         }, editor => Paragraph(editor, new ParagraphProperties { KeepWithNext = editor.EffectiveParagraph().KeepWithNext != true })),
-        Action(Editing("folio.paragraph.pageBreakBefore") with
+        Action(ParagraphEditing("folio.paragraph.pageBreakBefore") with
         {
             CheckedWhen = _ => Editor?.EffectiveParagraph().PageBreakBefore == true,
         }, editor => Paragraph(editor, new ParagraphProperties { PageBreakBefore = editor.EffectiveParagraph().PageBreakBefore != true })),
     ];
 
     private CommandDefinition Align((string Id, TextAlign Align, string Gesture) entry) =>
-        Action(Editing(entry.Id) with
+        Action(ParagraphEditing(entry.Id) with
         {
             DefaultGesture = entry.Gesture,
             CheckedWhen = _ => Editor is { } editor && editor.EffectiveParagraph() is var effective && effective.Align == Physical(effective, entry.Align),
@@ -77,13 +77,13 @@ public sealed class FolioParagraphCommands(IActiveFolioContext context) : FolioC
     private TextAlign Physical(TextParagraph effective, TextAlign align) => _mirroring.Physical(align, effective.Direction);
 
     private CommandDefinition Direction((string Id, TextDirection Direction) entry) =>
-        Action(Editing(entry.Id) with
+        Action(ParagraphEditing(entry.Id) with
         {
             CheckedWhen = _ => Editor is { } editor && (editor.EffectiveParagraph().Direction ?? TextDirection.LeftToRight) == entry.Direction,
         }, editor => Paragraph(editor, new ParagraphProperties { Direction = entry.Direction }));
 
     private CommandDefinition List((string Id, string ListStyle) entry) =>
-        Action(Editing(entry.Id) with
+        Action(ParagraphEditing(entry.Id) with
         {
             CheckedWhen = _ => Editor?.EffectiveParagraph().ListStyleName == entry.ListStyle,
         }, editor =>

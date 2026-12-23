@@ -6,29 +6,11 @@ namespace PulseOffice.Formats.OpenXml.Wordprocessing;
 
 public sealed record DocxFlavour(TextDocumentFormat Format, WordprocessingDocumentType Type)
 {
-    public static readonly DocxFlavour Document = new(new TextDocumentFormat
-    {
-        Id = "docx",
-        DisplayName = "Word Document",
-        Extensions = [".docx"],
-        MimeType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    }, WordprocessingDocumentType.Document);
+    public static readonly DocxFlavour Document = new(OoxmlFormats.Document, WordprocessingDocumentType.Document);
 
-    public static readonly DocxFlavour Template = new(new TextDocumentFormat
-    {
-        Id = "dotx",
-        DisplayName = "Word Template",
-        Extensions = [".dotx"],
-        MimeType = "application/vnd.openxmlformats-officedocument.wordprocessingml.template",
-    }, WordprocessingDocumentType.Template);
+    public static readonly DocxFlavour Template = new(OoxmlFormats.DocumentTemplate, WordprocessingDocumentType.Template);
 
-    public static readonly DocxFlavour MacroEnabled = new(new TextDocumentFormat
-    {
-        Id = "docm",
-        DisplayName = "Word Macro-Enabled Document",
-        Extensions = [".docm"],
-        MimeType = "application/vnd.ms-word.document.macroEnabled.12",
-    }, WordprocessingDocumentType.MacroEnabledDocument);
+    public static readonly DocxFlavour MacroEnabled = new(OoxmlFormats.MacroEnabledDocument, WordprocessingDocumentType.MacroEnabledDocument);
 }
 
 public sealed class DocxValues

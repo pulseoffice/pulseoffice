@@ -104,15 +104,16 @@ public sealed class FolioProofing(ISpellChecker checker, IGrammarChecker grammar
         var marks = new List<ProofMark>();
         var text = paragraph.Text;
         var controls = ControlMarks(document, paragraphId);
-        IReadOnlyList<int> breaks = [.. controls.Select(mark => mark.Offset).Distinct().Order()];
-        var placeholders = Placeholders(controls);
+        var fields = FieldRanges(paragraph);
+        IReadOnlyList<int> breaks = [.. controls.Select(mark => mark.Offset).Concat(fields.SelectMany(range => new[] { range.Start, range.End })).Distinct().Order()];
+        IReadOnlyList<(int Start, int End)> skipped = [.. Placeholders(controls), .. fields];
         foreach (var segment in segments.Segments(document, paragraph))
         {
             if (segment.Language == FolioLanguages.NoProofing || segment.End <= segment.Start) continue;
             var language = segment.Language ?? document.Language;
             foreach (var (start, end) in Pieces(segment.Start, Math.Min(segment.End, text.Length), breaks))
             {
-                if (placeholders.Any(range => start >= range.Start && end <= range.End)) continue;
+                if (skipped.Any(range => start >= range.Start && end <= range.End)) continue;
                 var piece = text[start..end];
                 marks.AddRange(Mistakes(piece, language)
                     .Where(word => !_ignores.Ignores(text, new WordSpan(start + word.Start, word.Length, word.Text), paragraphId))
@@ -133,6 +134,18 @@ public sealed class FolioProofing(ISpellChecker checker, IGrammarChecker grammar
         {
             return [];
         }
+    }
+
+    private IReadOnlyList<(int Start, int End)> FieldRanges(TextParagraph paragraph)
+    {
+        var ranges = new List<(int Start, int End)>();
+        var offset = 0;
+        foreach (var run in paragraph.Runs)
+        {
+            if (run.Field != TextFieldKind.None && run.Text.Length > 0) ranges.Add((offset, offset + run.Text.Length));
+            offset += run.Text.Length;
+        }
+        return ranges;
     }
 
     private IReadOnlyList<(int Start, int End)> Placeholders(IReadOnlyList<PulseOffice.Documents.Marks.ContentControlMark> marks) =>

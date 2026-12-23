@@ -330,10 +330,11 @@ public sealed class DocxWriter : ITextDocumentWriter
 
     public DocxWriter(DocxFlavour flavour, DocxStylesCodec styles, DocxNumberingCodec numbering, DocxBlockWriter blocks,
         DocxSectionCodec sections, DocxAnnotationsCodec annotations, DocxEmbeddedFonts fonts, DocxFidelityRules fidelity, DocxValues values, DocxBibliography bibliography,
-        DocxStoredPageStyles storedPages, DocxBlockProperties blockProperties)
+        DocxStoredPageStyles storedPages, DocxBlockProperties blockProperties, IOpenXmlCharacterGuard characters)
     {
+        ArgumentNullException.ThrowIfNull(characters);
         _storedPages = storedPages;
-        _characters = new OpenXmlCharacterGuard();
+        _characters = characters;
         _blockProperties = blockProperties;
         _bibliography = bibliography;
         _values = values;

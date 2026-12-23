@@ -10,10 +10,11 @@ public sealed class LegacyDesktopIntegrationCleanupProvider(
     IEnvironmentVariables environment,
     IExternalProcess processes,
     IUserDataPaths paths,
-    ILogger<LinuxLegacyDesktopIntegrationCleanup> logger)
+    ILoggerFactory loggers)
 {
     public ILegacyDesktopIntegrationCleanup Select() =>
-        host.IsLinux
-            ? new LinuxLegacyDesktopIntegrationCleanup(environment, processes, paths.ConfigurationDirectory, logger)
-            : new NoLegacyDesktopIntegrationCleanup();
+        host.IsLinux ? Linux() : new NoLegacyDesktopIntegrationCleanup();
+
+    private ILegacyDesktopIntegrationCleanup Linux() =>
+        new LinuxLegacyDesktopIntegrationCleanup(environment, processes, paths.ConfigurationDirectory, loggers.CreateLogger<LinuxLegacyDesktopIntegrationCleanup>());
 }

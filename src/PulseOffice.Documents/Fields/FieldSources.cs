@@ -222,11 +222,16 @@ public sealed class ReferenceFieldSource(IBookmarkCatalog bookmarks, IStoryCatal
             return new FieldValue(words.MissingReference);
         var target = stories.Find(context.Document, bookmark.ParagraphId).Paragraph;
         var format = run.FieldDetail?.Format ?? ReferenceFormats.Text;
-        return new FieldValue(Show(target, bookmark.Offset, format, context)
-            ?? (format is ReferenceFormats.Page or ReferenceFormats.Number or ReferenceFormats.NumberFullContext or ReferenceFormats.NumberNoContext or ReferenceFormats.Chapter
-                ? run.Text
-                : bookmarks.TextOf(context.Document, bookmark)));
+        return new FieldValue(Show(target, bookmark.Offset, format, context) ?? Unresolved(run, target, format, context, bookmark));
     }
+
+    private string Unresolved(TextRun run, ParagraphBlock target, string format, FieldContext context, BookmarkEntry bookmark) => format switch
+    {
+        ReferenceFormats.Number or ReferenceFormats.NumberFullContext or ReferenceFormats.NumberNoContext =>
+            context.Facts.PageOf(target.Id) is null ? run.Text : string.Empty,
+        ReferenceFormats.Page or ReferenceFormats.Chapter => run.Text,
+        _ => bookmarks.TextOf(context.Document, bookmark),
+    };
 
     public string Preview(ParagraphBlock target, string format, FieldContext context)
     {

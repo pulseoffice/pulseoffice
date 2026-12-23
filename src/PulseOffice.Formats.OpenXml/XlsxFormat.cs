@@ -67,12 +67,17 @@ public sealed class XlsxSpreadsheetReader(SpreadsheetFormat format) : ISpreadshe
     public OperationResult<Workbook> Read(Stream stream) => _reader.Read(stream);
 }
 
-public sealed class XlsxSpreadsheetWriter(SignatureLineImage signatureImages, VectorFallback vectors, bool template, DrawingML.IDrawingNumberSchemes numbers) : ISpreadsheetWriter
+public sealed class XlsxSpreadsheetWriter(SignatureLineImage signatureImages, VectorFallback vectors, bool template, DrawingML.IDrawingNumberSchemes numbers, IOpenXmlCharacterGuard characters) : ISpreadsheetWriter
 {
-    private readonly XlsxWriter _writer = new(signatureImages, vectors);
+    private readonly XlsxWriter _writer = new(signatureImages, vectors, characters);
+
+    public XlsxSpreadsheetWriter(SignatureLineImage signatureImages, VectorFallback vectors, bool template, IOpenXmlCharacterGuard characters)
+        : this(signatureImages, vectors, template, new DrawingML.DrawingNumberSchemes(), characters)
+    {
+    }
 
     public XlsxSpreadsheetWriter(SignatureLineImage signatureImages, VectorFallback vectors, bool template)
-        : this(signatureImages, vectors, template, new DrawingML.DrawingNumberSchemes())
+        : this(signatureImages, vectors, template, new OpenXmlCharacterGuard(new PulseOffice.Foundation.Text.XmlTextCharacters()))
     {
     }
 

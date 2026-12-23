@@ -41,6 +41,38 @@ public sealed record FontScheme
     public string Minor { get; init; } = "Inter";
 }
 
+public sealed record ThemeEffect
+{
+    public PulseOffice.Drawing.Shapes.ShapeShadow Shadow { get; init; } = PulseOffice.Drawing.Shapes.ShapeShadow.Default;
+
+    public PulseOffice.Drawing.Shapes.ShapeGlow Glow { get; init; } = PulseOffice.Drawing.Shapes.ShapeGlow.Default;
+
+    public PulseOffice.Foundation.Units.Twip SoftEdge { get; init; } = PulseOffice.Foundation.Units.Twip.Zero;
+
+    public bool IsEmpty => !Shadow.Enabled && !Glow.Enabled && SoftEdge.Value <= 0;
+}
+
+public sealed record EffectScheme
+{
+    public ThemeEffect Subtle { get; init; } = new();
+
+    public ThemeEffect Moderate { get; init; } = new();
+
+    public ThemeEffect Intense { get; init; } = new();
+
+    public IReadOnlyList<ThemeEffect> Styles => [Subtle, Moderate, Intense];
+
+    public bool IsEmpty => Subtle.IsEmpty && Moderate.IsEmpty && Intense.IsEmpty;
+
+    public EffectScheme With(int index, ThemeEffect effect) => index switch
+    {
+        0 => this with { Subtle = effect },
+        1 => this with { Moderate = effect },
+        2 => this with { Intense = effect },
+        _ => this,
+    };
+}
+
 public enum ThemeDecorationKind
 {
     None,
@@ -65,6 +97,8 @@ public sealed record Theme : ITextTheme
     public ColorScheme Colors { get; init; } = new();
 
     public FontScheme Fonts { get; init; } = new();
+
+    public EffectScheme Effects { get; init; } = new();
 
     public uint Resolve(ColorRole role) => Colors.Resolve(role);
 

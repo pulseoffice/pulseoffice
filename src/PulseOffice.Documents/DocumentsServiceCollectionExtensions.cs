@@ -50,6 +50,8 @@ public static class DocumentsServiceCollectionExtensions
         services.AddSingleton<Fields.IFieldValueSource, Fields.VariableFieldSource>();
         services.AddSingleton<Fields.IFieldValueSource, Fields.ConditionalFieldSource>();
         services.TryAddSingleton<Fields.ISequenceNumerals, Fields.SequenceNumerals>();
+        services.AddSingleton<Annotations.INoteCitations, Annotations.NoteCitations>();
+        services.AddSingleton<Indexes.IIndexMarking, Indexes.IndexMarking>();
         services.AddSingleton<Fields.IFieldValueSource, Fields.SequenceFieldSource>();
         services.AddSingleton<Fields.IFieldValueSource, Fields.ChapterFieldSource>();
         services.AddSingleton<Fields.IFieldValueSource, Fields.PageFieldSource>();

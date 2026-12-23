@@ -276,7 +276,7 @@ internal sealed class OdtInlineReader(
         if (local.EndsWith("-start", StringComparison.Ordinal))
         {
             var entry = (string?)element.Attribute(Pt + "entry");
-            builder.Marks.Add(new IndexEntryMark(builder.Length, entry ?? string.Empty, MarkEdge.Start) { Index = index, Key1 = Key(element, "key1"), Key2 = Key(element, "key2"), Level = level });
+            builder.Marks.Add(Emphasis(new IndexEntryMark(builder.Length, entry ?? string.Empty, MarkEdge.Start) { Index = index, Key1 = Key(element, "key1"), Key2 = Key(element, "key2"), Level = level }, element));
             if (entry is null) context.OpenIndexMarks[id] = (paragraphId, builder.Length, index);
         }
         else if (local.EndsWith("-end", StringComparison.Ordinal))
@@ -289,7 +289,7 @@ internal sealed class OdtInlineReader(
                 var position = builder.Marks.IndexOf(start);
                 builder.Marks[position] = start with { Entry = entry };
             }
-            builder.Marks.Add(new IndexEntryMark(builder.Length, entry, MarkEdge.End) { Index = index, Key1 = start?.Key1, Key2 = start?.Key2, Level = start?.Level });
+            builder.Marks.Add(new IndexEntryMark(builder.Length, entry, MarkEdge.End) { Index = index, Key1 = start?.Key1, Key2 = start?.Key2, Level = start?.Level, MainEntry = start?.MainEntry ?? false, Italic = start?.Italic ?? false, SeeAlso = start?.SeeAlso });
         }
         else
         {
@@ -300,10 +300,17 @@ internal sealed class OdtInlineReader(
                 value = keys[^1];
                 keys.RemoveAt(keys.Count - 1);
             }
-            builder.Marks.Add(new IndexEntryMark(builder.Length, value, MarkEdge.Point) { Index = index, Key1 = keys.Count > 0 ? keys[0] : null, Key2 = keys.Count > 1 ? keys[1] : null, Level = level });
+            builder.Marks.Add(Emphasis(new IndexEntryMark(builder.Length, value, MarkEdge.Point) { Index = index, Key1 = keys.Count > 0 ? keys[0] : null, Key2 = keys.Count > 1 ? keys[1] : null, Level = level }, element));
         }
         return true;
     }
+
+    private IndexEntryMark Emphasis(IndexEntryMark mark, XElement element) => mark with
+    {
+        MainEntry = (string?)element.Attribute(Text + "main-entry") == "true" || (string?)element.Attribute(Pt + "main-entry") == "true",
+        Italic = (string?)element.Attribute(Pt + "italic-page") == "true",
+        SeeAlso = (string?)element.Attribute(Pt + "see-also") is { Length: > 0 } see ? see : null,
+    };
 
     private string? Key(XElement element, string name) => (string?)element.Attribute(Text + name) is { } key && key.Trim() is { Length: > 0 } trimmed ? trimmed : null;
 

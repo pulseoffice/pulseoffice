@@ -92,7 +92,10 @@ internal sealed class PptxSlideWriter(
                     var occurrence = occurrences.GetValueOrDefault(textElement.Text.Role);
                     occurrences[textElement.Text.Role] = occurrence + 1;
                     var layoutSlot = textElement.Text.Role == PlaceholderRole.Free ? null : layoutTemplate.SlotFor(textElement.Text.Role, occurrence);
-                    var shape = _visibility.Write(_rotation.Write(text.Build(id, textElement, session.Deck.Theme, new PptxSlideRunLinks(part, session), layoutSlot), textElement), textElement);
+                    var inherited = layoutSlot is null ? null : new LayoutPlaceholder(
+                        layoutTemplate.PlaceholderFor(textElement.Text.Role, occurrence)!, layoutSlot,
+                        slide.Groups.Any(group => group.Members.Contains(textElement.Id, StringComparer.Ordinal)));
+                    var shape = _visibility.Write(_rotation.Write(text.Build(id, textElement, session.Deck.Theme, new PptxSlideRunLinks(part, session), inherited), textElement), textElement);
                     if (slide.Interaction(textElement.Id) is { } interaction)
                         interactions.Apply(shape.NonVisualShapeProperties!.NonVisualDrawingProperties!, interaction, part, session);
                     tree.Append(shape);

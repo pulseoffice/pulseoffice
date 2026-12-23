@@ -17,6 +17,7 @@ public sealed class DeckActions
     private readonly DeckDesignActions _design;
     private readonly DeckShowActions _show;
     private readonly DeckLayoutActions _layouts;
+    private readonly DeckSectionActions _sections;
 
     public DeckActions(
         Presentation deck, UndoStack history, ISlideFactory slides, ITextCatalog texts, Func<bool>? readOnly = null,
@@ -40,9 +41,12 @@ public sealed class DeckActions
         _text = new DeckTextActions(deck, texts, _recorder, textSplice, new ParagraphLineMerge(textSplice), new DeckElementTextRewrite(), new OutlinePlaceholders());
         _design = new DeckDesignActions(deck, texts, _recorder, styleRelinker ?? new GraphicStyleRelinker());
         _layouts = new DeckLayoutActions(deck, history, texts, _recorder, slides, layoutCatalog ?? new SlideLayoutCatalog(), _slides, _design);
+        _sections = new DeckSectionActions(deck, history, texts, _recorder, _slides, new SectionReordering(), new SlideSections());
     }
 
     public DeckLayoutActions Layouts => _layouts;
+
+    public DeckSectionActions Sections => _sections;
 
     public bool IsReadOnly => _recorder.IsReadOnly;
 
@@ -361,6 +365,13 @@ public sealed class DeckActions
 
     public void SetNotes(Slide slide, PulseOffice.Text.Rich.RichText notes) =>
         _text.SetNotes(slide, notes);
+
+    public void TypeNotes(Slide slide, PulseOffice.Text.Rich.RichText notes, IUndoMergeKey typing)
+    {
+        if (IsReadOnly) return;
+        using var transaction = _history.BeginTransaction(_texts["deck.action.notes"], typing);
+        _text.SetNotes(slide, notes);
+    }
 
     public void SetSlideText(Slide slide, PlaceholderRole role, string text) =>
         _text.SetSlideText(slide, role, text);

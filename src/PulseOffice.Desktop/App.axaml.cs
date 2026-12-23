@@ -69,7 +69,8 @@ public partial class App : Application
             _services = Launch.Stepped ? await Task.Run(BuildServices) : BuildServices();
             progress.Enter(StartupStep.Settings);
             await Launch.YieldAsync();
-            ComposeSettings();
+            var startup = new ShellStartup(_services);
+            startup.ApplySettings(LogDetail);
             var composition = new ShellComposition(_services);
             var registry = composition.Start();
             foreach (var stage in composition.Stages)
@@ -78,10 +79,11 @@ public partial class App : Application
                 await Launch.YieldAsync();
                 stage.Register(registry);
             }
-            StartServices(registry);
+            startup.StartServices(registry);
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => ReportMissingTexts(registry), Avalonia.Threading.DispatcherPriority.Background);
             progress.Enter(StartupStep.MainWindow);
             await Launch.YieldAsync();
-            var window = ComposeMainWindow(desktop, registry);
+            var window = ComposeMainWindow(desktop, registry, startup);
             progress.Enter(StartupStep.FirstFrame);
             await Launch.YieldAsync();
             desktop.MainWindow = window;
@@ -102,11 +104,13 @@ public partial class App : Application
         progress.Abandon();
     }
 
-    private static void WatchFirstFrame(Avalonia.Controls.Window window, IStartupProgress progress)
+    private void WatchFirstFrame(Avalonia.Controls.Window window, IStartupProgress progress)
     {
         window.Opened += (_, _) => window.RequestAnimationFrame(_ => window.RequestAnimationFrame(_ =>
         {
             progress.Finish();
+            var loaded = AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetName().Name).Order(StringComparer.Ordinal).ToList();
+            StartupLogger.LogInformation("Assemblies loaded at the first frame: {Count}: {Names}", loaded.Count, string.Join(", ", loaded));
             window.Activate();
         }));
     }
@@ -143,92 +147,15 @@ public partial class App : Application
         }
     }
 
-    private void ComposeSettings()
+    private ShellWindow ComposeMainWindow(IClassicDesktopStyleApplicationLifetime desktop, CommandRegistry registry, ShellStartup startup)
     {
         var services = _services!;
-        ApplyThemeFromSettings(services);
-        ApplyDensityFromSettings(services);
-        ApplyLogDetailFromSettings(services);
-        _ = services.GetRequiredService<LanguageCoordinator>();
-        services.GetRequiredService<IInterfaceCultureFollower>().Start();
-        _ = services.GetRequiredService<PulseOffice.UI.Controls.Services.IAutoCorrectPreferences>();
-        _ = services.GetRequiredService<PulseOffice.UI.Controls.Popovers.IMenuRoom>();
-    }
-
-    private void StartServices(CommandRegistry registry)
-    {
-        var services = _services!;
-        services.GetRequiredService<PulseOffice.UI.Controls.Text.ITextEditingMenuTexts>().Attach(Resources);
-        services.GetRequiredService<PulseOffice.Shell.SignatureStatusIndicator>().Start();
-        services.GetRequiredService<PulseOffice.Shell.FormDesignModeOnOpen>().Start();
-        services.GetRequiredService<PulseOffice.Shell.ReadOnlyOnOpen>().Start();
-        services.GetRequiredService<PulseOffice.Shell.RangeLinkRefresher>().Start();
-        services.GetRequiredService<PulseOffice.UI.Controls.Fonts.IMissingFontSubstitution>().Apply();
-        _ = services.GetRequiredService<DocumentFontRegistrar>();
-        services.GetRequiredService<PulseOffice.Sheets.UI.ExternalData.ExternalLinkAutoRefresh>().Start();
-        _ = services.GetRequiredService<PulseOffice.UI.Controls.Fonts.IFontActivation>().WarmUpAsync();
-
-        var customized = services.GetRequiredService<PulseOffice.UI.Commands.Shortcuts.IShortcutCustomization>().ApplySaved();
-        if (customized > 0)
-            services.GetRequiredService<ILoggerFactory>().CreateLogger<App>().LogInformation("Custom shortcuts applied: {Count}", customized);
-
-        Avalonia.Threading.Dispatcher.UIThread.Post(() => ReportMissingTexts(registry), Avalonia.Threading.DispatcherPriority.Background);
-    }
-
-    private ShellWindow ComposeMainWindow(IClassicDesktopStyleApplicationLifetime desktop, CommandRegistry registry)
-    {
-        var services = _services!;
-        var recent = new RecentDocumentsCoordinator(
-            services.GetRequiredService<IRecentDocuments>(),
-            registry,
-            path => services.GetRequiredService<PulseOffice.Shell.IDocumentOpenRouter>().OpenAsync(path),
-            services.GetRequiredService<PulseOffice.Shell.IMissingRecentPrompt>(),
-            new PulseOffice.Shell.RecentFileProbe(),
-            () => services.GetRequiredService<PulseOffice.Shell.IDocumentWorkspace>().Active?.Path);
-
         var window = services.GetRequiredService<ShellWindow>();
-        var windows = services.GetRequiredService<IShellWindowHost>();
-
-        void RefreshWindows()
-        {
-            if (_closing) return;
-            foreach (var shown in windows.Windows.OfType<ShellWindow>()) shown.RefreshSurfaces();
-        }
-
-        recent.CommandsChanged += (_, _) => RefreshWindows();
-        registry.BindingsChanged += (_, _) => RefreshWindows();
-        services.GetRequiredService<PulseOffice.Shell.CommandExecutor>().Executed += (_, _) =>
-        {
-            if (_closing) return;
-            Avalonia.Threading.Dispatcher.UIThread.Post(RefreshWindows);
-        };
-
-        services.GetRequiredService<PulseOffice.Presentations.UI.IActiveDeckContext>().Changed +=
-            (_, _) =>
-            {
-                if (_closing) return;
-                Avalonia.Threading.Dispatcher.UIThread.Post(RefreshWindows);
-            };
-
-        window.UpdateForContext(new CommandContext(
-            ModuleKind.Shell, SelectionKind.None, DocumentState.None));
-
+        startup.AttachWindow(window);
         var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger<App>();
 
-        services.GetRequiredService<PulseOffice.Shell.IRunMarker>().Begin();
-        _ = services.GetRequiredService<AutosaveCoordinator>();
-        services.GetRequiredService<PulseOffice.Agent.UI.IAgentStatusIndicator>().Start();
-        services.GetRequiredService<PulseOffice.Agent.Transport.IAgentServerController>().Start();
-        services.GetRequiredService<IInterfaceFaultGuard>().Attach(Avalonia.Threading.Dispatcher.UIThread);
-        services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IScrollBarAutomationNames>().Attach();
-        services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IContentAutomationNames>().Attach();
-        services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IStepButtonAutomationNames>().Attach();
-        services.GetRequiredService<PulseOffice.UI.Controls.Services.IContextMenuKeyRouting>().Attach();
         var recovery = services.GetRequiredService<RecoveryCoordinator>();
-
-        logger.LogInformation("Registered commands: {Count}", registry.All.Count);
         var arrivals = services.GetRequiredService<PulseOffice.Shell.IDocumentArrivals>();
-        services.GetRequiredService<IShellWindowWiring>().Attach(window);
         arrivals.ExpectStartup(desktop.Args ?? []);
         if (arrivals.StartupPending) window.HoldWelcome();
         _arrivalsReady.TrySetResult(arrivals);
@@ -281,8 +208,6 @@ public partial class App : Application
             }
         };
 
-        services.GetRequiredService<WindowPlacementCoordinator>().Attach(window);
-
         var quit = services.GetRequiredService<QuitCoordinator>();
         var shutDown = new LifetimeQuitTarget(desktop);
 
@@ -292,6 +217,7 @@ public partial class App : Application
         desktop.Exit += (_, _) =>
         {
             _closing = true;
+            startup.Surfaces.Stop();
             exit.Run();
         };
         return window;
@@ -371,61 +297,5 @@ public partial class App : Application
             logger.LogWarning(
                 "Menu, ribbon or context groups without a translated title ({Count}): {Keys}",
                 missingStructure.Count, string.Join(", ", missingStructure));
-    }
-
-    private void ApplyLogDetailFromSettings(IServiceProvider services)
-    {
-        if (LogDetail is not { } detail) return;
-        var settings = services.GetRequiredService<ISettingsService>();
-        settings.Changed += (_, e) =>
-        {
-            if (e.Key == ShellSettingKeys.LogLevel) detail.Apply(settings.Get<string>(ShellSettingKeys.LogLevel));
-        };
-        detail.Apply(settings.Get<string>(ShellSettingKeys.LogLevel));
-    }
-
-    private void ApplyDensityFromSettings(IServiceProvider services)
-    {
-        var density = services.GetRequiredService<IDensityService>();
-        var settings = services.GetRequiredService<ISettingsService>();
-
-        void Apply() => density.Apply(settings.Get<string>(ShellSettingKeys.Density) switch
-        {
-            "comfortable" => InterfaceDensity.Comfortable,
-            "touch" => InterfaceDensity.Touch,
-            _ => InterfaceDensity.Compact,
-        });
-
-        settings.Changed += (_, e) =>
-        {
-            if (e.Key == ShellSettingKeys.Density) Apply();
-        };
-
-        Apply();
-    }
-
-    private void ApplyThemeFromSettings(IServiceProvider services)
-    {
-        var theme = services.GetRequiredService<IThemeService>();
-        var settings = services.GetRequiredService<ISettingsService>();
-
-        theme.ThemeChanged += (_, _) => Palette.Apply(this, theme.Variant);
-
-        void Apply() => theme.Apply(settings.Get<string>(ShellSettingKeys.Theme) switch
-        {
-            "light" => ThemePreference.Light,
-            "dark" => ThemePreference.Dark,
-            "highContrast" => ThemePreference.HighContrast,
-
-            _ => ThemePreference.System,
-        });
-
-        settings.Changed += (_, e) =>
-        {
-            if (e.Key == ShellSettingKeys.Theme) Apply();
-        };
-
-        Apply();
-        Palette.Apply(this, theme.Variant);
     }
 }

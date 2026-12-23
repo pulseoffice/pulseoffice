@@ -1,6 +1,7 @@
 using PulseOffice.Document.Commands;
 using PulseOffice.Localization;
 using PulseOffice.Presentations;
+using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
@@ -127,6 +128,45 @@ public sealed class DeckLayoutActions(
                 foreach (var (before, after) in moved) deck.ReplaceAt(deck.IndexOf(after), before);
                 deck.Raise();
             });
+    }
+
+    public SlideLayoutTemplate? NewLayout(SlideMaster master, string name)
+    {
+        if (recorder.IsReadOnly || !deck.Masters.Contains(master)) return null;
+        var added = catalog.AddBlank(master, name);
+        Swap(texts["deck.action.newLayout"], master, added.Master);
+        return added.Copy;
+    }
+
+    public void AddPlaceholder(SlideMaster master, string layoutId, PlaceholderRole role)
+    {
+        if (recorder.IsReadOnly || catalog.Find(master, layoutId) is null) return;
+        var editing = new MasterEditing();
+        Swap(texts["deck.action.addPlaceholder"], master, editing.WithPlaceholderAdded(master, layoutId, editing.NewPlaceholder(master, role, deck.Size)));
+    }
+
+    public void RemovePlaceholder(SlideMaster master, string layoutId, int index)
+    {
+        if (recorder.IsReadOnly || catalog.Find(master, layoutId) is not { } layout || index < 0 || index >= layout.Placeholders.Count) return;
+        Swap(texts["deck.action.removePlaceholder"], master, new MasterEditing().WithPlaceholderRemovedAt(master, layoutId, index));
+    }
+
+    public void SetHideMasterObjects(SlideMaster master, string layoutId, bool hide)
+    {
+        if (recorder.IsReadOnly || catalog.Find(master, layoutId) is not { } layout || layout.HideMasterObjects == hide) return;
+        Swap(texts["deck.action.hideMasterObjects"], master, new MasterEditing().WithHideMasterObjects(master, layoutId, hide));
+    }
+
+    public void SetLayoutObjects(SlideMaster master, string layoutId, IReadOnlyList<SlideElement> objects, string labelKey)
+    {
+        if (recorder.IsReadOnly || catalog.Find(master, layoutId) is null) return;
+        Swap(texts[labelKey], master, new MasterEditing().WithLayoutObjects(master, layoutId, objects));
+    }
+
+    public void SetMasterObjects(SlideMaster master, IReadOnlyList<SlideElement> objects, string labelKey)
+    {
+        if (recorder.IsReadOnly) return;
+        Swap(texts[labelKey], master, new MasterEditing().WithObjects(master, objects));
     }
 
     private void Swap(string label, SlideMaster before, SlideMaster after)

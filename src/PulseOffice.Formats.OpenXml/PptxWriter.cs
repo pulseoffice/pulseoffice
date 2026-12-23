@@ -40,11 +40,17 @@ public sealed class PptxWriter : IPresentationWriter
     }
 
     public PptxWriter(PptxFlavour flavour, PulseOffice.Drawing.Assets.IVectorRasterizer rasterizer)
+        : this(flavour, rasterizer, new OpenXmlCharacterGuard(new PulseOffice.Foundation.Text.XmlTextCharacters()))
     {
+    }
+
+    public PptxWriter(PptxFlavour flavour, PulseOffice.Drawing.Assets.IVectorRasterizer rasterizer, IOpenXmlCharacterGuard characters)
+    {
+        ArgumentNullException.ThrowIfNull(characters);
         ArgumentNullException.ThrowIfNull(flavour);
         ArgumentNullException.ThrowIfNull(rasterizer);
         _flavour = flavour;
-        _characters = new OpenXmlCharacterGuard();
+        _characters = characters;
         Format = flavour.Format;
         _mediaPlacement = new OoxmlMediaPartPlacement();
 
@@ -56,13 +62,13 @@ public sealed class PptxWriter : IPresentationWriter
         var altText = new OoxmlAltTextMapper();
         var shapes = new PptxDeckShapeMapper(new VectorFallback(rasterizer));
 
-        _theme = new PptxThemeWriter(units, maps, new OoxmlFormatScheme());
+        _theme = new PptxThemeWriter(units, maps, new OoxmlFormatScheme(), new OoxmlThemeEffects(new XlsxShapeStyleMapper()));
         var bodies = new BodyPropertiesBuilder(new DrawingTextAnchors());
         _master = new PptxMasterWriter(units, trees, new SeedListStyleBuilder(units), new SlideLayoutRegistry(), bodies, maps, shapes, new PptxMasterTextStyles(new PulseOffice.Presentations.OutlineLevelFormats()), new PptxChromeSlots());
         _slides = new SlideListWriter(_master, new PptxSlideWriter(
             units,
             trees,
-            new TextShapeBuilder(units, trees, new ParagraphBuilder(units, new RunPropertiesBuilder(units), new DrawingFieldTypes()), bodies),
+            new TextShapeBuilder(units, trees, new ParagraphBuilder(units, new RunPropertiesBuilder(units), new DrawingFieldTypes()), bodies, new PlaceholderRunInheritance(new SeedListStyleBuilder(units))),
             new PptxInteractionMapper(),
             new PptxMediaMapper(),
             [

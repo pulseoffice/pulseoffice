@@ -289,6 +289,9 @@ public sealed class DeckIcons() : DictionaryIconCatalog(Shapes)
         ("deck.section.removeEmpty", "M4 5h16 M4 9h16v10H4z M9 12l6 4 M15 12l-6 4"),
         ("deck.section.renameEmptyHere", "M4 5h16 M4 9h16v10H4z M8 16l6-6 2 2-6 6H8z"),
         ("deck.section.removeEmptyHere", "M4 5h16 M4 9h16v10H4z M10 12l4 4 M14 12l-4 4"),
+        ("deck.section.moveUp", "M4 5h16 M4 9h16v10H4z M12 17v-6 M9 14l3-3 3 3"),
+        ("deck.section.moveDown", "M4 5h16 M4 9h16v10H4z M12 11v6 M9 14l3 3 3-3"),
+        ("deck.section.removeWithSlides", "M4 5h16 M4 9h16v10H4z M8 12l8 5 M16 12l-8 5"),
         ("deck.slide.hide", "M4 6h16v12H4z M3 3l18 18 M9.5 9.5a2 2 0 0 0 2.8 2.8"),
 
         ("deck.order.front", "M8 8h8v8H8z M5 5h6v3H8v3H5z M13 13h3v-3h3v6h-6z"),

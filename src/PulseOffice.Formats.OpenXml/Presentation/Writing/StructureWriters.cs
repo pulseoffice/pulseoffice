@@ -8,7 +8,7 @@ using P = DocumentFormat.OpenXml.Presentation;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal sealed class PptxThemeWriter(OoxmlWriteUnits units, ColorMapCodec maps, OoxmlFormatScheme formatScheme)
+internal sealed class PptxThemeWriter(OoxmlWriteUnits units, ColorMapCodec maps, OoxmlFormatScheme formatScheme, OoxmlThemeEffects effects)
 {
     public ThemePart Write(OpenXmlPartContainer container, Theme theme)
     {
@@ -35,7 +35,7 @@ internal sealed class PptxThemeWriter(OoxmlWriteUnits units, ColorMapCodec maps,
                     new D.MajorFont(new D.LatinFont { Typeface = theme.Fonts.Major }),
                     new D.MinorFont(new D.LatinFont { Typeface = theme.Fonts.Minor }))
                 { Name = theme.Name },
-                formatScheme.Build()),
+                formatScheme.Build(theme.Effects.Styles.Select(effects.Write).ToList())),
             new D.ObjectDefaults())
         { Name = theme.Name };
 

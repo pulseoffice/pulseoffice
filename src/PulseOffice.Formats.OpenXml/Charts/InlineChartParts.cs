@@ -10,7 +10,7 @@ public sealed class InlineChartParts
     private readonly LiteralSeriesSource _literals = new();
     private readonly ChartInlineErrorValues _errors = new();
     private readonly ChartStyleParts _styleParts = new();
-    private readonly ChartDataWorkbook _workbook = new();
+    private readonly ChartDataWorkbook _workbook;
 
     public InlineChartParts()
         : this(false)
@@ -18,7 +18,14 @@ public sealed class InlineChartParts
     }
 
     public InlineChartParts(bool themedSeries)
+        : this(themedSeries, new OpenXmlCharacterGuard(new PulseOffice.Foundation.Text.XmlTextCharacters()))
     {
+    }
+
+    public InlineChartParts(bool themedSeries, IOpenXmlCharacterGuard characters)
+    {
+        ArgumentNullException.ThrowIfNull(characters);
+        _workbook = new ChartDataWorkbook(characters);
         var families = new ChartFamilies();
         _builder = new ChartSpaceBuilder(families, themedSeries);
         _reader = new ChartSpaceReader(families, new PulseOffice.Formats.OpenXml.DrawingML.DrawingPlainText(), themedSeries);
