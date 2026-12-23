@@ -69,6 +69,8 @@ public sealed class TableCell(BlockContainer content)
 
     public string? Formula { get; set; }
 
+    public string? ChangeId { get; set; }
+
     public TableCell Clone() => new(Content.Clone())
     {
         Protected = Protected,
@@ -83,6 +85,7 @@ public sealed class TableCell(BlockContainer content)
         VerticalAlign = VerticalAlign,
         TextDirection = TextDirection,
         Padding = Padding,
+        ChangeId = ChangeId,
     };
 }
 

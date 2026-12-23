@@ -41,6 +41,7 @@ public sealed record ColorField(string Key, string Label, string? Initial, bool 
     public override FormFieldEditor Create(ITextCatalog texts)
     {
         var editor = new ColorFieldControl(new ColorFieldValue().Normalize(Initial), AllowNone, texts);
+        Avalonia.Automation.AutomationProperties.SetName(editor, Label);
         return new FormFieldEditor(editor, () => editor.Value) { Observe = changed => editor.Changed += (_, _) => changed() };
     }
 }
@@ -53,6 +54,7 @@ public sealed class ColorFieldControl : UserControl
     private readonly ITextCatalog _texts;
     private readonly bool _allowNone;
     private readonly ColorPickerView _picker;
+    private readonly Button _face;
 
     public ColorFieldControl(string value, bool allowNone, ITextCatalog texts, IFlyoutDismissal? dismissal = null)
     {
@@ -73,7 +75,7 @@ public sealed class ColorFieldControl : UserControl
             VerticalAlignment = VerticalAlignment.Center,
         }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
 
-        var face = new Button
+        var face = _face = new Button
         {
             Classes = { "fieldFace" },
             HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -135,5 +137,19 @@ public sealed class ColorFieldControl : UserControl
             _swatch.Background = Brushes.Transparent;
             _caption.Text = _texts[_allowNone ? "colour.none" : "colour.automatic"];
         }
+        NameFace();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == Avalonia.Automation.AutomationProperties.NameProperty && _face is not null) NameFace();
+    }
+
+    private void NameFace()
+    {
+        var owner = Avalonia.Automation.AutomationProperties.GetName(this);
+        Avalonia.Automation.AutomationProperties.SetName(_face, string.IsNullOrWhiteSpace(owner) ? _caption.Text : owner);
+        Avalonia.Automation.AutomationProperties.SetHelpText(_face, _caption.Text);
     }
 }

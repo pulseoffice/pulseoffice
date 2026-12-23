@@ -15,7 +15,7 @@ public sealed class TableColumnWidthTests
         var table = fixture.Document.Body.Blocks.OfType<TableBlock>().Single();
         var before = table.Columns.Sum(column => column.Value);
         var cell = table.Rows[0].Cells[1].Content.Blocks.OfType<ParagraphBlock>().Single();
-        var editing = new TableEditing(fixture.Stories, fixture.Deletion);
+        var editing = new TableEditing(fixture.Stories, fixture.Deletion, fixture.Tree);
 
         editing.InsertColumn(fixture.Document, fixture.History, editing.Locate(fixture.Document, cell.Id)!, true);
         editing.InsertColumn(fixture.Document, fixture.History, editing.Locate(fixture.Document, cell.Id)!, false);

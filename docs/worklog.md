@@ -20105,3 +20105,129 @@ The join run failed eleven tests; each was traced to its cause.
   dispatcher's jobs before reading the preview, as other dialog tests do.
 - **Bundled font mapping**: `RuntimeFonts` created its font collection in a field, which needs Avalonia's font manager;
   the collection is now created and attached on the first registration, so resolving names works without a platform.
+
+### Round 382 (2026-12-23): Ledger charts, conditional operands, names from labels, sheet cursors
+- **XY charts (serious)**: a Ledger scatter or bubble keeps its first column as categories, while the renderer and the
+  XLSX bubble writer took X from the first series, so XLSX wrote X from the Y column and size twice, and ODS wrote two
+  unrelated bubble series. One shared `XyChartLanes` (Charts) now resolves X, Y and size from either form; the extractor
+  fills `ChartData.XValues` with the category column's numbers. The renderer, the XLSX scatter and bubble families (X as a
+  numeric reference) and the ODF writer and both ODF readers (`chart:domain`; a bubble series carries the sizes as values
+  and Y then X as domains) all go through it. Bubble axes are padded by the largest bubble radius.
+- **Chart formatting**: number formats of axes and labels are spreadsheet codes rendered by the Ledger formatter
+  (`ChartNumberFormats`, UI.Controls now references PulseOffice.Sheets), typed localized and stored canonical; a fixed
+  minimum with a major unit counts ticks from the minimum; the data-label separator is a model option crossing
+  `c:separator` and `chart:label-separator`; Automatic labels avoid each other and stay inside the chart; ODF line series
+  carry markers and the default width (read back as default), and the ODF title is bold; a title that only named the type
+  follows a type change in the Format panel (`ChartTypeTitles`, shared with the insert dialog); the series section keeps
+  the series just changed; stock charts with too few series explain what they need and cannot be inserted empty.
+- **Workbook theme**: themes carry six accents; `WorkbookTheme` recognises the applied theme from the named styles;
+  charts take its accents (ODS writes them, XLSX writes scheme accents) and the XLSX theme part writes the whole colour
+  scheme and its name from it.
+- **Err:540 in the reference suite (cause found)**: bisected with minimal files saved by the suite itself: it recomputes
+  on load every formula cell without `table:style-name` to infer the result's number format, and an external reference
+  recomputed without updating links is Err:540; the cache table, meta and settings play no part. Unstyled formula cells
+  without a row or column default style now name the `Default` cell style, which the reader does not count as explicit.
+- **Conditional formats**: a "greater than" operand typed as `=formula` becomes a canonical comparison formula rule (the
+  model the XLSX reader already uses), numbers are read with the interface locale, and numbers order before text.
+- **Names from labels**: a modal chooses top row, left column, bottom row or right column (guessed), asks before
+  replacing existing names, and says when nothing can be created (`NamesFromLabels`, `NameLabelPrompt`).
+- **Sheet cursors**: switching sheets restores the incoming sheet's own selection and scroll; the name box selects its
+  text when clicked; XLSX no longer reports a lost date for threaded comments.
+## Round 383 (2026-12-23): Folio review fixes
+
+- **383-1** Review panel: a tracked deleted table row is described with the removed text of its cells (the text of a
+  tracked deletion lives in the `Deletion`, not in the paragraph), placed at the offsets of the point marks.
+- **383-2** Compare and Merge align paragraphs with `IParagraphAlignment`: inside each gap of the paragraph diff an LCS
+  over word similarity (Dice coefficient of the word multisets, pairs only at 0.5 or more) pairs edited paragraphs, so a
+  new paragraph before an edited one is one insertion and the edit stays word-level, as in Word.
+- **383-3** Compare records formatting: over the unchanged words of every paired or equal paragraph, differing character
+  looks become `FormatChange`s holding the original runs, and differing paragraph properties a `ParagraphFormatChange`.
+- **383-4** Table structure under change recording: `ITableEditing` is the decorator `TrackingTableEditing` over
+  `IDirectTableEditing` (the plain editor, used by the document editor and the row resolver). Inserted rows and columns
+  carry an `Insertion` (`TableRow.ChangeId`, new `TableCell.ChangeId`); deleted rows, columns and tables stay, their text
+  becomes tracked deletions and they carry a `Deletion`; deleting a row or column that is itself a tracked insertion
+  removes it. Accepting or rejecting a row or cell change also resolves the cells' own text changes of the same kind;
+  a whole tracked column is removed with `DeleteColumn`. DOCX writes and reads `w:cellIns`/`w:cellDel`; ODF has no
+  tracked cells, so ODT carries our `pt:change-id` on `table:table-cell` (other readers see a plain cell).
+- **383-5** Deleting rows, columns or tables drops the tracked changes whose marks or ids were only in the discarded
+  cells.
+- Tests: `Round383ReviewRowTextTests`, `Round383CompareAndTableTrackingTests`, `Round383DocxCellChangeTests`,
+  `Round383OdtCellChangeTests`.
+## Round 384 (2026-12-23): Deck fixes and shared chart data editing
+- **384-1 chart data could not be entered** (serious): Deck and Folio charts always kept the sample data. New shared
+  components in `PulseOffice.UI.Controls/Charts`: `ChartDataGrid` (categories, series names and values; add and remove
+  rows and series at the focused cell; paste a tab-, semicolon- or comma-separated table), `IChartDataText` (parsing and
+  showing numbers in the document culture) and `IChartDataEditor` (the grid with a live preview in a modal). The insert
+  dialog's Data tab hosts the grid when the request carries a `DataEditor` (`EmbeddedChartPrompt`, used by Deck and
+  Folio), so the preview shows the user's data; `deck.chart.editData` (`ChartDataEditDialog`) and `folio.chart.editData`
+  edit an existing chart in one undo step, settled through `IInlineChartData.Settle`, on the Chart contextual tab, the
+  Format menu and the context menus. The edited data is the chart's inline data, which both formats already write
+  (ODF chart table; PPTX caches and embedded workbook). Explicit per-series names are cleared by an edit, since the
+  names now come from the grid. Tests: `Round384ChartDataGridTests`.
+- **384-10 ODP chart theme colours**: the ODF chart writer used its fixed palette for automatic series. The ODP object
+  writer now gives the chart data the accents of the slide's theme, and every series without an explicit colour carries
+  `pulseoffice:automatic-color="true"`, which the reader turns back into an automatic series. `Round384OdpChartThemeColourTests`.
+- **384-8 typed table text lost the style's bold**: the cell editor's base style was always plain, so text typed into an
+  empty cell was written as explicit not-bold. An empty cell now takes bold, italic and underline from its look; a cell
+  with text keeps its own runs. `Round384TableCellLookBoldTests`.
+- **384-9 merge hid covered text**: `ITableCellMerging.Merge` moves the paragraphs of every non-empty cell of the range
+  into the anchor cell (formats kept) and clears the covered cells. `Round384TableMergeTextTests`.
+- **384-4 bold Inter in PDF**: verified with a probe against the bundled collection. Rich text sets bold as SemiBold, so
+  the glyph run's face is "Inter SemiBold"; `DrawingReplay` passed that legacy family name to the PDF, where no family of
+  that name resolves and the first fallback (Noto Sans Regular, synthetic bold) was used. `PlatformFaces` resolves "Inter"
+  bold correctly. The replay now names the face by its typographic family, so the PDF embeds Inter Bold (the screen
+  draws SemiBold; the PDF font request carries only bold or not). `Round384ReplayTypographicFamilyTests`.
+- **384-5 missing context header**: `context.slide.layout` added in the five languages; `Round384CatalogKeyTests` fails
+  when any composed command title or menu, ribbon or context group has no catalog key.
+- **384-6 relayout by role family**: after the exact-role pass, `SlideFactory.Relayout` fills the remaining subtitle,
+  body and text placeholders of the new layout from the remaining subtitle, body and text content, top to bottom; the
+  moved text takes the new placeholder's role. `Round384RelayoutRoleFamilyTests`.
+- **384-7 animation pane after the gallery**: `AnimationPane.Refresh` compares the effects with those it showed last and
+  selects an added or changed effect (preferring one on the canvas selection) unless the selected effect itself changed.
+  `Round384AnimationPaneFollowsGalleryTests`.
+- **384-2 merged cells looked split while selected**: the table resize bars (`TableSizeHandles`, shared with Folio) were
+  full-length translucent bars over every row and column edge, so they crossed merged cells and their text. They are now
+  invisible until pointed at, focused or dragged; seen live on the round's sample. `Round384TableSizeHandleTests`.
+- **384-3 ODP cell look characters**: the look's character format was only on the table-cell style. Cell paragraphs now
+  carry a paragraph style with the same text properties (read back as alignment only, so the model is unchanged).
+  `Round384OdpTableLookCharactersTests`.
+## Round 385 (2026-12-23), cross-cutting fixes: accessibility and keyboard
+
+Findings in the round's audit report (385-10 belongs to the Deck fixer).
+- **385-1 type names spoken**: Avalonia's button peer falls back to `Content.ToString()` when the content is a control.
+  One shared rule, `IContentAutomationNames` (UI.Controls/Accessibility), attached at startup as a class handler on
+  `Button` load, names an unnamed button from its own text (first `TextBlock`) or its tooltip; the start page's quiet
+  buttons, the colour field face (owner label, value as help text) and the font picker face are named explicitly;
+  unnamed step buttons leave the tree (the box steps with Up/Down).
+- **385-2**: the Fluent horizontal template names its line buttons "Column left/right"; both are mapped. Every scroll
+  bar without a name is named by orientation (`scrollBar.vertical`/`horizontal`), which also covers Folio's page bars.
+- **385-3**: `FontPicker` has its own peer (`FontPickerAutomationPeer`: combo box, value = shown family, expand and
+  collapse open the flyout), and the ribbon names it.
+- **385-4**: `TabStrip` no longer falls back to the selected title; every strip has a `ListName` (`a11y.sheetTabs`,
+  `a11y.sections`).
+- **385-5**: unselected pages of `TabbedDialogView` are `AccessibilityView.Raw`.
+- **385-6**: `TypingChordGuard.IsChord` treats Alt without Ctrl as a chord unless Option composes text (the platform's
+  command modifier is Meta, macOS); Folio's text entry and the data table grid now use the guard too.
+- **385-7**: `IContextMenuKeyRouting` (a bubble class handler on `TopLevel`) raises `ContextRequested` for Shift+F10
+  not handled by a view, so every attached `ContextMenu` opens with it as with the Menu key.
+- **385-8**: the start page remembers the focused recent row and, when the list is rebuilt while the focus was in it
+  or lost, focuses the same row, the one at its place, or "Open a file".
+- **385-9**: shared `SelectableItemAutomationPeer` (selection state) on Deck's filmstrip slots; status-bar zoom slider
+  parts named; `AccessibleSurfacePeer` has no children; menu group headers are named separators; the menu bar is named
+  (`a11y.menuBar`).
+- **385-11**: the static `AgentLevelRefusal` became `IAgentLevelRefusal`, implemented in Agent.UI from the text catalog
+  (`CatalogAgentLevelRefusal`), so the page path and level names match the user's interface.
+- **385-12**: `DialogHost.DialogsChanged` tells the notification center that a window is covered; the queue holds every
+  toast's expiry while any modal is open and restarts it when the last one closes.
+Tests: `Round385AccessibilityTests` (UI.Controls.Tests), `Round385ShellAccessibilityTests` (Desktop.Tests).
+
+## Join of rounds 382-385: test failures fixed (2026-12-23)
+- `DesignRulesTests` line ceiling: `LedgerView` reached 806 lines (round 382 sheet cursor memory, round 385 tab list name); its window regions moved to `LedgerWindowRegions` (LedgerViewParts).
+- ODS default style (382-15 side effects): the reader treated a `Default` style name as implicit whenever the column had no default style, ignoring a row style carried by the row's trailing cells, so an explicit default cell in a styled row took the row style; it now also checks the line style. The writer puts the added `table:style-name="Default"` first among the cell's attributes, as other ODF writers do, so the cell's value attributes stay together (`OdsSeventeenthAuditTests` patches that text).
+- `LedgerEditorTests` names from labels hung: round 382 made the command ask the sides in a modal; the test now answers the dialog (behaviour changed on purpose).
+- `LinuxF11InlineObjectTests`: round 385's `TypingChordGuard` kept the chord flag of the last key down, so text input arriving after a Ctrl chord without a new key down (input methods, on-screen keyboards) was dropped; the flag now lasts for one text input and is cleared on key up.
+- `Round384RelayoutRoleFamilyTests` built a master without layouts (every layout fell back to blank); it now uses the standard master (test setup error).
+- `Round384ChartDataGridTests`: `ChartDataGrid` stored cell edits from `TextChanged`, which Avalonia raises later than the property change, so `Data` read right after an edit missed it; it now stores on the `Text` property change.
+- `Round385AccessibilityTests`: `PageTabStrip` still named itself after the selected tab in `Show` and on a choice, overriding round 385's list name; removed.
+- `Round382WholeTextOnClickTests`: the headless TextBox never places the caret from a click (verified with a plain TextBox), so the second-click check now asserts what `WholeTextOnClick` owns: a click into the focused box leaves the caret where it is instead of selecting everything again.
+- Checked: the hand merge of `ChartDocuments.cs` keeps round 384's `automatic-color` and round 382's lane-based `values-cell-range-address` once. `PulseOffice.UI.Controls` referencing `PulseOffice.Sheets` (round 382 `ChartNumberFormats`) is UI over core, allowed by decision 5 and the project graph tests; it was left as is.

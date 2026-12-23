@@ -39,9 +39,13 @@ internal abstract class OdfChartXml
 
     protected const string LegendStyleName = "pulseoffice-legend";
 
+    protected const string TitleStyleName = "pulseoffice-title";
+
     protected const string GridStyleName = "pulseoffice-grid";
 
     protected const string Hairline = "#b3b3b3";
+
+    protected const string DefaultLineWidth = "2.25pt";
 }
 
 internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, OdfUnits units, IOdfParagraphText paragraphs) : OdfChartXml
@@ -81,15 +85,18 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
         else if (categories is not null)
             plot.Add(horizontal);
 
-        for (var index = 0; index < data.Series.Count; index++)
+        var lanes = _lanes.Of(definition.Type, data);
+        foreach (var (index, values, domains) in Plotted(definition, data, lanes))
             plot.Add(new XElement(Chart + "series",
                 new XAttribute(Chart + "style-name", SeriesStyleName(index)),
                 secondary && definition.SeriesFormat(index).SecondaryAxis ? new XAttribute(Chart + "attached-axis", SecondaryAxisName) : null,
-                ValuesAddress(definition, data, index) is { Length: > 0 } values ? new XAttribute(Chart + "values-cell-range-address", values) : null,
+                values is { Length: > 0 } ? new XAttribute(Chart + "values-cell-range-address", values) : null,
+                definition.ExplicitSeriesColor(index) is null && data.Palette is not null ? new XAttribute(PulseChart + "automatic-color", "true") : null,
                 definition.ExplicitSeriesName(index) is { } explicitName
                     ? new XAttribute(Loext + "label-string", explicitName)
                     : LabelAddress(definition, data, index) is { Length: > 0 } label ? new XAttribute(Chart + "label-cell-address", label) : null,
-                new XAttribute(Chart + "class", definition.IsLineSeries(index, data.Series.Count) ? "chart:line" : chartClass),
+                new XAttribute(Chart + "class", definition.IsLineSeries(index, data.Series.Count) && lanes is null ? "chart:line" : chartClass),
+                domains.Select(domain => new XElement(Chart + "domain", new XAttribute(Table + "cell-range-address", domain))),
                 _formats.Children(SeriesStyleName(index), definition.SeriesFormat(index), extraStyles,
                     definition.SeriesColor(index, (IChartPalette?)data.Palette ?? _palette))));
 
@@ -106,7 +113,7 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
             _statistical.Attributes(definition));
 
         if (definition.ChartTitle is { Length: > 0 } title)
-            chart.Add(new XElement(Chart + "title", paragraphs.Paragraphs(title)));
+            chart.Add(new XElement(Chart + "title", new XAttribute(Chart + "style-name", TitleStyleName), paragraphs.Paragraphs(title)));
         if (definition.Legend != LegendPosition.None)
             chart.Add(new XElement(Chart + "legend",
                 new XAttribute(Chart + "legend-position", vocabulary.LegendName(definition.Legend)),
@@ -129,12 +136,35 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
             new XAttribute(XNamespace.Xmlns + "pulseoffice", PulseChart.NamespaceName),
             new XAttribute(Office + "version", "1.3"),
             new XElement(Office + "automatic-styles", PlotStyle(definition), AxisStyles(definition, secondary, extraStyles), FrameStyles(),
-                Enumerable.Range(0, data.Series.Count).Select(index => SeriesStyle(index, definition, circular ? null : definition.SeriesColor(index, (IChartPalette?)data.Palette ?? _palette), extraStyles)).ToList(), extraStyles),
+                Enumerable.Range(0, data.Series.Count).Select(index => SeriesStyle(index, data.Series.Count, definition, circular ? null : definition.SeriesColor(index, (IChartPalette?)data.Palette ?? _palette), extraStyles)).ToList(), extraStyles),
             new XElement(Office + "body", new XElement(Office + "chart", chart))));
     }
 
     private readonly OdfPieSplits _pieSplits = new(PulseChart);
     private readonly OdfStatisticalLayouts _statistical = new(PulseChart);
+    private readonly XyChartLanes _lanes = new();
+
+    private IEnumerable<(int Index, string? Values, IReadOnlyList<string> Domains)> Plotted(ChartDefinition definition, ChartData data, XyLanes? lanes)
+    {
+        if (lanes is null)
+        {
+            for (var index = 0; index < data.Series.Count; index++)
+                yield return (index, ValuesAddress(definition, data, index), []);
+            yield break;
+        }
+
+        var x = lanes.XSeries is { } column ? ValuesAddress(definition, data, column) : XAddress(definition, data);
+        foreach (var plotted in lanes.Plotted)
+        {
+            var y = ValuesAddress(definition, data, plotted.Series);
+            if (definition.Type is ChartType.Bubble)
+                yield return (plotted.Series, plotted.Size is { } size ? ValuesAddress(definition, data, size) : y, [.. new[] { y, x }.OfType<string>()]);
+            else
+                yield return (plotted.Series, y, x is null ? [] : [x]);
+        }
+    }
+
+    protected virtual string? XAddress(ChartDefinition definition, ChartData data) => CategoriesAddress(definition, data);
 
     protected abstract IEnumerable<XAttribute> PlotAttributes(ChartDefinition definition);
 
@@ -183,6 +213,12 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
         yield return Graphic(ChartStyleName, new XAttribute(Draw + "stroke", "none"), new XAttribute(Draw + "fill", "solid"), new XAttribute(Draw + "fill-color", "#ffffff"));
         yield return Graphic(WallStyleName, new XAttribute(Draw + "stroke", "solid"), new XAttribute(Svg + "stroke-color", Hairline), new XAttribute(Draw + "fill", "none"));
         yield return Graphic(GridStyleName, new XAttribute(Svg + "stroke-color", Hairline));
+        yield return new XElement(Style + "style",
+            new XAttribute(Style + "name", TitleStyleName),
+            new XAttribute(Style + "family", "chart"),
+            new XElement(Style + "text-properties",
+                new XAttribute(OdfPackage.Namespaces.Fo + "font-size", "13pt"),
+                new XAttribute(OdfPackage.Namespaces.Fo + "font-weight", "bold")));
         var legend = Graphic(LegendStyleName, new XAttribute(Draw + "stroke", "none"), new XAttribute(Draw + "fill", "none"));
         legend.Add(TextSize());
         yield return legend;
@@ -196,14 +232,16 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
 
     private string SeriesStyleName(int index) => $"{SeriesStylePrefix}{index + 1}";
 
-    private XElement SeriesStyle(int index, ChartDefinition definition, string? colour, IList<XElement> numberStyles)
+    private XElement SeriesStyle(int index, int count, ChartDefinition definition, string? colour, IList<XElement> numberStyles)
     {
         var format = definition.SeriesFormat(index);
-        var properties = new XElement(Style + "chart-properties", _formats.LabelProperties(definition.ShowDataLabels, definition.DataLabels), _formats.MarkerProperties(format));
+        var properties = new XElement(Style + "chart-properties", _formats.LabelProperties(definition.ShowDataLabels, definition.DataLabels), _formats.MarkerProperties(format),
+            _formats.LabelSeparator(definition.ShowDataLabels, definition.DataLabels));
         if (vocabulary.PieOffsetOf(definition.Type) is > 0 and var offset)
             properties.Add(new XAttribute(Chart + "pie-offset", offset.ToString(CultureInfo.InvariantCulture)));
 
-        if (vocabulary.ScatterLinesOf(definition.Type) is not null && properties.Attribute(Chart + "symbol-type") is null)
+        var lined = definition.IsLineSeries(index, count) || vocabulary.ClassOf(definition.Type) == "chart:line";
+        if ((lined || vocabulary.ScatterLinesOf(definition.Type) is not null) && properties.Attribute(Chart + "symbol-type") is null)
             properties.Add(new XAttribute(Chart + "symbol-type", "automatic"));
 
         var graphic = new XElement(Style + "graphic-properties");
@@ -214,6 +252,8 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
         if (vocabulary.ScatterLinesOf(definition.Type) is false)
             graphic.Add(new XAttribute(Draw + "stroke", "none"));
         graphic.Add(_formats.LineProperties(format));
+        if (lined && graphic.Attribute(Svg + "stroke-width") is null)
+            graphic.Add(new XAttribute(Svg + "stroke-width", DefaultLineWidth));
 
         return new XElement(Style + "style",
             new XAttribute(Style + "name", SeriesStyleName(index)),
@@ -338,6 +378,12 @@ internal sealed class InlineChartDocumentBuilder(OdfChartVocabulary vocabulary, 
         return levels.Count == 0 ? null : $"local-table.A2:.{Letters(levels.Count)}{Rows(data) + 1}";
     }
 
+    protected override string XAddress(ChartDefinition definition, ChartData data)
+    {
+        var column = Letters(Levels(data).Count);
+        return $"local-table.{column}2:.{column}{Rows(data) + 1}";
+    }
+
     protected override string ValuesAddress(ChartDefinition definition, ChartData data, int series)
     {
         var column = Letters(Levels(data).Count + series + 1);
@@ -383,6 +429,11 @@ internal sealed class InlineChartDocumentBuilder(OdfChartVocabulary vocabulary, 
     {
         var shift = levels.Count;
         if (column < shift) return TextCell(row < levels[column].Count ? levels[column][row] : string.Empty);
+        if (column == shift && data.XValues is { } across && row < across.Count && double.IsFinite(across[row]))
+            return new XElement(Table + "table-cell",
+                new XAttribute(Office + "value-type", "float"),
+                new XAttribute(Office + "value", across[row].ToString(CultureInfo.InvariantCulture)),
+                Paragraphs.Paragraphs(row < data.Categories.Count ? data.Categories[row] : across[row].ToString(culture)));
         if (column == shift) return TextCell(row < data.Categories.Count ? data.Categories[row] : string.Empty);
         if (column <= shift + data.Series.Count)
         {

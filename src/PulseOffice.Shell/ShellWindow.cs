@@ -245,6 +245,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
         _toasts = new NotificationToastHost(notifications, _icons, _texts, this, entry => entry.Notification.Origin is null || ReferenceEquals(entry.Notification.Origin, Scope));
         dialogHost.Content = new Panel { Children = { layout, _toasts } };
+        dialogHost.DialogsChanged += (_, _) => notifications.SetCovered(dialogHost, dialogHost.IsDialogOpen);
+        Closed += (_, _) => notifications.SetCovered(dialogHost, false);
         var surface = new Panel
         {
             Children =

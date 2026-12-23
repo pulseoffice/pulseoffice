@@ -56,6 +56,7 @@ public static class AgentServiceCollectionExtensions
         services.AddSingleton<IAgentToolSource, ScriptCatalogToolSource>();
         services.AddSingleton<IAgentToolSource, ViewToolSource>();
         services.AddSingleton<IAgentToolCatalog, AgentToolCatalog>();
+        services.AddSingleton<IAgentLevelRefusal, CatalogAgentLevelRefusal>();
         services.AddSingleton<IAgentToolInvoker, AgentToolInvoker>();
 
         services.AddSingleton<IJsonRpcCodec, JsonRpcCodec>();

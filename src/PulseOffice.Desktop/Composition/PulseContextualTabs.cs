@@ -20,6 +20,7 @@ public static class PulseContextualTabs
     public static readonly (string Match, string Path)[] Placements =
     [
         ("folio.chart.edit", "chart/chart"),
+        ("folio.chart.editData", "chart/chart"),
         ("deck.object.flip*", "object/rotate"),
         ("deck.object.group", "object/arrange/group"),
         ("deck.object.ungroup", "object/arrange/group"),
@@ -34,6 +35,7 @@ public static class PulseContextualTabs
         ("deck.media.", "media/playback"),
         ("deck.object.mediaOptions", "media/playback"),
         ("deck.chart.edit", "chart/chart"),
+        ("deck.chart.editData", "chart/chart"),
         ("deck.table.insertRowAbove", "table/rowsColumns"),
         ("deck.table.addRow", "table/rowsColumns"),
         ("deck.table.insertColumnLeft", "table/rowsColumns"),

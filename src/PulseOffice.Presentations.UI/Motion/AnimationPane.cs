@@ -65,6 +65,7 @@ public sealed class AnimationPane : UserControl
     private readonly List<Button> _rows = [];
     private readonly AnimationEffectOptions _optionsBuilder;
     private string? _selectedId;
+    private IReadOnlyList<AnimationEffect>? _shown;
     private int _dragFrom = -1;
     private Point _dragOrigin;
     private bool _dragging;
@@ -144,6 +145,8 @@ public sealed class AnimationPane : UserControl
     public void Refresh()
     {
         var view = _services.Timeline.Build(_context.Slide);
+        if (Changed() is { } changed) _selectedId = changed.Id;
+        _shown = Effects;
         if (_selectedId is not null && view.Rows.All(row => row.Effect.Id != _selectedId)) _selectedId = null;
         _selectedId ??= view.Rows.FirstOrDefault()?.Effect.Id;
 
@@ -164,6 +167,16 @@ public sealed class AnimationPane : UserControl
         }
 
         _options.Content = view.Rows.FirstOrDefault(row => row.Effect.Id == _selectedId)?.Effect is { } selected ? _optionsBuilder.Build(selected) : null;
+    }
+
+    private AnimationEffect? Changed()
+    {
+        if (_shown is not { } shown) return null;
+        var before = shown.ToDictionary(effect => effect.Id, StringComparer.Ordinal);
+        var changed = Effects.Where(effect => !before.TryGetValue(effect.Id, out var old) || old != effect).ToList();
+        if (changed.Count == 0 || changed.Any(effect => effect.Id == _selectedId)) return null;
+        var aimed = _context.Selection()?.Id;
+        return changed.FirstOrDefault(effect => effect.TargetId == aimed) ?? changed[0];
     }
 
     public void Follow(string? elementId)

@@ -307,6 +307,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
         _sheetTabs = new SheetTabStrip()
         {
+            ListName = _texts["a11y.sheetTabs"],
             VerticalAlignment = VerticalAlignment.Bottom,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             IsVisible = _workbook.ShowSheetTabs,
@@ -439,7 +440,8 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _grid.SelectedObjectChanged += (_, _) => _shapeText.FollowSelectedObject();
 
         _grid.SheetIndex = _workbook.ActiveSheetIndex();
-        new SheetCursorMemory(_workbook, _grid, _selection).Restore();
+        _cursorMemory = new SheetCursorMemory(_workbook, _grid, _selection);
+        _cursorMemory.Restore();
         BuildSheetTabs();
         OnSelectionChanged();
     }
@@ -747,6 +749,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         if (_grid.SheetIndex >= _workbook.Sheets.Count)
         {
             _grid.SheetIndex = Math.Max(0, _workbook.Sheets.Count - 1);
+            _cursorMemory.Restore();
             _sheetContext.Attach(this, CurrentTarget());
         }
 
@@ -761,6 +764,8 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     public void ShowSheet(Worksheet sheet) => SelectSheet(_workbook.IndexOf(sheet));
 
+    private readonly SheetCursorMemory _cursorMemory;
+
     private void SelectSheet(int index)
     {
         if (index < 0 || index >= _workbook.Sheets.Count) return;
@@ -773,7 +778,9 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
         _fillOptions.Hide();
         _sheetEvents.SheetSwitched(_grid.SheetIndex, index);
+        var switched = index != _grid.SheetIndex;
         _grid.SheetIndex = index;
+        if (switched) _cursorMemory.Restore();
         _sheetTabs.Show(_workbook.Sheets, index);
 
         _sheetContext.Attach(this, CurrentTarget());
@@ -810,20 +817,5 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     }
 
     public IReadOnlyList<PulseOffice.UI.Controls.Navigation.IWindowRegion> Regions =>
-    [
-        new PulseOffice.UI.Controls.Navigation.DelegateWindowRegion(
-            () => _editing.NameBox.IsEffectivelyVisible,
-            () => _editing.NameBox.IsKeyboardFocusWithin || _editing.FormulaBox.IsKeyboardFocusWithin,
-            () =>
-            {
-                _editing.FocusArea(SheetInputArea.NameBox);
-                return true;
-            }),
-        new PulseOffice.UI.Controls.Navigation.DelegateWindowRegion(
-            () => _grid.IsEffectivelyVisible,
-            () => _grid.IsKeyboardFocusWithin || _editing.CellEditor.IsKeyboardFocusWithin || _shapeText.Editor.IsKeyboardFocusWithin,
-            () => _grid.Focus(NavigationMethod.Tab)),
-        new PulseOffice.UI.Controls.Navigation.DelegateWindowRegion(
-            () => _sheetTabs.IsEffectivelyVisible, () => _sheetTabs.IsKeyboardFocusWithin, _sheetTabs.FocusFromKeyboard),
-    ];
+        new LedgerWindowRegions(_editing, _grid, _shapeText, _sheetTabs).All;
 }

@@ -10,13 +10,20 @@ public sealed class DocxRowChanges
 {
     private readonly RecordedMoments _moments = new();
 
-    public string? Read(W.TableRowProperties? properties, DocxReadContext context)
+    public string? Read(W.TableRowProperties? properties, DocxReadContext context) =>
+        properties is null ? null
+        : properties.GetFirstChild<W.Deleted>() is { } deleted ? Read(new TrackChangeKind(deleted, false), context)
+        : properties.GetFirstChild<W.Inserted>() is { } inserted ? Read(new TrackChangeKind(inserted, true), context)
+        : null;
+
+    public string? Read(W.TableCellProperties? properties, DocxReadContext context) =>
+        properties is null ? null
+        : properties.GetFirstChild<W.CellDeletion>() is { } deleted ? Read(new TrackChangeKind(deleted, false), context)
+        : properties.GetFirstChild<W.CellInsertion>() is { } inserted ? Read(new TrackChangeKind(inserted, true), context)
+        : null;
+
+    private string Read(TrackChangeKind kind, DocxReadContext context)
     {
-        if (properties is null) return null;
-        TrackChangeKind? found = properties.GetFirstChild<W.Deleted>() is { } deleted ? new TrackChangeKind(deleted, false)
-            : properties.GetFirstChild<W.Inserted>() is { } inserted ? new TrackChangeKind(inserted, true)
-            : null;
-        if (found is not { } kind) return null;
         var author = kind.Element.Author?.Value ?? string.Empty;
         var date = _moments.Read(kind.Element.Date?.InnerText) ?? DateTimeOffset.UnixEpoch;
         var id = context.Document.NextId("change");
@@ -25,15 +32,24 @@ public sealed class DocxRowChanges
         return change.Id;
     }
 
-    public OpenXmlElement? Write(TableRow row, DocxWriteContext context)
-    {
-        if (row.ChangeId is not { } id) return null;
-        W.TrackChangeType? element = context.Document.Changes.Find(id) switch
+    public OpenXmlElement? Write(TableRow row, DocxWriteContext context) =>
+        row.ChangeId is { } id ? Write(id, context.Document.Changes.Find(id) switch
         {
             Insertion => new W.Inserted(),
             Deletion => new W.Deleted(),
             _ => null,
-        };
+        }, context) : null;
+
+    public OpenXmlElement? Write(TableCell cell, DocxWriteContext context) =>
+        cell.ChangeId is { } id ? Write(id, context.Document.Changes.Find(id) switch
+        {
+            Insertion => new W.CellInsertion(),
+            Deletion => new W.CellDeletion(),
+            _ => null,
+        }, context) : null;
+
+    private OpenXmlElement? Write(string id, W.TrackChangeType? element, DocxWriteContext context)
+    {
         if (element is null) return null;
         var change = context.Document.Changes.Find(id)!;
         element.Id = context.Revisions.Fresh().ToString(CultureInfo.InvariantCulture);

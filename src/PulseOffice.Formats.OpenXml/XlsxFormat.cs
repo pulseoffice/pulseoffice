@@ -333,7 +333,7 @@ public sealed class XlsxSpreadsheetWriter(SignatureLineImage signatureImages, Ve
         if (sortedChoices > 0)
             losses.Add(Diagnostic.Info("XLSX244", $"{sortedChoices} validation lists show their entries sorted: XLSX has no sort setting, so typed entries are written already sorted and entries taken from cells appear in cell order in Excel. ODS keeps the setting.").With(sortedChoices));
 
-        var comments = workbook.Sheets.Sum(sheet => sheet.Comments.Count);
+        var comments = workbook.Sheets.Sum(sheet => sheet.Comments.Values.Count(comment => !comment.IsThread));
         if (comments > 0)
             losses.Add(Diagnostic.Info("XLSX035", $"{comments} comments: in XLSX a comment does not carry the date it was written.").With(comments));
 

@@ -194,6 +194,8 @@ public partial class App : Application
         services.GetRequiredService<PulseOffice.Agent.Transport.IAgentServerController>().Start();
         services.GetRequiredService<IInterfaceFaultGuard>().Attach(Avalonia.Threading.Dispatcher.UIThread);
         services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IScrollBarAutomationNames>().Attach();
+        services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IContentAutomationNames>().Attach();
+        services.GetRequiredService<PulseOffice.UI.Controls.Services.IContextMenuKeyRouting>().Attach();
         var recovery = services.GetRequiredService<RecoveryCoordinator>();
 
         logger.LogInformation("Registered commands: {Count}", registry.All.Count);

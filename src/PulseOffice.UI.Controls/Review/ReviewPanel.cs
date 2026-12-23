@@ -52,7 +52,7 @@ public sealed class ReviewPanel : UserControl
         _source = source ?? throw new ArgumentNullException(nameof(source));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
 
-        _tabs = new PageTabStrip([texts["review.panel.changes"], texts["review.panel.comments"]]);
+        _tabs = new PageTabStrip([texts["review.panel.changes"], texts["review.panel.comments"]]) { ListName = texts["a11y.sections"] };
         _tabs.SelectionChanged += (_, index) => Show(index == 1);
 
         _authors = new PanelChoiceBox(icons) { Tip = texts["review.panel.author"] };

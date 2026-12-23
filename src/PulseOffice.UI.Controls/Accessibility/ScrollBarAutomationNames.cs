@@ -12,6 +12,8 @@ public interface IScrollBarAutomationNames
     void Attach();
 
     void Name(ScrollBar bar);
+
+    void Name(Slider slider);
 }
 
 public sealed class ScrollBarAutomationNames(ITextCatalog texts) : IScrollBarAutomationNames
@@ -22,6 +24,8 @@ public sealed class ScrollBarAutomationNames(ITextCatalog texts) : IScrollBarAut
         ["Line down"] = "scrollBar.lineDown",
         ["Line left"] = "scrollBar.lineLeft",
         ["Line right"] = "scrollBar.lineRight",
+        ["Column left"] = "scrollBar.lineLeft",
+        ["Column right"] = "scrollBar.lineRight",
         ["Page up"] = "scrollBar.pageUp",
         ["Page down"] = "scrollBar.pageDown",
         ["Page left"] = "scrollBar.pageLeft",
@@ -35,17 +39,35 @@ public sealed class ScrollBarAutomationNames(ITextCatalog texts) : IScrollBarAut
         if (_attached) return;
         _attached = true;
         Control.LoadedEvent.AddClassHandler<ScrollBar>((bar, _) => Name(bar), RoutingStrategies.Direct);
+        Control.LoadedEvent.AddClassHandler<Slider>((slider, _) => Name(slider), RoutingStrategies.Direct);
     }
 
     public void Name(ScrollBar bar)
     {
         ArgumentNullException.ThrowIfNull(bar);
+        if (string.IsNullOrEmpty(AutomationProperties.GetName(bar)))
+            AutomationProperties.SetName(bar, texts[bar.Orientation == Avalonia.Layout.Orientation.Vertical ? "scrollBar.vertical" : "scrollBar.horizontal"]);
         foreach (var part in bar.GetVisualDescendants().OfType<Control>())
         {
             if (part is Thumb)
                 AutomationProperties.SetName(part, texts["scrollBar.thumb"]);
             else if (part is RepeatButton && Keys.TryGetValue(Original(part), out var key))
                 AutomationProperties.SetName(part, texts[key]);
+        }
+    }
+
+    public void Name(Slider slider)
+    {
+        ArgumentNullException.ThrowIfNull(slider);
+        var vertical = slider.Orientation == Avalonia.Layout.Orientation.Vertical;
+        foreach (var part in slider.GetVisualDescendants().OfType<Control>())
+        {
+            if (part is Thumb)
+                AutomationProperties.SetName(part, texts["scrollBar.thumb"]);
+            else if (part is RepeatButton { Name: "PART_DecreaseButton" })
+                AutomationProperties.SetName(part, texts[vertical ? "scrollBar.pageDown" : "scrollBar.pageLeft"]);
+            else if (part is RepeatButton { Name: "PART_IncreaseButton" })
+                AutomationProperties.SetName(part, texts[vertical ? "scrollBar.pageUp" : "scrollBar.pageRight"]);
         }
     }
 

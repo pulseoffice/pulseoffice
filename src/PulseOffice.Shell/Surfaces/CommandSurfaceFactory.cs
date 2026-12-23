@@ -239,7 +239,15 @@ public sealed class CommandSurfaceFactory(
     public string GestureText(string id, CommandContext context) =>
         PulseOffice.UI.Controls.Shortcuts.ShortcutGesture.Parse(registry.EffectiveGesture(new CommandId(id), context))?.Display() ?? string.Empty;
 
-    private static Control GroupHeader(string title) => new MenuItem
+    private static Control GroupHeader(string title)
+    {
+        var header = Heading(title);
+        Avalonia.Automation.AutomationProperties.SetName(header, title);
+        Avalonia.Automation.AutomationProperties.SetControlTypeOverride(header, Avalonia.Automation.Peers.AutomationControlType.Separator);
+        return header;
+    }
+
+    private static MenuItem Heading(string title) => new()
     {
         Focusable = false,
         IsHitTestVisible = false,

@@ -48,6 +48,7 @@ public sealed class StepButtons : Border
             .Sized(Avalonia.Controls.Button.HeightProperty, m => SideBySide(m) ? m.ControlHeight - 2 : (m.ControlHeight - 2) / 2);
         button.Classes.Add("ribbon");
         if (name is { Length: > 0 }) AutomationProperties.SetName(button, name);
+        else AutomationProperties.SetAccessibilityView(button, AccessibilityView.Raw);
         button.Click += (_, _) => run();
         return button;
     }

@@ -122,7 +122,7 @@ public sealed class BorderFrameTests
     {
         var fixture = new Fixture();
         var grid = new TableGrid(fixture.Tree);
-        var selections = new TableSelections(new TableEditing(fixture.Stories, fixture.Deletion), grid, new PulseOffice.Document.Tables.TableSpans());
+        var selections = new TableSelections(new TableEditing(fixture.Stories, fixture.Deletion, fixture.Tree), grid, new PulseOffice.Document.Tables.TableSpans());
         var framing = new TableBorderFraming(grid, new BoxBorderFrames(), _resolver);
         fixture.Editor.InsertTable(fixture.Document, fixture.History, new DocumentPosition(fixture.First.Id, 0), 3, 3);
         var table = fixture.Document.Body.Blocks.OfType<TableBlock>().Single();

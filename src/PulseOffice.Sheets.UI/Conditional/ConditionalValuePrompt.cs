@@ -17,7 +17,8 @@ public sealed class ConditionalValuePrompt : UserControl, ILivePreviewContent, I
 {
     private readonly ConditionalGalleryEntry _entry;
     private readonly IConditionalRuleCatalog _catalog;
-    private readonly CultureInfo _culture;
+    private readonly IConditionalRuleCompletion _completion;
+    private readonly string _language;
     private readonly List<TextBox> _values = [];
     private readonly ComboBox? _period;
     private readonly ComboBox _style;
@@ -25,13 +26,14 @@ public sealed class ConditionalValuePrompt : UserControl, ILivePreviewContent, I
     private readonly DialogFooter _footer;
     private ConditionalRule _rule;
 
-    public ConditionalValuePrompt(ConditionalGalleryEntry entry, ConditionalRule initial, IConditionalRuleCatalog catalog, ITextCatalog texts, CultureInfo culture)
+    public ConditionalValuePrompt(ConditionalGalleryEntry entry, ConditionalRule initial, IConditionalRuleCatalog catalog, ITextCatalog texts, IConditionalRuleCompletion completion)
     {
         _entry = entry ?? throw new ArgumentNullException(nameof(entry));
         _rule = initial ?? throw new ArgumentNullException(nameof(initial));
         _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
         ArgumentNullException.ThrowIfNull(texts);
-        _culture = culture ?? throw new ArgumentNullException(nameof(culture));
+        _completion = completion ?? throw new ArgumentNullException(nameof(completion));
+        _language = texts.Language.ToCode();
         var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         if (entry.Need == ConditionalValueNeed.Period)
@@ -117,7 +119,9 @@ public sealed class ConditionalValuePrompt : UserControl, ILivePreviewContent, I
         if (_entry.Need == ConditionalValueNeed.Count && !(double.TryParse(operands[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var count) && count >= 1
             && count <= (rule.Operator is ConditionOperator.TopPercent or ConditionOperator.BottomPercent ? 100 : 1000)))
             return null;
-        return rule with { Operands = operands };
+        return _entry.Need is ConditionalValueNeed.Number or ConditionalValueNeed.TwoNumbers
+            ? _completion.Compared(rule, operands, _language)
+            : rule with { Operands = operands };
     }
 
     private void Changed()
@@ -138,17 +142,14 @@ public sealed class ConditionalValuePrompt : UserControl, ILivePreviewContent, I
 
     private string Operand(string typed)
     {
-        var text = _entry.Need == ConditionalValueNeed.Text ? typed : typed.Trim();
-        if (_entry.Need == ConditionalValueNeed.Text) return text;
-        return double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, _culture, out var number)
-            ? (_entry.Need == ConditionalValueNeed.Count ? Math.Round(number) : number).ToString(CultureInfo.InvariantCulture)
-            : text;
+        if (_entry.Need == ConditionalValueNeed.Text) return typed;
+        var operand = _completion.Operand(typed);
+        return _entry.Need == ConditionalValueNeed.Count && double.TryParse(operand, NumberStyles.Float, CultureInfo.InvariantCulture, out var count)
+            ? Math.Round(count).ToString(CultureInfo.InvariantCulture)
+            : operand;
     }
 
-    private string Display(string operand) =>
-        _entry.Need != ConditionalValueNeed.Text && double.TryParse(operand, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
-            ? number.ToString(_culture)
-            : operand;
+    private string Display(string operand) => _entry.Need == ConditionalValueNeed.Text ? operand : _completion.Shown(operand);
 
     private string Camel(string name) => char.ToLowerInvariant(name[0]) + name[1..];
 }

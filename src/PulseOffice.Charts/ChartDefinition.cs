@@ -16,6 +16,8 @@ public sealed record ChartData(IReadOnlyList<string> Categories, IReadOnlyList<C
 
     public bool OrdinalCategories { get; init; }
 
+    public IReadOnlyList<double>? XValues { get; init; }
+
     public IReadOnlyList<IReadOnlyList<string>>? CategoryLevels { get; init; }
 
     public bool HasCategoryLevels => CategoryLevels is { Count: > 0 };

@@ -58,7 +58,7 @@ public sealed partial class ChartRenderer
         var coloured = definition.Coloured(data);
         var painter = _plots.FirstOrDefault(candidate => candidate.Handles(definition.Type)) ?? _fallback;
         if (!painter.KeepsGaps) coloured = coloured.WithoutGaps();
-        var legend = new ChartLegendPainter(new ChartText(culture, ChartInk.Print));
+        var legend = new ChartLegendPainter(new ChartText(culture, ChartInk.Print, _numbers));
         var items = painter.Legend(definition, coloured);
         var area = ContentArea(definition, sized);
         var reserved = legend.Reserve(definition.Legend, items, area);

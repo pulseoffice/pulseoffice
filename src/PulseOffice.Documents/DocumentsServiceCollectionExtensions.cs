@@ -117,13 +117,15 @@ public static class DocumentsServiceCollectionExtensions
         services.AddSingleton<PulseOffice.Document.Comparison.ITextTokens, PulseOffice.Document.Comparison.WordTokens>();
         services.TryAddSingleton<PulseOffice.Document.Versions.IVersionTextDiff, PulseOffice.Document.Versions.VersionTextDiff>();
         services.TryAddSingleton<PulseOffice.Document.Versions.IVersionSequenceComparer, PulseOffice.Document.Versions.VersionSequenceComparer>();
+        services.AddSingleton<Revisions.IParagraphAlignment, Revisions.ParagraphAlignment>();
         services.AddSingleton<Revisions.IDocumentComparison, Revisions.DocumentComparison>();
         services.AddSingleton<ISearchTextBuilder, SearchTextBuilder>();
         services.AddSingleton<IWordWildcards, WordWildcards>();
         services.AddSingleton<IDocumentSearch, DocumentSearch>();
         services.AddSingleton<ISearchStories, SearchStories>();
         services.AddSingleton<ISearchReplacing, SearchReplacing>();
-        services.AddSingleton<ITableEditing, TableEditing>();
+        services.AddSingleton<IDirectTableEditing, TableEditing>();
+        services.AddSingleton<ITableEditing, Revisions.TrackingTableEditing>();
         services.TryAddSingleton<ITableSpans, TableSpans>();
         services.TryAddSingleton<IColumnWidths, ColumnWidths>();
         services.TryAddSingleton<ITableSorter, TableSorter>();

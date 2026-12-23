@@ -20,6 +20,7 @@ public sealed class TableGridPanel : Panel
     private readonly TableEditorLayout _layout;
     private readonly ITableEditorPaletteSource _palettes;
     private readonly List<TableCellPresenter> _cells = [];
+    private readonly PulseOffice.UI.Controls.Shortcuts.TypingChordGuard _chords = new();
     private readonly List<TableCellPresenter> _frozen = [];
     private readonly Dictionary<Control, Rect> _placed = [];
     private readonly Border _cursor;
@@ -37,6 +38,7 @@ public sealed class TableGridPanel : Panel
         _palettes = palettes ?? throw new ArgumentNullException(nameof(palettes));
 
         Focusable = true;
+        _chords.Attach(this);
         ClipToBounds = true;
         Background = Brushes.Transparent;
 
@@ -244,7 +246,7 @@ public sealed class TableGridPanel : Panel
     protected override void OnTextInput(TextInputEventArgs e)
     {
         base.OnTextInput(e);
-        if (e.Handled || IsEditing || string.IsNullOrEmpty(e.Text) || char.IsControl(e.Text[0])) return;
+        if (e.Handled || IsEditing || _chords.Rejects(e)) return;
         BeginEdit(e.Text);
         e.Handled = true;
     }

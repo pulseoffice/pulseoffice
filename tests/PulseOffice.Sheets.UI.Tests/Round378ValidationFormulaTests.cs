@@ -57,8 +57,7 @@ public sealed class Round378ValidationFormulaTests
             Thresholds = [new PulseOffice.Sheets.Formatting.ConditionalThreshold(PulseOffice.Sheets.Formatting.ConditionalThresholdKind.Formula, 0, "MEDIA($A$1:$A$9)")],
         };
 
-        var built = completion.Complete(new PulseOffice.Sheets.UI.Conditional.ConditionalRuleDraft(rule, "", [], ""), [range],
-            System.Globalization.CultureInfo.GetCultureInfo("it-IT"), "it");
+        var built = completion.Complete(new PulseOffice.Sheets.UI.Conditional.ConditionalRuleDraft(rule, "", [], ""), [range], "it");
 
         Assert.Equal("AVERAGE($A$1:$A$9)", built!.Thresholds[0].Formula);
     }

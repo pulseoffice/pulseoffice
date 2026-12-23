@@ -34,6 +34,8 @@ public sealed class AccessibleSurfacePeer : ControlAutomationPeer, IValueProvide
 
     protected override AutomationControlType GetAutomationControlTypeCore() => _surface.AccessibleRole;
 
+    protected override IReadOnlyList<AutomationPeer>? GetChildrenCore() => null;
+
     protected override bool IsContentElementCore() => true;
 
     protected override bool IsControlElementCore() => true;

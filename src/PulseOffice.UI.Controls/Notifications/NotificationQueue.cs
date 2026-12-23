@@ -31,6 +31,16 @@ public sealed class NotificationQueue(NotificationPolicy policy)
     private readonly List<NotificationEntry> _entries = [];
     private long _nextId;
 
+    public bool IsCovered { get; private set; }
+
+    public bool Cover(bool covered, DateTimeOffset now)
+    {
+        if (IsCovered == covered) return false;
+        IsCovered = covered;
+        foreach (var entry in _entries) Restart(entry, now);
+        return true;
+    }
+
     public IReadOnlyList<NotificationEntry> Entries => _entries;
 
     public NotificationPost Post(Notification notification, DateTimeOffset now)
@@ -86,5 +96,5 @@ public sealed class NotificationQueue(NotificationPolicy policy)
         _entries.Where(entry => entry.Expires is not null).Select(entry => entry.Expires).Min();
 
     private void Restart(NotificationEntry entry, DateTimeOffset now) =>
-        entry.Expires = entry.IsHovered ? null : now + policy.LifetimeOf(entry.Notification.Severity);
+        entry.Expires = entry.IsHovered || IsCovered ? null : now + policy.LifetimeOf(entry.Notification.Severity);
 }

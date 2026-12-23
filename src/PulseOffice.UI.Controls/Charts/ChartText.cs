@@ -44,11 +44,13 @@ public sealed record ChartInk(IBrush Text, IBrush Paper)
     public IBrush Backdrop => Paper is ISolidColorBrush solid ? new SolidColorBrush(solid.Color, 0.7 * solid.Opacity) : new SolidColorBrush(Colors.White, 0.7);
 }
 
-public sealed class ChartText(CultureInfo culture, ChartInk? ink = null)
+public sealed class ChartText(CultureInfo culture, ChartInk? ink = null, IChartNumberFormats? formats = null)
 {
     public CultureInfo Culture => culture;
 
     public ChartInk Ink { get; } = ink ?? ChartInk.Print;
+
+    private readonly IChartNumberFormats _formats = formats ?? new ChartNumberFormats();
 
     public FormattedText Layout(string text, IBrush brush, double size, bool bold = false) =>
         new(text, culture, FlowDirection.LeftToRight,
@@ -62,10 +64,10 @@ public sealed class ChartText(CultureInfo culture, ChartInk? ink = null)
 
     public string Formatted(double value, string? code)
     {
-        if (code is not { Length: > 0 } || code.Equals("General", StringComparison.OrdinalIgnoreCase) || code.Contains('[')) return Number(value);
+        if (code is not { Length: > 0 } || code.Equals("General", StringComparison.OrdinalIgnoreCase)) return Number(value);
         try
         {
-            return Number(value, code);
+            return _formats.Format(value, code, culture);
         }
         catch (FormatException)
         {

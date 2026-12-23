@@ -23,7 +23,7 @@ public sealed class Round186TableSortRowTests
         _fixture.Editor.InsertText(_fixture.Document, _fixture.History, new DocumentPosition(Paragraph(1).Id, 0), "a");
         table.Rows[0].Height = Twip.FromPoints(40);
         table.Rows[0].AllowBreakAcrossPages = false;
-        var selections = new TableSelections(new TableEditing(_fixture.Stories, _fixture.Deletion), grid, new TableSpans());
+        var selections = new TableSelections(new TableEditing(_fixture.Stories, _fixture.Deletion, _fixture.Tree), grid, new TableSpans());
         var selection = selections.Select(_fixture.Document, new DocumentPosition(Paragraph(0).Id, 0), new DocumentPosition(Paragraph(0).Id, 0))!;
 
         new TableSorting(grid, new TableSorter()).Sort(_fixture.Document, _fixture.History, selection, [new TableSortKey(0)], CultureInfo.InvariantCulture);

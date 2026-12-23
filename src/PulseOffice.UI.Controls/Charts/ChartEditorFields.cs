@@ -8,8 +8,14 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Charts;
 
-public sealed class ChartEditorFields(ITextCatalog texts, CultureInfo culture)
+public sealed class ChartEditorFields(ITextCatalog texts, CultureInfo culture, IChartNumberFormats? numbers = null)
 {
+    private readonly IChartNumberFormats _numbers = numbers ?? new ChartNumberFormats();
+
+    public string ShownCode(string? canonical) => canonical is { Length: > 0 } code ? _numbers.Shown(code, Culture) : string.Empty;
+
+    public string? CanonicalCode(TextBox box) => Cleaned(box) is { } shown ? _numbers.Canonical(shown, Culture) : null;
+
     public ITextCatalog Texts { get; } = texts ?? throw new ArgumentNullException(nameof(texts));
 
     public CultureInfo Culture { get; } = culture ?? throw new ArgumentNullException(nameof(culture));

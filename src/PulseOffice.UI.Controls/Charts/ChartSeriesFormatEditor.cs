@@ -88,6 +88,8 @@ public sealed class ChartSeriesFormatEditor : UserControl
 
     public event EventHandler? Changed;
 
+    public event EventHandler? ShownChanged;
+
     public IReadOnlyList<ChartSeriesFormat> Formats => _formats;
 
     public int Shown => _shown;
@@ -114,6 +116,7 @@ public sealed class ChartSeriesFormatEditor : UserControl
         if (_loading || _series.SelectedIndex < 0) return;
         _shown = _series.SelectedIndex;
         Load();
+        ShownChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private ChartSeriesFormat Current => _shown < _formats.Count ? _formats[_shown] : ChartSeriesFormat.Plain;

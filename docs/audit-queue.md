@@ -1376,7 +1376,7 @@ preview at once.
 
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 4 since release 0.23.3 (rounds 378-381, 2026-12-23). Next release after 20.
+rule 2-quater): 8 since release 0.23.3 (rounds 378-385, 2026-12-23). Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
@@ -1458,9 +1458,16 @@ rule 2-quater): 4 since release 0.23.3 (rounds 378-381, 2026-12-23). Next releas
 - Cross-cutting: multi-window (no X11 window manager installed); keyboard navigation of dialogs; macro file-chooser refusal from nested dialogs; recorded undo/redo; JS booleans; second-launch hand-off; Folio in high contrast; the grey close button square in Ledger Format Cells under high contrast (cause not found).
 
 ## Left open by round 378 (2026-12-23)
-- [ ] 378-8 follow-up: open an ODS of ours with external references in the reference suite and confirm it reads the
-  hidden `copy-results-only` cache tables (named with the relative IRI our formulas use) instead of showing Err:540.
-- [ ] 378-6 follow-up: check live that a reopened workbook lands on the saved cell and scroll position (view restores
-  the cursor at construction, before the first layout); switching sheets still shares one selection across sheets.
-- [ ] `ledger.name.fromLabels` defines names straight on the workbook, without the engine notification that
-  `LedgerNameSource` uses, so formulas already typed with those names may keep #NAME? until recalculated (not verified).
+- [x] 378-8 follow-up: closed by round 382 (cause found: unstyled formula cells are recomputed on load by the reference
+  suite; they now name the default cell style).
+- [x] 378-6 follow-up: closed by round 382 (switching sheets restores each sheet's own cursor).
+- [x] `ledger.name.fromLabels` without engine notification: not reproduced in round 382 (formulas recalculate).
+
+## Not covered by rounds 382-385 (2026-12-23): give to the next cycle
+- Ledger: `!` under German, Spanish and French; password field labels live; Break link re-check; trendline styles; stock charts with real four-column data; our files in the reference suite's window.
+- Folio: translucent strokes and chart bold in PDF (379-2/3) live; drop-cap squiggle (379-9); text moved by drag; our tracked ODT in the reference suite's window; the stale review author filter seen once after Save as DOCX.
+- Deck: presenter view (second display); notes bullets and levels; handout printing; corpus SmartArt; org chart connectors live; spin, teeter, wave and wipe in the show.
+- Cross-cutting: multi-window; the portal's "Open read-only" checkbox live; settings.json nested objects ignored without warning (decide: warn or accept).
+- Folio Merge documents does not carry formatting differences (Compare does since round 383).
+- Embedded chart series colours follow series position: adding a series in the middle shifts colours (seen at round 384).
+- Rich text draws bold as SemiBold on screen while the PDF embeds Bold: the PDF font request carries only bold or not (round 384).

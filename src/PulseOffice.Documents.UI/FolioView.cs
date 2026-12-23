@@ -50,6 +50,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
     private readonly PulseOffice.Documents.UI.Canvas.FolioTableEdges _tableEdges;
     private readonly TextInputSink _sink = new();
     private readonly InlineImeClient _ime;
+    private readonly PulseOffice.UI.Controls.Shortcuts.TypingChordGuard _chords = new();
     private readonly FolioTarget _target;
     private readonly FolioRulers _rulers;
     private readonly ScrollViewer _scroll;
@@ -124,6 +125,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
         _sink.Accessible = new FolioAccessibleText(editor);
         _sink.AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         _sink.AddHandler(TextInputEvent, OnTextInput, RoutingStrategies.Tunnel);
+        _chords.Attach(_sink);
         _sink.AddHandler(TextInputMethodClientRequestedEvent, OnClientRequested, RoutingStrategies.Bubble, handledEventsToo: true);
         _sink.GotFocus += (_, _) =>
         {
@@ -353,7 +355,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
     private void OnTextInput(object? sender, TextInputEventArgs e)
     {
         e.Handled = true;
-        if (string.IsNullOrEmpty(e.Text) || e.Text.All(char.IsControl)) return;
+        if (_chords.Rejects(e) || e.Text is null) return;
         if (_services.Canvas.FormEvents.HoldsKeyboard(_editor))
         {
             if (e.Text == " ") _canvas.ActivateSelectedControl();

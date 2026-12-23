@@ -170,7 +170,7 @@ internal sealed class ChartSpaceBuilder(ChartFamilies families, bool themedSerie
             var chart = family.Chart(type, solid);
             if (solid) view = family.View(type);
 
-            foreach (var bundle in family.Bundles(members))
+            foreach (var bundle in family.Bundles(members, type, data))
             {
                 var index = family.Lead(bundle);
                 var series = family.Series();
@@ -632,7 +632,10 @@ internal sealed class ChartSpaceReader(ChartFamilies families, PulseOffice.Forma
             }
             else read.Add(new ChartSeries(name, values));
         }
-        return new ChartData(categories, read).WithCategoryLevels(_categoryLevels.Read(levelled, categories.Count));
+        var data = new ChartData(categories, read).WithCategoryLevels(_categoryLevels.Read(levelled, categories.Count));
+        return series.FirstOrDefault(element => element is C.ScatterChartSeries)?.GetFirstChild<C.XValues>() is { } across
+            ? data with { XValues = Numbers(across, budget) }
+            : data;
     }
 
     private readonly OoxmlCategoryLevels _categoryLevels = new();

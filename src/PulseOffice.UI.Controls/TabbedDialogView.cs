@@ -43,7 +43,7 @@ public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFoote
             _host.Children.Add(page);
         }
 
-        _strip = new PageTabStrip([.. tabs.Select(tab => tab.Title)], initialTab);
+        _strip = new PageTabStrip([.. tabs.Select(tab => tab.Title)], initialTab) { ListName = texts["a11y.sections"] };
         _strip.SelectionChanged += (_, index) => Show(index);
         _strip.IsVisible = tabs.Count > 1;
 
@@ -108,6 +108,7 @@ public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFoote
             page.IsHitTestVisible = selected;
             page.IsEnabled = selected;
             page.ZIndex = selected ? 1 : 0;
+            Avalonia.Automation.AutomationProperties.SetAccessibilityView(page, selected ? Avalonia.Automation.AccessibilityView.Default : Avalonia.Automation.AccessibilityView.Raw);
         }
     }
 }

@@ -25,7 +25,7 @@ public sealed class TableFeatureTests
 
     public TableFeatureTests()
     {
-        _tables = new TableEditing(_fixture.Stories, _fixture.Deletion);
+        _tables = new TableEditing(_fixture.Stories, _fixture.Deletion, _fixture.Tree);
         _grid = new TableGrid(_fixture.Tree);
         _selections = new TableSelections(_tables, _grid, new TableSpans());
         _cells = new TableCellEditing(_grid, new TableCellFactory());

@@ -56,7 +56,7 @@ public sealed class FillEditor : UserControl
         _transparencyValue.Text = PulseOffice.Localization.PercentText.Of(_transparency.Value, CultureInfo.CurrentCulture);
 
         var pages = model.Options.Pages;
-        var strip = new PageTabStrip([.. pages.Select(page => texts[$"fillEditor.page.{Key(page)}"])], Math.Max(0, IndexOf(pages, model.Page)));
+        var strip = new PageTabStrip([.. pages.Select(page => texts[$"fillEditor.page.{Key(page)}"])], Math.Max(0, IndexOf(pages, model.Page))) { ListName = texts["a11y.sections"] };
         strip.SelectionChanged += (_, index) => _model.ShowPage(pages[index]);
         Tabs = strip;
         Choices.IconChoiceGroup? segments = null;

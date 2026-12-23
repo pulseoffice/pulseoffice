@@ -14,7 +14,8 @@ public sealed class ChartFormatSections(
     ITextCatalog texts,
     ChartRenderer? renderer = null,
     IChartPartFocus? focus = null,
-    IChartTypeTiles? tiles = null) : IFormatSectionProvider
+    IChartTypeTiles? tiles = null,
+    IChartTypeTitles? typeTitles = null) : IFormatSectionProvider
 {
     private static readonly LegendPosition[] LegendPositions =
     [
@@ -22,6 +23,13 @@ public sealed class ChartFormatSections(
     ];
 
     private readonly ChartRenderer _renderer = renderer ?? new ChartRenderer();
+
+    private (string? Chart, int Series)? _shownSeries;
+
+    private readonly IChartTypeTitles _typeTitles = typeTitles ?? new ChartTypeTitles(texts);
+
+    private ChartSettings Retyped(ChartSettings settings, ChartType type) =>
+        settings with { Type = type, Title = _typeTitles.Retitled(settings.Title, settings.Type, type) };
 
     public IEnumerable<FormatSection> Sections(IFormatTarget target)
     {
@@ -86,7 +94,7 @@ public sealed class ChartFormatSections(
             if (!ready || types is null) return;
             var list = infos[FamilyIndex()].Types;
             var chosen = list[Math.Clamp(types.SelectedIndex, 0, list.Count - 1)];
-            binding.Change("type", settings => settings with { Type = chosen });
+            binding.Change("type", settings => Retyped(settings, chosen));
         }
 
         var stack = Stack();
@@ -114,7 +122,7 @@ public sealed class ChartFormatSections(
                 {
                     chosen = type;
                     foreach (var other in gallery.Children) other.Classes.Set("checked", ReferenceEquals(other, tile));
-                    binding.Change("type", settings => settings with { Type = type });
+                    binding.Change("type", settings => Retyped(settings, type));
                 };
                 gallery.Children.Add(tile);
             }
@@ -199,8 +207,16 @@ public sealed class ChartFormatSections(
         var fields = Fields(binding);
         var settings = binding.Settings;
         var series = new ChartSeriesFormatEditor(fields, settings.SeriesFormats, binding.SeriesNames());
+        var chart = binding.Chart?.Id;
         if (focus?.Series is { } pointed) series.Choose(pointed);
-        series.Changed += (_, _) => binding.Change($"series.{series.Shown}", current => current with { SeriesFormats = series.Formats });
+        else if (_shownSeries is { } kept && kept.Chart == chart) series.Choose(kept.Series);
+        _shownSeries = (chart, series.Shown);
+        series.ShownChanged += (_, _) => _shownSeries = (chart, series.Shown);
+        series.Changed += (_, _) =>
+        {
+            _shownSeries = (chart, series.Shown);
+            binding.Change($"series.{series.Shown}", current => current with { SeriesFormats = series.Formats });
+        };
         var split = new ChartPieSplitEditor(fields, settings.PieSplit) { IsEnabled = settings.Type is ChartType.PieOfPie or ChartType.BarOfPie };
         split.Changed += (_, _) => binding.Change("pieSplit", current => current with { PieSplit = split.Split });
         var stack = Stack();

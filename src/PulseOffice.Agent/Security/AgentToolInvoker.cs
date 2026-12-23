@@ -18,6 +18,7 @@ public sealed class AgentToolInvoker(
     IAgentOperationLog log,
     TimeProvider time,
     ILogger<AgentToolInvoker> logger,
+ IAgentLevelRefusal refusal,
     AgentLimits? limits = null) : IAgentToolInvoker
 {
     private readonly Dictionary<string, CancellationTokenSource> _waiting = new(StringComparer.Ordinal);
@@ -36,7 +37,7 @@ public sealed class AgentToolInvoker(
         {
             Record(client, tool, AgentOperationOutcome.Refused, $"requires {tool.Access}, allowed {preferences.Level}");
             return AgentToolResult.Failure(
-                AgentLevelRefusal.For($"The tool '{tool.Name}'", tool.Access, preferences.Level));
+                refusal.For($"The tool '{tool.Name}'", tool.Access, preferences.Level));
         }
 
         var parsed = new AgentArguments(arguments);

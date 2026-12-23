@@ -142,12 +142,13 @@ public sealed class SlideFactory(IPlaceholderRestyle restyle) : ISlideFactory
         var surviving = source.Elements.Where(Survives).Select(element => element.Id).ToHashSet(StringComparer.Ordinal);
         var taken = new HashSet<string>(StringComparer.Ordinal);
         var placed = new Dictionary<string, SlideElement>(StringComparer.Ordinal);
+        var matches = Matched(fresh.Elements, waiting);
         foreach (var element in fresh.Elements)
         {
-            if (element is TextElement placeholder && waiting.TryGetValue(placeholder.Text.Role, out var queue) && queue.TryDequeue(out var existing))
+            if (element is TextElement placeholder && matches.TryGetValue(placeholder, out var existing))
             {
                 taken.Add(existing.Id);
-                var moved = placeholder with { Id = existing.Id, Text = Reseeded(existing.Text, previous, placeholder.Text) with { Frame = placeholder.Text.Frame, Slot = placeholder.Text.Slot } };
+                var moved = placeholder with { Id = existing.Id, Text = Reseeded(existing.Text, previous, placeholder.Text) with { Role = placeholder.Text.Role, Frame = placeholder.Text.Frame, Slot = placeholder.Text.Slot } };
                 placed[existing.Id] = moved;
                 continue;
             }
@@ -181,6 +182,27 @@ public sealed class SlideFactory(IPlaceholderRestyle restyle) : ISlideFactory
             target.AddDiagram(diagram);
 
         return target;
+    }
+
+    private static readonly PlaceholderRole[] ContentFamily = [PlaceholderRole.Subtitle, PlaceholderRole.Body, PlaceholderRole.Text];
+
+    private Dictionary<TextElement, TextElement> Matched(IEnumerable<SlideElement> fresh, Dictionary<PlaceholderRole, Queue<TextElement>> waiting)
+    {
+        var placeholders = fresh.OfType<TextElement>().ToList();
+        var matches = new Dictionary<TextElement, TextElement>(ReferenceEqualityComparer.Instance);
+        foreach (var placeholder in placeholders)
+            if (waiting.TryGetValue(placeholder.Text.Role, out var queue) && queue.TryDequeue(out var existing))
+                matches[placeholder] = existing;
+        var leftovers = new Queue<TextElement>(ContentFamily
+            .Where(waiting.ContainsKey)
+            .SelectMany(role => waiting[role])
+            .OrderBy(text => text.Bounds.Top.Value)
+            .ThenBy(text => text.Bounds.Left.Value));
+        foreach (var placeholder in placeholders.Where(placeholder => !matches.ContainsKey(placeholder)
+            && ContentFamily.Contains(placeholder.Text.Role) && placeholder.Text.Slot is not { IsChrome: true }))
+            if (leftovers.TryDequeue(out var existing))
+                matches[placeholder] = existing;
+        return matches;
     }
 
     private TextParagraph Unwritten(TextParagraph seed) =>

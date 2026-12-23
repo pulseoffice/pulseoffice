@@ -18,12 +18,15 @@ public sealed partial class ChartRenderer
 
     private readonly ITextCatalog? _texts;
 
-    public ChartRenderer(IEnumerable<Plots.IChartPlot> plots, ITextCatalog? texts = null, Plots.IChartPlot? fallback = null)
+    public ChartRenderer(IEnumerable<Plots.IChartPlot> plots, ITextCatalog? texts = null, Plots.IChartPlot? fallback = null, IChartNumberFormats? numbers = null)
     {
         _fallback = fallback ?? new Plots.BarPlot();
         _plots = [.. plots];
         _texts = texts;
+        _numbers = numbers ?? new ChartNumberFormats();
     }
+
+    private readonly IChartNumberFormats _numbers;
 
     public ChartRenderer(ITextCatalog texts) : this(DefaultPlots(), texts) { }
 
@@ -68,7 +71,7 @@ public sealed partial class ChartRenderer
     {
         ArgumentNullException.ThrowIfNull(culture);
         ArgumentNullException.ThrowIfNull(ink);
-        var scene = new ChartScene(new ChartText(culture, ink));
+        var scene = new ChartScene(new ChartText(culture, ink, _numbers));
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(definition);
         definition = _inlineErrorValues.Refresh(definition);
@@ -170,7 +173,7 @@ public sealed partial class ChartRenderer
             scene.Axes.Titles(context, definition.CategoryAxisTitle, definition.ValueAxisTitle, plot, horizontal, groups.Count);
         }
 
-        if (definition.ShowDataLabels) DrawDataLabels(scene.Text, context, definition, data, painter.DataLabels(frame), whiskers);
+        if (definition.ShowDataLabels) DrawDataLabels(scene.Text, context, definition, data, painter.DataLabels(frame), whiskers, area);
     }
 
     private readonly ChartAxisScaling _axisScaling = new();
@@ -199,24 +202,22 @@ public sealed partial class ChartRenderer
         if (options.ShowPercent && label.Series >= 0 && label.Series < data.Series.Count
             && data.Series[label.Series].Values.Where(double.IsFinite).Sum(value => Math.Abs(value)) is > 0 and var total)
             parts.Add(text.Number(label.Value / total, "0%"));
-        return string.Join("; ", parts);
+        return string.Join(options.EffectiveSeparator, parts);
     }
 
-    private void DrawDataLabels(ChartText text, DrawingContext context, ChartDefinition definition, ChartData data, IEnumerable<Plots.ChartDataLabel> labels, IReadOnlyList<Rect> whiskers)
+    private void DrawDataLabels(ChartText text, DrawingContext context, ChartDefinition definition, ChartData data, IEnumerable<Plots.ChartDataLabel> labels, IReadOnlyList<Rect> whiskers, Rect area)
     {
         var placed = new List<Rect>();
         var all = labels.ToList();
-        IReadOnlyList<Rect> marks = definition.DataLabels.Placement == DataLabelPlacement.BestFit ? _labelLayout.Marks(all) : [];
+        var placement = definition.DataLabels.Placement;
+        IReadOnlyList<Rect> marks = placement == DataLabelPlacement.BestFit ? _labelLayout.Marks(all) : [];
         foreach (var label in all)
         {
             var caption = LabelText(text, definition, data, label);
             if (caption.Length == 0) continue;
             var layout = text.Layout(caption, text.Ink.Text, 9);
             var size = new Size(layout.Width, layout.Height);
-            var origin = definition.DataLabels.Placement == DataLabelPlacement.BestFit
-                ? _labelLayout.BestFit(label, size, placed, marks)
-                : _labelLayout.Origin(label, size, definition.DataLabels.Placement);
-            origin = _labelLayout.Clear(label, origin, size, whiskers);
+            var origin = _labelLayout.Place(label, size, placement, placed, marks, whiskers, area);
             placed.Add(new Rect(origin, size));
             context.FillRectangle(text.Ink.Backdrop, new Rect(origin, new Size(layout.Width, layout.Height)));
             context.DrawText(layout, origin);

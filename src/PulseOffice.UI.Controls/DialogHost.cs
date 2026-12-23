@@ -98,6 +98,8 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
 
     public bool IsDialogOpen => _dialogs.Count > 0;
 
+    public event EventHandler? DialogsChanged;
+
     public int OpenDialogCount => _dialogs.Count;
 
     private TopLevel? _topLevel;
@@ -268,6 +270,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         var ticket = _admission?.Invoke()?.Open();
         entry = new DialogEntry(content, options, completion, previousFocus, subscription);
         _dialogs.Add(entry);
+        DialogsChanged?.Invoke(this, EventArgs.Empty);
         _releaseWithoutPress = true;
         Present(entry);
 
@@ -308,6 +311,7 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
         if (_collapsed?.Entry == entry) EndCollapse(_collapsed, interrupted: true);
 
         _dialogs.RemoveAt(index);
+        DialogsChanged?.Invoke(this, EventArgs.Empty);
         if (entry.Frame is { } closed && entry.Options.Accent is not null) _accents?.Release(closed);
         entry.Subscription?.Dispose();
         entry.Completion.TrySetResult(result);

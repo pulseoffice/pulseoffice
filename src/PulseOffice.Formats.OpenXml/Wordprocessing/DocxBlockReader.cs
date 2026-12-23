@@ -374,6 +374,7 @@ public sealed class DocxBlockReader(IDirectFormatting formatting, DocxParagraphC
                         : CellVerticalAlign.Top,
                     Formula = formulas.Read(cellElement),
                     TextDirection = geometry.Direction(properties?.TextDirection),
+                    ChangeId = rowChanges.Read(properties, context),
                 };
                 if (properties?.TableCellWidth is { } cellWidth) cellWidths.Add((column, span, cellWidth));
                 if (properties?.TableCellMargin is { HasChildren: true } cellMargins) margins.Add((cell, cellMargins));

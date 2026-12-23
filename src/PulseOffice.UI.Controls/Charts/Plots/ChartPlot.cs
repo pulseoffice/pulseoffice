@@ -94,6 +94,18 @@ public sealed class ChartLabelLayout
         return origin;
     }
 
+    public Point Place(ChartDataLabel label, Size size, DataLabelPlacement placement, IReadOnlyList<Rect> placed, IReadOnlyList<Rect> marks, IReadOnlyList<Rect> whiskers, Rect area)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        var origin = placement is DataLabelPlacement.BestFit or DataLabelPlacement.Automatic
+            ? BestFit(label, size, placed, marks)
+            : Origin(label, size, placement);
+        origin = Clear(label, origin, size, whiskers);
+        return new Point(
+            Math.Max(area.X, Math.Min(origin.X, area.Right - size.Width)),
+            Math.Max(area.Y, Math.Min(origin.Y, area.Bottom - size.Height)));
+    }
+
     public IReadOnlyList<Rect> Marks(IReadOnlyList<ChartDataLabel> labels)
     {
         ArgumentNullException.ThrowIfNull(labels);

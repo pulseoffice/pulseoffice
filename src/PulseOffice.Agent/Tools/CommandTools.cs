@@ -58,12 +58,12 @@ public sealed class AgentCommandPolicy : IAgentCommandPolicy
         : null;
 }
 
-public sealed class CommandToolSource(IAgentCommands commands, IAgentCommandPolicy policy, IAgentModuleNames modules, Security.IAgentPreferences preferences) : IAgentToolSource
+public sealed class CommandToolSource(IAgentCommands commands, IAgentCommandPolicy policy, IAgentModuleNames modules, Security.IAgentPreferences preferences, Security.IAgentLevelRefusal refusal) : IAgentToolSource
 {
     public IEnumerable<AgentTool> Tools =>
     [
         new ListCommandsTool(commands, policy, modules, preferences),
-        new RunCommandTool(commands, policy, preferences),
+        new RunCommandTool(commands, policy, preferences, refusal),
     ];
 }
 
@@ -114,7 +114,7 @@ internal sealed class ListCommandsTool(IAgentCommands commands, IAgentCommandPol
             || command.Category?.Contains(term, StringComparison.OrdinalIgnoreCase) == true);
 }
 
-internal sealed class RunCommandTool(IAgentCommands commands, IAgentCommandPolicy policy, Security.IAgentPreferences preferences) : AgentTool
+internal sealed class RunCommandTool(IAgentCommands commands, IAgentCommandPolicy policy, Security.IAgentPreferences preferences, Security.IAgentLevelRefusal refusal) : AgentTool
 {
     public override string Name => "run_command";
 
@@ -133,7 +133,7 @@ internal sealed class RunCommandTool(IAgentCommands commands, IAgentCommandPolic
         var command = await FindAsync(arguments.Text("id"), ct).ConfigureAwait(true);
         if (policy.AccessOf(command) > preferences.Level)
             throw new AgentArgumentException(
-                Security.AgentLevelRefusal.For($"The command '{command.Id}'", policy.AccessOf(command), preferences.Level));
+                refusal.For($"The command '{command.Id}'", policy.AccessOf(command), preferences.Level));
         return policy.ConfirmationOf(command) is { } kind ? new AgentConfirmationNeed(kind, $"{command.ShownTitle} ({command.Id})") : null;
     }
 

@@ -113,11 +113,12 @@ public sealed class TableCellConverter : SnapshotConverter<TableCell>
         NumberFormat = node.Get<CellNumberFormat>("numberFormat"),
         TextDirection = node.Get("textDirection", CellTextDirection.Horizontal),
         Padding = node.Get<CellPadding>("padding"),
+        ChangeId = node.Get<string?>("change"),
     };
 
     protected override void Write(TableCell value, SnapshotWriter node) =>
         node.Put("content", value.Content).Put("columnSpan", value.ColumnSpan).Put("rowSpan", value.RowSpan).Put("covered", value.Covered)
             .Put("style", value.StyleName).Put("background", value.Background).Put("verticalAlign", value.VerticalAlign)
             .Put("borders", value.Borders).Put("formula", value.Formula).Put("protected", value.Protected).Put("numberFormat", value.NumberFormat)
-            .Put("textDirection", value.TextDirection).Put("padding", value.Padding);
+            .Put("textDirection", value.TextDirection).Put("padding", value.Padding).Put("change", value.ChangeId);
 }

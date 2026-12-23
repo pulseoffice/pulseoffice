@@ -116,7 +116,7 @@ public abstract class RibbonSlot : ContentControl
             button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
     }
 
-    private bool Speaks(Control control) => control is Button or ToggleButton or ComboBox or TextBox or NumericUpDown;
+    private bool Speaks(Control control) => control is Fonts.FontPicker or Button or ToggleButton or ComboBox or TextBox or NumericUpDown;
 
     protected abstract Control Build();
 

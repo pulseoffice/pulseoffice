@@ -175,11 +175,13 @@ public sealed class ChartSourceLayout(IChartSourceReferences references) : IChar
         references.Write(sheet, new CellRange(new CellAddress(top, left), new CellAddress(bottom, right)));
 }
 
-internal sealed class SeriesSourceReader(IChartSourceReferences references, IChartSeriesNames names, IChartCellText cells, ISelectionWorkArea workArea, IChartPalette palette)
+internal sealed class SeriesSourceReader(IChartSourceReferences references, IChartSeriesNames names, IChartCellText cells, ISelectionWorkArea workArea)
 {
     private const int MaximumPoints = 100_000;
 
-    public ChartData Read(Workbook workbook, ChartDefinition definition, bool visibleOnly)
+    private readonly XyChartLanes _lanes = new();
+
+    public ChartData Read(Workbook workbook, ChartDefinition definition, bool visibleOnly, IChartPalette palette)
     {
         var sources = definition.SeriesSources!;
         var categorySource = sources.Select(source => source.Categories).FirstOrDefault(text => references.Areas(text).Count > 0);
@@ -199,7 +201,11 @@ internal sealed class SeriesSourceReader(IChartSourceReferences references, ICha
 
         var length = series.Select(item => item.Values.Count).DefaultIfEmpty(0).Max();
         var labels = (IReadOnlyList<string>)[.. categories ?? [], .. Enumerable.Range((categories?.Count ?? 0) + 1, Math.Max(0, length - (categories?.Count ?? 0))).Select(index => index.ToString(System.Globalization.CultureInfo.CurrentCulture))];
-        return new ChartData(labels, series) { OrdinalCategories = categories is null }.WithCategoryLevels(levelled?.Levels ?? definition.CategoryLevels);
+        return new ChartData(labels, series)
+        {
+            OrdinalCategories = categories is null,
+            XValues = categorySource is not null && levelled is null && _lanes.Handles(definition.Type) ? [.. Cells(workbook, categorySource, visibleOnly).Select(cell => cell.Number)] : null,
+        }.WithCategoryLevels(levelled?.Levels ?? definition.CategoryLevels);
     }
 
     private (List<string> Leaves, IReadOnlyList<IReadOnlyList<string>> Levels)? Levelled(Workbook workbook, string text, bool seriesInColumns, bool visibleOnly)

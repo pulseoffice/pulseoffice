@@ -57,6 +57,12 @@ public sealed class RevisionResolver(
             });
             var rowChanges = rows.Ids(document);
             var tracked = wanted.Where(rowChanges.Contains).ToList();
+            if (verdict != RevisionVerdict.Reinstate)
+            {
+                var inner = tracked.SelectMany(id => rows.Inner(document, document.Changes.Find(id)!)).Where(id => !wanted.Contains(id)).Distinct(StringComparer.Ordinal).ToList();
+                wanted.AddRange(inner);
+                total += inner.Count;
+            }
             foreach (var id in tracked)
             {
                 var change = document.Changes.Find(id)!;

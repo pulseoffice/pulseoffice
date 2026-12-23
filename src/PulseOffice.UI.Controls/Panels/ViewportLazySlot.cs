@@ -21,6 +21,14 @@ public sealed class ViewportLazySlot : Decorator
 
     public event EventHandler? Realized;
 
+    public Accessibility.IAccessibleSelectable? Selection { get; set; }
+
+    public void SelectionChanged() =>
+        (Avalonia.Automation.Peers.ControlAutomationPeer.FromElement(this) as Accessibility.SelectableItemAutomationPeer)?.Refresh();
+
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        Selection is { } selection ? new Accessibility.SelectableItemAutomationPeer(this, selection) : base.OnCreateAutomationPeer();
+
     public bool IsRealized => Child is not null;
 
     public Control Content => _content ??= _build();

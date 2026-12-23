@@ -17,10 +17,10 @@ public sealed class ConditionalRulesTests
     private readonly CellRange _range = new(new CellAddress(3, 2), new CellAddress(10, 13));
 
     public ConditionalRulesTests() =>
-        _completion = new ConditionalRuleCompletion(_catalog, new FormulaLocalization(new FormulaParser(), new FunctionNameVocabulary()));
+        _completion = new ConditionalRuleCompletion(_catalog, new FormulaLocalization(new FormulaParser(), new FunctionNameVocabulary()), new FixedSpreadsheetLocale(_italian));
 
     private ConditionalRule? Complete(ConditionalRule rule, string[] operands, string formula = "") =>
-        _completion.Complete(new ConditionalRuleDraft(rule, _range.ToString(), operands, formula), [_range], _italian, "it");
+        _completion.Complete(new ConditionalRuleDraft(rule, _range.ToString(), operands, formula), [_range], "it");
 
     [Fact]
     public void UnaFormulaScrittaInItalianoDiventaCanonica()
@@ -56,7 +56,7 @@ public sealed class ConditionalRulesTests
     public void LeAreeMultipleFinisconoNelleAreeAggiuntive()
     {
         var second = new CellRange(new CellAddress(20, 0), new CellAddress(25, 0));
-        var rule = _completion.Complete(new ConditionalRuleDraft(_catalog.Default(ConditionalRuleKind.DataBar, _range), "", [], ""), [_range, second], _italian, "it");
+        var rule = _completion.Complete(new ConditionalRuleDraft(_catalog.Default(ConditionalRuleKind.DataBar, _range), "", [], ""), [_range, second], "it");
         Assert.Equal(_range, rule!.Range);
         Assert.Equal([second], rule.AdditionalRanges);
     }

@@ -306,7 +306,34 @@ internal sealed class DeckTableCodec(IOdfParagraphText paragraphs) : DeckObjectC
         _layout.Write(style.Element(Style + "table-cell-properties")!, format);
         automaticStyles.Add(style);
         cell.SetAttributeValue(Table + "style-name", name);
+        if (style.Element(Style + "text-properties") is { HasAttributes: true } characters)
+            CarryCharacters(cell, characters, name, automaticStyles);
         return cell;
+    }
+
+    private void CarryCharacters(XElement cell, XElement characters, string name, XElement automaticStyles)
+    {
+        var plain = (XElement?)null;
+        foreach (var paragraph in cell.Elements(Text + "p"))
+        {
+            var own = (string?)paragraph.Attribute(Text + "style-name") is { } styleName
+                ? automaticStyles.Elements(Style + "style").FirstOrDefault(candidate => (string?)candidate.Attribute(Style + "name") == styleName)
+                : null;
+            if (own is not null)
+            {
+                if (own.Element(Style + "text-properties") is null) own.Add(new XElement(characters));
+                continue;
+            }
+            if (plain is null)
+            {
+                plain = new XElement(Style + "style",
+                    new XAttribute(Style + "name", name + "_p"),
+                    new XAttribute(Style + "family", "paragraph"),
+                    new XElement(characters));
+                automaticStyles.Add(plain);
+            }
+            paragraph.SetAttributeValue(Text + "style-name", name + "_p");
+        }
     }
 
     private XElement BodyRow(IReadOnlyList<object?> cells, int row, int columns, DataTableObject table, TableCellIndex index, string prefix, XElement automaticStyles)

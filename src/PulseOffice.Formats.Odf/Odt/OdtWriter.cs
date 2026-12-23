@@ -384,7 +384,7 @@ internal sealed class OdtChangeWriter(IOdfParagraphText paragraphs) : OdtXml
     public IReadOnlySet<string> References(XElement container) => container.Descendants()
         .Where(mark => mark.Name == Text + "change" || mark.Name == Text + "change-start" || mark.Name == Text + "change-end")
         .Select(mark => (string?)mark.Attribute(Text + "change-id"))
-        .Concat(container.Descendants(Table + "table-row").Select(row => (string?)row.Attribute(Pt + "change-id")))
+        .Concat(container.Descendants().Where(table => table.Name == Table + "table-row" || table.Name == Table + "table-cell" || table.Name == Table + "covered-table-cell").Select(table => (string?)table.Attribute(Pt + "change-id")))
         .OfType<string>()
         .ToHashSet(StringComparer.Ordinal);
 

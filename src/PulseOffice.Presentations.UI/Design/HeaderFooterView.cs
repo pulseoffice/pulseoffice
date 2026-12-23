@@ -103,7 +103,7 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
 
         _slidesPage = SlidesPage();
         _notesPage = NotesPage();
-        var tabs = new PageTabStrip([Texts["deck.headerFooter.slidesTab"], Texts["deck.headerFooter.notesTab"]]);
+        var tabs = new PageTabStrip([Texts["deck.headerFooter.slidesTab"], Texts["deck.headerFooter.notesTab"]]) { ListName = Texts["a11y.sections"] };
         tabs.SelectionChanged += (_, index) => _page.Content = index == 1 ? _notesPage : _slidesPage;
         Tabs = tabs;
         _page.Content = _slidesPage;

@@ -10,6 +10,8 @@ public sealed record PlotScale(double Minimum, double Maximum, double From, doub
 
     public double? MajorStep { get; init; }
 
+    public bool StepsFromMinimum { get; init; }
+
     public double Span => To - From;
 
     public double Position(double value) =>
@@ -92,7 +94,7 @@ public sealed record PlotScale(double Minimum, double Maximum, double From, doub
     private List<double> Stepped(double step)
     {
         var ticks = new List<double>();
-        var first = Math.Ceiling(Minimum / step - 1e-9) * step;
+        var first = StepsFromMinimum ? Minimum : Math.Ceiling(Minimum / step - 1e-9) * step;
         for (var tick = first; tick <= Maximum + step * 1e-9; tick += step)
             ticks.Add(Math.Abs(tick) < step * 1e-9 ? 0 : tick);
         return ticks;

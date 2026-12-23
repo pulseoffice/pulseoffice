@@ -17,7 +17,9 @@ public interface IFolioReviewText
 
     string? Place(TextDocument document, TrackedChange change);
 
-    string Rows(IReadOnlyList<TrackedRow> rows);
+    string Rows(TextDocument document, IReadOnlyList<TrackedRow> rows);
+
+    string Cells(TextDocument document, IReadOnlyList<TableCell> cells);
 }
 
 public sealed class FolioReviewText(IParagraphOrder order, ITextCatalog texts) : IFolioReviewText
@@ -48,8 +50,22 @@ public sealed class FolioReviewText(IParagraphOrder order, ITextCatalog texts) :
             ? texts.Format("review.nested", host.Author)
             : null;
 
-    public string Rows(IReadOnlyList<TrackedRow> rows) =>
-        texts["review.row"] + ": " + Clip(rows.SelectMany(tracked => tracked.Row.Cells).SelectMany(cell => cell.Content.Blocks.OfType<ParagraphBlock>()).Select(paragraph => paragraph.Text));
+    public string Rows(TextDocument document, IReadOnlyList<TrackedRow> rows) =>
+        texts["review.row"] + ": " + Clip(rows.SelectMany(tracked => tracked.Row.Cells).SelectMany(cell => cell.Content.Blocks.OfType<ParagraphBlock>()).Select(paragraph => Shown(document, paragraph)));
+
+    public string Cells(TextDocument document, IReadOnlyList<TableCell> cells) =>
+        texts["review.cells"] + ": " + Clip(cells.SelectMany(cell => cell.Content.Blocks.OfType<ParagraphBlock>()).Select(paragraph => Shown(document, paragraph)));
+
+    private static string Shown(TextDocument document, ParagraphBlock paragraph)
+    {
+        var built = new System.Text.StringBuilder(paragraph.Text);
+        foreach (var mark in paragraph.Marks.OfType<PulseOffice.Documents.Marks.ChangeMark>().Where(mark => mark.Edge == PulseOffice.Documents.Marks.MarkEdge.Point).OrderByDescending(mark => mark.Offset))
+        {
+            if (document.Changes.Find(mark.ChangeId) is Deletion deletion)
+                built.Insert(Math.Clamp(mark.Offset, 0, built.Length), string.Concat(deletion.Removed.Blocks.OfType<ParagraphBlock>().Select(removed => removed.Text)));
+        }
+        return built.ToString();
+    }
 
     private string Clip(IEnumerable<string> pieces)
     {
@@ -134,10 +150,15 @@ public sealed class FolioReviewSource : IReviewSource
                 items.Add(Item(region.Change, _text.Describe(document, region), palette) with { Place = _text.Place(document, region.Change) });
             }
             items.AddRange(document.Changes.All.Where(change => !seen.Contains(change.Id))
-                .Select(change => _rows.Of(document, change.Id) is { Count: > 0 } rows ? Item(change, _text.Rows(rows), palette) : Item(change, string.Empty, palette)));
+                .Select(change => Item(change, Structure(document, change), palette)));
             return items;
         }
     }
+
+    private string Structure(TextDocument document, TrackedChange change) =>
+        _rows.Of(document, change.Id) is { Count: > 0 } rows ? _text.Rows(document, rows)
+        : _rows.CellsOf(document, change.Id) is { Count: > 0 } cells ? _text.Cells(document, cells)
+        : string.Empty;
 
     public IReadOnlyList<ReviewItem> Comments
     {

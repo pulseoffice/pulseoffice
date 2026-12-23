@@ -78,7 +78,12 @@ public sealed class TitleBarMenus
             ToolTip.SetTip(_drawerButton, _texts["menuDrawer.title"]);
             _host.Children.Add(_drawerButton);
         }
-        else _host.Children.Add(_surfaces.BuildMenu(context));
+        else
+        {
+            var bar = _surfaces.BuildMenu(context);
+            Avalonia.Automation.AutomationProperties.SetName(bar, _texts["a11y.menuBar"]);
+            _host.Children.Add(bar);
+        }
     }
 
     public MenuDrawerView? OpenDrawer { get; private set; }

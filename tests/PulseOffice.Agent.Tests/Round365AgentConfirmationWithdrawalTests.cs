@@ -40,6 +40,7 @@ public sealed class Round365AgentConfirmationWithdrawalTests
     private static AgentToolInvoker Invoker(IAgentConfirmation confirmation, TimeSpan lifetime) =>
         new(new FakePreferences(), confirmation, new MemoryLog(), TimeProvider.System,
             Microsoft.Extensions.Logging.Abstractions.NullLogger<AgentToolInvoker>.Instance,
+            new EnglishLevelRefusal(),
             new AgentLimits { ConfirmationLifetime = lifetime });
 
     [Fact]

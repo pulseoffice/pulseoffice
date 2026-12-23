@@ -22,20 +22,21 @@ public sealed class ScatterPlot : ChartPlotBase
     public override PlotScale? CategoryValueAxis(ChartFrame frame) => Layout(frame)?.Horizontal;
 
     public override IReadOnlyList<ChartLegendItem> Legend(ChartDefinition definition, ChartData data) =>
-        [.. data.Series.Skip(1).Take(definition.Type is ChartType.Bubble ? 1 : int.MaxValue)
-            .Select((series, index) => new ChartLegendItem(series.Name, Colour(data, index + 1)))];
+        _lanes.Of(definition.Type, data) is { } lanes
+            ? [.. lanes.Plotted.Select(plotted => new ChartLegendItem(data.Series[plotted.Series].Name, Colour(data, plotted.Series)))]
+            : [];
 
     public override IEnumerable<ChartDataLabel> DataLabels(ChartFrame frame)
     {
         if (Layout(frame) is not { } layout) yield break;
-        var horizontalValues = frame.Data.Series[0].Values;
-        for (var plotted = 0; plotted < layout.Plotted.Count; plotted++)
+        var horizontalValues = layout.Lanes.X;
+        foreach (var plotted in layout.Lanes.Plotted)
         {
-            var series = layout.Plotted[plotted];
+            var series = frame.Data.Series[plotted.Series];
             for (var point = 0; point < series.Values.Count && point < horizontalValues.Count; point++)
                 if (double.IsFinite(horizontalValues[point]) && double.IsFinite(series.Values[point]))
                     yield return new ChartDataLabel(new Point(layout.Horizontal.Position(horizontalValues[point]), layout.Vertical.Position(series.Values[point])), series.Values[point])
-                    { Series = plotted + 1, Index = point, Across = horizontalValues[point] };
+                    { Series = plotted.Series, Index = point, Across = horizontalValues[point] };
         }
     }
 
@@ -43,21 +44,20 @@ public sealed class ScatterPlot : ChartPlotBase
     {
         if (Layout(frame) is not { } layout) return;
 
-        var horizontalValues = frame.Data.Series[0].Values;
+        var horizontalValues = layout.Lanes.X;
         var bubble = frame.Definition.Type is ChartType.Bubble;
-        var sizes = bubble && layout.Rest.Count > 1 ? layout.Rest[1].Values : [];
-        var largest = sizes.Where(double.IsFinite).Select(Math.Abs).DefaultIfEmpty(0).Max();
 
-        for (var index = 0; index < layout.Plotted.Count; index++)
+        foreach (var plotted in layout.Lanes.Plotted)
         {
-            var series = layout.Plotted[index];
-            var format = frame.Definition.SeriesFormat(index + 1);
+            var series = frame.Data.Series[plotted.Series];
+            var sizes = bubble && plotted.Size is { } sizeLane ? frame.Data.Series[sizeLane].Values : [];
+            var largest = Largest(sizes);
+            var format = frame.Definition.SeriesFormat(plotted.Series);
             var points = new List<(Point Point, int Index)>();
 
             for (var point = 0; point < series.Values.Count && point < horizontalValues.Count; point++)
             {
                 if (!double.IsFinite(horizontalValues[point]) || !double.IsFinite(series.Values[point])) continue;
-
                 points.Add((new Point(
                     layout.Horizontal.Position(horizontalValues[point]),
                     layout.Vertical.Position(series.Values[point])), point));
@@ -74,7 +74,7 @@ public sealed class ScatterPlot : ChartPlotBase
                     sink.EndFigure(false);
                 }
 
-                frame.Context.DrawGeometry(null, _strokes.Pen(Brush(frame.Data, index + 1), format, 1.6), geometry);
+                frame.Context.DrawGeometry(null, _strokes.Pen(Brush(frame.Data, plotted.Series), format, 1.6), geometry);
             }
 
             foreach (var (centre, source) in points)
@@ -82,34 +82,50 @@ public sealed class ScatterPlot : ChartPlotBase
                 var radius = 3.5;
 
                 if (largest > 0 && source < sizes.Count && double.IsFinite(sizes[source]))
-                    radius = 4 + 14 * Math.Sqrt(Math.Abs(sizes[source]) / largest);
+                    radius = Radius(sizes[source], largest);
 
-                var brush = PointBrush(frame.Definition, frame.Data, index + 1, source, 0.75);
+                var brush = PointBrush(frame.Definition, frame.Data, plotted.Series, source, 0.75);
                 if (bubble || format.Marker == MarkerSymbol.Automatic) frame.Context.DrawEllipse(brush, null, centre, radius, radius);
                 else _strokes.Marker(frame.Context, brush, format, centre, radius);
             }
         }
     }
 
+    private const double SmallestBubble = 4;
+
+    private const double BubbleGrowth = 14;
+
+    private double Largest(IReadOnlyList<double> sizes) => sizes.Where(double.IsFinite).Select(Math.Abs).DefaultIfEmpty(0).Max();
+
+    private double Radius(double size, double largest) => SmallestBubble + BubbleGrowth * Math.Sqrt(Math.Abs(size) / largest);
+
     private ScatterLayout? Layout(ChartFrame frame)
     {
-        if (frame.Data.Series.Count < 2) return null;
+        if (_lanes.Of(frame.Definition.Type, frame.Data) is not { } lanes) return null;
 
-        var horizontalValues = frame.Data.Series[0].Values.Where(double.IsFinite).ToList();
+        var horizontalValues = lanes.X.Where(double.IsFinite).ToList();
         if (horizontalValues.Count == 0) return null;
 
-        var rest = frame.Data.Series.Skip(1).ToList();
-        var plotted = rest.Take(frame.Definition.Type is ChartType.Bubble ? 1 : rest.Count).ToList();
-        var values = plotted.SelectMany(series => series.Values).Where(double.IsFinite).ToList();
+        var values = lanes.Plotted.SelectMany(plotted => frame.Data.Series[plotted.Series].Values).Where(double.IsFinite).ToList();
         if (values.Count == 0) return null;
 
+        var margin = frame.Definition.Type is ChartType.Bubble && lanes.Plotted.Any(plotted => plotted.Size is not null) ? SmallestBubble + BubbleGrowth : 0;
         return new ScatterLayout(
-            Scaled(PlotScale.Nice(horizontalValues.Min(), horizontalValues.Max(), frame.Plot.X, frame.Plot.Right), frame.Definition.CategoryAxis),
-            Scaled(PlotScale.Nice(values.Min(), values.Max(), frame.Plot.Bottom, frame.Plot.Y), frame.Definition.ValueAxis),
-            rest,
-            plotted);
+            Scaled(Padded(horizontalValues.Min(), horizontalValues.Max(), frame.Plot.X, frame.Plot.Right, margin), frame.Definition.CategoryAxis),
+            Scaled(Padded(values.Min(), values.Max(), frame.Plot.Bottom, frame.Plot.Y, margin), frame.Definition.ValueAxis),
+            lanes);
     }
 
-    private sealed record ScatterLayout(
-        PlotScale Horizontal, PlotScale Vertical, IReadOnlyList<ChartSeries> Rest, IReadOnlyList<ChartSeries> Plotted);
+    private PlotScale Padded(double minimum, double maximum, double from, double to, double margin)
+    {
+        var scale = PlotScale.Nice(minimum, maximum, from, to);
+        var length = Math.Abs(to - from);
+        if (margin <= 0 || length <= margin * 2 || !(scale.Range > 0)) return scale;
+        var perPixel = (maximum - minimum is > 0 and var spread ? spread : scale.Range) / (length - margin * 2);
+        return PlotScale.Nice(minimum - margin * perPixel, maximum + margin * perPixel, from, to);
+    }
+
+    private readonly XyChartLanes _lanes = new();
+
+    private sealed record ScatterLayout(PlotScale Horizontal, PlotScale Vertical, XyLanes Lanes);
 }

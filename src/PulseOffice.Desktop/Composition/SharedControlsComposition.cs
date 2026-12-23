@@ -60,6 +60,7 @@ internal static class SharedControlsComposition
         services.AddSingleton<PulseOffice.UI.Controls.Shapes.IConnectorSitesDialog, PulseOffice.UI.Controls.Shapes.ConnectorSitesDialog>();
         services.AddSingleton<PulseOffice.UI.Controls.Rulers.IParagraphRuler, PulseOffice.UI.Controls.Rulers.ParagraphRuler>();
         services.AddSingleton<PulseOffice.UI.Controls.Accessibility.IScrollBarAutomationNames, PulseOffice.UI.Controls.Accessibility.ScrollBarAutomationNames>();
+        services.AddSingleton<PulseOffice.UI.Controls.Accessibility.IContentAutomationNames, PulseOffice.UI.Controls.Accessibility.ContentAutomationNames>();
         services.AddSingleton<PulseOffice.UI.Controls.Notifications.INotificationOrigin>(provider =>
             new PulseOffice.Shell.FocusedNotificationOrigin(provider.GetRequiredService<PulseOffice.Shell.IShellWindowFocus>));
         services.AddSingleton<PulseOffice.UI.Controls.Notifications.INotificationCenter>(provider => new PulseOffice.UI.Controls.Notifications.NotificationCenter(

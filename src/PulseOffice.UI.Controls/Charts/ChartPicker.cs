@@ -16,6 +16,10 @@ public sealed record ChartPickerRequest
 
     public bool SeriesOrientationEditable { get; init; } = true;
 
+    public IChartDataEditor? DataEditor { get; init; }
+
+    public Action<ChartData>? DataEdited { get; init; }
+
     public bool SuggestsTitle => string.IsNullOrEmpty(Settings.Title);
 }
 

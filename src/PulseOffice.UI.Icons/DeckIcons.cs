@@ -309,6 +309,7 @@ public sealed class DeckIcons() : DictionaryIconCatalog(Shapes)
         ("deck.image.compress", "M4 4h16v16H4z M9 4l3 3 3-3 M9 20l3-3 3 3 M12 7v10"),
         ("deck.animation.dialog", "M4 4h16v16H4z M8 15l3-6 2 4 2-2 2 4 M8 8h3"),
         ("deck.chart.edit", "M4 19V5 M4 19h16 M8 16v-5 M12 16V8 M16 16v-7 M18 4l2 2-5 5h-2v-2z"),
+        ("deck.chart.editData", "M3 5h18v14H3z M3 10h18 M3 15h18 M9 5v14 M15 5v14"),
         ("deck.image.originalSize", "M4 5h16v14H4z M4 10h6V5 M20 14h-6v5"),
         ("deck.image.crop", "M6 2v16h16 M2 6h16v16"),
         ("deck.image.colorReplacer", "M17 3l4 4-9 9-4 1 1-4z M14 6l4 4 M3 21l4-4"),

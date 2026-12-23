@@ -570,6 +570,16 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
         private int Repeat(XElement cell) =>
             int.TryParse((string?)cell.Attribute(Namespaces.Table + "number-columns-repeated"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var repeat) && repeat > 0 ? repeat : 1;
 
+        private const string DefaultCellStyle = "Default";
+
+        private void NameDefaultStyle(XElement element)
+        {
+            var others = element.Attributes().ToList();
+            element.RemoveAttributes();
+            element.Add(new XAttribute(Namespaces.Table + "style-name", DefaultCellStyle));
+            element.Add(others);
+        }
+
         private bool InheritsColumnStyle(Worksheet sheet, CellAddress address) =>
             sheet.Layout.RowStyle(address.Row) is null
             && !sheet.Layout.StyleBlocks.TryGetValue(address.Row, address.Column, out _)
@@ -617,7 +627,11 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
                     && styledSheet.StyleIdAt(address) == Sheets.Styling.StyleCatalog.DefaultStyleId
                     && styledSheet.Layout.DefaultStyleAt(address) != Sheets.Styling.StyleCatalog.DefaultStyleId
                     && element.Attribute(Namespaces.Table + "style-name") is null)
-                    element.Add(new XAttribute(Namespaces.Table + "style-name", "Default"));
+                    NameDefaultStyle(element);
+
+                if (cell is { HasFormula: true } && element.Attribute(Namespaces.Table + "style-name") is null
+                    && sheet.Layout.DefaultStyleAt(address) == Sheets.Styling.StyleCatalog.DefaultStyleId)
+                    NameDefaultStyle(element);
 
                 if (merge is { } region)
                 {

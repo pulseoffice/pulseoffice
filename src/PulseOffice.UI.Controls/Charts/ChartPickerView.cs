@@ -22,7 +22,9 @@ public sealed record ChartPickerServices(
     IChartSettingsMapper Mapper,
     IIconCatalog Icons,
     ITextCatalog Texts,
-    IChartTypeTiles Tiles);
+    IChartTypeTiles Tiles,
+    IChartTypeTitles? TypeTitles = null,
+    IChartSeriesRequirements? Requirements = null);
 
 public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooterOwner
 {
@@ -68,6 +70,14 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
     private bool _titleTouched;
     private bool _titleFollowsType;
 
+    private readonly IChartTypeTitles _typeTitles;
+
+    private readonly IChartSeriesRequirements _requirements;
+
+    private readonly TextBlock _requirement;
+
+    private readonly Button _insert;
+
     public ChartPickerView(ChartPickerRequest request, ChartPickerServices services)
     {
         _request = request ?? throw new ArgumentNullException(nameof(request));
@@ -82,6 +92,8 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
             .Sized(WrapPanel.MaxWidthProperty, m => TilesPerRow * (TileWidth + m.SpacingSmall));
         _data = request.Data(request.Settings);
         _fields = new ChartEditorFields(services.Texts, request.Culture);
+        _typeTitles = services.TypeTitles ?? new ChartTypeTitles(services.Texts);
+        _requirements = services.Requirements ?? new ChartSeriesRequirements();
         _axes = new ChartAxisScaleEditor(_fields, request.Settings.CategoryAxisScale, request.Settings.ValueAxisScale, request.Settings.SecondaryValueAxisScale);
         _axes.Changed += (_, _) => Refresh();
         _seriesFormats = new ChartSeriesFormatEditor(_fields, request.Settings.SeriesFormats, SeriesNames());
@@ -94,12 +106,13 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         _type = _sections[0].Types[0];
         _section = 0;
 
+        Footer = new DialogFooter()
+            .WithNote(string.Empty, out _requirement)
+            .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
+            .WithAction(Texts["chart.picker.insert"], Confirm, out _insert, primary: true);
+
         Focusable = true;
         Content = Layout();
-
-        Footer = new DialogFooter()
-            .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
-            .WithAction(Texts["chart.picker.insert"], Confirm, primary: true);
 
         ShowSection(_section, keepType: true);
         AttachedToVisualTree += (_, _) => Focus();
@@ -224,7 +237,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         var settings = _request.Settings;
 
         _title.Text = settings.Title ?? string.Empty;
-        _titleFollowsType = _request.SuggestsTitle || settings.Title == TypeName(settings.Type);
+        _titleFollowsType = _request.SuggestsTitle || _typeTitles.FollowsType(settings.Title, settings.Type);
         _title.TextChanged += (_, _) =>
         {
             if (_title.IsFocused) _titleTouched = true;
@@ -278,7 +291,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         var tabs = new PageTabStrip(
         [
             Texts["chart.tab.general"], Texts["chart.tab.axes"], Texts["chart.tab.series"], Texts["chart.tab.labels"], Texts["chart.tab.data"],
-        ]);
+        ]) { ListName = Texts["a11y.sections"] };
         tabs.SelectionChanged += (_, index) => _page.Content = _pages[Math.Clamp(index, 0, _pages.Count - 1)];
         _page.Content = _pages[0];
 
@@ -305,6 +318,19 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
     private Control DataOptions(ChartSettings settings)
     {
         var stack = new StackPanel().Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+
+        if (_request.DataEditor is { } editor)
+        {
+            var grid = editor.Grid(_data, _request.Culture);
+            grid.Changed += (_, _) =>
+            {
+                _data = grid.Data;
+                _request.DataEdited?.Invoke(_data);
+                Refresh();
+            };
+            stack.Children.Add(grid);
+            return stack;
+        }
 
         stack.Children.Add(_seriesLayout);
         stack.Children.Add(_header);
@@ -411,6 +437,9 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
             _title.Text = TypeName(_type);
 
         _typeName.Text = TypeName(_type);
+        var met = _requirements.Met(_type, _data);
+        _requirement.Text = met || _requirements.For(_type).NoticeKey is not { } notice ? string.Empty : Texts[notice];
+        _insert.IsEnabled = met;
         var axes = _services.Renderer.DrawsAxes(_type);
         _categoryAxis.IsEnabled = axes;
         _valueAxis.IsEnabled = axes;
@@ -435,6 +464,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
 
     private void Confirm()
     {
+        if (!_requirements.Met(_type, _data)) return;
         Completed?.Invoke(this, CurrentSettings());
     }
 
@@ -481,7 +511,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         base.OnKeyDown(e);
     }
 
-    private string TypeName(ChartType type) => Texts[$"chart.type.{Lower(type.ToString())}"];
+    private string TypeName(ChartType type) => _typeTitles.Name(type);
 
     private string Lower(string name) => char.ToLowerInvariant(name[0]) + name[1..];
 

@@ -62,7 +62,7 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
         _icons = icons;
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
 
-        _tabs = new PageTabStrip();
+        _tabs = new PageTabStrip { ListName = texts["a11y.sections"] };
         _tabs.SelectionChanged += (_, index) =>
         {
             if (index >= 0 && index < _pages.Count && _pages[index].Key != _current) Show(_pages[index].Key);

@@ -42,8 +42,10 @@ public sealed class PresentedChartCellText(PulseOffice.Sheets.Formatting.ICellPr
     }
 }
 
-public sealed class ChartDataExtractor(IChartSeriesNames names, IChartCellText cells, ISelectionWorkArea workArea, IChartPalette palette) : IChartDataExtractor
+public sealed class ChartDataExtractor(IChartSeriesNames names, IChartCellText cells, ISelectionWorkArea workArea, IChartPalette palette, PulseOffice.Sheets.Styling.IWorkbookTheme? themes = null) : IChartDataExtractor
 {
+    private readonly PulseOffice.Sheets.Styling.IWorkbookTheme _themes = themes ?? new PulseOffice.Sheets.Styling.WorkbookTheme();
+
     public ChartDataExtractor(IChartSeriesNames names, IChartCellText cells, ISelectionWorkArea workArea) : this(names, cells, workArea, new ChartPalette())
     {
     }
@@ -62,17 +64,23 @@ public sealed class ChartDataExtractor(IChartSeriesNames names, IChartCellText c
 
     private readonly SeriesLayout _columns = new ColumnSeriesLayout();
     private readonly SeriesLayout _rows = new RowSeriesLayout();
-    private readonly SeriesSourceReader _sources = new(new ChartSourceReferences(), names, cells, workArea, palette);
     private readonly ChartTableSources _tables = new();
+    private readonly SeriesSourceReader _sources = new(new ChartSourceReferences(), names, cells, workArea);
 
     public ChartData Extract(Workbook workbook, ChartDefinition definition, bool visibleOnly = false)
     {
         ArgumentNullException.ThrowIfNull(workbook);
         ArgumentNullException.ThrowIfNull(definition);
+        if (_themes.Of(workbook) is not { IsNeutral: false } theme) return Read(workbook, definition, visibleOnly, palette);
+        var colours = new ChartColourSet(theme.Accents);
+        return Read(workbook, definition, visibleOnly, colours) with { Palette = colours };
+    }
 
+    private ChartData Read(Workbook workbook, ChartDefinition definition, bool visibleOnly, IChartPalette palette)
+    {
         if (definition.HasSeriesSources)
         {
-            var data = _sources.Read(workbook, _tables.Flatten(definition, workbook), visibleOnly);
+            var data = _sources.Read(workbook, _tables.Flatten(definition, workbook), visibleOnly, palette);
             return _tables.MissingTables(definition, workbook) is { Count: > 0 } missing ? data with { MissingTables = missing } : data;
         }
         if (definition.InlineData is { } inline && string.IsNullOrEmpty(definition.SourceSheet)) return inline;
@@ -124,8 +132,16 @@ internal abstract class SeriesLayout
             });
         }
 
-        return new ChartData(categories, series) { OrdinalCategories = !CategoriesFromCells(definition) }.WithCategoryLevels(definition.CategoryLevels);
+        return new ChartData(categories, series)
+        {
+            OrdinalCategories = !CategoriesFromCells(definition),
+            XValues = CategoriesFromCells(definition) && _lanes.Handles(definition.Type) ? [.. indices.Select(index => CategoryNumber(grid, range, index))] : null,
+        }.WithCategoryLevels(definition.CategoryLevels);
     }
+
+    private readonly XyChartLanes _lanes = new();
+
+    protected abstract double CategoryNumber(SheetGrid grid, CellRange range, int index);
 
     public abstract ChartDefinition Fit(ChartDefinition definition, CellRange range);
 
@@ -160,6 +176,8 @@ internal sealed class ColumnSeriesLayout : SeriesLayout
 
     protected override bool CategoriesFromCells(ChartDefinition definition) => definition.FirstColumnIsCategory;
 
+    protected override double CategoryNumber(SheetGrid grid, CellRange range, int index) => grid.Number(index, range.Start.Column);
+
     protected override string Category(SheetGrid grid, CellRange range, ChartDefinition definition, int index, int first) =>
         definition.FirstColumnIsCategory ? grid.Text(index, range.Start.Column) : Ordinal(index, first);
 
@@ -181,6 +199,8 @@ internal sealed class RowSeriesLayout : SeriesLayout
     protected override double Value(SheetGrid grid, int lane, int index) => grid.Number(lane, index);
 
     protected override bool CategoriesFromCells(ChartDefinition definition) => definition.FirstRowIsHeader;
+
+    protected override double CategoryNumber(SheetGrid grid, CellRange range, int index) => grid.Number(range.Start.Row, index);
 
     protected override string Category(SheetGrid grid, CellRange range, ChartDefinition definition, int index, int first) =>
         definition.FirstRowIsHeader ? grid.Text(range.Start.Row, index) : Ordinal(index, first);

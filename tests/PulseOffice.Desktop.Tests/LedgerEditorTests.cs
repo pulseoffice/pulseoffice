@@ -1048,7 +1048,11 @@ public sealed class LedgerEditorTests : IDisposable
         ledger.Type("10");
         ledger.Type("20");
         ledger.Select(0, 0, 2, 0);
-        await ledger.Run("ledger.name.fromLabels");
+        ledger.Start("ledger.name.fromLabels");
+        var host = ledger.Find<PulseOffice.UI.Controls.DialogHost>().Single();
+        Assert.True(host.IsDialogOpen);
+        host.Close(new Dictionary<string, object> { ["top"] = true });
+        Dispatcher.UIThread.RunJobs();
 
         var name = Assert.Single(ledger.Sheet.Workbook!.DefinedNames);
         Assert.Contains("$A$2:$A$3", name.Expression, StringComparison.Ordinal);

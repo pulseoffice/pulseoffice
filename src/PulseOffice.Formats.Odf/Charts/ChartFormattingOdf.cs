@@ -99,6 +99,8 @@ internal sealed class OdfChartAxisScales : OdfChartXml
 
 internal sealed class OdfChartSeriesFormats : OdfChartXml
 {
+    private const double DefaultLineWidthPoints = 2.25;
+
     private readonly OdfLength _lengths = new();
 
     private readonly (TrendlineKind Kind, string Name)[] _regressions =
@@ -172,6 +174,11 @@ internal sealed class OdfChartSeriesFormats : OdfChartXml
             yield return new XAttribute(Chart + "label-position", _placements.First(pair => pair.Placement == options.Placement).Name);
         if (options.NumberFormat is { Length: > 0 }) yield return new XAttribute(Chart + "link-data-style-to-source", "false");
     }
+
+    public XElement? LabelSeparator(bool shown, ChartDataLabelOptions options) =>
+        shown && options.PartCount > 1
+            ? new XElement(Chart + "label-separator", new XElement(Text + "p", options.EffectiveSeparator))
+            : null;
 
     public string? LabelNumberStyle(string seriesStyle, bool shown, ChartDataLabelOptions options, IList<XElement> numberStyles)
     {
@@ -312,6 +319,7 @@ internal sealed class OdfChartSeriesFormats : OdfChartXml
                 : _placements.Where(pair => pair.Name == position).Select(pair => pair.Placement).DefaultIfEmpty(DataLabelPlacement.Automatic).First(),
             NumberFormat = (string?)properties.Attribute(Chart + "link-data-style-to-source") == "false"
                 && numbers.CodeOf((string?)style?.Attribute(Style + "data-style-name")) is { Length: > 0 } code && code != "General" ? code : null,
+            Separator = properties.Element(Chart + "label-separator")?.Value is { } separator && separator != ChartDataLabelOptions.DefaultSeparator ? separator : null,
         };
         return options.IsValuesOnly ? ChartDataLabelOptions.ValuesOnly : options;
     }
@@ -332,7 +340,7 @@ internal sealed class OdfChartSeriesFormats : OdfChartXml
         var dash = (string?)graphic?.Attribute(PulseChart + "line-dash");
         var format = new ChartSeriesFormat
         {
-            LineWidthPoints = _lengths.Parse((string?)graphic?.Attribute(Svg + "stroke-width")) is { } width && width.Value > 0
+            LineWidthPoints = _lengths.Parse((string?)graphic?.Attribute(Svg + "stroke-width")) is { } width && width.Value > 0 && Math.Abs(width.ToPoints() - DefaultLineWidthPoints) > 0.01
                 ? width.ToPoints() : null,
             Dash = dash switch { "dot" => LineDash.Dot, "dash-dot" => LineDash.DashDot, "dash" => LineDash.Dash, _ => LineDash.Solid },
             Marker = symbolType switch

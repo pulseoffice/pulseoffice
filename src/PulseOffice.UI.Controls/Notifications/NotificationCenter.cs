@@ -18,6 +18,8 @@ public interface INotificationCenter
     void Post(Notification notification);
     void Dismiss(long id);
     void SetHovered(long id, bool hovered);
+
+    void SetCovered(object surface, bool covered);
 }
 
 public sealed class NotificationCenter : INotificationCenter, IDisposable
@@ -29,6 +31,7 @@ public sealed class NotificationCenter : INotificationCenter, IDisposable
 
     private readonly INotificationOrigin? _origin;
     private ITimer? _timer;
+    private readonly HashSet<object> _covering = new(ReferenceEqualityComparer.Instance);
 
     public NotificationCenter(TimeProvider time)
         : this(time, NotificationPolicy.Standard)
@@ -89,6 +92,17 @@ public sealed class NotificationCenter : INotificationCenter, IDisposable
         lock (_gate)
         {
             if (_queue.Hover(id, hovered, _time.GetUtcNow())) Schedule();
+        }
+    }
+
+    public void SetCovered(object surface, bool covered)
+    {
+        ArgumentNullException.ThrowIfNull(surface);
+        lock (_gate)
+        {
+            if (covered) _covering.Add(surface);
+            else _covering.Remove(surface);
+            if (_queue.Cover(_covering.Count > 0, _time.GetUtcNow())) Schedule();
         }
     }
 

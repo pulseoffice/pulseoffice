@@ -166,6 +166,14 @@ public sealed record ChartDataLabelOptions
 
     public DataLabelPlacement Placement { get; init; }
 
+    public const string DefaultSeparator = "; ";
+
+    public string? Separator { get; init; }
+
+    public string EffectiveSeparator => Separator ?? DefaultSeparator;
+
+    public int PartCount => (ShowValue ? 1 : 0) + (ShowCategory ? 1 : 0) + (ShowSeriesName ? 1 : 0) + (ShowPercent ? 1 : 0);
+
     public bool IsValuesOnly => this == ValuesOnly;
 }
 
@@ -202,6 +210,6 @@ public sealed class ChartAxisScaling : IChartAxisScaling
             low = automatic.Minimum;
             high = automatic.Maximum;
         }
-        return new PlotScale(low, high, from, to) { MajorStep = axis.MajorUnit };
+        return new PlotScale(low, high, from, to) { MajorStep = axis.MajorUnit, StepsFromMinimum = axis.Minimum is not null && low == axis.Minimum };
     }
 }

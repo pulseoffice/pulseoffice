@@ -41,7 +41,7 @@ public sealed class Round359AgentConfirmationQueueTests
     {
         var confirmation = new HeldConfirmation();
         var invoker = new AgentToolInvoker(new FakePreferences(), confirmation, new MemoryLog(), TimeProvider.System,
-            Microsoft.Extensions.Logging.Abstractions.NullLogger<AgentToolInvoker>.Instance);
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<AgentToolInvoker>.Instance, new EnglishLevelRefusal());
         var tool = new ConfirmedTool();
 
         var first = invoker.InvokeAsync(tool, [], "test", CancellationToken.None);

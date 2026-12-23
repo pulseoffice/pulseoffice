@@ -117,6 +117,6 @@ public class LedgerRound56AuditTests
         var range = new CellRange(new CellAddress(0, 0), new CellAddress(9, 0));
         var rule = catalog.Default(ConditionalRuleKind.TopBottom, range);
 
-        Assert.Null(completion.Complete(new ConditionalRuleDraft(rule, range.ToString(), ["1e400"], string.Empty), [range], CultureInfo.InvariantCulture, "en"));
+        Assert.Null(completion.Complete(new ConditionalRuleDraft(rule, range.ToString(), ["1e400"], string.Empty), [range], "en"));
     }
 }

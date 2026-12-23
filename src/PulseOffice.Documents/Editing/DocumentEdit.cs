@@ -116,9 +116,9 @@ public sealed class PropertiesMemento : Memento
 
 public sealed class TableMemento(TableBlock table) : Memento
 {
-    private sealed record CellState(TableCell Cell, int ColumnSpan, int RowSpan, bool Covered, string? StyleName, uint? Background, CellVerticalAlign VerticalAlign, PulseOffice.Text.Rich.BoxBorders? Borders, string? Formula, bool Protected, CellNumberFormat? NumberFormat, CellTextDirection TextDirection, CellPadding? Padding)
+    private sealed record CellState(TableCell Cell, int ColumnSpan, int RowSpan, bool Covered, string? StyleName, uint? Background, CellVerticalAlign VerticalAlign, PulseOffice.Text.Rich.BoxBorders? Borders, string? Formula, bool Protected, CellNumberFormat? NumberFormat, CellTextDirection TextDirection, CellPadding? Padding, string? ChangeId)
     {
-        public CellState(TableCell cell) : this(cell, cell.ColumnSpan, cell.RowSpan, cell.Covered, cell.StyleName, cell.Background, cell.VerticalAlign, cell.Borders, cell.Formula, cell.Protected, cell.NumberFormat, cell.TextDirection, cell.Padding)
+        public CellState(TableCell cell) : this(cell, cell.ColumnSpan, cell.RowSpan, cell.Covered, cell.StyleName, cell.Background, cell.VerticalAlign, cell.Borders, cell.Formula, cell.Protected, cell.NumberFormat, cell.TextDirection, cell.Padding, cell.ChangeId)
         {
         }
 
@@ -135,6 +135,7 @@ public sealed class TableMemento(TableBlock table) : Memento
             Cell.Protected = Protected;
             Cell.NumberFormat = NumberFormat;
             Cell.TextDirection = TextDirection;
+            Cell.ChangeId = ChangeId;
             Cell.Padding = Padding;
         }
     }

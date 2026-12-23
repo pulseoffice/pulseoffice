@@ -58,11 +58,29 @@ public sealed class FontPicker : UserControl
 
     public event EventHandler<string>? FamilyChanged;
 
+    public event EventHandler? ShownChanged;
+
+    public event EventHandler? OpenChanged;
+
+    public string Shown => _name.Text ?? string.Empty;
+
+    public string Title => _services.Descriptions.Texts["font.picker.tip"];
+
+    public bool IsOpen => _flyout.IsOpen;
+
+    public void Open()
+    {
+        if (!_flyout.IsOpen) _services.Dismissal.Toggle(_flyout, _face);
+    }
+
+    public void Close() => _flyout.Hide();
+
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new FontPickerAutomationPeer(this);
+
     public string Family { get; private set; }
 
     public FontPicker(string initial, FontPickerServices services)
     {
-        Avalonia.Automation.AutomationProperties.SetControlTypeOverride(this, Avalonia.Automation.Peers.AutomationControlType.ComboBox);
         ArgumentNullException.ThrowIfNull(services);
         _services = services;
         Family = initial ?? string.Empty;
@@ -91,6 +109,7 @@ public sealed class FontPicker : UserControl
             .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall / 2))
             .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
         ToolTip.SetTip(_face, services.Descriptions.Texts["font.picker.tip"]);
+        Avalonia.Automation.AutomationProperties.SetName(_face, services.Descriptions.Texts["font.picker.tip"]);
 
         _flyout = new Flyout
         {
@@ -101,12 +120,17 @@ public sealed class FontPicker : UserControl
         services.Dismissal.PassThrough(_flyout);
         _flyout.Opened += (_, _) =>
         {
+            OpenChanged?.Invoke(this, EventArgs.Empty);
             _loading = LoadAsync();
             _search.Text = string.Empty;
             Dispatcher.UIThread.Post(() => _search.Focus(), DispatcherPriority.Input);
         };
 
-        _flyout.Closed += (_, _) => _ = ChooseTypedAsync();
+        _flyout.Closed += (_, _) =>
+        {
+            OpenChanged?.Invoke(this, EventArgs.Empty);
+            _ = ChooseTypedAsync();
+        };
         _face.Click += (_, _) => services.Dismissal.Toggle(_flyout, _face);
         Content = _face;
         ShowFamily();
@@ -419,6 +443,7 @@ public sealed class FontPicker : UserControl
         var shown = Family.Length > 0 ? Family : Inherited ?? string.Empty;
         _name.Text = shown.Length == 0 ? _services.Descriptions.Texts["font.picker.default"] : shown;
         _name.FontFamily = _services.Display.Resolve(shown);
+        ShownChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private sealed record PickerRow(string Title, FontFamilyInfo? Font)

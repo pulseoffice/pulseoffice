@@ -204,7 +204,10 @@ internal sealed class OdtTableReader(OdtMeasure measure, OdtStyleNames names, Od
 
     private TableCell Cell(XElement element, OdtReadContext context, OdtBlockReader blocks)
     {
-        var cell = new TableCell(new BlockContainer(blocks.Read(element, context)));
+        var cell = new TableCell(new BlockContainer(blocks.Read(element, context)))
+        {
+            ChangeId = (string?)element.Attribute(Pt + "change-id") is { } change && context.Document.Changes.Find(change) is Insertion or Deletion ? change : null,
+        };
         if (element.Name == Table + "covered-table-cell")
         {
             cell.Covered = true;

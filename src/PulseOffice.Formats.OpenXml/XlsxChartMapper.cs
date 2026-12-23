@@ -17,6 +17,8 @@ public sealed class XlsxChartMapper
     private readonly ChartInlineErrorValues _inlineErrors = new();
     private readonly XlsxChartOrientation _orientation = new();
     private readonly ChartSpaceBuilder _builder;
+    private readonly ChartSpaceBuilder _themedBuilder;
+    private readonly PulseOffice.Sheets.Styling.WorkbookTheme _themes = new();
     private readonly ChartSpaceReader _reader;
     private readonly ChartAnchorBuilder _anchors = new();
     private readonly SheetReferenceUnion _union = new();
@@ -40,6 +42,7 @@ public sealed class XlsxChartMapper
     {
         var families = new ChartFamilies();
         _builder = new ChartSpaceBuilder(families);
+        _themedBuilder = new ChartSpaceBuilder(families, themedSeries: true);
         _reader = new ChartSpaceReader(families, new PulseOffice.Formats.OpenXml.DrawingML.DrawingPlainText());
         var layouts = new ChartExLayouts();
         _chartExAnchors = new ChartExAnchors(layouts, new ChartExSpaceWriter(layouts), _styleParts);
@@ -51,14 +54,15 @@ public sealed class XlsxChartMapper
         ArgumentNullException.ThrowIfNull(drawingsPart);
         ArgumentNullException.ThrowIfNull(sheet);
 
+        var builder = _themes.Of(workbook) is { IsNeutral: false } ? _themedBuilder : _builder;
         foreach (var placed in sheet.Objects.Where(o => o.Content is ChartDefinition))
         {
             var structured = _errorValues.Refresh(workbook, (ChartDefinition)placed.Content);
             var definition = _tables.Flatten(structured, workbook);
             var chartPart = drawingsPart.AddNewPart<ChartPart>();
             chartPart.ChartSpace = IsStatic(definition)
-                ? _builder.Build(definition, definition.InlineData!, _literals)
-                : _builder.Build(
+                ? builder.Build(definition, definition.InlineData!, _literals)
+                : builder.Build(
                     definition, _data.Extract(workbook, definition),
                     definition.HasSeriesSources ? new ReferencedSeriesSource(definition, _references) : new SheetSeriesSource(definition));
             _pivotLink.Write(chartPart.ChartSpace, definition.PivotSource, definition.SourceSheet);

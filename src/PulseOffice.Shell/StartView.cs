@@ -30,6 +30,8 @@ public sealed class StartView : UserControl
     private readonly HashSet<string> _marked = new(StringComparer.Ordinal);
     private readonly Avalonia.Threading.DispatcherTimer _recheck = new() { Interval = TimeSpan.FromSeconds(30) };
     private WindowBase? _host;
+    private string? _focusedRecent;
+    private Button? _openButton;
 
     public event EventHandler<string>? CommandRequested;
 
@@ -308,7 +310,7 @@ public sealed class StartView : UserControl
             VerticalAlignment = VerticalAlignment.Center,
         }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 
-        var open = Quiet(_texts["start.open"], "shell.file.open", "shell.file.open");
+        var open = _openButton = Quiet(_texts["start.open"], "shell.file.open", "shell.file.open");
         open.HorizontalAlignment = HorizontalAlignment.Right;
         Grid.SetColumn(open, 1);
 
@@ -327,6 +329,7 @@ public sealed class StartView : UserControl
 
     private void FillRecent()
     {
+        var keep = KeptFocus();
         _recentList.Children.Clear();
         _recentList.RowDefinitions.Clear();
         _entries.Clear();
@@ -350,6 +353,26 @@ public sealed class StartView : UserControl
         }
 
         _ = MarkMissingAsync(items.Select(item => item.Path).ToList());
+        RestoreFocus(keep);
+    }
+
+    private (string Path, int Index)? KeptFocus()
+    {
+        if (_focusedRecent is not { } path || !_entries.ContainsKey(path)) return null;
+        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+        if (focused is not null && !_recentList.IsKeyboardFocusWithin) return null;
+        return (path, _entries.Keys.ToList().IndexOf(path));
+    }
+
+    private void RestoreFocus((string Path, int Index)? keep)
+    {
+        if (keep is not { } kept) return;
+        var rows = _entries.Values.ToList();
+        var target = _entries.TryGetValue(kept.Path, out var same) ? same
+            : rows.Count > 0 ? rows[Math.Min(kept.Index, rows.Count - 1)]
+            : _openButton;
+        if (target is null) return;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => target.Focus(NavigationMethod.Tab), Avalonia.Threading.DispatcherPriority.Input);
     }
 
     private async Task MarkMissingAsync(IReadOnlyList<string> paths)
@@ -509,6 +532,7 @@ public sealed class StartView : UserControl
         }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium + 2, m.SpacingSmall + 2));
         button.Classes.Add("startRecent");
         _entries[document.Path] = button;
+        button.GotFocus += (_, _) => _focusedRecent = document.Path;
 
         Avalonia.Automation.AutomationProperties.SetName(button,
             document.Pinned ? $"{document.Name} ({_texts["start.pinnedRecent"]})" : document.Name);
@@ -601,6 +625,7 @@ public sealed class StartView : UserControl
             .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
         button.Classes.Add("startQuiet");
+        Avalonia.Automation.AutomationProperties.SetName(button, label);
         button.Click += (_, _) => CommandRequested?.Invoke(this, commandId);
 
         return button;

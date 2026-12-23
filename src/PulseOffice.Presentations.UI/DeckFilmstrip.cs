@@ -85,7 +85,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
 
         var rail = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
 
-        var caption = new PageTabStrip(PaneTitles(), 0)
+        var caption = new PageTabStrip(PaneTitles(), 0) { ListName = _texts["a11y.sections"] }
             .Sized(PageTabStrip.MarginProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall, m.SpacingMedium, m.SpacingSmall));
         caption.SelectionChanged += (_, index) =>
         {
@@ -191,6 +191,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
             }
             var entry = entries[item.SlideIndex];
             Refresh(entry, item.SlideIndex);
+            entry.Slot.SelectionChanged();
             children.Add(entry.Slot);
         }
         _headers.End();
@@ -267,6 +268,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         var aspect = (double)_deck.Size.Height.Value / _deck.Size.Width.Value;
         var entry = new LazySlideTile(slide, () => Build(slide, index), width => Math.Max(0, width - 3 * InterfaceMetrics.GetCurrent(_filmstrip).FontSizeSmall) * aspect + InterfaceMetrics.GetCurrent(_filmstrip).SpacingSmall + 4);
         Avalonia.Automation.AutomationProperties.SetControlTypeOverride(entry.Slot, Avalonia.Automation.Peers.AutomationControlType.ListItem);
+        entry.Slot.Selection = new FilmstripSelection(_state, _host, slide);
         return entry;
     }
 

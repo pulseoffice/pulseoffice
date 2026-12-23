@@ -47,7 +47,7 @@ public sealed class DeckTableCommands(
         StyleOptionsCommand(),
         BordersCommand(),
         CellLayoutCommand(),
-        Table("deck.table.merge", table => CellsOf() is { } range ? table with { Merges = merging.Merged(table.Merges, range) } : table,
+        Table("deck.table.merge", table => CellsOf() is { } range ? merging.Merge(table, range) : table,
             _ => CellsOf() is { } range && merging.CanMerge(range)),
         Table("deck.table.split", table => CellsOf() is { } range ? table with { Merges = merging.Split(table.Merges, range.Top, range.Left) } : table,
             table => CellsOf() is { } range && merging.OwnerAt(table.Merges, range.Top, range.Left) is not null),

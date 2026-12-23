@@ -66,7 +66,7 @@ public interface IDirectDocumentEditor : IDocumentEditor
 }
 
 public sealed class DocumentEditor(IStoryCatalog stories, IParagraphText text, IDirectFormatting direct, IContentTrails trails, IRangeDeletion deletion, IBlockTree tree,
-    IObjectAnchoring anchoring, ISequenceFields sequences, ITableEditing tables, Clipboard.IFragmentPaster paster, IPageTextWidth pages, IStyleResolver resolver, ILinkedStyleSelection linked,
+    IObjectAnchoring anchoring, ISequenceFields sequences, IDirectTableEditing tables, Clipboard.IFragmentPaster paster, IPageTextWidth pages, IStyleResolver resolver, ILinkedStyleSelection linked,
     IDefaultStyleSheetFactory defaults)
     : IDirectDocumentEditor
 {

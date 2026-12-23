@@ -46,12 +46,14 @@ public sealed class SheetThemeApplier(ICellStyleDelta delta) : ISheetThemeApplie
     {
         ArgumentNullException.ThrowIfNull(workbook);
         ArgumentNullException.ThrowIfNull(palettes);
-        string? Background(string name) => workbook.NamedStyles.Find(name) is { } named ? workbook.NamedStyles.StyleOf(named).BackgroundHex : null;
-        var accents = (Background("Accent 1"), Background("Accent 2"), Background("Accent 3"));
-        return palettes.FirstOrDefault(palette =>
-            string.Equals(accents.Item1, palette.Accent1, StringComparison.OrdinalIgnoreCase)
-            && string.Equals(accents.Item2, palette.Accent2, StringComparison.OrdinalIgnoreCase)
-            && string.Equals(accents.Item3, palette.Accent3, StringComparison.OrdinalIgnoreCase));
+        return new WorkbookTheme(new ListedPalettes([.. palettes])).Of(workbook);
+    }
+
+    private sealed class ListedPalettes(IReadOnlyList<ThemePalette> all) : IThemePalettes
+    {
+        public IReadOnlyList<ThemePalette> All => all;
+
+        public ThemePalette? Find(string key) => all.FirstOrDefault(theme => string.Equals(theme.Key, key, StringComparison.OrdinalIgnoreCase));
     }
 
     private CellStyle Themed(string name, CellStyle style, ThemePalette theme)

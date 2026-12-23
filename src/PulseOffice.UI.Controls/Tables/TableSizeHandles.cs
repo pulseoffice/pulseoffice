@@ -15,6 +15,8 @@ internal sealed class TableSizeHandles
     public const double Thickness = 6;
     public const double KeyStep = 4;
     public const double MinimumSize = 4;
+    public const double RestingOpacity = 0;
+    public const double ActiveOpacity = 0.35;
 
     private readonly Canvas _layer;
     private readonly ITextCatalog _texts;
@@ -53,19 +55,28 @@ internal sealed class TableSizeHandles
         {
             Width = area.Width,
             Height = area.Height,
-            Opacity = 0.35,
+            Opacity = RestingOpacity,
             Focusable = true,
             IsTabStop = true,
             Cursor = new Cursor(column ? StandardCursorType.SizeWestEast : StandardCursorType.SizeNorthSouth),
             Tag = line,
             Template = Bar,
         }.Themed(Thumb.BackgroundProperty, Palette.Keys.BorderStrong);
+        var dragging = false;
+        handle.PointerEntered += (_, _) => handle.Opacity = ActiveOpacity;
+        handle.PointerExited += (_, _) => handle.Opacity = handle.IsFocused || dragging ? ActiveOpacity : RestingOpacity;
+        handle.GotFocus += (_, _) => handle.Opacity = ActiveOpacity;
+        handle.LostFocus += (_, _) => handle.Opacity = handle.IsPointerOver || dragging ? ActiveOpacity : RestingOpacity;
         ToolTip.SetTip(handle, name);
         AutomationProperties.SetName(handle, name);
         Canvas.SetLeft(handle, area.X);
         Canvas.SetTop(handle, area.Y);
         var moved = 0.0;
-        handle.DragStarted += (_, _) => moved = 0;
+        handle.DragStarted += (_, _) =>
+        {
+            moved = 0;
+            dragging = true;
+        };
         handle.DragDelta += (_, e) =>
         {
             var step = column ? e.Vector.X : e.Vector.Y;
@@ -75,6 +86,8 @@ internal sealed class TableSizeHandles
         };
         handle.DragCompleted += (_, _) =>
         {
+            dragging = false;
+            handle.Opacity = handle.IsPointerOver || handle.IsFocused ? ActiveOpacity : RestingOpacity;
             if (Math.Abs(moved) >= 1) _resize(column, line.Index, line.Size + moved);
             moved = 0;
         };

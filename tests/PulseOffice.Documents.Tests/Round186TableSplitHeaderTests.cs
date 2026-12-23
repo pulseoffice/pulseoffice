@@ -17,7 +17,7 @@ public sealed class Round186TableSplitHeaderTests
         var table = _fixture.Document.Body.Blocks.OfType<TableBlock>().Single();
         table.HeaderRows = 1;
         var grid = new TableGrid(_fixture.Tree);
-        var selections = new TableSelections(new TableEditing(_fixture.Stories, _fixture.Deletion), grid, new TableSpans());
+        var selections = new TableSelections(new TableEditing(_fixture.Stories, _fixture.Deletion, _fixture.Tree), grid, new TableSpans());
         var paragraph = table.Cell(0, 0).Content.Blocks.OfType<ParagraphBlock>().First();
         var selection = selections.Select(_fixture.Document, new DocumentPosition(paragraph.Id, 0), new DocumentPosition(paragraph.Id, 0))!;
 

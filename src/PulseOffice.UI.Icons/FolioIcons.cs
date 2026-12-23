@@ -411,5 +411,6 @@ public sealed class FolioIcons() : DictionaryIconCatalog(Shapes)
         ("folio.object.delete", "M5 7h14 M10 7V4h4v3 M7 7l1 13h8l1-13 M10 11v6 M14 11v6"),
         ("folio.object.originalSize", "M4 4h16v16H4z M8 8h8v8H8z M4 4l4 4 M20 4l-4 4 M4 20l4-4 M20 20l-4-4"),
         ("folio.chart.edit", "M4 19V5 M4 19h16 M8 16v-5 M12 16V8 M16 16v-7 M18 4l2 2-5 5h-2v-2z"),
+        ("folio.chart.editData", "M3 5h18v14H3z M3 10h18 M3 15h18 M9 5v14 M15 5v14"),
     ];
 }

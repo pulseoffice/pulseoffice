@@ -125,9 +125,22 @@ internal sealed class ChartObjectWriter(OdfDeckChartMapper charts, OdfAltTextMap
 {
     protected override XElement Build(ObjectElement element, PulseOffice.Charts.ChartDefinition chart, OdpWriteSession session) =>
         charts.BuildFrame(element, session.AddDocument("Object",
-            charts.BuildDocument(chart, chart.InlineData ?? PulseOffice.Charts.ChartData.Empty,
+            charts.BuildDocument(chart, Themed(chart.InlineData ?? PulseOffice.Charts.ChartData.Empty, element, session),
                 new PulseOffice.Foundation.Units.DocumentSize(element.Bounds.Width, element.Bounds.Height), session.Culture),
             "application/vnd.oasis.opendocument.chart"));
+
+    private PulseOffice.Charts.ChartData Themed(PulseOffice.Charts.ChartData data, ObjectElement element, OdpWriteSession session)
+    {
+        if (data.Palette is not null) return data;
+        var deck = session.Deck;
+        var slide = deck.Slides.FirstOrDefault(slide => slide.Find(element.Id) is not null);
+        var colours = (slide is null ? deck.Theme : deck.ThemeOf(slide)).Colors;
+        return data with
+        {
+            Palette = new PulseOffice.Charts.ChartColourSet(new PulseOffice.Charts.AccentChartPalette(
+                [colours.Accent1, colours.Accent2, colours.Accent3, colours.Accent4, colours.Accent5, colours.Accent6]).Colours),
+        };
+    }
 }
 
 internal sealed class FormulaObjectWriter(

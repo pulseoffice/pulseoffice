@@ -94,7 +94,7 @@ public sealed class RoundSixteenCoreTests
         var table = Grid("t", "h1", "h2", "h3", "a", "b");
         table.HeaderRows = 3;
         _f.Document.Body.Replace([table]);
-        var at = new TableEditing(_f.Stories, _f.Deletion).Locate(_f.Document, "tr1")!;
+        var at = new TableEditing(_f.Stories, _f.Deletion, _f.Tree).Locate(_f.Document, "tr1")!;
 
         Conversion().SplitTable(_f.Document, _f.History, at, copyHeading: true);
 
@@ -116,7 +116,7 @@ public sealed class RoundSixteenCoreTests
         heading.State = heading.State with { Marks = [new NoteMark(1, "n1")] };
         _f.Document.Notes.Add(new Note("n1", NoteKind.Footnote, new BlockContainer([new ParagraphBlock("np", "nota")])));
         _f.Document.Body.Replace([first, second]);
-        var at = new TableEditing(_f.Stories, _f.Deletion).Locate(_f.Document, "tr0")!;
+        var at = new TableEditing(_f.Stories, _f.Deletion, _f.Tree).Locate(_f.Document, "tr0")!;
 
         Conversion().MergeWithNext(_f.Document, _f.History, at);
 

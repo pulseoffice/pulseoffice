@@ -34,8 +34,10 @@ internal sealed class InlineChartDocumentReader(OdfChartVocabulary vocabulary, I
         var categories = Columns((string?)plot.Elements(Chart + "axis").Elements(Chart + "categories").FirstOrDefault()?.Attribute(Table + "cell-range-address"));
         var leaf = categories?.Last ?? 0;
         var levels = LevelColumns(table, categories);
-        var series = SeriesColumns(plot, leaf, levels, width);
+        var across = AcrossColumn(plot, common.Type);
+        var series = SeriesColumns(plot, leaf, levels, width, common.Type, across);
         var taken = new HashSet<int>(series.Append(leaf).Concat(levels));
+        if (across is { } acrossColumn) taken.Add(acrossColumn);
         var hidden = Enumerable.Range(0, width).Where(column => !taken.Contains(column) && rows.Any(row => column < row.Count && (row[column].HasElements || row[column].Attribute(Office + "value") is not null))).ToList();
 
         var shift = levels.Count > 0 && levels[0] == 0 && leaf == levels.Count ? levels.Count : 0;
@@ -54,6 +56,7 @@ internal sealed class InlineChartDocumentReader(OdfChartVocabulary vocabulary, I
                 [.. rows.Select(row => NumberAt(row, column))]))])
         {
             HiddenColumns = hidden.Count == 0 ? null : [.. hidden.Select(column => new ChartHiddenColumn(map[column], [.. rows.Select(row => NumberAt(row, column))]))],
+            XValues = across is { } x ? [.. rows.Select(row => NumberAt(row, x))] : null,
         };
         data = data.WithCategoryLevels(levels.Count == 0 ? null : [.. levels.Select(column => (IReadOnlyList<string>)rows.Select(row => LabelAt(row, column)).ToList())]);
         return _errors.Refresh(_errors.Remap(common with { InlineData = data }, map));
@@ -83,15 +86,24 @@ internal sealed class InlineChartDocumentReader(OdfChartVocabulary vocabulary, I
         return categories is { } range && range.Last > range.First ? [.. Enumerable.Range(range.First, range.Last - range.First)] : [];
     }
 
-    private List<int> SeriesColumns(XElement plot, int leaf, IReadOnlyList<int> levels, int width)
+    private int? AcrossColumn(XElement plot, ChartType type)
     {
-        var declared = plot.Elements(Chart + "series").Select(series => Columns((string?)series.Attribute(Chart + "values-cell-range-address"))).ToList();
+        var domains = plot.Elements(Chart + "series").FirstOrDefault()?.Elements(Chart + "domain").ToList() ?? [];
+        var index = type is ChartType.Bubble ? 1 : 0;
+        return domains.Count > index && Columns((string?)domains[index].Attribute(Table + "cell-range-address")) is { } range ? range.First : null;
+    }
+
+    private List<int> SeriesColumns(XElement plot, int leaf, IReadOnlyList<int> levels, int width, ChartType type, int? across)
+    {
+        var declared = plot.Elements(Chart + "series").SelectMany(series => type is ChartType.Bubble && series.Element(Chart + "domain") is { } domain
+            ? new[] { Columns((string?)domain.Attribute(Table + "cell-range-address")), Columns((string?)series.Attribute(Chart + "values-cell-range-address")) }
+            : [Columns((string?)series.Attribute(Chart + "values-cell-range-address"))]).ToList();
         if (declared.Count > 0 && declared.All(range => range is not null))
         {
             var columns = declared.Select(range => range!.Value.First).ToList();
             if (columns.Distinct().Count() == columns.Count && columns.All(column => column != leaf && !levels.Contains(column))) return columns;
         }
-        return [.. Enumerable.Range(0, width).Where(column => column != leaf && !levels.Contains(column))];
+        return [.. Enumerable.Range(0, width).Where(column => column != leaf && column != across && !levels.Contains(column))];
     }
 
     private (int First, int Last)? Columns(string? address)

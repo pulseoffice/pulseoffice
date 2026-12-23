@@ -21,7 +21,7 @@ public sealed class Round343MergedRowAppendTests
         var table = new TableBlock("t1", [new TableRow([Cell("a"), merged]), new TableRow([Cell("b"), Cell(string.Empty, covered: true)])], [new Twip(1000), new Twip(1000)]);
         _f.Document.Body.Replace([table]);
 
-        new TableEditing(_f.Stories, _f.Deletion).InsertRow(_f.Document, _f.History, new TableCellLocation(table, 1, 0, _f.Document.Body), true);
+        new TableEditing(_f.Stories, _f.Deletion, _f.Tree).InsertRow(_f.Document, _f.History, new TableCellLocation(table, 1, 0, _f.Document.Body), true);
 
         var added = table.Rows[2].Cells[1];
         Assert.False(added.Covered);

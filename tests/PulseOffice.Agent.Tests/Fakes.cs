@@ -289,14 +289,14 @@ internal sealed class Harness
         Catalog = new AgentToolCatalog(
         [
             new DocumentToolSource(Workspace, Modules, Files),
-            new CommandToolSource(Commands, new AgentCommandPolicy(), Modules, Preferences),
+            new CommandToolSource(Commands, new AgentCommandPolicy(), Modules, Preferences, new EnglishLevelRefusal()),
             new ScriptCatalogToolSource(new FakeCatalog(), Workspace,
                 new ModuleAgentScripts([new PulseOffice.Scripting.JavaScript.JavaScriptEngine()], [new FakeGlobals(Sheet)], Permissions),
                 new ScriptMemberAccess(), Modules, Files),
             new ViewToolSource(Workspace, Modules),
         ]);
         Invoker = new AgentToolInvoker(Preferences, Confirmation, Log, TimeProvider.System,
-            Microsoft.Extensions.Logging.Abstractions.NullLogger<AgentToolInvoker>.Instance);
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<AgentToolInvoker>.Instance, new EnglishLevelRefusal());
     }
 
     public Task<AgentToolResult> CallAsync(string tool, JsonObject? arguments = null) =>
@@ -322,4 +322,18 @@ internal sealed class FakePrivateFiles : PulseOffice.Platform.IPrivateFiles
     }
 
     public void Restrict(string path) => Restricted.Add(path);
+}
+
+internal sealed class EnglishLevelRefusal : IAgentLevelRefusal
+{
+    public string For(string subject, AgentAccessLevel needed, AgentAccessLevel allowed) =>
+        $"{subject} needs the level '{Shown(needed)}', but PulseOffice allows only '{Shown(allowed)}'. " +
+        "The user can raise it in Settings > AI agent > What the agent may do.";
+
+    private static string Shown(AgentAccessLevel level) => level switch
+    {
+        AgentAccessLevel.Read => "Read only",
+        AgentAccessLevel.Edit => "Read and edit",
+        _ => "Edit, files and network",
+    };
 }

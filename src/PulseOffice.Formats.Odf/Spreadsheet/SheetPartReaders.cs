@@ -380,7 +380,7 @@ internal sealed class OdsCellReader(OdfStyleNames styleNames, IOdfParagraphText 
         return styleNames.NamedStyleOf(styleName, named.All.Select(entry => entry.Name)) is { } marked ? named.Find(marked) : null;
     }
 
-    public Cell? Read(XElement element, OdsReadContext context, string? columnDefault)
+    public Cell? Read(XElement element, OdsReadContext context, string? columnDefault, bool styledLine)
     {
         var named = context.Workbook.NamedStyles;
         var valueType = element.Attribute(Namespaces.Office + "value-type")?.Value;
@@ -399,7 +399,7 @@ internal sealed class OdsCellReader(OdfStyleNames styleNames, IOdfParagraphText 
         var hyperlink = anchor?.Attribute(Namespaces.Xlink + "href")?.Value is { } href ? _links.FromOdf(href)
             : element.Attribute(Namespaces.Table + "style-name")?.Value is { } ownStyleName && context.StyleLinks.TryGetValue(ownStyleName, out var styleHref) ? _links.FromOdf(styleHref) : null;
 
-        var ownStyle = element.Attribute(Namespaces.Table + "style-name") is not null;
+        var ownStyle = element.Attribute(Namespaces.Table + "style-name")?.Value is { } own && !(columnDefault is null && !styledLine && string.Equals(own, "Default", StringComparison.Ordinal));
 
         if (valueType is null && formula is null && hyperlink is null && !ownStyle) return null;
 
@@ -572,13 +572,13 @@ internal sealed class OdsTableReader(TableRows rows, TableCells cells, OdsCellRe
                     var columnDefault = state.Defaults.GetValueOrDefault(cell.Address.Column + copy);
                     var key = columnDefault ?? string.Empty;
                     if (!byDefault.TryGetValue(key, out var styled))
-                        byDefault[key] = styled = cellReader.Read(cell.Element, context, columnDefault);
+                        byDefault[key] = styled = cellReader.Read(cell.Element, context, columnDefault, lineStyle is not null);
                     if (styled is not null && (copy < FormattingRepeat || Carries(styled)) && !Vanishes(styled, sheet.Layout, row, cell)) read.Add((cell.Address.Column + copy, styled));
                 }
                 continue;
             }
 
-            if (cellReader.Read(cell.Element, context, rowDefault ?? state.Defaults.GetValueOrDefault(cell.Address.Column)) is not { } value) continue;
+            if (cellReader.Read(cell.Element, context, rowDefault ?? state.Defaults.GetValueOrDefault(cell.Address.Column), lineStyle is not null) is not { } value) continue;
             if ((lineStyle is not null || row.Repeat > FormattingRepeat) && Banded(value, sheet.Layout, row, cell, lastRow)) continue;
             if (Vanishes(value, sheet.Layout, row, cell)) continue;
             var kept = Carries(value) ? copies : Math.Min(copies, FormattingRepeat);

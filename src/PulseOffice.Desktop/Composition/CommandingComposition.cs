@@ -88,6 +88,11 @@ internal static class CommandingComposition
         services.AddSingleton<PulseOffice.UI.Controls.Charts.IChartTypeTiles, PulseOffice.UI.Controls.Charts.ChartTypeTiles>();
         services.AddSingleton<PulseOffice.UI.Controls.Charts.IChartPicker, PulseOffice.UI.Controls.Charts.ChartPicker>();
         services.AddSingleton<PulseOffice.UI.Controls.Charts.IEmbeddedChartPrompt, PulseOffice.UI.Controls.Charts.EmbeddedChartPrompt>();
+        services.AddSingleton<PulseOffice.UI.Controls.Charts.IChartDataText, PulseOffice.UI.Controls.Charts.ChartDataText>();
+        services.AddSingleton<PulseOffice.UI.Controls.Charts.IChartDataEditor>(provider => new PulseOffice.UI.Controls.Charts.ChartDataEditor(
+            provider.GetRequiredService<PulseOffice.UI.Controls.Services.IDialogService>(), provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
+            provider.GetRequiredService<PulseOffice.UI.Controls.Charts.IChartDataText>(), provider.GetRequiredService<PulseOffice.UI.Controls.Charts.ChartRenderer>(),
+            provider.GetService<PulseOffice.UI.Controls.Services.ISystemClipboardText>()));
         services.AddSingleton<PulseOffice.UI.Controls.Objects.IPackagedFilePrompt, PulseOffice.UI.Controls.Objects.PackagedFilePrompt>();
         services.AddSingleton<PulseOffice.Drawing.Assets.IRasterMediaTypes, PulseOffice.Drawing.Assets.RasterMediaTypes>();
         services.AddSingleton<PulseOffice.UI.Controls.Objects.IRasterImageOperations, PulseOffice.UI.Controls.Objects.RasterImageOperations>();
@@ -132,6 +137,7 @@ internal static class CommandingComposition
         services.AddSingleton<CommandSurfaceFactory>();
         services.AddSingleton<IContextMenuFactory>(s => s.GetRequiredService<CommandSurfaceFactory>());
         services.TryAddSingleton<IContextMenuKey, ContextMenuKey>();
+        services.TryAddSingleton<PulseOffice.UI.Controls.Services.IContextMenuKeyRouting, PulseOffice.UI.Controls.Services.ContextMenuKeyRouting>();
         services.AddSingleton<ShellCommands>();
         services.AddSingleton<ShellHistoryCommands>();
         services.AddSingleton<PulseOffice.UI.Controls.History.IHistoryStepNames, PulseOffice.UI.Controls.History.HistoryStepNames>();

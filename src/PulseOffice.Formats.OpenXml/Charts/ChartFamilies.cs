@@ -45,7 +45,7 @@ internal abstract class ChartFamily
 
     public virtual OpenXmlElement Categories(OpenXmlElement categories) => categories;
 
-    public virtual IReadOnlyList<IReadOnlyList<int>> Bundles(IReadOnlyList<int> members) => [.. members.Select(member => (IReadOnlyList<int>)[member])];
+    public virtual IReadOnlyList<IReadOnlyList<int>> Bundles(IReadOnlyList<int> members, ChartType type, ChartData data) => [.. members.Select(member => (IReadOnlyList<int>)[member])];
 
     public virtual int Lead(IReadOnlyList<int> bundle) => bundle[0];
 
@@ -294,6 +294,23 @@ internal sealed class ScatterFamily : ChartFamily
 
     public override OpenXmlCompositeElement Series() => new C.ScatterChartSeries();
 
+    public override IReadOnlyList<IReadOnlyList<int>> Bundles(IReadOnlyList<int> members, ChartType type, ChartData data) =>
+        _lanes.Of(type, data) is { } lanes
+            ? [.. lanes.Plotted.Where(plotted => members.Contains(plotted.Series)).Select(plotted => (IReadOnlyList<int>)[lanes.XSeries ?? -1, plotted.Series])]
+            : base.Bundles(members, type, data);
+
+    public override int Lead(IReadOnlyList<int> bundle) => bundle[^1];
+
+    public override IEnumerable<OpenXmlElement> Data(ISeriesSource source, ChartData data, IReadOnlyList<int> bundle) =>
+        bundle.Count < 2
+            ? base.Data(source, data, bundle)
+            : [bundle[0] < 0 ? _across.Of(source, data, Moved) : Moved(new C.XValues(), source.Values(bundle[0], data.Series[bundle[0]].Values)),
+               Moved(new C.YValues(), source.Values(bundle[1], data.Series[bundle[1]].Values))];
+
+    private readonly XyChartLanes _lanes = new();
+
+    private readonly OoxmlAcrossValues _across = new();
+
     public override OpenXmlElement Categories(OpenXmlElement categories) => Moved(new C.XValues(), categories);
 
     public override OpenXmlElement Values(OpenXmlElement values) => Moved(new C.YValues(), values);
@@ -340,17 +357,23 @@ internal sealed class BubbleFamily : ChartFamily
 
     public override OpenXmlCompositeElement Series() => new C.BubbleChartSeries();
 
-    public override IReadOnlyList<IReadOnlyList<int>> Bundles(IReadOnlyList<int> members) => members.Count == 0 ? [] : [members];
+    public override IReadOnlyList<IReadOnlyList<int>> Bundles(IReadOnlyList<int> members, ChartType type, ChartData data) =>
+        _lanes.Of(type, data) is { } lanes && members.Contains(lanes.Plotted[0].Series)
+            ? [[lanes.XSeries ?? -1, lanes.Plotted[0].Series, lanes.Plotted[0].Size ?? lanes.Plotted[0].Series]]
+            : members.Count == 0 ? [] : [[-1, members[0], members.Count > 1 ? members[1] : members[0]]];
 
-    public override int Lead(IReadOnlyList<int> bundle) => bundle.Count > 1 ? bundle[1] : bundle[0];
+    public override int Lead(IReadOnlyList<int> bundle) => bundle[1];
 
-    public override IEnumerable<OpenXmlElement> Data(ISeriesSource source, ChartData data, IReadOnlyList<int> bundle)
-    {
-        var x = bundle.Count > 1 ? Moved(new C.XValues(), source.Values(bundle[0], data.Series[bundle[0]].Values)) : Moved(new C.XValues(), source.Categories(data));
-        var y = Lead(bundle);
-        var size = bundle.Count > 2 ? bundle[2] : y;
-        return [x, Moved(new C.YValues(), source.Values(y, data.Series[y].Values)), Moved(new C.BubbleSize(), source.Values(size, data.Series[size].Values))];
-    }
+    public override IEnumerable<OpenXmlElement> Data(ISeriesSource source, ChartData data, IReadOnlyList<int> bundle) =>
+    [
+        bundle[0] < 0 ? _across.Of(source, data, Moved) : Moved(new C.XValues(), source.Values(bundle[0], data.Series[bundle[0]].Values)),
+        Moved(new C.YValues(), source.Values(bundle[1], data.Series[bundle[1]].Values)),
+        Moved(new C.BubbleSize(), source.Values(bundle[2], data.Series[bundle[2]].Values)),
+    ];
+
+    private readonly XyChartLanes _lanes = new();
+
+    private readonly OoxmlAcrossValues _across = new();
 
     public override void Finish(OpenXmlCompositeElement series, ChartDefinition definition)
     {
@@ -505,4 +528,24 @@ internal sealed class ChartFamilies
 
     public ChartFamilyRead? Read(C.PlotArea plot) =>
         _families.Select(family => family.Read(plot)).FirstOrDefault(found => found is not null);
+}
+
+internal sealed class OoxmlAcrossValues
+{
+    public OpenXmlElement Of(ISeriesSource source, ChartData data, Func<OpenXmlCompositeElement, OpenXmlElement, OpenXmlElement> moved)
+    {
+        if (data.XValues is not { } values) return moved(new C.XValues(), source.Categories(data));
+        var formula = source.Categories(data).Descendants<C.Formula>().FirstOrDefault()?.Text;
+        var points = Enumerable.Range(0, values.Count).Where(index => double.IsFinite(values[index]))
+            .Select(index => new C.NumericPoint(new C.NumericValue(values[index].ToString(System.Globalization.CultureInfo.InvariantCulture))) { Index = (uint)index });
+        if (formula is null)
+        {
+            var literal = new C.NumberLiteral(new C.FormatCode("General"), new C.PointCount { Val = (uint)values.Count });
+            literal.Append(points);
+            return new C.XValues(literal);
+        }
+        var cache = new C.NumberingCache(new C.FormatCode("General"), new C.PointCount { Val = (uint)values.Count });
+        cache.Append(points);
+        return new C.XValues(new C.NumberReference { Formula = new C.Formula(formula), NumberingCache = cache });
+    }
 }

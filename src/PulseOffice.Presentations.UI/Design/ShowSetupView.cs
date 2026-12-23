@@ -139,7 +139,7 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
         layout.Children.Add(right);
         _settings = new DialogScroller(layout);
         var pages = new Panel { Children = { _settings, _shows } }.Sized(Panel.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, 0));
-        _tabs = new PageTabStrip([Texts["deck.setup.tab.settings"], Texts["deck.setup.tab.customShows"]], Math.Clamp(initialTab, 0, 1));
+        _tabs = new PageTabStrip([Texts["deck.setup.tab.settings"], Texts["deck.setup.tab.customShows"]], Math.Clamp(initialTab, 0, 1)) { ListName = Texts["a11y.sections"] };
         _tabs.SelectionChanged += (_, index) => ShowTab(index);
         var body = new DockPanel();
         DockPanel.SetDock(_tabs, Dock.Top);

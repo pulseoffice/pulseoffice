@@ -95,7 +95,7 @@ public sealed class ChartAxisScaleEditor : UserControl
         _crossing.SelectedIndex = Math.Max(0, Array.IndexOf(Crossings, scale.Crossing));
         _crossingValue.Text = scale.Crossing == AxisCrossing.Value ? _fields.Shown(scale.CrossingValue) : string.Empty;
         _crossingValue.IsEnabled = scale.Crossing == AxisCrossing.Value;
-        _numberFormat.Text = scale.NumberFormat ?? string.Empty;
+        _numberFormat.Text = _fields.ShownCode(scale.NumberFormat);
         _loading = false;
     }
 
@@ -114,7 +114,7 @@ public sealed class ChartAxisScaleEditor : UserControl
             Reversed = _reversed.IsChecked == true,
             Crossing = crossing,
             CrossingValue = crossing == AxisCrossing.Value ? _fields.Parsed(_crossingValue) ?? original.CrossingValue : original.CrossingValue,
-            NumberFormat = _fields.Cleaned(_numberFormat),
+            NumberFormat = _fields.CanonicalCode(_numberFormat),
         };
         _crossingValue.IsEnabled = crossing == AxisCrossing.Value;
         Changed?.Invoke(this, EventArgs.Empty);

@@ -194,7 +194,7 @@ public sealed class LedgerConditionCommands : LedgerCommandSet, IConditionalRule
             return;
         }
 
-        var prompt = new ConditionalValuePrompt(entry, rule, _editors.Catalog, _texts, CultureInfo.CurrentCulture);
+        var prompt = new ConditionalValuePrompt(entry, rule, _editors.Catalog, _texts, _completion);
         var session = new LivePreviewSession(history, title);
         void Show(object? sender, EventArgs e)
         {
@@ -230,7 +230,7 @@ public sealed class LedgerConditionCommands : LedgerCommandSet, IConditionalRule
         if (_reader.Read(workbook, draft.RangeText, Context.SheetIndex, Dialogs.ReferenceShape.RangeList) is not { Count: > 0 } references
             || references.Any(reference => reference.SheetIndex != Context.SheetIndex))
             return null;
-        return _completion.Complete(draft, [.. references.Select(reference => reference.Range)], CultureInfo.CurrentCulture, language);
+        return _completion.Complete(draft, [.. references.Select(reference => reference.Range)], language);
     }
 
     private async Task AddConditionAsync(CancellationToken ct)

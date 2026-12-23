@@ -69,7 +69,7 @@ public sealed class RoundFourteenCoreTests
     public void DeletingARowRemovesTheNotesOfItsCellsAndUndoBringsThemBack()
     {
         var (f, table) = TableWithNote();
-        var tables = new TableEditing(f.Stories, f.Deletion);
+        var tables = new TableEditing(f.Stories, f.Deletion, f.Tree);
         var cell = table.Cell(1, 0).Content.Blocks.OfType<ParagraphBlock>().First();
         var before = f.Snapshot();
         tables.DeleteRow(f.Document, f.History, tables.Locate(f.Document, cell.Id)!);
@@ -83,7 +83,7 @@ public sealed class RoundFourteenCoreTests
     public void DeletingAColumnOrTheTableRemovesTheNotesOfItsCells()
     {
         var (f, table) = TableWithNote();
-        var tables = new TableEditing(f.Stories, f.Deletion);
+        var tables = new TableEditing(f.Stories, f.Deletion, f.Tree);
         var cell = table.Cell(1, 0).Content.Blocks.OfType<ParagraphBlock>().First();
         tables.DeleteColumn(f.Document, f.History, tables.Locate(f.Document, cell.Id)!);
         Assert.Empty(f.Document.Notes.All);
@@ -98,7 +98,7 @@ public sealed class RoundFourteenCoreTests
     {
         var (f, table) = TableWithNote();
         table.HeaderRows = 1;
-        var tables = new TableEditing(f.Stories, f.Deletion);
+        var tables = new TableEditing(f.Stories, f.Deletion, f.Tree);
         var header = table.Cell(0, 0).Content.Blocks.OfType<ParagraphBlock>().First();
         tables.DeleteRow(f.Document, f.History, tables.Locate(f.Document, header.Id)!);
         Assert.Equal(0, table.HeaderRows);

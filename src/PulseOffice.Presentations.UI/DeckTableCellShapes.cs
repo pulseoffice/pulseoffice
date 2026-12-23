@@ -146,14 +146,15 @@ public sealed class DeckTableCellShapes : IDeckTableCellShapes
 
     private ShapeTextStyle TextStyle(TableCellText cell, TableCellShapeLook look)
     {
+        var empty = cell.Paragraphs.All(paragraph => paragraph.Text.Length == 0);
         var first = cell.Paragraphs.Count > 0 ? cell.Paragraphs[0].AlignedOver(look.Look) : look.Look.Horizontal ?? CellHorizontalAlign.Left;
         return ShapeTextStyle.Default with
         {
             Family = look.Look.FontFamily is { Length: > 0 } family ? family : ShapeTextStyle.Default.Family,
             Size = look.Look.FontSize ?? look.FontSize,
-            Bold = false,
-            Italic = false,
-            Underline = false,
+            Bold = empty && look.Look.Bold,
+            Italic = empty && look.Look.Italic,
+            Underline = empty && look.Look.Underline,
             ColorHex = look.Look.TextHex ?? DefaultInk,
             Horizontal = Placement(first),
             Vertical = look.Vertical switch

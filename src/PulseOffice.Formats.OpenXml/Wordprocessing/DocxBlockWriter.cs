@@ -258,6 +258,7 @@ public sealed class DocxBlockWriter(IDirectFormatting formatting, DocxParagraphC
             {
                 Val = cell.VerticalAlign == CellVerticalAlign.Middle ? W.TableVerticalAlignmentValues.Center : W.TableVerticalAlignmentValues.Bottom,
             });
+        if (!empty && rowChanges.Write(cell, context) is { } change) properties.Append(change);
         var element = new W.TableCell(properties);
         element.Append(empty ? [new W.Paragraph()] : Write(cell.Content, context));
         if (!empty && cell.Formula is { } formula) formulas.Write(element, formula);

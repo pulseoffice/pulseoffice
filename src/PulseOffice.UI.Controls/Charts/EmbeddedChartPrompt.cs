@@ -8,7 +8,7 @@ public interface IEmbeddedChartPrompt
     Task<ChartDefinition?> CreateAsync(string id, System.Globalization.CultureInfo culture, CancellationToken ct = default);
 }
 
-public sealed class EmbeddedChartPrompt(IChartPicker charts, IChartSettingsMapper settings, ITextCatalog texts) : IEmbeddedChartPrompt
+public sealed class EmbeddedChartPrompt(IChartPicker charts, IChartSettingsMapper settings, ITextCatalog texts, IChartDataEditor editor) : IEmbeddedChartPrompt
 {
     public async Task<ChartDefinition?> CreateAsync(string id, System.Globalization.CultureInfo culture, CancellationToken ct = default)
     {
@@ -20,6 +20,8 @@ public sealed class EmbeddedChartPrompt(IChartPicker charts, IChartSettingsMappe
             Settings = new ChartSettings { Type = ChartType.Column, Title = texts["chart.sample.title"] },
             HeaderEditable = false,
             SeriesOrientationEditable = false,
+            DataEditor = editor,
+            DataEdited = edited => data = edited,
         }, ct).ConfigureAwait(true);
         if (choice is null) return null;
         return settings.Apply(new ChartDefinition

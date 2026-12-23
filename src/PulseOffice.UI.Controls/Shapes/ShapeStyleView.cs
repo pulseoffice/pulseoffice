@@ -69,7 +69,7 @@ public sealed class ShapeStyleView : UserControl, Panels.ILivePreviewContent, ID
         var first = Math.Clamp(initialSection, 0, pages.Length - 1);
         var host = new Panel().Sized(Panel.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
         foreach (var page in pages) host.Children.Add(page);
-        var strip = new PageTabStrip([.. titles.Select(key => _texts[key])], first);
+        var strip = new PageTabStrip([.. titles.Select(key => _texts[key])], first) { ListName = _texts["a11y.sections"] };
         void Reveal(int index)
         {
             for (var i = 0; i < pages.Length; i++) pages[i].IsVisible = i == index;

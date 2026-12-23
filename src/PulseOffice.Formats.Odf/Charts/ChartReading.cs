@@ -84,6 +84,7 @@ internal abstract class OdfChartDocumentReader(OdfChartVocabulary vocabulary, IO
 
     private string? SeriesColor(XElement chart, XElement series)
     {
+        if ((string?)series.Attribute(PulseChart + "automatic-color") == "true") return null;
         var name = (string?)series.Attribute(Chart + "style-name");
         var graphic = Named(chart, name)?.Element(Style + "graphic-properties");
         if (graphic is null) return null;
@@ -233,19 +234,29 @@ internal sealed class SheetChartDocumentReader(OdfChartVocabulary vocabulary, Ce
             FirstColumnIsCategory = declared is null ? inRows ? Named(plot) : Categorised(plot) : declared is "both" or "column",
             SeriesInColumns = !inRows,
             ChartTitle = common.ChartTitle,
-        }, Sources(plot));
+        }, Sources(plot, common.Type));
     }
 
     private readonly SeriesSourceAddresses _sources = new();
     private readonly ChartSourceLayout _layout = new();
 
-    private IReadOnlyList<ChartSeriesSource> Sources(XElement plot)
+    private IReadOnlyList<ChartSeriesSource> Sources(XElement plot, ChartType type)
     {
         var categories = _sources.Model((string?)plot.Elements(Chart + "axis").Elements(Chart + "categories").FirstOrDefault()?.Attribute(Table + "cell-range-address"));
-        var sources = plot.Elements(Chart + "series").Select(series => new ChartSeriesSource(
-            _sources.Model((string?)series.Attribute(Chart + "label-cell-address")),
-            _sources.Model((string?)series.Attribute(Chart + "values-cell-range-address")),
-            categories)).ToList();
+        var sources = new List<ChartSeriesSource>();
+        foreach (var series in plot.Elements(Chart + "series"))
+        {
+            var domains = series.Elements(Chart + "domain").Select(domain => _sources.Model((string?)domain.Attribute(Table + "cell-range-address"))).ToList();
+            var label = _sources.Model((string?)series.Attribute(Chart + "label-cell-address"));
+            var values = _sources.Model((string?)series.Attribute(Chart + "values-cell-range-address"));
+            if (type is ChartType.Bubble && domains.Count > 0)
+            {
+                var across = domains.Count > 1 ? domains[1] : categories;
+                sources.Add(new ChartSeriesSource(label, domains[0], across));
+                sources.Add(new ChartSeriesSource(null, values, across));
+            }
+            else sources.Add(new ChartSeriesSource(label, values, domains.Count > 0 ? domains[^1] : categories));
+        }
         return sources.Any(source => source.Values is not null) ? sources : [];
     }
 

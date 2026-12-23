@@ -57,7 +57,7 @@ public sealed class RoundFortyThreeEditingTests
         cell.Marks = [new BookmarkMark(0, "segno", MarkEdge.Start)];
         var after = _f.Document.Body.Blocks.OfType<ParagraphBlock>().Last();
         after.Marks = [new BookmarkMark(0, "segno", MarkEdge.End)];
-        var tables = new TableEditing(_f.Stories, _f.Deletion);
+        var tables = new TableEditing(_f.Stories, _f.Deletion, _f.Tree);
 
         tables.DeleteRow(_f.Document, _f.History, tables.Locate(_f.Document, cell.Id)!);
 
@@ -103,7 +103,7 @@ public sealed class RoundFortyThreeEditingTests
         origin.Protected = true;
         origin.NumberFormat = new CellNumberFormat(CellValueKind.Percent, 1);
         table.Cell(1, 0).Covered = true;
-        var tables = new TableEditing(_f.Stories, _f.Deletion);
+        var tables = new TableEditing(_f.Stories, _f.Deletion, _f.Tree);
 
         tables.DeleteRow(_f.Document, _f.History, tables.LocateRow(_f.Document, table, 0)!);
 

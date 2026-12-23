@@ -92,7 +92,7 @@ internal sealed class OdtTableWriter(OdtMeasure measure, OdtStyleNames names, Od
         var cell = table.Cell(row, column);
         if (cell.Covered)
         {
-            var covered = new XElement(Table + "covered-table-cell");
+            var covered = new XElement(Table + "covered-table-cell", Change(cell, session));
             blocks.Write(covered, cell.Content.Blocks, sink, session);
             return covered;
         }
@@ -135,10 +135,14 @@ internal sealed class OdtTableWriter(OdtMeasure measure, OdtStyleNames names, Od
             resolved.Italic && inherited.Contains("ink") ? new XAttribute(Pt + "region-italic", "true") : null,
             resolved.Font is { } regionFont && inherited.Contains("ink") ? new XAttribute(Pt + "region-font", regionFont) : null,
             resolved.FontSize is { } regionSize && inherited.Contains("ink") ? new XAttribute(Pt + "region-font-size", measure.Points(regionSize)) : null,
-            cell.Formula is null ? null : new XAttribute(Pt + "formula", cell.Formula));
+            cell.Formula is null ? null : new XAttribute(Pt + "formula", cell.Formula),
+            Change(cell, session));
         blocks.Write(element, content, sink, session);
         return element;
     }
+
+    private XAttribute? Change(TableCell cell, OdtWriteSession session) =>
+        cell.ChangeId is { } change && session.Document.Changes.Find(change) is Insertion or Deletion ? new XAttribute(Pt + "change-id", change) : null;
 
     private ParagraphBlock Inked(ParagraphBlock paragraph, CellAppearance look)
     {

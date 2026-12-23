@@ -96,6 +96,7 @@ internal sealed class OoxmlDataLabels
             new C.ShowSeriesName { Val = options.ShowSeriesName },
             new C.ShowPercent { Val = options.ShowPercent },
             new C.ShowBubbleSize { Val = false });
+        if (options.PartCount > 1) labels.AppendChild(new C.Separator(options.EffectiveSeparator));
         return labels;
     }
 
@@ -125,8 +126,17 @@ internal sealed class OoxmlDataLabels
             Placement = position is null ? DataLabelPlacement.Automatic
                 : _placements.Where(pair => pair.Value == position.Value).Select(pair => pair.Placement).DefaultIfEmpty(DataLabelPlacement.Automatic).First(),
         };
+        var separator = labels.GetFirstChild<C.Separator>()?.Text;
+        options = options with
+        {
+            Separator = separator is not null
+                ? separator == ChartDataLabelOptions.DefaultSeparator ? null : separator
+                : options.PartCount > 1 ? ExcelSeparator : null,
+        };
         return options.IsValuesOnly ? ChartDataLabelOptions.ValuesOnly : options;
     }
+
+    private const string ExcelSeparator = ", ";
 }
 
 internal sealed class OoxmlSeriesFormats

@@ -476,10 +476,13 @@ internal sealed class TextTest(RuleOperandsReader reader, ConditionOperator @ope
 
 internal sealed class ComparisonTest(RuleOperandsReader reader, ConditionOperator @operator, Func<int, bool> accepts) : ValueTest(reader, @operator)
 {
-    protected override bool Present(RuleOperands operands, CellValue value) =>
-        value.IsNumeric && operands.TryNumber(0, out var first)
-            ? accepts(value.AsNumber().CompareTo(first))
-            : accepts(string.Compare(value.ToString(), operands.Text(0), StringComparison.CurrentCultureIgnoreCase));
+    protected override bool Present(RuleOperands operands, CellValue value)
+    {
+        var numeric = operands.TryNumber(0, out var first);
+        if (value.IsNumeric && numeric) return accepts(value.AsNumber().CompareTo(first));
+        if (value.IsNumeric != numeric) return accepts(value.IsNumeric ? -1 : 1);
+        return accepts(string.Compare(value.ToString(), operands.Text(0), StringComparison.CurrentCultureIgnoreCase));
+    }
 }
 
 internal sealed class BetweenTest(RuleOperandsReader reader, ConditionOperator @operator, bool inside) : ValueTest(reader, @operator)

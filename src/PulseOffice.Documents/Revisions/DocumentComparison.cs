@@ -3,6 +3,7 @@ using PulseOffice.Document.Commands;
 using PulseOffice.Documents.Blocks;
 using PulseOffice.Documents.Clipboard;
 using PulseOffice.Documents.Editing;
+using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Documents.Revisions;
 
@@ -20,34 +21,38 @@ public sealed class DocumentComparison(
     ISequenceDiff diff,
     ITextTokens tokens,
     IChangeMarking marking,
-    ITrackedEditing tracked) : IDocumentComparison
+    ITrackedEditing tracked,
+    IParagraphAlignment alignment) : IDocumentComparison
 {
-    private sealed record Gap(int OldStart, int NewStart, List<int> Deleted, List<int> Inserted)
-    {
-        public int Pairs => Math.Min(Deleted.Count, Inserted.Count);
-    }
-
     private sealed record WordEdit(int OldStart, int OldEnd, int NewStart, int NewEnd);
+
+    private sealed record WordSame(int OldStart, int NewStart, int Length);
 
     public int Compare(TextDocument current, TextDocument original, UndoStack history, RevisionSignature signature)
     {
         if (current.Changes.All.Count > 0) throw new InvalidOperationException("Compare needs a document without pending tracked changes.");
         var mine = tree.Paragraphs(current.Body).ToList();
         var theirs = tree.Paragraphs(original.Body).ToList();
-        var gaps = Gaps(theirs, mine);
-        if (gaps.Count == 0) return 0;
+        var stretches = alignment.Align(theirs, mine);
         var before = current.Changes.All.Count;
         var recording = current.Changes.IsRecording;
         current.Changes.IsRecording = false;
         try
         {
             var recorder = new EditRecorder(current, "compare-documents");
-            foreach (var gap in gaps)
+            foreach (var stretch in stretches)
             {
-                for (var t = 0; t < gap.Pairs; t++) MarkWords(current, recorder, mine[gap.Inserted[t]], theirs[gap.Deleted[t]], signature);
-                foreach (var index in gap.Inserted.Skip(gap.Pairs)) MarkParagraph(current, recorder, mine, index, signature);
-                var gone = gap.Deleted.Skip(gap.Pairs).Select(index => theirs[index]).ToList();
-                if (gone.Count > 0) MarkGone(current, recorder, mine, gap.NewStart + gap.Inserted.Count, gone, signature);
+                if (stretch.Paired)
+                {
+                    var paragraph = mine[stretch.Inserted[0]];
+                    var source = theirs[stretch.Deleted[0]];
+                    if (!stretch.Equal) MarkWords(current, recorder, paragraph, source, signature);
+                    MarkFormats(current, recorder, paragraph, source, signature);
+                    continue;
+                }
+                foreach (var index in stretch.Inserted) MarkParagraph(current, recorder, mine, index, signature);
+                var gone = stretch.Deleted.Select(index => theirs[index]).ToList();
+                if (gone.Count > 0) MarkGone(current, recorder, mine, stretch.NewStart + stretch.Inserted.Count, gone, signature);
             }
             recorder.Commit(history);
         }
@@ -62,42 +67,87 @@ public sealed class DocumentComparison(
     {
         var mine = tree.Paragraphs(current.Body).ToList();
         var theirs = tree.Paragraphs(other.Body).ToList();
-        var gaps = Gaps(mine, theirs);
-        if (gaps.Count == 0) return 0;
+        var stretches = alignment.Align(mine, theirs).Where(stretch => !stretch.Equal).ToList();
+        if (stretches.Count == 0) return 0;
         var before = current.Changes.All.Count;
         using var transaction = history.BeginTransaction("merge-documents");
-        foreach (var gap in Enumerable.Reverse(gaps))
+        foreach (var stretch in Enumerable.Reverse(stretches))
         {
-            var removed = gap.Deleted.Skip(gap.Pairs).Select(index => mine[index]).ToList();
+            if (stretch.Paired)
+            {
+                MergeWords(current, other, history, mine[stretch.Deleted[0]], theirs[stretch.Inserted[0]], signature);
+                continue;
+            }
+            var removed = stretch.Deleted.Select(index => mine[index]).ToList();
             if (removed.Count > 0) RemoveParagraphs(current, history, mine, removed, signature);
-            var added = gap.Inserted.Skip(gap.Pairs).Select(index => theirs[index]).ToList();
-            if (added.Count > 0) AddParagraphs(current, history, mine, gap.OldStart + gap.Pairs - 1, gap.OldStart + gap.Pairs, added, signature);
-            for (var t = gap.Pairs - 1; t >= 0; t--) MergeWords(current, other, history, mine[gap.Deleted[t]], theirs[gap.Inserted[t]], signature);
+            var added = stretch.Inserted.Select(index => theirs[index]).ToList();
+            if (added.Count > 0) AddParagraphs(current, history, mine, stretch.OldStart - 1, stretch.OldStart, added, signature);
         }
         return current.Changes.All.Count - before;
     }
 
-    private List<Gap> Gaps(IReadOnlyList<ParagraphBlock> before, IReadOnlyList<ParagraphBlock> after)
+    private void MarkFormats(TextDocument current, EditRecorder recorder, ParagraphBlock mine, ParagraphBlock theirs, RevisionSignature signature)
     {
-        var steps = diff.Compare(before.Select(paragraph => paragraph.Text).ToList(), after.Select(paragraph => paragraph.Text).ToList(), StringComparer.Ordinal);
-        var gaps = new List<Gap>();
-        Gap? open = null;
-        foreach (var step in steps)
+        var spans = mine.Text == theirs.Text ? [new WordSame(0, 0, mine.Length)] : Same(theirs.Text, mine.Text);
+        var oldLooks = Looks(theirs);
+        var newLooks = Looks(mine);
+        foreach (var span in spans)
         {
-            if (step.Operation == DiffOperation.Equal)
+            var at = 0;
+            while (at < span.Length)
             {
-                open = null;
-                continue;
+                if (Equals(oldLooks[span.OldStart + at], newLooks[span.NewStart + at])) { at++; continue; }
+                var from = at;
+                while (at < span.Length && !Equals(oldLooks[span.OldStart + at], newLooks[span.NewStart + at])) at++;
+                marking.AddFormat(current, recorder, mine, span.NewStart + from, span.NewStart + at, text.Slice(theirs.State, span.OldStart + from, span.OldStart + at), signature);
             }
-            if (open is null)
-            {
-                open = new Gap(step.OldIndex, step.NewIndex, [], []);
-                gaps.Add(open);
-            }
-            if (step.Operation == DiffOperation.Deleted) open.Deleted.Add(step.OldIndex);
-            else open.Inserted.Add(step.NewIndex);
         }
-        return gaps;
+        if (!SameParagraph(mine.Content, theirs.Content))
+            marking.AddParagraphFormat(current, recorder, mine, theirs.Content, signature);
+    }
+
+    private static bool SameParagraph(TextParagraph left, TextParagraph right) =>
+        Bare(left) == Bare(right) && (left.TabStops ?? []).SequenceEqual(right.TabStops ?? []);
+
+    private static TextParagraph Bare(TextParagraph paragraph) => paragraph with { Text = string.Empty, Runs = Array.Empty<TextRun>(), TabStops = null };
+
+    private TextRun?[] Looks(ParagraphBlock paragraph)
+    {
+        var result = new TextRun?[paragraph.Length];
+        var at = 0;
+        foreach (var run in text.Runs(paragraph.Content))
+        {
+            var look = run with { Text = string.Empty };
+            for (var i = 0; i < run.Text.Length && at < result.Length; i++) result[at++] = look;
+        }
+        return result;
+    }
+
+    private IReadOnlyList<WordSame> Same(string before, string after)
+    {
+        var old = tokens.Split(before);
+        var fresh = tokens.Split(after);
+        var same = new List<WordSame>();
+        var oldAt = 0;
+        var newAt = 0;
+        foreach (var step in diff.Compare(old, fresh, StringComparer.Ordinal))
+        {
+            switch (step.Operation)
+            {
+                case DiffOperation.Equal:
+                    same.Add(new WordSame(oldAt, newAt, old[step.OldIndex].Length));
+                    oldAt += old[step.OldIndex].Length;
+                    newAt += fresh[step.NewIndex].Length;
+                    break;
+                case DiffOperation.Deleted:
+                    oldAt += old[step.OldIndex].Length;
+                    break;
+                default:
+                    newAt += fresh[step.NewIndex].Length;
+                    break;
+            }
+        }
+        return same;
     }
 
     private IReadOnlyList<WordEdit> Words(string before, string after)

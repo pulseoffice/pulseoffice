@@ -27,10 +27,15 @@ public interface IChangeMarking
     void Release(TextDocument document, EditRecorder recorder, string insertionId);
 
     void Prune(TextDocument document, EditRecorder recorder);
+
+    void Register(TextDocument document, EditRecorder recorder, TrackedChange change);
 }
 
 public sealed class ChangeMarking(IStoryCatalog stories, IParagraphText text, IChangeRegions regions) : IChangeMarking
 {
+    public void Register(TextDocument document, EditRecorder recorder, TrackedChange change) => Log(document, recorder).Add(change);
+
+
     private const string Prefix = "ct";
 
     public Insertion AddInsertion(TextDocument document, EditRecorder recorder, DocumentPosition start, DocumentPosition end, RevisionSignature signature)

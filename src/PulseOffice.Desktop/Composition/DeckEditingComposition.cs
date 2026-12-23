@@ -104,6 +104,7 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckSlideStatus, PulseOffice.Presentations.UI.DeckSlideStatus>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckZoomCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckSlideSetupCommands>();
+        services.AddSingleton<PulseOffice.Presentations.UI.ObjectDialogs.ChartDataEditDialog>();
         services.AddSingleton<PulseOffice.Presentations.UI.ObjectDialogs.DeckObjectDialogCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.ObjectDialogs.IDeckObjectEditing>(provider =>
             provider.GetRequiredService<PulseOffice.Presentations.UI.ObjectDialogs.DeckObjectDialogCommands>());

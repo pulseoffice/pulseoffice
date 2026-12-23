@@ -144,7 +144,7 @@ public sealed class GuiBatteryL21Tests
         scene.Selection = new CellRange(new CellAddress(0, 0), new CellAddress(2, 1));
         var source = new Panels.LedgerNameSource(scene.Context, Fake<IDialogService>(), scene.Status, Texts, new Engine.Operations.DefinedNameRules(),
             Fake<Engine.Evaluation.INameAnchoring>(), Fake<Dialogs.ISheetReferenceSources>(), new Engine.Operations.SheetRangeReferences(), new Engine.Operations.DefinedNameRenaming(), Fake<Engine.Localization.IFormulaLocalization>(), new Engine.Parsing.FormulaParser());
-        var commands = new LedgerNameCommands(scene.Context, scene.Status, Texts, new Engine.Operations.DefinedNameRules(), Fake<PulseOffice.UI.Controls.Panels.IListPanels>(), source);
+        var commands = new LedgerNameCommands(scene.Context, scene.Status, Texts, Fake<PulseOffice.UI.Controls.Panels.IListPanels>(), source, new Round382NamesFromLabelsTests.GuessedSides(), new Engine.Operations.NamesFromLabels(new Engine.Operations.DefinedNameRules()));
 
         await Run(commands.GetCommands(), "ledger.name.fromLabels");
 

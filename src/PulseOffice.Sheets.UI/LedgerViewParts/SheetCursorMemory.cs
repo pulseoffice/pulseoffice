@@ -19,8 +19,8 @@ internal sealed class SheetCursorMemory
 
     public void Restore()
     {
+        if (_grid.SheetIndex < 0 || _grid.SheetIndex >= _workbook.Sheets.Count) return;
         var cursor = _workbook.Sheets[_grid.SheetIndex].Cursor;
-        if (cursor.IsOrigin) return;
         var selection = cursor.Selection.Contains(cursor.Active) ? cursor.Selection : CellRange.Single(cursor.Active);
         var corner = (cursor.Active.Row == selection.Start.Row || cursor.Active.Row == selection.End.Row)
             && (cursor.Active.Column == selection.Start.Column || cursor.Active.Column == selection.End.Column);

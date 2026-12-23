@@ -36,7 +36,6 @@ public sealed class PageTabStrip : TabStrip<string>
         ArgumentNullException.ThrowIfNull(titles);
         _icons = icons ?? [];
         Present(titles, Math.Clamp(selected, 0, Math.Max(0, titles.Count - 1)));
-        Avalonia.Automation.AutomationProperties.SetName(this, titles.Count > selected && selected >= 0 ? titles[selected] : string.Empty);
         Avalonia.Automation.AutomationProperties.SetHelpText(this, _icons.Count > 0 ? string.Join(", ", titles) : null);
     }
 
@@ -84,7 +83,6 @@ public sealed class PageTabStrip : TabStrip<string>
 
     protected override void Chosen(int index, string item)
     {
-        Avalonia.Automation.AutomationProperties.SetName(this, item);
         SelectionChanged?.Invoke(this, index);
     }
 }

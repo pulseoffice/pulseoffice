@@ -117,6 +117,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         };
         FormulaBox.GotFocus += (_, _) => TakeOverEditor();
         NameBox.KeyDown += OnNameBoxKeyDown;
+        _ = new PulseOffice.UI.Controls.Text.WholeTextOnClick(NameBox);
     }
 
     public event EventHandler? SelectionStale;

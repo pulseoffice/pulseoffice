@@ -41,7 +41,7 @@ public sealed class SearchAndTableTests
         fixture.Editor.InsertTable(fixture.Document, fixture.History, new DocumentPosition(fixture.First.Id, 0), 2, 2);
         var table = fixture.Document.Body.Blocks.OfType<TableBlock>().Single();
         var cell = table.Rows[1].Cells[1].Content.Blocks.OfType<ParagraphBlock>().Single();
-        var editing = new TableEditing(fixture.Stories, fixture.Deletion);
+        var editing = new TableEditing(fixture.Stories, fixture.Deletion, fixture.Tree);
 
         var at = editing.Locate(fixture.Document, cell.Id)!;
         Assert.Equal((1, 1), (at.Row, at.Column));
@@ -65,7 +65,7 @@ public sealed class SearchAndTableTests
         fixture.Editor.InsertTable(fixture.Document, fixture.History, new DocumentPosition(fixture.First.Id, 0), 1, 2);
         var table = fixture.Document.Body.Blocks.OfType<TableBlock>().Single();
         var cell = table.Rows[0].Cells[0].Content.Blocks.OfType<ParagraphBlock>().Single();
-        var editing = new TableEditing(fixture.Stories, fixture.Deletion);
+        var editing = new TableEditing(fixture.Stories, fixture.Deletion, fixture.Tree);
 
         editing.DeleteRow(fixture.Document, fixture.History, editing.Locate(fixture.Document, cell.Id)!);
 
@@ -103,7 +103,7 @@ public sealed class MergedTableTests
     {
         var fixture = new Fixture();
         fixture.Editor.InsertTable(fixture.Document, fixture.History, new DocumentPosition(fixture.First.Id, 0), rows, columns);
-        return (fixture, fixture.Document.Body.Blocks.OfType<TableBlock>().Single(), new TableEditing(fixture.Stories, fixture.Deletion));
+        return (fixture, fixture.Document.Body.Blocks.OfType<TableBlock>().Single(), new TableEditing(fixture.Stories, fixture.Deletion, fixture.Tree));
     }
 
     private static string Id(TableBlock table, int row, int column) =>

@@ -96,7 +96,7 @@ public sealed class ColorPickerView : UserControl
             top.Children.Add(none);
         }
 
-        _tabs = new PageTabStrip([texts["colour.palette"], texts["colour.spectrum"]]).Sized(PageTabStrip.WidthProperty, m => m.Scaled(PanelWidth));
+        _tabs = new PageTabStrip([texts["colour.palette"], texts["colour.spectrum"]]) { ListName = texts["a11y.sections"] }.Sized(PageTabStrip.WidthProperty, m => m.Scaled(PanelWidth));
         _tabs.SelectionChanged += (_, index) => ShowSpectrum(index == 1);
         var tabs = _tabs;
 

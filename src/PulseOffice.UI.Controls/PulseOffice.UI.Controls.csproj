@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="../PulseOffice.UI/PulseOffice.UI.csproj" />
     <ProjectReference Include="../PulseOffice.Charts/PulseOffice.Charts.csproj" />
+    <ProjectReference Include="../PulseOffice.Sheets/PulseOffice.Sheets.csproj" />
     <ProjectReference Include="../PulseOffice.Drawing/PulseOffice.Drawing.csproj" />
     <ProjectReference Include="../PulseOffice.Document.Commands/PulseOffice.Document.Commands.csproj" />
     <ProjectReference Include="../PulseOffice.Settings/PulseOffice.Settings.csproj" />
