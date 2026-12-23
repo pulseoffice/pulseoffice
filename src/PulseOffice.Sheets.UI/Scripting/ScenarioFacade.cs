@@ -31,7 +31,7 @@ public sealed class ScenarioFacade(IScriptDispatcher dispatcher, IActiveSheetCon
     {
         if (context.Engine is not { } engine || Sheet() is not { } sheet) return false;
         var scenario = Existing(sheet, name);
-        protection.Cells(scenario.Range);
+        foreach (var area in scenario.Areas) protection.Cells(area);
 
         scenarios.Apply(engine, context.SheetIndex, scenario);
 
@@ -58,14 +58,14 @@ public sealed class ScenarioFacade(IScriptDispatcher dispatcher, IActiveSheetCon
             {
                 ["name"] = scenario.Name,
                 ["comment"] = scenario.Comment,
-                ["range"] = scenario.Range.ToString(),
+                ["range"] = scenario.AreasText,
                 ["cells"] = scenario.Values.Count,
                 ["formulas"] = scenario.Formulas.Count,
             }).ToList()
             : []));
 
     public string RangeOf(string name) => Read(() =>
-        Sheet() is { } sheet ? Existing(sheet, name).Range.ToString() : string.Empty);
+        Sheet() is { } sheet ? Existing(sheet, name).AreasText : string.Empty);
 
     public bool Rename(string name, string newName) => Edit(name, "Scenario", (sheet, scenario) =>
     {
@@ -82,8 +82,8 @@ public sealed class ScenarioFacade(IScriptDispatcher dispatcher, IActiveSheetCon
     public bool SetCell(string name, string reference, string value) => Edit(name, "Scenario", (_, scenario) =>
     {
         var address = references.Address(reference);
-        if (!scenario.Range.Contains(address))
-            throw new ArgumentException($"The cell {address.ToA1()} is outside the scenario's range {scenario.Range}.", nameof(reference));
+        if (!scenario.Changes(address))
+            throw new ArgumentException($"The cell {address.ToA1()} is outside the scenario's range {scenario.AreasText}.", nameof(reference));
         var values = new Dictionary<CellAddress, PulseOffice.Sheets.Values.CellValue>(scenario.Values);
         var stored = new Dictionary<CellAddress, string>(scenario.Formulas);
         values.Remove(address);
@@ -95,7 +95,7 @@ public sealed class ScenarioFacade(IScriptDispatcher dispatcher, IActiveSheetCon
 
     public bool Update(string name) => Edit(name, "Scenario", (_, scenario) =>
         context.Engine is { } engine
-            ? scenarios.Capture(engine, context.SheetIndex, scenario.Range, scenario.Name, scenario.Comment) with
+            ? scenarios.Capture(engine, context.SheetIndex, scenario.Areas, scenario.Name, scenario.Comment) with
             {
                 PreventChanges = scenario.PreventChanges,
                 BorderColorHex = scenario.BorderColorHex,

@@ -2,11 +2,14 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
+using PulseOffice.Foundation.Text;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal sealed partial class OoxmlTextEscape
+internal sealed partial class OoxmlTextEscape(IXmlTextCharacters? characters = null)
 {
+    private readonly IXmlTextCharacters _characters = characters ?? new XmlTextCharacters();
+
     public string Encode(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -41,7 +44,7 @@ internal sealed partial class OoxmlTextEscape
     }
 
     private bool NeedsEncoding(string text) =>
-        text.Contains("_x", StringComparison.Ordinal) || text.Any(character => character == '\r' || (!XmlConvert.IsXmlChar(character) && !char.IsSurrogate(character)));
+        text.Contains("_x", StringComparison.Ordinal) || text.Contains('\r') || !_characters.IsValid(text);
 
     private bool StartsEscape(string text, int index) =>
         index + 7 <= text.Length && text[index + 1] == 'x' && text[index + 6] == '_'

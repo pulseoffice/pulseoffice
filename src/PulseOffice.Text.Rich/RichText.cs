@@ -86,6 +86,11 @@ public enum TextFieldKind
     Preserved,
     SectionNumber,
     SectionPageCount,
+    MergeNext,
+    MergeNextIf,
+    MergeSkipIf,
+    MergeRecord,
+    MergeSequence,
 }
 
 public sealed record FieldDetail

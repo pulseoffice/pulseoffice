@@ -64,17 +64,19 @@ public sealed class LedgerDocumentOperations(
 
     public string SuggestedName(OpenDocument document) => Path.GetFileNameWithoutExtension(document.Title);
 
+    private PrintedDocumentName Printed(OpenDocument document) => PrintedDocumentName.Of(SuggestedName(document), document.Path);
+
     public IPrintableDocument? BuildPrintable(OpenDocument document) =>
-        context.HasTarget ? builder.Build(SuggestedName(document)) : null;
+        context.HasTarget ? builder.Build(Printed(document)) : null;
 
     public IPrintableDocument? PreviewFile(string path)
     {
         using var stream = File.OpenRead(path);
-        return formats.Read(path, stream).Value is { } workbook ? builder.Build(workbook, Path.GetFileNameWithoutExtension(path)) : null;
+        return formats.Read(path, stream).Value is { } workbook ? builder.Build(workbook, PrintedDocumentName.Of(Path.GetFileNameWithoutExtension(path), path)) : null;
     }
 
     public IPrintableDocument? BuildRange(OpenDocument document, string reference) =>
-        context.HasTarget && Addressing.CellRange.TryParseA1(reference, out var range) ? builder.BuildRange(SuggestedName(document), range) : null;
+        context.HasTarget && Addressing.CellRange.TryParseA1(reference, out var range) ? builder.BuildRange(Printed(document), range) : null;
 
     public PrintProfile Print(OpenDocument document) =>
         new(texts["ledger.print.scope"], [texts["ledger.print.scope.all"], texts["ledger.print.scope.active"], texts["ledger.print.scope.selection"]])
@@ -86,9 +88,9 @@ public sealed class LedgerDocumentOperations(
     public IPrintableDocument? BuildPrintable(OpenDocument document, PrintContent content) =>
         !context.HasTarget ? null : content.Layout switch
         {
-            1 => builder.BuildActiveSheet(SuggestedName(document), content.Scaling),
-            2 => builder.BuildRange(SuggestedName(document), context.Selection, content.Scaling),
-            _ => builder.Build(SuggestedName(document), content.Scaling),
+            1 => builder.BuildActiveSheet(Printed(document), content.Scaling),
+            2 => builder.BuildRange(Printed(document), context.Selection, content.Scaling),
+            _ => builder.Build(Printed(document), content.Scaling),
         };
 
     private PrintScaling ActiveScaling()

@@ -142,7 +142,7 @@ public sealed class TextFunctions(NumericText numbers, IDateSystem dates) : IFun
             var trimmed = text.Trim();
             if (trimmed is ['(', .. var inner, ')'] && numbers.TryReadGrouped(inner, out var negated) && negated >= 0) return CellValue.Number(-negated);
             if (trimmed.Contains(':') && TimeSpan.TryParse(trimmed, numbers.Culture, out var time)) return CellValue.Number(time.TotalDays);
-            return TryReadExplicitDate(trimmed, out var date) ? CellValue.Number(dates.ToSerial(date)) : F.Invalid();
+            return numbers.TryReadWrittenDate(trimmed, out var date) ? CellValue.Number(dates.ToSerial(date)) : F.Invalid();
         })
 
         .Raw("FIXED", 1, 3, r =>
@@ -242,18 +242,5 @@ public sealed class TextFunctions(NumericText numbers, IDateSystem dates) : IFun
             if (index < 0) return text;
         }
         return text.Remove(index, search.Length).Insert(index, replacement);
-    }
-
-    private bool TryReadExplicitDate(string text, out DateTime date)
-    {
-        var format = numbers.Culture.DateTimeFormat;
-        string[] patterns =
-        [
-            "yyyy-MM-dd", "yyyy-MM-dd HH:mm", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-ddTHH:mm:ss",
-            format.ShortDatePattern, format.LongDatePattern,
-            format.ShortDatePattern + " " + format.ShortTimePattern,
-            format.ShortDatePattern + " " + format.LongTimePattern,
-        ];
-        return DateTime.TryParseExact(text, patterns, numbers.Culture, DateTimeStyles.AllowWhiteSpaces, out date);
     }
 }

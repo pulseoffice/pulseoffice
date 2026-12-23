@@ -4,7 +4,7 @@ using System.Text;
 namespace PulseOffice.Printing;
 
 public sealed record PageContext(
-    int PageNumber, int PageCount, string DocumentName, string SectionName, DateTimeOffset PrintedAt);
+    int PageNumber, int PageCount, string DocumentName, string SectionName, DateTimeOffset PrintedAt, string DocumentFolder = "");
 
 public interface IHeaderFooterFields
 {
@@ -40,6 +40,7 @@ public sealed class HeaderFooterFields(IFormatProvider? culture = null, IHeaderF
         "D" => context.PrintedAt.ToString("d", _culture),
         "T" => context.PrintedAt.ToString("t", _culture),
         "A" => context.SectionName,
+        "Z" => context.DocumentFolder,
         _ => context.DocumentName,
     };
 }

@@ -101,6 +101,7 @@ public sealed class PresenterWindow : Window
         var white = NavButton(InterfaceGlyphs.WhiteScreen, _texts["deck.presenter.whiteScreen"], () => _show.PressKey(Key.W));
         var pen = NavButton(InterfaceGlyphs.Pen, _texts["deck.presenter.pen"], () => _show.PressKey(Key.P));
         var laser = NavButton(InterfaceGlyphs.Pointer, _texts["deck.presenter.laser"], () => _show.PressKey(Key.L));
+        var highlighter = NavButton(InterfaceGlyphs.Highlighter, _texts["deck.show.highlighter"], () => _show.PressKey(Key.I));
         _timerButton = NavButton(InterfaceGlyphs.Pause, _texts["deck.presenter.pauseTimer"], ToggleTimer);
         var reset = NavButton(InterfaceGlyphs.Restart, _texts["deck.presenter.resetTimer"], ResetTimer);
         _current.PointerPressed += OnCurrentPressed;
@@ -114,7 +115,7 @@ public sealed class PresenterWindow : Window
         };
         _timerButton.VerticalAlignment = VerticalAlignment.Bottom;
         reset.VerticalAlignment = VerticalAlignment.Bottom;
-        var tools = new StackPanel { Orientation = Orientation.Horizontal, Children = { black, white, pen, laser }, Margin = new Thickness(0, 0, 12, 0) };
+        var tools = new StackPanel { Orientation = Orientation.Horizontal, Children = { black, white, pen, highlighter, laser }, Margin = new Thickness(0, 0, 12, 0) };
 
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto,Auto,Auto") };
         Grid.SetColumn(timerBox, 0);
@@ -288,7 +289,7 @@ public sealed class PresenterWindow : Window
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Source is Button && e.Key is Key.Space or Key.Enter) return;
-        if (e.Key is Key.B or Key.W or Key.P or Key.L or Key.E or Key.OemPeriod or Key.OemComma
+        if (e.Key is Key.B or Key.W or Key.P or Key.L or Key.I or Key.E or Key.OemPeriod or Key.OemComma
             || e.Key is >= Key.D0 and <= Key.D9 or >= Key.NumPad0 and <= Key.NumPad9
             || e.Key == Key.Enter && (_show.Screen != ShowCurtain.Slide || _show.HasTypedNumber)
             || e.Key == Key.Escape && _show.PointerTool != ShowPointer.None)

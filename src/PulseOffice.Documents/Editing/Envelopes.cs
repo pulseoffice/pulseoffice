@@ -10,7 +10,10 @@ public sealed record EnvelopeFormat(string Name, double WidthMillimetres, double
 
 public sealed record EnvelopePlacement(double SenderLeft, double SenderTop, double AddresseeLeft, double AddresseeTop);
 
-public sealed record EnvelopeRequest(string Addressee, string Sender, EnvelopeFormat Format);
+public sealed record EnvelopeRequest(string Addressee, string Sender, EnvelopeFormat Format)
+{
+    public IReadOnlyList<string> MergeColumns { get; init; } = [];
+}
 
 public interface IEnvelopes
 {
@@ -21,7 +24,7 @@ public interface IEnvelopes
     void Insert(TextDocument document, UndoStack history, EnvelopeRequest request);
 }
 
-public sealed class Envelopes(IStyleEditing styles) : IEnvelopes
+public sealed class Envelopes(IStyleEditing styles, Fields.IMergeFieldText merging) : IEnvelopes
 {
     private const string StyleName = "Envelope";
     private const double MarginMillimetres = 10;
@@ -64,12 +67,12 @@ public sealed class Envelopes(IStyleEditing styles) : IEnvelopes
             var blocks = new List<Block>();
             var sender = Lines(request.Sender);
             foreach (var line in sender.Count > 0 ? sender : [string.Empty])
-                blocks.Add(new ParagraphBlock(document.NextId("p"), Paragraph(line)));
+                blocks.Add(new ParagraphBlock(document.NextId("p"), merging.Paragraph(line, request.MergeColumns)));
             var senderHeight = Math.Max(1, sender.Count) * SenderLineMillimetres;
             var drop = Math.Max(0, request.Format.HeightMillimetres * Placement.AddresseeTop - MarginMillimetres - senderHeight) * PointsPerMillimetre;
             var addressee = Lines(request.Addressee);
             for (var index = 0; index < addressee.Count; index++)
-                blocks.Add(new ParagraphBlock(document.NextId("p"), Paragraph(addressee[index]) with
+                blocks.Add(new ParagraphBlock(document.NextId("p"), merging.Paragraph(addressee[index], request.MergeColumns) with
                 {
                     MarginLeft = indent,
                     SpaceBefore = index == 0 ? drop : 0,
@@ -81,8 +84,6 @@ public sealed class Envelopes(IStyleEditing styles) : IEnvelopes
             recorder.Commit(history);
         }
     }
-
-    private TextParagraph Paragraph(string line) => new TextParagraph(line).WithRuns(line.Length == 0 ? [] : [new TextRun(line)]);
 
     private List<string> Lines(string text) =>
         [.. text.ReplaceLineEndings("\n").Split('\n').Select(line => line.TrimEnd()).Where((line, index) => line.Length > 0 || index > 0)];

@@ -52,5 +52,9 @@ public readonly record struct CellRange
         return true;
     }
 
+    public static CellRange Enclosing(IReadOnlyCollection<CellRange> ranges) => new(
+        new CellAddress(ranges.Min(range => range.Start.Row), ranges.Min(range => range.Start.Column)),
+        new CellAddress(ranges.Max(range => range.End.Row), ranges.Max(range => range.End.Column)));
+
     public override string ToString() => IsSingleCell ? Start.ToA1() : $"{Start.ToA1()}:{End.ToA1()}";
 }

@@ -52,6 +52,10 @@ public sealed class OdfMetaMapper
                 new XAttribute(Meta + "value-type", _kinds.Token(kind)), text));
         }
 
+        foreach (var name in DocumentProperties.OrganizationNames)
+            if (!properties.Custom.ContainsKey(name) && properties.Organization(name) is { } value)
+                meta.Add(new XElement(Meta + "user-defined", new XAttribute(Meta + "name", name), new XAttribute(Meta + "value-type", "string"), value));
+
         return new XDocument(new XElement(Office + "document-meta",
             new XAttribute(XNamespace.Xmlns + "office", Office.NamespaceName),
             new XAttribute(XNamespace.Xmlns + "meta", Meta.NamespaceName),
@@ -86,9 +90,16 @@ public sealed class OdfMetaMapper
 
         properties.Custom.Clear();
         properties.CustomKinds.Clear();
+        foreach (var name in DocumentProperties.OrganizationNames) properties.SetOrganization(name, null);
         foreach (var custom in meta.Elements(Meta + "user-defined"))
             if (custom.Attribute(Meta + "name")?.Value is { Length: > 0 } name)
             {
+                if (DocumentProperties.OrganizationNames.Contains(name, StringComparer.Ordinal) && properties.Organization(name) is null
+                    && _kinds.Value(custom.Attribute(Meta + "value-type")?.Value) == CustomPropertyKind.Text)
+                {
+                    properties.SetOrganization(name, custom.Value);
+                    continue;
+                }
                 properties.Custom[name] = custom.Value;
                 var kind = _kinds.Value(custom.Attribute(Meta + "value-type")?.Value);
                 if (kind == CustomPropertyKind.Text) properties.CustomKinds.Remove(name);

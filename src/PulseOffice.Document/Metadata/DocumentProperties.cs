@@ -26,6 +26,38 @@ public sealed class DocumentProperties
 
     public int EditingCycles { get; set; }
 
+    public string? Company { get; set; }
+
+    public string? Manager { get; set; }
+
+    public string? Category { get; set; }
+
+    public string? ContentStatus { get; set; }
+
+    public static IReadOnlyList<string> OrganizationNames { get; } = ["Company", "Manager", "Category", "ContentStatus"];
+
+    public string? Organization(string name) => name.Trim().ToUpperInvariant() switch
+    {
+        "COMPANY" => Company,
+        "MANAGER" => Manager,
+        "CATEGORY" => Category,
+        "CONTENTSTATUS" => ContentStatus,
+        _ => null,
+    };
+
+    public bool SetOrganization(string name, string? value)
+    {
+        var shown = string.IsNullOrEmpty(value) ? null : value;
+        switch (name.Trim().ToUpperInvariant())
+        {
+            case "COMPANY": Company = shown; return true;
+            case "MANAGER": Manager = shown; return true;
+            case "CATEGORY": Category = shown; return true;
+            case "CONTENTSTATUS": ContentStatus = shown; return true;
+            default: return false;
+        }
+    }
+
     public Dictionary<string, string> Custom { get; } = new(StringComparer.Ordinal);
 
     public Dictionary<string, CustomPropertyKind> CustomKinds { get; } = new(StringComparer.Ordinal);
@@ -34,6 +66,7 @@ public sealed class DocumentProperties
 
     public bool IsEmpty =>
         Title is null && Subject is null && Description is null && Author is null && Language is null
+        && Company is null && Manager is null && Category is null && ContentStatus is null
         && Keywords.Count == 0 && Custom.Count == 0;
 
     public void CopyFrom(DocumentProperties other)
@@ -50,6 +83,10 @@ public sealed class DocumentProperties
         Generator = other.Generator;
         Language = other.Language;
         EditingCycles = other.EditingCycles;
+        Company = other.Company;
+        Manager = other.Manager;
+        Category = other.Category;
+        ContentStatus = other.ContentStatus;
 
         Keywords.Clear();
         Keywords.AddRange(other.Keywords);

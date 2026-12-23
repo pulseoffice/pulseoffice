@@ -21,7 +21,7 @@ public sealed class FolioSectionCommands(IActiveFolioContext context, ISectionEd
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Editing("folio.insert.section") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => InsertAsync(ct) },
+        Structure("folio.insert.section") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => InsertAsync(ct) },
         Editing("folio.format.sections") with
         {
             Surface = CommandSurface.Advanced,

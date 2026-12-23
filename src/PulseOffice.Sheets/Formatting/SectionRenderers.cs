@@ -237,7 +237,7 @@ internal sealed class DateTimeRenderer(CultureInfo culture, Func<double, DateTim
             totalSeconds,
             tokens.OfType<AmPmToken>().Any(),
             number < 0,
-            culture);
+            section.Locale is { } tagged ? CultureInfo.GetCultureInfo(tagged) : culture);
 
         var text = new StringBuilder();
         foreach (var token in tokens) token.Render(moment, text);

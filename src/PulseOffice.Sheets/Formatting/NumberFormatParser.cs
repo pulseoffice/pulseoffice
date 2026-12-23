@@ -16,6 +16,7 @@ public sealed class NumberFormatParser : INumberFormatParser
     private readonly FormatSectionSplitter _splitter = new();
     private readonly FormatTokenizer _tokenizer = new();
     private readonly FormatBodyClassifier _classifier = new();
+    private readonly NumberFormatLocaleTag _locale = new();
     private readonly IReadOnlyDictionary<FormatValueKind, PlaceholderSyntax> _syntaxes;
     private readonly FormatBodyMeasure _measure = new();
 
@@ -71,6 +72,7 @@ public sealed class NumberFormatParser : INumberFormatParser
             Suffix = dated ? string.Empty : literals.Suffix,
             Body = literals.Body,
             Tokens = tokens,
+            Locale = _locale.Culture(pattern)?.Name,
         };
     }
 }

@@ -47,12 +47,12 @@ public interface IHtmlPageRenderer
     HtmlPage Render(TextDocument document, HtmlFlavor flavor, IHtmlImageSink images);
 }
 
-public sealed class HtmlPageRenderer(IParagraphSemantics semantics, IStyleResolver resolver, IDirectFormatting direct) : IHtmlPageRenderer
+public sealed class HtmlPageRenderer(IParagraphSemantics semantics, IStyleResolver resolver, IDirectFormatting direct, PulseOffice.Foundation.Text.IXmlTextCharacters? xmlText = null) : IHtmlPageRenderer
 {
     public HtmlPage Render(TextDocument document, HtmlFlavor flavor, IHtmlImageSink images)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var session = new HtmlWriteSession(document, semantics, resolver, direct, flavor, images);
+        var session = new HtmlWriteSession(document, semantics, resolver, direct, flavor, images, xmlText ?? new PulseOffice.Foundation.Text.XmlTextCharacters());
         return new HtmlPage(session.Render(), session.Headings);
     }
 }
@@ -143,7 +143,7 @@ public sealed class HtmlDocumentWriter(IHtmlPageRenderer pages, IHtmlFidelity fi
     }
 }
 
-internal sealed class HtmlWriteSession(TextDocument document, IParagraphSemantics semantics, IStyleResolver resolver, IDirectFormatting direct, HtmlFlavor flavor, IHtmlImageSink images)
+internal sealed class HtmlWriteSession(TextDocument document, IParagraphSemantics semantics, IStyleResolver resolver, IDirectFormatting direct, HtmlFlavor flavor, IHtmlImageSink images, PulseOffice.Foundation.Text.IXmlTextCharacters xmlText)
 {
     private readonly List<HtmlHeading> _headings = [];
     private HashSet<string>? _bookmarkNames;
@@ -381,7 +381,7 @@ internal sealed class HtmlWriteSession(TextDocument document, IParagraphSemantic
         var marks = block.Marks.OrderBy(mark => mark.Offset).ToList();
         var markIndex = 0;
         var offset = 0;
-        foreach (var run in block.Content.Runs)
+        foreach (var run in block.Content.EffectiveRuns())
         {
             var start = 0;
             while (start <= run.Text.Length)
@@ -670,19 +670,5 @@ internal sealed class HtmlWriteSession(TextDocument document, IParagraphSemantic
 
     private string Attribute(string text) => WebUtility.HtmlEncode(XmlSafe(text));
 
-    private string XmlSafe(string text)
-    {
-        if (text.All(character => System.Xml.XmlConvert.IsXmlChar(character))) return text;
-        var kept = new StringBuilder(text.Length);
-        for (var i = 0; i < text.Length; i++)
-        {
-            if (System.Xml.XmlConvert.IsXmlChar(text[i])) kept.Append(text[i]);
-            else if (i + 1 < text.Length && System.Xml.XmlConvert.IsXmlSurrogatePair(text[i + 1], text[i]))
-            {
-                kept.Append(text, i, 2);
-                i++;
-            }
-        }
-        return kept.ToString();
-    }
+    private string XmlSafe(string text) => xmlText.Valid(text);
 }

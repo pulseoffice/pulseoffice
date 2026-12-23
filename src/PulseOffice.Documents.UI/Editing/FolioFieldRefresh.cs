@@ -27,6 +27,7 @@ public sealed class FolioFieldRefresh(IFieldUpdater fields, IIndexEditing indexe
     private readonly IReadOnlySet<TextFieldKind> _mergeKinds = new HashSet<TextFieldKind>
     {
         TextFieldKind.Database, TextFieldKind.ConditionalText, TextFieldKind.HiddenText, TextFieldKind.HiddenParagraph,
+        TextFieldKind.MergeNext, TextFieldKind.MergeNextIf, TextFieldKind.MergeSkipIf, TextFieldKind.MergeRecord, TextFieldKind.MergeSequence,
     };
 
     public IFieldLayoutFacts Facts(FolioEditor editor) => facts.Create(editor.Document, editor.Layout);

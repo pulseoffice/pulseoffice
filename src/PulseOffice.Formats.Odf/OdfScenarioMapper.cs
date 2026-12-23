@@ -40,10 +40,13 @@ public sealed class OdfScenarioMapper
         ArgumentNullException.ThrowIfNull(workbook);
 
         if (table.Element(Namespaces.Table + "scenario") is not { } element) return;
-        if (_ranges.Read(element.Attribute(Namespaces.Table + "scenario-ranges")?.Value) is not { } scenarioRange) return;
+        var listed = _ranges.ReadAll(element.Attribute(Namespaces.Table + "scenario-ranges")?.Value);
+        if (listed.Count == 0) return;
 
-        var (sheetName, range) = scenarioRange;
+        var sheetName = listed[0].Sheet;
         if ((workbook.FindSheet(sheetName) ?? fallbackOwner) is not { } owner) return;
+        List<CellRange> areas = [.. listed.Where(item => string.Equals(item.Sheet, sheetName, StringComparison.Ordinal)).Select(item => item.Range)];
+        var range = CellRange.Enclosing(areas);
 
         var values = new Dictionary<CellAddress, CellValue>();
         var formulas = new Dictionary<CellAddress, string>();
@@ -63,6 +66,7 @@ public sealed class OdfScenarioMapper
                     for (var columnOffset = 0; columnOffset < columnCount && values.Count < MaxCells; columnOffset++)
                     {
                         var address = new CellAddress(range.Start.Row + row.Index + rowOffset, range.Start.Column + cell.Address.Column + columnOffset);
+                        if (!areas.Any(area => area.Contains(address))) continue;
                         values[address] = value;
                         if (formula is not null) formulas[address] = formula;
                     }
@@ -74,6 +78,7 @@ public sealed class OdfScenarioMapper
             Name = table.Attribute(Namespaces.Table + "name")?.Value ?? "Scenario",
             Comment = element.Attribute(Namespaces.Table + "comment")?.Value,
             Range = range,
+            Areas = areas,
             Values = values,
             Formulas = formulas,
             PreventChanges = element.Attribute(Namespaces.Table + "protected")?.Value == "true",
@@ -89,7 +94,7 @@ public sealed class OdfScenarioMapper
                 new XAttribute(Namespaces.Table + "border-color", scenario.BorderColorHex ?? "#000080"),
                 new XAttribute(Namespaces.Table + "is-active", "false"),
                 new XAttribute(Namespaces.Table + "protected", scenario.PreventChanges ? "true" : "false"),
-                new XAttribute(Namespaces.Table + "scenario-ranges", _ranges.Write(sheet.Name, scenario.Range)),
+                new XAttribute(Namespaces.Table + "scenario-ranges", string.Join(' ', scenario.Areas.Select(area => _ranges.Write(sheet.Name, area)))),
                 new XAttribute(Namespaces.Table + "comment", scenario.Comment ?? string.Empty)),
             new XElement(Namespaces.Table + "table-column",
                 new XAttribute(Namespaces.Table + "number-columns-repeated", scenario.Range.ColumnCount.ToString(CultureInfo.InvariantCulture))));
@@ -100,7 +105,8 @@ public sealed class OdfScenarioMapper
             for (var column = scenario.Range.Start.Column; column <= scenario.Range.End.Column; column++)
             {
                 var cell = new XElement(Namespaces.Table + "table-cell");
-                var stored = scenario.CellAt(new CellAddress(row, column));
+                var address = new CellAddress(row, column);
+                var stored = scenario.Changes(address) ? scenario.CellAt(address) : new ScenarioCell(CellValue.Empty);
                 if (stored.HasFormula) cell.Add(new XAttribute(Namespaces.Table + "formula", _formulas.ToOdf(stored.Formula!)));
                 if (!stored.Value.IsEmpty) _values.Write(cell, stored.Value);
                 rowElement.Add(cell);

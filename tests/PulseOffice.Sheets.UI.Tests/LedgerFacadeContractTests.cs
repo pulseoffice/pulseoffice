@@ -46,13 +46,13 @@ public sealed class LedgerFacadeContractTests
 
     private sealed class Pages(IActiveSheetContext context) : ISheetPrintDocumentBuilder
     {
-        public IPrintableDocument? Build(string documentName) => context.Workbook is { } workbook ? Build(workbook, documentName) : null;
+        public IPrintableDocument? Build(PulseOffice.Printing.PrintedDocumentName documentName) => context.Workbook is { } workbook ? Build(workbook, documentName) : null;
 
-        public IPrintableDocument? Build(Workbook workbook, string documentName) => new Printable(workbook.PageStyles.For(workbook.Sheets[0]).Setup);
+        public IPrintableDocument? Build(Workbook workbook, PulseOffice.Printing.PrintedDocumentName documentName) => new Printable(workbook.PageStyles.For(workbook.Sheets[0]).Setup);
 
-        public IPrintableDocument? BuildRange(string documentName, CellRange range) => Build(documentName);
+        public IPrintableDocument? BuildRange(PulseOffice.Printing.PrintedDocumentName documentName, CellRange range) => Build(documentName);
 
-        public IPrintableDocument? BuildActiveSheet(string documentName) => Build(documentName);
+        public IPrintableDocument? BuildActiveSheet(PulseOffice.Printing.PrintedDocumentName documentName) => Build(documentName);
     }
 
     private sealed class Printable(PulseOffice.Foundation.Pages.PageSetup setup) : IPrintableDocument

@@ -636,7 +636,7 @@ public sealed class SheetPrintDocument : IPrintableDocument
         if (band.IsEmpty) return;
 
         var context = new PageContext(
-            page.Number, page.Total, _options.DocumentName, _sheet.Name, _printedAt);
+            page.Number, page.Total, _options.DocumentName, _sheet.Name, _printedAt, _options.DocumentFolder);
 
         var font = new PrintFont("Helvetica", 9);
 

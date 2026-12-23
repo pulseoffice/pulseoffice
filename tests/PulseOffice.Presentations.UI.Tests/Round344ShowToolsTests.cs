@@ -13,7 +13,7 @@ public sealed class Round344ShowToolsTests
     [Fact]
     public Task Ink_stays_with_its_slide() => Session.Dispatch(() =>
     {
-        var tools = new ShowPointerTools(Brushes.Red);
+        var tools = new ShowPointerTools(new ShowInkPen(Color.FromRgb(255, 0, 0), "#FF0000"), point => new PulseOffice.Foundation.Units.DocumentPoint(new PulseOffice.Foundation.Units.Twip((int)point.X), new PulseOffice.Foundation.Units.Twip((int)point.Y)), () => 1);
         tools.Arrive(0);
         tools.Choose(ShowPointer.Pen);
         tools.Press(new Point(1, 1));

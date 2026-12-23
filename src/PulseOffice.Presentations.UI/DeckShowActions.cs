@@ -6,7 +6,7 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
-public sealed class DeckShowActions(Presentation deck, ITextCatalog texts, DeckActionRecorder recorder)
+public sealed class DeckShowActions(Presentation deck, ITextCatalog texts, DeckActionRecorder recorder, IShowInkShapes inkShapes)
 {
     public void SetTransition(Slide slide, SlideTransition transition)
     {
@@ -112,6 +112,23 @@ public sealed class DeckShowActions(Presentation deck, ITextCatalog texts, DeckA
                         slide.Transition = transition;
                 deck.Raise();
             });
+    }
+
+    public void KeepShowInk(IReadOnlyDictionary<string, IReadOnlyList<ShowInkStroke>> ink)
+    {
+        var added = new List<(Slide Slide, ObjectElement Element)>();
+        foreach (var slide in deck.Slides)
+        {
+            if (!ink.TryGetValue(slide.Id, out var strokes)) continue;
+            var top = slide.Elements.Count == 0 ? 0 : slide.Elements.Max(element => element.ZOrder) + 1;
+            foreach (var stroke in strokes)
+                if (inkShapes.Shape(deck.NextId(), stroke, top + added.Count) is { } element) added.Add((slide, element));
+        }
+        if (added.Count == 0) return;
+
+        Do(texts["deck.action.keepInk"],
+            () => { foreach (var (slide, element) in added) slide.Add(element); deck.Raise(); },
+            () => { foreach (var (slide, element) in added) slide.Remove(element.Id); deck.Raise(); });
     }
 
     public void SetLanguage(string? language)

@@ -133,6 +133,7 @@ public sealed class FolioIcons() : DictionaryIconCatalog(Shapes)
         ("folio.mailMerge.previous", "M16 5l-9 7 9 7z"),
         ("folio.mailMerge.next", "M8 5l9 7-9 7z"),
         ("folio.mailMerge.last", "M18 5v14 M6 5l9 7-9 7z"),
+        ("folio.mailMerge.labels", "M3 4h8v6H3z M13 4h8v6h-8z M3 14h8v6H3z M13 14h8v6h-8z"),
         ("folio.mailMerge.run", "M3 5h14v10H3z M3 5l7 6 7-6 M7 19h14V9"),
         ("folio.clipboard.cut", "M7 4l10 13 M17 4L7 17 M6.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z M17.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"),
         ("folio.clipboard.copy", "M9 9h11v11H9z M15 9V4H4v11h5"),

@@ -46,7 +46,7 @@ public sealed class LedgerScenarioSource(
 
     protected override IReadOnlyList<ListPanelRow> Rows(Workbook workbook) =>
         [.. Sheet(workbook).Scenarios.Select((scenario, index) => new ListPanelRow(Key(Sheet(workbook).Scenarios, index), scenario.Name,
-            string.IsNullOrWhiteSpace(scenario.Comment) ? scenario.Range.ToString() : scenario.Range + " · " + scenario.Comment))];
+            string.IsNullOrWhiteSpace(scenario.Comment) ? scenario.AreasText : scenario.AreasText + " · " + scenario.Comment))];
 
     protected override bool CanAct(Workbook workbook, string action, ListPanelRow? row)
     {
@@ -122,7 +122,7 @@ public sealed class LedgerScenarioSource(
     {
         if (Context.Engine is not { } engine) return;
         var sheetIndex = Context.SheetIndex;
-        if (!guard.CanWrite(workbook, Sheet(workbook), chosen.Range))
+        if (!chosen.Areas.All(area => guard.CanWrite(workbook, Sheet(workbook), area)))
         {
             status.Report(texts["status.protection.locked"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
             return;

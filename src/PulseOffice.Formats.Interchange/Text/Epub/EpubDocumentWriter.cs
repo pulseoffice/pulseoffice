@@ -90,8 +90,9 @@ public sealed class EpubDocumentWriter(IHtmlPageRenderer pages, IHtmlFidelity fi
     }
 }
 
-public sealed class EpubPackageWriter : IEpubPackageWriter
+public sealed class EpubPackageWriter(PulseOffice.Foundation.Text.IXmlTextCharacters? xmlText = null) : IEpubPackageWriter
 {
+    private readonly PulseOffice.Foundation.Text.IXmlTextCharacters _xmlText = xmlText ?? new PulseOffice.Foundation.Text.XmlTextCharacters();
     private const string ContentPath = "text.xhtml";
 
     public void Write(EpubBook book, Stream stream)
@@ -214,19 +215,5 @@ public sealed class EpubPackageWriter : IEpubPackageWriter
 
     private string Escape(string text) => SecurityElement.Escape(XmlSafe(text)) ?? string.Empty;
 
-    private string XmlSafe(string text)
-    {
-        if (text.All(character => System.Xml.XmlConvert.IsXmlChar(character))) return text;
-        var kept = new StringBuilder(text.Length);
-        for (var i = 0; i < text.Length; i++)
-        {
-            if (System.Xml.XmlConvert.IsXmlChar(text[i])) kept.Append(text[i]);
-            else if (i + 1 < text.Length && System.Xml.XmlConvert.IsXmlSurrogatePair(text[i + 1], text[i]))
-            {
-                kept.Append(text, i, 2);
-                i++;
-            }
-        }
-        return kept.ToString();
-    }
+    private string XmlSafe(string text) => _xmlText.Valid(text);
 }

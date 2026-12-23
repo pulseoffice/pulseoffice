@@ -65,15 +65,15 @@ public sealed class FolioInsertCommands(
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Action(Editing("folio.insert.pageBreak") with { DefaultGesture = "Ctrl+Enter" }, editor => Break(editor, new Styles.ParagraphProperties { PageBreakBefore = true }, "page-break")),
-        Action(Editing("folio.insert.columnBreak") with { DefaultGesture = "Ctrl+Shift+Enter" }, editor => Break(editor, new Styles.ParagraphProperties { ColumnBreakBefore = true }, "column-break")),
-        Editing("folio.insert.table") with
+        Action(Structure("folio.insert.pageBreak") with { DefaultGesture = "Ctrl+Enter" }, editor => Break(editor, new Styles.ParagraphProperties { PageBreakBefore = true }, "page-break")),
+        Action(Structure("folio.insert.columnBreak") with { DefaultGesture = "Ctrl+Shift+Enter" }, editor => Break(editor, new Styles.ParagraphProperties { ColumnBreakBefore = true }, "column-break")),
+        Structure("folio.insert.table") with
         {
             RibbonControl = new TableGridSpec(Limits.MaxRows, Limits.MaxColumns),
             Execute = (command, ct) => TableAsync(command.Argument as RibbonTableSize, ct),
         },
-        Editing("folio.insert.image") with { ReachesOutsideDocument = true, Execute = (_, ct) => ImageAsync(ct) },
-        Editing("folio.insert.imageLink") with { ReachesOutsideDocument = true, Surface = CommandSurface.Advanced, Execute = (_, ct) => LinkedImageAsync(ct) },
+        Structure("folio.insert.image") with { ReachesOutsideDocument = true, Execute = (_, ct) => ImageAsync(ct) },
+        Structure("folio.insert.imageLink") with { ReachesOutsideDocument = true, Surface = CommandSurface.Advanced, Execute = (_, ct) => LinkedImageAsync(ct) },
         Editing("folio.insert.symbol") with { Execute = (_, ct) => SymbolAsync(ct) },
         .. _characters.Select(Character),
         .. _fields.Select(Field),

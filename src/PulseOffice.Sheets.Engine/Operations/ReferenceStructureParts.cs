@@ -259,7 +259,7 @@ internal sealed class SparklinesPart : StructurePart
 internal sealed class ScenariosPart : StructurePart
 {
     public override IEnumerable<CellRange> Blocks(Workbook workbook, int sheetIndex, Worksheet sheet) =>
-        sheet.Scenarios.Select(scenario => scenario.Range);
+        sheet.Scenarios.SelectMany(scenario => scenario.Areas);
 
     public override void Apply(StructureEdit edit)
     {
@@ -270,7 +270,8 @@ internal sealed class ScenariosPart : StructurePart
         {
             var scenario = scenarios[index];
 
-            if (edit.Shift.Move(scenario.Range) is not { } range)
+            List<CellRange> areas = [.. scenario.Areas.Select(edit.Shift.Move).OfType<CellRange>()];
+            if (areas.Count == 0)
             {
                 scenarios.RemoveAt(index);
                 continue;
@@ -278,7 +279,8 @@ internal sealed class ScenariosPart : StructurePart
 
             scenarios[index] = scenario with
             {
-                Range = range,
+                Range = CellRange.Enclosing(areas),
+                Areas = areas,
                 Values = Moved(edit, scenario.Values, value => value),
                 Formulas = Moved(edit, scenario.Formulas, formula => rewriter.Rewrite(formula) ?? formula),
             };

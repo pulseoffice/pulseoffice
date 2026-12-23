@@ -25,6 +25,7 @@ public sealed class FolioEditCommands(IActiveFolioContext context) : FolioComman
             DefaultGesture = "Ctrl+V",
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target?.Editor is { } editor && !editor.Gate.ContentLocked(),
+            UnavailableReasonKeyWhen = _ => Context.Target?.Editor is { } editor && editor.Gate.FormBlocks() ? FormsOnlyReason : null,
             Execute = (_, _) => Context.Target?.PasteAsync() ?? Task.CompletedTask,
         },
         Prototype("folio.edit.selectAll") with

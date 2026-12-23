@@ -79,12 +79,14 @@ public sealed class MergeFileNames : IMergeFileNames
 
 public interface IFolioMergeOutput
 {
-    TextDocument Single(TextDocument template, MergeData data, IReadOnlyList<int> rows);
+    MergedDocument Single(TextDocument template, MergeData data, IReadOnlyList<int> rows);
 
     OperationResult<int> Files(TextDocument template, MergeData data, IReadOnlyList<int> rows, MergeTarget target, string folder, string stem, string? nameColumn);
 
     OperationResult<int> Pdf(TextDocument template, MergeData data, IReadOnlyList<int> rows, Stream stream, string title);
 }
+
+public sealed record MergedDocument(TextDocument Document, int Letters);
 
 public sealed class FolioMergeOutput(
     IMailMergeEngine engine,
@@ -95,7 +97,11 @@ public sealed class FolioMergeOutput(
     IMergeFileNames names,
     PulseOffice.Platform.IAtomicFileWriter atomic) : IFolioMergeOutput
 {
-    public TextDocument Single(TextDocument template, MergeData data, IReadOnlyList<int> rows) => engine.Combine(template, data, rows);
+    public MergedDocument Single(TextDocument template, MergeData data, IReadOnlyList<int> rows)
+    {
+        var letters = engine.Letters(template, data, rows);
+        return new MergedDocument(engine.Join(template, data, letters), letters.Count);
+    }
 
     public OperationResult<int> Files(TextDocument template, MergeData data, IReadOnlyList<int> rows, MergeTarget target, string folder, string stem, string? nameColumn)
     {
@@ -108,10 +114,10 @@ public sealed class FolioMergeOutput(
         };
         var written = 0;
         var diagnostics = new List<Diagnostic>();
-        foreach (var row in rows)
+        foreach (var letter in engine.Letters(template, data, rows))
         {
-            var record = engine.Record(template, data, row);
-            var path = Unique(Path.Combine(folder, names.For(data, row, nameColumn, stem, extension)));
+            var record = letter.Document;
+            var path = Unique(Path.Combine(folder, names.For(data, letter.Row, nameColumn, stem, extension)));
             var result = atomic.Replace(path,
                 stream => target == MergeTarget.PdfFiles ? WritePdf(record, stream, Path.GetFileNameWithoutExtension(path)) : WriteDocument(record, stream, path),
                 written => written.Succeeded);

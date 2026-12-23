@@ -227,6 +227,10 @@ public sealed class ShellDocumentCommands(
                 new TextField("subject", texts["properties.subject"], properties.Subject ?? string.Empty),
                 new TextField("author", texts["properties.author"], properties.Author ?? string.Empty),
                 new TextField("keywords", texts["properties.keywords"], _keywords.Join(properties.Keywords), texts["properties.keywords.placeholder"]),
+                new TextField("category", texts["properties.category"], properties.Category ?? string.Empty),
+                new TextField("contentStatus", texts["properties.contentStatus"], properties.ContentStatus ?? string.Empty),
+                new TextField("company", texts["properties.company"], properties.Company ?? string.Empty),
+                new TextField("manager", texts["properties.manager"], properties.Manager ?? string.Empty),
             ]),
             new FormTab(texts["properties.tab.description"], string.Empty,
             [
@@ -262,6 +266,10 @@ public sealed class ShellDocumentCommands(
         after.Subject = Text(values["subject"]);
         after.Author = Text(values["author"]);
         after.Description = Text(values["description"]);
+        after.Category = Text(values["category"]);
+        after.ContentStatus = Text(values["contentStatus"]);
+        after.Company = Text(values["company"]);
+        after.Manager = Text(values["manager"]);
         after.Keywords.Clear();
         after.Custom.Clear();
         after.CustomKinds.Clear();
@@ -311,6 +319,10 @@ public sealed class ShellDocumentCommands(
         && left.Subject == right.Subject
         && left.Author == right.Author
         && left.Description == right.Description
+        && left.Category == right.Category
+        && left.ContentStatus == right.ContentStatus
+        && left.Company == right.Company
+        && left.Manager == right.Manager
         && left.Keywords.SequenceEqual(right.Keywords, StringComparer.Ordinal)
         && left.Custom.OrderBy(entry => entry.Key, StringComparer.Ordinal).SequenceEqual(right.Custom.OrderBy(entry => entry.Key, StringComparer.Ordinal))
         && left.CustomKinds.OrderBy(entry => entry.Key, StringComparer.Ordinal).SequenceEqual(right.CustomKinds.OrderBy(entry => entry.Key, StringComparer.Ordinal));

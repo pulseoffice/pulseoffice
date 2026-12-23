@@ -42,7 +42,7 @@ public class HeaderFooterFieldsTests
     [InlineData("&\"Arial,Bold\"&14Titolo", "Titolo")]
     [InlineData("&KFF0000Rosso &I&P", "Rosso 3")]
     [InlineData("&G", "")]
-    [InlineData("&Z&F", "Conti.odsConti.ods")]
+    [InlineData("&Z&F", "Conti.ods")]
     public void I_codici_di_formato_di_Excel_non_finiscono_stampati(string pattern, string expected)
     {
         Assert.Equal(expected, Fields.Expand(pattern, Context));

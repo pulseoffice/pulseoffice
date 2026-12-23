@@ -197,6 +197,8 @@ public sealed class DeckCommands(
 
         IReadOnlyDictionary<string, int>? recorded = null;
         window.RehearsalFinished += (_, times) => recorded = times;
+        IReadOnlyDictionary<string, IReadOnlyList<ShowInkStroke>>? ink = null;
+        window.InkFinished += (_, strokes) => ink = strokes;
 
         var closed = new TaskCompletionSource();
         var documentGone = false;
@@ -221,7 +223,9 @@ public sealed class DeckCommands(
 
         await closed.Task.ConfigureAwait(true);
 
-        if (documentGone || recorded is not { Count: > 0 }) return;
+        if (documentGone) return;
+        if (ink is { Count: > 0 }) await OfferInkAsync(deck, ink, ct).ConfigureAwait(true);
+        if (recorded is not { Count: > 0 }) return;
 
         var choices = new[]
         {
@@ -238,6 +242,24 @@ public sealed class DeckCommands(
         if (answer == "yes") target.Actions.ApplyRehearsalTimings(recorded);
     }
 
+    private async Task OfferInkAsync(Presentation deck, IReadOnlyDictionary<string, IReadOnlyList<ShowInkStroke>> ink, CancellationToken ct)
+    {
+        if (deckContext.Target is not { } target || !ReferenceEquals(target.Deck, deck) || target.Actions.IsReadOnly) return;
+        if (!workspace.Documents.Any(document => ReferenceEquals(document.Model, deck))) return;
+
+        var choices = new[]
+        {
+            new PromptChoice(texts["deck.ink.discard"], "no", IsCancel: true),
+            new PromptChoice(texts["deck.ink.keep"], "yes", IsDefault: true),
+        };
+        var answer = await dialogs.ShowAsync<string>(
+            new ChoicePromptView(texts["deck.ink.keepQuestion"], texts["deck.ink.keepHint"], choices, texts),
+            new DialogOptions { TitleKey = "deck.ink.title" },
+            ct).ConfigureAwait(true);
+
+        if (answer == "yes") target.Actions.KeepShowInk(ink);
+    }
+
     private void ReportLink(string address, bool supported) =>
         status.Report(texts.Format(supported ? "template.empty.openFailed" : "link.notOpened", address), NotificationSeverity.Warning);
 
@@ -246,7 +268,7 @@ public sealed class DeckCommands(
         var total = TimeSpan.FromMilliseconds(times.Values.Sum());
         return string.Format(
             System.Globalization.CultureInfo.CurrentCulture,
-            texts["deck.rehearse.summary"], times.Count, (int)total.TotalMinutes, total.Seconds);
+            texts[times.Count == 1 ? "deck.rehearse.summary.one" : "deck.rehearse.summary"], times.Count, (int)total.TotalMinutes, total.Seconds);
     }
 
     private static List<Slide> ResolvePlaylist(Presentation deck, CustomShow show) =>
@@ -313,6 +335,7 @@ public sealed class DeckCommands(
         }
 
         workspace.DocumentClosed += EndWithDocument;
+        window.InkFinished += (_, ink) => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = OfferInkAsync(deck, ink, CancellationToken.None));
         window.Closed += (_, _) =>
         {
             workspace.DocumentClosed -= EndWithDocument;

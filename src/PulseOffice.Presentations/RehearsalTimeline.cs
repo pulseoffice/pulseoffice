@@ -13,6 +13,6 @@ public sealed class RehearsalTimeline
     public void Record(string slideId, int elapsedMs)
     {
         ArgumentNullException.ThrowIfNull(slideId);
-        _times[slideId] = Math.Max(0, elapsedMs);
+        _times[slideId] = _times.GetValueOrDefault(slideId) + Math.Max(0, elapsedMs);
     }
 }

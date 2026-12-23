@@ -30,7 +30,7 @@ public sealed class DeckActions
         _recorder = new DeckActionRecorder(deck, history, readOnly, fitting ?? new Rendering.NoTextFrameFitting());
         _recorder.FocusRequested += slide => SlideFocusRequested?.Invoke(this, slide);
         _recorder.SlideReplaced += (before, after) => SlideReplaced?.Invoke(this, new SlideReplacement(before, after));
-        _show = new DeckShowActions(deck, texts, _recorder);
+        _show = new DeckShowActions(deck, texts, _recorder, new ShowInkShapes());
         _slides = new DeckSlideActions(deck, texts, _recorder, slides, _show);
         _elements = new DeckElementActions(deck, texts, _recorder,
             groupEditing ?? new SlideGroupEditing(), flipping ?? new PulseOffice.Drawing.Shapes.ContentFlipping(),
@@ -277,6 +277,9 @@ public sealed class DeckActions
 
     public void ApplyRehearsalTimings(IReadOnlyDictionary<string, int> times) =>
         _show.ApplyRehearsalTimings(times);
+
+    public void KeepShowInk(IReadOnlyDictionary<string, IReadOnlyList<ShowInkStroke>> ink) =>
+        _show.KeepShowInk(ink);
 
     public void SetLanguage(string? language) =>
         _show.SetLanguage(language);

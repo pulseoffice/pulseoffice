@@ -242,6 +242,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IFolioMergeOutput, FolioMergeOutput>();
         services.AddSingleton<IFolioMergeNaming, FolioMergeNaming>();
         services.AddSingleton<FolioMailMergeCommands>();
+        services.AddSingleton<FolioLabelCommands>();
         services.AddSingleton<IMergeFileReader, MergeFileReader>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Forms.IFormControlFieldEditor>(provider => new PulseOffice.UI.Controls.Forms.FormControlFieldEditor(
             new PulseOffice.UI.Controls.Lists.ChoiceListPopup(takesKeyboard: true), new PulseOffice.UI.Controls.Forms.FieldTextPopup(),

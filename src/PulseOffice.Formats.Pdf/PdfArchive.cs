@@ -15,8 +15,9 @@ public interface IPdfArchiveParts
     string Identifier(PdfExportOptions options, DateTimeOffset created);
 }
 
-public sealed class PdfArchiveParts(IColorProfile profile) : IPdfArchiveParts
+public sealed class PdfArchiveParts(IColorProfile profile, PulseOffice.Foundation.Text.IXmlTextCharacters? xmlText = null) : IPdfArchiveParts
 {
+    private readonly PulseOffice.Foundation.Text.IXmlTextCharacters _xmlText = xmlText ?? new PulseOffice.Foundation.Text.XmlTextCharacters();
     public int Metadata(PdfFile file, PdfExportOptions options, DateTimeOffset created)
     {
         ArgumentNullException.ThrowIfNull(file);
@@ -65,24 +66,8 @@ public sealed class PdfArchiveParts(IColorProfile profile) : IPdfArchiveParts
 
     private string Escape(string? text) => SecurityElement.Escape(XmlSafe(text ?? string.Empty)) ?? string.Empty;
 
-    private string XmlSafe(string text)
-    {
-        var safe = new StringBuilder(text.Length);
-        for (var index = 0; index < text.Length; index++)
-        {
-            var character = text[index];
-            if (char.IsHighSurrogate(character) && index + 1 < text.Length && char.IsLowSurrogate(text[index + 1]))
-            {
-                safe.Append(character).Append(text[++index]);
-                continue;
-            }
-
-            if (char.IsControl(character)) safe.Append(' ');
-            else if (System.Xml.XmlConvert.IsXmlChar(character)) safe.Append(character);
-        }
-
-        return safe.ToString();
-    }
+    private string XmlSafe(string text) =>
+        _xmlText.Valid(new string([.. text.Select(character => char.IsControl(character) ? ' ' : character)]));
 }
 
 public interface IColorProfile

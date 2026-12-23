@@ -48,9 +48,9 @@ public sealed class Round296MergeTests
     [Fact]
     public void Merge_values_take_a_date_picture()
     {
-        var shown = new MergeValueFormat().Shown("2026-03-05", new FieldDetail { DatePicture = "d MMMM yyyy" }, CultureInfo.GetCultureInfo("en-US"));
+        var shown = new MergeValueFormat(new WordNumberPictures()).Shown("2026-03-05", new FieldDetail { DatePicture = "d MMMM yyyy" }, CultureInfo.GetCultureInfo("en-US"));
 
         Assert.Equal("5 March 2026", shown);
-        Assert.Equal("abc", new MergeValueFormat().Shown("abc", new FieldDetail { DatePicture = "yyyy" }, CultureInfo.InvariantCulture));
+        Assert.Equal("abc", new MergeValueFormat(new WordNumberPictures()).Shown("abc", new FieldDetail { DatePicture = "yyyy" }, CultureInfo.InvariantCulture));
     }
 }

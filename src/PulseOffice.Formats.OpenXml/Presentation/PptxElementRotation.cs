@@ -43,6 +43,8 @@ internal sealed class PptxElementRotation
             ?? 0;
         var degrees = ((angle / 60000.0) % 360 + 360) % 360;
 
+        if (element is ObjectElement { Content: ConnectorObject }) return element with { RotationDegrees = 0 };
+
         return (element with { RotationDegrees = degrees }) switch
         {
             ObjectElement { Content: ShapeObject shape } placed => (T)(SlideElement)(placed with { Content = shape with { RotationDegrees = 0 } }),

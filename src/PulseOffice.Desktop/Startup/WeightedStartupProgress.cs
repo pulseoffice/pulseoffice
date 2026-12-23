@@ -16,6 +16,7 @@ public sealed class WeightedStartupProgress(
         Close(time.GetTimestamp());
         _current = step;
         _enteredAt = time.GetTimestamp();
+        logger.LogInformation("Startup step {Step} started", step);
         Fraction = Math.Max(Fraction, weights.StartOf(step));
         display.Show(Fraction, step);
     }

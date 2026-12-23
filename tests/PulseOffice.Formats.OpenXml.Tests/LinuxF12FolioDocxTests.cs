@@ -39,7 +39,7 @@ public sealed class LinuxF12FolioDocxTests
         var document = Document();
         var tree = new BlockTree();
         var stories = new StoryCatalog(tree);
-        var envelopes = new Envelopes(new StyleEditing(new StyleReferences(stories, tree), new FragmentRemapper(stories, tree, new PulseOffice.Documents.Objects.FrameChains())));
+        var envelopes = new Envelopes(new StyleEditing(new StyleReferences(stories, tree), new FragmentRemapper(stories, tree, new PulseOffice.Documents.Objects.FrameChains())), new PulseOffice.Documents.Fields.MergeFieldText(new PulseOffice.Documents.Fields.GuillemetPlaceholder()));
         envelopes.Insert(document, new UndoStack(), new EnvelopeRequest("Ditta Esempio\nVia Roma 1", "Mittente Prova", envelopes.Formats[0]));
         return document;
     }

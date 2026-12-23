@@ -113,15 +113,11 @@ public abstract class LedgerDialogView : UserControl, IDialogContent, IDialogFoo
 
     protected TextBox NumberBox(double value, double width = 110) => new TextBox
     {
-        Text = value.ToString(System.Globalization.CultureInfo.CurrentCulture),
+        Text = Kit.ShowNumber(value),
         HorizontalAlignment = HorizontalAlignment.Left,
         HorizontalContentAlignment = HorizontalAlignment.Right,
     }.Sized(TextBox.WidthProperty, m => m.Scaled(width));
 
-    protected double? ReadNumber(TextBox box) =>
-        double.TryParse(box?.Text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.CurrentCulture, out var number)
-            && double.IsFinite(number)
-            ? number
-            : null;
+    protected double? ReadNumber(TextBox box) => Kit.ReadNumber(box?.Text);
 
 }

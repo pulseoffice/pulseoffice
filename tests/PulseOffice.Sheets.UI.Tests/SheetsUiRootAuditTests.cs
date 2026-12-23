@@ -137,13 +137,13 @@ public sealed class SheetsUiRootAuditTests
     {
         public string? Called { get; private set; }
 
-        public PulseOffice.Printing.IPrintableDocument? Build(string documentName) => Record("all");
+        public PulseOffice.Printing.IPrintableDocument? Build(PulseOffice.Printing.PrintedDocumentName documentName) => Record("all");
 
-        public PulseOffice.Printing.IPrintableDocument? Build(Workbook workbook, string documentName) => Record("file");
+        public PulseOffice.Printing.IPrintableDocument? Build(Workbook workbook, PulseOffice.Printing.PrintedDocumentName documentName) => Record("file");
 
-        public PulseOffice.Printing.IPrintableDocument? BuildRange(string documentName, PulseOffice.Sheets.Addressing.CellRange range) => Record("range");
+        public PulseOffice.Printing.IPrintableDocument? BuildRange(PulseOffice.Printing.PrintedDocumentName documentName, PulseOffice.Sheets.Addressing.CellRange range) => Record("range");
 
-        public PulseOffice.Printing.IPrintableDocument? BuildActiveSheet(string documentName) => Record("active");
+        public PulseOffice.Printing.IPrintableDocument? BuildActiveSheet(PulseOffice.Printing.PrintedDocumentName documentName) => Record("active");
 
         private PulseOffice.Printing.IPrintableDocument? Record(string call)
         {

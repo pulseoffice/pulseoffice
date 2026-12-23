@@ -11,7 +11,7 @@ internal sealed class OdtPreservedFields(IPreservedFieldTable table, PulseOffice
     private readonly IReadOnlySet<string> _elements = new HashSet<string>(StringComparer.Ordinal)
     {
         "author-initials", "template-name", "placeholder", "text-input", "drop-down", "page-variable-set", "page-variable-get",
-        "expression", "sheet-name", "dde-connection", "database-next", "database-row-select", "database-row-number",
+        "expression", "sheet-name", "dde-connection", "database-row-select",
         "database-name", "print-time", "print-date", "printed-by", "editing-cycles", "editing-duration", "creation-time",
         "modification-time", "script", "execute-macro", "measure", "user-field-input", "variable-input",
     };

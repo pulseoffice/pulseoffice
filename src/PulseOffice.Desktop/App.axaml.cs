@@ -51,7 +51,10 @@ public partial class App : Application
                 await arrivals.OpenActivatedAsync(files.Files.Select(file => file.TryGetLocalPath()));
             };
 
-        var progress = Launch.Begin(this);
+        var watchdog = new StartupWatchdog(
+            Launch.Begin(this), new DispatcherThreadProbe(), TimeProvider.System, StartupLogger);
+        watchdog.Start();
+        IStartupProgress progress = watchdog;
         var composing = ComposeAsync(desktop, progress);
         if (Launch.Stepped) Avalonia.Threading.Dispatcher.UIThread.Post(async () => await composing);
         else composing.GetAwaiter().GetResult();
@@ -108,12 +111,36 @@ public partial class App : Application
         }));
     }
 
+    private ILogger StartupLogger =>
+        (LoggerFactory ?? Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance).CreateLogger("PulseOffice.Desktop.Startup");
+
     private ServiceProvider BuildServices()
     {
-        var services = ServiceConfiguration.Register(
-            this, LoggerFactory ?? Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance, FontMappings);
-        Launch.Contribute(services);
-        return services.BuildServiceProvider(ServiceConfiguration.ProviderOptions);
+        var logger = StartupLogger;
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var loads = 0;
+        var assembliesBefore = AppDomain.CurrentDomain.GetAssemblies().Length;
+        void Counted(object? sender, AssemblyLoadEventArgs args) => Interlocked.Increment(ref loads);
+        AppDomain.CurrentDomain.AssemblyLoad += Counted;
+        try
+        {
+            logger.LogInformation("Services: building on thread {Thread} (pool: {Pool}), {Assemblies} assemblies loaded",
+                Environment.CurrentManagedThreadId, Thread.CurrentThread.IsThreadPoolThread, assembliesBefore);
+            var services = ServiceConfiguration.Register(
+                this, LoggerFactory ?? Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance, FontMappings);
+            Launch.Contribute(services);
+            logger.LogInformation("Services: {Count} registrations built in {Elapsed} ms, {Loads} assemblies loaded meanwhile",
+                services.Count, System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds, Volatile.Read(ref loads));
+            var built = System.Diagnostics.Stopwatch.GetTimestamp();
+            var provider = services.BuildServiceProvider(ServiceConfiguration.StartupProviderOptions);
+            logger.LogInformation("Services: provider built in {Elapsed} ms, {Loads} assemblies loaded in the whole stage",
+                System.Diagnostics.Stopwatch.GetElapsedTime(built).TotalMilliseconds, Volatile.Read(ref loads));
+            return provider;
+        }
+        finally
+        {
+            AppDomain.CurrentDomain.AssemblyLoad -= Counted;
+        }
     }
 
     private void ComposeSettings()

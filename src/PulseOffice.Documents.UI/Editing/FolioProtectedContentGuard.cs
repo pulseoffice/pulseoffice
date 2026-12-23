@@ -150,7 +150,7 @@ public sealed class FolioProtectedContentGuard(
         if (command.Module is not (ModuleKind.Documents or ModuleKind.Shell)) return null;
         if (workspace.Active?.Module != ModuleKind.Documents || context.Target?.Editor is not { } editor) return null;
         var regions = Guarded(editor.Document);
-        return regions.Count == 0 ? null : new Check(this, editor, regions, editor.History.StatePoint, reversals.For(command.Id.Value));
+        return regions.Count == 0 ? null : new Check(this, editor, regions, editor.History.Mark(), reversals.For(command.Id.Value));
     }
 
     private List<GuardedRegion> Guarded(TextDocument document)
@@ -179,18 +179,18 @@ public sealed class FolioProtectedContentGuard(
 
     private bool Changed(FolioEditor editor, IReadOnlyList<GuardedRegion> before) => before.Any(region => region.Changed(tree, editor.Document));
 
-    private void Restore(FolioEditor editor, object? statePoint, PulseOffice.Document.Commands.IHistoryReversal reversal)
+    private void Restore(FolioEditor editor, PulseOffice.Document.Commands.UndoStackMark mark, PulseOffice.Document.Commands.IHistoryReversal reversal)
     {
-        reversal.Revert(editor.History, statePoint);
+        reversal.Revert(editor.History, mark);
         status.Report(texts["folio.protect.blocked"], NotificationSeverity.Error);
     }
 
-    private sealed class Check(FolioProtectedContentGuard guard, FolioEditor editor, IReadOnlyList<GuardedRegion> before, object? statePoint, PulseOffice.Document.Commands.IHistoryReversal reversal) : ICommandEffectCheck
+    private sealed class Check(FolioProtectedContentGuard guard, FolioEditor editor, IReadOnlyList<GuardedRegion> before, PulseOffice.Document.Commands.UndoStackMark mark, PulseOffice.Document.Commands.IHistoryReversal reversal) : ICommandEffectCheck
     {
         public bool Finish()
         {
             if (!guard.Changed(editor, before)) return false;
-            guard.Restore(editor, statePoint, reversal);
+            guard.Restore(editor, mark, reversal);
             return true;
         }
     }

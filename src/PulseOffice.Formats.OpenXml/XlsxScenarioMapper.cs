@@ -63,17 +63,25 @@ public sealed class XlsxScenarioMapper
 
             if (values.Count == 0) continue;
 
+            var areas = Areas(values.Keys);
+
             sheet.Scenarios.Add(new SheetScenario
             {
                 Name = element.Name?.Value ?? "Scenario",
                 Comment = element.Comment?.Value,
                 PreventChanges = element.Locked?.Value == true,
-                Range = new CellRange(
-                    new CellAddress(values.Keys.Min(cell => cell.Row), values.Keys.Min(cell => cell.Column)),
-                    new CellAddress(values.Keys.Max(cell => cell.Row), values.Keys.Max(cell => cell.Column))),
+                Range = CellRange.Enclosing(areas),
+                Areas = areas,
                 Values = values,
             });
         }
+    }
+
+    private IReadOnlyList<CellRange> Areas(IReadOnlyCollection<CellAddress> cells)
+    {
+        List<CellRange> single = [.. cells.Order().Select(cell => new CellRange(cell, cell))];
+        var bounds = CellRange.Enclosing(single);
+        return bounds.CellCount == cells.Count ? [bounds] : single;
     }
 
     private string Text(CellValue value) => value.Kind switch

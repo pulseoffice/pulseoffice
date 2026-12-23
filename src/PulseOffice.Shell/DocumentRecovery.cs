@@ -42,6 +42,8 @@ public interface IDocumentRecovery
 
     Task WhenIdleAsync();
 
+    Task RefreshPlacementsAsync(CancellationToken ct = default) => Task.CompletedTask;
+
     Task<OpenDocument?> RestoreAsync(RecoverySnapshot snapshot, CancellationToken ct = default);
 
     void Discard(string id);
@@ -65,6 +67,7 @@ public sealed class DocumentRecovery : IDocumentRecovery
     private readonly IRecoveryOwnership _ownership;
     private readonly IRecoveryPlacement? _placement;
     private readonly RecoveryOwner _owner;
+    private readonly Dictionary<string, WrittenSnapshot> _written = new(StringComparer.Ordinal);
     private readonly Lock _queueGate = new();
     private Task _queueTail = Task.CompletedTask;
 
@@ -109,6 +112,49 @@ public sealed class DocumentRecovery : IDocumentRecovery
         lock (_queueGate) return _queueTail.ContinueWith(_ => { }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
     }
 
+    public Task RefreshPlacementsAsync(CancellationToken ct = default)
+    {
+        if (_placement is null) return Task.CompletedTask;
+
+        lock (_queueGate)
+        {
+            var previous = _queueTail;
+            var next = RefreshPlacementsAfterAsync(previous, ct);
+            _queueTail = next;
+            return next;
+        }
+    }
+
+    private async Task RefreshPlacementsAfterAsync(Task previous, CancellationToken ct)
+    {
+        await previous.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+        foreach (var (id, written) in _written.ToList())
+        {
+            if (!_identifiers.TryGetValue(written.Document.History, out var current) || current != id)
+            {
+                _written.Remove(id);
+                continue;
+            }
+
+            var place = _placement!.PlaceOf(written.Document);
+            var placed = written.Snapshot with { TabOrder = place?.TabOrder, Active = place?.Active ?? false };
+            if (placed == written.Snapshot) continue;
+
+            try
+            {
+                await Task.Run(() => WritePrivateAsync(
+                    Path.Combine(_directory, id + ".json"), JsonSerializer.SerializeToUtf8Bytes(placed), ct), ct).ConfigureAwait(true);
+                _written[id] = written with { Snapshot = placed };
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _logger.LogWarning(ex, "Recovery placement not updated for {Title}", placed.Title);
+            }
+        }
+    }
+
+    private sealed record WrittenSnapshot(OpenDocument Document, RecoverySnapshot Snapshot);
+
     private int Discards(OpenDocument document) => _discards.TryGetValue(document.History, out var count) ? count.Value : 0;
 
     private async Task SnapshotAfterAsync(Task previous, OpenDocument document, int discardsWhenAsked, CancellationToken ct)
@@ -148,6 +194,7 @@ public sealed class DocumentRecovery : IDocumentRecovery
             }
 
             if (!_identifiers.TryGetValue(document.History, out var current) || current != id) Discard(id);
+            else _written[id] = new WrittenSnapshot(document, snapshot);
         }
         catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
         {
@@ -259,6 +306,7 @@ public sealed class DocumentRecovery : IDocumentRecovery
             TryDelete(path);
 
         Pending = [.. Pending.Where(s => s.Id != id)];
+        _written.Remove(id);
     }
 
     private string? StoredData(RecoverySnapshot snapshot) =>

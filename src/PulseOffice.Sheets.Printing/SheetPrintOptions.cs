@@ -23,4 +23,6 @@ public sealed record SheetPrintOptions
     public IReadOnlySet<int>? ColumnBreaks { get; init; }
 
     public string DocumentName { get; init; } = string.Empty;
+
+    public string DocumentFolder { get; init; } = string.Empty;
 }

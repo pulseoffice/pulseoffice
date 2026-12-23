@@ -172,6 +172,17 @@ public sealed class UndoStack
             : new CompositeAction(description ?? string.Empty, actions));
     }
 
+    public UndoStackMark Mark() => new(StatePoint, [.. _undone]);
+
+    public void RestoreRedo(UndoStackMark mark)
+    {
+        ArgumentNullException.ThrowIfNull(mark);
+        if (_transaction is not null || !ReferenceEquals(StatePoint, mark.StatePoint)) return;
+        _undone.Clear();
+        _undone.AddRange(mark.Undone);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     public void DiscardRedo()
     {
         if (_undone.Count == 0 || _transaction is not null) return;
@@ -197,3 +208,5 @@ public sealed class UndoStack
         public void Dispose() { }
     }
 }
+
+public sealed record UndoStackMark(object? StatePoint, IReadOnlyList<IUndoableAction> Undone);

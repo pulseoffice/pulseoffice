@@ -19,7 +19,7 @@ public interface IMergeValueFormat
     string Shown(string? value, FieldDetail? detail, CultureInfo culture);
 }
 
-public sealed class MergeValueFormat : IMergeValueFormat
+public sealed class MergeValueFormat(IWordNumberPictures numbers) : IMergeValueFormat
 {
     public string Shown(string? value, FieldDetail? detail, CultureInfo culture)
     {
@@ -47,16 +47,22 @@ public sealed class MergeValueFormat : IMergeValueFormat
     private string Numbered(string value, string? picture, CultureInfo culture)
     {
         if (string.IsNullOrEmpty(picture)) return value;
-        if (!decimal.TryParse(value, NumberStyles.Number, culture, out var number) && !decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out number))
-            return value;
-        try
-        {
-            return number.ToString(picture.Replace('x', '#'), culture);
-        }
-        catch (FormatException)
-        {
-            return value;
-        }
+        return Parsed(value, culture) is { } number ? numbers.Format(number, picture, culture) : value;
+    }
+
+    private static decimal? Parsed(string value, CultureInfo culture)
+    {
+        const NumberStyles plain = NumberStyles.Number & ~NumberStyles.AllowThousands;
+        if (decimal.TryParse(value, plain, culture, out var number)) return number;
+        if (GroupedWell(value, culture.NumberFormat) && decimal.TryParse(value, NumberStyles.Number, culture, out number)) return number;
+        return decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out number) ? number : null;
+    }
+
+    private static bool GroupedWell(string value, NumberFormatInfo format)
+    {
+        var whole = value.Trim().Split(format.NumberDecimalSeparator)[0];
+        var groups = whole.Split(format.NumberGroupSeparator);
+        return groups.Length > 1 && groups.Skip(1).All(group => group.Length == 3) && groups[0].TrimStart('-', '+').Length is > 0 and <= 3;
     }
 
     private string Cased(string value, string? casing, CultureInfo culture) => casing switch

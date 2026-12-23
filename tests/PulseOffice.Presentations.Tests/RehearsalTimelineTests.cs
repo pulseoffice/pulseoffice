@@ -19,17 +19,6 @@ public sealed class RehearsalTimelineTests
     }
 
     [Fact]
-    public void LastRecordWinsForTheSameSlide()
-    {
-        var timeline = new RehearsalTimeline();
-        timeline.Record("slide1", 3000);
-        timeline.Record("slide1", 1200);
-
-        Assert.Equal(1200, timeline.Times["slide1"]);
-        Assert.Equal(1200, timeline.TotalMs);
-    }
-
-    [Fact]
     public void NegativeElapsedIsClampedToZero()
     {
         var timeline = new RehearsalTimeline();

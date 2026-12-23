@@ -119,6 +119,12 @@ internal sealed class OutlineLevels
         return containing.Count == 0 ? null : ((byte)Math.Min(containing.Max(group => group.Level), 7), containing.Any(group => group.IsCollapsed));
     }
 
+    public byte? Deepest(IReadOnlyList<OutlineGroup> groups) =>
+        groups.Count == 0 ? null : (byte)Math.Min(groups.Max(group => group.Level), 7);
+
+    public IEnumerable<int> CollapsedSummaries(IReadOnlyList<OutlineGroup> groups, bool after) =>
+        groups.Where(group => group.IsCollapsed).Select(group => after ? group.Last + 1 : group.First - 1).Where(index => index >= 0);
+
     public void Rebuild(Dictionary<int, byte> levels, List<OutlineGroup> groups, Func<int, bool> isHidden)
     {
         var mine = levels.Select(entry => (Index: entry.Key, Value: entry.Value)).OrderBy(entry => entry.Index).ToList();

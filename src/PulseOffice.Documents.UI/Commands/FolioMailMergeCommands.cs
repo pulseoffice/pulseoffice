@@ -213,7 +213,8 @@ public sealed class FolioMailMergeCommands(
 
         if (target is MergeTarget.SingleDocument or MergeTarget.Print)
         {
-            var merged = documents.CreateFrom(output.Single(template, data, rows), texts.Format("folio.mailMerge.mergedTitle", stem));
+            var single = output.Single(template, data, rows);
+            var merged = documents.CreateFrom(single.Document, texts.Format("folio.mailMerge.mergedTitle", stem));
             merged.MarkModified();
             workspace.Open(merged);
             if (target == MergeTarget.Print)
@@ -221,7 +222,7 @@ public sealed class FolioMailMergeCommands(
                 await printing.PrintAsync(merged, ct).ConfigureAwait(true);
                 return;
             }
-            status.Report(texts.Format("folio.mailMerge.done", rows.Count), NotificationSeverity.Success);
+            status.Report(texts.Format("folio.mailMerge.done", single.Letters), NotificationSeverity.Success);
             return;
         }
 

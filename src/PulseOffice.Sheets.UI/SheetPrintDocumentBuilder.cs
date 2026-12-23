@@ -6,19 +6,19 @@ namespace PulseOffice.Sheets.UI;
 
 public interface ISheetPrintDocumentBuilder
 {
-    IPrintableDocument? Build(string documentName);
+    IPrintableDocument? Build(PrintedDocumentName documentName);
 
-    IPrintableDocument? Build(Workbook workbook, string documentName);
+    IPrintableDocument? Build(Workbook workbook, PrintedDocumentName documentName);
 
-    IPrintableDocument? BuildRange(string documentName, Addressing.CellRange range);
+    IPrintableDocument? BuildRange(PrintedDocumentName documentName, Addressing.CellRange range);
 
-    IPrintableDocument? BuildActiveSheet(string documentName);
+    IPrintableDocument? BuildActiveSheet(PrintedDocumentName documentName);
 
-    IPrintableDocument? Build(string documentName, PrintScaling? scaling) => Build(documentName);
+    IPrintableDocument? Build(PrintedDocumentName documentName, PrintScaling? scaling) => Build(documentName);
 
-    IPrintableDocument? BuildRange(string documentName, Addressing.CellRange range, PrintScaling? scaling) => BuildRange(documentName, range);
+    IPrintableDocument? BuildRange(PrintedDocumentName documentName, Addressing.CellRange range, PrintScaling? scaling) => BuildRange(documentName, range);
 
-    IPrintableDocument? BuildActiveSheet(string documentName, PrintScaling? scaling) => BuildActiveSheet(documentName);
+    IPrintableDocument? BuildActiveSheet(PrintedDocumentName documentName, PrintScaling? scaling) => BuildActiveSheet(documentName);
 }
 
 public sealed class SheetPrintDocumentBuilder(
@@ -36,23 +36,23 @@ public sealed class SheetPrintDocumentBuilder(
     ISheetPrintOptionsFactory options,
     ISheetCommentPrinter comments) : ISheetPrintDocumentBuilder
 {
-    public IPrintableDocument? Build(string documentName) => Build(documentName, null);
+    public IPrintableDocument? Build(PrintedDocumentName documentName) => Build(documentName, null);
 
-    public IPrintableDocument? Build(string documentName, PrintScaling? scaling) =>
+    public IPrintableDocument? Build(PrintedDocumentName documentName, PrintScaling? scaling) =>
         context.Workbook is { } workbook ? Build(workbook, context.Engine, documentName, _ => true, scaling) : null;
 
-    public IPrintableDocument? Build(Workbook workbook, string documentName) => Build(workbook, null, documentName, _ => true, null);
+    public IPrintableDocument? Build(Workbook workbook, PrintedDocumentName documentName) => Build(workbook, null, documentName, _ => true, null);
 
-    public IPrintableDocument? BuildActiveSheet(string documentName) => BuildActiveSheet(documentName, null);
+    public IPrintableDocument? BuildActiveSheet(PrintedDocumentName documentName) => BuildActiveSheet(documentName, null);
 
-    public IPrintableDocument? BuildActiveSheet(string documentName, PrintScaling? scaling) =>
+    public IPrintableDocument? BuildActiveSheet(PrintedDocumentName documentName, PrintScaling? scaling) =>
         context.Workbook is { } workbook && context.SheetIndex >= 0 && context.SheetIndex < workbook.Sheets.Count
             ? Build(workbook, context.Engine, documentName, index => index == context.SheetIndex, scaling)
             : null;
 
-    public IPrintableDocument? BuildRange(string documentName, Addressing.CellRange range) => BuildRange(documentName, range, null);
+    public IPrintableDocument? BuildRange(PrintedDocumentName documentName, Addressing.CellRange range) => BuildRange(documentName, range, null);
 
-    public IPrintableDocument? BuildRange(string documentName, Addressing.CellRange range, PrintScaling? scaling)
+    public IPrintableDocument? BuildRange(PrintedDocumentName documentName, Addressing.CellRange range, PrintScaling? scaling)
     {
         if (context.Workbook is not { } workbook || context.SheetIndex < 0 || context.SheetIndex >= workbook.Sheets.Count) return null;
 
@@ -61,7 +61,7 @@ public sealed class SheetPrintDocumentBuilder(
         return part.PageCount > 0 ? part : null;
     }
 
-    private IPrintableDocument? Build(Workbook workbook, Engine.Recalculation.CalculationEngine? engine, string documentName, Func<int, bool> chosen, PrintScaling? scaling)
+    private IPrintableDocument? Build(Workbook workbook, Engine.Recalculation.CalculationEngine? engine, PrintedDocumentName documentName, Func<int, bool> chosen, PrintScaling? scaling)
     {
         ArgumentNullException.ThrowIfNull(workbook);
 
@@ -86,7 +86,7 @@ public sealed class SheetPrintDocumentBuilder(
         return new CompositePrintDocument([.. numbered.Select(part => part.Document)]);
     }
 
-    private IEnumerable<SheetPrintDocument> Parts(Workbook workbook, Engine.Recalculation.CalculationEngine? engine, int index, string documentName, SheetObjectRasterizer images, IReadOnlyList<Addressing.CellRange?>? chosen = null, IJobPageNumbering? numbering = null, PrintScaling? scaling = null)
+    private IEnumerable<SheetPrintDocument> Parts(Workbook workbook, Engine.Recalculation.CalculationEngine? engine, int index, PrintedDocumentName documentName, SheetObjectRasterizer images, IReadOnlyList<Addressing.CellRange?>? chosen = null, IJobPageNumbering? numbering = null, PrintScaling? scaling = null)
     {
         var sheet = workbook.Sheets[index];
         IConditionalAppearanceSource appearance = engine is not null

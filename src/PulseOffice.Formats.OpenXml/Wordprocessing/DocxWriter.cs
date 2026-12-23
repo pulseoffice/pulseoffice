@@ -312,6 +312,7 @@ public sealed class DocxWriter : ITextDocumentWriter
     private readonly OoxmlPendingImages _pendingImages = new();
     private readonly DocxThemePart _theme = new(new OoxmlFormatScheme());
     private readonly DocxUtcDates _utcDates = new();
+    private readonly IOpenXmlCharacterGuard _characters;
 
     private readonly DocxFlavour _flavour;
     private readonly DocxStylesCodec _styles;
@@ -332,6 +333,7 @@ public sealed class DocxWriter : ITextDocumentWriter
         DocxStoredPageStyles storedPages, DocxBlockProperties blockProperties)
     {
         _storedPages = storedPages;
+        _characters = new OpenXmlCharacterGuard();
         _blockProperties = blockProperties;
         _bibliography = bibliography;
         _values = values;
@@ -358,6 +360,7 @@ public sealed class DocxWriter : ITextDocumentWriter
         {
             using (var package = WordprocessingDocument.Create(stream, _flavour.Type, true))
             {
+                _characters.Watch(package);
                 var main = package.AddMainDocumentPart();
                 var context = new DocxWriteContext(document, main);
                 var numbering = main.AddNewPart<NumberingDefinitionsPart>();

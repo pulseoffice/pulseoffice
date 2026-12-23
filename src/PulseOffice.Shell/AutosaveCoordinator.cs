@@ -17,7 +17,9 @@ public sealed class AutosaveCoordinator : IDisposable
     private readonly ILogger<AutosaveCoordinator> _logger;
     private readonly DispatcherTimer _timer = new();
     private readonly Dictionary<UndoStack, WatchedDocument> _watched = new(ReferenceEqualityComparer.Instance);
+    private readonly List<IDocumentWorkspace> _followed = [];
     private TimeSpan _period;
+    private bool _placementQueued;
     private bool _running;
 
     public AutosaveCoordinator(
@@ -39,7 +41,53 @@ public sealed class AutosaveCoordinator : IDisposable
         _timer.Tick += async (_, _) => await TickAsync();
 
         _settings.Changed += OnSettingChanged;
+        _workspaces.Changed += OnWorkspacesChanged;
+        FollowWorkspaces();
         Reschedule();
+    }
+
+    private void OnWorkspacesChanged(object? sender, EventArgs e) => FollowWorkspaces();
+
+    private void FollowWorkspaces()
+    {
+        foreach (var workspace in _followed) Unfollow(workspace);
+        _followed.Clear();
+        foreach (var workspace in _workspaces.Workspaces)
+        {
+            workspace.ActiveChanged += OnPlacementChanged;
+            workspace.DocumentMoved += OnPlacementChanged;
+            workspace.DocumentClosed += OnPlacementChanged;
+            workspace.DocumentOpened += OnPlacementChanged;
+            _followed.Add(workspace);
+        }
+    }
+
+    private void Unfollow(IDocumentWorkspace workspace)
+    {
+        workspace.ActiveChanged -= OnPlacementChanged;
+        workspace.DocumentMoved -= OnPlacementChanged;
+        workspace.DocumentClosed -= OnPlacementChanged;
+        workspace.DocumentOpened -= OnPlacementChanged;
+    }
+
+    private void OnPlacementChanged(object? sender, OpenDocument document)
+    {
+        if (_placementQueued) return;
+        _placementQueued = true;
+        Dispatcher.UIThread.Post(() => _ = RefreshPlacementsAsync(), DispatcherPriority.Background);
+    }
+
+    public async Task RefreshPlacementsAsync()
+    {
+        _placementQueued = false;
+        try
+        {
+            await _recovery.RefreshPlacementsAsync().ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _logger.LogWarning(ex, "Recovery placement refresh failed");
+        }
     }
 
     private void OnSettingChanged(object? sender, SettingChangedEventArgs e)
@@ -141,6 +189,9 @@ public sealed class AutosaveCoordinator : IDisposable
     public void Dispose()
     {
         _settings.Changed -= OnSettingChanged;
+        _workspaces.Changed -= OnWorkspacesChanged;
+        foreach (var workspace in _followed) Unfollow(workspace);
+        _followed.Clear();
         _timer.Stop();
         foreach (var history in _watched.Keys.ToList()) Unwatch(history);
     }

@@ -684,7 +684,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
     public void FocusDocument()
     {
-        if (_shapes.Editor.IsEditing) _shapes.Editor.Box.Focus();
+        if (ActiveNotes() is { } notes) notes.FocusKeepingSelection();
+        else if (_shapes.Editor.IsEditing) _shapes.Editor.Box.Focus();
         else if (_text.Editor is not null) _text.Editor.Focus();
         else _canvas.Focus();
     }

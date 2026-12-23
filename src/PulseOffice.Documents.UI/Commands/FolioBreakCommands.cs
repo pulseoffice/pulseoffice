@@ -8,7 +8,7 @@ using PulseOffice.UI.Controls.Services;
 
 namespace PulseOffice.Documents.UI.Commands;
 
-public sealed class FolioBreakCommands(IActiveFolioContext context, IFolioForms forms, IEnvelopes envelopes, ITextCatalog texts, PulseOffice.UI.Controls.Services.IDialogService dialogs, ILandscapePageStyles landscapes, PulseOffice.UI.Icons.IIconCatalog? icons = null, StyleCatalog.IFolioStyleNames? names = null) : FolioCommandSet(context)
+public sealed class FolioBreakCommands(IActiveFolioContext context, IFolioForms forms, IEnvelopes envelopes, ITextCatalog texts, PulseOffice.UI.Controls.Services.IDialogService dialogs, ILandscapePageStyles landscapes, PulseOffice.UI.Icons.IIconCatalog? icons = null, StyleCatalog.IFolioStyleNames? names = null, PulseOffice.Documents.Fields.IMergeRecords? records = null) : FolioCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -19,8 +19,8 @@ public sealed class FolioBreakCommands(IActiveFolioContext context, IFolioForms 
                 EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && StartsPages(editor, editor.Caret.ParagraphId),
             },
             LandscapeBreak),
-        Editing("folio.insert.breakDialog") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => DialogAsync(ct) },
-        Editing("folio.insert.envelope") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => EnvelopeAsync(ct) },
+        Structure("folio.insert.breakDialog") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => DialogAsync(ct) },
+        Structure("folio.insert.envelope") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => EnvelopeAsync(ct) },
     ];
 
     private async Task EnvelopeAsync(CancellationToken ct)
@@ -33,10 +33,14 @@ public sealed class FolioBreakCommands(IActiveFolioContext context, IFolioForms 
             new TextField("sender", texts["folio.envelope.sender"]) { Multiline = true },
             new ChoiceField("format", texts["folio.envelope.format"], [.. formats.Select(format => $"{format.Name} ({format.WidthMillimetres:0.#} × {format.HeightMillimetres:0.#} mm)")]),
         ];
-        var view = new FormPromptView(texts["folio.envelope.explanation"], fields, texts);
+        IReadOnlyList<string> columns = records?.Data(Editor.Document)?.Columns ?? [];
+        var explanation = columns.Count > 0
+            ? texts["folio.envelope.explanation"] + " " + texts.Format("folio.envelope.mergeFields", "«" + columns[0] + "»")
+            : texts["folio.envelope.explanation"];
+        var view = new FormPromptView(explanation, fields, texts);
         var preview = new EnvelopePreview(envelopes.Placement);
         EnvelopeRequest Read(IReadOnlyDictionary<string, object> current) =>
-            new(current.Text("addressee"), current.Text("sender"), formats[current.Choice("format", formats.Count)]);
+            new(current.Text("addressee"), current.Text("sender"), formats[current.Choice("format", formats.Count)]) { MergeColumns = columns };
         preview.Request = Read(view.Values);
         view.ValuesChanged += (_, _) => preview.Request = Read(view.Values);
         view.Preview = preview;

@@ -9,6 +9,7 @@ namespace PulseOffice.Formats.OpenXml;
 public sealed class XlsxWriter
 {
     private readonly OoxmlPendingImages _pendingImages = new();
+    private readonly IOpenXmlCharacterGuard _characters;
 
     private readonly XlsxDrawingMapper _drawings;
     private readonly XlsxMetadataMapper _metadata = new();
@@ -50,6 +51,7 @@ public sealed class XlsxWriter
     {
         _drawings = new XlsxDrawingMapper(new XlsxChartMapper(), new XlsxShapeMapper(), new XlsxVectorMapper(), new XlsxImageMapper(vectors));
         _comments = new XlsxCommentMapper(_vml);
+        _characters = new OpenXmlCharacterGuard();
         _signatures = new XlsxSignatureLineMapper(new VmlSignatureLineCodec(signatureImages), new VmlStyle(), new XlsxVmlAnchor(new PulseOffice.Sheets.SheetPlacement()), _vml);
         _sections =
         [
@@ -146,6 +148,7 @@ public sealed class XlsxWriter
         ArgumentNullException.ThrowIfNull(stream);
 
         using var document = SpreadsheetDocument.Create(stream, type);
+        _characters.Watch(document);
 
         var workbookPart = document.AddWorkbookPart();
         workbookPart.Workbook = new DocumentFormat.OpenXml.Spreadsheet.Workbook();

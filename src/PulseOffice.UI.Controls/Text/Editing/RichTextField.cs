@@ -185,6 +185,12 @@ public sealed class RichTextField : Decorator
         _text = pending.Transform(Text, (pending.Caret, pending.Caret + grown));
     }
 
+    public void FocusKeepingSelection()
+    {
+        var (start, end) = Selection;
+        Focus(start, end);
+    }
+
     public void Focus(int start, int end)
     {
         var length = Box.Text?.Length ?? 0;

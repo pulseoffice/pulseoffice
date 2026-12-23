@@ -2,24 +2,28 @@ namespace PulseOffice.Document.Commands;
 
 public interface IHistoryReversal
 {
-    void Revert(UndoStack history, object? statePoint);
+    void Revert(UndoStack history, UndoStackMark mark);
 }
 
 public sealed class UndoToStatePoint : IHistoryReversal
 {
-    public void Revert(UndoStack history, object? statePoint)
+    public void Revert(UndoStack history, UndoStackMark mark)
     {
         ArgumentNullException.ThrowIfNull(history);
-        while (!ReferenceEquals(history.StatePoint, statePoint) && history.CanUndo) history.Undo();
+        ArgumentNullException.ThrowIfNull(mark);
+        while (!ReferenceEquals(history.StatePoint, mark.StatePoint) && history.CanUndo) history.Undo();
+        history.RestoreRedo(mark);
     }
 }
 
 public sealed class RedoToStatePoint : IHistoryReversal
 {
-    public void Revert(UndoStack history, object? statePoint)
+    public void Revert(UndoStack history, UndoStackMark mark)
     {
         ArgumentNullException.ThrowIfNull(history);
-        while (!ReferenceEquals(history.StatePoint, statePoint) && history.CanRedo) history.Redo();
+        ArgumentNullException.ThrowIfNull(mark);
+        while (!ReferenceEquals(history.StatePoint, mark.StatePoint) && history.CanRedo) history.Redo();
+        history.RestoreRedo(mark);
     }
 }
 

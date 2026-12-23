@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Search;
@@ -143,7 +144,17 @@ public sealed class FindPanelView : UserControl
 
     private Button SpecialButton(TextBox field, Func<FindSpecial, bool> applies, Func<FindSpecial, string> code)
     {
-        var button = new Button { Content = _texts["find.special"], IsVisible = false };
+        var label = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children =
+            {
+                new TextBlock { Text = _texts["find.special"], VerticalAlignment = VerticalAlignment.Center },
+                new IconView(InterfaceGlyphs.ChevronDown, m => m.IconSize - 6) { VerticalAlignment = VerticalAlignment.Center }.Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary),
+            },
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        var button = new Button { Content = label, IsVisible = false };
         Avalonia.Automation.AutomationProperties.SetName(button, _texts["find.special"]);
         button.Click += (_, _) =>
         {

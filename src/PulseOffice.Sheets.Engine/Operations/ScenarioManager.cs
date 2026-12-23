@@ -9,6 +9,8 @@ public interface IScenarioManager
 {
     Scenario Capture(CalculationEngine engine, int sheetIndex, CellRange range, string name, string? comment = null);
 
+    Scenario Capture(CalculationEngine engine, int sheetIndex, IReadOnlyList<CellRange> areas, string name, string? comment = null);
+
     IReadOnlyDictionary<CellAddress, ScenarioCell> Apply(CalculationEngine engine, int sheetIndex, Scenario scenario);
 
     void Restore(CalculationEngine engine, int sheetIndex, IReadOnlyDictionary<CellAddress, ScenarioCell> cells);
@@ -19,16 +21,22 @@ public interface IScenarioManager
 public sealed class ScenarioManager : IScenarioManager
 {
     public Scenario Capture(
-        CalculationEngine engine, int sheetIndex, CellRange range, string name, string? comment = null)
+        CalculationEngine engine, int sheetIndex, CellRange range, string name, string? comment = null) =>
+        Capture(engine, sheetIndex, [range], name, comment);
+
+    public Scenario Capture(
+        CalculationEngine engine, int sheetIndex, IReadOnlyList<CellRange> areas, string name, string? comment = null)
     {
         ArgumentNullException.ThrowIfNull(engine);
+        ArgumentNullException.ThrowIfNull(areas);
+        if (areas.Count == 0) throw new ArgumentException("A scenario needs at least one area.", nameof(areas));
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
         var sheet = engine.Workbook.Sheets[sheetIndex];
         var values = new Dictionary<CellAddress, CellValue>();
         var formulas = new Dictionary<CellAddress, string>();
 
-        foreach (var address in Occupied(sheet, range)?.Cells() ?? [])
+        foreach (var address in areas.SelectMany(area => Occupied(sheet, area)?.Cells() ?? []))
         {
             var cell = sheet[address];
             values[address] = cell.Value;
@@ -39,7 +47,8 @@ public sealed class ScenarioManager : IScenarioManager
         {
             Name = name,
             Comment = comment,
-            Range = range,
+            Range = CellRange.Enclosing(areas),
+            Areas = areas,
             Values = values,
             Formulas = formulas,
         };
@@ -63,7 +72,7 @@ public sealed class ScenarioManager : IScenarioManager
         var target = new Dictionary<CellAddress, ScenarioCell>();
 
         var addresses = scenario.Addresses.ToHashSet();
-        addresses.UnionWith(Occupied(sheet, scenario.Range)?.Cells() ?? []);
+        foreach (var area in scenario.Areas) addresses.UnionWith(Occupied(sheet, area)?.Cells() ?? []);
 
         foreach (var address in addresses)
         {

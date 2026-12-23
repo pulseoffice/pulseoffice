@@ -83,7 +83,7 @@ public sealed class FolioObjectInsertCommands(
         }, editor => Control(editor, descriptor))),
     ];
 
-    private CommandDefinition Insertion(string id) => Editing(id) with { Surface = CommandSurface.Common };
+    private CommandDefinition Insertion(string id) => Structure(id) with { Surface = CommandSurface.Common };
 
     private CommandDefinition Asynchronous(string id, Func<CancellationToken, Task> run) => Insertion(id) with { Execute = (_, ct) => run(ct) };
 

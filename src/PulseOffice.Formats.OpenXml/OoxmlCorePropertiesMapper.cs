@@ -98,7 +98,7 @@ public sealed class OoxmlCorePropertiesMapper
         ArgumentNullException.ThrowIfNull(package);
         ArgumentNullException.ThrowIfNull(properties);
 
-        WriteApplication(package);
+        WriteApplication(package, properties);
         if (properties.IsEmpty && properties.Created is null && properties.Author is null) return;
 
         XNamespace cp = "http://schemas.openxmlformats.org/package/2006/metadata/core-properties";
@@ -127,6 +127,8 @@ public sealed class OoxmlCorePropertiesMapper
         Moment(dcterms + "created", properties.Created);
         Moment(dcterms + "modified", properties.Modified);
         Add(dc + "language", properties.Language);
+        Add(cp + "category", properties.Category);
+        Add(cp + "contentStatus", properties.ContentStatus);
 
         WriteCustom(package, properties);
         var part = AddCore(package);
@@ -142,13 +144,21 @@ public sealed class OoxmlCorePropertiesMapper
         _ => throw new NotSupportedException(package.GetType().Name),
     };
 
-    private void WriteApplication(OpenXmlPackage package)
+    private ExtendedFilePropertiesPart? Extended(OpenXmlPackage package) => package switch
     {
-        var part = package switch
+        WordprocessingDocument word => word.ExtendedFilePropertiesPart,
+        SpreadsheetDocument sheet => sheet.ExtendedFilePropertiesPart,
+        PresentationDocument deck => deck.ExtendedFilePropertiesPart,
+        _ => null,
+    };
+
+    private void WriteApplication(OpenXmlPackage package, DocumentProperties properties)
+    {
+        var part = Extended(package) ?? package switch
         {
-            WordprocessingDocument word => word.ExtendedFilePropertiesPart ?? word.AddExtendedFilePropertiesPart(),
-            SpreadsheetDocument sheet => sheet.ExtendedFilePropertiesPart ?? sheet.AddExtendedFilePropertiesPart(),
-            PresentationDocument deck => deck.ExtendedFilePropertiesPart ?? deck.AddExtendedFilePropertiesPart(),
+            WordprocessingDocument word => word.AddExtendedFilePropertiesPart(),
+            SpreadsheetDocument sheet => sheet.AddExtendedFilePropertiesPart(),
+            PresentationDocument deck => deck.AddExtendedFilePropertiesPart(),
             _ => null,
         };
         if (part is null) return;
@@ -156,6 +166,8 @@ public sealed class OoxmlCorePropertiesMapper
         part.Properties = new DocumentFormat.OpenXml.ExtendedProperties.Properties(
             new DocumentFormat.OpenXml.ExtendedProperties.Application("PulseOffice"),
             new DocumentFormat.OpenXml.ExtendedProperties.ApplicationVersion(string.Create(CultureInfo.InvariantCulture, $"{version.Major:00}.{version.Minor:0000}")));
+        if (properties.Manager is { } manager) part.Properties.Append(new DocumentFormat.OpenXml.ExtendedProperties.Manager(manager));
+        if (properties.Company is { } company) part.Properties.Append(new DocumentFormat.OpenXml.ExtendedProperties.Company(company));
         part.Properties.Save();
     }
 
@@ -205,6 +217,12 @@ public sealed class OoxmlCorePropertiesMapper
         properties.EditingCycles = int.TryParse(core.Revision, NumberStyles.Integer, CultureInfo.InvariantCulture, out var revision) && revision > 0
             ? revision
             : 0;
+
+        properties.Category = core.Category is { Length: > 0 } category ? category : null;
+        properties.ContentStatus = core.ContentStatus is { Length: > 0 } status ? status : null;
+        var extended = Extended(package)?.Properties;
+        properties.Company = extended?.Company?.Text is { Length: > 0 } company ? company : null;
+        properties.Manager = extended?.Manager?.Text is { Length: > 0 } manager ? manager : null;
 
         properties.Custom.Clear();
         properties.CustomKinds.Clear();

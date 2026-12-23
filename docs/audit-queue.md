@@ -1376,7 +1376,7 @@ preview at once.
 
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 12 since release 0.23.3 (rounds 378-389, 2026-12-23). Next release after 20.
+rule 2-quater): 16 since release 0.23.3 (rounds 378-393, 2026-12-23). Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
@@ -1477,8 +1477,7 @@ rule 2-quater): 12 since release 0.23.3 (rounds 378-389, 2026-12-23). Next relea
 - Folio: Compare with inserted paragraphs live; paste a real table into the chart grid (isolated clipboard); style organizer and update-style-from-selection live; lists restarting or continuing across sections; the reference suite exporting our ODT chapter field as empty.
 - Deck: presenter view; handout printing; corpus SmartArt; org chart connectors; show animations beyond spin; Paste table in the chart data editor; subtitle relayout (384-6).
 - Cross-cutting: multi-window; a real input method (IBus); recent-list focus after pinning.
-- Windows: after a forced kill of the app, the next start hung in the "Services" startup step (splash for 40+ minutes; another run took 21 s for the same step against 0.2 s normally). Seen on the VM with 0.23.3, 2026-12-23; find what the Services stage waits for (locks, agent port, recovery, instance socket).
-- Ledger preview and print show &Z (file path) as the document name because PageContext has no path; a header with &Z&F prints the name twice (round 386).
+- Windows: very slow first start after an install, update or new unpacked build (2026-12-23 on the VM: Avalonia set-up 54 s and the "Services" stage 153 s on the first run of a freshly unpacked build, 6 s on the second run; installed 0.23.3 took 21 s in Services right after install). Defender (MsMpEng) used more CPU than the app during that start: each assembly loaded for the first time is scanned. Look at fewer or merged assemblies loaded before the main window, deferring module composition, and measure the installed ReadyToRun build on its first start after an update.
 
 ## Open after round 388 (2026-12-23)
 - Ledger and Folio OOXML connector writers still map Top/Left/Bottom/Right to sites 0-3 for every shape (`SheetShapes.SiteIndex`, `DocxConnectorCodec`); use `OoxmlConnectionSites.Index(target, site, end)` as Deck does.
@@ -1486,3 +1485,11 @@ rule 2-quater): 12 since release 0.23.3 (rounds 378-389, 2026-12-23). Next relea
 - Folio table resize bars: pass border segments for merged cells, as `DeckTableEdges.Grid` does.
 - Deck: why re-selecting the current slide while a table is selected hid the table text (trigger removed in round 388); check live.
 - PPTX slide-level Text placeholders (Comparison, ContentWithCaption, PictureWithCaption) still read back as Body; layouts were fixed at the join of 386-389.
+
+## Not covered by rounds 390-393 (2026-12-23): give to the next cycle
+- Ledger: interface in German, Spanish, French live; solver reports through XLSX/ODS; scatter margins and the ODS file-name field in the reference suite.
+- Folio: ODS/XLSX and semicolon CSV as merge sources; one file per record outputs; forms and merge outputs in the reference suite and OnlyOffice.
+- Deck: photo album file types; chart preview palette; slide size scaling of tables and groups; resize bars on merged cells; empty title format from a reference-suite ODP; gallery effect on a group; presenter view; black/white screen and go-to-slide live.
+- Cross-cutting: a real printer; Folio .dotx templates and Folio print preview; a PDF/A validator.
+- The PPTX, XLSX and DOCX writers build OpenXmlCharacterGuard in their constructors instead of receiving it by injection (join of 390-393).
+- Ribbon refresh on module context changes is wired only in App.axaml.cs, so headless shell tests must call RefreshSurfaces by hand; move that wiring into the shell composition (join of 390-393).

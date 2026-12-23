@@ -10,6 +10,7 @@ namespace PulseOffice.Formats.OpenXml;
 public sealed class PptxWriter : IPresentationWriter
 {
     private readonly OoxmlPendingImages _pendingImages = new();
+    private readonly IOpenXmlCharacterGuard _characters;
 
     private readonly PptxThemeWriter _theme;
     private readonly PptxMasterWriter _master;
@@ -43,6 +44,7 @@ public sealed class PptxWriter : IPresentationWriter
         ArgumentNullException.ThrowIfNull(flavour);
         ArgumentNullException.ThrowIfNull(rasterizer);
         _flavour = flavour;
+        _characters = new OpenXmlCharacterGuard();
         Format = flavour.Format;
         _mediaPlacement = new OoxmlMediaPartPlacement();
 
@@ -108,6 +110,7 @@ public sealed class PptxWriter : IPresentationWriter
     private void WritePackage(Presentation deck, Stream stream)
     {
         using var document = PresentationDocument.Create(stream, _flavour.Type);
+        _characters.Watch(document);
         _comments.Reset();
 
         var part = document.AddPresentationPart();

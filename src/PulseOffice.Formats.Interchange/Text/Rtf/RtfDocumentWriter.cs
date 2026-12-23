@@ -373,7 +373,7 @@ internal sealed class RtfWriteSession(TextDocument document, IParagraphSemantics
         var marks = block.Marks.OrderBy(mark => mark.Offset).ToList();
         var markIndex = 0;
         var offset = 0;
-        foreach (var run in block.Content.Runs)
+        foreach (var run in block.Content.EffectiveRuns())
         {
             var start = 0;
             while (true)

@@ -52,6 +52,8 @@ public static class ServiceConfiguration
 {
     public static ServiceProviderOptions ProviderOptions => new() { ValidateOnBuild = true, ValidateScopes = true };
 
+    public static ServiceProviderOptions StartupProviderOptions => new() { ValidateOnBuild = false, ValidateScopes = true };
+
     public static ServiceProvider Build(Application application, ILoggerFactory loggerFactory, PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable fontMappings) =>
         Register(application, loggerFactory, fontMappings).BuildServiceProvider(ProviderOptions);
 

@@ -101,17 +101,35 @@ public sealed class GuillemetPlaceholder : IMergePlaceholder
     public string For(string column) => "«" + column + "»";
 }
 
-public sealed class MergeFieldSource(IMergeRecords records, IMergePlaceholder placeholder, IMergeValueFormat shown, ITextCultures cultures) : IFieldValueSource
+public sealed class MergeFieldSource(IMergeRecords records, IMergePlaceholder placeholder, IMergeValueFormat shown, ITextCultures cultures, IFieldCondition conditions, IMergeVariables merged) : IFieldValueSource
 {
-    public IReadOnlyCollection<TextFieldKind> Kinds { get; } = [TextFieldKind.Database];
+    public IReadOnlyCollection<TextFieldKind> Kinds { get; } =
+        [TextFieldKind.Database, TextFieldKind.MergeNext, TextFieldKind.MergeNextIf, TextFieldKind.MergeSkipIf, TextFieldKind.MergeRecord, TextFieldKind.MergeSequence];
 
     public FieldValue? Evaluate(TextRun run, FieldContext context)
     {
         ArgumentNullException.ThrowIfNull(run);
         ArgumentNullException.ThrowIfNull(context);
-        if (run.FieldArgument is not { Length: > 0 } column) return null;
         var document = context.Document;
-        if (records.Previewing(document) && records.Data(document) is { } data && data.Value(records.Current(document), column) is { } value)
+        var data = records.Previewing(document) ? records.Data(document) : null;
+        var row = records.Current(document) + context.MergeAdvance;
+        switch (run.Field)
+        {
+            case TextFieldKind.MergeNext:
+                context.MergeAdvance++;
+                return new FieldValue(data is null ? placeholder.For("NEXT") : string.Empty);
+            case TextFieldKind.MergeNextIf:
+                if (data is not null && conditions.Holds(run.FieldArgument, merged.With(document, document.Variables, data, row))) context.MergeAdvance++;
+                return new FieldValue(data is null ? placeholder.For("NEXTIF") : string.Empty);
+            case TextFieldKind.MergeSkipIf:
+                return new FieldValue(data is null ? placeholder.For("SKIPIF") : string.Empty);
+            case TextFieldKind.MergeRecord:
+                return new FieldValue(data is null ? placeholder.For("MERGEREC") : (row + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
+            case TextFieldKind.MergeSequence:
+                return new FieldValue(data is null ? placeholder.For("MERGESEQ") : (records.Current(document) + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+        if (run.FieldArgument is not { Length: > 0 } column) return null;
+        if (data is not null && data.Value(row, column) is { } value)
             return new FieldValue(shown.Shown(value, run.FieldDetail, cultures.For(run.Language, document.Language)));
         return new FieldValue(placeholder.For(column));
     }
@@ -158,13 +176,19 @@ public sealed partial class MergeVariables : IMergeVariables
     private static partial System.Text.RegularExpressions.Regex Words();
 }
 
+public sealed record MergeLetter(TextDocument Document, int Row);
+
 public interface IMailMergeEngine
 {
     IReadOnlyList<string> Fields(TextDocument template);
 
     TextDocument Record(TextDocument template, MergeData data, int row);
 
+    IReadOnlyList<MergeLetter> Letters(TextDocument template, MergeData data, IReadOnlyList<int> rows);
+
     TextDocument Combine(TextDocument template, MergeData data, IReadOnlyList<int> rows);
+
+    TextDocument Join(TextDocument template, MergeData data, IReadOnlyList<MergeLetter> letters);
 }
 
 public sealed class MailMergeEngine(
@@ -178,6 +202,21 @@ public sealed class MailMergeEngine(
     IMergeValueFormat shown,
     ITextCultures cultures) : IMailMergeEngine
 {
+    private sealed class Cursor(TextDocument template, MergeData data, IReadOnlyList<int> rows, IMergeVariables merged)
+    {
+        public int Position { get; set; }
+
+        public int Sequence { get; set; }
+
+        public bool Skipped { get; set; }
+
+        public int Row => Position < rows.Count ? rows[Position] : -1;
+
+        public bool Exhausted => Position >= rows.Count;
+
+        public IReadOnlyDictionary<string, string> Variables => merged.With(template, template.Variables, data, Row);
+    }
+
     public IReadOnlyList<string> Fields(TextDocument template)
     {
         ArgumentNullException.ThrowIfNull(template);
@@ -192,29 +231,73 @@ public sealed class MailMergeEngine(
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(data);
+        IReadOnlyList<int> rows = row < 0 || row >= data.Rows.Count ? [row] : [.. Enumerable.Range(row, data.Rows.Count - row)];
+        return Letter(template, new Cursor(template, data, rows, merged), data);
+    }
+
+    public IReadOnlyList<MergeLetter> Letters(TextDocument template, MergeData data, IReadOnlyList<int> rows)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(rows);
+        var cursor = new Cursor(template, data, rows, merged);
+        var letters = new List<MergeLetter>();
+        while (!cursor.Exhausted)
+        {
+            var first = cursor.Row;
+            cursor.Skipped = false;
+            var document = Letter(template, cursor, data);
+            cursor.Position++;
+            if (cursor.Skipped) continue;
+            letters.Add(new MergeLetter(document, first));
+            cursor.Sequence++;
+        }
+        return letters;
+    }
+
+    private TextDocument Letter(TextDocument template, Cursor cursor, MergeData data)
+    {
         var copy = template.Clone();
-        var variables = merged.With(template, template.Variables, data, row);
         foreach (var paragraph in stories.Paragraphs(copy).ToList())
         {
             var runs = paragraph.Content.Runs;
-            if (!runs.Any(run => run.Field == TextFieldKind.Database || Conditional(run, template, data))) continue;
-            var replaced = runs.Select(run => Resolved(run, template, data, row, variables)).ToList();
+            if (!runs.Any(run => run.Field == TextFieldKind.Database || RecordControl(run) || Conditional(run, template, data))) continue;
+            var replaced = runs.Select(run => Resolved(run, template, data, cursor)).ToList();
             paragraph.State = rewriter.Rewrite(paragraph.State, replaced);
         }
         copy.MergeSource = null;
         return copy;
     }
 
+    private bool RecordControl(TextRun run) =>
+        run.Field is TextFieldKind.MergeNext or TextFieldKind.MergeNextIf or TextFieldKind.MergeSkipIf or TextFieldKind.MergeRecord or TextFieldKind.MergeSequence;
+
     private bool Conditional(TextRun run, TextDocument template, MergeData data) =>
         run.Field is TextFieldKind.ConditionalText or TextFieldKind.HiddenText or TextFieldKind.HiddenParagraph
         && merged.Mentions(run.FieldArgument, template, data);
 
-    private TextRun Resolved(TextRun run, TextDocument template, MergeData data, int row, IReadOnlyDictionary<string, string> variables)
+    private TextRun Resolved(TextRun run, TextDocument template, MergeData data, Cursor cursor)
     {
-        if (run.Field == TextFieldKind.Database)
-            return Plain(run, shown.Shown(data.Value(row, run.FieldArgument ?? string.Empty), run.FieldDetail, cultures.For(run.Language, template.Language)));
+        switch (run.Field)
+        {
+            case TextFieldKind.Database:
+                return Plain(run, shown.Shown(data.Value(cursor.Row, run.FieldArgument ?? string.Empty), run.FieldDetail, cultures.For(run.Language, template.Language)));
+            case TextFieldKind.MergeNext:
+                cursor.Position++;
+                return Plain(run, string.Empty);
+            case TextFieldKind.MergeNextIf:
+                if (conditions.Holds(run.FieldArgument, cursor.Variables)) cursor.Position++;
+                return Plain(run, string.Empty);
+            case TextFieldKind.MergeSkipIf:
+                if (conditions.Holds(run.FieldArgument, cursor.Variables)) cursor.Skipped = true;
+                return Plain(run, string.Empty);
+            case TextFieldKind.MergeRecord:
+                return Plain(run, cursor.Row < 0 ? string.Empty : (cursor.Row + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
+            case TextFieldKind.MergeSequence:
+                return Plain(run, (cursor.Sequence + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
         if (!Conditional(run, template, data)) return run;
-        var holds = conditions.Holds(run.FieldArgument, variables);
+        var holds = conditions.Holds(run.FieldArgument, cursor.Variables);
         return run.Field switch
         {
             TextFieldKind.ConditionalText => Plain(run, holds ? run.FieldDetail?.WhenTrue ?? string.Empty : run.FieldDetail?.WhenFalse ?? string.Empty) with { Hidden = null },
@@ -229,20 +312,27 @@ public sealed class MailMergeEngine(
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(data);
-        ArgumentNullException.ThrowIfNull(rows);
-        if (rows.Count == 0) return Record(template, data, -1);
-        var combined = Record(template, data, rows[0]);
+        return Join(template, data, Letters(template, data, rows));
+    }
+
+    public TextDocument Join(TextDocument template, MergeData data, IReadOnlyList<MergeLetter> letters)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(letters);
+        if (letters.Count == 0) return Record(template, data, -1);
+        var combined = letters[0].Document;
         var history = new PulseOffice.Document.Commands.UndoStack();
-        foreach (var row in rows.Skip(1))
+        foreach (var letter in letters.Skip(1))
         {
-            var record = Record(template, data, row);
+            var record = letter.Document;
             if (record.Body.Blocks.Count == 0) continue;
             if (record.Body.Blocks[0] is not ParagraphBlock) record.Body.Replace([new ParagraphBlock(record.NextId("p"), string.Empty), .. record.Body.Blocks]);
             if (record.Body.Blocks[^1] is not ParagraphBlock) record.Body.Replace([.. record.Body.Blocks, new ParagraphBlock(record.NextId("p"), string.Empty)]);
             var first = (ParagraphBlock)record.Body.Blocks[0];
             var last = (ParagraphBlock)record.Body.Blocks[^1];
             var fragment = extractor.Copy(record, new DocumentRange(new DocumentPosition(first.Id, 0), new DocumentPosition(last.Id, last.Length)));
-            var ordinal = row + 1;
+            var ordinal = letter.Row + 1;
             var renamed = pages.Adopt(combined, template, record, data, ordinal);
             var style = renamed.GetValueOrDefault(first.Content.PageStyleName ?? record.InitialPageStyle);
             var opener = new ParagraphBlock(combined.NextId("p"), Emptied(first.Content) with { PageBreakBefore = true, PageStyleName = style ?? first.Content.PageStyleName });

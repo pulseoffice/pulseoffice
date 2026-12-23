@@ -26,6 +26,16 @@ public abstract class FolioCommandSet(IActiveFolioContext context)
         {
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked(),
+            UnavailableReasonKeyWhen = _ => Editor is { } editor && editor.Gate.FormBlocks() ? FormsOnlyReason : null,
+        };
+
+    protected const string FormsOnlyReason = "folio.protect.formsOnly.unavailable";
+
+    protected CommandDefinition Structure(string id) =>
+        Editing(id) with
+        {
+            EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && !editor.Gate.FormsOnly(),
+            UnavailableReasonKeyWhen = _ => Editor is { } editor && editor.Gate.FormsOnly() ? FormsOnlyReason : null,
         };
 
     protected CommandDefinition Annotating(string id) =>

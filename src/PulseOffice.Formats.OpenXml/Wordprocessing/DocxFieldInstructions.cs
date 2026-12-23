@@ -53,6 +53,15 @@ public sealed class DocxFieldInstructions(IPreservedFieldTable preserved, IWordD
         (TextFieldKind.Time, "TIME"),
     ];
 
+    private readonly IReadOnlyList<(TextFieldKind Kind, string Keyword)> _recordControls =
+    [
+        (TextFieldKind.MergeNext, "NEXT"),
+        (TextFieldKind.MergeNextIf, "NEXTIF"),
+        (TextFieldKind.MergeSkipIf, "SKIPIF"),
+        (TextFieldKind.MergeRecord, "MERGEREC"),
+        (TextFieldKind.MergeSequence, "MERGESEQ"),
+    ];
+
     public string? Instruction(TextRun run, IReadOnlyDictionary<string, string> userVariables)
     {
         var argument = run.FieldArgument;
@@ -68,6 +77,10 @@ public sealed class DocxFieldInstructions(IPreservedFieldTable preserved, IWordD
                 : $" {keyword} ";
         }
 
+        if (_recordControls.FirstOrDefault(control => control.Kind == run.Field).Keyword is { } control)
+            return run.Field is TextFieldKind.MergeNextIf or TextFieldKind.MergeSkipIf
+                ? argument is { Length: > 0 } ? $" {control} {WordCondition(argument)} " : null
+                : $" {control} ";
         if (string.IsNullOrEmpty(argument) && run.Field is not TextFieldKind.Chapter) return null;
         return run.Field switch
         {
@@ -129,6 +142,11 @@ public sealed class DocxFieldInstructions(IPreservedFieldTable preserved, IWordD
             "DOCVARIABLE" when argument is not null => new DocxField(TextFieldKind.Variable, argument),
             "SET" when argument is not null => new DocxField(TextFieldKind.VariableSet, argument, new FieldDetail { Format = words.Count > 2 ? words[2].Text : string.Empty }),
             "IF" when words.Count >= 4 => Conditional(words),
+            "NEXT" => new DocxField(TextFieldKind.MergeNext, null),
+            "MERGEREC" => new DocxField(TextFieldKind.MergeRecord, null),
+            "MERGESEQ" => new DocxField(TextFieldKind.MergeSequence, null),
+            "NEXTIF" when words.Count >= 2 => new DocxField(TextFieldKind.MergeNextIf, RecordCondition(words)),
+            "SKIPIF" when words.Count >= 2 => new DocxField(TextFieldKind.MergeSkipIf, RecordCondition(words)),
             "DOCPROPERTY" when argument is not null => BuiltInProperty(argument) is { } builtIn ? new DocxField(builtIn, null) : new DocxField(TextFieldKind.CustomProperty, argument),
             "MERGEFIELD" when argument is not null => new DocxField(TextFieldKind.Database, argument, Affixes(words)),
             "CITATION" when argument is not null => new DocxField(TextFieldKind.Citation, argument),
@@ -389,6 +407,9 @@ public sealed class DocxFieldInstructions(IPreservedFieldTable preserved, IWordD
         return new DocxField(TextFieldKind.ConditionalText, OurCondition(condition), new FieldDetail { WhenTrue = words[^2].Text, WhenFalse = words[^1].Text });
     }
 
+    private string RecordCondition(IReadOnlyList<(string Text, bool Quoted)> words) =>
+        OurCondition(string.Join(' ', words.Skip(1).Where(word => word.Quoted || !word.Text.StartsWith('\\')).Select(word => word.Quoted ? Quote(word.Text) : word.Text)));
+
     private string WordCondition(string condition) => condition.Replace("==", "=", StringComparison.Ordinal).Replace("!=", "<>", StringComparison.Ordinal);
 
     private string OurCondition(string condition)
@@ -468,7 +489,7 @@ public sealed class DocxFieldInstructions(IPreservedFieldTable preserved, IWordD
     public DocxResolvedInstruction Resolve(string instruction, IReadOnlyList<DocxNestedField> nested)
     {
         if (nested.Count == 0 || instruction.IndexOf(NestedOpen) < 0) return new DocxResolvedInstruction(instruction, false);
-        var conditional = Split(instruction) is { Count: > 0 } words && words[0].Text.Equals("IF", StringComparison.OrdinalIgnoreCase);
+        var conditional = Split(instruction) is { Count: > 0 } words && words[0].Text.ToUpperInvariant() is "IF" or "SKIPIF" or "NEXTIF";
         var lossy = false;
         var builder = new StringBuilder();
         var quoted = false;
@@ -553,9 +574,10 @@ public sealed class DocxFieldInstructions(IPreservedFieldTable preserved, IWordD
 
     public IReadOnlyList<DocxInstructionPart>? Composite(TextRun run, IReadOnlyDictionary<string, string> userVariables, Func<string, bool> referenced)
     {
-        if (run.Field != TextFieldKind.ConditionalText || run.FieldArgument is not { Length: > 0 } argument) return null;
+        if (run.Field is not (TextFieldKind.ConditionalText or TextFieldKind.MergeNextIf or TextFieldKind.MergeSkipIf) || run.FieldArgument is not { Length: > 0 } argument) return null;
         var condition = WordCondition(argument);
-        var parts = new List<DocxInstructionPart> { new(" IF ") };
+        var keyword = run.Field == TextFieldKind.ConditionalText ? "IF" : _recordControls.First(control => control.Kind == run.Field).Keyword;
+        var parts = new List<DocxInstructionPart> { new($" {keyword} ") };
         var nested = false;
         var plain = new StringBuilder();
         var i = 0;
@@ -590,7 +612,9 @@ public sealed class DocxFieldInstructions(IPreservedFieldTable preserved, IWordD
             i++;
         }
         if (!nested) return null;
-        plain.Append(' ').Append(Quote(run.FieldDetail?.WhenTrue ?? string.Empty)).Append(' ').Append(Quote(run.FieldDetail?.WhenFalse ?? string.Empty)).Append(' ');
+        if (run.Field == TextFieldKind.ConditionalText)
+            plain.Append(' ').Append(Quote(run.FieldDetail?.WhenTrue ?? string.Empty)).Append(' ').Append(Quote(run.FieldDetail?.WhenFalse ?? string.Empty));
+        plain.Append(' ');
         parts.Add(new DocxInstructionPart(plain.ToString()));
         return parts;
     }

@@ -8,8 +8,10 @@ using S = DocumentFormat.OpenXml.Spreadsheet;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal sealed class ChartDataWorkbook
+internal sealed class ChartDataWorkbook(IOpenXmlCharacterGuard? characters = null)
 {
+    private readonly IOpenXmlCharacterGuard _characters = characters ?? new OpenXmlCharacterGuard();
+
     public const string SheetName = "Sheet1";
 
     private static readonly HashSet<ChartType> CategoryTypes =
@@ -39,6 +41,7 @@ internal sealed class ChartDataWorkbook
     private void Write(Stream stream, ChartData data)
     {
         using var document = DocumentFormat.OpenXml.Packaging.SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook);
+        _characters.Watch(document);
         var workbook = document.AddWorkbookPart();
         var sheetPart = workbook.AddNewPart<WorksheetPart>();
         var rows = new S.SheetData();

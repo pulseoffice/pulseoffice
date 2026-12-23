@@ -64,6 +64,7 @@ public sealed class ShowControls : Border
                 Button(InterfaceGlyphs.ChevronLeft, "deck.presenter.previousStep", _show.Previous),
                 Button(InterfaceGlyphs.ChevronRight, "deck.presenter.nextStep", _show.Next),
                 Tool(ShowPointer.Pen, InterfaceGlyphs.Pen, "deck.show.pen"),
+                Tool(ShowPointer.Highlighter, InterfaceGlyphs.Highlighter, "deck.show.highlighter"),
                 Tool(ShowPointer.Laser, InterfaceGlyphs.Pointer, "deck.show.laser"),
                 slides,
                 Button(InterfaceGlyphs.BlackScreen, "deck.show.black", _show.ToggleBlack),
@@ -124,6 +125,7 @@ public sealed class ShowControls : Border
         menu.Items.Add(all);
         menu.Items.Add(new Separator());
         menu.Items.Add(Checked("deck.show.pen", _pointer.Tool == ShowPointer.Pen, () => _pointer.Choose(ShowPointer.Pen), "P"));
+        menu.Items.Add(Checked("deck.show.highlighter", _pointer.Tool == ShowPointer.Highlighter, () => _pointer.Choose(ShowPointer.Highlighter), "I"));
         menu.Items.Add(Checked("deck.show.laser", _pointer.Tool == ShowPointer.Laser, () => _pointer.Choose(ShowPointer.Laser), "L"));
         var erase = Item("deck.show.erase", _pointer.Erase, "E");
         erase.IsEnabled = _pointer.Ink.Children.Count > 0;

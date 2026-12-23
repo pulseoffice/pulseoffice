@@ -5,15 +5,16 @@ namespace PulseOffice.Sheets.Printing;
 
 public interface ISheetPrintOptionsFactory
 {
-    IReadOnlyList<SheetPrintOptions> For(Workbook workbook, Worksheet sheet, string documentName, IReadOnlyList<CellRange?>? chosen = null);
+    IReadOnlyList<SheetPrintOptions> For(Workbook workbook, Worksheet sheet, PrintedDocumentName documentName, IReadOnlyList<CellRange?>? chosen = null);
 }
 
 public sealed class SheetPrintOptionsFactory : ISheetPrintOptionsFactory
 {
-    public IReadOnlyList<SheetPrintOptions> For(Workbook workbook, Worksheet sheet, string documentName, IReadOnlyList<CellRange?>? chosen = null)
+    public IReadOnlyList<SheetPrintOptions> For(Workbook workbook, Worksheet sheet, PrintedDocumentName documentName, IReadOnlyList<CellRange?>? chosen = null)
     {
         ArgumentNullException.ThrowIfNull(workbook);
         ArgumentNullException.ThrowIfNull(sheet);
+        ArgumentNullException.ThrowIfNull(documentName);
 
         var setup = workbook.PageStyles.For(sheet).Setup;
         var areas = chosen ?? (sheet.PrintRanges.Count > 0
@@ -28,7 +29,8 @@ public sealed class SheetPrintOptionsFactory : ISheetPrintOptionsFactory
             RepeatedColumnRange = Slice(sheet.PrintTitleColumns),
             RowBreaks = sheet.RowBreaks,
             ColumnBreaks = sheet.ColumnBreaks,
-            DocumentName = documentName,
+            DocumentName = documentName.Name,
+            DocumentFolder = documentName.Folder,
         }).ToList();
     }
 

@@ -42,6 +42,11 @@ internal sealed class OdtFieldTable(OdtPreservedFields preserved, PulseOffice.Fo
         new(TextFieldKind.HiddenParagraph, Text + "hidden-paragraph", Text + "condition", []),
         new(TextFieldKind.CustomProperty, Text + "user-defined", Text + "name", []),
         new(TextFieldKind.Database, Text + "database-display", Text + "column-name", []),
+        new(TextFieldKind.MergeNextIf, Text + "database-next", Text + "condition", []),
+        new(TextFieldKind.MergeNext, Text + "database-next", null, [new XAttribute(Text + "condition", "ooow:true")]),
+        new(TextFieldKind.MergeRecord, Text + "database-row-number", null, [new XAttribute(Style + "num-format", "1")]),
+        new(TextFieldKind.MergeSkipIf, OdtNamespaces.Pulse + "merge-skip-if", Text + "condition", []),
+        new(TextFieldKind.MergeSequence, OdtNamespaces.Pulse + "merge-sequence", null, []),
         new(TextFieldKind.Sequence, Text + "sequence", Text + "name", [new XAttribute(Style + "num-format", "1")]),
         new(TextFieldKind.Chapter, Text + "chapter", Text + "display", [new XAttribute(Text + "outline-level", "1")]),
         new(TextFieldKind.Author, Text + "author-name", null, []),
@@ -75,18 +80,21 @@ internal sealed class OdtFieldTable(OdtPreservedFields preserved, PulseOffice.Fo
         if (entry is null) return kind == TextFieldKind.Citation ? Citation(run, shown, document) : null;
         var element = new XElement(kind == TextFieldKind.Variable && argument is not null && !document.Variables.ContainsKey(argument) ? Text + "variable-get" : entry.Element,
             entry.Fixed.Select(attribute => new XAttribute(attribute)));
-        if (entry.Argument is { } name && argument is not null) element.SetAttributeValue(name, kind is TextFieldKind.ConditionalText or TextFieldKind.HiddenText or TextFieldKind.HiddenParagraph ? "ooow:" + argument : argument);
+        if (entry.Argument is { } name && argument is not null) element.SetAttributeValue(name, Conditioned(kind) ? "ooow:" + argument : argument);
         else if (argument is not null) element.SetAttributeValue(Pt + "argument", argument);
         if (kind == TextFieldKind.Chapter && argument is null) element.SetAttributeValue(Text + "display", "name");
         if (kind == TextFieldKind.Sequence && argument is { Length: > 0 }) element.SetAttributeValue(Text + "formula", "ooow:" + argument + "+1");
         if (kind == TextFieldKind.Sequence && run.FieldDetail?.Format is { Length: > 0 } reference) element.SetAttributeValue(Text + "ref-name", reference);
         if (kind == TextFieldKind.Bookmark && argument is not null && session.IsSequenceReference(argument, SequenceReferences) && !HasBookmark(document, argument))
             element.Name = Text + "sequence-ref";
-        if (kind == TextFieldKind.Database) Database(element, document.MergeSource);
+        if (kind is TextFieldKind.Database or TextFieldKind.MergeNext or TextFieldKind.MergeNextIf or TextFieldKind.MergeRecord) Database(element, document.MergeSource);
         Detail(element, run, shown, session);
-        if (kind != TextFieldKind.HiddenParagraph) AddShown(element, shown);
+        if (kind is not (TextFieldKind.HiddenParagraph or TextFieldKind.MergeNext or TextFieldKind.MergeNextIf or TextFieldKind.MergeSkipIf)) AddShown(element, shown);
         return element;
     }
+
+    private bool Conditioned(TextFieldKind kind) =>
+        kind is TextFieldKind.ConditionalText or TextFieldKind.HiddenText or TextFieldKind.HiddenParagraph or TextFieldKind.MergeNextIf or TextFieldKind.MergeSkipIf;
 
     private readonly TokenMap<PulseOffice.Documents.Fields.MergeCommandType> _commandTypes = new(PulseOffice.Documents.Fields.MergeCommandType.Table, "table",
         (PulseOffice.Documents.Fields.MergeCommandType.Table, "table"), (PulseOffice.Documents.Fields.MergeCommandType.Query, "query"), (PulseOffice.Documents.Fields.MergeCommandType.Command, "command"));
@@ -242,8 +250,13 @@ internal sealed class OdtFieldTable(OdtPreservedFields preserved, PulseOffice.Fo
         var argumentName = entry?.Argument ?? (kind is TextFieldKind.Variable ? Text + "name" : kind is TextFieldKind.Bookmark ? Text + "ref-name" : null);
         var argument = (string?)element.Attribute(Pt + "argument") ?? (argumentName is null ? null : (string?)element.Attribute(argumentName));
         if (kind == TextFieldKind.Chapter && (string?)element.Attribute(Pt + "argument") is null && argument == "name") argument = null;
-        if (kind is TextFieldKind.ConditionalText or TextFieldKind.HiddenText or TextFieldKind.HiddenParagraph && argument is not null) argument = Unprefixed(argument);
-        if (kind == TextFieldKind.Database) ReadDatabase(element, document);
+        if (Conditioned(kind.Value) && argument is not null) argument = Unprefixed(argument);
+        if (kind == TextFieldKind.MergeNextIf && (string.IsNullOrWhiteSpace(argument) || argument.Trim().Equals("true", StringComparison.OrdinalIgnoreCase)))
+        {
+            kind = TextFieldKind.MergeNext;
+            argument = null;
+        }
+        if (kind is TextFieldKind.Database or TextFieldKind.MergeNext or TextFieldKind.MergeNextIf or TextFieldKind.MergeRecord) ReadDatabase(element, document);
         return new OdtFieldRead(kind.Value, argument, ReadDetail(element, kind.Value, data));
     }
 

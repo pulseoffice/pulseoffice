@@ -53,6 +53,8 @@ public sealed class PresentationWindow : Window, IShowSteering
 
     public event EventHandler<IReadOnlyDictionary<string, int>>? RehearsalFinished;
 
+    public event EventHandler<IReadOnlyDictionary<string, IReadOnlyList<ShowInkStroke>>>? InkFinished;
+
     private IReadOnlyList<Slide> Playlist => _controller.Slides;
 
     public void FinishStep() => _animator.Finish();
@@ -74,7 +76,7 @@ public sealed class PresentationWindow : Window, IShowSteering
     private readonly Action<Slide, SlideElement>? _controlChanged;
     private readonly Func<string, Task>? _runMacro;
     private readonly IShowMessages? _messages;
-    private readonly Action<string, bool>? _linkFailed;
+    private readonly ShowLinkTargets _links;
 
     private readonly ShowMediaStage _media;
     private readonly ShowStepPlayer _steps;
@@ -100,8 +102,10 @@ public sealed class PresentationWindow : Window, IShowSteering
         _controlChanged = options.ControlChanged;
         _runMacro = options.RunMacro;
         _messages = options.Messages;
-        _linkFailed = options.LinkFailed;
-        _pointer = new ShowPointerTools(new SolidColorBrush(ParseColor(options.PenColor)));
+        _links = new ShowLinkTargets(this, deck, options.LinkFailed);
+        var pen = ParseColor(options.PenColor);
+        _pointer = new ShowPointerTools(new ShowInkPen(pen, $"#{pen.R:X2}{pen.G:X2}{pen.B:X2}"),
+            InkPoint, InkScale);
         _pointer.Changed += (_, _) => Cursor = _pointer.Cursor;
         _caption = new ShowCurtainCaption(_endMessage, options.EndOfShowText, options.Texts?["deck.present.pauseCountdown"]);
         _curtain.Child = _endMessage;
@@ -329,6 +333,9 @@ public sealed class PresentationWindow : Window, IShowSteering
             case Key.L:
                 _pointer.Choose(ShowPointer.Laser);
                 break;
+            case Key.I:
+                _pointer.Choose(ShowPointer.Highlighter);
+                break;
             case Key.E:
                 _pointer.Erase();
                 break;
@@ -532,7 +539,7 @@ public sealed class PresentationWindow : Window, IShowSteering
         var element = _front.ElementAt(point);
 
         if (element is ObjectElement { Content: PulseOffice.Drawing.Assets.RasterImageObject { Map.IsEmpty: false } image }
-            && MapTarget(image, _front.BoundsOf(element), point) is { } mapped && Follow(mapped))
+            && _links.MapTarget(image, _front.BoundsOf(element), point) is { } mapped && Follow(mapped))
         {
             e.Handled = true;
             return;
@@ -602,19 +609,6 @@ public sealed class PresentationWindow : Window, IShowSteering
         tips.Show(this, _pointer.Tool == ShowPointer.Laser || _animator.IsRunning ? null : _deckLinkTips?.At(_front, point));
     }
 
-    private InteractiveAction? MapTarget(PulseOffice.Drawing.Assets.RasterImageObject image, Rect bounds, Point point)
-    {
-        if (bounds.Width <= 0 || bounds.Height <= 0) return null;
-        if (image.Map.At((point.X - bounds.X) / bounds.Width, (point.Y - bounds.Y) / bounds.Height) is not { Target.Length: > 0 } area) return null;
-
-        if (!area.Target.StartsWith('#'))
-            return new InteractiveAction { TargetId = image.Id, Kind = InteractionKind.Hyperlink, Reference = area.Target };
-
-        var name = area.Target[1..];
-        var slide = _deck.Slides.FirstOrDefault(candidate => candidate.Id == name || candidate.Name == name);
-        return slide is null ? null : new InteractiveAction { TargetId = image.Id, Kind = InteractionKind.GoToSlide, Reference = slide.Id };
-    }
-
     private bool Follow(InteractiveAction action)
     {
         if (action.Kind != InteractionKind.PlaySound) _media.PlaySound(action.SoundPath, loop: false);
@@ -641,29 +635,11 @@ public sealed class PresentationWindow : Window, IShowSteering
                     var name = local[1..];
                     return GoToSlide(slide => slide.Id == name || slide.Name == name);
                 }
-                if (action.Reference is { Length: > 0 } url && Uri.TryCreate(url, UriKind.Absolute, out var uri)
-                    && uri.Scheme is "http" or "https" or "mailto")
-                    _ = LaunchAsync(url, uri);
-                else _linkFailed?.Invoke(action.Reference ?? string.Empty, false);
+                _links.Open(action.Reference);
                 return true;
             default:
                 return false;
         }
-    }
-
-    private async Task LaunchAsync(string address, Uri uri)
-    {
-        bool opened;
-        try
-        {
-            opened = await Launcher.LaunchUriAsync(uri).ConfigureAwait(true);
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            opened = false;
-        }
-
-        if (!opened) _linkFailed?.Invoke(address, true);
     }
 
     private bool GoToSlide(Func<Slide, bool> wanted)
@@ -792,6 +768,17 @@ public sealed class PresentationWindow : Window, IShowSteering
         }
     }
 
+    private PulseOffice.Foundation.Units.DocumentPoint? InkPoint(Point at) =>
+        _stage.TranslatePoint(at, _front) is { } local ? _front.SlidePointAt(local) : null;
+
+    private double InkScale() => _front.Scale;
+
+    private Dictionary<string, IReadOnlyList<ShowInkStroke>> InkBySlide() =>
+        _pointer.Strokes()
+            .Where(entry => entry.Key >= 0 && entry.Key < Playlist.Count)
+            .GroupBy(entry => Playlist[entry.Key].Id, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => (IReadOnlyList<ShowInkStroke>)[.. group.SelectMany(entry => entry.Value)], StringComparer.Ordinal);
+
     protected override void OnClosed(EventArgs e)
     {
         _messages?.Close();
@@ -802,6 +789,7 @@ public sealed class PresentationWindow : Window, IShowSteering
         _loopClock.Stop();
 
         if (_rehearse) RehearsalFinished?.Invoke(this, _rehearsal.Finish());
+        if (InkBySlide() is { Count: > 0 } ink) InkFinished?.Invoke(this, ink);
 
         base.OnClosed(e);
     }

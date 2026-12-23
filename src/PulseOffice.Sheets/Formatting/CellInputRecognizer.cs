@@ -114,6 +114,20 @@ public sealed class CellInputRecognizer(ISpreadsheetLocale locale, ISystemDateCo
 
     private RecognizedInput? Currency(string text, CultureInfo culture)
     {
+        var (negated, signless) = text switch
+        {
+            ['(', .. var inner, ')'] => (true, inner.Trim()),
+            ['-', .. var inner] => (true, inner.TrimStart()),
+            ['+', .. var inner] => (false, inner.TrimStart()),
+            _ => (false, text),
+        };
+        if (!ReferenceEquals(signless, text) && SignedCurrency(signless, culture) is { Value: var value } unsigned)
+            return value.AsNumber() < 0 ? null : unsigned with { Value = CellValue.Number(negated ? -value.AsNumber() : value.AsNumber()) };
+        return SignedCurrency(text, culture);
+    }
+
+    private RecognizedInput? SignedCurrency(string text, CultureInfo culture)
+    {
         foreach (var symbol in new[] { culture.NumberFormat.CurrencySymbol, Euro }.Distinct())
         {
             if (symbol.Length == 0) continue;

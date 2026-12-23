@@ -10,8 +10,21 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.DataDialogs;
 
-public sealed class LedgerDialogKit(ITextCatalog texts, IIconCatalog icons, IHelpTextSplitter splitter)
+public sealed class LedgerDialogKit(ITextCatalog texts, IIconCatalog icons, IHelpTextSplitter splitter,
+    PulseOffice.Sheets.Formatting.ISpreadsheetLocale? locale = null, PulseOffice.Sheets.Formatting.ICellInputRecognizer? numbers = null)
 {
+    private readonly PulseOffice.Sheets.Formatting.ISpreadsheetLocale _locale = locale ?? new PulseOffice.Sheets.Formatting.SystemSpreadsheetLocale();
+    private readonly PulseOffice.Sheets.Formatting.ICellInputRecognizer _numbers = numbers ?? new PulseOffice.Sheets.Formatting.CellInputRecognizer(locale ?? new PulseOffice.Sheets.Formatting.SystemSpreadsheetLocale());
+
+    public string ShowNumber(double value) => value.ToString(_locale.Culture);
+
+    public double? ReadNumber(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        var recognized = _numbers.Recognize(text, _locale.Culture).Value;
+        return recognized.Kind == PulseOffice.Sheets.Values.ValueKind.Number && double.IsFinite(recognized.AsNumber()) ? recognized.AsNumber() : null;
+    }
+
     public ITextCatalog Texts { get; } = texts;
 
     public IIconCatalog Icons { get; } = icons;

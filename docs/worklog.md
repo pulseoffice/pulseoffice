@@ -20319,3 +20319,140 @@ The join run failed seven tests; causes and fixes:
 - `PasteOptionsOfferTests`: round 389 moved the button with a translation instead of a margin on purpose. The theme
   animates `RenderTransform`, so the test checks `Spot` and the base (target) translation, both at the pasted content's
   bottom-right corner plus 2 px.
+
+## Round 390 (2026-12-23)
+Ledger fixes from audit 390.
+- Lone surrogates (390-5, serious): one shared rule, `IXmlTextCharacters` (Foundation), keeps surrogate pairs, replaces
+  an unpaired surrogate with U+FFFD and drops other characters XML cannot carry. XLSX escapes an unpaired surrogate as
+  `_xDE00_` (as Excel does, so it reads back exactly): `OoxmlTextEscape` now asks the rule instead of skipping every
+  surrogate. Every DOCX, PPTX and XLSX package is watched by `OpenXmlCharacterGuard`, which cleans each part when the
+  SDK raises its `Saving` event (explicit saves and the final autosave alike) and the streamed sheet rows; ODF's
+  `XmlCharacterFilter`, HTML, EPUB and PDF metadata use the same rule, so ODS no longer drops the unit silently. CSV
+  and RTF already wrote it safely (encoder replacement, `\u` escapes).
+- Scenarios with changing cells that are not one rectangle (390-6, serious): `Scenario.Areas` lists the changing areas
+  (`Range` stays their enclosing box); showing a scenario touches only cells inside the areas, capture and update work
+  on the areas, structure edits move each area. XLSX input cells read as one area when they fill their box, otherwise
+  one area per cell; ODS writes and reads `table:scenario-ranges` as a list.
+- VALUE (390-1) reads dates through the same reader as DATEVALUE and cell input, guarded by the same "looks like a
+  date" test as `TryReadValue`, so "5/3/2026" and "5 marzo 2026" work in Italian and "1,23" stays an error in English.
+- Negative currency (390-9): a sign or parentheses around the symbol ("-€ 5,00", "(€ 5,00)") is recognised by
+  `CellInputRecognizer`, so typing and pasting both get it.
+- Locale tags (390-2): `NumberFormatLocaleTag` reads the LCID of `[$-409]` and `[$€-410]`; `FormatSection.Locale` makes
+  month names, day names and AM/PM render in that language.
+- &Z (390-3): `PageContext.DocumentFolder`, filled from `PrintedDocumentName` (name and folder of the saved file) through
+  the Ledger print builder and options; &Z prints the folder, &F the name.
+- Command search (390-4): keywords for Multiple operations (data table), Scenarios and Solver in the five languages.
+- Dialog numbers (390-7): `LedgerDialogKit` reads and shows numbers with the interface spreadsheet locale through
+  `ICellInputRecognizer` (grouped numbers, percent, currency); goal seek shows a bad target under its own field and keeps
+  the preview.
+- XLSX outline (390-8): `sheetFormatPr` carries `outlineLevelRow`/`outlineLevelCol`, and the summary row or column next
+  to a collapsed group carries `collapsed`, following the summary-below/right settings.
+- Tests (written, not run): Round390UnpairedSurrogateTests, Round390UnpairedSurrogateTextTests, Round390ScenarioAreasTests,
+  Round390ScenarioAreasFileTests, Round390LocaleReadingTests, Round390NegativeCurrencyTests, Round390FilePathFieldTests,
+  Round390DocumentFolderTests, Round390WhatIfKeywordsTests, Round390DialogNumbersTests, Round390OutlineAttributesTests.
+## Round 391 (2026-12-23): Folio mail merge, labels, forms-only commands, organization properties
+
+Fixes for the findings of the Folio audit round 391.
+- 391-1 Word numeric pictures (`\#`) were handed to `decimal.ToString`, where `.` is always the decimal point, so
+  `#.##0,00` gave `1234,50000`. `IWordNumberPictures` (Documents.Fields, injected into `MergeValueFormat`) now formats
+  numbers the Word way: the picture is read with the document culture's decimal and group separators, `0` `#` `x`
+  placeholders (`x` drops digits to its left and rounds on its right), sign placeholders `-` and `+`, quoted
+  literals and positive;negative;zero sections.
+- 391-2 A command refused by an effect guard left its own step on the redo stack (and the earlier redo steps were lost
+  when it pushed). `UndoStack.Mark()` captures the state point and the redo steps before the command; the shared
+  `IHistoryReversal` undoes (or redoes) back to the mark and `RestoreRedo` gives back the redo steps found, for Folio's
+  and Ledger's guards alike.
+- 391-3 Under forms-only protection, commands that cannot act ran their dialogs and were refused afterwards.
+  `FolioEditGate.FormBlocks()` (forms only and the selection is not inside a fillable control) is part of
+  `ContentLocked`, so every editing command is disabled outside controls; the new `Structure(id)` command kind
+  (envelope, breaks and the break dialog, sections, table, pictures, object insertions) is disabled under forms-only
+  protection everywhere. Both give the reason `folio.protect.formsOnly.unavailable`.
+- 391-4 Labels: `folio.mailMerge.labels` (Tools > Mail merge > Labels…) builds a new document from a label sheet
+  (`ILabelSheets`, shared data: Avery L7160, L7161, L7163, L7165, 5160, 5163, 5371, generic A4 3 × 8 and 2 × 7,
+  A4 business cards, or a custom size with pitch and margins): page size and margins from the sheet, a borderless table
+  with exact row heights and gap columns or rows for the pitch, a full page or a single label at a row and column.
+  Text written as `«Column»` becomes a merge field (`IMergeFieldText`, shared with the envelope); with merge on, every
+  label after the first starts with a NEXT field, and the new document carries the template's merge source and
+  records, so the normal merge fills one record per label in both formats. The envelope addressee takes merge fields
+  the same way.
+- 391-5 Record-control fields are model fields now: `TextFieldKind.MergeNext`, `MergeNextIf`, `MergeSkipIf`,
+  `MergeRecord`, `MergeSequence`. DOCX reads and writes NEXT, NEXTIF, SKIPIF (nested MERGEFIELDs in the condition
+  are resolved as for IF), MERGEREC and MERGESEQ; ODT maps NEXT and NEXTIF to `text:database-next` (with
+  `text:condition`), MERGEREC to `text:database-row-number`, and SKIPIF and MERGESEQ, which ODF has no element for,
+  to our `pt:merge-skip-if` and `pt:merge-sequence`. The merge engine walks a letter with a cursor over the chosen
+  records: NEXT and a true NEXTIF move to the next record inside the letter, a true SKIPIF drops the letter, MERGEREC
+  and MERGESEQ give record number and merged-letter number; `IMailMergeEngine.Letters` serves the single document, the
+  PDF and the one-file-per-record outputs, and the done message counts letters. The preview follows NEXT and NEXTIF
+  inside the page. The merged output carries none of these fields.
+- 391-6 `DocumentProperties` has Company, Manager, Category and ContentStatus: OOXML core (`cp:category`,
+  `cp:contentStatus`) and app.xml (`Company`, `Manager`) for all three modules; ODF stores them as `meta:user-defined`
+  of those names, as the reference suite does, and reads them back into the model; DOCPROPERTY Company, Manager,
+  Category and ContentStatus resolve to them; the Properties dialog shows them and auto-redaction clears them.
+- Tests: `Round391MailMergeTests` (Documents), `Round391MergeRecordFieldTests` (OpenXml: DOCX and ODT round trips of
+  record fields and of the organization properties), `Round391RefusedStepTests` (Document.Commands),
+  `Round391FormsOnlyCommandTests` (Documents.UI).
+## Round 392 (2026-12-23): Deck fixes
+- Rotated PPTX connectors (392-1, serious): the round 388 fix baked the rotation into path and bounds in
+  `DeckConnectionShapeReader`, but every placed object then passed through `PptxElementRotation.Read`, which read
+  `a:xfrm/@rot` again and turned the connector a second time (drawn turned on slides never visited, saved with `rot`
+  over an already turned path). `PptxElementRotation.Read` now leaves connectors at 0. Test through a whole package read
+  and save.
+- Rehearse timings (392-2): `RehearsalTimeline.Record` overwrote a slide's time on every visit; it now adds visits, so
+  the summary equals the on-screen total. The summary also uses its one-slide text.
+- Notes and the ribbon (392-4): the live run showed the cause: `ShellWindow` gives focus back to the document before
+  running a ribbon command, and `DeckView.FocusDocument` focused the slide canvas, which is no text-editing companion,
+  so the notes field dropped its target and the command was "not applicable"; later keys went to the canvas. While the
+  notes field is the text target, `FocusDocument` now focuses it again with its kept selection. Test: a composed shell,
+  a real mouse click on the ribbon's bullets button.
+- Slide show ink (392-3): a highlighter (I key, show controls, show menu and presenter view; wide translucent yellow
+  stroke) beside pen and laser. `ShowPointerTools` records every stroke in slide coordinates per playlist position;
+  when a show or rehearsal with ink ends, a prompt offers to keep it, and `DeckShowActions.KeepShowInk` adds the strokes
+  as open freeform drawings (`ShowInkShapes`) in one undo step; freeforms already cross PPTX (custom geometry, line
+  alpha) and ODP (`draw:path`, `svg:stroke-opacity`). Texts in the five languages.
+- Tests: Round392RotatedConnectorPackageTests, Round392RehearsalTimelineTests, Round392NotesRibbonFocusTests,
+  Round392ShowInkTests, Round392ShowInkFormatsTests; `RehearsalTimelineTests.LastRecordWinsForTheSameSlide` removed (the
+  behaviour changed on purpose).
+## Round 393 (2026-12-23), cross-cutting fixes
+
+- 393-1 (medium), Windows startup stall in "Services" and slow first start after an install or update (measured on the
+  Windows VM: Avalonia set-up 54 s and Services 153 s on a freshly unpacked build, with the on-access scanner busier
+  than the app). A stalled step left no log line: a step was logged only when the next one began. Now every step logs
+  its start (`WeightedStartupProgress`); `BuildServices` logs its thread, the registration count and time, the provider
+  build time and the assemblies loaded during the stage; `StartupWatchdog` (a decorator of `IStartupProgress` on its own
+  background thread, not the pool) logs every 10 s while a step is unfinished the step, its elapsed time, whether the
+  interface thread answered a probe posted to it, busy and queued pool work and the loaded assembly count. Reduction:
+  the app builds its provider with `ServiceConfiguration.StartupProviderOptions` (`ValidateOnBuild` off, scopes still
+  validated), so building no longer walks every registration's constructor and loads every assembly they name before
+  the first window; the composition tests keep `ProviderOptions` with full validation, so a broken registration still
+  fails a test. Deferring whole module compositions was not done: the command stages register every module's commands
+  for the ribbon and menus of the first window. The Windows cause of the 40-minute stall remains to be read from the
+  new log on the VM. Tests: `Round393StartupWatchdogTests`.
+- 393-2 (minor), recovery reactivated a stale document: `TabOrder` and `Active` were written only with a snapshot.
+  `IDocumentRecovery.RefreshPlacementsAsync` rewrites only the `.json` manifests whose place changed (queued behind
+  snapshots), and `AutosaveCoordinator` calls it, coalesced on the dispatcher, on active-document, move, open and close
+  events of every workspace. Tests: `Round393RecoveryPlacementTests`.
+- 393-3 (cosmetic), the PDF/A option said "PDF/A-2b" while a tagged export is 2a: the label now says "PDF/A-2" and the
+  note names both levels, in the five languages. Tests: `Round393PdfArchiveLabelTests`.
+
+## Join of rounds 390-393: fixes of the join run (2026-12-23)
+
+- Merge number pictures: `MergeValueFormat` parsed "1234.5" with the Italian culture, where the point is the group
+  separator, and got 12345. A value is now read with the document culture without group separators, then with them only
+  when they fall every three digits, then invariantly; "1.234" stays a thousand in Italian.
+- Single label test: label sheets with gaps put spacer rows and columns in the table, so the label at row 2, column 3
+  sits in cell (2, 4) of a sheet with column gaps. The product was right; the test now derives the cell from the sheet.
+- ODT record fields: round 391 mapped `text:database-next` and `text:database-row-number`, but the preserved-field list
+  still claimed them first, so they came back as preserved fields. Removed from that list.
+- HTML and RTF writers read only `Runs`, so a paragraph holding plain text without runs was written empty (the lone
+  surrogate test showed it); both now use `EffectiveRuns()`.
+- Services built in fields (round 390's character rule): `PdfArchiveParts`, `EpubPackageWriter`, `HtmlPageRenderer`,
+  `ChartDataWorkbook` and `SheetDataSection` take the rule as an optional constructor parameter; the OOXML writers
+  build their guard in the constructor with the rest of their graph.
+- Line ceiling: link targets of the slide show (image-map targets, opening addresses, failure report) moved from
+  `PresentationWindow` to `ShowLinkTargets`; `RichTextField.FocusKeepingSelection` replaces the focus code
+  `DeckView.FocusDocument` gained in round 392.
+- Tests: Round390 path tests use `TestTemp.Root`; `Round393StartupWatchdogTests` joins the headless collection; the
+  round 392 PPTX tests rewind their streams before reading; the notes ribbon test refreshes the window surfaces after
+  focusing the notes, as `App` does on every deck context change (headless tests do not build `App`).
+- Density (Touch): the find panel's "Special" button carried a "▾" text glyph whose fallback font made it 42 px beside
+  40 px buttons; the chevron is now the shared `InterfaceGlyphs.ChevronDown` icon and the texts lost the glyph.

@@ -56,22 +56,22 @@ public sealed class LedgerProtectionGuard(
         return false;
     }
 
-    private void Refuse(PulseOffice.Document.Commands.UndoStack history, object? statePoint, PulseOffice.Document.Commands.IHistoryReversal move, string key)
+    private void Refuse(PulseOffice.Document.Commands.UndoStack history, PulseOffice.Document.Commands.UndoStackMark mark, PulseOffice.Document.Commands.IHistoryReversal move, string key)
     {
-        move.Revert(history, statePoint);
+        move.Revert(history, mark);
         context.RequestRefresh();
         status.Report(texts[key], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
     }
 
     private sealed class Check(LedgerProtectionGuard guard, Workbook workbook, Worksheet sheet, ProtectedState before, PulseOffice.Document.Commands.UndoStack history, PulseOffice.Document.Commands.IHistoryReversal move) : ICommandEffectCheck
     {
-        private readonly object? _statePoint = history.StatePoint;
+        private readonly PulseOffice.Document.Commands.UndoStackMark _mark = history.Mark();
 
         public bool Finish()
         {
-            if (ReferenceEquals(history.StatePoint, _statePoint)) return false;
+            if (ReferenceEquals(history.StatePoint, _mark.StatePoint)) return false;
             if (Violation(workbook, sheet, before) is not { } key) return false;
-            guard.Refuse(history, _statePoint, move, key);
+            guard.Refuse(history, _mark, move, key);
             return true;
         }
     }

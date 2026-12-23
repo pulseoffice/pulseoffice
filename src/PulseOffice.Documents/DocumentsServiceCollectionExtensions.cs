@@ -61,6 +61,10 @@ public static class DocumentsServiceCollectionExtensions
         services.AddSingleton<Fields.IMergePlaceholder, Fields.GuillemetPlaceholder>();
         services.AddSingleton<Fields.IFieldValueSource, Fields.MergeFieldSource>();
         services.AddSingleton<Fields.IMailMergeEngine, Fields.MailMergeEngine>();
+        services.TryAddSingleton<Fields.IWordNumberPictures, Fields.WordNumberPictures>();
+        services.TryAddSingleton<Fields.IMergeFieldText, Fields.MergeFieldText>();
+        services.TryAddSingleton<Editing.ILabelSheets, Editing.LabelSheets>();
+        services.TryAddSingleton<Editing.ILabels, Editing.Labels>();
         services.TryAddSingleton<Fields.IMergeValueFormat, Fields.MergeValueFormat>();
         services.TryAddSingleton<Fields.IMergeRecipients, Fields.MergeRecipients>();
         services.TryAddSingleton<Fields.IMergeSelectionText, Fields.MergeSelectionText>();

@@ -101,6 +101,8 @@ internal sealed class SheetFormatSection : WorksheetSection
             CustomHeight = sheet.Layout.DefaultRowHeightManual ? true : null,
             ZeroHeight = new XlsxHiddenRowTail().Start(sheet) is null ? null : true,
             DefaultColumnWidth = context.Columns.ToCharacters(sheet.Layout.DefaultColumnWidth),
+            OutlineLevelRow = context.Outlines.Deepest(sheet.RowGroups),
+            OutlineLevelColumn = context.Outlines.Deepest(sheet.ColumnGroups),
         });
 }
 
@@ -109,9 +111,11 @@ internal sealed class ColumnsSection : WorksheetSection
     public override void Write(WorksheetPart part, Sheet sheet, XlsxWriteContext context)
     {
         var widths = sheet.Layout.ColumnWidths;
+        var collapsed = context.Outlines.CollapsedSummaries(sheet.ColumnGroups, sheet.OutlineSummary.Right).ToHashSet();
         var indexes = widths.Keys
             .Concat(sheet.ColumnGroups.SelectMany(group => Enumerable.Range(group.First, group.Count)))
             .Concat(sheet.Layout.ColumnStyles.Keys)
+            .Concat(collapsed)
             .Distinct().Order().ToList();
         if (indexes.Count == 0) return;
 
@@ -131,6 +135,7 @@ internal sealed class ColumnsSection : WorksheetSection
                 column.OutlineLevel = outline.Level;
                 if (outline.Hidden) column.Hidden = true;
             }
+            if (collapsed.Contains(index)) column.Collapsed = true;
             if (widths.TryGetValue(index, out var hidden) && hidden.Value == 0) column.Hidden = true;
             if (sheet.Layout.ColumnStyle(index) is { } styleId)
             {
@@ -153,12 +158,13 @@ internal sealed class ColumnsSection : WorksheetSection
     private bool SameAs(Column left, Column right) =>
         left.Width?.Value == right.Width?.Value && left.CustomWidth?.Value == right.CustomWidth?.Value
         && left.Hidden?.Value == right.Hidden?.Value && left.OutlineLevel?.Value == right.OutlineLevel?.Value
-        && left.Style?.Value == right.Style?.Value;
+        && left.Style?.Value == right.Style?.Value && left.Collapsed?.Value == right.Collapsed?.Value;
 }
 
-internal sealed class SheetDataSection(XlsxDataTableWriter dataTables) : WorksheetSection
+internal sealed class SheetDataSection(XlsxDataTableWriter dataTables, IOpenXmlCharacterGuard? characters = null) : WorksheetSection
 {
     private readonly XlsxHiddenRowTail _tail = new();
+    private readonly IOpenXmlCharacterGuard _characters = characters ?? new OpenXmlCharacterGuard();
 
     public override void Write(WorksheetPart part, Sheet sheet, XlsxWriteContext context) => Append(part, new SheetData());
 
@@ -166,6 +172,7 @@ internal sealed class SheetDataSection(XlsxDataTableWriter dataTables) : Workshe
     {
         if (part.UnloadRootElement() is not DocumentFormat.OpenXml.Spreadsheet.Worksheet worksheet) return;
 
+        _characters.Clean(worksheet);
         using var writer = OpenXmlWriter.Create(part);
         writer.WriteStartDocument();
         writer.WriteStartElement(worksheet, worksheet.GetAttributes(), worksheet.NamespaceDeclarations);
@@ -178,7 +185,11 @@ internal sealed class SheetDataSection(XlsxDataTableWriter dataTables) : Workshe
             }
 
             writer.WriteStartElement(new SheetData());
-            foreach (var row in Rows(sheet, context)) writer.WriteElement(row);
+            foreach (var row in Rows(sheet, context))
+            {
+                _characters.Clean(row);
+                writer.WriteElement(row);
+            }
             writer.WriteEndElement();
         }
         writer.WriteEndElement();
@@ -190,6 +201,7 @@ internal sealed class SheetDataSection(XlsxDataTableWriter dataTables) : Workshe
         var tables = dataTables.Plan(sheet);
         var sheetIndex = context.Workbook.IndexOf(sheet);
         var tail = _tail.Start(sheet);
+        var collapsed = context.Outlines.CollapsedSummaries(sheet.RowGroups, sheet.OutlineSummary.Below).ToHashSet();
         var rows = cells.Rows
             .Concat(_tail.WrittenHeightRows(sheet, tail))
             .Concat(sheet.Layout.AutomaticRowHeights.Keys)
@@ -197,6 +209,7 @@ internal sealed class SheetDataSection(XlsxDataTableWriter dataTables) : Workshe
             .Concat(sheet.Layout.RowStyles.Keys)
             .Concat(BlockRows(sheet.Layout.StyleBlocks))
             .Concat(sheet.RowGroups.SelectMany(group => Enumerable.Range(group.First, group.Count)))
+            .Concat(collapsed)
             .Distinct()
             .Order();
 
@@ -208,6 +221,7 @@ internal sealed class SheetDataSection(XlsxDataTableWriter dataTables) : Workshe
                 row.OutlineLevel = outline.Level;
                 if (outline.Hidden) row.Hidden = true;
             }
+            if (collapsed.Contains(index)) row.Collapsed = true;
 
             if (sheet.Layout.RowHeights.TryGetValue(index, out var height))
             {

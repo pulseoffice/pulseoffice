@@ -69,6 +69,7 @@ public sealed class ShellComposition(IServiceProvider services)
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Documents.UI.Commands.FolioEditingExceptionCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Documents.UI.Commands.FolioExportCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Documents.UI.Commands.FolioMailMergeCommands>().GetCommands());
+        registry.RegisterRange(_services.GetRequiredService<PulseOffice.Documents.UI.Commands.FolioLabelCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Documents.UI.Scripting.FolioMacroCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Documents.UI.Commands.FolioMasterCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Documents.UI.Commands.FolioToolCommands>().GetCommands());

@@ -87,6 +87,13 @@ public sealed class NumericText(ISpreadsheetLocale locale, IDateEpoch epochs)
             || DateTime.TryParse(trimmed, CultureInfo.InvariantCulture, DateTimeStyles.None, out value);
     }
 
+    public bool TryReadWrittenDate(string text, out DateTime value)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        value = default;
+        return LooksLikeDate(text.Trim()) && TryReadDate(text, out value);
+    }
+
     private bool LooksLikeDate(string text) =>
         text.Count(character => character is '/' or '-' or '.') >= 2 || text.Any(char.IsLetter);
 

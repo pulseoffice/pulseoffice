@@ -27,6 +27,7 @@ public sealed class GoalSeekView : LedgerDialogView
     private readonly TextBlock _current;
     private readonly TextBlock _variable;
     private readonly TextBlock _solution;
+    private readonly TextBlock _targetProblem;
     private readonly PulseOffice.UI.Controls.Preview.IDebounceTimer _solve;
 
     public GoalSeekView(LedgerDialogKit kit, IGoalSeekProbe probe, string formula, IReferenceSource cells,
@@ -43,6 +44,9 @@ public sealed class GoalSeekView : LedgerDialogView
         _current = kit.Note();
         _variable = kit.Note();
         _solution = new TextBlock { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold };
+        _targetProblem = kit.Note();
+        _targetProblem.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
+        _targetProblem.IsVisible = false;
 
         Layout.Preview = PreviewPane("goalSeek.preview", 240,
             Card(kit.Caption("goalSeek.formulaNow"), _formula, _current),
@@ -50,7 +54,10 @@ public sealed class GoalSeekView : LedgerDialogView
             Card(kit.Caption("goalSeek.result"), _solution));
         var section = Layout.AddSection((string?)null);
         section.Add(kit["analysis.formulaCell"], FormulaCell);
-        section.Add(kit["analysis.target"], Target);
+        var target = new StackPanel { Spacing = 2 };
+        target.Children.Add(Target);
+        target.Children.Add(_targetProblem);
+        section.Add(kit["analysis.target"], target);
         section.Add(kit["analysis.variableCell"], VariableCell);
         Finish("goalSeek.confirm", section);
 
@@ -66,6 +73,8 @@ public sealed class GoalSeekView : LedgerDialogView
     public TextBox Target { get; }
 
     public RangeFieldControl VariableCell { get; }
+
+    public string TargetProblem => _targetProblem.IsVisible ? _targetProblem.Text ?? string.Empty : string.Empty;
 
     public string Solution
     {
@@ -97,7 +106,17 @@ public sealed class GoalSeekView : LedgerDialogView
     private void Refresh()
     {
         var choice = Choice;
-        var probe = choice is null ? new GoalSeekProbe(Kit["series.invalidNumber"]) : _probe.Probe(choice, solve: false);
+        _targetProblem.Text = choice is null ? Kit["series.invalidNumber"] : string.Empty;
+        _targetProblem.IsVisible = choice is null;
+        var probe = _probe.Probe(choice ?? new GoalSeekChoice(FormulaCell.Text, 0, VariableCell.Text), solve: false);
+        if (choice is null)
+        {
+            Show(probe with { Solution = null, Solvable = false });
+            _solution.Text = string.Empty;
+            Report(probe.Problem, false);
+            return;
+        }
+
         Show(probe);
         if (probe.Solvable)
         {

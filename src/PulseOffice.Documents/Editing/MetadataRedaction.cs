@@ -77,6 +77,10 @@ public sealed class MetadataRedaction(IStoryCatalog stories, IBookmarkEditing bo
         properties.Description = Clear(properties.Description);
         properties.Author = Clear(properties.Author);
         properties.LastModifiedBy = Clear(properties.LastModifiedBy);
+        properties.Company = Clear(properties.Company);
+        properties.Manager = Clear(properties.Manager);
+        properties.Category = Clear(properties.Category);
+        properties.ContentStatus = Clear(properties.ContentStatus);
         if (properties.Keywords.Count > 0)
         {
             count++;

@@ -37,7 +37,9 @@ public sealed class PropertyFieldSource(ITextCultures cultures) : IFieldValueSou
             TextFieldKind.CreatedDate => Date(properties.Created, run.FieldDetail?.Format, cultures.For(run.Language, context.Document.Language)),
             TextFieldKind.ModifiedDate => Date(properties.Modified, run.FieldDetail?.Format, cultures.For(run.Language, context.Document.Language)),
             TextFieldKind.FileName => context.Document.FileName,
-            TextFieldKind.CustomProperty => run.FieldArgument is { } name && properties.Custom.TryGetValue(name, out var custom) ? custom : string.Empty,
+            TextFieldKind.CustomProperty => run.FieldArgument is { } name
+                ? properties.Custom.TryGetValue(name, out var custom) ? custom : properties.Organization(name) ?? string.Empty
+                : string.Empty,
             _ => null,
         };
         return text is null ? null : new FieldValue(text);

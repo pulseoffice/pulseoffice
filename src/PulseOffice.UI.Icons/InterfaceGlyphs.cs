@@ -46,6 +46,8 @@ public static class InterfaceGlyphs
 
     public static IconGeometry Pen { get; } = new("M4 20l1-4L16 5l3 3L8 19z M14 7l3 3");
 
+    public static IconGeometry Highlighter { get; } = new("M9 11l6-6 4 4-6 6z M9 11l-3 3v3h3l4-2 M4 21h12");
+
     public static IconGeometry Pointer { get; } = new("M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M12 3v3 M12 18v3 M3 12h3 M18 12h3");
 
     public static IconGeometry Eraser { get; } = new("M4 15l9-9 6 6-7 7H8z M9 10l6 6 M12 20h8");

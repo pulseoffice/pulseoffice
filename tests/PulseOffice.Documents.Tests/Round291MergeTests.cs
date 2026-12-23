@@ -36,7 +36,7 @@ public sealed class Round291MergeTests
     [Fact]
     public void Merge_field_caps_capitalise_each_word()
     {
-        Assert.Equal("Anna De Rossi", new MergeValueFormat().Shown("anna de rossi", new FieldDetail { Format = MergeCases.Caps }, System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal("Anna De Rossi", new MergeValueFormat(new WordNumberPictures()).Shown("anna de rossi", new FieldDetail { Format = MergeCases.Caps }, System.Globalization.CultureInfo.InvariantCulture));
     }
 
     [Fact]

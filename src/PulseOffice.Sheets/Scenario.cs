@@ -16,6 +16,14 @@ public sealed record Scenario
 
     public required CellRange Range { get; init; }
 
+    public IReadOnlyList<CellRange> Areas
+    {
+        get => _areas is { Count: > 0 } areas ? areas : [Range];
+        init => _areas = value;
+    }
+
+    private readonly IReadOnlyList<CellRange>? _areas;
+
     public required IReadOnlyDictionary<CellAddress, CellValue> Values { get; init; }
 
     public IReadOnlyDictionary<CellAddress, string> Formulas { get; init; } = new Dictionary<CellAddress, string>();
@@ -28,5 +36,9 @@ public sealed record Scenario
         Values.TryGetValue(address, out var value) ? value : CellValue.Empty,
         Formulas.TryGetValue(address, out var formula) ? formula : null);
 
-    public IEnumerable<CellAddress> Addresses => Values.Keys.Union(Formulas.Keys);
+    public IEnumerable<CellAddress> Addresses => Values.Keys.Union(Formulas.Keys).Where(Changes);
+
+    public bool Changes(CellAddress address) => Areas.Any(area => area.Contains(address));
+
+    public string AreasText => string.Join(";", Areas.Select(area => area.ToString()));
 }

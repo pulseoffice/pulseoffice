@@ -39,6 +39,8 @@ public sealed record FormatSection
     public string Body { get; init; } = string.Empty;
 
     public IReadOnlyList<FormatToken> Tokens { get; init; } = [];
+
+    public string? Locale { get; init; }
 }
 
 public sealed record FormatToken(string Text, bool IsLiteral);
