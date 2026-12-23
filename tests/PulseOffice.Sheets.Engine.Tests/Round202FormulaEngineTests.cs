@@ -75,14 +75,14 @@ public class Round202FormulaEngineTests(EngineFixture fixture) : IClassFixture<E
     }
 
     [Fact]
-    public void A_spill_reference_to_a_blocked_anchor_gives_spill_and_recovers_when_unblocked()
+    public void A_spill_reference_to_a_blocked_anchor_gives_ref_and_recovers_when_unblocked()
     {
         var (_, engine) = fixture.CreateWorkbook();
         engine.SetValue(C("A2"), CellValue.Number(9));
         engine.SetFormula(C("A1"), "=SEQUENCE(3)");
         engine.SetFormula(C("C1"), "=SUM(A1#)");
 
-        Assert.Equal(CellError.Spill, engine.GetValue(C("C1")).Error);
+        Assert.Equal(CellError.Reference, engine.GetValue(C("C1")).Error);
 
         engine.SetValue(C("A2"), CellValue.Empty);
         Assert.Equal(6, engine.GetValue(C("C1")).AsNumber());

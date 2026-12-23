@@ -85,7 +85,7 @@ public sealed class DeckConnectors(IConnectorFramer framer) : IDeckConnectors
             new Twip((int)Math.Round(framed.Left)), new Twip((int)Math.Round(framed.Top)),
             new Twip((int)Math.Round(framed.Width)), new Twip((int)Math.Round(framed.Height)));
 
-        return placed with { Bounds = bounds, Content = connector with { Path = framed.Path } };
+        return placed with { Bounds = bounds, RotationDegrees = 0, Content = connector with { Path = framed.Path } };
     }
 
     private readonly SegmentEnds _ends = new();

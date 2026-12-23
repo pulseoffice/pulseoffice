@@ -1376,7 +1376,7 @@ preview at once.
 
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 8 since release 0.23.3 (rounds 378-385, 2026-12-23). Next release after 20.
+rule 2-quater): 12 since release 0.23.3 (rounds 378-389, 2026-12-23). Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
@@ -1396,7 +1396,7 @@ rule 2-quater): 8 since release 0.23.3 (rounds 378-385, 2026-12-23). Next releas
 - Accessibility tree on Linux: about 590 unnamed layout panels per window stay in the AT-SPI tree. Avalonia 12.1.2 gives
   plain panels a `NoneAutomationPeer` and its peers list every visible child; `AccessibilityView.Raw` changes
   `IsControlElement` but the AT-SPI bridge does not filter on it (checked: a raw panel is still a child of its parent's
-  peer). Needs a flattening peer on our own containers or an upstream change.
+  peer). Needs a flattening peer on our own containers or an upstream change. Since round 389 the code no longer relies on `AccessibilityView.Raw` anywhere: content is hidden with `ExposedChildrenAutomationPeer` (tabbed dialog pages); the same peer is the tool for flattening other containers.
 - Accessibility names "LayerWrapper" (x2), "WindowChrome" and "TitleBar" come from Avalonia's own decoration and overlay
   elements (string literals in Avalonia.Controls), not from our controls; the `ClassNameOverride` style does not reach them.
 - Document tab close buttons are no longer in the automation tree since the tabs are a tab list (closing stays on
@@ -1468,6 +1468,21 @@ rule 2-quater): 8 since release 0.23.3 (rounds 378-385, 2026-12-23). Next releas
 - Folio: translucent strokes and chart bold in PDF (379-2/3) live; drop-cap squiggle (379-9); text moved by drag; our tracked ODT in the reference suite's window; the stale review author filter seen once after Save as DOCX.
 - Deck: presenter view (second display); notes bullets and levels; handout printing; corpus SmartArt; org chart connectors live; spin, teeter, wave and wipe in the show.
 - Cross-cutting: multi-window; the portal's "Open read-only" checkbox live; settings.json nested objects ignored without warning (decide: warn or accept).
-- Folio Merge documents does not carry formatting differences (Compare does since round 383).
+- Closed 2026-12-23 (round 387-1): Folio Merge documents does not carry formatting differences (Compare does since round 383).
 - Embedded chart series colours follow series position: adding a series in the middle shifts colours (seen at round 384).
 - Rich text draws bold as SemiBold on screen while the PDF embeds Bold: the PDF font request carries only bold or not (round 384).
+
+## Not covered by rounds 386-389 (2026-12-23): give to the next cycle
+- Ledger: round 382 fixes live (conditional operands with formulas, chart number formats in Italian, workbook theme in charts, label overlap, Err:540, names-from-labels dialog, stock-chart notice); `!` in German, Spanish, French; trendline styles; print preview margins.
+- Folio: Compare with inserted paragraphs live; paste a real table into the chart grid (isolated clipboard); style organizer and update-style-from-selection live; lists restarting or continuing across sections; the reference suite exporting our ODT chapter field as empty.
+- Deck: presenter view; handout printing; corpus SmartArt; org chart connectors; show animations beyond spin; Paste table in the chart data editor; subtitle relayout (384-6).
+- Cross-cutting: multi-window; a real input method (IBus); recent-list focus after pinning.
+- Windows: after a forced kill of the app, the next start hung in the "Services" startup step (splash for 40+ minutes; another run took 21 s for the same step against 0.2 s normally). Seen on the VM with 0.23.3, 2026-12-23; find what the Services stage waits for (locks, agent port, recovery, instance socket).
+- Ledger preview and print show &Z (file path) as the document name because PageContext has no path; a header with &Z&F prints the name twice (round 386).
+
+## Open after round 388 (2026-12-23)
+- Ledger and Folio OOXML connector writers still map Top/Left/Bottom/Right to sites 0-3 for every shape (`SheetShapes.SiteIndex`, `DocxConnectorCodec`); use `OoxmlConnectionSites.Index(target, site, end)` as Deck does.
+- Folio insert chart: the picker preview should use the document theme accents, as Deck now does.
+- Folio table resize bars: pass border segments for merged cells, as `DeckTableEdges.Grid` does.
+- Deck: why re-selecting the current slide while a table is selected hid the table text (trigger removed in round 388); check live.
+- PPTX slide-level Text placeholders (Comparison, ContentWithCaption, PictureWithCaption) still read back as Body; layouts were fixed at the join of 386-389.

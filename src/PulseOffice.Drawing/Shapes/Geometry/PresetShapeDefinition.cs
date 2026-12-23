@@ -83,6 +83,8 @@ public sealed record PresetShapeDefinition(
     public IReadOnlyList<PresetHandle> Handles { get; init; } = [];
 
     public PresetTextRect? TextRect { get; init; }
+
+    public IReadOnlyList<PresetPoint> ConnectionSites { get; init; } = [];
 }
 
 public sealed record PresetTextRect(string Left, string Top, string Right, string Bottom);

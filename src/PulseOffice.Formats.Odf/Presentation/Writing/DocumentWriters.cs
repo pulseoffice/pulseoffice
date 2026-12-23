@@ -286,7 +286,21 @@ internal sealed class OdpFidelityRules
 
     private readonly OdfChartExtensions _chartExtensions = new();
 
-    public OdpFidelityRules() => _rules = new(
+    private readonly IMasterFactory _masters;
+
+    private const int PlaceholderTolerance = 60;
+
+    public OdpFidelityRules() : this(new MasterFactory())
+    {
+    }
+
+    public OdpFidelityRules(IMasterFactory masters)
+    {
+        _masters = masters;
+        _rules = Rules();
+    }
+
+    private FidelityRuleSet<PulseOffice.Presentations.Presentation> Rules() => new(
     [
         new FidelityRule<PulseOffice.Presentations.Presentation>(
             deck => deck.Masters.Any(master => master.Layouts.GroupBy(layout => layout.Kind).Any(group => group.Count() > 1)),
@@ -342,12 +356,22 @@ internal sealed class OdpFidelityRules
 
     private bool CustomizedLayouts(PulseOffice.Presentations.Presentation deck)
     {
-        var standard = new MasterFactory().CreateStandard(deck.Theme, deck.Size);
+        var standard = _masters.CreateStandard(deck.Theme, deck.Size);
         return deck.Masters.Append(deck.Master).SelectMany(master => master.Layouts).Any(layout =>
             layout.Background != standard.Template(layout.Kind).Background
-            || !layout.Placeholders.Select(placeholder => (placeholder.Role, placeholder.Bounds))
-                .SequenceEqual(standard.Template(layout.Kind).Placeholders.Select(placeholder => (placeholder.Role, placeholder.Bounds))));
+            || !SamePlaceholders(layout, standard.Template(layout.Kind)));
     }
+
+    private bool SamePlaceholders(SlideLayoutTemplate layout, SlideLayoutTemplate standard)
+    {
+        var own = layout.Placeholders.Where(placeholder => !placeholder.IsChrome).ToList();
+        var expected = standard.Placeholders.Where(placeholder => !placeholder.IsChrome).ToList();
+        return own.Count == expected.Count && own.Zip(expected).All(pair => pair.First.Role == pair.Second.Role && Near(pair.First.Bounds, pair.Second.Bounds));
+    }
+
+    private bool Near(PulseOffice.Foundation.Units.DocumentRect a, PulseOffice.Foundation.Units.DocumentRect b) =>
+        Math.Abs(a.Left.Value - b.Left.Value) <= PlaceholderTolerance && Math.Abs(a.Top.Value - b.Top.Value) <= PlaceholderTolerance
+        && Math.Abs(a.Width.Value - b.Width.Value) <= PlaceholderTolerance && Math.Abs(a.Height.Value - b.Height.Value) <= PlaceholderTolerance;
 
     public FidelityReport Check(PulseOffice.Presentations.Presentation deck) => _rules.Check(deck);
 

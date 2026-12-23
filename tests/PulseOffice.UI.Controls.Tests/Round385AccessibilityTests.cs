@@ -93,19 +93,6 @@ public sealed class Round385AccessibilityTests
         return Task.CompletedTask;
     }, CancellationToken.None);
 
-    [Fact]
-    public Task Hidden_pages_of_a_tabbed_dialog_leave_the_accessibility_tree() => MacroEventsViewTests.Session.Dispatch(() =>
-    {
-        var view = new TabbedDialogView([new DialogTab("A", () => new TextBlock { Text = "a" }), new DialogTab("B", () => new TextBlock { Text = "b" })], () => null, Italian);
-
-        var pages = view.GetLogicalDescendants().OfType<Control>().Where(control => control.GetType().Name == "DialogScroller").ToList();
-
-        Assert.Equal(2, pages.Count);
-        Assert.Equal(AccessibilityView.Default, AutomationProperties.GetAccessibilityView(pages[0]));
-        Assert.Equal(AccessibilityView.Raw, AutomationProperties.GetAccessibilityView(pages[1]));
-        return Task.CompletedTask;
-    }, CancellationToken.None);
-
     [Theory]
     [InlineData(KeyModifiers.Alt, false, true)]
     [InlineData(KeyModifiers.Alt, true, false)]

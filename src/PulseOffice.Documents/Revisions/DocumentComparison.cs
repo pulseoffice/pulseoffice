@@ -67,7 +67,8 @@ public sealed class DocumentComparison(
     {
         var mine = tree.Paragraphs(current.Body).ToList();
         var theirs = tree.Paragraphs(other.Body).ToList();
-        var stretches = alignment.Align(mine, theirs).Where(stretch => !stretch.Equal).ToList();
+        var stretches = alignment.Align(mine, theirs)
+            .Where(stretch => !stretch.Equal || !SameFormatting(mine[stretch.Deleted[0]], theirs[stretch.Inserted[0]])).ToList();
         if (stretches.Count == 0) return 0;
         var before = current.Changes.All.Count;
         using var transaction = history.BeginTransaction("merge-documents");
@@ -75,7 +76,10 @@ public sealed class DocumentComparison(
         {
             if (stretch.Paired)
             {
-                MergeWords(current, other, history, mine[stretch.Deleted[0]], theirs[stretch.Inserted[0]], signature);
+                var paragraph = mine[stretch.Deleted[0]];
+                var source = theirs[stretch.Inserted[0]];
+                if (!stretch.Equal) MergeWords(current, other, history, paragraph, source, signature);
+                MergeFormats(current, history, paragraph, source, signature);
                 continue;
             }
             var removed = stretch.Deleted.Select(index => mine[index]).ToList();
@@ -105,6 +109,20 @@ public sealed class DocumentComparison(
         if (!SameParagraph(mine.Content, theirs.Content))
             marking.AddParagraphFormat(current, recorder, mine, theirs.Content, signature);
     }
+
+    private void MergeFormats(TextDocument current, UndoStack history, ParagraphBlock paragraph, ParagraphBlock source, RevisionSignature signature)
+    {
+        if (paragraph.Text != source.Text || SameFormatting(paragraph, source)) return;
+        var previous = new ParagraphBlock(paragraph.Id, paragraph.Content);
+        var recorder = new EditRecorder(current, "merge-documents");
+        recorder.Touch(paragraph);
+        paragraph.State = paragraph.State with { Content = source.Content };
+        MarkFormats(current, recorder, paragraph, previous, signature);
+        recorder.Commit(history);
+    }
+
+    private bool SameFormatting(ParagraphBlock left, ParagraphBlock right) =>
+        left.Text == right.Text && SameParagraph(left.Content, right.Content) && Looks(left).SequenceEqual(Looks(right));
 
     private static bool SameParagraph(TextParagraph left, TextParagraph right) =>
         Bare(left) == Bare(right) && (left.TabStops ?? []).SequenceEqual(right.TabStops ?? []);

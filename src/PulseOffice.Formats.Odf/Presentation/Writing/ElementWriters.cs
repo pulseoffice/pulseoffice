@@ -131,7 +131,7 @@ internal sealed class ChartObjectWriter(OdfDeckChartMapper charts, OdfAltTextMap
 
     private PulseOffice.Charts.ChartData Themed(PulseOffice.Charts.ChartData data, ObjectElement element, OdpWriteSession session)
     {
-        if (data.Palette is not null) return data;
+        if (data.Palette is not null || !session.ThemedCharts) return data;
         var deck = session.Deck;
         var slide = deck.Slides.FirstOrDefault(slide => slide.Find(element.Id) is not null);
         var colours = (slide is null ? deck.Theme : deck.ThemeOf(slide)).Colors;

@@ -279,8 +279,8 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
         if (package.NativeFrom<LedgerCellsNative>(Module) is { } native)
             return (ReferenceEquals(native.Workbook, workbook) ? native.Snapshot : Restyled(native.Snapshot, native.Workbook, workbook), native.Origin);
         if (package.Content is CellRangeContent grid) return (services.Grids.FromGrid(grid, workbook), new CellAddress(grid.FirstRow, grid.FirstColumn));
-        if (package.TextOf(ExchangeFlavor.Html) is { } html && services.Tables.FirstTable(html) is { } table) return (FromTable(table, workbook.Styles), target);
-        if (package.TextOf(ExchangeFlavor.Text) is { Length: > 0 } text) return (services.Sheets.FromDelimitedText(text), target);
+        if (package.TextOf(ExchangeFlavor.Html) is { } html && services.Tables.FirstTable(html) is { } table) return (FromTable(table, workbook), target);
+        if (package.TextOf(ExchangeFlavor.Text) is { Length: > 0 } text) return (services.Sheets.FromDelimitedText(text, workbook), target);
         return null;
     }
 
@@ -294,18 +294,19 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
             }))],
         };
 
-    private ClipboardSnapshot FromTable(HtmlTable table, StyleCatalog styles)
+    private ClipboardSnapshot FromTable(HtmlTable table, Workbook workbook)
     {
+        var styles = workbook.Styles;
         var shift = table.Caption is null ? 0 : 1;
         var texts = new List<IReadOnlyList<string?>>();
         if (table.Caption is { } caption) texts.Add([caption]);
         texts.AddRange(table.Rows.Select(row => (IReadOnlyList<string?>)[.. row.Select(cell => cell?.Text)]));
-        var values = services.Sheets.FromGrid(texts);
+        var values = services.Sheets.FromGrid(texts, workbook);
         var cells = values.Cells.Select(entry =>
         {
             if (entry.Row < shift || table.Rows[entry.Row - shift] is not { } row || entry.Column >= row.Count
                 || row[entry.Column] is not { } source || Style(source) is not { } style) return entry;
-            return (entry.Row, entry.Column, entry.Cell with { StyleId = styles.Intern(style), ExplicitStyle = true });
+            return (entry.Row, entry.Column, entry.Cell with { StyleId = styles.Intern(style with { NumberFormatId = styles.Get(entry.Cell.StyleId).NumberFormatId }), ExplicitStyle = true });
         }).ToList();
         var merges = table.Rows
             .SelectMany((row, index) => row.Select((cell, column) => (Cell: cell, Row: index + shift, Column: column)))

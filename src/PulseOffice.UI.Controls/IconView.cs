@@ -34,6 +34,8 @@ public sealed class IconView : Control
     public IconView(IconGeometry icon, Func<DesignTokens.Metrics, double> size) : this(icon) =>
         this.Sized(WidthProperty, size).Sized(HeightProperty, size);
 
+    public override string ToString() => Avalonia.Automation.AutomationProperties.GetName(this) ?? string.Empty;
+
     public override void Render(DrawingContext context)
     {
         var brush = Foreground ?? Brushes.Black;

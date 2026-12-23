@@ -51,11 +51,13 @@ internal static class ShellWindowComposition
         services.AddSingleton<PulseOffice.Sheets.IWorkbookCopier, PulseOffice.Sheets.WorkbookCopier>();
         services.AddSingleton<IDocumentSnapshotProvider, SpreadsheetSnapshotProvider>();
         services.AddSingleton<IDocumentSnapshotProvider, PulseOffice.Presentations.UI.DeckSnapshotProvider>();
+        services.AddSingleton<IRecoveryPlacement, WorkspaceRecoveryPlacement>();
         services.AddSingleton<IDocumentRecovery>(provider => new DocumentRecovery(
             provider.GetServices<IDocumentSnapshotProvider>(),
             provider.GetRequiredService<ILoggerFactory>().CreateLogger<DocumentRecovery>(),
             paths.RecoveryDirectory, provider.GetRequiredService<PulseOffice.Shell.IDocumentPasswordGate>(),
-            provider.GetRequiredService<PulseOffice.Platform.IPrivateFiles>()));
+            provider.GetRequiredService<PulseOffice.Platform.IPrivateFiles>(),
+            placement: provider.GetRequiredService<IRecoveryPlacement>()));
         services.AddSingleton<IRecoverySchedule, RecoverySchedule>();
         services.AddSingleton<AutosaveCoordinator>();
         services.AddSingleton<IInterfaceFaultGuard, InterfaceFaultGuard>();

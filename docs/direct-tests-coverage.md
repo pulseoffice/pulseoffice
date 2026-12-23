@@ -214,6 +214,7 @@ Functions: every one of the 432 appears in the `functions` category (GETPIVOTDAT
 | `ledger.print.addRange` | print ranges | sheet-settings | `ledger.probes` `ledger.print.area` | `ledger_page_Describe` PrintRanges | covered |  |
 | `ledger.print.pageSetup` | page orientation, header | sheet-settings | `ledger.probes` `ledger.print.orientation|header` | `ledger_page_Describe` PageStyle.Setup | covered |  |
 | `ledger.print.repeatRows` | repeated title rows | sheet-settings | `ledger.probes` `ledger.print.titlerows` | `ledger_page_Describe` TitleRows | covered |  |
+| `ledger.print.repeatColumns` | repeated title columns | sheet-settings | `ledger.probes` | `ledger_page_Describe` TitleColumns | not covered | added in round 386; no generator yet |
 | `ledger.print.setRange` | print ranges | sheet-settings | `ledger.probes` `ledger.print.area` | `ledger_page_Describe` PrintRanges | covered |  |
 | `ledger.select.arrayFormula` | array formulas | sheet-settings | `ledger.probes` `ledger.cells.array` | `ledger_cells_Info` ArrayFormulaRange | covered |  |
 | `ledger.shapeText.bulletsNumbering` | lists in shape text | drawings | `ledger.probes` `ledger.objects.list|listtext` | `ledger_objects_Describe` Lists, Text | covered |  |

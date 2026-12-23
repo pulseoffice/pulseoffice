@@ -205,11 +205,13 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Shell.IRangeLinkApprovals>(provider => provider.GetRequiredService<PulseOffice.Shell.RangeLinkRefresher>());
         services.AddSingleton<PulseOffice.Presentations.UI.DeckFormFieldCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckFontworkCommands>();
+        services.AddSingleton<PulseOffice.Presentations.IGalleryAnimations, PulseOffice.Presentations.GalleryAnimations>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckMotionCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckMotionTimingCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckStyleCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.Panels.DeckAccessibilitySource>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckPanelCommands>();
+        services.AddSingleton<PulseOffice.Presentations.IPhotoAlbum, PulseOffice.Presentations.PhotoAlbum>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckExtraInsertCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckMasterCommands>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckConvertCommands>();

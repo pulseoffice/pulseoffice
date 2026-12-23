@@ -32,6 +32,8 @@ public sealed class RichTextField : Decorator
     private ComposedTextFrame? _frame;
     private bool _targeted;
     private PendingFormat? _pending;
+    private (int Start, int End) _kept;
+    private bool _leaving;
 
     public RichTextField(RichTextFieldServices services, double pixelsPerPoint)
     {
@@ -50,6 +52,9 @@ public sealed class RichTextField : Decorator
         Box.PropertyChanged += (_, change) =>
         {
             if (change.Property == TextBox.TextProperty) ApplyPending();
+            if (change.Property == Avalonia.Input.InputElement.IsKeyboardFocusWithinProperty) Leaving(!Box.IsKeyboardFocusWithin);
+            if ((change.Property == TextBox.SelectionStartProperty || change.Property == TextBox.SelectionEndProperty) && !_leaving)
+                _kept = Live;
             if ((change.Property == TextBox.SelectionStartProperty || change.Property == TextBox.SelectionEndProperty)
                 && _pending is { } pending && Box.Text == pending.Before && Selection != (pending.Caret, pending.Caret)) _pending = null;
         };
@@ -104,7 +109,17 @@ public sealed class RichTextField : Decorator
         return new RichTextFieldProbe(pending.Transform(probed, (pending.Caret, pending.Caret + 1)), pending.Caret, pending.Caret + 1);
     }
 
-    public (int Start, int End) Selection => (Math.Min(Box.SelectionStart, Box.SelectionEnd), Math.Max(Box.SelectionStart, Box.SelectionEnd));
+    private (int Start, int End) Live => (Math.Min(Box.SelectionStart, Box.SelectionEnd), Math.Max(Box.SelectionStart, Box.SelectionEnd));
+
+    private void Leaving(bool leaving)
+    {
+        _leaving = leaving;
+        if (leaving) Avalonia.Threading.Dispatcher.UIThread.Post(() => _leaving = false, Avalonia.Threading.DispatcherPriority.Input);
+    }
+
+    public (int Start, int End) Selection => Box.IsKeyboardFocusWithin
+        ? Live
+        : (Math.Min(_kept.Start, Box.Text?.Length ?? 0), Math.Min(_kept.End, Box.Text?.Length ?? 0));
 
     public void Load(RichText text, ITextTheme theme)
     {
@@ -120,6 +135,11 @@ public sealed class RichTextField : Decorator
         ArgumentNullException.ThrowIfNull(transform);
         var (start, end) = Selection;
         var plain = Box.Text ?? string.Empty;
+        if (start == end && transform(Text, (start, end)) is var atCaret && SameRuns(atCaret, Text) && !SameParagraphs(atCaret, Text))
+        {
+            Formatted(atCaret, start, end, plain);
+            return;
+        }
         (int Start, int End) range = start == end ? _services.Words.Around(plain, start) : (start, end);
         if (range.Start == range.End)
         {
@@ -129,8 +149,21 @@ public sealed class RichTextField : Decorator
             Box.Focus();
             return;
         }
+        Formatted(transform(Text, range), start, end, plain);
+    }
+
+    private bool SameRuns(RichText a, RichText b) =>
+        a.Paragraphs.Count == b.Paragraphs.Count
+        && a.Paragraphs.Zip(b.Paragraphs).All(pair => pair.First.EffectiveRuns().SequenceEqual(pair.Second.EffectiveRuns()));
+
+    private bool SameParagraphs(RichText a, RichText b) =>
+        a.Paragraphs.Count == b.Paragraphs.Count
+        && a.Paragraphs.Zip(b.Paragraphs).All(pair => pair.First with { Runs = Array.Empty<TextRun>() } == pair.Second with { Runs = Array.Empty<TextRun>() });
+
+    private void Formatted(RichText text, int start, int end, string plain)
+    {
         _pending = null;
-        _text = transform(Text, range);
+        _text = text;
         var formatted = _text.PlainText;
         if (formatted != plain) Box.Text = formatted;
         Box.SelectionStart = Math.Min(start, formatted.Length);

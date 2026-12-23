@@ -21,7 +21,7 @@ public sealed class Round208PageSetupKeyboardTests
     public Task The_page_setup_tabs_walk_with_tab_and_cancel_with_escape() => Session.Dispatch(() =>
     {
         var papers = new PaperCatalog();
-        var input = new SheetPageSetupInput(new PageSetup { Paper = papers.Default }, papers.All, string.Empty, 0, 0, "Sheet1", "book.ods",
+        var input = new SheetPageSetupInput(new PageSetup { Paper = papers.Default }, papers.All, string.Empty, string.Empty, string.Empty, "Sheet1", "book.ods",
             System.Reflection.DispatchProxy.Create<IReferenceSource, LedgerCommandsAuditTests.Inert>());
         var view = new SheetPageSetupView(input, new SheetPageSetupServices(new PageSketchLayout(), new HeaderFooterTokens(), new MeasureUnits(), new IconCatalog()), _texts);
         var walk = new DialogKeyboardWalk(_texts);

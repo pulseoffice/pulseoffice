@@ -62,6 +62,7 @@ public static class LayoutServiceCollectionExtensions
         services.AddSingleton<IPageNumberText, PageNumberText>();
         services.AddSingleton<IPageCountFields, PageCountFields>();
         services.AddSingleton<ISectionPageRuns, SectionPageRuns>();
+        services.AddSingleton<IPageChapterRuns, PageChapterRuns>();
         services.TryAddSingleton(new PageFlowOptions());
         services.AddSingleton<IInlineInserter, InlineInserter>();
         services.AddSingleton<IBorderStrokes, BorderStrokes>();

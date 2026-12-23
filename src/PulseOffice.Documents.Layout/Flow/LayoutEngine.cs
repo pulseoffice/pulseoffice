@@ -25,6 +25,7 @@ public sealed class DocumentLayoutEngine(
     IPaginator paginator,
     IPageCountFields counts,
     ISectionPageRuns sectionPages,
+    IPageChapterRuns chapterRuns,
     IPageNumberText numbers,
     IStyleResolver resolver,
     IFrameChains chains,
@@ -171,10 +172,11 @@ public sealed class DocumentLayoutEngine(
     {
         var decorated = new List<PageBox>(pages.Count);
         var sections = sectionPages.Sections(pages, flow);
+        var chapters = chapterRuns.Chapters(document, pages, flow);
         for (var i = 0; i < pages.Count; i++)
         {
             var first = i == 0 || pages[i - 1].StyleName != pages[i].StyleName;
-            var stories = frames.Stories(document, pages[i], pages.Count, first, sections[i]);
+            var stories = frames.Stories(document, pages[i], pages.Count, first, sections[i], chapters[i]);
             decorated.Add(stories == PageStories.None && pages[i].Stories == PageStories.None ? pages[i] : pages[i].WithStories(stories));
         }
         return new DocumentLayout(decorated, keys) { Signature = signature };

@@ -50,10 +50,23 @@ internal sealed class LedgerCellWriter(
         Formulas?.Translate(text, fromLanguage, FormulaLanguage) ?? text;
 
     public string EditableText(Cell cell, Worksheet sheet, CellAddress address) =>
-        cell.HasFormula && sheet.Protection.IsEnabled && workbook.Styles.Get(sheet.StyleIdAt(address)).HideFormula ? string.Empty
+        SpillAnchor(sheet, address) is { } anchor
+            ? EditableText(workbook.Sheets[anchor.SheetIndex][anchor.Address], workbook.Sheets[anchor.SheetIndex], anchor.Address)
+        : cell.HasFormula && sheet.Protection.IsEnabled && workbook.Styles.Get(sheet.StyleIdAt(address)).HideFormula ? string.Empty
         : cell.HasFormula
         ? Formulas?.ToDisplay(cell.Formula!, FormulaLanguage) ?? cell.Formula!
         : EditTexts.Value(cell.Value, workbook.NumberFormats.CodeOf(workbook.Styles.Get(sheet.StyleIdAt(address)).NumberFormatId), workbook.Calculation.DateEpoch);
+
+    public SheetCell? SpillAnchor(Worksheet sheet, CellAddress address) =>
+        workbook.IndexOf(sheet) is var index and >= 0 && engine.SpillOwner(new SheetCell(index, address)) is { } owner && owner != new SheetCell(index, address)
+            ? owner
+            : null;
+
+    private Cell Stored(SheetCell target)
+    {
+        var cell = workbook.Sheets[target.SheetIndex][target.Address];
+        return engine.IsSpilledInto(target) ? cell with { Formula = null, Value = CellValue.Empty } : cell;
+    }
 
     public bool Write(string text, CellAddress address, int sheetIndex)
     {
@@ -144,7 +157,7 @@ internal sealed class LedgerCellWriter(
 
     private void Commit(SheetCell target, Cell content)
     {
-        var previous = workbook.Sheets[target.SheetIndex][target.Address];
+        var previous = Stored(target);
         var previousFormat = FormatAt(target);
         Restore(engine, target, content);
         RecordWrite(target, previous, workbook.Sheets[target.SheetIndex][target.Address]);
@@ -181,7 +194,7 @@ internal sealed class LedgerCellWriter(
         if (validator is null) return Engine.Operations.ValidationOutcome.Valid;
         if (!content.HasFormula) return validator.Validate(engine, target.SheetIndex, target.Address, content.Value);
 
-        var previous = workbook.Sheets[target.SheetIndex][target.Address];
+        var previous = Stored(target);
         Restore(engine, target, content);
         var value = engine.GetValue(target);
         Restore(engine, target, previous);
@@ -212,7 +225,7 @@ internal sealed class LedgerCellWriter(
     public bool WriteValidated(SheetCell target, Cell content)
     {
         var sheet = workbook.Sheets[target.SheetIndex];
-        var previous = sheet[target.Address];
+        var previous = Stored(target);
 
         if (!content.HasFormula && Refused(target, content.Value)) return false;
 

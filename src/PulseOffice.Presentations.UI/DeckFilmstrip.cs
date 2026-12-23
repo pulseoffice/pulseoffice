@@ -301,7 +301,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
             if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Right)
             {
                 if (!_state.Slides.Marks(slide, _state.Current)) _state.Slides.Collapse(slide);
-                _host.Select(slide);
+                if (!ReferenceEquals(slide, _state.Current)) _host.Select(slide);
                 _contextMenus.Open("slide", _host.View, () => CurrentThumbnailFrame?.Focus());
                 return;
             }

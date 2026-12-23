@@ -20231,3 +20231,91 @@ Tests: `Round385AccessibilityTests` (UI.Controls.Tests), `Round385ShellAccessibi
 - `Round385AccessibilityTests`: `PageTabStrip` still named itself after the selected tab in `Show` and on a choice, overriding round 385's list name; removed.
 - `Round382WholeTextOnClickTests`: the headless TextBox never places the caret from a click (verified with a plain TextBox), so the second-click check now asserts what `WholeTextOnClick` owns: a click into the focused box leaves the caret where it is instead of selecting everything again.
 - Checked: the hand merge of `ChartDocuments.cs` keeps round 384's `automatic-color` and round 382's lane-based `values-cell-range-address` once. `PulseOffice.UI.Controls` referencing `PulseOffice.Sheets` (round 382 `ChartNumberFormats`) is UI over core, allowed by decision 5 and the project graph tests; it was left as is.
+
+## Round 386 (2026-12-23): Ledger fixes (dynamic arrays, print titles, ODS file-name fields, scatter margins)
+
+- 386-1 (minor): print-title bands were edited as a count, hiding where the band starts. `IPrintTitleReferences`
+  (`Sheets.UI/PageLayout`) formats and reads bands as `$3:$4` / `$B:$C` (a picked cell range gives its rows or
+  columns); page setup shows two range fields with the picker instead of counters, and applies the band read, not
+  `WithCount`. New ribbon and menu command `ledger.print.repeatColumns`; the ribbon commands report the band through
+  the same service. Macros: `RepeatRows(count)` keeps its documented meaning (the first rows), with `RepeatColumns(count)`
+  and `PrintTitles(rows, columns)` (references) beside it, all one history step. Test: `Round386PrintTitleReferenceTests`,
+  contract cases `page.RepeatColumns`, `page.PrintTitles`.
+- 386-2 (medium): a spilled cell showed its value as a constant and F2+Enter pinned it outside the history, because
+  the spilled child's model cell already held the value so `RecordWrite` saw no change. `CalculationEngine.SpillOwner`
+  names the anchor; the cell editor and formula bar show the anchor's formula for spilled cells, the formula bar is
+  read-only and dimmed there, and F2 on a spilled cell is refused with `status.spill.editAnchor` naming the anchor. The
+  writer takes a spilled cell's stored state as empty (`Stored`), so typing over it is one undo step that marks the
+  document modified, and undo gives the spill back; validation probing no longer pins the value either. A `#` reference
+  to an anchor that does not spill now gives `#REF!` in every case (round 202 had `#SPILL!` for a blocked anchor), as
+  the other spreadsheets do. Tests: `Round386SpilledCellEditTests`, `Round202FormulaEngineTests` updated.
+- 386-3 (minor): ODS header/footer `&F` was a bare `text:file-name` (ODF default display `full`: other readers printed
+  the local path). `&F` writes `text:display="name-and-extension"`, `&Z` `path`; reading maps `full` to `&Z&F`, `path`
+  to `&Z` and the rest (including no attribute, as older files of ours) to `&F`. Ledger's own printing still renders
+  `&Z` as the document name (`PageContext` carries no path). Test: `Round386HeaderFileNameTests`.
+- 386-4 (cosmetic): plain scatter charts got no axis margin; every XY type now leaves room for the marker radius
+  (bubbles keep their own). Test: `Round386ScatterMarginTests`.
+## Round 387 (2026-12-23): Folio fixes
+- **387-1**: `DocumentComparison.Merge` keeps paired stretches whose text is equal but whose run looks or paragraph
+  properties differ; after merging the words it gives the paragraph the other document's content and records the
+  difference through the same `MarkFormats` that Compare uses (tracked run and paragraph format changes, one undo step).
+- **387-2**: header and footer chapter fields are resolved per page in layout: `PageChapterRuns` (Documents.Layout)
+  walks the body flow once and gives each page, per outline level, the first heading on the page or else the one in
+  force before it (Word's rule for STYLEREF, the ODF chapter field's in the reference suite); `PageFieldText.Resolve`
+  substitutes `TextFieldKind.Chapter` runs like the page number (cache keyed by the page's headings). Print and PDF
+  share the layout. ODT now writes `text:display="name"` for a name-only chapter field, since the attribute's default
+  is number-and-name.
+- **387-3**: `DocxFieldInstructions` reads `DOCPROPERTY` with a built-in name (Title, Subject, Author, Keywords,
+  Comments/Description, CreateTime, LastSavedTime; case-insensitive) as that property's own field kind.
+- **387-4**: `ChartDataGrid` shows an inline notice (`chart.data.pasteNoTable`, five languages) when the clipboard is
+  empty or holds no table.
+- **387-5**: `ChartDataText.Number` accepts group separators only in groups of three, so "1.5" under an Italian
+  interface reads 1.5 through the invariant fallback, not 15.
+- **387-6**: the ODT writer of Folio no longer themes charts with the empty presentation that carries its drawing
+  session (`OdpWriteSession.ThemedCharts` is false there), so Folio charts use the standard automatic palette on
+  screen, in DOCX and in ODT; Deck keeps its theme accents. Every series without an explicit colour is written with
+  `pulseoffice:automatic-color`, whatever the palette.
+Tests: `Round387MergeFormattingTests` (Documents.Tests), `Round387PageChapterTests` (Documents.Layout.Tests),
+`Round387ChapterDisplayTests` and `Round387FolioChartColourTests` (Formats.Odf.Tests), `Round387DocPropertyTests`
+(Formats.OpenXml.Tests), `Round387ChartDataGridTests` (UI.Controls.Tests).
+## Round 388 (2026-12-23): Deck fixes
+
+- Rotated PPTX connectors (bent connectors with `rot` and flips, as PowerPoint writes vertical elbows) are read in slide orientation: `ConnectorTurnBaking` turns the preset or custom path about the frame centre and re-frames it, so the element carries no rotation; `DeckConnectors.Reroute` clears a rotation when it re-frames a connector. Connector geometry has one source of truth, the route.
+- Pentagon, hexagon and octagon are drawn from the preset catalog at the shape's size (`IImplicitPresetGeometry.Drawn`), no longer as regular polygons, so they match the OOXML/ODF presets they are saved as.
+- PPTX glue indices follow the target preset's connection list (`PresetShapeDefinition.ConnectionSites`, `IPresetGeometryEngine.ConnectionSites`); rectangles, text and pictures keep the four sites.
+- New Deck tables get even fixed column widths (`TableLayout.EvenColumns`).
+- Gallery effects on a group or multi-selection keep the members together (`IGalleryAnimations`): members without an effect follow the replaced one, with previous.
+- Speaker notes: the field keeps its last selection when focus moves to the ribbon, paragraph formats apply at a collapsed caret, and Tab/Shift+Tab change the level of a list paragraph.
+- Slide size fit scales table text, row heights, group children and layout placeholder seeds.
+- Empty placeholders of ODP files keep the format of `draw:text-style-name` over their presentation style chain.
+- ODP022 only for layouts really customized (role and bounds within 60 twips, chrome placeholders ignored); its translations match the rule.
+- Chart picker previews and tiles use the deck theme accents; the photo album uses the shared image extensions and an injected `IPhotoAlbum`; table resize bars follow the border segments left by merges; right-click on the current slide's thumbnail no longer re-selects it.
+- Tests: Round388RotatedConnectorTests, Round388PresetPolygonTests, Round388ConnectionSiteTests, Round388EvenTableColumnsTests, Round388GalleryAnimationsTests, Round388SlideSizeContentTests, Round388NotesListTests, Round388EmptyPlaceholderFormatTests, Round388StandardLayoutsTests, Round388PhotoAlbumFilesTests, Round388ChartPreviewPaletteTests, Round388TableSizeSegmentTests (written and compiled, run at the join).
+## Round 389 (2026-12-23)
+Cross-cutting fixes from audit 389.
+- Paste options button (389-3, 389-7, and the user's Windows report of a button jumping over a pasted table): `PasteOptionsButton.Settle` moved the button with `Margin` inside the shell's document-area `Panel`; every 120 ms tick re-measured the document area, moving the caret and the next spot, a layout feedback loop. The button now moves with a `TranslateTransform`, leaves layout alone and changes only when its spot changes. Verified live in Folio (chart pasted at the end of a two-page document) and Deck (pasted range).
+- Ledger paste of external text and HTML (389-2): `SheetClipboard` interprets cells through `ICellInputRecognizer` with the interface locale (dates, percentages, grouped numbers, currency, with their number formats interned in the target workbook); formulas stay text.
+- Recovery order (389-4): manifests store `TabOrder` and `Active` (`IRecoveryPlacement`, workspace-backed); pending snapshots are listed and reopened in tab order and the active one is activated.
+- Accessibility (389-1, 389-5, 389-6): `AccessibilityView.Raw` is ignored by the Linux AT-SPI bridge and is no longer used. Tabbed dialog pages are hidden by `ExposedChildrenAutomationPeer` (only the selected page is a child); NumberBox step buttons are named by `StepButtonAutomationNames`; `IconView.ToString` never yields its type name; slider and scroll bar parts are also named on `TemplateAppliedEvent`.
+- Tests: `Round389AccessibilityAndPasteTests` (walks the automation peers of a composed tabbed dialog), `Round389PastedTextTests`, `Round389RecoveryOrderTests`; the round 385 test of `AccessibilityView` was replaced.
+
+## Join of rounds 386-389: test fixes (2026-12-23)
+
+The join run failed seven tests; causes and fixes:
+- `OoxmlConnectionSites` built its geometry engine and presets in fields (architecture rule): now injected through its
+  constructor, with a parameterless constructor chaining the defaults as elsewhere in the OpenXml project.
+- Empty ODP placeholders did not keep their frame format: the paragraph reader returns one empty paragraph for a frame
+  without `text:p`, so the round 388 seeding never ran. The seeded paragraph is now built whenever the text box is empty.
+- ODP022 was raised for standard layouts read back from PPTX: Text placeholders (comparison headers, caption text) are
+  written as `type="body"` like Body ones and were read back as Body. The PPTX layout reader now gives the Text role to a
+  body placeholder whose `idx` matches a Text placeholder of the standard layout of that kind.
+- Notes formatting (rounds 372, 376, 388 together): `RichTextField` kept the last selection only while focused, so a
+  selection set while unfocused was ignored, and the collapsed-caret paragraph check took a character format for a
+  paragraph format. The field now keeps every selection change except those made while the box is losing the focus
+  (the TextBox clears its selection then), and a format at a collapsed caret is applied at once only when it leaves the
+  runs untouched and changes the paragraph; otherwise it takes the word or becomes a pending format.
+- Slider parts: on template application the Track parts are not yet in the visual tree, so the slider is named again
+  when its Thumb or RepeatButtons load.
+- `PasteOptionsOfferTests`: round 389 moved the button with a translation instead of a margin on purpose. The theme
+  animates `RenderTransform`, so the test checks `Spot` and the base (target) translation, both at the pasted content's
+  bottom-right corner plus 2 px.

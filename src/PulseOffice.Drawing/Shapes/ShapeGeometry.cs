@@ -32,7 +32,7 @@ public sealed class ShapeGeometry : IShapeGeometry
     {
         ArgumentNullException.ThrowIfNull(shape);
         if (shape.Dimension is { } dimension) return _dimensions.Outline(dimension, width, height);
-        return (shape.Computed ?? _implicit.Shaded(shape, width, height)) is { } computed && _computed.Outline(computed, width, height) is { Figures.Count: > 0 } outline
+        return (shape.Computed ?? _implicit.Drawn(shape, width, height)) is { } computed && _computed.Outline(computed, width, height) is { Figures.Count: > 0 } outline
             ? outline
             : shape is { Computed: null, Shape: ShapeKind.RoundedRectangle } && width > 0 && height > 0 && double.IsFinite(width) && double.IsFinite(height)
                 ? RoundedRectangle(Corner(shape.CornerRatio), width, height)
@@ -57,6 +57,7 @@ public sealed class ShapeGeometry : IShapeGeometry
     {
         var corner = Math.Clamp(double.IsFinite(cornerRatio) ? cornerRatio : 0.18, 0, 0.5);
         var inner = Math.Clamp(double.IsFinite(innerRatio) ? innerRatio : 0.45, 0.05, 0.95);
+        if (_implicit.Drawn(kind, 1, 1) is { } preset && _computed.Outline(preset) is { Figures.Count: > 0 } drawn) return drawn;
 
         return kind switch
         {
@@ -68,9 +69,6 @@ public sealed class ShapeGeometry : IShapeGeometry
             ShapeKind.Diamond => Polygon([(0.5, 0), (1, 0.5), (0.5, 1), (0, 0.5)]),
             ShapeKind.Parallelogram => Polygon([(0.25, 0), (1, 0), (0.75, 1), (0, 1)]),
             ShapeKind.Trapezoid => Polygon([(0.25, 0), (0.75, 0), (1, 1), (0, 1)]),
-            ShapeKind.Pentagon => Regular(5),
-            ShapeKind.Hexagon => Regular(6),
-            ShapeKind.Octagon => Regular(8),
             ShapeKind.Star4 => Star(4, inner),
             ShapeKind.Star5 => Star(5, inner),
             ShapeKind.Star6 => Star(6, inner),
@@ -123,20 +121,6 @@ public sealed class ShapeGeometry : IShapeGeometry
         Polygon([.. points.Select(point => clockwise
             ? (1 - point.Y, point.X)
             : (point.Y, 1 - point.X))]);
-
-    private static ShapeOutline Regular(int sides)
-    {
-        var points = new List<(double, double)>(sides);
-
-        for (var index = 0; index < sides; index++)
-        {
-            var angle = -Math.PI / 2 + 2 * Math.PI * index / sides;
-
-            points.Add((0.5 + 0.5 * Math.Cos(angle), 0.5 + 0.5 * Math.Sin(angle)));
-        }
-
-        return Polygon(points);
-    }
 
     private static ShapeOutline Star(int points, double inner)
     {

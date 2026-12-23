@@ -82,7 +82,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
     {
         _request = request ?? throw new ArgumentNullException(nameof(request));
         _services = services ?? throw new ArgumentNullException(nameof(services));
-        _preview = new ChartPreview(services.Renderer, request.Culture);
+        _preview = new ChartPreview(services.Renderer, request.Culture) { Accents = request.Palette };
         _tilePanel = new WrapPanel
         {
             HorizontalAlignment = HorizontalAlignment.Left,
@@ -413,7 +413,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
 
     private Button Tile(ChartType type)
     {
-        var button = _services.Tiles.Tile(type, _request.Culture, TileWidth, ThumbnailHeight);
+        var button = _services.Tiles.Tile(type, _request.Culture, TileWidth, ThumbnailHeight, _request.Palette);
         button.Click += (_, _) => Choose(type);
         button.DoubleTapped += (_, _) =>
         {

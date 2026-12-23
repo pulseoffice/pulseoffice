@@ -16,6 +16,8 @@ internal sealed class DeckFacadeFactory
 
     private sealed class FixedImageFiles : IRasterImageFiles
     {
+        public IReadOnlyList<string> ReadableExtensions => [".png"];
+
         public (int Width, int Height)? PixelSize(byte[] bytes) => bytes is [0x89, 0x50, 0x4E, 0x47, ..] ? (40, 30) : null;
 
         public string MediaTypeOf(string fileName) => "image/png";

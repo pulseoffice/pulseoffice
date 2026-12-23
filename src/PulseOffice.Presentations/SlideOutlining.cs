@@ -61,7 +61,16 @@ public sealed class SlideOutlining : ISlideOutlining
 
 public sealed record AlbumPage(IReadOnlyList<PulseOffice.Foundation.Units.DocumentRect> Frames);
 
-public sealed class PhotoAlbum
+public interface IPhotoAlbum
+{
+    IReadOnlyList<AlbumPage> Pages(SlideSize size, IReadOnlyList<double> aspects, int perSlide);
+
+    PulseOffice.Foundation.Units.DocumentRect Area(SlideSize size, SlideLayoutTemplate? layout);
+
+    IReadOnlyList<AlbumPage> Pages(PulseOffice.Foundation.Units.DocumentRect area, IReadOnlyList<double> aspects, int perSlide);
+}
+
+public sealed class PhotoAlbum : IPhotoAlbum
 {
     public IReadOnlyList<AlbumPage> Pages(SlideSize size, IReadOnlyList<double> aspects, int perSlide)
     {

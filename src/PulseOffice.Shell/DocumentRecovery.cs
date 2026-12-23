@@ -11,7 +11,7 @@ public sealed record RecoveryOwner(int ProcessId, DateTimeOffset Started);
 
 public sealed record RecoverySnapshot(
     string Id, ModuleKind Module, string Title, string? OriginalPath, DateTimeOffset SavedAt, bool ReadOnly = false,
-    RecoveryOwner? Owner = null)
+    RecoveryOwner? Owner = null, int? TabOrder = null, bool Active = false)
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public string DataFileName => Id + ".data";
@@ -63,6 +63,7 @@ public sealed class DocumentRecovery : IDocumentRecovery
     private readonly IDocumentPasswordGate? _passwords;
     private readonly IPrivateFiles _privateFiles;
     private readonly IRecoveryOwnership _ownership;
+    private readonly IRecoveryPlacement? _placement;
     private readonly RecoveryOwner _owner;
     private readonly Lock _queueGate = new();
     private Task _queueTail = Task.CompletedTask;
@@ -73,8 +74,10 @@ public sealed class DocumentRecovery : IDocumentRecovery
         string directory,
         IDocumentPasswordGate? passwords = null,
         IPrivateFiles? privateFiles = null,
-        IRecoveryOwnership? ownership = null)
+        IRecoveryOwnership? ownership = null,
+        IRecoveryPlacement? placement = null)
     {
+        _placement = placement;
         _ownership = ownership ?? new ProcessRecoveryOwnership();
         _owner = _ownership.Current;
         _passwords = passwords;
@@ -123,8 +126,13 @@ public sealed class DocumentRecovery : IDocumentRecovery
         if (!_identifiers.TryGetValue(document.History, out var id))
             _identifiers[document.History] = id = Guid.NewGuid().ToString("N");
 
+        var place = _placement?.PlaceOf(document);
         var snapshot = new RecoverySnapshot(
-            id, document.Module, document.Title, document.Path, DateTimeOffset.Now, document.IsReadOnly, _owner);
+            id, document.Module, document.Title, document.Path, DateTimeOffset.Now, document.IsReadOnly, _owner)
+        {
+            TabOrder = place?.TabOrder,
+            Active = place?.Active ?? false,
+        };
 
         try
         {
@@ -314,7 +322,7 @@ public sealed class DocumentRecovery : IDocumentRecovery
             }
         }
 
-        return [.. found.OrderByDescending(s => s.SavedAt)];
+        return [.. found.OrderBy(s => s.TabOrder ?? int.MaxValue).ThenByDescending(s => s.SavedAt)];
     }
 
     private bool HeldByAnotherRunningInstance(RecoverySnapshot snapshot) =>

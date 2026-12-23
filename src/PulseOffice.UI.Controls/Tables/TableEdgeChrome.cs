@@ -10,14 +10,23 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Tables;
 
-public sealed record TableEdgeLine(int Index, double Position, double Size);
+public readonly record struct TableEdgeSegment(double Start, double End);
+
+public sealed record TableEdgeLine(int Index, double Position, double Size)
+{
+    public IReadOnlyList<TableEdgeSegment> Segments { get; init; } = [];
+
+    public bool Same(TableEdgeLine other) =>
+        other is not null && Index == other.Index && Position.Equals(other.Position) && Size.Equals(other.Size) && Segments.SequenceEqual(other.Segments);
+}
 
 public sealed record TableEdgeGrid(IReadOnlyList<TableEdgeLine> Columns, IReadOnlyList<TableEdgeLine> Rows)
 {
     public static TableEdgeGrid None { get; } = new([], []);
 
     public bool Same(TableEdgeGrid other) =>
-        other is not null && Columns.SequenceEqual(other.Columns) && Rows.SequenceEqual(other.Rows);
+        other is not null && Columns.Count == other.Columns.Count && Rows.Count == other.Rows.Count
+        && Columns.Zip(other.Columns).All(pair => pair.First.Same(pair.Second)) && Rows.Zip(other.Rows).All(pair => pair.First.Same(pair.Second));
 }
 
 public sealed record TableEdgeActions(Action AddRow, Action AddColumn)

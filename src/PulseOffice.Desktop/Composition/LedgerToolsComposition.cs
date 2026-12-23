@@ -198,6 +198,7 @@ internal static class LedgerToolsComposition
         services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.IScenarioPlanner, PulseOffice.Sheets.UI.Dialogs.ScenarioPlanner>();
         services.AddSingleton<ISheetRangeReferences, SheetRangeReferences>();
         services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.ISheetReferenceReader, PulseOffice.Sheets.UI.Dialogs.SheetReferenceReader>();
+        services.AddSingleton<PulseOffice.Sheets.UI.PageLayout.IPrintTitleReferences, PulseOffice.Sheets.UI.PageLayout.PrintTitleReferences>();
         services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.ISheetReferenceSources, PulseOffice.Sheets.UI.Dialogs.SheetReferenceSources>();
         services.AddSingleton<IDependencyTracer, DependencyTracer>();
         services.AddSingleton<IMultipleOperations, MultipleOperations>();

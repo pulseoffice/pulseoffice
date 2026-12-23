@@ -517,6 +517,8 @@ public sealed class ScriptFacadeTests
     private sealed class UnusedRasterImageFiles : PulseOffice.UI.Controls.Objects.IRasterImageFiles
     {
         public (int Width, int Height)? PixelSize(byte[] bytes) => null;
+        public IReadOnlyList<string> ReadableExtensions => [];
+
 
         public string MediaTypeOf(string fileName) => "image/png";
 

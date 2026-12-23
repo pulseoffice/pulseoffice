@@ -10,10 +10,9 @@ public sealed class DeckMotionCommands(
     ITransitionCatalog transitions,
     IAnimationPresetRegistry presets,
     Motion.IAnimationLooks looks,
+    IGalleryAnimations gallery,
     ITextCatalog texts) : DeckCommandSet(context)
 {
-    private static readonly AnimationCategory[] GalleryCategories =
-        [AnimationCategory.Entrance, AnimationCategory.Emphasis, AnimationCategory.Exit, AnimationCategory.MotionPath];
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -53,7 +52,7 @@ public sealed class DeckMotionCommands(
 
     public IReadOnlyList<RibbonChoice> AnimationChoices() =>
     [
-        .. GalleryCategories.SelectMany(category => presets.Presets(category).Select(preset =>
+        .. gallery.Categories.SelectMany(category => presets.Presets(category).Select(preset =>
             new RibbonChoice(Key(category, preset), looks.PresetName(preset))
             {
                 Thumbnail = new Motion.AnimationRibbonThumbnail(new Motion.AnimationPresetChoice(category, preset)),
@@ -89,7 +88,7 @@ public sealed class DeckMotionCommands(
     private string? CurrentAnimation()
     {
         if (Context.Target is not { } t || t.CurrentSlide() is not { } slide || t.Selected() is not { } element) return null;
-        return slide.Animations.LastOrDefault(effect => effect.TargetId == element.Id && GalleryCategories.Contains(effect.Category)) is { } last
+        return slide.Animations.LastOrDefault(effect => effect.TargetId == element.Id && gallery.IsGallery(effect.Category)) is { } last
             ? Key(last.Category, last.Preset)
             : null;
     }
@@ -111,29 +110,11 @@ public sealed class DeckMotionCommands(
         }
         var effects = EffectsFor(key);
         if (effects.Count == 0) return Task.CompletedTask;
-        var animations = slide.Animations.ToList();
-        var added = new List<AnimationEffect>();
-        foreach (var effect in effects)
-        {
-            var existing = animations.FindLastIndex(own => own.TargetId == effect.TargetId && GalleryCategories.Contains(own.Category));
-            if (existing < 0)
-            {
-                added.Add(effect);
-                continue;
-            }
-            animations[existing] = animations[existing] with
-            {
-                Category = effect.Category,
-                Preset = effect.Preset,
-                Subtype = null,
-                MotionPath = null,
-                Native = null,
-            };
-        }
-        if (added.Count == 1 && animations.SequenceEqual(slide.Animations))
-            t.Actions.AddAnimation(slide, added[0]);
+        var animations = gallery.Apply(slide.Animations, effects);
+        if (animations.Count == slide.Animations.Count + 1 && animations.Take(slide.Animations.Count).SequenceEqual(slide.Animations))
+            t.Actions.AddAnimation(slide, animations[^1]);
         else
-            t.Actions.ReplaceAnimations(slide, [.. animations, .. added]);
+            t.Actions.ReplaceAnimations(slide, animations);
         t.ShowMotion(DeckMotionPanel.Animations);
         return Task.CompletedTask;
     }

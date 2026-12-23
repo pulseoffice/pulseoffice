@@ -18,11 +18,12 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.PageLayout;
 
-public sealed record SheetPageSetupResult(PageSetup Setup, string PrintArea, int RepeatRows, int RepeatColumns);
+public sealed record SheetPageSetupResult(PageSetup Setup, string PrintArea, string RepeatRows, string RepeatColumns);
 
 public sealed record SheetPageSetupInput(
-    PageSetup Setup, IReadOnlyList<PaperSize> Papers, string PrintArea, int RepeatRows, int RepeatColumns,
-    string SheetName, string FileName, IReferenceSource AreaSource);
+    PageSetup Setup, IReadOnlyList<PaperSize> Papers, string PrintArea, string RepeatRows, string RepeatColumns,
+    string SheetName, string FileName, IReferenceSource AreaSource,
+    IReferenceSource? RowsSource = null, IReferenceSource? ColumnsSource = null);
 
 public sealed class SheetPageSetupServices(
     IPageSketchLayout sketches, IHeaderFooterTokens tokens, IMeasureUnits units, IIconCatalog icons)
@@ -51,8 +52,8 @@ public sealed class SheetPageSetupView
     private HeaderFooterZonesEditor? _evenHeader;
     private HeaderFooterZonesEditor? _evenFooter;
     private RangeFieldControl? _area;
-    private MeasureField? _repeatRows;
-    private MeasureField? _repeatColumns;
+    private RangeFieldControl? _repeatRows;
+    private RangeFieldControl? _repeatColumns;
 
     public SheetPageSetupView(SheetPageSetupInput input, SheetPageSetupServices services, ITextCatalog texts)
     {
@@ -92,8 +93,8 @@ public sealed class SheetPageSetupView
     public SheetPageSetupResult Collect() => new(
         Current(),
         _area?.Text.Trim() ?? _input.PrintArea,
-        (int)(_repeatRows?.Read() ?? _input.RepeatRows),
-        (int)(_repeatColumns?.Read() ?? _input.RepeatColumns));
+        _repeatRows?.Text.Trim() ?? _input.RepeatRows,
+        _repeatColumns?.Text.Trim() ?? _input.RepeatColumns);
 
     public PageSketch Sketch()
     {
@@ -334,6 +335,13 @@ public sealed class SheetPageSetupView
         return layout;
     }
 
+    private RangeFieldControl TitleField(string key, string text, IReferenceSource? source, string placeholder) =>
+        new(new RangeField(key, _texts["page." + key], text, source ?? _input.AreaSource)
+        {
+            Optional = true,
+            Placeholder = _texts[placeholder],
+        }, _texts);
+
     private Control SheetTab()
     {
         var layout = Layout();
@@ -344,10 +352,10 @@ public sealed class SheetPageSetupView
             Placeholder = _texts["page.printArea.placeholder"],
         }, _texts);
         area.Add(_texts["page.printArea"], _area, editorWidth: 240);
-        _repeatRows = Measure(_texts["page.repeat.rowsUnit"], 0, 100, 1, _input.RepeatRows, _texts["page.repeatRows"]);
-        _repeatColumns = Measure(_texts["page.repeat.columnsUnit"], 0, 100, 1, _input.RepeatColumns, _texts["page.repeatColumns"]);
-        area.Add(_texts["page.repeatRows"], _repeatRows, editorWidth: 170);
-        area.Add(_texts["page.repeatColumns"], _repeatColumns, editorWidth: 170);
+        _repeatRows = TitleField("repeatRows", _input.RepeatRows, _input.RowsSource, "page.repeatRows.placeholder");
+        _repeatColumns = TitleField("repeatColumns", _input.RepeatColumns, _input.ColumnsSource, "page.repeatColumns.placeholder");
+        area.Add(_texts["page.repeatRows"], _repeatRows, editorWidth: 240);
+        area.Add(_texts["page.repeatColumns"], _repeatColumns, editorWidth: 240);
 
         var print = layout.AddSection(_texts["page.section.print"]);
         print.Add(null, Check(_texts["page.printGridLines"], _setup.PrintGridLines, value => Change(_setup with { PrintGridLines = value })), DialogRowKind.Indented);

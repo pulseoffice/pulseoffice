@@ -648,6 +648,15 @@ Page and printing of the active sheet: paper, orientation, margins, headers, pri
   - `count`: How many rows repeat at the top of every page
   - Example: `page.RepeatRows(count)`
 
+- `RepeatColumns(count): void`: Repeats the first columns at the left of every page.
+  - `count`: How many columns repeat at the left of every page
+  - Example: `page.RepeatColumns(count)`
+
+- `PrintTitles(rows, columns): void`: Sets which rows repeat at the top and which columns repeat at the left of every page.
+  - `rows`: Rows that repeat at the top, for example $1:$2; empty for none
+  - `columns`: Columns that repeat at the left, for example $A:$B; empty for none
+  - Example: `page.PrintTitles(rows, columns)`
+
 - `PageCount: number: number`: How many pages would be printed right now.
   - Example: `page.PageCount`
 

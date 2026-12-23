@@ -190,6 +190,7 @@ internal sealed class DeckConnectionShapeReader(XlsxShapeStyleMapper styles, Con
 {
     private readonly OoxmlGeometry _geometry = new();
     private readonly OoxmlAutomaticGlue _automatic = new();
+    private readonly ConnectorTurnBaking _turns = new();
 
     public ObjectElement? Read(P.ConnectionShape connection, string id)
     {
@@ -201,11 +202,17 @@ internal sealed class DeckConnectionShapeReader(XlsxShapeStyleMapper styles, Con
         var style = styles.Read(properties, null);
         var visual = connection.NonVisualConnectionShapeProperties?.NonVisualConnectorShapeDrawingProperties;
 
+        var flipH = transform?.HorizontalFlip?.Value ?? false;
+        var flipV = transform?.VerticalFlip?.Value ?? false;
+        var path = custom is null
+            ? paths.Of(kind, geometry?.Preset?.InnerText, Adjustment(geometry), flipH, flipV)
+            : new SegmentMapper(point => new ShapePoint(flipH ? 1 - point.X : point.X, flipV ? 1 - point.Y : point.Y)).Map(custom);
+        var (bounds, turned) = _turns.Bake(Bounds(transform), transform?.Rotation is { } rotation ? rotation / 60000.0 : 0, path);
+
         return new ObjectElement
         {
             Id = id,
-            Bounds = Bounds(transform),
-            RotationDegrees = transform?.Rotation is { } rotation ? rotation / 60000.0 : 0,
+            Bounds = bounds,
             Content = _automatic.Read(new ConnectorObject
             {
                 Id = id,
@@ -213,8 +220,7 @@ internal sealed class DeckConnectionShapeReader(XlsxShapeStyleMapper styles, Con
                 Start = sites.Endpoint(visual?.GetFirstChild<D.StartConnection>()),
                 End = sites.Endpoint(visual?.GetFirstChild<D.EndConnection>()),
                 Style = style with { Fill = ShapeFill.None },
-                Path = custom ?? paths.Of(kind, geometry?.Preset?.InnerText, Adjustment(geometry),
-                    transform?.HorizontalFlip?.Value ?? false, transform?.VerticalFlip?.Value ?? false),
+                Path = turned,
             }, visual),
         };
     }

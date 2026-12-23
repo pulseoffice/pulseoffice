@@ -79,7 +79,7 @@ public sealed class ScatterPlot : ChartPlotBase
 
             foreach (var (centre, source) in points)
             {
-                var radius = 3.5;
+                var radius = PointRadius;
 
                 if (largest > 0 && source < sizes.Count && double.IsFinite(sizes[source]))
                     radius = Radius(sizes[source], largest);
@@ -92,6 +92,10 @@ public sealed class ScatterPlot : ChartPlotBase
     }
 
     private const double SmallestBubble = 4;
+
+    private const double PointRadius = 3.5;
+
+    private const double PointMargin = PointRadius + 1.5;
 
     private const double BubbleGrowth = 14;
 
@@ -109,7 +113,7 @@ public sealed class ScatterPlot : ChartPlotBase
         var values = lanes.Plotted.SelectMany(plotted => frame.Data.Series[plotted.Series].Values).Where(double.IsFinite).ToList();
         if (values.Count == 0) return null;
 
-        var margin = frame.Definition.Type is ChartType.Bubble && lanes.Plotted.Any(plotted => plotted.Size is not null) ? SmallestBubble + BubbleGrowth : 0;
+        var margin = frame.Definition.Type is ChartType.Bubble && lanes.Plotted.Any(plotted => plotted.Size is not null) ? SmallestBubble + BubbleGrowth : PointMargin;
         return new ScatterLayout(
             Scaled(Padded(horizontalValues.Min(), horizontalValues.Max(), frame.Plot.X, frame.Plot.Right, margin), frame.Definition.CategoryAxis),
             Scaled(Padded(values.Min(), values.Max(), frame.Plot.Bottom, frame.Plot.Y, margin), frame.Definition.ValueAxis),

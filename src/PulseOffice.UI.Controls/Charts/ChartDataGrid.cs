@@ -24,6 +24,7 @@ public sealed class ChartDataGrid : UserControl
     private readonly List<string> _names = [];
     private readonly List<List<string>> _values = [];
     private readonly Grid _cells = new();
+    private readonly TextBlock _notice = new() { IsVisible = false, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
     private ChartData _source;
     private (int Row, int Series) _focus = (-1, -1);
 
@@ -51,6 +52,9 @@ public sealed class ChartDataGrid : UserControl
         DockPanel.SetDock(tools, Dock.Top);
         tools.Sized(WrapPanel.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
         panel.Children.Add(tools);
+        DockPanel.SetDock(_notice, Dock.Top);
+        _notice.Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall)).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        panel.Children.Add(_notice);
         panel.Children.Add(scroller);
         Content = panel;
         AutomationProperties.SetName(this, Texts["chart.data.grid"]);
@@ -105,9 +109,16 @@ public sealed class ChartDataGrid : UserControl
         Structure();
     }
 
+    public string? Notice => _notice.IsVisible ? _notice.Text : null;
+
     public bool Paste(string text)
     {
-        if (_services.Text.Parse(text, _culture) is not { } pasted) return false;
+        if (_services.Text.Parse(text ?? string.Empty, _culture) is not { } pasted)
+        {
+            Tell(Texts["chart.data.pasteNoTable"]);
+            return false;
+        }
+        Tell(null);
         _source = pasted with { Palette = _source.Palette };
         Load(pasted);
         Structure();
@@ -116,7 +127,14 @@ public sealed class ChartDataGrid : UserControl
 
     private async Task PasteAsync()
     {
-        if (_services.Clipboard is { } clipboard && await clipboard.GetTextAsync().ConfigureAwait(true) is { Length: > 0 } text) Paste(text);
+        if (_services.Clipboard is not { } clipboard) return;
+        Paste(await clipboard.GetTextAsync().ConfigureAwait(true) ?? string.Empty);
+    }
+
+    private void Tell(string? message)
+    {
+        _notice.Text = message;
+        _notice.IsVisible = message is not null;
     }
 
     private ITextCatalog Texts => _services.Texts;

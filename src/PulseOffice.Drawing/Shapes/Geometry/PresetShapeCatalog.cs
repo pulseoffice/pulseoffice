@@ -46,6 +46,8 @@ public sealed class PresetShapeCatalog : IPresetShapeCatalog
         [.. (Child(shape, "pathLst")?.Elements().Where(element => element.Name.LocalName == "path") ?? []).Select(Path)])
     {
         Handles = [.. (Child(shape, "ahLst")?.Elements() ?? []).Select(Handle).OfType<PresetHandle>()],
+        ConnectionSites = [.. (Child(shape, "cxnLst")?.Elements() ?? []).Select(site => Child(site, "pos")).OfType<XElement>()
+            .Select(position => new PresetPoint((string?)position.Attribute("x") ?? "0", (string?)position.Attribute("y") ?? "0"))],
         TextRect = Child(shape, "rect") is { } rect
             ? new PresetTextRect((string?)rect.Attribute("l") ?? "l", (string?)rect.Attribute("t") ?? "t", (string?)rect.Attribute("r") ?? "r", (string?)rect.Attribute("b") ?? "b")
             : null,

@@ -40,6 +40,10 @@ public sealed class ScrollBarAutomationNames(ITextCatalog texts) : IScrollBarAut
         _attached = true;
         Control.LoadedEvent.AddClassHandler<ScrollBar>((bar, _) => Name(bar), RoutingStrategies.Direct);
         Control.LoadedEvent.AddClassHandler<Slider>((slider, _) => Name(slider), RoutingStrategies.Direct);
+        TemplatedControl.TemplateAppliedEvent.AddClassHandler<ScrollBar>((bar, _) => Name(bar), RoutingStrategies.Direct);
+        TemplatedControl.TemplateAppliedEvent.AddClassHandler<Slider>((slider, _) => Name(slider), RoutingStrategies.Direct);
+        Control.LoadedEvent.AddClassHandler<Thumb>((part, _) => NameSliderOf(part), RoutingStrategies.Direct);
+        Control.LoadedEvent.AddClassHandler<RepeatButton>((part, _) => NameSliderOf(part), RoutingStrategies.Direct);
     }
 
     public void Name(ScrollBar bar)
@@ -69,6 +73,11 @@ public sealed class ScrollBarAutomationNames(ITextCatalog texts) : IScrollBarAut
             else if (part is RepeatButton { Name: "PART_IncreaseButton" })
                 AutomationProperties.SetName(part, texts[vertical ? "scrollBar.pageUp" : "scrollBar.pageRight"]);
         }
+    }
+
+    private void NameSliderOf(Control part)
+    {
+        if (part.TemplatedParent is Slider slider) Name(slider);
     }
 
     private string Original(Control part)

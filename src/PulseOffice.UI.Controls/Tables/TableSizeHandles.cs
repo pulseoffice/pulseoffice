@@ -41,11 +41,18 @@ internal sealed class TableSizeHandles
         _handles.Clear();
         if (actions.ResizeColumn is not null)
             foreach (var line in actions.Grid.Columns)
-                Add(true, line, new Rect(line.Position - Thickness / 2, table.Y, Thickness, table.Height));
+                foreach (var (start, end) in Spans(line, table.Y, table.Bottom))
+                    Add(true, line, new Rect(line.Position - Thickness / 2, start, Thickness, end - start));
         if (actions.ResizeRow is not null)
             foreach (var line in actions.Grid.Rows)
-                Add(false, line, new Rect(table.X, line.Position - Thickness / 2, table.Width, Thickness));
+                foreach (var (start, end) in Spans(line, table.X, table.Right))
+                    Add(false, line, new Rect(start, line.Position - Thickness / 2, end - start, Thickness));
     }
+
+    private IEnumerable<(double Start, double End)> Spans(TableEdgeLine line, double start, double end) =>
+        line.Segments.Count == 0
+            ? [(start, end)]
+            : line.Segments.Where(segment => segment.End - segment.Start >= 1).Select(segment => (segment.Start, segment.End));
 
     private void Add(bool column, TableEdgeLine line, Rect area)
     {

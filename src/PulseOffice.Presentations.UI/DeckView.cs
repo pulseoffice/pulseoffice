@@ -174,7 +174,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _state = new DeckViewState(deck, actions, texts, _canvas, _options);
         _comments = new DeckCommentInPlace(_state, _canvas);
         var text = new DeckTextServices(composer, caretGeometry, plainPositions, editing, splice, word, focus);
-        _notes = new DeckNotesSync(_state, actions, _options, new DeckNotesPane(texts, text.Field, 90, 220) { IsVisible = false });
+        _notes = new DeckNotesSync(_state, actions, _options, new DeckNotesPane(texts, text.Field, 90, 220) { IsVisible = false }, formatter ?? new RichTextFormatter());
         _notes.Pane.Engaged += (_, _) => Reannounce();
         if (linkTips is not null)
         {

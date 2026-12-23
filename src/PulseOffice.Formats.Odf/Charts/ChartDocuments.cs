@@ -91,7 +91,7 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
                 new XAttribute(Chart + "style-name", SeriesStyleName(index)),
                 secondary && definition.SeriesFormat(index).SecondaryAxis ? new XAttribute(Chart + "attached-axis", SecondaryAxisName) : null,
                 values is { Length: > 0 } ? new XAttribute(Chart + "values-cell-range-address", values) : null,
-                definition.ExplicitSeriesColor(index) is null && data.Palette is not null ? new XAttribute(PulseChart + "automatic-color", "true") : null,
+                definition.ExplicitSeriesColor(index) is null ? new XAttribute(PulseChart + "automatic-color", "true") : null,
                 definition.ExplicitSeriesName(index) is { } explicitName
                     ? new XAttribute(Loext + "label-string", explicitName)
                     : LabelAddress(definition, data, index) is { Length: > 0 } label ? new XAttribute(Chart + "label-cell-address", label) : null,

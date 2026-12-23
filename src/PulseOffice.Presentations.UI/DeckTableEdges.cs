@@ -44,22 +44,49 @@ internal sealed class DeckTableEdges(DeckViewState state, ITableStructure struct
         var shares = geometry.ColumnShares(table);
         var heights = geometry.RowHeights(table);
         var total = heights.Sum();
+        var lefts = new List<double> { bounds.X };
+        foreach (var share in shares) lefts.Add(lefts[^1] + share * bounds.Width);
+        var tops = new List<double> { bounds.Y };
+        foreach (var height in heights) tops.Add(tops[^1] + (total > 0 ? height / total * bounds.Height : 0));
+        var first = table.Style.HeaderRow ? TableCellFormat.HeaderRow : 0;
         var columns = new List<TableEdgeLine>();
-        var x = bounds.X;
         for (var index = 0; index < shares.Count - 1; index++)
         {
-            x += shares[index] * bounds.Width;
-            columns.Add(new TableEdgeLine(index, x, shares[index] * bounds.Width));
+            var border = index;
+            columns.Add(new TableEdgeLine(index, lefts[index + 1], shares[index] * bounds.Width)
+            {
+                Segments = Segments(tops, row => table.Merges.Any(merge => merge.Row <= row + first && row + first < merge.Row + merge.RowSpan
+                    && merge.Column <= border && border + 1 < merge.Column + merge.ColumnSpan)),
+            });
         }
         var rows = new List<TableEdgeLine>();
-        var y = bounds.Y;
         for (var index = 0; index < heights.Count && total > 0; index++)
         {
-            var size = heights[index] / total * bounds.Height;
-            y += size;
-            rows.Add(new TableEdgeLine(index, y, size));
+            var border = index + first;
+            rows.Add(new TableEdgeLine(index, tops[index + 1], tops[index + 1] - tops[index])
+            {
+                Segments = Segments(lefts, column => table.Merges.Any(merge => merge.Column <= column && column < merge.Column + merge.ColumnSpan
+                    && merge.Row <= border && border + 1 < merge.Row + merge.RowSpan)),
+            });
         }
         return new TableEdgeGrid(columns, rows);
+    }
+
+    private IReadOnlyList<TableEdgeSegment> Segments(IReadOnlyList<double> edges, Func<int, bool> blocked)
+    {
+        var segments = new List<TableEdgeSegment>();
+        double? start = null;
+        for (var cell = 0; cell < edges.Count - 1; cell++)
+        {
+            if (blocked(cell))
+            {
+                if (start is { } open) segments.Add(new TableEdgeSegment(open, edges[cell]));
+                start = null;
+            }
+            else start ??= edges[cell];
+        }
+        if (start is { } last) segments.Add(new TableEdgeSegment(last, edges[^1]));
+        return segments.Count == 1 && segments[0].Start == edges[0] && segments[0].End == edges[^1] ? [] : segments;
     }
 
     public void Resize(Slide slide, string id, Func<DataTableObject, DataTableObject> change)

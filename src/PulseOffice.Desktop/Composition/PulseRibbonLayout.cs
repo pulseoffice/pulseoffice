@@ -478,6 +478,7 @@ public static class PulseRibbonLayout
         ("ledger.print.addRange", "layout/page"),
         ("ledger.print.clearRange", "layout/page"),
         ("ledger.print.repeatRows", "layout/page"),
+        ("ledger.print.repeatColumns", "layout/page"),
         ("shell.file.printPreview@Sheets", "layout/page"),
         ("shell.file.print@Sheets", "layout/page"),
         ("shell.file.exportPdf@Sheets", "layout/page"),

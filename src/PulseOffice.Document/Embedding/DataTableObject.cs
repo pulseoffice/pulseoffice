@@ -139,6 +139,9 @@ public sealed record TableLayout
 
     public static TableLayout Automatic { get; } = new();
 
+    public static TableLayout EvenColumns(int count) =>
+        count <= 0 ? Automatic : new() { ColumnFractions = [.. Enumerable.Repeat(1.0 / count, count)] };
+
     public double? RowHeight(int row) =>
         row >= 0 && row < RowHeights.Count && RowHeights[row] > 0 ? RowHeights[row] : null;
 }

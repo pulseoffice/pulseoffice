@@ -84,7 +84,7 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
     public Task L_intestazione_si_scrive_con_i_pulsanti_e_si_vede_in_anteprima() => headless.Session.Dispatch(() =>
     {
         var paper = new PaperCatalog().Default;
-        var input = new SheetPageSetupInput(new PageSetup { Paper = paper }, [paper], string.Empty, 0, 0, "Vendite", "conti.ods", new NoReferences());
+        var input = new SheetPageSetupInput(new PageSetup { Paper = paper }, [paper], string.Empty, string.Empty, string.Empty, "Vendite", "conti.ods", new NoReferences());
         var view = new SheetPageSetupView(input, new SheetPageSetupServices(new PageSketchLayout(), new HeaderFooterTokens(), new MeasureUnits(), new IconCatalog()), _texts);
         view.Build();
         var header = view.HeaderEditor!;
@@ -113,7 +113,7 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
             EvenFooter = new HeaderFooter(Left: "&P"),
             FirstPageNumber = 3,
         };
-        var input = new SheetPageSetupInput(setup, [paper], string.Empty, 0, 0, "Vendite", "conti.ods", new NoReferences());
+        var input = new SheetPageSetupInput(setup, [paper], string.Empty, string.Empty, string.Empty, "Vendite", "conti.ods", new NoReferences());
         var view = new SheetPageSetupView(input, new SheetPageSetupServices(new PageSketchLayout(), new HeaderFooterTokens(), new MeasureUnits(), new IconCatalog()), _texts);
         view.Build();
         view.FirstHeaderEditor!.Zones[0].Text = "Indice";

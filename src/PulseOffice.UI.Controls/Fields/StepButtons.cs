@@ -13,6 +13,10 @@ public sealed class StepButtons : Border
     private const double ButtonWidth = 20;
     private const double ChevronSize = 9;
 
+    public const string IncreaseRole = "stepIncrease";
+
+    public const string DecreaseRole = "stepDecrease";
+
     public StepButtons(Action<int> step, string? increaseName = null, string? decreaseName = null)
     {
         ArgumentNullException.ThrowIfNull(step);
@@ -22,8 +26,8 @@ public sealed class StepButtons : Border
             VerticalAlignment = VerticalAlignment.Stretch,
             Children =
             {
-                Button(InterfaceGlyphs.ChevronUp, increaseName, () => step(1)),
-                Button(InterfaceGlyphs.ChevronDown, decreaseName, () => step(-1)),
+                Button(InterfaceGlyphs.ChevronUp, IncreaseRole, increaseName, () => step(1)),
+                Button(InterfaceGlyphs.ChevronDown, DecreaseRole, decreaseName, () => step(-1)),
             },
         }.Sized(StackPanel.OrientationProperty, m => SideBySide(m) ? Orientation.Horizontal : Orientation.Vertical);
         this.Themed(BorderBrushProperty, Palette.Keys.Border);
@@ -33,7 +37,7 @@ public sealed class StepButtons : Border
 
     private const double TouchTargetHeight = 40;
 
-    private Button Button(IconGeometry chevron, string? name, Action run)
+    private Button Button(IconGeometry chevron, string role, string? name, Action run)
     {
         var button = new Button
         {
@@ -47,8 +51,8 @@ public sealed class StepButtons : Border
         }.Sized(Avalonia.Controls.Button.WidthProperty, m => SideBySide(m) ? m.ControlHeight - 8 : m.IconOf(ButtonWidth))
             .Sized(Avalonia.Controls.Button.HeightProperty, m => SideBySide(m) ? m.ControlHeight - 2 : (m.ControlHeight - 2) / 2);
         button.Classes.Add("ribbon");
+        button.Classes.Add(role);
         if (name is { Length: > 0 }) AutomationProperties.SetName(button, name);
-        else AutomationProperties.SetAccessibilityView(button, AccessibilityView.Raw);
         button.Click += (_, _) => run();
         return button;
     }

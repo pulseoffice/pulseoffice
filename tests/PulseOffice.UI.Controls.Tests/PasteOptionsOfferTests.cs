@@ -55,7 +55,9 @@ public sealed class PasteOptionsOfferTests
         button.Follow();
 
         Assert.Equal(Avalonia.Layout.HorizontalAlignment.Left, button.HorizontalAlignment);
-        Assert.Equal(new Avalonia.Thickness(142, 72, 0, 0), button.Margin);
+        Assert.Equal(new Avalonia.Point(142, 72), button.Spot);
+        var moved = Assert.IsType<Avalonia.Media.TranslateTransform>(button.GetBaseValue(Avalonia.Visual.RenderTransformProperty).Value).Value;
+        Assert.Equal((142d, 72d), (moved.M31, moved.M32));
 
         offer.Dismiss();
         button.Follow();

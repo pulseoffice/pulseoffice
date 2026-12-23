@@ -24,7 +24,9 @@ public sealed class ChartPreview(ChartRenderer renderer, System.Globalization.Cu
 
     public IBrush Paper => _brushes.Find(this, Palette.Keys.Page, Brushes.White);
 
-    public ChartInk Ink => new(_brushes.Find(this, Palette.Keys.PageInk, Brushes.Black), Paper);
+    public PulseOffice.Charts.IChartPalette? Accents { get; set; }
+
+    public ChartInk Ink => new(_brushes.Find(this, Palette.Keys.PageInk, Brushes.Black), Paper) { Palette = Accents };
 
     public void Show(ChartDefinition definition, ChartData data)
     {

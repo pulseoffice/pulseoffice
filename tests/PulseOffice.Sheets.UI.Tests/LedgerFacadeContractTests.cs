@@ -1044,6 +1044,19 @@ public sealed class LedgerFacadeContractTests
             Assert.Throws<ArgumentOutOfRangeException>(() => f.Page.RepeatRows(101));
             Assert.Equal(2, f.First.PrintTitleRows.Count);
         },
+        ["page.RepeatColumns"] = f =>
+        {
+            f.Page.RepeatColumns(1);
+            Assert.Equal(new PrintTitleBand(0, 1), f.First.PrintTitleColumns);
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Page.RepeatColumns(-1));
+        },
+        ["page.PrintTitles"] = f =>
+        {
+            f.Page.PrintTitles("$3:$4", "$B:$C");
+            Assert.Equal(new PrintTitleBand(2, 2), f.First.PrintTitleRows);
+            Assert.Equal(new PrintTitleBand(1, 2), f.First.PrintTitleColumns);
+            Assert.Throws<ArgumentException>(() => f.Page.PrintTitles("A", ""));
+        },
         ["page.PageCount"] = f => Assert.Equal(1, f.Page.PageCount),
         ["page.Printers"] = f => Assert.Empty(f.Page.Printers),
         ["page.ExportPdf"] = f =>
@@ -2073,6 +2086,8 @@ public sealed class LedgerFacadeContractTests
     private sealed class PngHeaderImages : PulseOffice.UI.Controls.Objects.IRasterImageFiles
     {
         public (int Width, int Height)? PixelSize(byte[] bytes) => bytes is [0x89, 0x50, 0x4E, 0x47, ..] ? (40, 30) : null;
+        public IReadOnlyList<string> ReadableExtensions => [".png"];
+
 
         public string MediaTypeOf(string fileName) => "image/png";
 

@@ -18,6 +18,8 @@ internal sealed class SpillArea(Workbook workbook, Dictionary<SheetCell, CellVal
 
     public bool IsSpilledInto(SheetCell cell) => _owners.ContainsKey(cell);
 
+    public SheetCell? OwnerOf(SheetCell cell) => _owners.TryGetValue(cell, out var owner) ? owner : null;
+
     public int Bottom(int sheetIndex) =>
         _ranges.Where(pair => pair.Key.SheetIndex == sheetIndex).Select(pair => pair.Value.End.Row).DefaultIfEmpty(-1).Max();
 

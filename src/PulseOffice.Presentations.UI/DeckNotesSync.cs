@@ -7,15 +7,27 @@ internal sealed class DeckNotesSync
     private readonly DeckViewState _state;
     private readonly DeckActions _actions;
     private readonly DeckViewOptions _options;
+    private readonly IRichTextFormatter _formatter;
     private Slide? _shown;
 
-    public DeckNotesSync(DeckViewState state, DeckActions actions, DeckViewOptions options, DeckNotesPane pane)
+    public DeckNotesSync(DeckViewState state, DeckActions actions, DeckViewOptions options, DeckNotesPane pane, IRichTextFormatter formatter)
     {
+        _formatter = formatter ?? throw new ArgumentNullException(nameof(formatter));
         _state = state ?? throw new ArgumentNullException(nameof(state));
         _actions = actions ?? throw new ArgumentNullException(nameof(actions));
         _options = options ?? throw new ArgumentNullException(nameof(options));
         Pane = pane ?? throw new ArgumentNullException(nameof(pane));
         Pane.Box.LostFocus += (_, _) => Store(_shown);
+        Pane.Box.AddHandler(Avalonia.Input.InputElement.KeyDownEvent, OnKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+    }
+
+    private void OnKeyDown(object? sender, Avalonia.Input.KeyEventArgs e)
+    {
+        if (e.Key != Avalonia.Input.Key.Tab || (e.KeyModifiers & ~Avalonia.Input.KeyModifiers.Shift) != 0) return;
+        var listed = _formatter.ReadParagraph(Pane.Field.Text, Pane.Field.Selection);
+        if (listed.Bullet != true && listed.Numbered != true) return;
+        var delta = e.KeyModifiers.HasFlag(Avalonia.Input.KeyModifiers.Shift) ? -1 : 1;
+        e.Handled = Format((text, range) => _formatter.Indent(text, range, delta));
     }
 
     public DeckNotesPane Pane { get; }

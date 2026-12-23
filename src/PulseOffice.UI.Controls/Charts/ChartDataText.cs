@@ -38,8 +38,21 @@ public sealed class ChartDataText : IChartDataText
         ArgumentNullException.ThrowIfNull(culture);
         var trimmed = (text ?? string.Empty).Trim();
         if (trimmed.Length == 0) return null;
-        if (double.TryParse(trimmed, NumberStyles.Float | NumberStyles.AllowThousands, culture, out var local)) return local;
+        if (WellGrouped(trimmed, culture.NumberFormat) && double.TryParse(trimmed, NumberStyles.Float | NumberStyles.AllowThousands, culture, out var local)) return local;
         return double.TryParse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out var invariant) ? invariant : null;
+    }
+
+    private bool WellGrouped(string text, NumberFormatInfo format)
+    {
+        var group = format.NumberGroupSeparator;
+        if (group.Length == 0 || !text.Contains(group, StringComparison.Ordinal)) return true;
+        var decimalAt = text.IndexOf(format.NumberDecimalSeparator, StringComparison.Ordinal);
+        if (decimalAt >= 0 && text[decimalAt..].Contains(group, StringComparison.Ordinal)) return false;
+        var integral = (decimalAt >= 0 ? text[..decimalAt] : text).TrimStart('+', '-', ' ');
+        var exponent = integral.IndexOfAny(['e', 'E']);
+        if (exponent >= 0) integral = integral[..exponent];
+        var groups = integral.Split(group);
+        return groups[0].Length is >= 1 and <= 3 && groups.Skip(1).All(part => part.Length == 3 && part.All(char.IsAsciiDigit));
     }
 
     public string Shown(double value, CultureInfo culture) =>

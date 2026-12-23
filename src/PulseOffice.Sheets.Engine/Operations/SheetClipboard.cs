@@ -71,13 +71,17 @@ public interface ISheetClipboard
 
     string ToDelimitedText(ClipboardSnapshot snapshot);
 
-    ClipboardSnapshot FromDelimitedText(string text);
+    ClipboardSnapshot FromDelimitedText(string text, Workbook? workbook = null);
 
-    ClipboardSnapshot FromGrid(IReadOnlyList<IReadOnlyList<string?>> rows);
+    ClipboardSnapshot FromGrid(IReadOnlyList<IReadOnlyList<string?>> rows, Workbook? workbook = null);
 }
 
-public sealed class SheetClipboard(PulseOffice.Sheets.Formatting.ISpreadsheetLocale locale) : ISheetClipboard
+public sealed class SheetClipboard(PulseOffice.Sheets.Formatting.ISpreadsheetLocale locale, PulseOffice.Sheets.Formatting.ICellInputRecognizer recognizer) : ISheetClipboard
 {
+    public SheetClipboard(PulseOffice.Sheets.Formatting.ISpreadsheetLocale locale) : this(locale, new PulseOffice.Sheets.Formatting.CellInputRecognizer(locale))
+    {
+    }
+
     public SheetClipboard() : this(new PulseOffice.Sheets.Formatting.SystemSpreadsheetLocale())
     {
     }
@@ -94,7 +98,7 @@ public sealed class SheetClipboard(PulseOffice.Sheets.Formatting.ISpreadsheetLoc
 
     private readonly ClipboardExtent _extent = new();
 
-    private readonly TabularText _text = new(locale);
+    private readonly TabularText _text = new(locale, recognizer);
 
     private readonly Parsing.SheetNameQuoting _quoting = new();
 
@@ -486,9 +490,9 @@ public sealed class SheetClipboard(PulseOffice.Sheets.Formatting.ISpreadsheetLoc
 
     public string ToDelimitedText(ClipboardSnapshot snapshot) => _text.Write(snapshot);
 
-    public ClipboardSnapshot FromDelimitedText(string text) => _text.Read(text);
+    public ClipboardSnapshot FromDelimitedText(string text, Workbook? workbook = null) => _text.Read(text, workbook);
 
-    public ClipboardSnapshot FromGrid(IReadOnlyList<IReadOnlyList<string?>> rows) => _text.FromGrid(rows);
+    public ClipboardSnapshot FromGrid(IReadOnlyList<IReadOnlyList<string?>> rows, Workbook? workbook = null) => _text.FromGrid(rows, workbook);
 
     private Cell Merge(Cell previous, Cell source, PasteParts parts, int rowDelta, int columnDelta)
     {
@@ -577,7 +581,7 @@ internal sealed class ClipboardExtent
         copied < whole ? copied : occupied.DefaultIfEmpty(-1).Max() + 1;
 }
 
-internal sealed class TabularText(PulseOffice.Sheets.Formatting.ISpreadsheetLocale locale)
+internal sealed class TabularText(PulseOffice.Sheets.Formatting.ISpreadsheetLocale locale, PulseOffice.Sheets.Formatting.ICellInputRecognizer recognizer)
 {
     private readonly ClipboardExtent _extent = new();
 
@@ -611,7 +615,7 @@ internal sealed class TabularText(PulseOffice.Sheets.Formatting.ISpreadsheetLoca
             ? "\"" + value.Replace("\"", "\"\"", StringComparison.Ordinal) + "\""
             : value;
 
-    public ClipboardSnapshot Read(string text)
+    public ClipboardSnapshot Read(string text, Workbook? workbook)
     {
         ArgumentNullException.ThrowIfNull(text);
 
@@ -655,10 +659,10 @@ internal sealed class TabularText(PulseOffice.Sheets.Formatting.ISpreadsheetLoca
 
         row.Add(field.ToString());
         rows.Add(row);
-        return FromGrid(rows);
+        return FromGrid(rows, workbook);
     }
 
-    public ClipboardSnapshot FromGrid(IReadOnlyList<IReadOnlyList<string?>> rows)
+    public ClipboardSnapshot FromGrid(IReadOnlyList<IReadOnlyList<string?>> rows, Workbook? workbook)
     {
         ArgumentNullException.ThrowIfNull(rows);
         var cells = new List<(int, int, Cell)>();
@@ -668,16 +672,24 @@ internal sealed class TabularText(PulseOffice.Sheets.Formatting.ISpreadsheetLoca
             columns = Math.Max(columns, rows[row].Count);
             for (var column = 0; column < rows[row].Count; column++)
                 if (rows[row][column] is { Length: > 0 } value)
-                    cells.Add((row, column, new Cell { Value = Interpret(value) }));
+                    cells.Add((row, column, Interpret(value, workbook)));
         }
 
         return new ClipboardSnapshot(rows.Count, columns, cells);
     }
 
-    private CellValue Interpret(string text) =>
-        (double.TryParse(text, System.Globalization.NumberStyles.Float, locale.Culture, out var number)
-        || double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out number))
-        && double.IsFinite(number)
-            ? CellValue.Number(number)
-            : CellValue.Text(text);
+    private Cell Interpret(string text, Workbook? workbook)
+    {
+        var input = recognizer.Recognize(text, locale.Culture);
+        if (input.Value.Kind == ValueKind.Text)
+            return new Cell
+            {
+                Value = double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number) && double.IsFinite(number)
+                    ? CellValue.Number(number)
+                    : CellValue.Text(text),
+            };
+        if (workbook is null || input.FormatCode is not { } code) return new Cell { Value = input.Value };
+        var style = workbook.Styles.Intern(PulseOffice.Sheets.Styling.CellStyle.Default with { NumberFormatId = workbook.NumberFormats.Register(code) });
+        return new Cell { Value = input.Value, StyleId = style, ExplicitStyle = true };
+    }
 }

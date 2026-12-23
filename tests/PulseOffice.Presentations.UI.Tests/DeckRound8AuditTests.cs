@@ -126,6 +126,8 @@ public sealed class DeckRound8AuditTests
 
     private sealed class Images(Action during) : IRasterImageFiles
     {
+        public IReadOnlyList<string> ReadableExtensions => [".png"];
+
         public (int Width, int Height)? PixelSize(byte[] bytes) => (1, 1);
         public string MediaTypeOf(string fileName) => "image/png";
         public Task<RasterSource?> PickAsync(CancellationToken ct)
@@ -181,7 +183,7 @@ public sealed class DeckRound8AuditTests
         var status = new Status();
         var huge = File("huge.png", () => new HugeStream(200L * 1024 * 1024));
         var commands = new DeckExtraInsertCommands(context, null!, new Files([huge], () => { }), new Images(() => { }),
-            dialogs, status, new FakeTextCatalog(), null!, new ChosenFileReader());
+            dialogs, status, new FakeTextCatalog(), null!, new PhotoAlbum(), new ChosenFileReader());
 
         await commands.GetCommands().Single(each => each.Id == new CommandId("deck.insert.photoAlbum")).Execute(null!, CancellationToken.None);
 

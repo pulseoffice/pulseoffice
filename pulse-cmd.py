@@ -495,7 +495,9 @@ class WindowsPackager:
               WriteUninstaller "$INSTDIR\\Uninstall.exe"
               CreateDirectory "$SMPROGRAMS\\{APP_NAME}"
               CreateShortcut "$SMPROGRAMS\\{APP_NAME}\\{APP_NAME}.lnk" "$INSTDIR\\{EXECUTABLE}.exe"
-              CreateShortcut "$DESKTOP\\{APP_NAME}.lnk" "$INSTDIR\\{EXECUTABLE}.exe"
+              ${{If}} $UpdateMode != 1
+                CreateShortcut "$DESKTOP\\{APP_NAME}.lnk" "$INSTDIR\\{EXECUTABLE}.exe"
+              ${{EndIf}}
               WriteRegStr HKLM "Software\\{APP_NAME}" "InstallDir" "$INSTDIR"
               WriteRegStr HKLM "{registry}" "DisplayName" "{APP_NAME}"
               WriteRegStr HKLM "{registry}" "DisplayVersion" "{version}"

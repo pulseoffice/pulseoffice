@@ -305,10 +305,15 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         _barPointMode = false;
 
         FormulaBox.Text = _writer.EditableText(cell, sheet, _selection.Active);
+        var spilled = _writer.SpillAnchor(sheet, _selection.Active) is not null;
+        FormulaBox.IsReadOnly = spilled;
+        FormulaBox.Opacity = spilled ? SpilledFormulaOpacity : 1;
         _shownLanguage = _writer.Language;
         _updatingFromSelection = false;
         AnnounceCell(sheet, cell);
     }
+
+    private const double SpilledFormulaOpacity = 0.55;
 
     public bool InsertIntoEntry(string text)
     {
@@ -382,6 +387,12 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         if (_writer.IsLocked(sheet, _selection.Active))
         {
             _status.Report(_texts["status.protection.locked"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
+            return;
+        }
+
+        if (replaceContent is null && _writer.SpillAnchor(sheet, _selection.Active) is { } anchor)
+        {
+            _status.Report(_texts.Format("status.spill.editAnchor", anchor.Address.ToA1()), NotificationSeverity.Warning);
             return;
         }
 

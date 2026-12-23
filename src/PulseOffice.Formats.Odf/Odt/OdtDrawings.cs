@@ -14,7 +14,7 @@ namespace PulseOffice.Formats.Odf.Odt;
 
 internal sealed class OdtDrawingSession(System.Globalization.CultureInfo culture, Func<string, string?> targets)
 {
-    public OdpWriteSession Deck { get; } = new(new PulseOffice.Presentations.Presentation(), new VectorFallback(), culture) { ConnectorTargets = targets };
+    public OdpWriteSession Deck { get; } = new(new PulseOffice.Presentations.Presentation(), new VectorFallback(), culture) { ConnectorTargets = targets, ThemedCharts = false };
 
     public List<(string Id, FormControlObject Control)> Controls { get; } = [];
 }

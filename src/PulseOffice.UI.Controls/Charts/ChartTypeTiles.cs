@@ -10,7 +10,7 @@ namespace PulseOffice.UI.Controls.Charts;
 
 public interface IChartTypeTiles
 {
-    Button Tile(ChartType type, System.Globalization.CultureInfo culture, double width, double thumbnailHeight);
+    Button Tile(ChartType type, System.Globalization.CultureInfo culture, double width, double thumbnailHeight, IChartPalette? palette = null);
 
     string Name(ChartType type);
 }
@@ -23,9 +23,9 @@ public sealed class ChartTypeTiles(ChartRenderer renderer, IChartSampleData samp
         return texts[$"chart.type.{char.ToLowerInvariant(name[0])}{name[1..]}"];
     }
 
-    public Button Tile(ChartType type, System.Globalization.CultureInfo culture, double width, double thumbnailHeight)
+    public Button Tile(ChartType type, System.Globalization.CultureInfo culture, double width, double thumbnailHeight, IChartPalette? palette = null)
     {
-        var thumbnail = new ChartPreview(renderer, culture, ChartRenderMode.Thumbnail) { Height = thumbnailHeight };
+        var thumbnail = new ChartPreview(renderer, culture, ChartRenderMode.Thumbnail) { Height = thumbnailHeight, Accents = palette };
         thumbnail.Show(new ChartDefinition
         {
             Id = "preview",

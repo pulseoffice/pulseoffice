@@ -63,39 +63,70 @@ public sealed class SlideResize : ISlideResize
         return placed switch
         {
             TextElement text => text with { Text = Scaled(text.Text, factor) },
-            ObjectElement { Content: PulseOffice.Drawing.Shapes.ShapeObject shape } placedShape => placedShape with
-            {
-                Content = shape with
-                {
-                    Style = shape.Style with { Text = shape.Style.Text with { Size = Points(shape.Style.Text.Size * factor) } },
-                    Runs = shape.Runs is { } runs ? [.. runs.Select(run => run with { Size = run.Size * factor is { } size ? Points(size) : null })] : null,
-                },
-            },
+            ObjectElement shown => shown with { Content = Scaled(shown.Content, factor) },
             _ => placed,
         };
     }
 
+    private static PulseOffice.Document.Embedding.EmbeddedObject Scaled(PulseOffice.Document.Embedding.EmbeddedObject content, double factor) => content switch
+    {
+        PulseOffice.Drawing.Shapes.ShapeObject shape => shape with
+        {
+            Style = shape.Style with { Text = shape.Style.Text with { Size = Points(shape.Style.Text.Size * factor) } },
+            Runs = shape.Runs is { } runs ? [.. runs.Select(run => run with { Size = run.Size * factor is { } size ? Points(size) : null })] : null,
+        },
+        PulseOffice.Drawing.Shapes.ShapeGroupObject group => group with
+        {
+            Children = [.. group.Children.Select(child => child with { Content = Scaled(child.Content, factor) })],
+        },
+        PulseOffice.Document.Embedding.DataTableObject table => Scaled(table, factor),
+        _ => content,
+    };
+
+    private static PulseOffice.Document.Embedding.DataTableObject Scaled(PulseOffice.Document.Embedding.DataTableObject table, double factor) => table with
+    {
+        Style = table.Style with { FontSize = Points(table.Style.FontSize * factor) },
+        CellFormats = [.. table.CellFormats.Select(format => format.Look is { } look
+            ? format with { Look = look with { FontSize = Points((look.FontSize ?? table.Style.FontSize) * factor) } }
+            : format)],
+        CellTexts = [.. table.CellTexts.Select(cell => cell with
+        {
+            Paragraphs = [.. cell.Paragraphs.Select(paragraph => paragraph with
+            {
+                Runs = [.. paragraph.Runs.Select(run => run with { FontSize = run.FontSize * factor is { } size ? Points(size) : null })],
+            })],
+        })],
+        Layout = table.Layout with { RowHeights = [.. table.Layout.RowHeights.Select(height => height * factor)] },
+    };
+
     private static RichText Scaled(RichText text, double factor) => text with
     {
-        Paragraphs = [.. text.Paragraphs.Select(paragraph => paragraph with
-        {
-            FontSize = Points(paragraph.FontSize * factor),
-            Runs = [.. paragraph.Runs.Select(run => run with { FontSize = run.FontSize * factor is { } size ? Points(size) : null })],
-        })],
+        Paragraphs = [.. text.Paragraphs.Select(paragraph => Scaled(paragraph, factor))],
+    };
+
+    private static TextParagraph Scaled(TextParagraph paragraph, double factor) => paragraph with
+    {
+        FontSize = Points(paragraph.FontSize * factor),
+        Runs = [.. paragraph.Runs.Select(run => run with { FontSize = run.FontSize * factor is { } size ? Points(size) : null })],
     };
 
     private static double Points(double size) => Math.Max(1, Math.Round(size * 2, MidpointRounding.AwayFromZero) / 2);
 
-    public SlideMaster Fit(SlideMaster master, SlideSize from, SlideSize to) =>
-        master with
+    public SlideMaster Fit(SlideMaster master, SlideSize from, SlideSize to)
+    {
+        ArgumentNullException.ThrowIfNull(master);
+        var factor = from.Width.Value <= 0 || from.Height.Value <= 0 ? 1
+            : Math.Min((double)to.Width.Value / from.Width.Value, (double)to.Height.Value / from.Height.Value);
+        return master with
         {
             Objects = [.. master.Objects.Select(element => element with { Bounds = Stretch(element.Bounds, from, to) })],
             Layouts = [.. master.Layouts.Select(layout => layout with
             {
-                Placeholders = [.. layout.Placeholders.Select(p => p with { Bounds = Fit(p.Bounds, from, to) })],
+                Placeholders = [.. layout.Placeholders.Select(p => p with { Bounds = Fit(p.Bounds, from, to), Seed = Math.Abs(factor - 1) < 1e-6 ? p.Seed : Scaled(p.Seed, factor) })],
                 Objects = [.. layout.Objects.Select(element => element with { Bounds = Stretch(element.Bounds, from, to) })],
             })],
         };
+    }
 
     public DocumentRect Stretch(DocumentRect bounds, SlideSize from, SlideSize to)
     {

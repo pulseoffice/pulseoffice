@@ -77,6 +77,7 @@ internal sealed class OdtFieldTable(OdtPreservedFields preserved, PulseOffice.Fo
             entry.Fixed.Select(attribute => new XAttribute(attribute)));
         if (entry.Argument is { } name && argument is not null) element.SetAttributeValue(name, kind is TextFieldKind.ConditionalText or TextFieldKind.HiddenText or TextFieldKind.HiddenParagraph ? "ooow:" + argument : argument);
         else if (argument is not null) element.SetAttributeValue(Pt + "argument", argument);
+        if (kind == TextFieldKind.Chapter && argument is null) element.SetAttributeValue(Text + "display", "name");
         if (kind == TextFieldKind.Sequence && argument is { Length: > 0 }) element.SetAttributeValue(Text + "formula", "ooow:" + argument + "+1");
         if (kind == TextFieldKind.Sequence && run.FieldDetail?.Format is { Length: > 0 } reference) element.SetAttributeValue(Text + "ref-name", reference);
         if (kind == TextFieldKind.Bookmark && argument is not null && session.IsSequenceReference(argument, SequenceReferences) && !HasBookmark(document, argument))

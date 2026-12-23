@@ -18,8 +18,11 @@ public sealed class LedgerDataCommands(
     ITextCatalog texts,
     DataDialogs.IDuplicateRemovalPrompt duplicatePrompt,
     ISheetRegions? regions = null,
-    PulseOffice.Sheets.Pivot.IPivotItemGrouping? pivotGrouping = null) : LedgerCommandSet(context)
+    PulseOffice.Sheets.Pivot.IPivotItemGrouping? pivotGrouping = null,
+    PageLayout.IPrintTitleReferences? titles = null) : LedgerCommandSet(context)
 {
+    private readonly PageLayout.IPrintTitleReferences _titles = titles ?? new PageLayout.PrintTitleReferences();
+
     private readonly ISheetRegions _regions = regions ?? new SheetRegions();
 
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -46,10 +49,14 @@ public sealed class LedgerDataCommands(
 
         Sheet("ledger.print.repeatRows", "sheet/print", sheet =>
         {
-            var rows = new PrintTitleBand(Context.Selection.Start.Row, Context.Selection.End.Row - Context.Selection.Start.Row + 1);
-            sheet.PrintTitleRows = rows;
-            status.Report(texts.Format("status.print.repeatRows",
-                string.Create(System.Globalization.CultureInfo.InvariantCulture, $"${rows.Start + 1}:${rows.End + 1}")));
+            sheet.PrintTitleRows = _titles.Of(Context.Selection, StructureAxis.Rows);
+            status.Report(texts.Format("status.print.repeatRows", _titles.Text(sheet.PrintTitleRows, StructureAxis.Rows)));
+        }),
+
+        Sheet("ledger.print.repeatColumns", "sheet/print", sheet =>
+        {
+            sheet.PrintTitleColumns = _titles.Of(Context.Selection, StructureAxis.Columns);
+            status.Report(texts.Format("status.print.repeatColumns", _titles.Text(sheet.PrintTitleColumns, StructureAxis.Columns)));
         }),
 
         Sheet("ledger.outline.groupRows", "data/outline", sheet =>

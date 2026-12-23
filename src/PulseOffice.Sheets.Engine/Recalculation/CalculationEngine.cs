@@ -311,6 +311,8 @@ public sealed class CalculationEngine
     public IReadOnlyDictionary<SheetCell, CellRange> SpillRanges => _spills.Ranges;
 
     public bool IsSpilledInto(SheetCell cell) => _spills.IsSpilledInto(cell);
+
+    public SheetCell? SpillOwner(SheetCell cell) => _spills.OwnerOf(cell);
     public IFunctionRegistry Functions => _functions;
     public IReadOnlySet<SheetCell> CircularCells => _circular;
 

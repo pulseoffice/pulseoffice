@@ -320,7 +320,9 @@ public sealed class DeckInsertCommands(
     private async Task ChartAsync(CancellationToken ct)
     {
         if (Context.Target is not { } deck) return;
-        if (await charts.CreateAsync(NewId(), cultures.For(deck.Deck.TextLanguage), ct).ConfigureAwait(true) is not { } chart) return;
+        var colours = deck.CurrentSlide() is { } current ? deck.Deck.ThemeOf(current).Colors : deck.Deck.Theme.Colors;
+        var palette = new PulseOffice.Charts.AccentChartPalette([colours.Accent1, colours.Accent2, colours.Accent3, colours.Accent4, colours.Accent5, colours.Accent6]);
+        if (await charts.CreateAsync(NewId(), cultures.For(deck.Deck.TextLanguage), palette, ct).ConfigureAwait(true) is not { } chart) return;
         if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
 
         InsertContent(t, slide, chart, 14, 9, intoPlaceholder: true);
@@ -345,6 +347,7 @@ public sealed class DeckInsertCommands(
                 Columns = [.. Enumerable.Range(1, choice.Columns).Select(index => new DataColumn(string.Empty, DataValueKind.Text))],
                 Rows = [.. Enumerable.Range(0, body).Select(_ => (IReadOnlyList<object?>)[.. Enumerable.Repeat<object?>(string.Empty, choice.Columns)])],
             },
+            Layout = TableLayout.EvenColumns(choice.Columns),
         };
         InsertContent(t, slide, tableLooks.Apply(table, quick is null ? choice.Look : tableLooks.Themed(t.Deck.ThemeOf(slide)), choice.HeaderRow, choice.Banding), 16, 0, intoPlaceholder: true);
         t.EditTableCell();

@@ -129,7 +129,7 @@ public sealed class DocxFieldInstructions(IPreservedFieldTable preserved, IWordD
             "DOCVARIABLE" when argument is not null => new DocxField(TextFieldKind.Variable, argument),
             "SET" when argument is not null => new DocxField(TextFieldKind.VariableSet, argument, new FieldDetail { Format = words.Count > 2 ? words[2].Text : string.Empty }),
             "IF" when words.Count >= 4 => Conditional(words),
-            "DOCPROPERTY" when argument is not null => new DocxField(TextFieldKind.CustomProperty, argument),
+            "DOCPROPERTY" when argument is not null => BuiltInProperty(argument) is { } builtIn ? new DocxField(builtIn, null) : new DocxField(TextFieldKind.CustomProperty, argument),
             "MERGEFIELD" when argument is not null => new DocxField(TextFieldKind.Database, argument, Affixes(words)),
             "CITATION" when argument is not null => new DocxField(TextFieldKind.Citation, argument),
             "STYLEREF" when HeadingReference(argument, switches) => new DocxField(TextFieldKind.Chapter, switches.Contains("\\n") || switches.Contains("\\s") ? "number" : null, ChapterLevel(argument)),
@@ -137,6 +137,20 @@ public sealed class DocxFieldInstructions(IPreservedFieldTable preserved, IWordD
             _ => new DocxField(TextFieldKind.Preserved, instruction),
         };
     }
+
+    private readonly IReadOnlyDictionary<string, TextFieldKind> _builtInProperties = new Dictionary<string, TextFieldKind>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Title"] = TextFieldKind.Title,
+        ["Subject"] = TextFieldKind.Subject,
+        ["Author"] = TextFieldKind.Author,
+        ["Keywords"] = TextFieldKind.Keywords,
+        ["Comments"] = TextFieldKind.Description,
+        ["Description"] = TextFieldKind.Description,
+        ["CreateTime"] = TextFieldKind.CreatedDate,
+        ["LastSavedTime"] = TextFieldKind.ModifiedDate,
+    };
+
+    private TextFieldKind? BuiltInProperty(string name) => _builtInProperties.TryGetValue(name.Trim(), out var kind) ? kind : null;
 
     private string ChapterStyle(FieldDetail? detail) => ChapterStylePrefix + (detail?.Value is { Length: > 0 } level ? level : "1");
 

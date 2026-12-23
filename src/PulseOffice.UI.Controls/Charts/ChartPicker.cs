@@ -20,6 +20,8 @@ public sealed record ChartPickerRequest
 
     public Action<ChartData>? DataEdited { get; init; }
 
+    public PulseOffice.Charts.IChartPalette? Palette { get; init; }
+
     public bool SuggestsTitle => string.IsNullOrEmpty(Settings.Title);
 }
 

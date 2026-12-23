@@ -185,16 +185,24 @@ internal sealed class PptxMasterReader(
 
     private PlaceholderTemplate Placeholder(P.Shape shape, SlideMasterPart masterPart, SlideLayoutTemplate template, Theme theme)
     {
-        var role = shapes.Role(shape);
+        var slot = shapes.Slot(shape);
+        var role = TextRoleOfSlot(template, slot) ?? shapes.Role(shape);
         var standard = template.Placeholders.FirstOrDefault(p => p.Role == role);
         var fallback = standard?.Seed ?? new TextParagraph(string.Empty);
         var chain = inheritance.ForLayout(shape, masterPart);
         return new PlaceholderTemplate(role, inheritance.Bounds(chain), Seed(chain.Style.At(0), fallback, theme))
         {
             Frame = frames.Resolve(chain.Shapes.Select(link => link.TextBody?.BodyProperties), TextFrame.Default),
-            Slot = shapes.Slot(shape),
+            Slot = slot,
         };
     }
+
+    private PlaceholderRole? TextRoleOfSlot(SlideLayoutTemplate template, PlaceholderSlot? slot) =>
+        slot is { Kind: "body", Index: { } index }
+        && Enumerable.Range(0, template.Placeholders.Count).Any(at => template.Placeholders[at].Role == PlaceholderRole.Text
+            && template.SlotAt(at) is { Kind: "body" } expected && expected.Index == index)
+            ? PlaceholderRole.Text
+            : null;
 
     private TextParagraph Seed(LevelStyle style, TextParagraph fallback, Theme theme)
     {

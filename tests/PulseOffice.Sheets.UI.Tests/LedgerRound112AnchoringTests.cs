@@ -161,7 +161,7 @@ public class LedgerRound112AnchoringTests
     {
         var papers = new PaperCatalog();
         var custom = new PaperSize("custom", new DocumentSize(Twip.FromMillimeters(123), Twip.FromMillimeters(234)));
-        var input = new SheetPageSetupInput(new PageSetup { Paper = custom }, papers.All, string.Empty, 0, 0, "Sheet1", "book.ods", Fake<IReferenceSource>());
+        var input = new SheetPageSetupInput(new PageSetup { Paper = custom }, papers.All, string.Empty, string.Empty, string.Empty, "Sheet1", "book.ods", Fake<IReferenceSource>());
         var view = new SheetPageSetupView(input, new SheetPageSetupServices(new PageSketchLayout(), new HeaderFooterTokens(), new MeasureUnits(), new IconCatalog()), _texts);
         var root = view.Build();
         new Window { Content = root }.Show();

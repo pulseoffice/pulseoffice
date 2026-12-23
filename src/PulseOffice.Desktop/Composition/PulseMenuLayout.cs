@@ -527,6 +527,7 @@ public static class PulseMenuLayout
         ("ledger.print.addRange", "sheet/print/area"),
         ("ledger.print.clearRange", "sheet/print/area"),
         ("ledger.print.repeatRows", "sheet/print/area"),
+        ("ledger.print.repeatColumns", "sheet/print/area"),
         ("ledger.break.", "sheet/print/breaks"),
         ("ledger.formula.", "sheet/formula"),
         ("ledger.calc.", "sheet/formula"),

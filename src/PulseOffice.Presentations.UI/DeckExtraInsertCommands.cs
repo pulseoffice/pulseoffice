@@ -22,6 +22,7 @@ public sealed class DeckExtraInsertCommands(
     IStatusBarService status,
     ITextCatalog texts,
     Design.PhotoAlbumServices album,
+    IPhotoAlbum arranger,
     IChosenFileReader reader) : DeckCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -69,7 +70,7 @@ public sealed class DeckExtraInsertCommands(
     private async Task PhotoAlbumAsync(CancellationToken ct)
     {
         var picked = await files.OpenFilesAsync(texts["deck.album.pick"],
-            [new FileFilter(texts["file.image"], [".png", ".jpg", ".jpeg", ".gif", ".bmp"])], ct).ConfigureAwait(true);
+            [new FileFilter(texts["file.image"], [.. images.ReadableExtensions])], ct).ConfigureAwait(true);
         if (picked.Count == 0) return;
 
         var photos = await ReadPhotosAsync(picked, ct).ConfigureAwait(true);
@@ -79,14 +80,14 @@ public sealed class DeckExtraInsertCommands(
             new Design.PhotoAlbumView(photos, album, async () =>
             {
                 var more = await files.OpenFilesAsync(texts["deck.album.pick"],
-                    [new FileFilter(texts["file.image"], [".png", ".jpg", ".jpeg", ".gif", ".bmp"])], ct).ConfigureAwait(true);
+                    [new FileFilter(texts["file.image"], [.. images.ReadableExtensions])], ct).ConfigureAwait(true);
                 return more.Count == 0 ? [] : await ReadPhotosAsync(more, ct).ConfigureAwait(true);
             }),
             new DialogOptions { TitleKey = "command.deck.insert.photoAlbum.title", PreferredWidth = 720 }, ct).ConfigureAwait(true);
         if (result is null) return;
 
-        var arranger = new PhotoAlbum();
-        var pages = arranger.Pages(arranger.Area(t.Deck.Size, result.Captions ? t.Deck.Master.Template(SlideLayout.TitleOnly) : null),
+        var master = t.CurrentSlide() is { } current ? t.Deck.MasterOf(current) : t.Deck.Master;
+        var pages = arranger.Pages(arranger.Area(t.Deck.Size, result.Captions ? master.Template(SlideLayout.TitleOnly) : null),
             result.Photos.Select(photo => images.PixelSize(photo.Data) is { } pixels && pixels.Height > 0 ? (double)pixels.Width / pixels.Height : 0).ToList(),
             result.PerSlide);
         var created = t.Actions.InsertAlbum(t.CurrentIndex(), pages, result.Photos.Select(photo => new RasterImageObject

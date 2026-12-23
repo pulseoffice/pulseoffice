@@ -90,18 +90,37 @@ public sealed class PasteOptionsButton : Button
             : null;
         if (spot is not { } at || Parent is not Control area)
         {
+            Anchor(null);
+            return;
+        }
+        var metrics = InterfaceMetrics.GetCurrent(this);
+        var size = DesiredSize.Width > 0 ? DesiredSize : new Size(metrics.IconSize + 12, metrics.IconSize + 8);
+        var x = Math.Round(Math.Clamp(at.X + 2, 0, Math.Max(0, area.Bounds.Width - size.Width)));
+        var y = Math.Round(Math.Clamp(at.Y + 2, 0, Math.Max(0, area.Bounds.Height - size.Height)));
+        Anchor(new Point(x, y));
+    }
+
+    public Point? Spot { get; private set; }
+
+    private void Anchor(Point? spot)
+    {
+        if (spot == Spot && (spot is not null || HorizontalAlignment == HorizontalAlignment.Right)) return;
+        Spot = spot;
+        if (spot is not { } at)
+        {
+            RenderTransform = null;
             HorizontalAlignment = HorizontalAlignment.Right;
             VerticalAlignment = VerticalAlignment.Bottom;
             this.Sized(PasteOptionsButton.MarginProperty, m => new Thickness(m.SpacingMedium));
             return;
         }
-        var metrics = InterfaceMetrics.GetCurrent(this);
-        var size = DesiredSize.Width > 0 ? DesiredSize : new Size(metrics.IconSize + 12, metrics.IconSize + 8);
-        var x = Math.Clamp(at.X + 2, 0, Math.Max(0, area.Bounds.Width - size.Width));
-        var y = Math.Clamp(at.Y + 2, 0, Math.Max(0, area.Bounds.Height - size.Height));
-        HorizontalAlignment = HorizontalAlignment.Left;
-        VerticalAlignment = VerticalAlignment.Top;
-        Margin = new Thickness(x, y, 0, 0);
+        if (HorizontalAlignment != HorizontalAlignment.Left)
+        {
+            HorizontalAlignment = HorizontalAlignment.Left;
+            VerticalAlignment = VerticalAlignment.Top;
+            Margin = default;
+        }
+        RenderTransform = new Avalonia.Media.TranslateTransform(at.X, at.Y);
     }
 
     public void Fill()

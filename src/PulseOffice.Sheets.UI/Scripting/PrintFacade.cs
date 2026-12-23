@@ -4,6 +4,7 @@ using PulseOffice.Foundation.Pages;
 using PulseOffice.Foundation.Units;
 using PulseOffice.Platform;
 using PulseOffice.Sheets.Addressing;
+using PulseOffice.Sheets.Engine.Operations;
 
 namespace PulseOffice.Sheets.UI.Scripting;
 
@@ -17,8 +18,11 @@ public sealed class PrintFacade(
     IScriptSheetEdits edits,
     PulseOffice.Platform.IAtomicFileWriter atomic,
     PulseOffice.Scripting.IScriptExecutionPermissions permissions,
-    PulseOffice.Scripting.IScriptModelDescription description) : ScriptFacade(dispatcher)
+    PulseOffice.Scripting.IScriptModelDescription description,
+    PageLayout.IPrintTitleReferences? titles = null) : ScriptFacade(dispatcher)
 {
+    private readonly PageLayout.IPrintTitleReferences _titles = titles ?? new PageLayout.PrintTitleReferences();
+
     public string[] Papers => Read<string[]>(() =>
         [.. papers.All.Select(paper => paper.Id)]);
 
@@ -145,21 +149,37 @@ public sealed class PrintFacade(
         }, done => done));
     }
 
-    public void RepeatRows(int count) => Change(() =>
+    public void RepeatRows(int count) => Titles(Count(count, nameof(count)), null);
+
+    public void RepeatColumns(int count) => Titles(null, Count(count, nameof(count)));
+
+    public void PrintTitles(string rows, string columns) => Titles(
+        _titles.Read(rows, StructureAxis.Rows) ?? throw new ArgumentException($"'{rows}' is not a row reference such as $1:$2.", nameof(rows)),
+        _titles.Read(columns, StructureAxis.Columns) ?? throw new ArgumentException($"'{columns}' is not a column reference such as $A:$B.", nameof(columns)));
+
+    private PrintTitleBand Count(int count, string name) => count is < 0 or > MaximumRepeatedRows
+        ? throw new ArgumentOutOfRangeException(name, count, $"The repeated rows or columns must be between 0 and {MaximumRepeatedRows}.")
+        : new PrintTitleBand(0, count);
+
+    private void Titles(PrintTitleBand? rows, PrintTitleBand? columns) => Change(() =>
     {
-        if (count is < 0 or > MaximumRepeatedRows)
-            throw new ArgumentOutOfRangeException(nameof(count), count, $"The repeated rows must be between 0 and {MaximumRepeatedRows}.");
         if (Sheet() is not { } sheet) return;
 
-        var before = sheet.PrintTitleRows;
-        var after = new PrintTitleBand(0, count);
+        var before = (sheet.PrintTitleRows, sheet.PrintTitleColumns);
+        var after = (rows ?? before.PrintTitleRows, columns ?? before.PrintTitleColumns);
         if (before == after) return;
 
-        sheet.PrintTitleRows = after;
+        void Apply((PrintTitleBand Rows, PrintTitleBand Columns) bands)
+        {
+            sheet.PrintTitleRows = bands.Rows;
+            sheet.PrintTitleColumns = bands.Columns;
+        }
+
+        Apply(after);
         context.History?.Push(new PulseOffice.Document.Commands.DelegateAction(
-            "RepeatRows",
-            redo: () => sheet.PrintTitleRows = after,
-            undo: () => sheet.PrintTitleRows = before));
+            "PrintTitles",
+            redo: () => Apply(after),
+            undo: () => Apply(before)));
     });
 
     public int PageCount => Read(() =>

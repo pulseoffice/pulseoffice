@@ -12,12 +12,12 @@ public interface IPageFieldText
 
     bool HasCount(TextParagraph paragraph);
 
-    TextParagraph Resolve(TextParagraph paragraph, string? number, string? count, int? value = null, SectionPages? section = null);
+    TextParagraph Resolve(TextParagraph paragraph, string? number, string? count, int? value = null, SectionPages? section = null, PageChapters? chapters = null);
 }
 
 public sealed class PageFieldText(PulseOffice.Documents.Fields.ISequenceNumerals numerals) : IPageFieldText
 {
-    private readonly ConditionalWeakTable<TextParagraph, Dictionary<(string? Number, string? Count, int? Value, SectionPages? Section), TextParagraph>> _resolved = new();
+    private readonly ConditionalWeakTable<TextParagraph, Dictionary<(string? Number, string? Count, int? Value, SectionPages? Section, PageChapters? Chapters), TextParagraph>> _resolved = new();
 
     public bool HasNumber(TextParagraph paragraph) => Has(paragraph, TextFieldKind.PageNumber);
 
@@ -35,24 +35,26 @@ public sealed class PageFieldText(PulseOffice.Documents.Fields.ISequenceNumerals
 
     private bool HasSection(TextParagraph paragraph) => Has(paragraph, TextFieldKind.SectionNumber) || Has(paragraph, TextFieldKind.SectionPageCount);
 
-    public TextParagraph Resolve(TextParagraph paragraph, string? number, string? count, int? value = null, SectionPages? section = null)
+    public TextParagraph Resolve(TextParagraph paragraph, string? number, string? count, int? value = null, SectionPages? section = null, PageChapters? chapters = null)
     {
         var sectioned = section is not null && HasSection(paragraph);
         if (!sectioned) section = null;
-        if (!HasNumber(paragraph) && !HasCount(paragraph) && !sectioned) return paragraph;
+        if (chapters is not null && !Has(paragraph, TextFieldKind.Chapter)) chapters = null;
+        if (!HasNumber(paragraph) && !HasCount(paragraph) && !sectioned && chapters is null) return paragraph;
         var variants = _resolved.GetValue(paragraph, _ => []);
         lock (variants)
         {
-            if (variants.TryGetValue((number, count, value, section), out var cached)) return cached;
+            if (variants.TryGetValue((number, count, value, section, chapters), out var cached)) return cached;
             cached = paragraph.WithRuns([.. paragraph.Runs.Select(run => run.Field switch
             {
                 TextFieldKind.PageNumber when number is not null => run with { Text = Shaped(number, value, run.FieldDetail?.Value) },
                 TextFieldKind.PageCount when count is not null => run with { Text = count },
                 TextFieldKind.SectionNumber when section is not null => run with { Text = Shaped(section.Number, run.FieldDetail?.Value) },
                 TextFieldKind.SectionPageCount when section is not null => run with { Text = Shaped(section.Pages, run.FieldDetail?.Value) },
+                TextFieldKind.Chapter when chapters is not null && run.FieldDetail?.Fixed != true => run with { Text = chapters.Text(run) },
                 _ => run,
             })]);
-            variants[(number, count, value, section)] = cached;
+            variants[(number, count, value, section, chapters)] = cached;
             return cached;
         }
     }

@@ -74,6 +74,7 @@ public sealed class RecoveryCoordinator : IDisposable
 
         var restored = 0;
         var failed = new List<string>();
+        OpenDocument? active = null;
 
         foreach (var snapshot in pending.ToList())
         {
@@ -93,8 +94,11 @@ public sealed class RecoveryCoordinator : IDisposable
             }
 
             _workspace.Open(document);
+            if (snapshot.Active) active = document;
             restored++;
         }
+
+        if (active is not null) _workspace.Activate(active);
 
         _logger.LogInformation("Recovered documents: {Count}, failed: {Failed}", restored, failed.Count);
         if (failed.Count > 0)

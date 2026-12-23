@@ -17,7 +17,7 @@ public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFoote
 {
     private readonly List<(string Title, DialogScroller Page)> _tabs = [];
     private readonly PageTabStrip _strip;
-    private readonly Grid _host = new();
+    private readonly SelectedPageHost _host = new();
     private readonly Func<object?> _collect;
     private readonly Func<Task<int?>>? _problemTabAsync;
 
@@ -108,7 +108,21 @@ public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFoote
             page.IsHitTestVisible = selected;
             page.IsEnabled = selected;
             page.ZIndex = selected ? 1 : 0;
-            Avalonia.Automation.AutomationProperties.SetAccessibilityView(page, selected ? Avalonia.Automation.AccessibilityView.Default : Avalonia.Automation.AccessibilityView.Raw);
         }
+        _host.Expose(_tabs[index].Page);
     }
+}
+
+internal sealed class SelectedPageHost : Grid
+{
+    private Control? _exposed;
+
+    public void Expose(Control page)
+    {
+        _exposed = page;
+        (Avalonia.Automation.Peers.ControlAutomationPeer.FromElement(this) as Accessibility.ExposedChildrenAutomationPeer)?.Refresh();
+    }
+
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new Accessibility.ExposedChildrenAutomationPeer(this, child => ReferenceEquals(child, _exposed));
 }

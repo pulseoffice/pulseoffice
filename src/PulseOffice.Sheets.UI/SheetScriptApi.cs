@@ -160,6 +160,8 @@ public sealed class SheetScriptApi : PulseOffice.Scripting.Editor.IScriptApiSect
         ("Headings", "boolean", "Headings: boolean", []),
         ("PrintArea", "void", "PrintArea(reference)", ["reference:range"]),
         ("RepeatRows", "void", "RepeatRows(count)", ["count:repeatRows"]),
+        ("RepeatColumns", "void", "RepeatColumns(count)", ["count:repeatColumns"]),
+        ("PrintTitles", "void", "PrintTitles(rows, columns)", ["rows:titleRows", "columns:titleColumns"]),
         ("PageCount", "number", "PageCount: number", []),
         ("Printers", "string[]", "Printers: string[]", []),
         ("ExportPdf", "boolean", "ExportPdf(path)", ["path:pdfPath"]),

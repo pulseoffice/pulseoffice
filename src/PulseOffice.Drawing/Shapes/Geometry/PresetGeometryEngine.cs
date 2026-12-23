@@ -11,6 +11,8 @@ public interface IPresetGeometryEngine
     bool Adjusted(PresetGeometry geometry);
 
     PresetTextBounds? TextBounds(PresetGeometry geometry, double width, double height);
+
+    IReadOnlyList<ShapePoint> ConnectionSites(PresetGeometry geometry, double width, double height);
 }
 
 public readonly record struct PresetTextBounds(double Left, double Top, double Right, double Bottom);
@@ -70,6 +72,14 @@ public sealed class PresetGeometryEngine(IPresetShapeCatalog catalog, IDrawingBu
         var right = Math.Clamp(scope.Value(rect.Right), left, width);
         var bottom = Math.Clamp(scope.Value(rect.Bottom), top, height);
         return new PresetTextBounds(left, top, right, bottom);
+    }
+
+    public IReadOnlyList<ShapePoint> ConnectionSites(PresetGeometry geometry, double width, double height)
+    {
+        ArgumentNullException.ThrowIfNull(geometry);
+        if (catalog.Find(geometry.Name) is not { ConnectionSites.Count: > 0 } definition || width <= 0 || height <= 0) return [];
+        var scope = Scope(definition, geometry, width, height);
+        return [.. definition.ConnectionSites.Select(site => new ShapePoint(scope.Value(site.X) / width, scope.Value(site.Y) / height))];
     }
 
     private DrawingGuideScope Scope(PresetShapeDefinition definition, PresetGeometry geometry, double width, double height)

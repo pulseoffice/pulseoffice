@@ -8,7 +8,7 @@ using Namespaces = PulseOffice.Formats.Packaging.OdfPackage.Namespaces;
 
 namespace PulseOffice.Formats.Odf;
 
-internal sealed record HeaderFooterField(string Code, XName Element);
+internal sealed record HeaderFooterField(string Code, XName Element, string? Display = null);
 
 internal sealed class OdfHeaderFooterText(IHeaderFooterCodes codes)
 {
@@ -18,7 +18,8 @@ internal sealed class OdfHeaderFooterText(IHeaderFooterCodes codes)
         new("&N", Namespaces.Text + "page-count"),
         new("&D", Namespaces.Text + "date"),
         new("&T", Namespaces.Text + "time"),
-        new("&F", Namespaces.Text + "file-name"),
+        new("&F", Namespaces.Text + "file-name", "name-and-extension"),
+        new("&Z", Namespaces.Text + "file-name", "path"),
         new("&A", Namespaces.Text + "sheet-name"),
     ];
 
@@ -35,12 +36,30 @@ internal sealed class OdfHeaderFooterText(IHeaderFooterCodes codes)
         {
             if (token.Kind == HeaderFooterTokenKind.Text) paragraph.Add(token.Value);
             else if (token.Kind == HeaderFooterTokenKind.Field
-                && _fields.FirstOrDefault(field => field.Code == "&" + (token.Value == "Z" ? "F" : token.Value)) is { } match)
-                paragraph.Add(token.Offset == 0
-                    ? new XElement(match.Element)
-                    : new XElement(match.Element, new XAttribute(Namespaces.Text + "page-adjust", token.Offset.ToString(CultureInfo.InvariantCulture))));
+                && _fields.FirstOrDefault(field => field.Code == "&" + token.Value) is { } match)
+                paragraph.Add(Field(match, token.Offset));
         }
         return paragraph;
+    }
+
+    private XElement Field(HeaderFooterField field, int offset)
+    {
+        var element = new XElement(field.Element);
+        if (field.Display is { } display) element.Add(new XAttribute(Namespaces.Text + "display", display));
+        if (offset != 0) element.Add(new XAttribute(Namespaces.Text + "page-adjust", offset.ToString(CultureInfo.InvariantCulture)));
+        return element;
+    }
+
+    private string Code(XElement element)
+    {
+        if (element.Name != Namespaces.Text + "file-name")
+            return _fields.FirstOrDefault(field => field.Element == element.Name)?.Code + PageAdjust(element);
+        return (string?)element.Attribute(Namespaces.Text + "display") switch
+        {
+            "full" => "&Z&F",
+            "path" => "&Z",
+            _ => "&F",
+        };
     }
 
     public string Read(XElement? region)
@@ -69,7 +88,7 @@ internal sealed class OdfHeaderFooterText(IHeaderFooterCodes codes)
             if (node is XText literal) text.Append(literal.Value.Replace("&", "&&", StringComparison.Ordinal));
             else if (node is XElement element)
             {
-                if (_fields.FirstOrDefault(field => field.Element == element.Name) is { } field) text.Append(field.Code).Append(PageAdjust(element));
+                if (_fields.Any(field => field.Element == element.Name)) text.Append(Code(element));
                 else if (element.Name == Namespaces.Text + "s") text.Append(' ');
                 else Append(element, text);
             }

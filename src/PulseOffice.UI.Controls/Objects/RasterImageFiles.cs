@@ -19,6 +19,8 @@ public sealed record CompressionResult(RasterImageObject Image, long BytesBefore
 
 public interface IRasterImageFiles
 {
+    IReadOnlyList<string> ReadableExtensions { get; }
+
     (int Width, int Height)? PixelSize(byte[] bytes);
 
     string MediaTypeOf(string fileName);
@@ -39,6 +41,8 @@ public sealed class RasterImageFiles(IFileDialogService files, IDialogService di
     private static readonly int[] Edges = [3840, 1920, 1280, 800, 400];
 
     private static readonly string[] Readable = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff", ".webp"];
+
+    public IReadOnlyList<string> ReadableExtensions => Readable;
 
     public (int Width, int Height)? PixelSize(byte[] bytes)
     {

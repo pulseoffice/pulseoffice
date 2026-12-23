@@ -51,6 +51,17 @@ internal sealed class TextFrameReader(OdfInteractionMapper interactions, OdfFree
         && _slots.IsEmptyObjectClass((string?)frame.Attribute(Presentation + "class"))
         && !frame.HasElements;
 
+    private IReadOnlyList<TextParagraph> Paragraphs(XElement frame, PlaceholderRole role, OdpReadContext context)
+    {
+        if (role == PlaceholderRole.Free || frame.Element(Draw + "text-box") is not { HasElements: false })
+            return paragraphs.Read(frame, context.Styles.Text, context.Styles.Presentation.Levels(frame));
+        var seeded = new XElement(frame);
+        var paragraph = new XElement(Text + "p");
+        if ((string?)frame.Attribute(Draw + "text-style-name") is { Length: > 0 } style) paragraph.SetAttributeValue(Text + "style-name", style);
+        seeded.Element(Draw + "text-box")!.Add(paragraph);
+        return paragraphs.Read(seeded, context.Styles.Text, context.Styles.Presentation.Levels(seeded));
+    }
+
     public override void Read(XElement page, SlideAssembly<string> assembly, OdpReadContext context)
     {
         var frames = Frames(page);
@@ -67,7 +78,7 @@ internal sealed class TextFrameReader(OdfInteractionMapper interactions, OdfFree
                 Id = id,
                 Bounds = context.Values.Bounds(frame),
                 ZOrder = Position(frame),
-                Text = new RichText(role, EmptyPlaceholder(frame) ? [] : paragraphs.Read(frame, context.Styles.Text, context.Styles.Presentation.Levels(frame)))
+                Text = new RichText(role, EmptyPlaceholder(frame) ? [] : Paragraphs(frame, role, context))
                 {
                     Frame = context.Styles.Frames.Of(frame).ToFrame(TextFrame.Default),
                     Slot = role == PlaceholderRole.Free ? null : _slots.Read(frame, (string?)frame.Attribute(Presentation + "class")),
