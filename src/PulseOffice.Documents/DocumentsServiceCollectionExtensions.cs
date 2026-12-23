@@ -95,6 +95,7 @@ public static class DocumentsServiceCollectionExtensions
         services.AddSingleton<Marks.IMarkOrder, Marks.MarkOrder>();
         services.AddSingleton<Protection.IProtectionKeys, Protection.ProtectionKeys>();
         services.AddSingleton<Protection.IEditGuard, Protection.EditGuard>();
+        services.AddSingleton<Protection.IEditingExceptions, Protection.EditingExceptions>();
         services.AddSingleton<Protection.IFormFilling, Protection.FormFilling>();
         services.AddSingleton<IMetadataRedaction, MetadataRedaction>();
         services.AddSingleton<Commenting.ICommentAnchors, Commenting.CommentAnchors>();
@@ -178,6 +179,8 @@ public static class DocumentsServiceCollectionExtensions
         services.AddSingleton<Objects.IObjectGrouping, Objects.ObjectGrouping>();
         services.AddSingleton<Editing.IParagraphSorting, Editing.ParagraphSorting>();
         services.AddSingleton<Editing.IEnvelopes, Editing.Envelopes>();
+        services.AddSingleton<Editing.ILandscapePageStyles, Editing.LandscapePageStyles>();
+        services.AddSingleton<Editing.IEmphasisMarkers, Editing.EmphasisMarkers>();
         services.AddSingleton<Accessibility.IAccessibilityRule, Accessibility.DocumentMetadataRule>();
         services.TryAddSingleton<PulseOffice.Document.Embedding.IAlternativeTextCheck, PulseOffice.Document.Embedding.AlternativeTextCheck>();
         services.AddSingleton<Accessibility.IAccessibilityRule, Accessibility.AlternativeTextRule>();

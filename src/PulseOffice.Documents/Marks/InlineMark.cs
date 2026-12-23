@@ -146,3 +146,20 @@ public sealed record FieldCodeMark(int Offset, string FieldId, FieldCodePart Par
 
     public override bool OpensRange => Part == FieldCodePart.Begin;
 }
+
+public sealed record EditableRangeMark(int Offset, string RangeId, MarkEdge Edge) : InlineMark(Offset)
+{
+    public const string Everyone = "everyone";
+
+    public string Editor { get; init; } = Everyone;
+
+    public bool ForEveryone => Editor == Everyone;
+
+    public override MarkEdge Span => Edge;
+
+    public override string Key => "editable:" + RangeId;
+
+    public override bool StaysAtEnd => Edge == MarkEdge.End;
+
+    public override bool OpensRange => Edge == MarkEdge.Start;
+}

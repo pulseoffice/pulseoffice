@@ -43,6 +43,7 @@ public sealed class ReviewIcons() : DictionaryIconCatalog(Shapes)
         ("folio.changes.merge", "M5 4v5a4 4 0 0 0 4 4h6 M19 4v5a4 4 0 0 1-4 4 M12 9l3 4-3 4"),
         ("folio.changes.protect", "M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12z M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z M17 4l3 3"),
         ("folio.protect.document", "M6 11V8a6 6 0 0 1 12 0v3 M5 11h14v10H5z"),
+        ("folio.protect.editingException", "M6 11V8a6 6 0 0 1 11-3 M5 11h14v10H5z M10 16h4"),
         ("folio.comment.reply", "M4 5h16v10H10l-4 4v-4H4z M14 9l-3 3 3 3 M11 12h6"),
         ("folio.comment.edit", "M4 5h13v9H9l-4 4v-4H4z M14 19l6-6-2-2-6 6v2z"),
         ("folio.comment.resolve", "M4 5h16v10H10l-4 4v-4H4z M8 10l2 2 5-5"),

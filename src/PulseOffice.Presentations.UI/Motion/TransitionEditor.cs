@@ -374,7 +374,7 @@ public sealed class TransitionEditor : UserControl
             _directions = new IconChoiceGroup(
                 [.. entry.Directions.Select(direction => new IconChoice(direction.ToString(),
                     $"deck.motion.direction.{direction.ToString().ToLowerInvariant()}", DirectionName(direction)))],
-                _services.Icons, Texts["deck.transitionDialog.direction"], Math.Max(0, keys.IndexOf(_transition.Direction.ToString())));
+                _services.Icons, Texts["deck.transitionDialog.direction"], Math.Max(0, keys.IndexOf(_transition.Direction.ToString())), showLabels: true, columns: 2);
             _directions.SelectionChanged += (_, index) => ChooseDirection(entry.Directions[index]);
             _directionHost.Content = _directions;
         }

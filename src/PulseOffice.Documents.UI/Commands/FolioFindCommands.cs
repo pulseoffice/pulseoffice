@@ -171,18 +171,26 @@ public sealed class FolioFindCommands(
     {
         if (Editor is not { } editor) return;
         var story = editor.Services.Order.StoryOf(editor.Document, editor.Caret.ParagraphId);
-        var whole = statistics.Count(editor.Services.Controls.Counted.Of(editor.Document, story));
         var selected = editor.HasSelection ? statistics.Count(editor.SelectedText().Split('\n')) : null;
-        StatisticsRow[] rows =
-        [
-            new(texts["folio.count.words"], Number(whole.Words), Optional(selected?.Words)),
-            new(texts["folio.count.characters"], Number(whole.Characters), Optional(selected?.Characters)),
-            new(texts["folio.count.charactersNoSpaces"], Number(whole.CharactersWithoutSpaces), Optional(selected?.CharactersWithoutSpaces)),
-            new(texts["folio.count.paragraphs"], Number(whole.Paragraphs), Optional(selected?.Paragraphs)),
-            new(texts["folio.count.pages"], Number(editor.Layout.Pages.Count), selected is null ? null : string.Empty),
-        ];
+        var notes = editor.Document.Notes.All.SelectMany(note => note.Content.Blocks.OfType<PulseOffice.Documents.Blocks.ParagraphBlock>()).ToList();
+        var lines = editor.Layout.Pages.Sum(page => page.Lines.Count);
+        IReadOnlyList<StatisticsRow> Rows(bool withNotes)
+        {
+            var counted = editor.Services.Controls.Counted.Of(editor.Document, story);
+            var whole = statistics.Count(withNotes ? counted.Concat(editor.Services.Controls.Counted.Of(editor.Document, notes)) : counted);
+            return
+            [
+                new(texts["folio.count.words"], Number(whole.Words), Optional(selected?.Words)),
+                new(texts["folio.count.characters"], Number(whole.Characters), Optional(selected?.Characters)),
+                new(texts["folio.count.charactersNoSpaces"], Number(whole.CharactersWithoutSpaces), Optional(selected?.CharactersWithoutSpaces)),
+                new(texts["folio.count.paragraphs"], Number(whole.Paragraphs), Optional(selected?.Paragraphs)),
+                new(texts["folio.count.lines"], Number(lines), selected is null ? null : string.Empty),
+                new(texts["folio.count.pages"], Number(editor.Layout.Pages.Count), selected is null ? null : string.Empty),
+            ];
+        }
         await dialogs.ShowAsync<object>(
-            new StatisticsView(rows, texts["folio.count.document"], selected is null ? null : texts["folio.count.selectionHeader"], texts),
+            new StatisticsView(Rows(false), texts["folio.count.document"], selected is null ? null : texts["folio.count.selectionHeader"], texts,
+                notes.Count > 0 ? new StatisticsOption(texts["folio.count.includeNotes"], Rows) : null),
             new DialogOptions { TitleKey = "command.folio.tools.wordCount.title", PreferredWidth = selected is null ? 360 : 440 },
             ct).ConfigureAwait(true);
     }

@@ -367,6 +367,18 @@ public sealed class DocxInlineWriter(IDirectFormatting formatting, DocxCharacter
             case ContentControlMark control when !context.BlockControls.Contains(control.ControlId):
                 yield return new ControlEdge(control.ControlId, control.Edge == MarkEdge.Start ? control.Control ?? new ContentControl() : null);
                 break;
+            case EditableRangeMark editable:
+                var permissionId = DocxPermissionIds.Of(editable.RangeId);
+                if (editable.Edge != MarkEdge.End)
+                {
+                    var start = new W.PermStart { Id = permissionId };
+                    if (editable.ForEveryone) start.EditorGroup = W.RangePermissionEditingGroupValues.Everyone;
+                    else if (DocxPermissionIds.Group(editable.Editor) is { } group) start.EditorGroup = group;
+                    else start.Ed = editable.Editor;
+                    yield return new Piece(start, null, null);
+                }
+                if (editable.Edge != MarkEdge.Start) yield return new Piece(new W.PermEnd { Id = permissionId }, null, null);
+                break;
             case BookmarkMark bookmark:
                 var bookmarkId = context.Bookmarks[bookmark.Name].ToString(CultureInfo.InvariantCulture);
                 if (bookmark.Edge != MarkEdge.End) yield return new Piece(new W.BookmarkStart { Id = bookmarkId, Name = bookmark.Name }, null, null);

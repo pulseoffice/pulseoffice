@@ -23,7 +23,8 @@ public sealed class DocxProtectionCodec
             },
             Enforcement = OnOffValue.FromBoolean(true),
         };
-        if (protection.Key is { IsWord: true } key)
+        var wordKey = protection.IsActive ? protection.Key?.ForWord : document.Changes.WordProtectionKey;
+        if (wordKey is { } key)
         {
             element.AlgorithmName = key.Algorithm;
             element.HashValue = Convert.ToBase64String(key.Hash);

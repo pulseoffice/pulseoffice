@@ -20,6 +20,8 @@ public sealed record AutoCorrectOptions
 
     public bool ApplyBorders { get; init; } = true;
 
+    public bool BoldAndUnderline { get; init; } = true;
+
     public bool WordCompletion { get; init; } = true;
 
     public string? Language { get; init; }

@@ -116,7 +116,7 @@ public sealed class MemoryClipboard : ISystemClipboardText, PulseOffice.Exchange
 
 public sealed class NoScriptCommands : PulseOffice.Scripting.Editor.Facades.IScriptCommands
 {
-    public bool Run(string command) => false;
+    public bool Run(PulseOffice.Foundation.Modules.ModuleKind host, string command) => false;
 }
 
 public sealed class FolioScene

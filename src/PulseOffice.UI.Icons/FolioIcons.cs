@@ -197,6 +197,7 @@ public sealed class FolioIcons() : DictionaryIconCatalog(Shapes)
         ("folio.style.update", "M5 4h9l5 5v11H5z M14 4v5h5 M9 16a3 3 0 1 0 1-2.2 M9 13v1.8h1.8"),
         ("folio.style.edit", "M5 4h9l5 5v11H5z M14 4v5h5 M9 18l1-3 4-4 2 2-4 4z"),
         ("folio.style.load", "M4 7h6l2 2h8v10H4z M12 11v6 M9.5 14.5 12 17l2.5-2.5"),
+        ("folio.style.export", "M4 7h6l2 2h8v10H4z M12 17v-6 M9.5 13.5 12 11l2.5 2.5"),
         ("folio.charStyle.none", "M5 18l4-12 4 12 M6.3 14h5.4 M15 6l6 12"),
         ("folio.charStyle.emphasis", "M12 5h6 M8 19h6 M14 5l-4 14"),
         ("folio.charStyle.strong", "M7 4h6a4 4 0 0 1 0 8H7z M7 12h7a4 4 0 0 1 0 8H7z M3 4v16"),

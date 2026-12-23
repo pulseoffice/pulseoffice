@@ -234,6 +234,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<FolioStyleCommands>();
         services.AddSingleton<FolioSectionCommands>();
         services.AddSingleton<FolioReviewCommands>();
+        services.AddSingleton<FolioEditingExceptionCommands>();
         services.AddSingleton<FolioExportCommands>();
         services.AddSingleton<PulseOffice.Documents.UI.Commands.IFolioExportPictures, PulseOffice.Documents.UI.Commands.FolioExportPictures>();
         services.AddSingleton<IMergeDataReader, MergeDataReader>();

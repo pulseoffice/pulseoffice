@@ -42,6 +42,8 @@ public sealed class FindPanelView : UserControl
     private readonly List<(FindOption Option, CheckBox Box)> _boxes = [];
     private readonly Avalonia.Threading.DispatcherTimer _typing;
     private bool _settingQuery;
+    private readonly Button _querySpecial;
+    private readonly Button _replacementSpecial;
 
     public FindPanelView(
         IFindPanelSource source, ITextCatalog texts,
@@ -109,13 +111,16 @@ public sealed class FindPanelView : UserControl
             e.Handled = true;
         };
 
+        _querySpecial = SpecialButton(_query, special => special.InQuery);
+        _replacementSpecial = SpecialButton(_replacement, special => special.InReplacement);
+
         _replaceRow = new StackPanel
         {
             IsVisible = replaceUnfolded,
             Children =
             {
                 _replacement,
-                new WrapPanel { Orientation = Orientation.Horizontal, Children = { _replace, _replaceAll } }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall),
+                new WrapPanel { Orientation = Orientation.Horizontal, Children = { _replace, _replaceAll, _replacementSpecial } }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall),
             },
         }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
@@ -124,7 +129,7 @@ public sealed class FindPanelView : UserControl
             Children =
             {
                 _query,
-                new WrapPanel { Orientation = Orientation.Horizontal, Children = { previous, next, _findAll, _unfold } }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall),
+                new WrapPanel { Orientation = Orientation.Horizontal, Children = { previous, next, _findAll, _unfold, _querySpecial } }.Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingSmall).Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall),
                 _replaceRow,
                 _options,
                 _choices,
@@ -134,6 +139,36 @@ public sealed class FindPanelView : UserControl
         }
             .Sized(StackPanel.SpacingProperty, m => m.SpacingMedium)
             .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingMedium)));
+    }
+
+    private Button SpecialButton(TextBox field, Func<FindSpecial, bool> applies)
+    {
+        var button = new Button { Content = _texts["find.special"], IsVisible = false };
+        Avalonia.Automation.AutomationProperties.SetName(button, _texts["find.special"]);
+        button.Click += (_, _) =>
+        {
+            var specials = _source.Target()?.Specials.Where(applies).ToList() ?? [];
+            if (specials.Count == 0) return;
+            var menu = new MenuFlyout();
+            foreach (var special in specials)
+            {
+                var item = new MenuItem { Header = _texts[special.LabelKey] };
+                item.Click += (_, _) => InsertSpecial(field, special.Code);
+                menu.Items.Add(item);
+            }
+            menu.ShowAt(button);
+        };
+        return button;
+    }
+
+    private static void InsertSpecial(TextBox field, string code)
+    {
+        var text = field.Text ?? string.Empty;
+        var start = Math.Clamp(Math.Min(field.SelectionStart, field.SelectionEnd), 0, text.Length);
+        var end = Math.Clamp(Math.Max(field.SelectionStart, field.SelectionEnd), 0, text.Length);
+        field.Text = text[..start] + code + text[end..];
+        field.CaretIndex = start + code.Length;
+        field.Focus();
     }
 
     public static TimeSpan TypingPause { get; } = TimeSpan.FromMilliseconds(150);
@@ -219,6 +254,8 @@ public sealed class FindPanelView : UserControl
         _choices.Rebuild(target?.Choices ?? [], target?.IsReadOnly ?? true);
         var writable = target is { IsReadOnly: false };
         _replacement.IsEnabled = writable;
+        _querySpecial.IsVisible = target?.Specials.Any(special => special.InQuery) ?? false;
+        _replacementSpecial.IsVisible = target?.Specials.Any(special => special.InReplacement) ?? false;
         _replace.IsVisible = target?.SupportsReplace ?? false;
         _replace.IsEnabled = writable;
         _replaceAll.IsEnabled = writable;

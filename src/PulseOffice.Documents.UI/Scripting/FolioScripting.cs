@@ -608,7 +608,7 @@ public sealed class FolioScriptGlobals(
 
     public IReadOnlyDictionary<string, object> Globals { get; } = new Dictionary<string, object>
     {
-        ["app"] = new AppFacade(dispatcher, output, status, host, commands),
+        ["app"] = new AppFacade(dispatcher, output, status, host, commands, ModuleKind.Documents),
         ["doc"] = doc,
         ["files"] = files,
     };

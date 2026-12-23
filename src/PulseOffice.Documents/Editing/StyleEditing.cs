@@ -5,6 +5,18 @@ using PulseOffice.Documents.Styles;
 
 namespace PulseOffice.Documents.Editing;
 
+[Flags]
+public enum StyleCategories
+{
+    None = 0,
+    Text = 1,
+    Lists = 2,
+    Pages = 4,
+    Frames = 8,
+    Tables = 16,
+    All = Text | Lists | Pages | Frames | Tables,
+}
+
 public interface IStyleEditing
 {
     bool Change<TStyle>(TextDocument document, UndoStack history, StyleCollection<TStyle> styles, string name, Action<TStyle> change, string description)
@@ -22,7 +34,7 @@ public interface IStyleEditing
 
     DocumentEdit Rename(TextDocument document, UndoStack history, StyleFamily family, string name, string newName);
 
-    DocumentEdit Load(TextDocument document, UndoStack history, StyleSheet source, bool overwrite);
+    DocumentEdit Load(TextDocument document, UndoStack history, StyleSheet source, bool overwrite, StyleCategories categories = StyleCategories.All);
 
     DocumentEdit Link(TextDocument document, UndoStack history, string paragraphStyle, StyleLink link);
 
@@ -218,17 +230,20 @@ public sealed class StyleEditing(IStyleReferences references, IFragmentRemapper 
         styles.ReplaceAll([.. styles.All.Select(existing => existing.Name == name ? renamed : existing)]);
     }
 
-    public DocumentEdit Load(TextDocument document, UndoStack history, StyleSheet source, bool overwrite)
+    public DocumentEdit Load(TextDocument document, UndoStack history, StyleSheet source, bool overwrite, StyleCategories categories = StyleCategories.All)
     {
         var recorder = new EditRecorder(document, "style-load");
         source = remapper.Remap(document, new DocumentFragment(new BlockContainer(), source, [], [], [])).Styles;
         var added = new List<DocumentStyle>();
-        added.AddRange(Load(recorder, document.Styles.Paragraph, source.Paragraph, overwrite));
-        added.AddRange(Load(recorder, document.Styles.Character, source.Character, overwrite));
-        Load(recorder, document.Styles.List, source.List, overwrite);
-        Load(recorder, document.Styles.Page, source.Page, overwrite);
-        Load(recorder, document.Styles.Frame, source.Frame, overwrite);
-        Load(recorder, document.Styles.Table, source.Table, overwrite);
+        if (categories.HasFlag(StyleCategories.Text))
+        {
+            added.AddRange(Load(recorder, document.Styles.Paragraph, source.Paragraph, overwrite));
+            added.AddRange(Load(recorder, document.Styles.Character, source.Character, overwrite));
+        }
+        if (categories.HasFlag(StyleCategories.Lists)) Load(recorder, document.Styles.List, source.List, overwrite);
+        if (categories.HasFlag(StyleCategories.Pages)) Load(recorder, document.Styles.Page, source.Page, overwrite);
+        if (categories.HasFlag(StyleCategories.Frames)) Load(recorder, document.Styles.Frame, source.Frame, overwrite);
+        if (categories.HasFlag(StyleCategories.Tables)) Load(recorder, document.Styles.Table, source.Table, overwrite);
         document.Styles.DropDanglingLinks(added);
         return recorder.Commit(history);
     }

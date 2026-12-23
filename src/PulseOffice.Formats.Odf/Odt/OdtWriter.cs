@@ -302,6 +302,7 @@ internal sealed class OdtDocumentWriter(
         var settings = new OdfFontFaceWriter().Settings(document.Fonts);
         var set = settings.Descendants(Config + "config-item-set").First();
         if (key is not null) set.Add(Item("RedlineProtectionKey", "base64Binary", Convert.ToBase64String(key)));
+        if (key is not null && document.Changes.WordProtectionKey is { } redlineWord) set.Add(Item("PulseRedlineProtectionWordKey", "string", Encoded(redlineWord)));
         if (document.Notes.ContinuousEndnotes) set.Add(Item("ContinuousEndnotes", "boolean", "true"));
         if (!document.Changes.ShowChanges) set.Add(Item("ShowRedlineChanges", "boolean", "false"));
         if (!document.Styles.TabsRelativeToIndent) set.Add(Item("TabsRelativeToIndent", "boolean", "false"));
@@ -318,12 +319,17 @@ internal sealed class OdtDocumentWriter(
         if (!protection.IsActive) return settings;
         set.Add(Item("PulseDocumentRestriction", "string", protection.Restriction.ToString()));
         if (protection.Key is { } lockKey)
-            set.Add(Item("PulseDocumentProtectionKey", "string", string.Join('|', lockKey.Algorithm, lockKey.SpinCount.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                Convert.ToBase64String(lockKey.Salt), Convert.ToBase64String(lockKey.Hash))));
+        {
+            set.Add(Item("PulseDocumentProtectionKey", "string", Encoded(lockKey)));
+            if (lockKey.Word is { } wordKey) set.Add(Item("PulseDocumentProtectionWordKey", "string", Encoded(wordKey)));
+        }
         if (protection.Restriction == PulseOffice.Documents.Protection.DocumentRestriction.ReadOnly) set.Add(Item("LoadReadonly", "boolean", "true"));
         if (protection.Restriction == PulseOffice.Documents.Protection.DocumentRestriction.Forms) set.Add(Item("ProtectForm", "boolean", "true"));
         return settings;
     }
+
+    private static string Encoded(PulseOffice.Documents.Protection.ProtectionKey key) =>
+        string.Join('|', key.Algorithm, key.SpinCount.ToString(System.Globalization.CultureInfo.InvariantCulture), Convert.ToBase64String(key.Salt), Convert.ToBase64String(key.Hash));
 
     private XElement Item(string name, string type, string value) =>
         new(Config + "config-item", new XAttribute(Config + "name", name), new XAttribute(Config + "type", type), value);

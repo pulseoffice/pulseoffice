@@ -16,7 +16,8 @@ public sealed class FolioProtectedContentGuard(
     IStatusBarService status,
     ITextCatalog texts,
     PulseOffice.Document.Commands.IHistoryReversals reversals,
-    IFormFilling forms) : ICommandEffectGuard
+    IFormFilling forms,
+    IEditingExceptions exceptions) : ICommandEffectGuard
 {
     private sealed record ParagraphMark(string Id, PulseOffice.Text.Rich.TextParagraph Content, IReadOnlyList<PulseOffice.Documents.Marks.InlineMark> Marks);
 
@@ -78,6 +79,25 @@ public sealed class FolioProtectedContentGuard(
         public override bool Counts(PulseOffice.Documents.Marks.InlineMark mark) => mark is not PulseOffice.Documents.Marks.CommentMark;
     }
 
+    private sealed record ExceptedBodyRegion(IEditingExceptions Exceptions, IReadOnlyList<ParagraphMark> Paragraphs) : GuardedRegion
+    {
+        public override bool Changed(IBlockTree tree, TextDocument document)
+        {
+            var covered = Exceptions.Covered(document);
+            var now = tree.Paragraphs(document.Body).Where(paragraph => !covered.Contains(paragraph.Id)).ToList();
+            if (now.Count != Paragraphs.Count) return true;
+            for (var index = 0; index < now.Count; index++)
+            {
+                if (now[index].Id != Paragraphs[index].Id || !Equals(now[index].Content, Paragraphs[index].Content)) return true;
+                if (!ReferenceEquals(now[index].Marks, Paragraphs[index].Marks)
+                    && !now[index].Marks.Where(Kept).SequenceEqual(Paragraphs[index].Marks.Where(Kept))) return true;
+            }
+            return false;
+        }
+
+        private static bool Kept(PulseOffice.Documents.Marks.InlineMark mark) => mark is not PulseOffice.Documents.Marks.CommentMark;
+    }
+
     private sealed record FormRegion(IFormFilling Forms, FormOutline Outline) : GuardedRegion
     {
         public override bool Changed(IBlockTree tree, TextDocument document) =>
@@ -97,7 +117,13 @@ public sealed class FolioProtectedContentGuard(
     {
         var body = document.Body;
         if (document.Protection.Restriction is DocumentRestriction.ReadOnly or DocumentRestriction.Comments)
-            return [new BodyRegion(Snapshot(body))];
+        {
+            if (!tree.Paragraphs(body).Any(paragraph => paragraph.Marks.Any(mark => mark is PulseOffice.Documents.Marks.EditableRangeMark { ForEveryone: true })))
+                return [new BodyRegion(Snapshot(body))];
+            var covered = exceptions.Covered(document);
+            return [new ExceptedBodyRegion(exceptions, [.. tree.Paragraphs(body).Where(paragraph => !covered.Contains(paragraph.Id))
+                .Select(paragraph => new ParagraphMark(paragraph.Id, paragraph.Content, paragraph.Marks))])];
+        }
         var blocks = tree.Blocks(body).ToList();
         List<GuardedRegion> regions =
         [

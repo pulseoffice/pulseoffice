@@ -82,7 +82,7 @@ public sealed class ReviewParityTests
         var odt = Through(document, new OdtWriter(), new OdtReader());
         Assert.True(keys.Matches(odt.Protection.Key, "segreta"));
         var odfKeyed = _sample.Build();
-        odfKeyed.Protection = new DocumentProtection(DocumentRestriction.ReadOnly, keys.Create("segreta"));
+        odfKeyed.Protection = new DocumentProtection(DocumentRestriction.ReadOnly, new ProtectionKey(ProtectionKey.Odf, keys.Digest("segreta")));
         Assert.Contains(_composer.Writer(DocxFlavour.Document).CheckFidelity(odfKeyed).Losses, loss => loss.Code == "DOCX026");
         Assert.DoesNotContain(_composer.Writer(DocxFlavour.Document).CheckFidelity(document).Losses, loss => loss.Code == "DOCX026");
     }

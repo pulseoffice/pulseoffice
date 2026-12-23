@@ -185,7 +185,7 @@ public sealed class DocumentSearch(ISearchTextBuilder builder, IWordWildcards wi
         ArgumentNullException.ThrowIfNull(query);
         ArgumentNullException.ThrowIfNull(replacement);
         if (query.Wildcards && match.Pattern is { } wild) return wild.Result(Carets(wildcards.Replacement(replacement), "$0"));
-        if (query.Regex && match.Pattern is { } regex) return regex.Result(Carets(replacement, "$0"));
+        if (query.Regex && match.Pattern is { } regex) return regex.Result(Carets(Escapes(replacement), "$0"));
         return Carets(replacement, match.Found);
     }
 
@@ -195,6 +195,22 @@ public sealed class DocumentSearch(ISearchTextBuilder builder, IWordWildcards wi
         var match = Matches([new SearchStory([paragraph])], query).FirstOrDefault(candidate => candidate.Range == found)
             ?? new SearchMatch(found, paragraph.Text[Math.Clamp(found.Start.Offset, 0, paragraph.Length)..Math.Clamp(found.End.Offset, 0, paragraph.Length)]);
         return Replacement(match, query, replacement);
+    }
+
+    private string Escapes(string replacement)
+    {
+        var built = new System.Text.StringBuilder(replacement.Length);
+        for (var i = 0; i < replacement.Length; i++)
+        {
+            if (replacement[i] == '\\' && i + 1 < replacement.Length && replacement[i + 1] is 't' or 'n' or '\\')
+            {
+                built.Append(replacement[i + 1] switch { 't' => "\t", 'n' => "\n", _ => "\\" });
+                i++;
+                continue;
+            }
+            built.Append(replacement[i]);
+        }
+        return built.ToString();
     }
 
     private string Carets(string replacement, string whole)

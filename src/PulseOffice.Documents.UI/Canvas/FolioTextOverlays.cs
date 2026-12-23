@@ -120,6 +120,27 @@ internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices 
         foreach (var line in texts.SelectMany(text => text.Lines)) context.FillRectangle(brush, new Rect(line.X, line.Y, Math.Max(1, line.Width), line.Height));
     }
 
+    public void PaintRegionCue(DrawingContext context, PageBox page, IBrush? accent)
+    {
+        var caret = editor.Caret.ParagraphId;
+        var header = page.Header is { } top && top.Lines.Any(line => line.ParagraphId == caret) ? top : null;
+        var footer = header is null && page.Footer is { } bottom && bottom.Lines.Any(line => line.ParagraphId == caret) ? bottom : null;
+        if ((header ?? footer) is not { } area || accent is null) return;
+        var line = new Pen(accent, 1, new DashStyle([4, 3], 0));
+        var edge = header is not null ? area.Bounds.Y + area.Bounds.Height : area.Bounds.Y;
+        var bodyTop = header is not null ? edge : page.Header is { } over ? over.Bounds.Y + over.Bounds.Height : 0;
+        var bodyBottom = footer is not null ? edge : page.Footer is { } under ? under.Bounds.Y : page.Height;
+        using (context.PushOpacity(0.45)) context.FillRectangle(OnAccentInk, new Rect(0, bodyTop, page.Width, Math.Max(0, bodyBottom - bodyTop)));
+        context.DrawLine(line, new Point(0, edge), new Point(page.Width, edge));
+        var label = new FormattedText(services.Texts[header is not null ? "folio.region.header" : "folio.region.footer"], CultureInfo.CurrentCulture,
+            FlowDirection.LeftToRight, Typeface.Default, 9, OnAccentInk);
+        var tag = new Rect(area.Bounds.X, header is not null ? edge : edge - label.Height - 4, label.Width + 10, label.Height + 4);
+        context.FillRectangle(accent, tag, 2);
+        context.DrawText(label, new Point(tag.X + 5, tag.Y + 2));
+    }
+
+    private static readonly IBrush OnAccentInk = new SolidColorBrush(Color.Parse(PulseOffice.UI.Theming.Palette.OnAccent));
+
     private IBrush SelectionBrush(IBrush? accent) => new SolidColorBrush(accent is ISolidColorBrush solid ? solid.Color : Colors.DodgerBlue, 0.28);
 
     public bool Covers(PulseOffice.Documents.Commenting.CommentAnchor anchor, PulseOffice.Documents.Editing.DocumentPosition caret)

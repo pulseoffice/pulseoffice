@@ -4,7 +4,7 @@ using PulseOffice.UI.Controls.Services;
 
 namespace PulseOffice.Shell;
 
-public sealed class FocusedDialogs : IDialogService, IDialogCollapse
+public sealed class FocusedDialogs : IDialogService, IDialogCollapse, IOpenDialogCount
 {
     private readonly IShellWindowFocus _focus;
     private readonly IForegroundDialogs _foreground;
@@ -25,6 +25,12 @@ public sealed class FocusedDialogs : IDialogService, IDialogCollapse
     private IDialogService Target => _foreground.Current ?? _focus.Current.Dialogs;
 
     public bool IsDialogOpen => _foreground.IsDialogOpen || _focus.Scopes.Any(scope => scope.Dialogs.IsDialogOpen);
+
+    public int OpenDialogCount =>
+        _foreground.OpenDialogCount + _focus.Scopes.Sum(scope => OpenIn(scope.Dialogs));
+
+    private static int OpenIn(IDialogService dialogs) =>
+        dialogs is IOpenDialogCount counted ? counted.OpenDialogCount : dialogs.IsDialogOpen ? 1 : 0;
 
     public bool IsCollapsed => _focus.Current.DialogCollapse.IsCollapsed;
 

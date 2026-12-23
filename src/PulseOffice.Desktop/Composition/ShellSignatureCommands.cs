@@ -40,11 +40,13 @@ public sealed class ShellSignatureCommands(
         new CommandDefinition
         {
             Id = new CommandId("shell.tools.macroSignature"),
+            IconKey = "shell.tools.macroSignature",
             MenuPath = "tools/macros",
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Holder() is { SignableMacros.Count: > 0 } || Holder()?.MacroSignature is not null,
+            UnavailableReasonKeyWhen = _ => Holder() is { SignableMacros.Count: 0, MacroSignature: null } ? "signature.macro.nothingToSign" : null,
             Execute = (_, ct) => MacroSignatureAsync(ct),
         },
 

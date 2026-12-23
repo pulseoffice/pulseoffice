@@ -154,10 +154,13 @@ public abstract class TabStrip<TItem> : ThemedSurface, ITabStripAccess
         if (index >= 0 && index < _items.Count) Chosen(index, _items[index]);
     }
 
+    public string? ListName { get; init; }
+
     private void Announce()
     {
         _peer?.Refresh();
-        if (_selected >= 0 && _selected < _items.Count) Avalonia.Automation.AutomationProperties.SetName(this, Title(_items[_selected]));
+        if (ListName is { } name) Avalonia.Automation.AutomationProperties.SetName(this, name);
+        else if (_selected >= 0 && _selected < _items.Count) Avalonia.Automation.AutomationProperties.SetName(this, Title(_items[_selected]));
     }
 
     protected override Size MeasureOverride(Size availableSize)

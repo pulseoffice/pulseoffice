@@ -1,7 +1,8 @@
-Bundled Hunspell spelling dictionaries, taken in UTF-8 form from https://github.com/wooorm/dictionaries.
+Bundled Hunspell spelling dictionaries in UTF-8 form; all but en_GB taken from https://github.com/wooorm/dictionaries.
 Each dictionary keeps its own licence, given in full in the LICENSE-<code> file next to it.
 
 en_US  English (United States), from SCOWL           MIT-like SCOWL licence and BSD terms (LICENSE-en_US)
+en_GB  English (United Kingdom)                      LGPL-2.1-or-later (LICENSE-en_GB), from the Fedora hunspell-en-GB package, converted to UTF-8
 it_IT  Italian                                       GPL-3.0 (LICENSE-it_IT)
 de_DE  German (Germany), from igerman98              GPL-2.0 or GPL-3.0 (LICENSE-de_DE)
 es_ES  Spanish (Spain)                               GPL-3.0, LGPL-3.0 or MPL-1.1 (LICENSE-es_ES)

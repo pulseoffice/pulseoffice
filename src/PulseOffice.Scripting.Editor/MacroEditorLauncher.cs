@@ -33,7 +33,8 @@ public sealed class MacroEditorLauncher(
     IMacroWriteAccess writeAccess,
     IGuardedMacroRuns runs,
     ILogger<MacroEditorLauncher> logger,
-    IUnsavedWorkRegistry? unsavedWork = null) : IMacroEditorLauncher
+    IUnsavedWorkRegistry? unsavedWork = null,
+    IMacroEditorSessions? sessions = null) : IMacroEditorLauncher
 {
     public async Task ShowAsync(MacroEditorRequest request, CancellationToken ct)
     {
@@ -73,6 +74,7 @@ public sealed class MacroEditorLauncher(
         };
 
         using var registration = unsavedWork?.Register(view);
+        using var session = sessions?.Enter();
         await dialogs.ShowAsync(
             view,
             new DialogOptions

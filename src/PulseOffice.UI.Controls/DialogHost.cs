@@ -17,7 +17,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls;
 
-public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.Controls.References.IDialogCollapse
+public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.Controls.Services.IOpenDialogCount, PulseOffice.UI.Controls.References.IDialogCollapse
 {
     private readonly List<DialogEntry> _dialogs = [];
     private Border? _backdrop;
@@ -97,6 +97,8 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
     }
 
     public bool IsDialogOpen => _dialogs.Count > 0;
+
+    public int OpenDialogCount => _dialogs.Count;
 
     private TopLevel? _topLevel;
 

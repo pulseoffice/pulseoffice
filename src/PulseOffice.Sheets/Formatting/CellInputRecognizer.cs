@@ -1,14 +1,18 @@
 using System.Globalization;
-using PulseOffice.Sheets.Formatting;
 using PulseOffice.Sheets.Values;
 
-namespace PulseOffice.Sheets.Engine.Operations;
+namespace PulseOffice.Sheets.Formatting;
 
-public sealed record RecognizedInput(CellValue Value, string? FormatCode);
+public sealed record RecognizedInput(CellValue Value, string? FormatCode)
+{
+    public bool AssumesCurrentYear { get; init; }
+}
 
 public interface ICellInputRecognizer
 {
     RecognizedInput Recognize(string typed);
+
+    RecognizedInput Recognize(string typed, CultureInfo culture);
 }
 
 public sealed class CellInputRecognizer(ISpreadsheetLocale locale, ISystemDateCode systemDates, IDateEpoch epochs, TimeProvider clock) : ICellInputRecognizer
@@ -45,13 +49,15 @@ public sealed class CellInputRecognizer(ISpreadsheetLocale locale, ISystemDateCo
 
     private DateTime Epoch => epochs.Current.ToDateTime(TimeOnly.MinValue);
 
-    public RecognizedInput Recognize(string typed)
+    public RecognizedInput Recognize(string typed) => Recognize(typed, locale.Culture);
+
+    public RecognizedInput Recognize(string typed, CultureInfo culture)
     {
         ArgumentNullException.ThrowIfNull(typed);
+        ArgumentNullException.ThrowIfNull(culture);
         if (typed.Length == 0) return new RecognizedInput(CellValue.Empty, null);
 
         var text = typed.Trim();
-        var culture = locale.Culture;
 
         if (Logical(text, culture) is { } logical) return new RecognizedInput(CellValue.Boolean(logical), null);
         if (text.StartsWith('#') && new CultureErrorNames(culture).Parse(text) is { } error) return new RecognizedInput(CellValue.FromError(error), null);
@@ -141,7 +147,7 @@ public sealed class CellInputRecognizer(ISpreadsheetLocale locale, ISystemDateCo
             var (day, month) = MonthFirst(culture) ? (second, first) : (first, second);
             var year = clock.GetLocalNow().Year;
             if (month is < 1 or > 12 || day < 1 || day > DateTime.DaysInMonth(year, month)) return null;
-            return new RecognizedInput(CellValue.Number((new DateTime(year, month, day) - Epoch).TotalDays), DayMonthFormat(culture));
+            return new RecognizedInput(CellValue.Number((new DateTime(year, month, day) - Epoch).TotalDays), DayMonthFormat(culture)) { AssumesCurrentYear = true };
         }
         return null;
     }
@@ -173,7 +179,7 @@ public sealed class CellInputRecognizer(ISpreadsheetLocale locale, ISystemDateCo
         foreach (var pattern in NamedDayMonths)
         {
             if (DateTime.TryParseExact($"{spaced} {year}", pattern + " yyyy", culture, DateTimeStyles.AllowWhiteSpaces, out var date))
-                return new RecognizedInput(CellValue.Number((date - Epoch).TotalDays), DayMonthFormat(culture));
+                return new RecognizedInput(CellValue.Number((date - Epoch).TotalDays), DayMonthFormat(culture)) { AssumesCurrentYear = true };
         }
         return null;
     }

@@ -95,6 +95,7 @@ public sealed class FolioTableCommands(
             Surface = CommandSurface.Common,
             RequiredSelection = SelectionKind.Table,
             EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && editor.TableAt() is { } at && (when?.Invoke(at) ?? true),
+            UnavailableReasonKeyWhen = _ => Editor is { } editor && editor.TableAt() is null ? "folio.table.needsTable" : null,
         };
 
     private CommandDefinition Table(string id, Func<FolioEditor, TableSelection, DocumentEdit> change, Func<TableSelection, bool>? when = null, Func<TableSelection, bool>? checkedWhen = null) =>

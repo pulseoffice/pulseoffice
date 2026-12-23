@@ -9,7 +9,7 @@ internal sealed class OoxmlPackageRepair
 
     private readonly IReadOnlyList<IPackageRepairStep> _steps =
     [
-        new MalformedXmlRepair(new WorksheetSalvage()),
+        new MalformedXmlRepair([new WorksheetSalvage(), new WellFormedPrefixSalvage()]),
         new DuplicateRelationshipRepair(),
         new DanglingRelationshipRepair(),
         new ContentTypeRepair(),

@@ -12,6 +12,7 @@ public sealed class XlsxReader
 {
     private readonly OoxmlAttributeSanitizer _sanitizer = new();
     private readonly OoxmlReadFailures _failures = new();
+    private readonly OoxmlPackageRepair _repair = new();
     private readonly XlsxStyleReader _styles = new();
     private readonly XlsxFormControlMapper _controls = new();
     private readonly XlsxPackagedObjectMapper _packages = new();
@@ -136,7 +137,7 @@ public sealed class XlsxReader
         try
         {
             var damage = new List<PartDamage>();
-            using var repaired = new OoxmlPackageRepair().Repair(stream, damage);
+            using var repaired = _repair.Repair(stream, damage);
             diagnostics.AddRange(damage.Select(part => part.Kind != PartDamageKind.Skipped
                 ? Diagnostic.Warning("XLSX049", $"The part '{part.Part}' was damaged: what could be read was recovered.").With(part.Part)
                 : Diagnostic.Warning("XLSX050", $"The part '{part.Part}' was unreadable and was skipped.").With(part.Part)));

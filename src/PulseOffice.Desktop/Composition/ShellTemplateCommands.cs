@@ -73,7 +73,7 @@ public sealed class ShellTemplateCommands(
         {
             var identity = PulseOffice.Foundation.Modules.ModuleIdentity.For(entry.Module);
             return new PulseOffice.UI.Controls.Templates.TemplateCard(
-                entry.Path, entry.Name, entry.Module.ToString(), identity.BrandName, identity.AccentHex, entry.Modified,
+                entry.Path, entry.Name, entry.Module.ToString(), identity.BrandName, identity.AccentHex, entry.BuiltIn ? null : entry.Modified,
                 () => library.FirstPages(entry), entry.Category);
         }).ToList();
 

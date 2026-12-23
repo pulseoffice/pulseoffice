@@ -107,12 +107,12 @@ public sealed class PresentationTwelfthAuditTests
     }
 
     [Fact]
-    public void MorphAndCutAreDeclared()
+    public void MorphAndCutAreNotDeclaredLost()
     {
         var deck = Deck();
         deck.Slides[0].Transition = new SlideTransition { Kind = TransitionKind.Morph };
         Assert.DoesNotContain(new PptxWriter().CheckFidelity(deck).Losses, d => d.Code == "PPTX024");
-        Assert.Contains(new OdpWriter().CheckFidelity(deck).Losses, d => d.Code == "ODP021");
+        Assert.DoesNotContain(new OdpWriter().CheckFidelity(deck).Losses, d => d.Code == "ODP021");
     }
 
     [Fact]

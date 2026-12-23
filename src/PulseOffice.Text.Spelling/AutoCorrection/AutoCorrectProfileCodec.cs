@@ -33,6 +33,7 @@ public sealed class AutoCorrectProfileCodec : IAutoCorrectProfileCodec
         new("dashes", options => options.Dashes, (options, value) => options with { Dashes = value }),
         new("automaticLists", options => options.AutomaticLists, (options, value) => options with { AutomaticLists = value }),
         new("applyBorders", options => options.ApplyBorders, (options, value) => options with { ApplyBorders = value }),
+        new("boldAndUnderline", options => options.BoldAndUnderline, (options, value) => options with { BoldAndUnderline = value }),
         new("wordCompletion", options => options.WordCompletion, (options, value) => options with { WordCompletion = value }),
     ];
 

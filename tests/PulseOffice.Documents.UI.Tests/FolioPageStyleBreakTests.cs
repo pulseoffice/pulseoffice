@@ -22,7 +22,7 @@ public sealed class FolioPageStyleBreakTests
         scene.Editor.PlaceCaret(new DocumentPosition(cell.Id, 0), false);
         var commands = new FolioBreakCommands(scene.Services.GetRequiredService<IActiveFolioContext>(),
             new AnsweringForms(new Dictionary<string, object> { ["kind"] = 2, ["style"] = 1 }), null!,
-            scene.Services.GetRequiredService<PulseOffice.Localization.ITextCatalog>(), null!).GetCommands().ToList();
+            scene.Services.GetRequiredService<PulseOffice.Localization.ITextCatalog>(), null!, scene.Services.GetRequiredService<ILandscapePageStyles>()).GetCommands().ToList();
 
         Assert.False(commands.Single(command => command.Id.Value == "folio.insert.landscapeBreak").EnabledWhen!(Open));
         var error = Record.Exception(() => commands.Single(command => command.Id.Value == "folio.insert.breakDialog").Execute(Open, CancellationToken.None).GetAwaiter().GetResult());

@@ -85,6 +85,7 @@ public sealed class FolioReviewCommands(
             ForbiddenState = DocumentState.ReadOnly,
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && editor.Document.Comments.All.Count > 0,
+            UnavailableReasonKeyWhen = _ => CommentReason() is "folio.comment.none" ? "folio.comment.none" : null,
             Execute = (_, ct) => DeleteByAuthorAsync(ct),
         },
         Prototype("folio.comment.deleteAll") with
@@ -92,10 +93,11 @@ public sealed class FolioReviewCommands(
             ForbiddenState = DocumentState.ReadOnly,
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && editor.Document.Comments.All.Count > 0,
+            UnavailableReasonKeyWhen = _ => CommentReason() is "folio.comment.none" ? "folio.comment.none" : null,
             Execute = (_, ct) => DeleteAllAsync(ct),
         },
-        Viewing("folio.comment.next") with { EnabledWhen = _ => Editor?.Document.Comments.All.Count > 0, Execute = (_, _) => Run(editor => StepComment(editor, forward: true)) },
-        Viewing("folio.comment.previous") with { EnabledWhen = _ => Editor?.Document.Comments.All.Count > 0, Execute = (_, _) => Run(editor => StepComment(editor, forward: false)) },
+        Viewing("folio.comment.next") with { EnabledWhen = _ => Editor?.Document.Comments.All.Count > 0, UnavailableReasonKeyWhen = _ => CommentReason() is "folio.comment.none" ? "folio.comment.none" : null, Execute = (_, _) => Run(editor => StepComment(editor, forward: true)) },
+        Viewing("folio.comment.previous") with { EnabledWhen = _ => Editor?.Document.Comments.All.Count > 0, UnavailableReasonKeyWhen = _ => CommentReason() is "folio.comment.none" ? "folio.comment.none" : null, Execute = (_, _) => Run(editor => StepComment(editor, forward: false)) },
         Commenting("folio.comment.promote", _ => Run(Promote)),
         Viewing("folio.view.resolvedComments") with
         {
@@ -160,8 +162,16 @@ public sealed class FolioReviewCommands(
             ForbiddenState = DocumentState.ReadOnly,
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && guard.CanComment(editor.Document) && anchors.At(editor.Document, editor.Caret) is not null,
+            UnavailableReasonKeyWhen = _ => CommentReason(),
             Execute = (_, ct) => run(ct),
         };
+
+    private string? CommentReason() => Editor switch
+    {
+        { } editor when editor.Document.Comments.All.Count == 0 => "folio.comment.none",
+        { } editor when anchors.At(editor.Document, editor.Caret) is null => "folio.comment.notHere",
+        _ => null,
+    };
 
     private Task Run(Action<FolioEditor> action)
     {
@@ -298,6 +308,7 @@ public sealed class FolioReviewCommands(
         editor.History.ApplyOutsideHistory(() =>
         {
             log.ProtectionKey = protect ? keys.Digest(password) : null;
+            log.WordProtectionKey = protect ? keys.WordKey(password) : null;
             if (protect) log.IsRecording = true;
         });
         editor.Document.Raise();

@@ -261,7 +261,7 @@ public sealed class DeckScriptGlobals(
 
     public IReadOnlyDictionary<string, object> Globals { get; } = new Dictionary<string, object>
     {
-        ["app"] = new AppFacade(dispatcher, output, status, host, commands),
+        ["app"] = new AppFacade(dispatcher, output, status, host, commands, ModuleKind.Presentations),
         ["deck"] = deck,
         ["files"] = files,
     };

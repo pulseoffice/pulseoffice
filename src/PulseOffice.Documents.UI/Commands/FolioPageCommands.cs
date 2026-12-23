@@ -21,7 +21,7 @@ public sealed class FolioPageCommands(IActiveFolioContext context, IFolioPageSty
         Orientation("folio.page.landscape", PageOrientation.Landscape),
         Editing("folio.page.margins") with
         {
-            RibbonControl = new ChoiceSpec(MarginChoices, () => Editor is { } editor ? MarginKey(pages.Read(pages.Current(editor)).Margins) : null)
+            RibbonControl = new ChoiceSpec(MarginChoices, () => Editor is { } editor ? MarginKey(pages.Read(pages.Current(editor)).Margins) ?? CustomMargins : null)
             {
                 MoreCommandId = "folio.page.setup",
                 Width = 96,
@@ -98,7 +98,9 @@ public sealed class FolioPageCommands(IActiveFolioContext context, IFolioPageSty
         count <= 1 ? SectionColumns.Single : new SectionColumns(Math.Clamp(count, 1, 10), Twip.FromCentimeters(1.25));
 
     private IReadOnlyList<RibbonChoice> MarginChoices() =>
-        [.. _margins.Select(entry => new RibbonChoice(entry.Key, texts[$"folio.page.margins.{entry.Key}"]))];
+        [.. _margins.Select(entry => new RibbonChoice(entry.Key, texts[$"folio.page.margins.{entry.Key}"])), new RibbonChoice(CustomMargins, texts["folio.page.margins.custom"])];
+
+    private const string CustomMargins = "custom";
 
     private IReadOnlyList<RibbonChoice> ColumnChoices() =>
         [.. Enumerable.Range(1, 3).Select(count => new RibbonChoice(count.ToString(System.Globalization.CultureInfo.InvariantCulture), texts[$"folio.page.columns.{count}"]))];

@@ -61,6 +61,7 @@ public sealed class AutoCorrectOptionsPage(AutoCorrectChrome chrome, AutoCorrect
         Option(rows, "autocorrect.ordinal", options => options.OrdinalSuperscript, (options, value) => options with { OrdinalSuperscript = value });
         Option(rows, "autocorrect.lists", options => options.AutomaticLists, (options, value) => options with { AutomaticLists = value });
         Option(rows, "autocorrect.borders", options => options.ApplyBorders, (options, value) => options with { ApplyBorders = value });
+        Option(rows, "autocorrect.boldUnderline", options => options.BoldAndUnderline, (options, value) => options with { BoldAndUnderline = value });
         Option(rows, "autocorrect.completion", options => options.WordCompletion, (options, value) => options with { WordCompletion = value });
 
         foreach (var row in _dependent) row.IsEnabled = draft.Enabled;

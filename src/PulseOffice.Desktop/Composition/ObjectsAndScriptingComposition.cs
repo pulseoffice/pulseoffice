@@ -114,6 +114,7 @@ internal static class ObjectsAndScriptingComposition
         services.AddSingleton<PulseOffice.Scripting.Editor.IMacroWriteAccess, PulseOffice.Scripting.Editor.MacroWriteAccess>();
         services.AddSingleton<PulseOffice.Scripting.Editor.IGuardedMacroRuns, PulseOffice.Scripting.Editor.GuardedMacroRuns>();
         services.AddSingleton<PulseOffice.Scripting.Editor.IBoundMacroNotices, PulseOffice.Scripting.Editor.BoundMacroNotices>();
+        services.AddSingleton<PulseOffice.Scripting.Editor.IMacroEditorSessions, PulseOffice.Scripting.Editor.MacroEditorSessions>();
         services.AddSingleton<PulseOffice.Scripting.Editor.IMacroEditorLauncher, PulseOffice.Scripting.Editor.MacroEditorLauncher>();
         services.AddSingleton<Sheets.UI.Scripting.DocumentFacade>();
         services.AddSingleton<Sheets.UI.Scripting.IScriptReferences, Sheets.UI.Scripting.ScriptReferences>();

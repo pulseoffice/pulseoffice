@@ -46,6 +46,11 @@ public interface IDialogService
     void Close(object? result);
 }
 
+public interface IOpenDialogCount
+{
+    int OpenDialogCount { get; }
+}
+
 public interface IDialogInitialFocus
 {
     Avalonia.Input.InputElement? InitialFocus { get; }

@@ -8,6 +8,8 @@ public static class DesignTokens
 
     public const string SplashNight = "#0A0E1A";
 
+    public const double DisabledRibbonOpacity = 0.55;
+
     public const double SubtleAccentOpacity = 0.14;
 
     public const double SubtleAccentOpacityOnDark = 0.26;

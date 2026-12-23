@@ -50,7 +50,7 @@ public sealed class OutlineSlideMatching : IOutlineSlideMatching
                 continue;
             }
             var found = Find(original, taken, edited[i], previous, same);
-            if (found < 0) continue;
+            if (found < 0 || !Distinct(original, edited, edited[i], same)) continue;
             matched[i] = found;
             taken[found] = true;
             previous = found;
@@ -68,6 +68,11 @@ public sealed class OutlineSlideMatching : IOutlineSlideMatching
         }
         return fallback;
     }
+
+    private bool Distinct(IReadOnlyList<OutlineEntry> original, IReadOnlyList<OutlineEntry> edited, OutlineEntry entry, Func<OutlineEntry, OutlineEntry, bool> same) =>
+        !IsBlank(entry) && original.Count(candidate => same(candidate, entry)) == 1 && edited.Count(candidate => same(candidate, entry)) == 1;
+
+    private bool IsBlank(OutlineEntry entry) => entry.Title.Length == 0 && entry.Body.All(line => line.Text.Length == 0);
 
     private bool SameEntry(OutlineEntry left, OutlineEntry right) =>
         left.Title == right.Title && left.Body.SequenceEqual(right.Body);

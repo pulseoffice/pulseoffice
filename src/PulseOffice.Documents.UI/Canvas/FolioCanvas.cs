@@ -313,6 +313,7 @@ public sealed class FolioCanvas : Control
                 _overlays.PaintSelection(context, page, selection, Accent);
                 _overlays.PaintLayoutText(context, page, Accent);
                 _services.Renderer.Paint(_services.Surfaces.Screen(context, _editor.Document.Language), page, Content, marks);
+                _overlays.PaintRegionCue(context, page, Accent);
                 _overlays.PaintGrids(context, page, (top - slot.Y) / Scale, (bottom - slot.Y) / Scale, Scale, Accent, _objectGestures.Helpline(page.Index));
                 if (cells is not null) _overlays.PaintCells(context, page, cells, Accent);
                 PaintColumnDrag(context, slot);

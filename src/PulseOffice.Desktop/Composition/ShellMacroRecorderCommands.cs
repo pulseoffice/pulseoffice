@@ -14,22 +14,39 @@ public sealed class ScriptCommands(
     CommandRegistry registry,
     Func<CommandExecutor> executor,
     IDocumentWorkspace workspace,
-    IScriptableCommandPolicy policy) : IScriptCommands
+    IScriptableCommandPolicy policy,
+    IDialogService dialogs,
+    PulseOffice.Scripting.Editor.IMacroEditorSessions editors) : IScriptCommands
 {
-    public bool Run(string command)
+    public bool Run(PulseOffice.Foundation.Modules.ModuleKind host, string command)
     {
         if (string.IsNullOrWhiteSpace(command))
-            throw new ArgumentException("A command identifier is required, such as 'shell.file.save'.", nameof(command));
+            throw new ArgumentException("A command identifier is required, such as 'ledger.format.bold'.", nameof(command));
         var id = new CommandId(command.Trim());
         if (registry.Find(id) is not { } definition)
             throw new ArgumentException($"There is no command '{id.Value}'.", nameof(command));
-        if (!policy.Allows(definition))
-            throw new InvalidOperationException($"The command '{id.Value}' cannot be run from a macro.");
+        if (!policy.Allows(definition) || !BelongsTo(id, host))
+            throw new InvalidOperationException($"The command '{id.Value}' cannot be run from a macro: a macro runs only commands that change its own document.");
+        if (workspace.Active is not { } active || active.Module != host)
+            throw new InvalidOperationException($"The command '{id.Value}' was not run: the macro's document is no longer the active one.");
+        if (OpenDialogs > editors.Open)
+            throw new InvalidOperationException($"The command '{id.Value}' was not run while a dialog is open.");
         if (!definition.IsApplicable(workspace.Context)) return false;
 
         _ = executor().ExecuteAsync(definition, workspace.Context);
         return true;
     }
+
+    private static bool BelongsTo(CommandId id, PulseOffice.Foundation.Modules.ModuleKind host) =>
+        id.Value.StartsWith("shell.", StringComparison.Ordinal) || id.Value.StartsWith(host switch
+        {
+            PulseOffice.Foundation.Modules.ModuleKind.Sheets => "ledger.",
+            PulseOffice.Foundation.Modules.ModuleKind.Documents => "folio.",
+            PulseOffice.Foundation.Modules.ModuleKind.Presentations => "deck.",
+            _ => "\0",
+        }, StringComparison.Ordinal);
+
+    private int OpenDialogs => dialogs is IOpenDialogCount counted ? counted.OpenDialogCount : dialogs.IsDialogOpen ? 1 : 0;
 }
 
 public sealed class ShellMacroRecorderCommands(

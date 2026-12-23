@@ -17,7 +17,7 @@ using PulseOffice.UI.Theming;
 namespace PulseOffice.UI.Controls.Templates;
 
 public sealed record TemplateCard(
-    string Key, string Name, string ModuleKey, string ModuleName, string AccentHex, DateTime Modified, Func<IPrintableDocument?> Pages,
+    string Key, string Name, string ModuleKey, string ModuleName, string AccentHex, DateTime? Modified, Func<IPrintableDocument?> Pages,
     string? Category = null);
 
 public sealed record TemplateFolderHint(string Folder, Action OpenFolder);
@@ -173,6 +173,8 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
 
     public TemplateCard? Selected => _selected;
 
+    public string? Details => _details.Text;
+
     public PageThumbnail? LargePreview => _large;
 
     public void Confirm()
@@ -245,7 +247,7 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
         _module.IsVisible = true;
         _module.Background = new SolidColorBrush(Color.Parse(card.AccentHex));
         _moduleText.Text = card.ModuleName;
-        _details.Text = _texts.Format("template.modified", card.Modified.ToString("g", CultureInfo.CurrentCulture));
+        _details.Text = card.Modified is { } modified ? _texts.Format("template.modified", modified.ToString("g", CultureInfo.CurrentCulture)) : _texts["template.builtIn"];
         Turn(0);
     }
 

@@ -1,3 +1,4 @@
+using PulseOffice.Sheets.Formatting;
 using Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using PulseOffice.Document.Commands;
@@ -246,7 +247,7 @@ public class LedgerRound7AuditTests
             Fake<PulseOffice.Platform.IFileDialogService>(), status, Texts,
             new DataDialogs.LedgerDialogKit(Texts, Fake<PulseOffice.UI.Icons.IIconCatalog>(), new PulseOffice.UI.Controls.Dialogs.HelpTextSplitter()),
             Fake<DataDialogs.ILedgerDialogProbes>(),
-            Fake<Engine.Operations.ISheetRegions>(), Fake<Engine.Operations.ICellEditText>(), Fake<Engine.Operations.ICellInputRecognizer>(),
+            Fake<Engine.Operations.ISheetRegions>(), Fake<Engine.Operations.ICellEditText>(), Fake<Formatting.ICellInputRecognizer>(),
             writes, Fake<PulseOffice.Formats.ISpreadsheetFormatRegistry>(), new WorksheetTabPolicy(), new PulseOffice.Shell.FileChooserFilters(Texts));
 
         await Run(commands.GetCommands(), "ledger.data.form");

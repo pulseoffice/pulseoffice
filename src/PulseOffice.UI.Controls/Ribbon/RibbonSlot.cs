@@ -57,6 +57,7 @@ public abstract class RibbonSlot : ContentControl
 
         Item = item;
         IsEnabled = item.IsEnabled;
+        Opacity = item.IsEnabled ? 1 : PulseOffice.UI.Theming.DesignTokens.DisabledRibbonOpacity;
         Update();
         Announce();
     }
@@ -64,6 +65,7 @@ public abstract class RibbonSlot : ContentControl
     protected void Initialise()
     {
         IsEnabled = Item.IsEnabled;
+        Opacity = Item.IsEnabled ? 1 : PulseOffice.UI.Theming.DesignTokens.DisabledRibbonOpacity;
         Content = Build();
         Update();
         Announce();

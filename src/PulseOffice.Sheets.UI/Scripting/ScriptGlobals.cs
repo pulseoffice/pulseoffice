@@ -34,7 +34,7 @@ public sealed class ScriptGlobals(
 
     public IReadOnlyDictionary<string, object> Globals { get; } = new Dictionary<string, object>
     {
-        ["app"] = new AppFacade(dispatcher, output, status, host, commands),
+        ["app"] = new AppFacade(dispatcher, output, status, host, commands, PulseOffice.Foundation.Modules.ModuleKind.Sheets),
         ["doc"] = document,
         ["sheet"] = sheet,
         ["pivot"] = pivot,

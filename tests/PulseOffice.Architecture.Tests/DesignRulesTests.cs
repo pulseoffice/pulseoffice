@@ -27,6 +27,7 @@ public sealed class DesignRulesTests
         ["PulseOffice.Desktop:ServiceConfiguration"] = "composition root",
         ["PulseOffice.Desktop:PulseMenuLayout"] = "menu declaration",
         ["PulseOffice.Desktop:PulseRibbonLayout"] = "ribbon declaration",
+        ["PulseOffice.Desktop:PulseRibbonDisplays"] = "ribbon display declaration",
         ["PulseOffice.Desktop:PulseContextLayout"] = "context menu declaration",
     };
 

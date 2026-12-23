@@ -24,6 +24,7 @@ public sealed class FolioPageStyles(IBlockTree tree) : IFolioPageStyles
     public PageStyle Current(FolioEditor editor)
     {
         var sheet = editor.Document.Styles;
+        if (RegionPageIndex(editor) is { } page) return sheet.Page.Find(editor.Layout.Pages[page].StyleName) ?? sheet.Page.All[0];
         var name = editor.Document.InitialPageStyle;
         foreach (var paragraph in tree.Paragraphs(editor.Document.Body))
         {
@@ -37,12 +38,27 @@ public sealed class FolioPageStyles(IBlockTree tree) : IFolioPageStyles
     {
         var blocks = tree.Paragraphs(editor.Document.Body).ToList();
         var anchor = blocks.FirstOrDefault()?.Id ?? editor.Caret.ParagraphId;
+        var governing = RegionPageIndex(editor) is { } page && editor.Layout.Pages[page].Lines.FirstOrDefault() is { } line
+            ? line.ParagraphId
+            : editor.Caret.ParagraphId;
         foreach (var paragraph in blocks)
         {
             if (paragraph.Content.PageStyleName is not null) anchor = paragraph.Id;
-            if (paragraph.Id == editor.Caret.ParagraphId) break;
+            if (paragraph.Id == governing) break;
         }
         return anchor;
+    }
+
+    private static int? RegionPageIndex(FolioEditor editor)
+    {
+        var caret = editor.Caret.ParagraphId;
+        var pages = editor.Layout.Pages;
+        bool Shows(int index) => index >= 0 && index < pages.Count
+            && (pages[index].Header?.Lines ?? []).Concat(pages[index].Footer?.Lines ?? []).Any(line => line.ParagraphId == caret);
+        if (editor.RegionPage is { } entered && Shows(entered)) return entered;
+        for (var index = 0; index < pages.Count; index++)
+            if (Shows(index)) return index;
+        return null;
     }
 
     public PageGeometry Read(PageStyle style) => new(style.Size, style.Orientation, style.Margins, style.Columns);

@@ -90,7 +90,15 @@ public sealed class FolioStyleDialogs(
 
     public async Task<string?> NameAsync(StyleFamily family, string? suggestion, CancellationToken ct)
     {
-        var values = await forms.AskAsync("folio.styles.new.title", "folio.styles.new.explanation",
+        var explanation = family switch
+        {
+            StyleFamily.Page => "folio.styles.new.pageExplanation",
+            StyleFamily.List => "folio.styles.new.listExplanation",
+            StyleFamily.Frame => "folio.styles.new.frameExplanation",
+            StyleFamily.Table => "folio.styles.new.tableExplanation",
+            _ => "folio.styles.new.explanation",
+        };
+        var values = await forms.AskAsync("folio.styles.new.title", explanation,
             [new TextField("name", texts["folio.styles.name"], suggestion ?? string.Empty)], ct, 420).ConfigureAwait(true);
         return values?.Text("name").Trim() is { Length: > 0 } name ? name : null;
     }

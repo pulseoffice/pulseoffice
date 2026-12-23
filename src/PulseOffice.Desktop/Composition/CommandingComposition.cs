@@ -74,7 +74,7 @@ internal static class CommandingComposition
             provider.GetRequiredService<CommandRegistry>(), provider.GetRequiredService<IRibbonDisplayMap>(),
             provider.GetRequiredService<IRibbonContextualTabs>()));
         services.AddSingleton<IRibbonContextualTabs>(_ => PulseContextualTabs.Build());
-        services.AddSingleton<IRibbonDisplayMap>(_ => PulseRibbonLayout.Displays());
+        services.AddSingleton<IRibbonDisplayMap>(_ => PulseRibbonDisplays.Displays());
         services.AddSingleton<IRibbonPaletteBuilder, RibbonPaletteBuilder>();
         services.AddSingleton<IRibbonReductionPlanner, RibbonReductionPlanner>();
         services.AddSingleton<IRibbonStripLayout, RibbonStripLayout>();

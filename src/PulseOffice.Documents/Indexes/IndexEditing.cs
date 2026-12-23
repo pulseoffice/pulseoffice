@@ -163,8 +163,15 @@ public sealed class IndexEditing(IStoryCatalog stories, IBlockTree tree, IIndexC
         var index = found.Location.Index + (at.Offset > 0 ? 1 : 0);
         var recorder = new EditRecorder(document, "insert-index").Touch(container);
         var count = Indexes(document).Count(section => section.Index!.Kind == definition.Kind) + 1;
+        var composed = composer.Compose(document, definition, facts, recorder);
+        if (at.Offset == 0 && StartsPage(found.Paragraph))
+        {
+            recorder.Touch(found.Paragraph);
+            composed = CarryPageStart(found.Paragraph, composed);
+            found.Paragraph.Content = found.Paragraph.Content with { PageStyleName = null, PageNumberRestart = null, PageBreakBefore = null };
+        }
         var section = new SectionBlock(document.NextId("s"), styles.SectionName(definition.Kind) + count.ToString(CultureInfo.InvariantCulture),
-            new BlockContainer(composer.Compose(document, definition, facts, recorder)))
+            new BlockContainer(composed))
         {
             Index = definition,
             Protected = true,
@@ -185,7 +192,7 @@ public sealed class IndexEditing(IStoryCatalog stories, IBlockTree tree, IIndexC
     {
         foreach (var section in Indexes(document).Where(section => sectionId is null || section.Id == sectionId))
         {
-            var fresh = KeepTitle(section, composer.Compose(document, section.Index!, facts, recorder));
+            var fresh = CarryPageStart(section.Content.Blocks.FirstOrDefault() as ParagraphBlock, KeepTitle(section, composer.Compose(document, section.Index!, facts, recorder)));
             if (Same(section.Content.Blocks, fresh)) continue;
             recorder.Touch(section.Content);
             section.Content.Replace(fresh);
@@ -198,7 +205,7 @@ public sealed class IndexEditing(IStoryCatalog stories, IBlockTree tree, IIndexC
         if (Locate(document, sectionId) is not { } location) return recorder.Commit(history);
         var old = (SectionBlock)location.Container[location.Index];
         recorder.Touch(location.Container);
-        var section = old.WithContent(new BlockContainer(composer.Compose(document, definition, facts, recorder)), definition);
+        var section = old.WithContent(new BlockContainer(CarryPageStart(old.Content.Blocks.FirstOrDefault() as ParagraphBlock, composer.Compose(document, definition, facts, recorder))), definition);
         location.Container.RemoveAt(location.Index);
         location.Container.Insert(location.Index, section);
         return recorder.Commit(history);
@@ -212,6 +219,21 @@ public sealed class IndexEditing(IStoryCatalog stories, IBlockTree tree, IIndexC
         location.Container.RemoveAt(location.Index);
         if (location.Container.Count == 0) location.Container.Add(new ParagraphBlock(document.NextId("p"), string.Empty, DefaultStyleNames.TextBody));
         return recorder.Commit(history);
+    }
+
+    private static bool StartsPage(ParagraphBlock paragraph) =>
+        paragraph.Content.PageStyleName is not null || paragraph.Content.PageNumberRestart is not null || paragraph.Content.PageBreakBefore == true;
+
+    private static IReadOnlyList<Block> CarryPageStart(ParagraphBlock? from, IReadOnlyList<Block> fresh)
+    {
+        if (from is null || !StartsPage(from) || fresh.FirstOrDefault() is not ParagraphBlock first) return fresh;
+        first.Content = first.Content with
+        {
+            PageStyleName = from.Content.PageStyleName,
+            PageNumberRestart = from.Content.PageNumberRestart,
+            PageBreakBefore = from.Content.PageBreakBefore,
+        };
+        return fresh;
     }
 
     private IReadOnlyList<Block> KeepTitle(SectionBlock section, IReadOnlyList<Block> fresh)

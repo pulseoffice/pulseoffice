@@ -30,7 +30,7 @@ public interface IEditGuard
     bool Protects(TextDocument document, IReadOnlyList<ParagraphBlock> paragraphs, DocumentRange range);
 }
 
-public sealed class EditGuard(IGeneratedRegions generated, IContentTrails trails) : IEditGuard
+public sealed class EditGuard(IGeneratedRegions generated, IContentTrails trails, IEditingExceptions? exceptions = null) : IEditGuard
 {
     public EditVerdict Check(TextDocument document, string paragraphId) => Check(document, paragraphId, true);
 
@@ -48,7 +48,8 @@ public sealed class EditGuard(IGeneratedRegions generated, IContentTrails trails
             return EditVerdict.Allowed;
         }
         var inComment = document.Comments.All.Any(comment => ReferenceEquals(comment.Content, trail.Story));
-        if (restricted && !inComment && document.Protection.Restriction is DocumentRestriction.ReadOnly or DocumentRestriction.Comments or DocumentRestriction.Forms)
+        if (restricted && !inComment && document.Protection.Restriction is DocumentRestriction.ReadOnly or DocumentRestriction.Comments or DocumentRestriction.Forms
+            && !(document.Protection.Restriction is DocumentRestriction.ReadOnly or DocumentRestriction.Comments && exceptions is not null && exceptions.Covers(document, paragraphId)))
             return EditVerdict.ProtectedDocument;
         if (restricted && inComment && document.Protection.Restriction == DocumentRestriction.ReadOnly) return EditVerdict.ProtectedDocument;
         if (generated.Contains(document, paragraphId)) return EditVerdict.Generated;

@@ -173,7 +173,7 @@ public interface IScriptHost
 
 public interface IScriptCommands
 {
-    bool Run(string command);
+    bool Run(PulseOffice.Foundation.Modules.ModuleKind host, string command);
 }
 
 public sealed class AppFacade(
@@ -181,7 +181,8 @@ public sealed class AppFacade(
     IScriptOutput output,
     IStatusBarService status,
     IScriptHost host,
-    IScriptCommands commands) : ScriptFacade(dispatcher)
+    IScriptCommands commands,
+    PulseOffice.Foundation.Modules.ModuleKind module) : ScriptFacade(dispatcher)
 {
     public string Name => "PulseOffice";
 
@@ -207,7 +208,7 @@ public sealed class AppFacade(
 
     public void PasteValues() => Complete(host.PasteValues);
 
-    public bool Run(string command) => Read(() => commands.Run(command));
+    public bool Run(string command) => Read(() => commands.Run(module, command));
 
     private string Render(object? message) => message switch
     {

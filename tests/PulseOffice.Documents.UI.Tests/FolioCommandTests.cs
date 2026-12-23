@@ -53,7 +53,7 @@ public sealed class FolioCommandTests
             .. new FolioViewCommands(active, services.GetRequiredService<FolioViewCommandServices>()).GetCommands(),
             .. new FolioToolCommands(active, services.GetRequiredService<FolioToolServices>()).GetCommands(),
             .. new FolioClipboardCommands(active, services.GetRequiredService<PulseOffice.Exchange.IObjectExchange>(), services.GetRequiredService<PulseOffice.Documents.Editing.Tables.ITablePasting>(), null!, services.GetRequiredService<IFolioRichTransfer>(), null!, null!).GetCommands(),
-            .. new FolioBreakCommands(active, null!, null!, null!, null!).GetCommands(),
+            .. new FolioBreakCommands(active, null!, null!, null!, null!, services.GetRequiredService<PulseOffice.Documents.Editing.ILandscapePageStyles>()).GetCommands(),
             .. new FolioNavigationCommands(active, null!, null!, null!).GetCommands(),
             .. new FolioTextToolCommands(active, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!).GetCommands(),
             .. new FolioShapeCommands(active, null!).GetCommands(),

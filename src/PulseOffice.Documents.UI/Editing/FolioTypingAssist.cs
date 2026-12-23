@@ -30,7 +30,8 @@ public sealed class FolioTypingAssist(
     IDocumentAutoFormat formatting,
     IWordCompletion completion,
     IWordBoundaryCorrection boundary,
-    IListEditing lists) : IFolioTypingAssist
+    IListEditing lists,
+    IEmphasisMarkers emphasis) : IFolioTypingAssist
 {
     private DocumentRange? _offered;
 
@@ -44,6 +45,7 @@ public sealed class FolioTypingAssist(
     public void AfterTyping(FolioEditor editor, string text)
     {
         _offered = null;
+        if (settings.Enabled && settings.Options.BoldAndUnderline && text.Length == 1 && !editor.HasSelection && boundary.IsBoundary(text[0])) Emphasise(editor);
         if (!settings.Enabled || !settings.Options.WordCompletion || text.Length != 1 || editor.HasSelection) return;
         var caret = editor.Caret;
         var paragraph = editor.TextOf(caret.ParagraphId) ?? string.Empty;
@@ -63,6 +65,21 @@ public sealed class FolioTypingAssist(
         var end = caret with { Offset = caret.Offset + rest.Length };
         editor.Select(caret, end);
         _offered = new DocumentRange(caret, end);
+    }
+
+    private void Emphasise(FolioEditor editor)
+    {
+        var caret = editor.Caret;
+        var paragraph = editor.TextOf(caret.ParagraphId) ?? string.Empty;
+        if (emphasis.Find(paragraph, caret.Offset - 1) is not { } found) return;
+        editor.Insert((writer, _) =>
+        {
+            writer.Delete(editor.Document, editor.History, DocumentRange.In(caret.ParagraphId, found.Close, found.Close + 1));
+            writer.Delete(editor.Document, editor.History, DocumentRange.In(caret.ParagraphId, found.Open, found.Open + 1));
+            var inner = DocumentRange.In(caret.ParagraphId, found.Open, found.Close - 1);
+            writer.SetCharacter(editor.Document, editor.History, inner, found.Marker == '*' ? new CharacterProperties { Bold = true } : new CharacterProperties { Underline = true });
+            editor.PlaceCaret(caret with { Offset = caret.Offset - 2 }, false);
+        }, "autoformat-emphasis");
     }
 
     public bool AcceptCompletion(FolioEditor editor)

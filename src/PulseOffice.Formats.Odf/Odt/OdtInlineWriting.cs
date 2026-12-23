@@ -167,6 +167,10 @@ internal sealed class OdtMarkWriter(OdtCommentWriter comments, OdtNoteWriter not
                 yield return new XElement(Text + (bookmark.Edge switch { MarkEdge.Start => "bookmark-start", MarkEdge.End => "bookmark-end", _ => "bookmark" }),
                     new XAttribute(Text + "name", bookmark.Name));
                 break;
+            case EditableRangeMark editable:
+                yield return new XElement(Pt + (editable.Edge switch { MarkEdge.Start => "editable-range-start", MarkEdge.End => "editable-range-end", _ => "editable-range" }),
+                    new XAttribute(Pt + "id", editable.RangeId), new XAttribute(Pt + "editor", editable.Editor));
+                break;
             case ChangeMark change:
                 yield return new XElement(Text + (change.Edge switch { MarkEdge.Start => "change-start", MarkEdge.End => "change-end", _ => "change" }),
                     new XAttribute(Text + "change-id", change.ChangeId));

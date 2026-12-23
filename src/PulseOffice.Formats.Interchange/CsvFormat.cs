@@ -163,7 +163,9 @@ public sealed class CsvSpreadsheetReader(
 
                 var address = new CellAddress(rowIndex, column);
                 sheet.SetValue(address, field.Value);
-                if (_formats.TryGetValue(field.Kind, out var format))
+                if (field.FormatCode is { } code)
+                    sheet.SetStyle(address, workbook.Styles.Intern(PulseOffice.Sheets.Styling.CellStyle.Default with { NumberFormatId = workbook.NumberFormats.Register(code) }));
+                else if (_formats.TryGetValue(field.Kind, out var format))
                     sheet.SetStyle(address, workbook.Styles.Intern(PulseOffice.Sheets.Styling.CellStyle.Default with { NumberFormatId = format }));
             }
 

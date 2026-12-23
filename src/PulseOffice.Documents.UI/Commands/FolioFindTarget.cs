@@ -30,6 +30,23 @@ public sealed class FolioFindTarget(
         new(SelectionOnly, "folio.find.selectionOnly", commands.SelectionScope(editor) is { } scope && scope.Start.ParagraphId != scope.End.ParagraphId),
     ];
 
+    public IReadOnlyList<FindSpecial> Specials { get; } =
+    [
+        new("folio.find.special.tab", "^t"),
+        new("folio.find.special.paragraph", "^p"),
+        new("folio.find.special.lineBreak", "^l"),
+        new("folio.find.special.pageBreak", "^m"),
+        new("folio.find.special.nonBreakingSpace", "^s"),
+        new("folio.find.special.nonBreakingHyphen", "^~"),
+        new("folio.find.special.optionalHyphen", "^-"),
+        new("folio.find.special.caret", "^^"),
+        new("folio.find.special.anyCharacter", "^?", InReplacement: false),
+        new("folio.find.special.anyDigit", "^#", InReplacement: false),
+        new("folio.find.special.anyLetter", "^$", InReplacement: false),
+        new("folio.find.special.whiteSpace", "^w", InReplacement: false),
+        new("folio.find.special.found", "^&", InQuery: false),
+    ];
+
     public IReadOnlyList<FindChoice> Choices => withFormats ? [.. ChoicesFor(Find), .. ChoicesFor(Replacement)] : [];
 
     public string InitialQuery => initialQuery;

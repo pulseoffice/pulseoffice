@@ -19473,3 +19473,123 @@ The join run failed 49 tests. Causes and fixes:
   they did not grow with the density; the floor is now scaled with the density.
 - Built-in templates have ASCII file names (`es/Curriculum.fodt`, `fr/Expose.fodp`); the gallery shows each file's
   `dc:title`, so the accented titles stay.
+
+## Round 362 (2026-12-23): Ledger fixes (audit 362, Folio 363-10, 363-15, 364-3)
+- 362-1, 362-2: the text import recognised values with its own patterns (four-digit years only, no currency). Cell-input
+  recognition (`CellInputRecognizer`) moved from Sheets.Engine to `PulseOffice.Sheets.Formatting` and gained a
+  `Recognize(text, culture)` overload; `CsvValueReader` falls back to it with the import's chosen language, so "05/04/24"
+  and "€ 7,00" become a date and a currency amount, with the same format codes typing gives. Test:
+  `Round362CsvEntryRecognitionTests`.
+- 362-3 (and 363-10): en-GB text fell back to the US dictionary and flagged British spellings. An en_GB Hunspell
+  dictionary now ships (LGPL-2.1-or-later, from the Fedora hunspell-en-GB package, converted to UTF-8) with its licence
+  and a NOTICE line. Test: `Round362BritishDictionaryTests`.
+- 362-4: the five budget templates name Liberation Sans in their cell styles, show amounts in the language's currency
+  (euro for it/de/es/fr, pound for the en-GB template) and colour an overspend red with a plus sign in the difference
+  column and its total. Test: `Round362BudgetTemplateTests`.
+- 362-5 (and 363-15, 364-3): built-in templates showed the build time as "Modified on"; the gallery card's date is now
+  optional and built-in templates show "Built-in template" in five languages. Test: `Round362TemplateDetailsTests`.
+## Round 363 (2026-12-23), Folio audit fixes
+- **Landscape break** (363-1): `folio.insert.landscapeBreak` no longer needs a page style named "Landscape".
+  `ILandscapePageStyles` reuses a landscape style (the current one or "Landscape") or creates one as a copy of the
+  current page style turned to landscape, inside the break's own undo step; the style is resolved before anything
+  else, so a failure leaves no split behind.
+- **Word protection hash** (363-2): `IProtectionKeys.Create` also derives Word's salted SHA-512 key (16-byte salt,
+  100000 spins) when the password is typed (`ProtectionKey.Word`), and change-tracking protection keeps one in
+  `TrackedChangeLog.WordProtectionKey`. DOCX writes them in `w:documentProtection`; ODT carries them in settings
+  (`PulseDocumentProtectionWordKey`, `PulseRedlineProtectionWordKey`). DOCX026 now fires only for a key that has no
+  Word form (an older ODF-only key).
+- **Editing exceptions** (363-3): `EditableRangeMark` (range id, editor, `everyone` by default) is model data; DOCX
+  reads and writes `w:permStart`/`w:permEnd` (`edGrp`, `ed`), ODT our `pt:editable-range-start/end` (ODF has no
+  equivalent). Under read-only or comments protection `EditGuard`, `FolioEditGate.ContentLocked` and
+  `FolioProtectedContentGuard` let paragraphs inside an everyone region be edited (`IEditingExceptions`). The new
+  command `folio.protect.editingException` (Review > Protection, Tools > Protect) marks the selection editable or
+  removes the region at the caret.
+- **Find and replace** (363-4): with regular expressions the replacement reads `\t`, `\n` and `\\`; the shared find
+  panel shows a "Special" menu beside the find and the replacement fields when the target offers codes
+  (`IFindReplaceTarget.Specials`); Folio offers Word's caret codes.
+- **Automatic lists** (363-5): "1)" keeps its parenthesis through a list style "Numbering 123)" made on demand.
+- **Bold and underline autoformat** (363-6): `*bold*` and `_underline_` become bold or underlined when a word
+  boundary is typed (`IEmphasisMarkers`), option "*Bold* and _underline_" (`AutoCorrectOptions.BoldAndUnderline`, on
+  by default, kept in the autocorrect profile).
+- **Word count** (363-7): a line count, and a check box to include footnotes and endnotes (shared `StatisticsView`
+  takes an optional `StatisticsOption`).
+- **Page style in headers** (363-8): `FolioPageStyles.Current` and `Anchor` follow the page whose header or footer
+  holds the caret.
+- **Contents at a page start** (363-9): an index inserted at the start of a paragraph that starts a page (style,
+  restart or break) takes that page start on its first paragraph, and updates or changes of the index keep it.
+- **Style loading** (363-11): the load dialog chooses categories (`StyleCategories`: paragraph and character, list,
+  page, frame, table); `folio.style.export` writes the document's styles to a native file with an empty body.
+- **New style wording** (363-12): page, list, frame and table styles have their own explanation.
+- **Header editing cue** (363-13): with the caret in a header or footer the body is veiled, a dashed accent line
+  marks the region's edge and a small "Header"/"Footer" tag names it.
+- **Ribbon** (363-14): margins show "Custom…" when they match no preset; Compare and the protection commands carry
+  labels where room allows; disabled ribbon commands are drawn at `DesignTokens.DisabledRibbonOpacity` (the disabled
+  grey alone read as enabled on the header wash; verified live that they were really disabled). The navigator's move
+  buttons were already disabled under protection (`CanMove` asks the edit guard); their look follows the same grey.
+- **Letter template**: the business-letter layout queued at the join of rounds 358-361, in all five languages.
+- 363-10 and 363-15 went to another fixer.
+## Round 364 and 365 fixes, Deck (2026-12-23)
+- 365-6 (serious): `OutlineSlideMatching` paired edited outline entries with slides by equal content first, so with
+  many identical (empty) entries every slide's transition, notes, pictures, animations and background moved one slide
+  down. Content now pairs only entries whose content is non-blank and unique in both the original and the edited
+  outline (moved blocks still follow their slides); everything else pairs by position. The stale slide editor was the
+  same defect: the shown slide object had moved to position two. Tests: `Round365OutlineMatchingTests`.
+- 365-3: the ODP save message ODP021 claimed that cut, zoom and morph are re-read as a crossfade; every transition kind
+  reads back from ODP (our extension attribute), so nothing is lost and the rule and its five texts are gone.
+  `ODP023` still declares foreign PowerPoint transitions without an ODF form. Tests: `Round365OdpTransitionTests`,
+  `PresentationTwelfthAuditTests.MorphAndCutAreNotDeclaredLost`.
+- 364-1: the ODP master reader now reads the standard master presentation styles (`<master>-title`,
+  `<master>-subtitle`, `<master>-outline1`) as the seeds of every layout's placeholders, below our own per-layout
+  seeds; the five talk templates keep their design there (frames reference them) and carry the theme fonts on the
+  master, so new slides take the template's look. Test: `Round364MasterStyleTests`.
+- 364-2: the talk templates have speaker notes on slides 2 and 3, date, footer and slide-number frames on the master,
+  and a footer (the talk title) with slide numbers on every slide but the title slide.
+- 364-4: the transition direction buttons show labels in a two-column grid with padding (Zoom's in/out have no icons,
+  so the bare labels were squeezed). Test: `DeckMotionTests.Round364_zoom_directions_show_labelled_buttons_in_a_grid`.
+- 364-3 belongs to another fixer.
+## Round 365 (2026-12-23): cross-cutting fixes (audit 365, except 365-3 and 365-6)
+
+- **Macros reach only their own document (365-7, serious)**: `app.Run` let a sandboxed macro switch documents, edit
+  another open document, check for updates over the network and run any of 486 commands. `ScriptableCommandPolicy` is now
+  an allow-list: Ledger, Folio and Deck commands of content categories (format, insert, table, slide, sheet, ...) plus
+  undo and redo; inside those, open, save, external edit, packaged-object opening, import, link and refresh commands stay
+  refused. `ScriptCommands.Run(host, id)` takes the macro's module from its `AppFacade`, refuses another module's
+  commands, refuses when the active document is not of that module (module commands act on the focused view, so a
+  host that lost focus is refused rather than targeted), and refuses while a dialog other than the macro editor is open
+  (`IOpenDialogCount` on `DialogHost`/`FocusedDialogs`, `IMacroEditorSessions` counted by the editor launcher). The
+  recorder uses the same policy. The MCP agent's `run_command` keeps its own levels and confirmations.
+- **Agent confirmations (365-1)**: a confirmation is withdrawn (its modal closed, the call answered as withdrawn) when
+  the same client repeats the same call or after `AgentLimits.ConfirmationLifetime` (2 minutes); queued confirmations
+  stop waiting when withdrawn, so the session's request slots free up. HttpListener has no disconnect signal.
+- **Damaged OOXML parts (365-2)**: `WellFormedPrefixSalvage` (an `IPartSalvage` beside `WorksheetSalvage`) copies the
+  well-formed prefix of a damaged DOCX body, header, footer, notes or comments part and of a PPTX slide or notes part,
+  closing open elements, so one bad character no longer refuses a DOCX or drops a slide; DOCX283 says the main part is
+  damaged when nothing could be salvaged. Readers keep one `OoxmlPackageRepair` field.
+- **Palette hint (365-4)**: `CommandRegistry.EffectiveGesture` gives the palette's gesture only where it reaches the
+  palette in the current context; the title bar and start page show it.
+- **Palette reasons (365-5, 365-9)**: Folio table commands, comment commands and "Macro signatures" name what they need;
+  the latter got an icon.
+- **Memory (365-8)**: 90 open/close cycles raised RSS by about 100 MB, but the live heap afterwards was 42 MB with no
+  document, editor or view left: not a leak.
+- **Notes (365-9)**: the ribbon's tab list has a stable name (`TabStrip.ListName`); About lists licences as SPDX
+  identifiers.
+- Tests (written, not run): Round365MacroCommandTests, Round365ScriptableCommandPolicyTests,
+  Round365AgentConfirmationWithdrawalTests, Round365DamagedPartSalvageTests, Round365PaletteGestureTests,
+  Round365UnavailableReasonTests.
+
+## Join 362-365 test fixes (2026-12-23)
+- `FolioTextOverlays.PaintRegionCue` (round 363 header cue) drew with `Brushes.White`/`Brushes.DodgerBlue`: the wash and
+  label now use the palette's on-accent ink, and the cue is drawn only with the module accent.
+- `PulseRibbonLayout` passed 800 lines: the ribbon display rules (icon, large, tile) moved to `PulseRibbonDisplays`, a
+  separate declaration with its own responsibility.
+- `folio.style.export` writes a file and changes nothing in the document, so it stays available in read-only documents;
+  the read-only composition test lists it among the reading commands.
+- `FolioBreakCommands` took `ILandscapePageStyles` as an optional service and silently disabled the landscape break
+  without it; the service is now required (always registered), and the tests that build the command set pass it.
+- `Round365UnavailableReasonTests` resolved the whole Folio table and review command sets from the test composition,
+  which has no shared dialog controls; it now builds them as the other command tests do.
+- CSV import with the cell-input fallback (round 362) turned "3/4" and "1-2" into dates of the current year. Typing
+  keeps that (as spreadsheets do), but an import must not depend on the day it runs: `RecognizedInput.AssumesCurrentYear`
+  marks day-month dates without a year, and `CsvValueReader` keeps them as text.
+- Round 365's scriptable-command allow-list records only module content commands, so `CommandRecorderTests` uses real
+  content ids instead of "a", "b", "c" (behaviour changed on purpose).

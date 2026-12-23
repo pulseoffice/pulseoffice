@@ -2,6 +2,8 @@ namespace PulseOffice.UI.Controls.Search;
 
 public sealed record FindOption(string Key, string LabelKey, bool Initial = false);
 
+public sealed record FindSpecial(string LabelKey, string Code, bool InQuery = true, bool InReplacement = true);
+
 public sealed record FindChoiceValue(string Value, string Label);
 
 public sealed record FindChoice(string Key, string LabelKey, IReadOnlyList<FindChoiceValue> Values, bool ForReplacement = false);
@@ -38,6 +40,8 @@ public interface IFindReplaceTarget
     string Replace(FindRequest request) => FindNext(request);
 
     IReadOnlyList<FindChoice> Choices => [];
+
+    IReadOnlyList<FindSpecial> Specials => [];
 
     bool SupportsFindPrevious => false;
 

@@ -8,7 +8,7 @@ using PulseOffice.UI.Controls.Services;
 
 namespace PulseOffice.Documents.UI.Commands;
 
-public sealed class FolioBreakCommands(IActiveFolioContext context, IFolioForms forms, IEnvelopes envelopes, ITextCatalog texts, PulseOffice.UI.Controls.Services.IDialogService dialogs, PulseOffice.UI.Icons.IIconCatalog? icons = null, StyleCatalog.IFolioStyleNames? names = null) : FolioCommandSet(context)
+public sealed class FolioBreakCommands(IActiveFolioContext context, IFolioForms forms, IEnvelopes envelopes, ITextCatalog texts, PulseOffice.UI.Controls.Services.IDialogService dialogs, ILandscapePageStyles landscapes, PulseOffice.UI.Icons.IIconCatalog? icons = null, StyleCatalog.IFolioStyleNames? names = null) : FolioCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -18,7 +18,7 @@ public sealed class FolioBreakCommands(IActiveFolioContext context, IFolioForms 
                 Surface = CommandSurface.Advanced,
                 EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && StartsPages(editor, editor.Caret.ParagraphId),
             },
-            editor => PageBreak(editor, DefaultStyleNames.Landscape, null)),
+            LandscapeBreak),
         Editing("folio.insert.breakDialog") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => DialogAsync(ct) },
         Editing("folio.insert.envelope") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => EnvelopeAsync(ct) },
     ];
@@ -81,9 +81,26 @@ public sealed class FolioBreakCommands(IActiveFolioContext context, IFolioForms 
         }
     }
 
-    private void PageBreak(FolioEditor editor, string? style, int? restart) =>
+    private void LandscapeBreak(FolioEditor editor)
+    {
+        PageBreak(editor, null, null, at => landscapes.Ensure(editor.Document, editor.History, CurrentPageStyle(editor, at)));
+    }
+
+    private string CurrentPageStyle(FolioEditor editor, DocumentPosition at)
+    {
+        string? current = null;
+        foreach (var paragraph in editor.Document.Body.Blocks.OfType<PulseOffice.Documents.Blocks.ParagraphBlock>())
+        {
+            if (paragraph.Content.PageStyleName is { } name) current = name;
+            if (paragraph.Id == at.ParagraphId) break;
+        }
+        return current ?? editor.Document.InitialPageStyle;
+    }
+
+    private void PageBreak(FolioEditor editor, string? style, int? restart, Func<DocumentPosition, string>? resolve = null) =>
         editor.Insert((documents, at) =>
         {
+            style ??= resolve?.Invoke(at);
             var created = Created(documents.SplitParagraph(editor.Document, editor.History, at));
             if (style is null && restart is null || !StartsPages(editor, at.ParagraphId))
                 documents.SetParagraph(editor.Document, editor.History, DocumentRange.In(created, 0, 0), new ParagraphProperties { PageBreakBefore = true });

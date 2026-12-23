@@ -48,7 +48,7 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
         _planner = services.Planner;
         _factory = new RibbonItemFactory(new RibbonBuildContext(services, Invoke));
 
-        _tabStrip = new RibbonTabStrip()
+        _tabStrip = new RibbonTabStrip { ListName = services.Texts["ribbon.tabs"] }
             .Sized(RibbonTabStrip.MarginProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall / 2, 0, 0));
 
         _tabStrip.TabChosen += (_, tab) =>

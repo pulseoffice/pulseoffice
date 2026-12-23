@@ -306,6 +306,14 @@ public sealed class CommandRegistry(ITextCatalog texts, IDefaultGestureChoice? g
         return map;
     }
 
+    public string? EffectiveGesture(CommandId id, CommandContext ctx)
+    {
+        if (Find(id) is not { } command) return null;
+        var active = ActiveGestures(ctx);
+        return new[] { command.DefaultGesture }.Concat(command.SecondaryGestures)
+            .FirstOrDefault(gesture => !string.IsNullOrWhiteSpace(gesture) && active.TryGetValue(gesture, out var owner) && ReferenceEquals(owner, command));
+    }
+
     public IReadOnlyList<string> UnplannedCommands(CommandSurface surface)
     {
         var prefix = PrefixOf(surface);

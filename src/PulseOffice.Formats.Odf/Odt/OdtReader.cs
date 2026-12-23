@@ -458,23 +458,26 @@ internal sealed class OdtDocumentReader(
             : items.GetValueOrDefault("LoadReadonly") == "true" ? PulseOffice.Documents.Protection.DocumentRestriction.ReadOnly
             : PulseOffice.Documents.Protection.DocumentRestriction.None;
         if (restriction == PulseOffice.Documents.Protection.DocumentRestriction.None) return;
-        PulseOffice.Documents.Protection.ProtectionKey? key = null;
-        if (items.TryGetValue("PulseDocumentProtectionKey", out var encoded) && encoded.Split('|') is [var algorithm, var spin, var salt, var hash])
-        {
-            try
-            {
-                key = new PulseOffice.Documents.Protection.ProtectionKey(algorithm, Convert.FromBase64String(hash))
-                {
-                    Salt = Convert.FromBase64String(salt),
-                    SpinCount = int.TryParse(spin, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var count) ? count : 0,
-                };
-            }
-            catch (FormatException)
-            {
-                key = null;
-            }
-        }
+        var key = Key(items.GetValueOrDefault("PulseDocumentProtectionKey"));
+        if (key is not null && Key(items.GetValueOrDefault("PulseDocumentProtectionWordKey")) is { } word) key = key with { Word = word };
         document.Protection = new PulseOffice.Documents.Protection.DocumentProtection(restriction, key);
+    }
+
+    private static PulseOffice.Documents.Protection.ProtectionKey? Key(string? encoded)
+    {
+        if (encoded?.Split('|') is not [var algorithm, var spin, var salt, var hash]) return null;
+        try
+        {
+            return new PulseOffice.Documents.Protection.ProtectionKey(algorithm, Convert.FromBase64String(hash))
+            {
+                Salt = Convert.FromBase64String(salt),
+                SpinCount = int.TryParse(spin, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var count) ? count : 0,
+            };
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 
     private void Settings(XDocument? settings, TextDocument document)
@@ -490,6 +493,7 @@ internal sealed class OdtDocumentReader(
         try
         {
             document.Changes.ProtectionKey = Convert.FromBase64String(key.Trim());
+            document.Changes.WordProtectionKey = Key(Item(settings, "PulseRedlineProtectionWordKey"));
         }
         catch (FormatException)
         {

@@ -121,11 +121,12 @@ internal sealed class OdpMasterReader(IMasterFactory masters, ISlideLayoutRegist
             })],
         };
 
-        var byKind = standard.Layouts.ToDictionary(layout => layout.Kind);
         var seeds = root.Elements(Style + "style")
             .Where(s => (string?)s.Attribute(Style + "family") == "presentation" && s.Attribute(Style + "name") is not null)
             .GroupBy(s => (string)s.Attribute(Style + "name")!)
             .ToDictionary(g => g.Key, g => g.First());
+        standard = WithMasterStyles(standard, seeds, MasterPageName(styles.Root, masterName), theme);
+        var byKind = standard.Layouts.ToDictionary(layout => layout.Kind);
 
         foreach (var layout in root.Elements(Style + "presentation-page-layout").Concat(root.Elements(Presentation + "presentation-page-layout")))
         {
@@ -172,6 +173,32 @@ internal sealed class OdpMasterReader(IMasterFactory masters, ISlideLayoutRegist
         var properties = pageLayout.Element(Style + "page-layout-properties");
         return (values.Centimeters(properties?.Attribute(Fo + "page-width")), values.Centimeters(properties?.Attribute(Fo + "page-height")));
     }
+
+    private SlideMaster WithMasterStyles(SlideMaster master, IReadOnlyDictionary<string, XElement> seeds, string? pageName, Theme theme)
+    {
+        if (pageName is null) return master;
+        XElement? Named(string suffix) => seeds.GetValueOrDefault($"{pageName}-{suffix}");
+        var byRole = new Dictionary<PlaceholderRole, XElement?>
+        {
+            [PlaceholderRole.Title] = Named("title"),
+            [PlaceholderRole.Subtitle] = Named("subtitle") ?? Named("outline1"),
+            [PlaceholderRole.Body] = Named("outline1"),
+        };
+        if (byRole.Values.All(style => style is null)) return master;
+        return master with
+        {
+            Layouts = [.. master.Layouts.Select(layout => layout with
+            {
+                Placeholders = [.. layout.Placeholders.Select(placeholder =>
+                    byRole.GetValueOrDefault(placeholder.Role) is { } style
+                        ? placeholder with { Seed = Seed(style, placeholder.Seed, theme) with { Bullet = placeholder.Seed.Bullet } }
+                        : placeholder)],
+            })],
+        };
+    }
+
+    private string? MasterPageName(XElement root, string? masterName) =>
+        masterName ?? (string?)root.Element(Office + "master-styles")?.Element(Style + "master-page")?.Attribute(Style + "name");
 
     private PlaceholderTemplate Placeholder(
         XElement placeholder, string prefix, SlideLayout kind, SlideLayoutTemplate template,

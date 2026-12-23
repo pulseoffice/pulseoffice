@@ -106,6 +106,8 @@ public sealed class TrackedChangeLog
 
     public byte[]? ProtectionKey { get; set; }
 
+    public PulseOffice.Documents.Protection.ProtectionKey? WordProtectionKey { get; set; }
+
     public bool ShowChanges { get; set; } = true;
 
     public TrackedChange? Find(string id) => _changes.FirstOrDefault(change => change.Id == id);
@@ -132,6 +134,7 @@ public sealed class TrackedChangeLog
         _changes.AddRange(other._changes.Select(change => change.Clone()));
         IsRecording = other.IsRecording;
         ProtectionKey = other.ProtectionKey;
+        WordProtectionKey = other.WordProtectionKey;
         ShowChanges = other.ShowChanges;
     }
 }

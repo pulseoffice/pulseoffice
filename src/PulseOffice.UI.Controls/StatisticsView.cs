@@ -11,12 +11,28 @@ namespace PulseOffice.UI.Controls;
 
 public sealed record StatisticsRow(string Label, string Whole, string? Selected = null);
 
+public sealed record StatisticsOption(string Label, Func<bool, IReadOnlyList<StatisticsRow>> Rows);
+
 public sealed class StatisticsView : UserControl, IDialogContent, IDialogFooterOwner
 {
-    public StatisticsView(IReadOnlyList<StatisticsRow> rows, string wholeHeader, string? selectedHeader, ITextCatalog texts)
+    public StatisticsView(IReadOnlyList<StatisticsRow> rows, string wholeHeader, string? selectedHeader, ITextCatalog texts, StatisticsOption? option = null)
     {
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(texts);
+        Footer = new DialogFooter().WithAction(texts["prompt.close"], () => Completed?.Invoke(this, null), primary: true);
+        var table = new Border { Child = Table(rows, wholeHeader, selectedHeader) }.Sized(Border.PaddingProperty, m => new Thickness(0, m.SpacingSmall));
+        if (option is null)
+        {
+            Content = table;
+            return;
+        }
+        var box = new CheckBox { Content = option.Label };
+        box.IsCheckedChanged += (_, _) => table.Child = Table(option.Rows(box.IsChecked == true), wholeHeader, selectedHeader);
+        Content = new StackPanel { Children = { table, box } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+    }
+
+    private Grid Table(IReadOnlyList<StatisticsRow> rows, string wholeHeader, string? selectedHeader)
+    {
         var withSelection = selectedHeader is not null;
         var grid = new Grid
         {
@@ -38,8 +54,7 @@ public sealed class StatisticsView : UserControl, IDialogContent, IDialogFooterO
             Cell(grid, row.Whole, line, withSelection ? 2 : 1, HorizontalAlignment.Right, Palette.Keys.TextPrimary);
             if (withSelection) Cell(grid, row.Selected ?? string.Empty, line, 1, HorizontalAlignment.Right, Palette.Keys.TextPrimary);
         }
-        Footer = new DialogFooter().WithAction(texts["prompt.close"], () => Completed?.Invoke(this, null), primary: true);
-        Content = new Border { Child = grid }.Sized(Border.PaddingProperty, m => new Thickness(0, m.SpacingSmall));
+        return grid;
     }
 
     public event EventHandler<object?>? Completed;

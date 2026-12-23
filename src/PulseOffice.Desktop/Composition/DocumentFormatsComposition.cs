@@ -68,7 +68,7 @@ internal static class DocumentFormatsComposition
         services.AddSingleton<ISpreadsheetReader>(provider =>
             new PulseOffice.Formats.Interchange.CsvSpreadsheetReader(
                 provider.GetRequiredService<PulseOffice.Foundation.Text.IDelimitedText>(),
-                new PulseOffice.Formats.Interchange.CsvValueReader(),
+                new PulseOffice.Formats.Interchange.CsvValueReader(provider.GetRequiredService<PulseOffice.Sheets.Formatting.ICellInputRecognizer>()),
                 new PulseOffice.Formats.Interchange.CsvSniffer(
                     provider.GetRequiredService<PulseOffice.Foundation.Text.IDelimitedText>())));
         services.AddSingleton<ISpreadsheetWriter>(provider =>

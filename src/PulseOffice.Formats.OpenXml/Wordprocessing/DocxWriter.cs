@@ -79,7 +79,7 @@ public sealed class DocxFidelityRules(DocxDrawingCodec drawings, DocxBibliograph
             Diagnostic.Info("DOCX044", "Word keeps the placeholder text of a filled content control in its glossary: it is not written to DOCX, and an emptied control shows the standard placeholder. ODT keeps it.")),
         new(document => document.IsMaster,
             Diagnostic.Warning("DOCX029", "Word has no master documents: the document is written as an ordinary one and its sub-documents keep their current text without the link. ODT and ODM keep them.")),
-        new(document => document.Protection.Key is { IsWord: false } || document.Changes.ProtectionKey is not null,
+        new(document => document.Protection is { IsActive: true, Key: { } key } && key.ForWord is null || !document.Protection.IsActive && document.Changes.ProtectionKey is not null && document.Changes.WordProtectionKey is null,
             Diagnostic.Warning("DOCX026", "The password of document or tracked-change protection is not written to DOCX: the protection is kept, Word removes it without a password.")),
         new(document => document.Macros.All.Any(),
             Diagnostic.Warning("DOCX004", "JavaScript and Python macros and their signature cannot be stored in DOCX, which only accepts VBA in .docm; they are kept in ODT.")),

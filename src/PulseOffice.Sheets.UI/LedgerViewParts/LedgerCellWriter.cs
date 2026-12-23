@@ -1,3 +1,4 @@
+using PulseOffice.Sheets.Formatting;
 using PulseOffice.Localization;
 using PulseOffice.Sheets.Addressing;
 using PulseOffice.Sheets.Engine.Recalculation;
@@ -33,7 +34,7 @@ internal sealed class LedgerCellWriter(
 
     public Engine.Operations.ICellEditText EditTexts { get; set; } = new Engine.Operations.CellEditText();
 
-    public Engine.Operations.ICellInputRecognizer Inputs { get; set; } = new Engine.Operations.CellInputRecognizer();
+    public Formatting.ICellInputRecognizer Inputs { get; set; } = new Formatting.CellInputRecognizer();
 
     public ICellEntryStyle EntryStyles { get; set; } = new CellEntryStyle();
 

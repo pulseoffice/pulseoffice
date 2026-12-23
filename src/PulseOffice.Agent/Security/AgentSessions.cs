@@ -14,6 +14,8 @@ public sealed record AgentLimits(int MaximumSessions, int MaximumRequestsPerSess
         : this(16, 4, 16, TimeSpan.FromMinutes(10))
     {
     }
+
+    public TimeSpan ConfirmationLifetime { get; init; } = TimeSpan.FromMinutes(2);
 }
 
 public interface IAgentSessions

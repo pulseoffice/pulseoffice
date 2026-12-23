@@ -154,7 +154,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         _titleBar.UseCommandSearch(
             _icons.Find("shell.view.commandPalette"),
             "titlebar.search",
-            _surfaces.GestureText("shell.view.commandPalette"),
+            _surfaces.GestureText("shell.view.commandPalette", _context),
             () => _ = ShowCommandPaletteAsync());
         _statusBar = new StatusBarView(_status);
         _statusBar.UseHistory(new NotificationHistoryButton(history, _icons, _texts, this));
@@ -655,7 +655,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
             context.Module == ModuleKind.Shell ? null : ModuleIdentity.For(context.Module).BrandName,
             context.Module == ModuleKind.Shell ? null : ModuleIdentity.For(context.Module).AccentHex);
         _statusBar.Refresh();
-        var paletteGesture = _surfaces.GestureText("shell.view.commandPalette");
+        var paletteGesture = _surfaces.GestureText("shell.view.commandPalette", _context);
         _titleBar.ShowSearchGesture(paletteGesture);
         foreach (var start in _workspaceHost.Children.OfType<StartView>()) start.ShowPaletteGesture(paletteGesture);
     }
@@ -683,7 +683,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
     {
         if (_welcomeHeld || _applicationQuit.IsRequested) return;
         var start = new StartView(_recent, _texts, _icons, null, _modules);
-        start.ShowPaletteGesture(_surfaces.GestureText("shell.view.commandPalette"));
+        start.ShowPaletteGesture(_surfaces.GestureText("shell.view.commandPalette", _context));
 
         start.CommandRequested += (_, id) =>
         {

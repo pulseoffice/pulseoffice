@@ -1376,7 +1376,7 @@ preview at once.
 
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 4 since release 0.23.2 (rounds 358-361, 2026-12-23). Next release after 20.
+rule 2-quater): 8 since release 0.23.2 (rounds 358-365, 2026-12-23). Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
@@ -1405,3 +1405,16 @@ rule 2-quater): 4 since release 0.23.2 (rounds 358-361, 2026-12-23). Next releas
 ## Found at the join of rounds 358-361 (visual check, 2026-12-23)
 - Template gallery: built-in templates show "Modificato il <build date>"; show "Predefinito" (or nothing) instead of a file date.
 - Built-in letter template: sender block, date and recipient block run together without the usual spacing; the subject heading sits tight on the salutation. Lay the letter out like a standard business letter in all five languages.
+
+## Not covered by rounds 362 and 364 (/tmp quota ran out, 2026-12-23): give to the next Ledger and Deck rounds
+- Ledger: re-checks of round 358 fixes; solver linear and nonlinear; scenario manager; goal seek; validation lists with error alerts; conditional formats with formulas; charts with secondary axes and trendlines through XLSX and ODS; the budget template live in de, en, es, fr.
+- Deck: re-checks of round 360 fixes (Morph in the show, outline bullets, layout restyling, prompt text, handout lines, media picture fades, custom show editor, agent calls, table header typing); reopening our PPTX; SmartArt import; text effects; image editing; numbering and footers per section; notes formatting and print; building a slide with the keyboard only.
+- ~~Built-in letter template: sender block, date and recipient block run together without the usual spacing; the subject heading sits tight on the salutation~~: done in round 363 (2026-12-23): tight address lines, 0.9 cm after each block and the date, subject 0.5 cm above the salutation, closing with signature space, in all five languages.
+
+## Round 363 (Folio) open points
+- Editing exceptions: only regions for everyone grant editing under read-only or comments protection; regions for a
+  named user or a group are kept in both formats but give no right in the app (it has no user identity). A
+  `w:permStart` placed between paragraphs (body level) is not read; Word places them inside paragraphs. Not yet
+  opened in Word.
+- The Word protection hash written for a typed password follows the scheme verified for XLSX in round 358; not yet
+  opened in Word.

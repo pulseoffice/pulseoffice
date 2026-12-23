@@ -4,7 +4,14 @@ using System.Xml;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal sealed class MalformedXmlRepair(WorksheetSalvage worksheets) : IPackageRepairStep
+internal interface IPartSalvage
+{
+    bool Handles(string name);
+
+    byte[]? Salvage(byte[] bytes);
+}
+
+internal sealed class MalformedXmlRepair(IReadOnlyList<IPartSalvage> salvages) : IPackageRepairStep
 {
     private static readonly HashSet<string> Essential = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -40,7 +47,7 @@ internal sealed class MalformedXmlRepair(WorksheetSalvage worksheets) : IPackage
             return false;
         }
 
-        if (worksheets.Handles(name) && worksheets.Salvage(Encoding.UTF8.GetString(bytes)) is { } salvaged && WellFormed(salvaged))
+        if (salvages.FirstOrDefault(salvage => salvage.Handles(name)) is { } salvage && salvage.Salvage(bytes) is { } salvaged && WellFormed(salvaged))
         {
             package[name] = salvaged;
             package.Damage.Add(new PartDamage(name, PartDamageKind.Recovered));
@@ -75,7 +82,7 @@ internal sealed class MalformedXmlRepair(WorksheetSalvage worksheets) : IPackage
     }
 }
 
-internal sealed class WorksheetSalvage
+internal sealed class WorksheetSalvage : IPartSalvage
 {
     private static readonly Regex WorksheetPart = new(@"^xl/(worksheets|dialogsheets)/[^/]+\.xml$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex RootTag = new(@"<(?<prefix>\w+:)?worksheet\b[^>]*>", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
@@ -87,6 +94,8 @@ internal sealed class WorksheetSalvage
     private readonly XmlReaderSettings _settings = new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
 
     public bool Handles(string name) => WorksheetPart.IsMatch(name);
+
+    public byte[]? Salvage(byte[] bytes) => Salvage(Encoding.UTF8.GetString(bytes));
 
     public byte[]? Salvage(string text)
     {
@@ -151,6 +160,74 @@ internal sealed class WorksheetSalvage
         catch (XmlException)
         {
             return false;
+        }
+    }
+}
+
+internal sealed class WellFormedPrefixSalvage : IPartSalvage
+{
+    private static readonly Regex ContentPart = new(
+        @"^(word/(document|header\d*|footer\d*|footnotes|endnotes|comments)|ppt/(slides/slide|notesSlides/notesSlide)\d+)\.xml$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    private readonly XmlReaderSettings _settings = new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, IgnoreWhitespace = false };
+
+    public bool Handles(string name) => ContentPart.IsMatch(name);
+
+    public byte[]? Salvage(byte[] bytes)
+    {
+        using var output = new MemoryStream();
+        var depth = 0;
+        using (var writer = XmlWriter.Create(output, new XmlWriterSettings { Encoding = new UTF8Encoding(false), CloseOutput = false }))
+        {
+            try
+            {
+                using var reader = XmlReader.Create(new MemoryStream(bytes), _settings);
+                while (reader.Read())
+                {
+                    Copy(reader, writer, ref depth);
+                }
+            }
+            catch (XmlException)
+            {
+            }
+
+            if (writer.WriteState == WriteState.Start) return null;
+            writer.WriteEndDocument();
+        }
+
+        return output.ToArray();
+    }
+
+    private static void Copy(XmlReader reader, XmlWriter writer, ref int depth)
+    {
+        switch (reader.NodeType)
+        {
+            case XmlNodeType.Element:
+                var empty = reader.IsEmptyElement;
+                writer.WriteStartElement(reader.Prefix, reader.LocalName, reader.NamespaceURI);
+                writer.WriteAttributes(reader, true);
+                reader.MoveToElement();
+                if (empty) writer.WriteEndElement();
+                else depth++;
+                break;
+            case XmlNodeType.EndElement:
+                writer.WriteFullEndElement();
+                depth--;
+                break;
+            case XmlNodeType.Text:
+                writer.WriteString(reader.Value);
+                break;
+            case XmlNodeType.Whitespace:
+            case XmlNodeType.SignificantWhitespace:
+                writer.WriteWhitespace(reader.Value);
+                break;
+            case XmlNodeType.CDATA:
+                writer.WriteCData(reader.Value);
+                break;
+            case XmlNodeType.EntityReference:
+                reader.ResolveEntity();
+                break;
         }
     }
 }

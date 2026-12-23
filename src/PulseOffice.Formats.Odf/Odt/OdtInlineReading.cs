@@ -177,6 +177,14 @@ internal sealed class OdtInlineReader(
                 var edge = name.LocalName switch { "bookmark-start" => MarkEdge.Start, "bookmark-end" => MarkEdge.End, _ => MarkEdge.Point };
                 builder.Marks.Add(new BookmarkMark(builder.Length, (string?)child.Attribute(Text + "name") ?? string.Empty, edge));
             }
+            else if (name == Pt + "editable-range-start" || name == Pt + "editable-range-end" || name == Pt + "editable-range")
+            {
+                var edge = name.LocalName switch { "editable-range-start" => MarkEdge.Start, "editable-range-end" => MarkEdge.End, _ => MarkEdge.Point };
+                builder.Marks.Add(new EditableRangeMark(builder.Length, (string?)child.Attribute(Pt + "id") ?? string.Empty, edge)
+                {
+                    Editor = (string?)child.Attribute(Pt + "editor") is { Length: > 0 } editor ? editor : EditableRangeMark.Everyone,
+                });
+            }
             else if (name == Pt + "field-code" && Enum.TryParse<FieldCodePart>((string?)child.Attribute(Pt + "part"), true, out var part) && Enum.IsDefined(part)
                      && (string?)child.Attribute(Pt + "field-id") is { Length: > 0 } fieldId)
             {

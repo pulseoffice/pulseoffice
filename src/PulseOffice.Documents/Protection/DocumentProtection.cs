@@ -20,7 +20,11 @@ public sealed record ProtectionKey(string Algorithm, byte[] Hash)
 
     public int SpinCount { get; init; }
 
+    public ProtectionKey? Word { get; init; }
+
     public bool IsWord => Algorithm != Odf;
+
+    public ProtectionKey? ForWord => IsWord ? this : Word;
 }
 
 public sealed record MarkProtection(bool Fields, bool Bookmarks)
@@ -39,6 +43,8 @@ public interface IProtectionKeys
 {
     ProtectionKey Create(string password);
 
+    ProtectionKey WordKey(string password);
+
     byte[] Digest(string password);
 
     bool Matches(ProtectionKey? key, string? password);
@@ -50,7 +56,24 @@ public sealed class ProtectionKeys : IProtectionKeys
 {
     private const int MaxSpinCount = 10_000_000;
 
-    public ProtectionKey Create(string password) => new(ProtectionKey.Odf, Digest(password));
+    private const int WordSpinCount = 100_000;
+
+    public ProtectionKey Create(string password) => new(ProtectionKey.Odf, Digest(password)) { Word = WordKey(password) };
+
+    public ProtectionKey WordKey(string password)
+    {
+        var salt = RandomNumberGenerator.GetBytes(16);
+        using var algorithm = SHA512.Create();
+        var current = algorithm.ComputeHash([.. salt, .. Encoding.Unicode.GetBytes(password)]);
+        var buffer = new byte[current.Length + 4];
+        for (var iteration = 0; iteration < WordSpinCount; iteration++)
+        {
+            current.CopyTo(buffer, 0);
+            BitConverter.TryWriteBytes(buffer.AsSpan(current.Length), iteration);
+            current = algorithm.ComputeHash(buffer);
+        }
+        return new ProtectionKey("SHA-512", current) { Salt = salt, SpinCount = WordSpinCount };
+    }
 
     public byte[] Digest(string password) => SHA256.HashData(Encoding.UTF8.GetBytes(password));
 

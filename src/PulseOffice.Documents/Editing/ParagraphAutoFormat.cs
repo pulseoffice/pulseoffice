@@ -12,6 +12,8 @@ public sealed record AutoFormatMatch(AutoFormatKind Kind, int PrefixLength)
     public int? Start { get; init; }
 
     public BorderLine? Border { get; init; }
+
+    public string Delimiter { get; init; } = ".";
 }
 
 public interface IAutoFormatRule
@@ -32,10 +34,10 @@ public sealed partial class NumberRule : IAutoFormatRule
 {
     public AutoFormatMatch? Match(string text) =>
         Prefix().Match(text) is { Success: true } found
-            ? new AutoFormatMatch(AutoFormatKind.Numbering, found.Length) { Start = int.Parse(found.Groups[1].Value, CultureInfo.InvariantCulture) }
+            ? new AutoFormatMatch(AutoFormatKind.Numbering, found.Length) { Start = int.Parse(found.Groups[1].Value, CultureInfo.InvariantCulture), Delimiter = found.Groups[2].Value }
             : null;
 
-    [GeneratedRegex(@"^(\d{1,3})[.)]\s+(?=\S)")]
+    [GeneratedRegex(@"^(\d{1,3})([.)])\s+(?=\S)")]
     private partial Regex Prefix();
 }
 
@@ -79,7 +81,7 @@ public interface IDocumentAutoFormat
     int FormatAll(TextDocument document, Document.Commands.UndoStack history, bool lists, bool borders);
 }
 
-public sealed class DocumentAutoFormat(IParagraphAutoFormat recogniser, IDocumentEditor editor, IListEditing listEditing, IStoryCatalog stories) : IDocumentAutoFormat
+public sealed class DocumentAutoFormat(IParagraphAutoFormat recogniser, IDocumentEditor editor, IListEditing listEditing, IStoryCatalog stories, IStyleEditing? styles = null) : IDocumentAutoFormat
 {
     public AutoFormatMatch? Format(TextDocument document, Document.Commands.UndoStack history, ParagraphBlock paragraph, bool lists, bool borders)
     {
@@ -95,7 +97,7 @@ public sealed class DocumentAutoFormat(IParagraphAutoFormat recogniser, IDocumen
                 editor.SetList(document, history, whole, Styles.DefaultStyleNames.List1, 0);
                 break;
             case AutoFormatKind.Numbering:
-                editor.SetList(document, history, whole, Styles.DefaultStyleNames.Numbering123, 0);
+                editor.SetList(document, history, whole, NumberingStyle(document, history, match.Delimiter), 0);
                 if (match.Start is { } first and not 1) listEditing.Restart(document, history, whole, first);
                 break;
             default:
@@ -103,6 +105,19 @@ public sealed class DocumentAutoFormat(IParagraphAutoFormat recogniser, IDocumen
                 break;
         }
         return match;
+    }
+
+    public const string ParenthesisNumbering = "Numbering 123)";
+
+    private string NumberingStyle(TextDocument document, Document.Commands.UndoStack history, string delimiter)
+    {
+        if (delimiter != ")" || styles is null) return Styles.DefaultStyleNames.Numbering123;
+        if (document.Styles.List.Contains(ParenthesisNumbering)) return ParenthesisNumbering;
+        var source = document.Styles.List.Find(Styles.DefaultStyleNames.Numbering123);
+        var levels = Enumerable.Range(0, Styles.ListStyle.LevelCount)
+            .Select(level => (source?.Level(level) ?? new Styles.ListLevel(Styles.NumberFormat.Arabic)) with { Suffix = ")" }).ToList();
+        styles.Add(document, history, document.Styles.List, new Styles.ListStyle(ParenthesisNumbering, levels), "list-style");
+        return ParenthesisNumbering;
     }
 
     public int FormatAll(TextDocument document, Document.Commands.UndoStack history, bool lists, bool borders)

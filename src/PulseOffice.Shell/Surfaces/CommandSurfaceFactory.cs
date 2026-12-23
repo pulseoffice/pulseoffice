@@ -236,8 +236,8 @@ public sealed class CommandSurfaceFactory(
 
     public CommandDefinition? FindCommand(string id) => registry.Find(new CommandId(id));
 
-    public string GestureText(string id) =>
-        PulseOffice.UI.Controls.Shortcuts.ShortcutGesture.Parse(FindCommand(id)?.DefaultGesture)?.Display() ?? string.Empty;
+    public string GestureText(string id, CommandContext context) =>
+        PulseOffice.UI.Controls.Shortcuts.ShortcutGesture.Parse(registry.EffectiveGesture(new CommandId(id), context))?.Display() ?? string.Empty;
 
     private static Control GroupHeader(string title) => new MenuItem
     {

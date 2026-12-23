@@ -279,6 +279,22 @@ public sealed class DeckMotionTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
+    public Task Round364_zoom_directions_show_labelled_buttons_in_a_grid() => _session.Dispatch(async () =>
+    {
+        await using var shell = await Open();
+        var editor = shell.Service<IDeckMotionEditors>().Transition(shell.Target.Deck, shell.Target.CurrentSlide()!, MotionEditorLayout.Panel);
+        Host(editor);
+
+        editor.ChooseKind(TransitionKind.Zoom);
+        shell.Settle();
+
+        var items = editor.Directions!.Items;
+        Assert.Equal(2, items.Count);
+        Assert.All(items, item => Assert.True(item.Bounds.Width >= item.MinWidth && item.Padding.Left > 0));
+        Assert.True(Math.Abs(items[0].Bounds.Width - items[1].Bounds.Width) < 1);
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Il_pannello_delle_transizioni_ha_la_galleria_a_gruppi_e_le_opzioni_a_icone() => _session.Dispatch(async () =>
     {
         await using var shell = await Open();

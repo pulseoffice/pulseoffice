@@ -1,3 +1,4 @@
+using PulseOffice.Sheets.Formatting;
 using PulseOffice.UI.Controls.Notifications;
 using PulseOffice.Sheets.Engine.Operations;
 using PulseOffice.Foundation.Modules;

@@ -33,12 +33,29 @@ public interface IScriptableCommandPolicy
 
 public sealed class ScriptableCommandPolicy : IScriptableCommandPolicy
 {
+    private static readonly HashSet<string> Modules = new(StringComparer.Ordinal) { "ledger", "folio", "deck" };
+
+    private static readonly HashSet<string> SharedContent = new(StringComparer.Ordinal) { "shell.edit.undo", "shell.edit.redo" };
+
+    private static readonly HashSet<string> ContentCategories = new(StringComparer.Ordinal)
+    {
+        "align", "anim", "animation", "background", "bibliography", "bookmark", "bookmarks", "border", "break", "calc",
+        "caption", "case", "cell", "cells", "cellFormat", "changes", "character", "charStyle", "chart", "comment", "comments",
+        "conditional", "connector", "contentControl", "convert", "customShows", "data", "design", "distribute", "draw", "edit",
+        "field", "fields", "fill", "fillTo", "font", "form", "format", "formula", "headerFooter", "hyphenate", "image", "index",
+        "indexEntry", "insert", "insertCount", "language", "layout", "layouts", "lineNumbers", "list", "master", "merge",
+        "motion", "name", "note", "notes", "number", "object", "order", "outline", "page", "pageNumber", "paragraph", "pivot",
+        "placeholder", "reference", "region", "review", "ruby", "section", "select", "shape", "shapeText", "sheet", "slicer",
+        "slide", "slides", "slideSize", "sort", "sparkline", "style", "styles", "table", "tableStyle", "text", "textFrame",
+        "theme", "trace", "transition", "validation", "worksheet",
+    };
+
     private static readonly string[] Outside =
     [
         ".file.", ".export", ".send", ".mail", ".bluetooth", ".print", ".scan", ".remote", ".external",
-        ".openObject", ".media", ".macro", ".script", ".recordMacro", ".signature", ".sign", ".share",
-        ".quit", ".close", ".browser", ".online", ".link", ".insert.image",
-        ".data.refresh", ".database.refresh", ".providerRefresh", ".data.provider", ".xmlSource",
+        ".openObject", ".openPackaged", ".objectFile", ".image.save", "imageLink", ".import", "FromFile", ".media", ".macro",
+        ".script", ".recordMacro", ".signature", ".sign", ".share", ".quit", ".close", ".browser", ".online", ".link",
+        ".insert.image", ".data.refresh", ".database.refresh", ".providerRefresh", ".data.provider", ".xmlSource",
         "updateLinks", ".updateAll", ".mailMerge", ".hyperlink.open",
     ];
 
@@ -46,7 +63,12 @@ public sealed class ScriptableCommandPolicy : IScriptableCommandPolicy
     {
         var value = command.Value?.Trim();
         if (string.IsNullOrEmpty(value)) return false;
-        return !Outside.Any(part => value.Contains(part, StringComparison.OrdinalIgnoreCase));
+        if (SharedContent.Contains(value)) return true;
+        var parts = value.Split('.');
+        return parts.Length >= 3
+            && Modules.Contains(parts[0])
+            && ContentCategories.Contains(parts[1])
+            && !Outside.Any(part => value.Contains(part, StringComparison.OrdinalIgnoreCase));
     }
 
     public bool Allows(CommandDefinition command)

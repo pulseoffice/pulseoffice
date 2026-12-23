@@ -46,12 +46,12 @@ public sealed class CommandRecorderTests
     public void RegistraSoloMentreEAcceso()
     {
         var recorder = new CommandRecorder(new ScriptableCommandPolicy(), new DocumentWorkspace());
-        recorder.Note(Command("a"));
+        recorder.Note(Command("ledger.format.bold"));
         recorder.Start();
-        recorder.Note(Command("b"));
-        recorder.Note(Command("c"));
+        recorder.Note(Command("ledger.format.italic"));
+        recorder.Note(Command("deck.slide.add"));
 
-        Assert.Equal(new[] { "b", "c" }, recorder.Stop().Commands.Select(id => id.Value).ToArray());
+        Assert.Equal(new[] { "ledger.format.italic", "deck.slide.add" }, recorder.Stop().Commands.Select(id => id.Value).ToArray());
         Assert.False(recorder.IsRecording);
     }
 

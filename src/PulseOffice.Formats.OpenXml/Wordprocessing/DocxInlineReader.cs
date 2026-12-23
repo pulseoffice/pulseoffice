@@ -138,6 +138,11 @@ public sealed class DocxInlineReader(IDirectFormatting formatting, DocxCharacter
         [typeof(W.SimpleField)] = (element, collector) => ReadSimpleField((W.SimpleField)element, collector),
         [typeof(W.BookmarkStart)] = (element, collector) => ReadBookmarkStart((W.BookmarkStart)element, collector),
         [typeof(W.BookmarkEnd)] = (element, collector) => ReadBookmarkEnd((W.BookmarkEnd)element, collector),
+        [typeof(W.PermStart)] = (element, collector) => collector.Marks.Add(new EditableRangeMark(collector.Length, DocxPermissionIds.Name(((W.PermStart)element).Id?.Value), MarkEdge.Start)
+        {
+            Editor = DocxPermissionIds.Editor((W.PermStart)element),
+        }),
+        [typeof(W.PermEnd)] = (element, collector) => collector.Marks.Add(new EditableRangeMark(collector.Length, DocxPermissionIds.Name(((W.PermEnd)element).Id?.Value), MarkEdge.End)),
         [typeof(W.CommentRangeStart)] = (element, collector) => ReadCommentStart((W.CommentRangeStart)element, collector),
         [typeof(W.CommentRangeEnd)] = (element, collector) => ReadCommentEnd((W.CommentRangeEnd)element, collector),
         [typeof(W.InsertedRun)] = (element, collector) => Inserted(((W.InsertedRun)element).Author?.Value, ((W.InsertedRun)element).Date?.InnerText, element.ChildElements, collector, null),

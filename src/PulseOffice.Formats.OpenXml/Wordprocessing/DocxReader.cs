@@ -24,6 +24,7 @@ public sealed class DocxReader : ITextDocumentReader
     private readonly DocxAnnotationsCodec _annotations;
     private readonly OoxmlAttributeSanitizer _sanitizer = new();
     private readonly OoxmlReadFailures _failures = new();
+    private readonly OoxmlPackageRepair _repair = new();
     private readonly DocxRangeMarkPlacement _rangeMarks = new();
     private readonly DocxTablesInParagraphs _misplacedTables = new();
     private readonly DocxSmartTags _smartTags = new();
@@ -101,7 +102,7 @@ public sealed class DocxReader : ITextDocumentReader
         var start = stream.Position;
         try
         {
-            using var repaired = new OoxmlPackageRepair().Repair(stream, new List<PartDamage>());
+            using var repaired = _repair.Repair(stream, new List<PartDamage>());
             using var document = WordprocessingDocument.Open(repaired, false);
             return document.MainDocumentPart?.Document is not null;
         }
@@ -121,11 +122,13 @@ public sealed class DocxReader : ITextDocumentReader
         try
         {
             var damage = new List<PartDamage>();
-            using var repaired = new OoxmlPackageRepair().Repair(stream, damage);
+            using var repaired = _repair.Repair(stream, damage);
             using var package = WordprocessingDocument.Open(repaired, isEditable: true, new OpenSettings { AutoSave = false });
             _sanitizer.Sanitize(package);
             if (package.MainDocumentPart is not { Document.Body: { } body } main)
-                return OperationResult<TextDocument>.Fail(Diagnostic.Error("DOCX100", "word/document.xml is missing."));
+                return OperationResult<TextDocument>.Fail(damage.Any(part => part.Kind == PartDamageKind.Skipped && part.Part.StartsWith("word/document", StringComparison.OrdinalIgnoreCase))
+                    ? Diagnostic.Error("DOCX283", "word/document.xml is damaged and could not be read.")
+                    : Diagnostic.Error("DOCX100", "word/document.xml is missing."));
 
             _themeFonts.Resolve(main);
             _themeColours.Resolve(main);

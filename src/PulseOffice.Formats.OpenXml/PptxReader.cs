@@ -9,6 +9,7 @@ public sealed class PptxReader : IPresentationReader
 {
     private readonly OoxmlAttributeSanitizer _sanitizer = new();
     private readonly OoxmlReadFailures _failures = new();
+    private readonly OoxmlPackageRepair _repair = new();
     private readonly IReadOnlyList<IPptxReadLoss> _readLosses = [new PptxEquations(), new PptxUnknownPresets(new UnknownPresetShapes(new PulseOffice.Drawing.Shapes.ShapePresets())), new PptxUnsupportedClickActions()];
     private readonly PptxThemeReader _theme;
     private readonly PptxMasterReader _master;
@@ -96,7 +97,7 @@ public sealed class PptxReader : IPresentationReader
         try
         {
             var damage = new List<PartDamage>();
-            using var repaired = new OoxmlPackageRepair().Repair(stream, damage);
+            using var repaired = _repair.Repair(stream, damage);
             using var document = PresentationDocument.Open(repaired, false);
             return document.PresentationPart?.Presentation is not null;
         }
@@ -117,7 +118,7 @@ public sealed class PptxReader : IPresentationReader
         try
         {
             var damage = new List<PartDamage>();
-            using var repaired = new OoxmlPackageRepair().Repair(stream, damage);
+            using var repaired = _repair.Repair(stream, damage);
             using var document = PresentationDocument.Open(repaired, isEditable: true, new OpenSettings { AutoSave = false });
             _sanitizer.Sanitize(document);
             if (document.PresentationPart is not { Presentation: { } presentation } part)

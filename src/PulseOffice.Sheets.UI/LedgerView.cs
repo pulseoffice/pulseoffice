@@ -171,7 +171,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         set => _writer.Alerts = value;
     }
 
-    public required Engine.Operations.ICellInputRecognizer Inputs
+    public required Formatting.ICellInputRecognizer Inputs
     {
         get => _writer.Inputs;
         init => _writer.Inputs = value;

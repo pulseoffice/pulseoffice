@@ -56,7 +56,7 @@ public sealed class LedgerDocumentFactory(
     PulseOffice.UI.Controls.Services.IRibbonStateNotifier ribbonState,
     Formatting.IRowAutoHeight rowHeights,
     Engine.Localization.IFormulaLocalization formulas,
-    Engine.Operations.ICellInputRecognizer inputs,
+    Formatting.ICellInputRecognizer inputs,
     Engine.Operations.ICellEditText editTexts,
     PulseOffice.UI.Controls.Links.ILinkFollower links,
     IFormControlBinding formBinding,

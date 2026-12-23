@@ -11,26 +11,25 @@
   <style:style style:name="Heading_20_1" style:display-name="Heading 1" style:family="paragraph" style:parent-style-name="Standard" style:next-style-name="Text_20_body" style:default-outline-level="1"><style:paragraph-properties fo:margin-top="0.5cm" fo:margin-bottom="0.2cm" fo:keep-with-next="always" fo:border-bottom="0.5pt solid #93C5FD" fo:padding-bottom="0.05cm"/><style:text-properties style:font-name="Liberation Sans" fo:font-size="14pt" fo:font-weight="bold" fo:color="#1E3A8A"/></style:style>
   <style:style style:name="Heading_20_2" style:display-name="Heading 2" style:family="paragraph" style:parent-style-name="Standard" style:next-style-name="Text_20_body" style:default-outline-level="2"><style:paragraph-properties fo:margin-top="0.3cm" fo:margin-bottom="0.1cm" fo:keep-with-next="always"/><style:text-properties style:font-name="Liberation Sans" fo:font-size="12pt" fo:font-weight="bold"/></style:style>
  </office:styles>
- <office:automatic-styles><style:page-layout style:name="pm1"><style:page-layout-properties fo:page-width="21cm" fo:page-height="29.7cm" fo:margin-top="2cm" fo:margin-bottom="2cm" fo:margin-left="2.2cm" fo:margin-right="2.2cm"/></style:page-layout><style:style style:name="Pr" style:family="paragraph" style:parent-style-name="Text_20_body"><style:paragraph-properties fo:text-align="end"/></style:style><style:style style:name="Pc" style:family="paragraph" style:parent-style-name="Subtitle"><style:paragraph-properties fo:text-align="center"/></style:style><style:style style:name="Tc" style:family="paragraph" style:parent-style-name="Title"><style:paragraph-properties fo:text-align="center"/></style:style></office:automatic-styles>
+ <office:automatic-styles><style:page-layout style:name="pm1"><style:page-layout-properties fo:page-width="21cm" fo:page-height="29.7cm" fo:margin-top="2cm" fo:margin-bottom="2cm" fo:margin-left="2.2cm" fo:margin-right="2.2cm"/></style:page-layout><style:style style:name="La" style:family="paragraph" style:parent-style-name="Text_20_body"><style:paragraph-properties fo:margin-top="0cm" fo:margin-bottom="0cm"/></style:style><style:style style:name="Le" style:family="paragraph" style:parent-style-name="Text_20_body"><style:paragraph-properties fo:margin-top="0cm" fo:margin-bottom="0.9cm"/></style:style><style:style style:name="Pr" style:family="paragraph" style:parent-style-name="Text_20_body"><style:paragraph-properties fo:text-align="end" fo:margin-top="0cm" fo:margin-bottom="0.9cm"/></style:style><style:style style:name="Ls" style:family="paragraph" style:parent-style-name="Heading_20_2"><style:paragraph-properties fo:margin-top="0cm" fo:margin-bottom="0.5cm"/></style:style><style:style style:name="Lg" style:family="paragraph" style:parent-style-name="Text_20_body"><style:paragraph-properties fo:margin-top="0cm" fo:margin-bottom="0.4cm"/></style:style><style:style style:name="Lc" style:family="paragraph" style:parent-style-name="Text_20_body"><style:paragraph-properties fo:margin-top="0.5cm" fo:margin-bottom="1.6cm"/></style:style><style:style style:name="Pc" style:family="paragraph" style:parent-style-name="Subtitle"><style:paragraph-properties fo:text-align="center"/></style:style><style:style style:name="Tc" style:family="paragraph" style:parent-style-name="Title"><style:paragraph-properties fo:text-align="center"/></style:style></office:automatic-styles>
  <office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pm1"/></office:master-styles>
  <office:body>
   <office:text>
-   <text:p text:style-name="Text_20_body">Your Name</text:p>
-   <text:p text:style-name="Text_20_body">Street and number</text:p>
-   <text:p text:style-name="Text_20_body">Postcode Town</text:p>
-   <text:p text:style-name="Text_20_body">name@example.com</text:p>
+   <text:p text:style-name="La">Your Name</text:p>
+   <text:p text:style-name="La">Street and number</text:p>
+   <text:p text:style-name="La">Postcode Town</text:p>
+   <text:p text:style-name="Le">name@example.com</text:p>
    <text:p text:style-name="Pr">Town, 1 January 2027</text:p>
-   <text:p text:style-name="Text_20_body">Recipient Name</text:p>
-   <text:p text:style-name="Text_20_body">Company</text:p>
-   <text:p text:style-name="Text_20_body">Street and number</text:p>
-   <text:p text:style-name="Text_20_body">Postcode Town</text:p>
-   <text:p text:style-name="Heading_20_2">Subject: write the purpose of the letter here</text:p>
-   <text:p text:style-name="Text_20_body">Dear Recipient Name,</text:p>
+   <text:p text:style-name="La">Recipient Name</text:p>
+   <text:p text:style-name="La">Company</text:p>
+   <text:p text:style-name="La">Street and number</text:p>
+   <text:p text:style-name="Le">Postcode Town</text:p>
+   <text:p text:style-name="Ls">Subject: write the purpose of the letter here</text:p>
+   <text:p text:style-name="Lg">Dear Recipient Name,</text:p>
    <text:p text:style-name="Text_20_body">Open with the reason for writing in one or two sentences, so the reader knows at once what the letter is about.</text:p>
    <text:p text:style-name="Text_20_body">Use the following paragraphs for the details: what happened, what you propose or what you are asking for, and by when.</text:p>
    <text:p text:style-name="Text_20_body">Close by saying what you expect next and how you can be reached.</text:p>
-   <text:p text:style-name="Text_20_body">Yours sincerely,</text:p>
-   <text:p text:style-name="Text_20_body"></text:p>
+   <text:p text:style-name="Lc">Yours sincerely,</text:p>
    <text:p text:style-name="Text_20_body">Your Name</text:p>
   </office:text>
  </office:body>

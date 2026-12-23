@@ -60,6 +60,7 @@ public sealed class FolioStyleCommands(
             Execute = (_, ct) => Run(editor => dialogs.EditAsync(editor, StyleFamily.Paragraph, editor.CurrentParagraph().StyleName ?? DefaultStyleNames.Standard, ct)),
         },
         Editing("folio.style.load") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => LoadAsync(ct) },
+        Prototype("folio.style.export") with { Surface = CommandSurface.Advanced, EnabledWhen = _ => Editor is not null, Execute = (_, ct) => ExportAsync(ct) },
         .. _characterStyles.Select(CharacterStyle),
         Editing("folio.format.paintbrush") with
         {
@@ -98,7 +99,14 @@ public sealed class FolioStyleCommands(
         await using var chosen = await files.OpenFileAsync(texts["command.folio.style.load.title"], filters, ct).ConfigureAwait(true);
         if (chosen is null) return;
         var values = await forms.AskAsync("command.folio.style.load.title", "folio.styles.load.explanation",
-            [new CheckField("overwrite", texts["folio.styles.load.overwrite"], false)], ct, 420).ConfigureAwait(true);
+            [
+                new CheckField("text", texts["folio.styles.load.text"], true),
+                new CheckField("lists", texts["folio.styles.load.lists"], true),
+                new CheckField("pages", texts["folio.styles.load.pages"], true),
+                new CheckField("frames", texts["folio.styles.load.frames"], true),
+                new CheckField("tables", texts["folio.styles.load.tables"], true),
+                new CheckField("overwrite", texts["folio.styles.load.overwrite"], false),
+            ], ct, 420).ConfigureAwait(true);
         if (values is null) return;
         await using var stream = await chosen.OpenRead(ct).ConfigureAwait(true);
         var copy = new MemoryStream();
@@ -106,6 +114,25 @@ public sealed class FolioStyleCommands(
         copy.Position = 0;
         var read = formats.Read(chosen.Path, copy);
         if (read.Value is not { } template) return;
-        editor.Change(() => styles.Load(editor.Document, editor.History, template.Styles, values.Flag("overwrite")));
+        var categories = (values.Flag("text") ? StyleCategories.Text : StyleCategories.None)
+            | (values.Flag("lists") ? StyleCategories.Lists : StyleCategories.None)
+            | (values.Flag("pages") ? StyleCategories.Pages : StyleCategories.None)
+            | (values.Flag("frames") ? StyleCategories.Frames : StyleCategories.None)
+            | (values.Flag("tables") ? StyleCategories.Tables : StyleCategories.None);
+        if (categories == StyleCategories.None) return;
+        editor.Change(() => styles.Load(editor.Document, editor.History, template.Styles, values.Flag("overwrite"), categories));
+    }
+
+    private async Task ExportAsync(CancellationToken ct)
+    {
+        if (Editor is not { } editor) return;
+        var native = formats.Native;
+        var filters = new List<FileFilter> { new(native.DisplayName, native.Extensions) };
+        await using var chosen = await files.SaveFileAsync(texts["command.folio.style.export.title"], texts["folio.styles.export.name"] + native.Extensions[0], filters, ct).ConfigureAwait(true);
+        if (chosen is null || formats.WriterFor(chosen.Path) is not { } writer) return;
+        var holder = new TextDocument(editor.Document.Styles.Clone()) { InitialPageStyle = editor.Document.InitialPageStyle };
+        if (holder.Body.Count == 0) holder.Body.Add(new PulseOffice.Documents.Blocks.ParagraphBlock(holder.NextId("p"), string.Empty));
+        await using var stream = await chosen.OpenWrite(ct).ConfigureAwait(true);
+        writer.Write(holder, stream);
     }
 }
