@@ -80,7 +80,12 @@ public sealed class DocxFieldInstructions(IPreservedFieldTable preserved, IWordD
                 "direction" => $" REF {argument} \\p \\h ",
                 _ => $" REF {argument} \\h ",
             },
-            TextFieldKind.NoteReference => $" NOTEREF {DocxNoteBookmarks.Prefix}{argument} \\h ",
+            TextFieldKind.NoteReference => detail?.Format switch
+            {
+                "page" => $" PAGEREF {DocxNoteBookmarks.Prefix}{argument} \\h ",
+                "direction" => $" NOTEREF {DocxNoteBookmarks.Prefix}{argument} \\p \\h ",
+                _ => $" NOTEREF {DocxNoteBookmarks.Prefix}{argument} \\h ",
+            },
             TextFieldKind.Sequence => $" SEQ {argument} \\* {WordShape(detail?.Value)} " + (detail?.RestartLevel is { } restart ? $"\\s {restart.ToString(System.Globalization.CultureInfo.InvariantCulture)} " : string.Empty),
             TextFieldKind.Variable => userVariables.ContainsKey(argument!) ? $" DOCVARIABLE {argument} " : $" REF {argument} \\h ",
             TextFieldKind.VariableSet => $" SET {argument} {Quote(detail?.Format ?? run.Text)} ",
@@ -119,7 +124,7 @@ public sealed class DocxFieldInstructions(IPreservedFieldTable preserved, IWordD
         {
             "REF" when argument is not null => new DocxField(TextFieldKind.Bookmark, argument, Reference(switches)),
             "PAGEREF" when argument is not null => new DocxField(TextFieldKind.Bookmark, argument, new FieldDetail { Format = "page" }),
-            "NOTEREF" when argument is not null => new DocxField(TextFieldKind.NoteReference, argument),
+            "NOTEREF" when argument is not null => new DocxField(TextFieldKind.NoteReference, argument, switches.Contains("\\p") ? new FieldDetail { Format = "direction" } : null),
             "SEQ" when argument is not null && PlainSequence(words, switches) => new DocxField(TextFieldKind.Sequence, argument, Restarting(SequenceShape(words), words)),
             "DOCVARIABLE" when argument is not null => new DocxField(TextFieldKind.Variable, argument),
             "SET" when argument is not null => new DocxField(TextFieldKind.VariableSet, argument, new FieldDetail { Format = words.Count > 2 ? words[2].Text : string.Empty }),

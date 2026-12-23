@@ -174,7 +174,7 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
         var range = CellRange.Single(CellAddress.First);
         var rule = new ConditionalRuleCatalog().Default(ConditionalRuleKind.DataBar, range);
         var editing = new PendingEditing();
-        var view = new ConditionalRulesPanel(new MemoryStore(rule), () => range, editing, EditorServices(), _texts);
+        var view = new ConditionalRulesPanel(new MemoryStore(rule), () => range, editing, EditorServices(), _texts, canonical => canonical);
         view.List.SelectedIndex = 0;
 
         var first = new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Enter };
@@ -194,7 +194,7 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
     {
         var range = CellRange.Single(CellAddress.First);
         var rule = new ConditionalRuleCatalog().Default(ConditionalRuleKind.DataBar, range);
-        var view = new ConditionalRulesPanel(new MemoryStore(rule), () => range, new PendingEditing(), EditorServices(), _texts);
+        var view = new ConditionalRulesPanel(new MemoryStore(rule), () => range, new PendingEditing(), EditorServices(), _texts, canonical => canonical);
         Assert.Equal(0, view.Scope.SelectedIndex);
         Assert.Single((System.Collections.IEnumerable)view.List.ItemsSource!);
 
@@ -219,7 +219,7 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
         var second = catalog.Default(ConditionalRuleKind.ColorScale, range) with { Priority = 1 };
         var created = catalog.Default(ConditionalRuleKind.IconSet, range);
         var store = new MemoryStore(first, second);
-        var view = new ConditionalRulesPanel(store, () => range, new FixedEditing(store, created), EditorServices(), _texts);
+        var view = new ConditionalRulesPanel(store, () => range, new FixedEditing(store, created), EditorServices(), _texts, canonical => canonical);
         Assert.Equal(2, view.List.ItemCount);
 
         view.MoveVisible(1, 0);
@@ -244,7 +244,7 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
         var hidden = catalog.Default(ConditionalRuleKind.ColorScale, elsewhere);
         var moved = catalog.Default(ConditionalRuleKind.IconSet, range);
         var store = new MemoryStore(shown, hidden, moved);
-        var view = new ConditionalRulesPanel(store, () => range, new FixedEditing(store, null), EditorServices(), _texts);
+        var view = new ConditionalRulesPanel(store, () => range, new FixedEditing(store, null), EditorServices(), _texts, canonical => canonical);
         view.Scope.SelectedIndex = 0;
         Assert.Equal(2, view.List.ItemCount);
 
@@ -264,7 +264,7 @@ public sealed class LedgerFormatSurfacesTests(HeadlessDesktopSession headless)
         var range = CellRange.Single(CellAddress.First);
         var rule = new ConditionalRuleCatalog().Default(ConditionalRuleKind.CellValue, range);
         var store = new MemoryStore(rule);
-        var view = new ConditionalRulesPanel(store, () => range, new FixedEditing(store, null), EditorServices(), _texts);
+        var view = new ConditionalRulesPanel(store, () => range, new FixedEditing(store, null), EditorServices(), _texts, canonical => canonical);
 
         view.ToggleStop(0);
 

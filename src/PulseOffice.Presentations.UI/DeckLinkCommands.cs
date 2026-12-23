@@ -25,6 +25,7 @@ public sealed class DeckLinkCommands(
     [
         Prototype("deck.insert.imageLink") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
@@ -33,6 +34,7 @@ public sealed class DeckLinkCommands(
         },
         Prototype("deck.edit.links") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => Linked().Any() || Ranges().Count > 0,
@@ -40,6 +42,7 @@ public sealed class DeckLinkCommands(
         },
         Prototype("deck.tools.updateLinks") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,

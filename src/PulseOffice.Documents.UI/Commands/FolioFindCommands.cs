@@ -18,7 +18,8 @@ public sealed record FolioFindServices(
     ISidePanelHost Panel,
     IFindPanelPages Pages,
     ICommentAnchors Anchors,
-    StyleCatalog.IFolioStyleNames StyleNames);
+    StyleCatalog.IFolioStyleNames StyleNames,
+    IFolioWordCount Count);
 
 public sealed class FolioFindCommands(
     IActiveFolioContext context,
@@ -170,14 +171,10 @@ public sealed class FolioFindCommands(
     private async Task CountAsync(CancellationToken ct)
     {
         if (Editor is not { } editor) return;
-        var story = editor.Services.Order.StoryOf(editor.Document, editor.Caret.ParagraphId);
         var selected = editor.HasSelection ? statistics.Count(editor.SelectedText().Split('\n')) : null;
-        var notes = editor.Document.Notes.All.SelectMany(note => note.Content.Blocks.OfType<PulseOffice.Documents.Blocks.ParagraphBlock>()).ToList();
-        var lines = editor.Layout.Pages.Sum(page => page.Lines.Count);
         IReadOnlyList<StatisticsRow> Rows(bool withNotes)
         {
-            var counted = editor.Services.Controls.Counted.Of(editor.Document, story);
-            var whole = statistics.Count(withNotes ? counted.Concat(editor.Services.Controls.Counted.Of(editor.Document, notes)) : counted);
+            var (whole, lines) = find.Count.Count(editor, withNotes);
             return
             [
                 new(texts["folio.count.words"], Number(whole.Words), Optional(selected?.Words)),
@@ -190,7 +187,7 @@ public sealed class FolioFindCommands(
         }
         await dialogs.ShowAsync<object>(
             new StatisticsView(Rows(false), texts["folio.count.document"], selected is null ? null : texts["folio.count.selectionHeader"], texts,
-                notes.Count > 0 ? new StatisticsOption(texts["folio.count.includeNotes"], Rows) : null),
+                find.Count.HasNotes(editor) ? new StatisticsOption(texts["folio.count.includeNotes"], Rows) : null),
             new DialogOptions { TitleKey = "command.folio.tools.wordCount.title", PreferredWidth = selected is null ? 360 : 440 },
             ct).ConfigureAwait(true);
     }

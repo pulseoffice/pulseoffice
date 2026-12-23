@@ -1,6 +1,7 @@
 using System.Globalization;
 using PulseOffice.Documents.Blocks;
 using PulseOffice.Documents.Editing;
+using PulseOffice.Documents.Marks;
 using PulseOffice.Documents.Objects;
 using PulseOffice.Text.Rich;
 
@@ -208,10 +209,13 @@ public sealed class ChapterFieldSource : IFieldValueSource
 
 public sealed class ReferenceFieldSource(IBookmarkCatalog bookmarks, IStoryCatalog stories, IDocumentOutline outline, IFieldWords words) : IFieldValueSource
 {
-    public IReadOnlyCollection<TextFieldKind> Kinds { get; } = [TextFieldKind.Bookmark, TextFieldKind.Reference];
+    public IReadOnlyCollection<TextFieldKind> Kinds { get; } = [TextFieldKind.Bookmark, TextFieldKind.Reference, TextFieldKind.NoteReference];
 
     public FieldValue Evaluate(TextRun run, FieldContext context)
     {
+        ArgumentNullException.ThrowIfNull(run);
+        ArgumentNullException.ThrowIfNull(context);
+        if (run.Field == TextFieldKind.NoteReference) return NoteReference(run, context);
         if (run.FieldArgument is not { Length: > 0 } name || bookmarks.Find(context.Document, name) is not { } bookmark)
             return new FieldValue(words.MissingReference);
         var target = stories.Find(context.Document, bookmark.ParagraphId).Paragraph;
@@ -226,7 +230,25 @@ public sealed class ReferenceFieldSource(IBookmarkCatalog bookmarks, IStoryCatal
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(context);
-        return Show(target, 0, format, context) ?? target.Text;
+        return Show(target, 0, format, context) ?? (format == ReferenceFormats.Text ? target.Text : string.Empty);
+    }
+
+    private FieldValue NoteReference(TextRun run, FieldContext context)
+    {
+        if (run.FieldArgument is not { Length: > 0 } id || context.Document.Notes.Find(id) is not { } note) return new FieldValue(words.MissingReference);
+        var format = run.FieldDetail?.Format ?? ReferenceFormats.Text;
+        if (format is ReferenceFormats.Page or ReferenceFormats.Direction)
+        {
+            foreach (var paragraph in stories.Paragraphs(context.Document))
+                if (paragraph.Marks.OfType<NoteMark>().FirstOrDefault(mark => mark.NoteId == id) is { } mark)
+                    return new FieldValue(Show(paragraph, mark.Offset, format, context) ?? run.Text);
+            return new FieldValue(words.MissingReference);
+        }
+        if (context.Facts.NoteCitation(id) is { } citation) return new FieldValue(citation);
+        if (note.Citation is { } custom) return new FieldValue(custom);
+        var settings = note.Kind == Annotations.NoteKind.Footnote ? context.Document.Notes.FootnoteSettings : context.Document.Notes.EndnoteSettings;
+        var position = context.Document.Notes.OfKind(note.Kind).ToList().FindIndex(item => item.Id == id);
+        return new FieldValue((settings.StartAt + position).ToString(CultureInfo.InvariantCulture));
     }
 
     private string? Show(ParagraphBlock target, int offset, string format, FieldContext context) => format switch
@@ -304,21 +326,6 @@ public sealed class ReferenceFieldSource(IBookmarkCatalog bookmarks, IStoryCatal
             if (run.Field == TextFieldKind.Sequence) return valueOnly ? run.Text : target.Text[..position];
         }
         return null;
-    }
-}
-
-public sealed class NoteReferenceFieldSource(IFieldWords words) : IFieldValueSource
-{
-    public IReadOnlyCollection<TextFieldKind> Kinds { get; } = [TextFieldKind.NoteReference];
-
-    public FieldValue Evaluate(TextRun run, FieldContext context)
-    {
-        if (run.FieldArgument is not { Length: > 0 } id || context.Document.Notes.Find(id) is not { } note) return new FieldValue(words.MissingReference);
-        if (context.Facts.NoteCitation(id) is { } citation) return new FieldValue(citation);
-        if (note.Citation is { } custom) return new FieldValue(custom);
-        var settings = note.Kind == Annotations.NoteKind.Footnote ? context.Document.Notes.FootnoteSettings : context.Document.Notes.EndnoteSettings;
-        var position = context.Document.Notes.OfKind(note.Kind).ToList().FindIndex(item => item.Id == id);
-        return new FieldValue((settings.StartAt + position).ToString(CultureInfo.InvariantCulture));
     }
 }
 

@@ -75,6 +75,11 @@ public sealed record NumberFormat
     public FormatSection? TextSection =>
         Sections.Count > 3 ? Sections[3] : Sections.FirstOrDefault(s => s.ValueKind == FormatValueKind.Text);
 
-    public bool ShowsMagnitude(FormatSection section) =>
-        Sections.All(s => s.Condition is null) && Sections.Count > 1 && !ReferenceEquals(section, Sections[0]);
+    public bool ShowsMagnitude(FormatSection section)
+    {
+        if (Sections.Count < 2 || ReferenceEquals(section, Sections[0])) return false;
+        if (Sections.All(s => s.Condition is null)) return true;
+        return ReferenceEquals(section, Sections[1]) && section.Condition is null && Sections[0].Condition is { Value: 0, Operator: ">" or ">=" }
+            && Sections.Skip(2).All(s => s.Condition is null);
+    }
 }

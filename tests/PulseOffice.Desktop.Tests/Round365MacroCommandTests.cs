@@ -38,14 +38,14 @@ public class Round365MacroCommandTests(HeadlessDesktopSession headless)
         var registry = new CommandRegistry(Fake<PulseOffice.Localization.ITextCatalog>());
         var ran = new List<string>();
         foreach (var id in new[] { "ledger.format.bold", "folio.insert.pageBreak", "shell.window.nextDocument", "shell.help.checkUpdates", "ledger.object.openPackaged" })
-            registry.Register(new CommandDefinition { Id = new CommandId(id), Execute = (_, _) => { ran.Add(id); return Task.CompletedTask; } });
+            registry.Register(new CommandDefinition { Id = new CommandId(id), ReachesOutsideDocument = id.EndsWith(".openPackaged", StringComparison.Ordinal), Execute = (_, _) => { ran.Add(id); return Task.CompletedTask; } });
         var executor = new CommandExecutor(
             Fake<IStatusBarService>(), Fake<PulseOffice.UI.Controls.Notifications.INotificationHistory>(),
             registry, Fake<PulseOffice.Localization.ITextCatalog>(), Fake<ICommandRecorder>(), new CommandEffectChecks([]), workspace,
             NullLogger<CommandExecutor>.Instance);
         var sessions = new MacroEditorSessions();
         for (var i = 0; i < editors; i++) sessions.Enter();
-        return new Scene(new ScriptCommands(registry, () => executor, workspace, new ScriptableCommandPolicy(), new Dialogs(openDialogs), sessions), ran);
+        return new Scene(new ScriptCommands(registry, () => executor, workspace, new ScriptableCommandPolicy(), new Dialogs(openDialogs), sessions, Fake<PulseOffice.Localization.ITextCatalog>()), ran);
     }
 
     [Theory]

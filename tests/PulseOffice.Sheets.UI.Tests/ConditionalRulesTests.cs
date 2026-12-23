@@ -89,7 +89,7 @@ public sealed class ConditionalRulesTests
         var rule = Complete(_catalog.Default(ConditionalRuleKind.Average, _range) with { StandardDeviations = 2 }, []);
         Assert.Equal(2, rule!.StandardDeviations);
         foreach (var language in Enum.GetValues<UiLanguage>())
-            Assert.Contains("2", _catalog.Describe(rule, new TextCatalog(language)));
+            Assert.Contains("2", _catalog.Describe(rule, new TextCatalog(language), formula => formula));
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public sealed class ConditionalRulesTests
         {
             var texts = new TextCatalog(language);
             foreach (var kind in _catalog.Kinds)
-                Assert.False(string.IsNullOrWhiteSpace(_catalog.Describe(_catalog.Default(kind, _range) with { Operands = ["5"] }, texts)));
+                Assert.False(string.IsNullOrWhiteSpace(_catalog.Describe(_catalog.Default(kind, _range) with { Operands = ["5"] }, texts, formula => formula)));
         }
     }
 }

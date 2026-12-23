@@ -73,3 +73,20 @@ public sealed class StandalonePythonCatalogTests
         Assert.Null(_catalog.ChecksumsAsset(json));
     }
 }
+
+public sealed class Round369StandalonePythonCatalogTests
+{
+    [Theory]
+    [InlineData("42")]
+    [InlineData("[]")]
+    [InlineData("{\"assets\":7}")]
+    [InlineData("{\"assets\":[1,\"x\",null]}")]
+    [InlineData("{\"assets\":[{\"name\":5,\"size\":\"big\"}]}")]
+    public void Release_data_of_another_shape_offers_nothing(string json)
+    {
+        var catalog = new StandalonePythonCatalog();
+
+        Assert.Null(catalog.Pick(json, null));
+        Assert.Null(catalog.ChecksumsAsset(json));
+    }
+}

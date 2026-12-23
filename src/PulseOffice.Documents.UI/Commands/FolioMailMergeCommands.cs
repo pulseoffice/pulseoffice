@@ -38,8 +38,8 @@ public sealed class FolioMailMergeCommands(
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Viewing("folio.view.dataSources") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => sources.ManageConnectionsAsync(ct) },
-        Editing("folio.mailMerge.source") with { MenuPath = "tools/mailMerge", Surface = CommandSurface.Advanced, Execute = (_, ct) => ChooseSourceAsync(ct) },
+        Viewing("folio.view.dataSources") with { ReachesOutsideDocument = true, Surface = CommandSurface.Advanced, Execute = (_, ct) => sources.ManageConnectionsAsync(ct) },
+        Editing("folio.mailMerge.source") with { ReachesOutsideDocument = true, MenuPath = "tools/mailMerge", Surface = CommandSurface.Advanced, Execute = (_, ct) => ChooseSourceAsync(ct) },
         Editing("folio.mailMerge.insertField") with { MenuPath = "tools/mailMerge", Surface = CommandSurface.Advanced, RunsDocumentQueries = true, Execute = (_, ct) => InsertFieldAsync(ct) },
         Merging("folio.mailMerge.preview") with
         {
@@ -52,6 +52,7 @@ public sealed class FolioMailMergeCommands(
         Merging("folio.mailMerge.last") with { Execute = (_, _) => Run(editor => Move(editor, int.MaxValue)) },
         Prototype("folio.mailMerge.run") with
         {
+            ReachesOutsideDocument = true,
             MenuPath = "tools/mailMerge",
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && engine.Fields(editor.Document).Count > 0,

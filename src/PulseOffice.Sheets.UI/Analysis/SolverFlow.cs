@@ -81,7 +81,7 @@ public sealed class SolverFlow(
         if (!outcome.Feasible) status.Report(texts["status.analysis.noSolution"], NotificationSeverity.Warning);
         else if (!decision.Keep) status.Report(texts["status.analysis.solverRestored"], NotificationSeverity.Info);
         else if (double.IsNaN(outcome.Objective)) status.Report(texts["status.analysis.solverKept"], NotificationSeverity.Success);
-        else status.Report(texts.Format("status.analysis.solver", outcome.Objective), NotificationSeverity.Success);
+        else status.Report(texts.Format(outcome.Status == SolverStatus.Optimal ? "status.analysis.solver" : "status.analysis.solverSettled", outcome.Objective), NotificationSeverity.Success);
     }
 
     private async Task<SolverOutcome?> SolveAsync(ISolverTrial trial, SolverRequest request, CancellationToken ct)

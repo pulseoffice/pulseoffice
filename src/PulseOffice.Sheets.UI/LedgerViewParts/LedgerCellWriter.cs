@@ -55,9 +55,9 @@ internal sealed class LedgerCellWriter(
         ? Formulas?.ToDisplay(cell.Formula!, FormulaLanguage) ?? cell.Formula!
         : EditTexts.Value(cell.Value, workbook.NumberFormats.CodeOf(workbook.Styles.Get(sheet.StyleIdAt(address)).NumberFormatId), workbook.Calculation.DateEpoch);
 
-    public void Write(string text, CellAddress address, int sheetIndex)
+    public bool Write(string text, CellAddress address, int sheetIndex)
     {
-        if (sheetIndex < 0 || sheetIndex >= workbook.Sheets.Count) return;
+        if (sheetIndex < 0 || sheetIndex >= workbook.Sheets.Count) return true;
         var target = new SheetCell(sheetIndex, address);
 
         var sheet = workbook.Sheets[sheetIndex];
@@ -67,14 +67,14 @@ internal sealed class LedgerCellWriter(
         {
             status.Report(texts["status.readOnly"], NotificationSeverity.Error, NotificationRemedies.EditMode);
             SelectionStale?.Invoke(this, EventArgs.Empty);
-            return;
+            return true;
         }
 
         if (IsLocked(sheet, address))
         {
             status.Report(texts["status.protection.locked"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
             SelectionStale?.Invoke(this, EventArgs.Empty);
-            return;
+            return true;
         }
 
         var content = text.StartsWith('=')
@@ -86,7 +86,7 @@ internal sealed class LedgerCellWriter(
         {
             SelectionStale?.Invoke(this, EventArgs.Empty);
             _ = ResolveAsync(alerts, rule, target, content, text);
-            return;
+            return false;
         }
 
         if (outcome.Reported)
@@ -95,11 +95,12 @@ internal sealed class LedgerCellWriter(
             if (outcome.Blocks)
             {
                 SelectionStale?.Invoke(this, EventArgs.Empty);
-                return;
+                return true;
             }
         }
 
         Commit(target, content);
+        return true;
     }
 
     public void Fill(string text, CellRange range, CellAddress origin, int sheetIndex)

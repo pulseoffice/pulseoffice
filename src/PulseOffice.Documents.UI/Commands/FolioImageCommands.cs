@@ -30,7 +30,7 @@ public sealed class FolioImageCommands(
         .. Enum.GetValues<ImageFilter>().Where(filter => filter != ImageFilter.None).Select(filter =>
             Image($"folio.image.filter{filter}", (image, _) => Task.FromResult(operations.Baked(image, filter == ImageFilter.Grayscale && image.Filter == ImageFilter.Grayscale ? ImageFilter.None : filter)))),
         Tool("folio.image.crop", tools.Crop),
-        Image("folio.image.replace", operations.ReplaceAsync),
+        Image("folio.image.replace", operations.ReplaceAsync) with { ReachesOutsideDocument = true },
         Editing("folio.image.compress") with
         {
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
@@ -44,6 +44,7 @@ public sealed class FolioImageCommands(
         Image("folio.image.imageMap", (image, ct) => operations.ImageMapAsync(image, "command.folio.image.imageMap.title", ct)),
         Viewing("folio.image.save") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Common | CommandSurface.ContextMenu,
             RequiredSelection = FolioObjectCommands.ObjectSelection,
             EnabledWhen = _ => Picture() is not null,
@@ -54,6 +55,7 @@ public sealed class FolioImageCommands(
         },
         Editing("folio.image.externalEdit") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredSelection = FolioObjectCommands.ObjectSelection,
             EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Picture() is not null,
@@ -77,6 +79,7 @@ public sealed class FolioImageCommands(
         },
         Viewing("folio.object.openPackaged") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredSelection = FolioObjectCommands.ObjectSelection,
             EnabledWhen = _ => Editor is { } editor && objects.Selected(editor) is { Content: EmbeddedContent { Value: PackagedObject } },

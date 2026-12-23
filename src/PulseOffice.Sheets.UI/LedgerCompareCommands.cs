@@ -23,8 +23,8 @@ public sealed class LedgerCompareCommands(
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Command("ledger.edit.compare", "edit/compare", ct => CompareAsync(ct)),
-        Command("ledger.edit.merge", "edit/compare", ct => MergeAsync(ct)),
+        Command("ledger.edit.compare", "edit/compare", ct => CompareAsync(ct)) with { ReachesOutsideDocument = true },
+        Command("ledger.edit.merge", "edit/compare", ct => MergeAsync(ct)) with { ReachesOutsideDocument = true },
     ];
 
     private CommandDefinition Command(string id, string path, Func<CancellationToken, Task> run) => Prototype(id) with

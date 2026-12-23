@@ -86,6 +86,7 @@ public sealed class LedgerShapeCommands(
 
         Prototype("ledger.image.svg") with
         {
+            ReachesOutsideDocument = true,
             IconKey = "ledger.image.svg",
             MenuPath = "insert/image",
             Surface = CommandSurface.Common,
@@ -97,6 +98,7 @@ public sealed class LedgerShapeCommands(
 
         Prototype("ledger.image.link") with
         {
+            ReachesOutsideDocument = true,
             IconKey = "ledger.image.link",
             MenuPath = "insert/image",
             Surface = CommandSurface.Advanced,
@@ -108,6 +110,7 @@ public sealed class LedgerShapeCommands(
 
         Prototype("ledger.image.raster") with
         {
+            ReachesOutsideDocument = true,
             IconKey = "ledger.image.raster",
             MenuPath = "insert/image",
             Surface = CommandSurface.Common,
@@ -193,6 +196,7 @@ public sealed class LedgerShapeCommands(
 
         Prototype("ledger.data.refresh") with
         {
+            ReachesOutsideDocument = true,
             IconKey = "ledger.data.refresh",
             MenuPath = "data/external",
             Surface = CommandSurface.Common,

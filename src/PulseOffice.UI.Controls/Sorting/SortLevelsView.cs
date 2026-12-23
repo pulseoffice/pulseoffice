@@ -236,7 +236,7 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
                 ],
                 view._icons, texts["sort.levels.order"], level.Descending ? 1 : 0, showLabels: true);
 
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
             grid.Children.Add(label);
             Grid.SetColumn(Column, 1);
             grid.Children.Add(Column);
@@ -256,6 +256,21 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
                 Grid.SetColumn(Custom, 3);
                 grid.Children.Add(Custom);
                 Custom.SelectionChanged += (_, _) => Store(view, index);
+            }
+
+            if (view._request.KeyTypes.Count > 0)
+            {
+                KeyType = new ComboBox
+                {
+                    ItemsSource = view._request.KeyTypes,
+                    SelectedIndex = Math.Clamp(level.KeyType, 0, view._request.KeyTypes.Count - 1),
+                    VerticalAlignment = VerticalAlignment.Center,
+                };
+                AutomationProperties.SetName(KeyType, texts["sort.levels.keyType"]);
+                ToolTip.SetTip(KeyType, texts["sort.levels.keyType"]);
+                Grid.SetColumn(KeyType, 4);
+                grid.Children.Add(KeyType);
+                KeyType.SelectionChanged += (_, _) => Store(view, index);
             }
 
             Frame = new Border
@@ -280,11 +295,14 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
 
         public ComboBox? Custom { get; }
 
+        public ComboBox? KeyType { get; }
+
         private void Store(SortLevelsView view, int index) =>
             view.Model.Set(index, new SortLevel(
                 Math.Max(Column.SelectedIndex, 0),
                 Order.SelectedIndex == 1,
-                Custom is null ? -1 : Math.Max(Custom.SelectedIndex, 0) - 1));
+                Custom is null ? -1 : Math.Max(Custom.SelectedIndex, 0) - 1,
+                KeyType is null ? 0 : Math.Max(KeyType.SelectedIndex, 0)));
     }
 }
 

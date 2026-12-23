@@ -42,15 +42,18 @@ public sealed class ConditionalRulesPanel : UserControl
     private List<ConditionalRule> _rules = [];
     private List<int> _visible = [];
     private int _dragFrom = -1;
+    private readonly Func<string, string> _shownFormula;
 
     public ConditionalRulesPanel(
-        IConditionalRuleStore store, Func<CellRange> selection, IConditionalRuleEditing editing, ConditionalEditorServices services, ITextCatalog texts)
+        IConditionalRuleStore store, Func<CellRange> selection, IConditionalRuleEditing editing, ConditionalEditorServices services, ITextCatalog texts,
+        Func<string, string> shownFormula)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _selection = selection ?? throw new ArgumentNullException(nameof(selection));
         _editing = editing ?? throw new ArgumentNullException(nameof(editing));
         _services = services ?? throw new ArgumentNullException(nameof(services));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
+        _shownFormula = shownFormula ?? throw new ArgumentNullException(nameof(shownFormula));
 
         _rules = [.. store.Rules()];
         _scope = new IconChoiceGroup(
@@ -275,7 +278,7 @@ public sealed class ConditionalRulesPanel : UserControl
     private Control Row(ConditionalRule rule, int index)
     {
         var preview = new ConditionalRulePreview(_services.Painting, _texts["conditional.sample"]) { Rule = rule }.Sized(ConditionalRulePreview.HeightProperty, m => m.Scaled(28)).Sized(ConditionalRulePreview.WidthProperty, m => m.Scaled(56));
-        var description = _services.Catalog.Describe(rule, _texts);
+        var description = _services.Catalog.Describe(rule, _texts, _shownFormula);
         var title = new TextBlock { Text = description, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
         var range = new TextBlock { Text = _texts.Format("conditional.appliesToValue", rule.RangeText), TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);

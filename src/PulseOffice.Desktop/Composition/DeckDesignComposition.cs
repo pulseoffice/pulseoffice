@@ -83,7 +83,9 @@ internal static class DeckDesignComposition
             new PulseOffice.Presentations.UI.SlideRenderer(
                 provider.GetRequiredService<PulseOffice.UI.Controls.Shapes.IDrawingObjectRenderer>(),
                 provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()),
-            provider.GetRequiredService<PulseOffice.Presentations.ISlideFactory>()));
+            provider.GetRequiredService<PulseOffice.Presentations.ISlideFactory>(),
+            provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
+            new PulseOffice.Presentations.HeaderFooterResolver()));
         services.AddSingleton<PulseOffice.UI.Controls.Ribbon.IRibbonThumbnailPainter, PulseOffice.Presentations.UI.Design.LayoutThumbnailPainter>();
         services.AddSingleton<PulseOffice.Presentations.UI.Design.DeckLayoutCommands>();
         services.AddSingleton(_ => new PulseOffice.Presentations.UI.TransitionStage());

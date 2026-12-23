@@ -229,7 +229,7 @@ public sealed class DocxReader : ITextDocumentReader
     {
         if (run.FieldArgument is not { } name) return run;
         if (run.Field is TextFieldKind.NoteReference or TextFieldKind.Bookmark && notes.TryGetValue(name, out var id))
-            return run with { Field = TextFieldKind.NoteReference, FieldArgument = id, FieldDetail = null };
+            return run with { Field = TextFieldKind.NoteReference, FieldArgument = id, FieldDetail = run.FieldDetail?.Format is "page" or "direction" ? new FieldDetail { Format = run.FieldDetail.Format } : null };
         if (run.Field == TextFieldKind.Bookmark && run.FieldDetail is null && settable.Contains(name))
             return run with { Field = TextFieldKind.Variable };
         return run;

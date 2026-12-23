@@ -30,10 +30,10 @@ public sealed class DeckImageCommands(
         Crop(),
         Image("deck.image.imageMap", ImageMapAsync),
         Image("deck.image.colorReplacer", RecolorAsync),
-        Image("deck.image.replace", ReplaceAsync),
+        Image("deck.image.replace", ReplaceAsync) with { ReachesOutsideDocument = true },
         Image("deck.image.compress", CompressAsync),
-        Image("deck.image.save", SaveAsync, edits: false),
-        Image("deck.image.externalEdit", ExternalEditAsync),
+        Image("deck.image.save", SaveAsync, edits: false) with { ReachesOutsideDocument = true },
+        Image("deck.image.externalEdit", ExternalEditAsync) with { ReachesOutsideDocument = true },
         Image("deck.image.color", ColorAsync),
         Image("deck.image.tone", ToneAsync),
         Prototype("deck.image.sizeCheck") with
@@ -46,6 +46,7 @@ public sealed class DeckImageCommands(
         },
         Prototype("deck.object.openPackaged") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => Context.Target?.Selected() is ObjectElement { Content: PulseOffice.Document.Embedding.PackagedObject },
@@ -157,6 +158,7 @@ public sealed class DeckImageCommands(
     private CommandDefinition SaveBackground() =>
         Prototype("deck.slide.saveBackground") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => Context.Target?.CurrentSlide()?.BackgroundImage is not null,

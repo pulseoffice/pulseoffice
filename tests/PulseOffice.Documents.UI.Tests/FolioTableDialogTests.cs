@@ -43,7 +43,7 @@ public sealed class FolioTableDialogTests
         var cells = Enumerable.Range(0, columns).Select(_ => new TableCell(new BlockContainer([new ParagraphBlock("p", string.Empty)]))).ToList();
         var table = new TableBlock("t", [new TableRow(cells)], [.. Enumerable.Repeat(Twip.FromCentimeters(1), columns)]);
         var sort = new CapturingSortLevels();
-        var dialogs = new FolioTableDialogs(null!, null!, new TextCatalog(UiLanguage.Italian), null!, null!, null!, null!, null!, sort);
+        var dialogs = new FolioTableDialogs(null!, null!, new TextCatalog(UiLanguage.Italian), null!, null!, null!, null!, null!, sort, new TableSorter());
 
         await dialogs.SortAsync(table, new TableCellRange(0, 0, 0, columns - 1), CancellationToken.None);
 

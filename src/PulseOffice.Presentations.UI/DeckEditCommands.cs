@@ -294,7 +294,7 @@ public sealed class DeckEditCommands(
 
     private IEnumerable<CommandDefinition> InsertCommands() =>
     [
-        SlideCommand("deck.insert.media", (_, _) => { }) with { Execute = (_, ct) => files.InsertMediaAsync(ct) },
+        SlideCommand("deck.insert.media", (_, _) => { }) with { ReachesOutsideDocument = true, Execute = (_, ct) => files.InsertMediaAsync(ct) },
     ];
 
     private CommandDefinition SlideCommand(string id, Action<DeckTarget, Slide> run, Func<DeckTarget, bool>? enabled = null, string? contextPath = null, bool edits = true) =>

@@ -204,7 +204,7 @@ internal sealed class HtmlWriteSession(TextDocument document, IParagraphSemantic
         }
         _html.Append(">\n<head>\n<meta charset=\"utf-8\"").Append(Close).Append("\n<meta name=\"generator\" content=\"PulseOffice\"").Append(Close).Append("\n<title>").Append(Escape(title)).Append("</title>\n");
         if (document.Properties.Author is { Length: > 0 } author) _html.Append("<meta name=\"author\" content=\"").Append(Attribute(author)).Append('"').Append(Close).Append('\n');
-        _html.Append("<style media=\"screen\">\nbody{max-width:48em;margin:2em auto;line-height:1.4}\ntable{border-collapse:collapse}\ntd,th{padding:2px 6px;vertical-align:top}\n</style>\n<style>\n");
+        _html.Append("<style media=\"screen\">\nbody{max-width:48em;margin:2em auto;line-height:1.4}\ntable{border-collapse:collapse}\ntd,th{padding:2px 6px;vertical-align:top}\np,h1,h2,h3,h4,h5,h6{margin-top:0;margin-bottom:0}\n</style>\n<style>\n");
         foreach (var name in _paragraphStyles.Order(StringComparer.Ordinal)) _html.Append('.').Append(ClassName("p", name)).Append('{').Append(ParagraphCss(name)).Append("}\n");
         foreach (var name in _characterStyles.Order(StringComparer.Ordinal)) _html.Append('.').Append(ClassName("c", name)).Append('{').Append(CharacterCss(resolver.ResolveCharacterStyle(document.Styles, name))).Append("}\n");
         _html.Append("</style>\n</head>\n<body>\n").Append(body).Append("</body>\n</html>\n");
@@ -586,6 +586,14 @@ internal sealed class HtmlWriteSession(TextDocument document, IParagraphSemantic
         return ParagraphCss(resolved.Paragraph) + CharacterCss(resolved.Character);
     }
 
+    private string? LineHeight(ParagraphProperties properties) => properties.LineHeight switch
+    {
+        { Mode: LineHeightMode.Proportional } line => line.Value.ToString("0.###", CultureInfo.InvariantCulture),
+        { Mode: LineHeightMode.Exact or LineHeightMode.AtLeast } line => Points(line.Value),
+        null when properties.LineSpacing is { } factor => factor.ToString("0.###", CultureInfo.InvariantCulture),
+        _ => null,
+    };
+
     private string ParagraphCss(ParagraphProperties properties)
     {
         var css = new StringBuilder();
@@ -597,6 +605,7 @@ internal sealed class HtmlWriteSession(TextDocument document, IParagraphSemantic
         if (properties.Indent is { } indent) css.Append("text-indent:").Append(Points(indent)).Append(';');
         if (properties.SpaceBefore is { } before) css.Append("margin-top:").Append(Points(before)).Append(';');
         if (properties.SpaceAfter is { } after) css.Append("margin-bottom:").Append(Points(after)).Append(';');
+        if (LineHeight(properties) is { } height) css.Append("line-height:").Append(height).Append(';');
         if (properties.PageBreakBefore is true) css.Append("page-break-before:always;");
         if (properties.KeepWithNext is true) css.Append("page-break-after:avoid;");
         if (properties.KeepTogether is true) css.Append("page-break-inside:avoid;");

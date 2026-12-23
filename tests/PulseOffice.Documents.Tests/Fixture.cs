@@ -25,7 +25,7 @@ public sealed class Fixture
             new Fields.PropertyFieldSource(Cultures), new Fields.ClockFieldSource(Cultures), new Fields.StatisticFieldSource(new DocumentStatisticsCounter(), Tree, Cultures),
             new Fields.VariableFieldSource(conditions), new Fields.ConditionalFieldSource(conditions, new Fields.MergeRecords(), new Fields.MergeVariables()), new Fields.SequenceFieldSource(new Fields.SequenceNumerals()),
             new Fields.ChapterFieldSource(), new Fields.ReferenceFieldSource(Bookmarks, Stories, Outline, words),
-            new Fields.NoteReferenceFieldSource(words), new Fields.CitationFieldSource(), new Fields.PageFieldSource(),
+            new Fields.CitationFieldSource(), new Fields.PageFieldSource(),
         ];
         FieldUpdater = new Fields.FieldUpdater(sources, new Fields.DocumentReadingOrder(Tree, Stories), new Fields.FieldRunRewriter(), Outline);
         Sequences = new SequenceFields(FieldUpdater);

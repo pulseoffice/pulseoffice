@@ -98,7 +98,7 @@ public sealed class DeckTableCommands(
         var keys = levels
             .Where(level => level.Column < snapshot.Columns.Count)
             .Select(level => new TableSortKey(level.Column, level.Descending,
-                snapshot.Columns[level.Column].Kind == DataValueKind.Number ? TableSortKind.Numeric : TableSortKind.Alphanumeric))
+                snapshot.Columns[level.Column].Kind switch { DataValueKind.Number => TableSortKind.Numeric, DataValueKind.Date => TableSortKind.Date, _ => TableSortKind.Alphanumeric }))
             .ToList();
         var order = sorter.Order(texts, keys, culture);
         var position = order.Select((source, target) => (source, target)).ToDictionary(pair => pair.source, pair => pair.target);

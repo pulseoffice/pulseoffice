@@ -63,6 +63,7 @@ public sealed class LedgerImageCommands(
     [
         Prototype("ledger.image.save") with
         {
+            ReachesOutsideDocument = true,
             MenuPath = "format/image",
             ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
@@ -73,6 +74,7 @@ public sealed class LedgerImageCommands(
 
         Prototype("ledger.image.replace") with
         {
+            ReachesOutsideDocument = true,
             MenuPath = "format/image",
             ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,

@@ -31,7 +31,8 @@ public sealed class LedgerToolCommands(
     DataDialogs.ILedgerDialogProbes probes,
     ISheetRangeFilters rangeFilters,
     ICellOverwritePrompt overwrite,
-    PulseOffice.UI.Controls.Panels.ILivePreviewModals liveModals) : LedgerCommandSet(context)
+    PulseOffice.UI.Controls.Panels.ILivePreviewModals liveModals,
+    IValidationAlertContents alertContents) : LedgerCommandSet(context)
 {
     private static readonly SubtotalFunction[] Functions =
     [
@@ -354,7 +355,7 @@ public sealed class LedgerToolCommands(
         var criteria = new Dialogs.ValidationCriteriaEditor(
             new Dialogs.ValidationCriteriaField("criteria", initial, validationRules, references.For(Dialogs.ReferenceShape.Range), kit.Icons), texts);
         var help = new DataDialogs.ValidationHelpPane(kit, initial.InputTitle, initial.InputMessage, initial.ShowInputMessage);
-        var error = new DataDialogs.ValidationErrorPane(kit, initial.Alert, initial.ErrorTitle, initial.ErrorMessage, initial.ShowErrorAlert);
+        var error = new DataDialogs.ValidationErrorPane(kit, alertContents, initial.Alert, initial.ErrorTitle, initial.ErrorMessage, initial.ShowErrorAlert);
 
         var view = new TabbedDialogView(
             [

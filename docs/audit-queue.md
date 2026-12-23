@@ -1376,7 +1376,7 @@ preview at once.
 
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 8 since release 0.23.2 (rounds 358-365, 2026-12-23). Next release after 20.
+rule 2-quater): 12 since release 0.23.2 (rounds 358-369, 2026-12-23). Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
@@ -1418,3 +1418,10 @@ rule 2-quater): 8 since release 0.23.2 (rounds 358-365, 2026-12-23). Next releas
   opened in Word.
 - The Word protection hash written for a typed password follows the scheme verified for XLSX in round 358; not yet
   opened in Word.
+
+## Not covered by rounds 366-369 (2026-12-23): give to the next cycle
+- Ledger: XLSX save of a chart with secondary axis and trendline (live); budget template live in de, en, es, fr; en-GB spelling live; round 365 macro allow-list inside Ledger.
+- Folio: TOC in a roman-numbered section; cross-checks of our DOCX in the reference suite and OnlyOffice and reopened in our app; DOCX protection password asked by other readers; editing exceptions through DOCX and ODT; style export/load by category; header cue; list of figures; bibliography; mail-merge preview conditions; chapter numbering preset; table styles in depth.
+- Deck: talk template in de, en, es, fr; round 360 re-checks (Morph in the show, outline bullets, layout restyling, prompt text, handout lines, media picture fades, custom show editor, table header typing); SmartArt import; text effects; image editing; numbering and footers per section; notes formatting and print.
+- Cross-cutting: macro recording records only allowed commands; allow-list live checks (nextDocument, checkUpdates, openPackaged, externalEdit, settings, other-module commands, refusal while a dialog is open); agent confirmations withdrawn after 2 minutes or on a repeated call; DOCX/PPTX salvage warnings; palette hint; unavailable reasons; About licences; ribbon tab list name; review of MCP paths that open URLs or start processes; ODS with an unusual file name; the PPTX keep-format prompt that seemed to return after "Keep PPTX".
+- Tab cycling between drawing objects in Ledger and Folio, as Deck got in round 368 (2026-12-23).

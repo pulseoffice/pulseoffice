@@ -16,26 +16,24 @@ public sealed class ScriptCommands(
     IDocumentWorkspace workspace,
     IScriptableCommandPolicy policy,
     IDialogService dialogs,
-    PulseOffice.Scripting.Editor.IMacroEditorSessions editors) : IScriptCommands
+    PulseOffice.Scripting.Editor.IMacroEditorSessions editors,
+    ITextCatalog texts) : IScriptCommands
 {
     public bool Run(PulseOffice.Foundation.Modules.ModuleKind host, string command)
     {
-        if (string.IsNullOrWhiteSpace(command))
-            throw new ArgumentException("A command identifier is required, such as 'ledger.format.bold'.", nameof(command));
+        if (string.IsNullOrWhiteSpace(command)) throw Refusal("macro.command.required");
         var id = new CommandId(command.Trim());
-        if (registry.Find(id) is not { } definition)
-            throw new ArgumentException($"There is no command '{id.Value}'.", nameof(command));
-        if (!policy.Allows(definition) || !BelongsTo(id, host))
-            throw new InvalidOperationException($"The command '{id.Value}' cannot be run from a macro: a macro runs only commands that change its own document.");
-        if (workspace.Active is not { } active || active.Module != host)
-            throw new InvalidOperationException($"The command '{id.Value}' was not run: the macro's document is no longer the active one.");
-        if (OpenDialogs > editors.Open)
-            throw new InvalidOperationException($"The command '{id.Value}' was not run while a dialog is open.");
+        if (registry.Find(id) is not { } definition) throw Refusal("macro.command.unknown", id.Value);
+        if (!policy.Allows(definition) || !BelongsTo(id, host)) throw Refusal("macro.command.refused", id.Value);
+        if (workspace.Active is not { } active || active.Module != host) throw Refusal("macro.command.inactive", id.Value);
+        if (OpenDialogs > editors.Open) throw Refusal("macro.command.dialogOpen", id.Value);
         if (!definition.IsApplicable(workspace.Context)) return false;
 
         _ = executor().ExecuteAsync(definition, workspace.Context);
         return true;
     }
+
+    private InvalidOperationException Refusal(string key, params object?[] arguments) => new(texts.Format(key, arguments));
 
     private static bool BelongsTo(CommandId id, PulseOffice.Foundation.Modules.ModuleKind host) =>
         id.Value.StartsWith("shell.", StringComparison.Ordinal) || id.Value.StartsWith(host switch

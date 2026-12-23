@@ -619,6 +619,7 @@ public abstract class CommandSweepTests : IDisposable
             if (notices > 0) effects.Add("notification");
             if (pendings > 0) effects.Add("pending format");
             if (FileDialogs.Asked != asked) effects.Add("file");
+            if (FileDialogs.Asked != asked && provider.GetRequiredService<IScriptableCommandPolicy>().Allows(command)) unannounced.Add($"{id}: opens a file chooser but a macro may run it; declare ReachesOutsideDocument");
             if (panel.IsOpen != panelBefore) effects.Add("panel");
             if ((waited.Contains("surface") || panel.IsOpen && !panelBefore) && !SurfaceCommands.Opens(registry, command, context)) unannounced.Add($"{id}: opens a dialog or a panel; end its title with an ellipsis or add it to SurfaceCommands, so that the density sweep looks at it");
             Dispatcher.UIThread.RunJobs();

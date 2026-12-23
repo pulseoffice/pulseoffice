@@ -13,13 +13,18 @@ public abstract class LedgerDialogView : UserControl, IDialogContent, IDialogFoo
 {
     private Button? _confirm;
     private TextBlock? _problem;
+    private bool _touched;
 
     protected LedgerDialogView(LedgerDialogKit kit, string explanationKey)
     {
         Kit = kit ?? throw new ArgumentNullException(nameof(kit));
         Layout = new TwoPaneDialogLayout() { Header = kit.Help(explanationKey) };
         Content = Layout;
+        AddHandler(KeyDownEvent, (_, _) => Touch(), Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(PointerPressedEvent, (_, _) => Touch(), Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
     }
+
+    public bool ShowsProblem => _problem?.IsVisible == true;
 
     public event EventHandler<object?>? Completed;
 
@@ -31,12 +36,13 @@ public abstract class LedgerDialogView : UserControl, IDialogContent, IDialogFoo
 
     public bool CanConfirm => _confirm?.IsEnabled ?? false;
 
-    public string Problem => _problem?.IsVisible == true ? _problem.Text ?? string.Empty : string.Empty;
+    public string Problem => _problem?.Text ?? string.Empty;
 
     protected LedgerDialogKit Kit { get; }
 
     public void Confirm()
     {
+        Touch();
         if (_confirm?.IsEnabled == true && Result() is { } result) Completed?.Invoke(this, result);
     }
 
@@ -65,20 +71,34 @@ public abstract class LedgerDialogView : UserControl, IDialogContent, IDialogFoo
         Footer = footer.WithAction(Kit[confirmKey], Confirm, out _confirm, primary: true);
     }
 
-    protected void Report(string? problem)
+    protected void Report(string? problem) => Report(problem, problem is null);
+
+    protected void Report(string? problem, bool canConfirm)
     {
         if (_problem is not null)
         {
             _problem.Text = problem ?? string.Empty;
-            _problem.IsVisible = problem is { Length: > 0 };
+            _problem.IsVisible = _touched && problem is { Length: > 0 };
         }
 
-        if (_confirm is not null) _confirm.IsEnabled = problem is null;
+        if (_confirm is not null) _confirm.IsEnabled = canConfirm;
+    }
+
+    private void Touch()
+    {
+        if (_touched) return;
+        _touched = true;
+        if (_problem is not null) _problem.IsVisible = _problem.Text is { Length: > 0 };
     }
 
     protected void Hold(bool waiting)
     {
-        if (_problem is not null) _problem.IsVisible = false;
+        if (_problem is not null)
+        {
+            _problem.Text = string.Empty;
+            _problem.IsVisible = false;
+        }
+
         if (_confirm is not null) _confirm.IsEnabled = !waiting;
     }
 

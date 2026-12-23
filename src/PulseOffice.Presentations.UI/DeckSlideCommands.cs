@@ -25,6 +25,7 @@ public sealed class DeckSlideCommands(
         Move("deck.slide.moveToEnd", toStart: false),
         Prototype("deck.slide.insertFromFile") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
@@ -90,6 +91,7 @@ public sealed class DeckSlideCommands(
         },
         Prototype("deck.slide.backgroundImage") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             ContextPaths = ["slide"],
             RequiredState = DocumentState.DocumentOpen,

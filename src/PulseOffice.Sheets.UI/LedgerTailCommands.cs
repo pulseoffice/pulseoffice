@@ -37,11 +37,11 @@ public sealed class LedgerTailCommands(
     [
         Command("ledger.review.commentChange", "edit/changes", ct => CommentChangeAsync(ct)),
         Command("ledger.review.protectChanges", "edit/changes", ct => ProtectChangesAsync(ct)) with { OutsideHistory = true },
-        Command("ledger.data.externalLinks", "data/external", ct => ExternalLinksAsync(ct)),
-        Command("ledger.data.streams", "data/external", ct => StreamsAsync(ct)),
-        Command("ledger.data.xmlSource", "data/external", ct => XmlSourceAsync(ct)),
-        Command("ledger.data.provider", "data/external", ct => ProviderAsync(ct)),
-        Command("ledger.data.providerRefresh", "data/external", ct => RefreshAsync(ct)),
+        Command("ledger.data.externalLinks", "data/external", ct => ExternalLinksAsync(ct)) with { ReachesOutsideDocument = true },
+        Command("ledger.data.streams", "data/external", ct => StreamsAsync(ct)) with { ReachesOutsideDocument = true },
+        Command("ledger.data.xmlSource", "data/external", ct => XmlSourceAsync(ct)) with { ReachesOutsideDocument = true },
+        Command("ledger.data.provider", "data/external", ct => ProviderAsync(ct)) with { ReachesOutsideDocument = true },
+        Command("ledger.data.providerRefresh", "data/external", ct => RefreshAsync(ct)) with { ReachesOutsideDocument = true },
     ];
 
     private CommandDefinition Command(string id, string path, Func<CancellationToken, Task> run) => Prototype(id) with

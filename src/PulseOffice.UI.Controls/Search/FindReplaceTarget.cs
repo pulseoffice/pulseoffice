@@ -2,7 +2,12 @@ namespace PulseOffice.UI.Controls.Search;
 
 public sealed record FindOption(string Key, string LabelKey, bool Initial = false);
 
-public sealed record FindSpecial(string LabelKey, string Code, bool InQuery = true, bool InReplacement = true);
+public sealed record FindSpecialForm(string Option, string Code);
+
+public sealed record FindSpecial(string LabelKey, string Code, bool InQuery = true, bool InReplacement = true, FindSpecialForm? QueryForm = null)
+{
+    public string QueryCode(IReadOnlySet<string> options) => QueryForm is { } form && options.Contains(form.Option) ? form.Code : Code;
+}
 
 public sealed record FindChoiceValue(string Value, string Label);
 

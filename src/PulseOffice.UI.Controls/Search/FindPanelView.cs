@@ -111,8 +111,8 @@ public sealed class FindPanelView : UserControl
             e.Handled = true;
         };
 
-        _querySpecial = SpecialButton(_query, special => special.InQuery);
-        _replacementSpecial = SpecialButton(_replacement, special => special.InReplacement);
+        _querySpecial = SpecialButton(_query, special => special.InQuery, special => special.QueryCode(CheckedOptions()));
+        _replacementSpecial = SpecialButton(_replacement, special => special.InReplacement, special => special.Code);
 
         _replaceRow = new StackPanel
         {
@@ -141,7 +141,7 @@ public sealed class FindPanelView : UserControl
             .Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingMedium)));
     }
 
-    private Button SpecialButton(TextBox field, Func<FindSpecial, bool> applies)
+    private Button SpecialButton(TextBox field, Func<FindSpecial, bool> applies, Func<FindSpecial, string> code)
     {
         var button = new Button { Content = _texts["find.special"], IsVisible = false };
         Avalonia.Automation.AutomationProperties.SetName(button, _texts["find.special"]);
@@ -153,7 +153,7 @@ public sealed class FindPanelView : UserControl
             foreach (var special in specials)
             {
                 var item = new MenuItem { Header = _texts[special.LabelKey] };
-                item.Click += (_, _) => InsertSpecial(field, special.Code);
+                item.Click += (_, _) => InsertSpecial(field, code(special));
                 menu.Items.Add(item);
             }
             menu.ShowAt(button);
@@ -329,10 +329,13 @@ public sealed class FindPanelView : UserControl
 
     private bool Searchable(FindRequest request) => request.Query.Length > 0 || _choices.SearchesByFormat(request);
 
+    private HashSet<string> CheckedOptions() =>
+        _boxes.Where(pair => pair.Box.IsChecked == true).Select(pair => pair.Option.Key).ToHashSet(StringComparer.Ordinal);
+
     private FindRequest Request() => new(
         _query.Text ?? string.Empty,
         _replaceRow.IsVisible ? _replacement.Text ?? string.Empty : string.Empty,
-        _boxes.Where(pair => pair.Box.IsChecked == true).Select(pair => pair.Option.Key).ToHashSet(StringComparer.Ordinal))
+        CheckedOptions())
     {
         Choices = _choices.Values(),
     };

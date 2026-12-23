@@ -55,7 +55,7 @@ public sealed class LedgerSheetExtraCommands(
                 && workbook.Sheets[Context.SheetIndex].RightToLeft,
         },
 
-        Sheet("ledger.sheet.fromFile", "sheet/insert", (_, _, ct) => FromFileAsync(ct)),
+        Sheet("ledger.sheet.fromFile", "sheet/insert", (_, _, ct) => FromFileAsync(ct)) with { ReachesOutsideDocument = true },
         Sheet("ledger.sheet.fillSheets", "sheet/edit", (_, _, _) => FillSheetsAsync()),
         Sheet("ledger.sheet.labels", "sheet/names", (_, _, _) => LabelsAsync()),
         Sheet("ledger.sheet.events", "sheet/tools", (_, _, _) => EventsAsync()),

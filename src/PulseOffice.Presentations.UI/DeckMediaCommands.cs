@@ -11,6 +11,7 @@ public sealed class DeckMediaCommands(IActiveDeckContext context, IMediaPlayer p
     [
         Prototype("deck.tools.mediaPlayer") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => Context.Target is not null,

@@ -23,8 +23,8 @@ public sealed class LedgerDocumentExtraCommands(
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Simple("ledger.file.links", "data/external", false, ct => LinksAsync(ct)) with { RunsDocumentQueries = true, EnabledWhen = _ => Context.Workbook is { } workbook && workbook.Sheets.Any(sheet => sheet.QueryBindings.All.Count > 0 || sheet.Objects.Any(placed => placed.Content is PulseOffice.Drawing.Assets.RasterImageObject { LinkPath.Length: > 0 })) },
-        Simple("ledger.image.export", "format/image", true, _ => ExportImageAsync(), () => Context.SelectedObject?.Content is Drawing.Assets.RasterImageObject),
+        Simple("ledger.file.links", "data/external", false, ct => LinksAsync(ct)) with { ReachesOutsideDocument = true, RunsDocumentQueries = true, EnabledWhen = _ => Context.Workbook is { } workbook && workbook.Sheets.Any(sheet => sheet.QueryBindings.All.Count > 0 || sheet.Objects.Any(placed => placed.Content is PulseOffice.Drawing.Assets.RasterImageObject { LinkPath.Length: > 0 })) },
+        Simple("ledger.image.export", "format/image", true, _ => ExportImageAsync(), () => Context.SelectedObject?.Content is Drawing.Assets.RasterImageObject) with { ReachesOutsideDocument = true },
     ];
 
     private CommandDefinition Simple(string id, string path, bool alwaysOn, Func<CancellationToken, Task> run, Func<bool>? applies = null) => Prototype(id) with

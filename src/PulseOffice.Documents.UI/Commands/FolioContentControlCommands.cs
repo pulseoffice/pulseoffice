@@ -19,6 +19,7 @@ public sealed class FolioContentControlCommands(IActiveFolioContext context, IFo
         }),
         Editing("folio.contentControl.choose") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             EnabledWhen = _ => Editor is { } editor && controls.CanChoose(editor),
             Execute = async (_, ct) =>

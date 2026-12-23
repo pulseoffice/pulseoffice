@@ -36,6 +36,7 @@ public sealed class FolioExportCommands(
         Viewing(id) with
         {
             MenuPath = "file/export",
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced,
             Execute = (_, ct) => ExportAsync(extension, chooserTitleKey, ask, ct),
         };

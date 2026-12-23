@@ -58,9 +58,10 @@ public interface IFolioTableDialogs
 
 public sealed class FolioTableDialogs(
     IFolioForms forms, ITabbedForms tabbed, ITextCatalog texts, ITableGrid grid, ITableBorderFraming framing, IBorderEditors borders,
-    IDialogService dialogs, ITableTextSampler sampler, PulseOffice.UI.Controls.Sorting.ISortLevelsDialog sortLevels, IIconCatalog? icons = null) : IFolioTableDialogs
+    IDialogService dialogs, ITableTextSampler sampler, PulseOffice.UI.Controls.Sorting.ISortLevelsDialog sortLevels, ITableSorter sorter, IIconCatalog? icons = null) : IFolioTableDialogs
 {
     private readonly ColorFieldValue _colors = new();
+    private readonly string[] _sortKinds = ["folio.table.sort.type.automatic", "folio.table.sort.type.text", "folio.table.sort.type.number", "folio.table.sort.type.date"];
     private readonly CellVerticalAlign[] _aligns = [CellVerticalAlign.Top, CellVerticalAlign.Middle, CellVerticalAlign.Bottom];
 
     private readonly CellTextDirection[] _directions = [CellTextDirection.Horizontal, CellTextDirection.TopToBottom, CellTextDirection.BottomToTop];
@@ -96,10 +97,16 @@ public sealed class FolioTableDialogs(
             OffersCase = false,
             ExplanationKey = "folio.table.sort.explanation",
             Initial = [new PulseOffice.UI.Controls.Sorting.SortLevel(0)],
+            KeyTypes = [.. _sortKinds.Select(key => texts[key])],
         }, ct).ConfigureAwait(true);
         if (choice is null) return null;
-        return [.. choice.Levels.Select(level => new TableSortKey(range.Left + level.Column, level.Descending,
-            Numeric(table, range, range.Left + level.Column) ? TableSortKind.Numeric : TableSortKind.Alphanumeric))];
+        return [.. choice.Levels.Select(level => new TableSortKey(range.Left + level.Column, level.Descending, level.KeyType switch
+        {
+            1 => TableSortKind.Alphanumeric,
+            2 => TableSortKind.Numeric,
+            3 => TableSortKind.Date,
+            _ => Detected(table, range, range.Left + level.Column),
+        }))];
     }
 
     public async Task<string?> FormulaAsync(string? current, CancellationToken ct)
@@ -308,8 +315,11 @@ public sealed class FolioTableDialogs(
         return letters.ToString();
     }
 
-    private bool Numeric(TableBlock table, TableCellRange range, int column) =>
-        Enumerable.Range(range.Top, range.RowCount).Select(row => table.Rows[row].Cells[column]).Where(cell => !cell.Covered)
-            .Select(cell => grid.PlainText(cell).Trim()).Where(text => text.Length > 0)
-            .All(text => double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out _));
+    private TableSortKind Detected(TableBlock table, TableCellRange range, int column)
+    {
+        var values = Enumerable.Range(range.Top, range.RowCount).Select(row => table.Rows[row].Cells[column]).Where(cell => !cell.Covered)
+            .Select(cell => grid.PlainText(cell).Trim()).Where(text => text.Length > 0).ToList();
+        if (values.All(text => sorter.IsNumber(text, CultureInfo.CurrentCulture))) return TableSortKind.Numeric;
+        return values.Count > 0 && values.All(text => sorter.IsDate(text, CultureInfo.CurrentCulture)) ? TableSortKind.Date : TableSortKind.Alphanumeric;
+    }
 }

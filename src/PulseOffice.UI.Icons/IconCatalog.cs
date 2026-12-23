@@ -41,6 +41,8 @@ public sealed class IconCatalog : IIconCatalog
         ["shell.file.templates.documents"] = "shell.file.templates",
         ["shell.file.templates.sheets"] = "shell.file.templates",
         ["shell.file.templates.presentations"] = "shell.file.templates",
+        ["shell.file.openTemplate"] = "shell.file.templates",
+        ["shell.file.saveAsTemplate"] = "shell.file.saveAs",
     };
 
     private static readonly Dictionary<string, IconGeometry> Shapes = new(StringComparer.Ordinal)

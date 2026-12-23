@@ -272,9 +272,9 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
 
         if (e.KeyModifiers != KeyModifiers.None) return false;
         var edited = _editingAddress;
-        CommitEditor();
+        var settled = CommitEditor();
         _selection.MoveTo(edited);
-        _selection.Move(rows, columns, extend: false);
+        if (settled) _selection.Move(rows, columns, extend: false);
         _grid.EnsureVisible(_selection.Active);
         _grid.Focus();
         e.Handled = true;
@@ -469,9 +469,9 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         }
     }
 
-    public void CommitEditor()
+    public bool CommitEditor()
     {
-        if (!IsEditing) return;
+        if (!IsEditing) return true;
 
         var text = CellEditor.Text ?? string.Empty;
         var address = _editingAddress;
@@ -481,7 +481,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         CellAssist.Hide();
         _overlay.IsHitTestVisible = false;
 
-        _writer.Write(text, address, _editingSheet);
+        return _writer.Write(text, address, _editingSheet);
     }
 
     public void CommitFormulaBar()
@@ -610,7 +610,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
                 break;
 
             case Key.Enter:
-                CommitEditor();
+                var enterSettled = CommitEditor();
                 if (IsEditing)
                 {
                     e.Handled = true;
@@ -618,14 +618,14 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
                 }
 
                 ReturnToEditedCell(edited);
-                AdvanceOnEnter(e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+                if (enterSettled) AdvanceOnEnter(e.KeyModifiers.HasFlag(KeyModifiers.Shift));
                 _grid.EnsureVisible(_selection.Active);
                 _grid.Focus();
                 e.Handled = true;
                 break;
 
             case Key.Tab:
-                CommitEditor();
+                var tabSettled = CommitEditor();
                 if (IsEditing)
                 {
                     e.Handled = true;
@@ -633,7 +633,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
                 }
 
                 ReturnToEditedCell(edited);
-                _selection.Advance(byRow: false, backwards: e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+                if (tabSettled) _selection.Advance(byRow: false, backwards: e.KeyModifiers.HasFlag(KeyModifiers.Shift));
                 _grid.EnsureVisible(_selection.Active);
                 _grid.Focus();
                 e.Handled = true;

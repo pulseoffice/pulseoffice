@@ -26,10 +26,6 @@ public sealed class Round365ScriptableCommandPolicyTests
     [InlineData("shell.window.new")]
     [InlineData("shell.help.checkUpdates")]
     [InlineData("shell.tools.options")]
-    [InlineData("ledger.object.openPackaged")]
-    [InlineData("deck.image.externalEdit")]
-    [InlineData("ledger.image.save")]
-    [InlineData("ledger.insert.objectFile")]
     [InlineData("ledger.clipboard.paste")]
     [InlineData("data.import.text")]
     [InlineData("ledger.view.gridlines")]
@@ -43,4 +39,24 @@ public sealed class Round365ScriptableCommandPolicyTests
     [InlineData("shell.edit.undo")]
     public void Content_commands_are_allowed(string command) =>
         Assert.True(new ScriptableCommandPolicy().Allows(new CommandId(command)));
+}
+
+public sealed class Round369ScriptableCommandPolicyTests
+{
+    [Fact]
+    public void A_command_that_reaches_outside_its_document_is_refused_whatever_its_name()
+    {
+        var album = new CommandDefinition { Id = new CommandId("deck.insert.photoAlbum"), ReachesOutsideDocument = true, Execute = (_, _) => Task.CompletedTask };
+
+        Assert.False(new ScriptableCommandPolicy().Allows(album));
+        Assert.True(new ScriptableCommandPolicy().Allows(album with { ReachesOutsideDocument = false }));
+    }
+
+    [Fact]
+    public void A_name_alone_no_longer_decides_refusal()
+    {
+        var closePath = new CommandDefinition { Id = new CommandId("deck.draw.point.close"), Execute = (_, _) => Task.CompletedTask };
+
+        Assert.True(new ScriptableCommandPolicy().Allows(closePath));
+    }
 }

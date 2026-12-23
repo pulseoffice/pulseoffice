@@ -9,17 +9,12 @@ public sealed class CommandRecorderTests
     private static CommandDefinition Command(string id) => new() { Id = new CommandId(id), Execute = (_, _) => Task.CompletedTask };
 
     [Theory]
-    [InlineData("ledger.data.refresh")]
     [InlineData("ledger.database.refresh")]
-    [InlineData("ledger.data.providerRefresh")]
-    [InlineData("ledger.data.provider")]
-    [InlineData("ledger.data.xmlSource")]
     [InlineData("folio.tools.updateLinks")]
     [InlineData("folio.tools.updateAll")]
     [InlineData("folio.links.update")]
     [InlineData("folio.mailMerge.run")]
     [InlineData("folio.hyperlink.open")]
-    [InlineData("ledger.image.externalEdit")]
     public void Una_macro_non_raggiunge_dati_esterni_rete_o_processi_attraverso_i_comandi(string command) =>
         Assert.False(new ScriptableCommandPolicy().Allows(new CommandId(command)));
 

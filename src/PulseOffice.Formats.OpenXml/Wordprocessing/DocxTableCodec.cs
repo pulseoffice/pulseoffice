@@ -237,6 +237,7 @@ public sealed class DocxCellFormulas(ITableFormulaParser parser, ITableFormulaSy
     public void Write(W.TableCell cell, string formula)
     {
         if (!parser.TryParse(formula, out var node) || node is null) return;
+        if (Read(cell) is not null) return;
         var paragraph = cell.Elements<W.Paragraph>().FirstOrDefault();
         if (paragraph is null) return;
         var runs = paragraph.Elements<W.Run>().ToList();

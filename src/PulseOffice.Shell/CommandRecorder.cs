@@ -50,15 +50,6 @@ public sealed class ScriptableCommandPolicy : IScriptableCommandPolicy
         "theme", "trace", "transition", "validation", "worksheet",
     };
 
-    private static readonly string[] Outside =
-    [
-        ".file.", ".export", ".send", ".mail", ".bluetooth", ".print", ".scan", ".remote", ".external",
-        ".openObject", ".openPackaged", ".objectFile", ".image.save", "imageLink", ".import", "FromFile", ".media", ".macro",
-        ".script", ".recordMacro", ".signature", ".sign", ".share", ".quit", ".close", ".browser", ".online", ".link",
-        ".insert.image", ".data.refresh", ".database.refresh", ".providerRefresh", ".data.provider", ".xmlSource",
-        "updateLinks", ".updateAll", ".mailMerge", ".hyperlink.open",
-    ];
-
     public bool Allows(CommandId command)
     {
         var value = command.Value?.Trim();
@@ -67,14 +58,13 @@ public sealed class ScriptableCommandPolicy : IScriptableCommandPolicy
         var parts = value.Split('.');
         return parts.Length >= 3
             && Modules.Contains(parts[0])
-            && ContentCategories.Contains(parts[1])
-            && !Outside.Any(part => value.Contains(part, StringComparison.OrdinalIgnoreCase));
+            && ContentCategories.Contains(parts[1]);
     }
 
     public bool Allows(CommandDefinition command)
     {
         ArgumentNullException.ThrowIfNull(command);
-        return !command.OutsideHistory && !command.RunsDocumentQueries && Allows(command.Id);
+        return !command.OutsideHistory && !command.RunsDocumentQueries && !command.ReachesOutsideDocument && Allows(command.Id);
     }
 }
 

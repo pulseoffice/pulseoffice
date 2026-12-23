@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
@@ -59,6 +60,7 @@ public sealed class TableEdgeChrome : ITableEdgeChrome
     private readonly Button _row;
     private readonly Button _column;
     private Control? _host;
+    private ScrollViewer? _scroller;
     private TableEdgeActions? _actions;
     private readonly TableSizeHandles _handles;
 
@@ -98,7 +100,11 @@ public sealed class TableEdgeChrome : ITableEdgeChrome
         Canvas.SetLeft(_column, table.Right + Gap);
         Canvas.SetTop(_column, table.Y + table.Height / 2 - size / 2);
         _handles.Place(table, actions);
-        if (ReferenceEquals(_host, host)) return;
+        if (ReferenceEquals(_host, host))
+        {
+            ClipToViewport();
+            return;
+        }
         Hide();
         if (AdornerLayer.GetAdornerLayer(host) is not { } layer) return;
         AdornerLayer.SetAdornedElement(_layer, host);
@@ -107,13 +113,30 @@ public sealed class TableEdgeChrome : ITableEdgeChrome
         _host = host;
         _actions = actions;
         Table = table;
+        _scroller = host.FindAncestorOfType<ScrollViewer>();
+        if (_scroller is not null) _scroller.ScrollChanged += OnScrollChanged;
+        ClipToViewport();
     }
 
     public void Hide()
     {
         if (_host is not null && _layer.Parent is AdornerLayer layer) layer.Children.Remove(_layer);
+        if (_scroller is not null) _scroller.ScrollChanged -= OnScrollChanged;
+        _scroller = null;
         _host = null;
         Table = null;
+    }
+
+    private void OnScrollChanged(object? sender, ScrollChangedEventArgs e) => ClipToViewport();
+
+    private void ClipToViewport()
+    {
+        if (_host is null || _scroller is null || _scroller.TranslatePoint(default, _host) is not { } origin)
+        {
+            _layer.Clip = null;
+            return;
+        }
+        _layer.Clip = new RectangleGeometry(new Rect(origin, _scroller.Bounds.Size));
     }
 
     public void AddRow() => _actions?.AddRow();
@@ -121,6 +144,8 @@ public sealed class TableEdgeChrome : ITableEdgeChrome
     public void AddColumn() => _actions?.AddColumn();
 
     public IReadOnlyList<Control> SizeHandles => _handles.Handles;
+
+    public Rect? VisibleArea => (_layer.Clip as RectangleGeometry)?.Rect;
 
     public void ResizeColumn(int index, double size)
     {

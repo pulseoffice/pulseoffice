@@ -106,8 +106,11 @@ public sealed class LedgerDataDialogsTests(HeadlessDesktopSession headless)
         help.ShowOnSelect.IsChecked = false;
         Assert.False(help.BalloonVisible);
 
-        var error = new ValidationErrorPane(kit, PulseOffice.Sheets.ValidationAlert.Stop, string.Empty, string.Empty);
+        var contents = new PulseOffice.Sheets.UI.ValidationAlertContents(kit.Texts);
+        var error = new ValidationErrorPane(kit, contents, PulseOffice.Sheets.ValidationAlert.Stop, string.Empty, string.Empty);
         Assert.Equal(2, error.CardButtons.Count);
+        Assert.Equal(kit["ledger.validation.alert.defaultTitle"], error.CardTitle);
+        Assert.Equal(kit["ledger.validation.alert.defaultMessage"], error.CardText);
         error.Alert.SelectKey("warning");
         Assert.Equal(3, error.CardButtons.Count);
         Assert.Equal(PulseOffice.Sheets.ValidationAlert.Warning, error.Chosen);

@@ -693,6 +693,9 @@ native macOS menu, modal service, settings schema.
    run cover the changes of every area instead of one run per small batch. The cycle repeats while the audits still
    report medium or serious defects. Every open item, minor ones included, is queued in
    [docs/audit-queue.md](docs/audit-queue.md) and assigned to the next cycle (user rule, 2026-11-18).
+   **Cleanup after each cycle** (user rule, 2026-12-23): as soon as the GitHub workflow started by the cycle's push to
+   `main` is running, the agents' build and temporary folders of that cycle (their worktrees once merged, with `bin` and
+   `obj`, and their folders under `/var/tmp`) are deleted: the published build comes from the workflow, not from them.
 2-bis. **Restructure instead of patching**: if a change requires redoing the
    structure, it is redone. A sequence of minimal patches on a structure that no longer holds
    produces unmaintainable code precisely while the project grows.

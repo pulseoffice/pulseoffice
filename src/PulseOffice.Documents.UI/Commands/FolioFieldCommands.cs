@@ -133,6 +133,7 @@ public sealed class FolioFieldCommands(
         Editing("folio.format.notes") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => NoteSettingsAsync(ct) },
         Viewing("folio.hyperlink.open") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && editor.EffectiveRun().Hyperlink is not null,
             Execute = (_, _) => OpenLink(),

@@ -59,8 +59,8 @@ public sealed class FolioStyleCommands(
             Surface = CommandSurface.Advanced,
             Execute = (_, ct) => Run(editor => dialogs.EditAsync(editor, StyleFamily.Paragraph, editor.CurrentParagraph().StyleName ?? DefaultStyleNames.Standard, ct)),
         },
-        Editing("folio.style.load") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => LoadAsync(ct) },
-        Prototype("folio.style.export") with { Surface = CommandSurface.Advanced, EnabledWhen = _ => Editor is not null, Execute = (_, ct) => ExportAsync(ct) },
+        Editing("folio.style.load") with { ReachesOutsideDocument = true, Surface = CommandSurface.Advanced, Execute = (_, ct) => LoadAsync(ct) },
+        Prototype("folio.style.export") with { ReachesOutsideDocument = true, Surface = CommandSurface.Advanced, EnabledWhen = _ => Editor is not null, Execute = (_, ct) => ExportAsync(ct) },
         .. _characterStyles.Select(CharacterStyle),
         Editing("folio.format.paintbrush") with
         {

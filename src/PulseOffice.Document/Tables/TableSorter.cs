@@ -6,6 +6,7 @@ public enum TableSortKind
 {
     Alphanumeric,
     Numeric,
+    Date,
 }
 
 public sealed record TableSortKey(int Column, bool Descending = false, TableSortKind Kind = TableSortKind.Alphanumeric);
@@ -13,6 +14,10 @@ public sealed record TableSortKey(int Column, bool Descending = false, TableSort
 public interface ITableSorter
 {
     IReadOnlyList<int> Order(IReadOnlyList<IReadOnlyList<string>> rows, IReadOnlyList<TableSortKey> keys, CultureInfo culture);
+
+    bool IsNumber(string text, CultureInfo culture);
+
+    bool IsDate(string text, CultureInfo culture);
 }
 
 public sealed class TableSorter : ITableSorter
@@ -41,10 +46,10 @@ public sealed class TableSorter : ITableSorter
 
     private int Compare(string a, string b, TableSortKind kind, StringComparer comparer, CultureInfo culture)
     {
-        if (kind == TableSortKind.Numeric)
+        if (kind != TableSortKind.Alphanumeric)
         {
-            var left = Number(a, culture);
-            var right = Number(b, culture);
+            var left = kind == TableSortKind.Date ? Date(a, culture) : Number(a, culture);
+            var right = kind == TableSortKind.Date ? Date(b, culture) : Number(b, culture);
             if (left is { } x && right is { } y) return x.CompareTo(y);
             if (left is not null) return -1;
             if (right is not null) return 1;
@@ -58,5 +63,14 @@ public sealed class TableSorter : ITableSorter
     private double? Number(string text, CultureInfo culture) =>
         double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, culture, out var value) ? value
         : double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var invariant) ? invariant
+        : null;
+
+    public bool IsNumber(string text, CultureInfo culture) => Number(text.Trim(), culture) is not null;
+
+    public bool IsDate(string text, CultureInfo culture) => Date(text.Trim(), culture) is not null;
+
+    private double? Date(string text, CultureInfo culture) =>
+        DateTime.TryParse(text, culture, DateTimeStyles.AllowWhiteSpaces, out var value) ? value.ToOADate()
+        : DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out var invariant) ? invariant.ToOADate()
         : null;
 }

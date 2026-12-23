@@ -119,7 +119,7 @@ public sealed class GoalSeekView : LedgerDialogView
         _solution.Text = probe.Solution is { } solution
             ? Kit.Texts.Format("goalSeek.found", probe.Variable, solution, probe.Reached ?? string.Empty)
             : probe.Problem is null ? Kit["status.analysis.noSolution"] : string.Empty;
-        Report(probe.Problem);
+        Report(probe.Problem, probe.Problem is null && (probe.Solvable || probe.Solution is not null));
     }
 }
 

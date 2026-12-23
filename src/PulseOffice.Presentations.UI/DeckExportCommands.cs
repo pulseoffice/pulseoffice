@@ -51,6 +51,7 @@ public sealed class DeckExportCommands(
         new()
         {
             Id = new CommandId(id),
+            ReachesOutsideDocument = true,
             Module = ModuleKind.Presentations,
             MenuPath = "file/export",
             RibbonPath = "file/export",

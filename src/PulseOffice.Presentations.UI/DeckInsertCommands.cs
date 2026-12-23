@@ -88,6 +88,7 @@ public sealed class DeckInsertCommands(
 
         Prototype("deck.insert.image") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
@@ -134,6 +135,7 @@ public sealed class DeckInsertCommands(
 
         Prototype("deck.insert.object") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,

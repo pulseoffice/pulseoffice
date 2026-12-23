@@ -15,7 +15,7 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
-internal sealed class DeckStageKeys(DeckViewState state, IDeckViewHost host, DeckTextEditing text, DeckShapeTextEditing shapes, DeckCanvasEditing canvasEditing, IDeckDrawingState drawing, ISlideKeyNavigation slideKeys, PulseOffice.UI.Controls.Services.IDocumentKeyScope keys, PulseOffice.UI.Controls.Shortcuts.TypingChordGuard chords, PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys nudges, IDeckTableKeys tableKeys, DeckTableCellEditor cellEditor)
+internal sealed class DeckStageKeys(DeckViewState state, IDeckViewHost host, DeckTextEditing text, DeckShapeTextEditing shapes, DeckCanvasEditing canvasEditing, IDeckDrawingState drawing, ISlideKeyNavigation slideKeys, PulseOffice.UI.Controls.Services.IDocumentKeyScope keys, PulseOffice.UI.Controls.Shortcuts.TypingChordGuard chords, PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys nudges, IDeckTableKeys tableKeys, DeckTableCellEditor cellEditor, ISlideObjectCycle objectCycle)
 {
     private static readonly PulseOffice.UI.Controls.Shapes.NudgeSteps TwipSteps = new(120, 15);
     private readonly DeckViewState _state = state;
@@ -82,6 +82,7 @@ internal sealed class DeckStageKeys(DeckViewState state, IDeckViewHost host, Dec
             e.Handled = true;
             return;
         }
+        if (CycleObjects(e)) return;
         if (_text.Editor is not null || _state.Current is null || _state.Selected is null) return;
         if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
         {
@@ -125,6 +126,18 @@ internal sealed class DeckStageKeys(DeckViewState state, IDeckViewHost host, Dec
 
         Nudge(ids, nudge);
         e.Handled = true;
+    }
+
+    private bool CycleObjects(KeyEventArgs e)
+    {
+        if (e.Key != Key.Tab || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift)) return false;
+        if (_text.Editor is not null || _shapes.Editor.IsEditing || _state.Current is not { } slide) return false;
+        if (_state.Selected is { } selected && _state.Options.TableCells is { } cells && cells.ElementId == selected.Id) return false;
+        if (objectCycle.Next(slide, _state.Selected?.Id, e.KeyModifiers == KeyModifiers.Shift) is not { } next) return false;
+        _canvas.EnsureSelected(next);
+        _canvas.Focus(NavigationMethod.Tab);
+        e.Handled = true;
+        return true;
     }
 
     public bool Nudge(PulseOffice.UI.Controls.Shapes.ObjectNudge nudge)

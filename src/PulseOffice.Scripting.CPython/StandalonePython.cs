@@ -41,11 +41,9 @@ public sealed class StandalonePythonCatalog(IHostSystem host) : IStandalonePytho
     public StandaloneAsset? Pick(string releaseJson, string? checksums)
     {
         using var document = JsonDocument.Parse(releaseJson);
-        if (!document.RootElement.TryGetProperty("assets", out var assets)) return null;
-
         var suffix = $"-{Triple}-install_only.tar.gz";
         var candidates = new List<StandaloneAsset>();
-        foreach (var asset in assets.EnumerateArray())
+        foreach (var asset in Assets(document.RootElement))
         {
             var name = Text(asset, "name");
             if (!name.StartsWith("cpython-", StringComparison.Ordinal) || !name.EndsWith(suffix, StringComparison.Ordinal)) continue;
@@ -56,7 +54,7 @@ public sealed class StandalonePythonCatalog(IHostSystem host) : IStandalonePytho
             if (Released(Text(asset, "browser_download_url")) is not { } download) continue;
             if (Checksum(checksums, name) is not { } sha256) continue;
             candidates.Add(new StandaloneAsset(name, download,
-                asset.TryGetProperty("size", out var size) && size.TryGetInt64(out var bytes) ? bytes : 0, version, sha256));
+                asset.TryGetProperty("size", out var size) && size.ValueKind == JsonValueKind.Number && size.TryGetInt64(out var bytes) ? bytes : 0, version, sha256));
         }
 
         return candidates
@@ -68,12 +66,16 @@ public sealed class StandalonePythonCatalog(IHostSystem host) : IStandalonePytho
     public string? ChecksumsAsset(string releaseJson)
     {
         using var document = JsonDocument.Parse(releaseJson);
-        if (!document.RootElement.TryGetProperty("assets", out var assets)) return null;
-        return assets.EnumerateArray()
+        return Assets(document.RootElement)
             .Where(asset => Text(asset, "name") == "SHA256SUMS")
             .Select(asset => Released(Text(asset, "browser_download_url"))?.AbsoluteUri)
             .FirstOrDefault(address => address is not null);
     }
+
+    private static IEnumerable<JsonElement> Assets(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object && root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array
+            ? assets.EnumerateArray().Where(asset => asset.ValueKind == JsonValueKind.Object)
+            : [];
 
     public Uri ReleaseDownloads { get; } = new("https://github.com/astral-sh/python-build-standalone/releases/download/");
 

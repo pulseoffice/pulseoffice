@@ -16,6 +16,7 @@ public sealed class FolioObjectLinkCommands(IActiveFolioContext context, IFolioO
         },
         Viewing("folio.object.hyperlink.open") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && objectLinks.Target(editor) is { } target && objectLinks.EffectiveLink(editor, target) is not null,
             Execute = (_, _) =>

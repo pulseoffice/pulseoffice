@@ -10,12 +10,12 @@ public sealed class Round359AgentConfirmationQueueTests
 {
     private sealed class HeldConfirmation : IAgentConfirmation
     {
-        public List<TaskCompletionSource<bool>> Open { get; } = [];
+        public System.Collections.Concurrent.ConcurrentQueue<TaskCompletionSource<bool>> Open { get; } = [];
 
         public Task<bool> ConfirmAsync(AgentConfirmationRequest request, CancellationToken ct)
         {
             var answer = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            Open.Add(answer);
+            Open.Enqueue(answer);
             return answer.Task;
         }
     }
@@ -45,14 +45,14 @@ public sealed class Round359AgentConfirmationQueueTests
         var tool = new ConfirmedTool();
 
         var first = invoker.InvokeAsync(tool, [], "test", CancellationToken.None);
-        var second = invoker.InvokeAsync(tool, [], "test", CancellationToken.None);
+        var second = invoker.InvokeAsync(tool, [], "other", CancellationToken.None);
         await Task.Yield();
 
         Assert.Single(confirmation.Open);
-        confirmation.Open[0].SetResult(true);
+        confirmation.Open.ElementAt(0).SetResult(true);
         Assert.False((await first).IsError);
         while (confirmation.Open.Count < 2) await Task.Yield();
-        confirmation.Open[1].SetResult(true);
+        confirmation.Open.ElementAt(1).SetResult(true);
         Assert.False((await second).IsError);
     }
 }

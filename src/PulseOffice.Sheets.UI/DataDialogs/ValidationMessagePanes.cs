@@ -87,15 +87,16 @@ public sealed class ValidationHelpPane : UserControl
 
 public sealed class ValidationErrorPane : UserControl
 {
-    private readonly LedgerDialogKit _kit;
+    private readonly IValidationAlertContents _contents;
     private readonly TextBlock _cardTitle;
     private readonly TextBlock _cardText;
     private readonly DockPanel _cardButtons;
     private readonly Border _card;
 
-    public ValidationErrorPane(LedgerDialogKit kit, ValidationAlert alert, string title, string message, bool show = true)
+    public ValidationErrorPane(LedgerDialogKit kit, IValidationAlertContents contents, ValidationAlert alert, string title, string message, bool show = true)
     {
-        _kit = kit ?? throw new ArgumentNullException(nameof(kit));
+        ArgumentNullException.ThrowIfNull(kit);
+        _contents = contents ?? throw new ArgumentNullException(nameof(contents));
         Alert = kit.Choices("validation.alert",
         [
             ("stop", "validation.alert.stop", "validation.alert.stop"),
@@ -158,29 +159,31 @@ public sealed class ValidationErrorPane : UserControl
 
     public string CardTitle => _cardTitle.Text ?? string.Empty;
 
+    public string CardText => _cardText.Text ?? string.Empty;
+
     private void Refresh()
     {
-        var chosen = Chosen;
-        var title = Title.Text ?? string.Empty;
-        var message = Message.Text ?? string.Empty;
-        _cardTitle.Text = title.Length > 0 ? title : _kit["validation.preview.defaultTitle"];
-        _cardText.Text = message.Length > 0 ? message : _kit["validation.preview.defaultError"];
+        var content = _contents.For(new DataValidation
+        {
+            Range = new Addressing.CellRange(default, default),
+            Alert = Chosen,
+            ErrorTitle = Title.Text,
+            ErrorMessage = Message.Text,
+        });
+        _cardTitle.Text = content.Title;
+        _cardText.Text = content.Message;
 
         _cardButtons.Children.Clear();
-        _cardButtons.Children.Add(CardButton("validation.button.cancel", primary: false, Dock.Left));
-        foreach (var (label, primary) in chosen switch
-        {
-            ValidationAlert.Warning => new[] { ("validation.button.no", true), ("validation.button.yes", false) },
-            ValidationAlert.Information => [("validation.button.ok", true)],
-            _ => [("validation.button.retry", true)],
-        })
-            _cardButtons.Children.Add(CardButton(label, primary, Dock.Right));
+        foreach (var choice in content.Choices.Where(choice => choice.IsCancel))
+            _cardButtons.Children.Add(CardButton(choice.Label, primary: false, Dock.Left));
+        foreach (var choice in content.Choices.Where(choice => !choice.IsCancel).Reverse())
+            _cardButtons.Children.Add(CardButton(choice.Label, choice.IsDefault, Dock.Right));
 
         _card.Opacity = ShowOnError.IsChecked == true ? 1 : 0.35;
         Alert.IsEnabled = Title.IsEnabled = Message.IsEnabled = ShowOnError.IsChecked == true;
     }
 
-    private Border CardButton(string key, bool primary, Dock side)
+    private Border CardButton(string label, bool primary, Dock side)
     {
         var button = new Border
         {
@@ -188,8 +191,8 @@ public sealed class ValidationErrorPane : UserControl
             Padding = new Thickness(8, 2),
             Margin = side == Dock.Left ? default : new Thickness(4, 0, 0, 0),
             Child = primary
-                ? new TextBlock { Text = _kit[key], Foreground = Brushes.White }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
-                : new TextBlock { Text = _kit[key] }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
+                ? new TextBlock { Text = label, Foreground = Brushes.White }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+                : new TextBlock { Text = label }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
         }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))
             .Themed(Border.BackgroundProperty, primary ? "PulseAccent" : Palette.Keys.SurfaceSunken)
             .Themed(Border.BorderBrushProperty, primary ? "PulseAccent" : Palette.Keys.Border);

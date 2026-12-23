@@ -21,6 +21,7 @@ public sealed class FolioEditor : IDisposable
     private readonly IPositionTracker _tracker;
     private readonly TrackedPosition _anchor;
     private readonly TrackedPosition _caret;
+    private readonly FolioCaretRefuge _refuge;
     private DocumentLayout? _layout;
     private DocumentLayout? _live;
     private int? _preeditCursor;
@@ -53,7 +54,8 @@ public sealed class FolioEditor : IDisposable
         _layout = layout;
         _unsettled = layout is not null;
         _tracker = services.Trackers.Create(document);
-        var first = new DocumentPosition(services.Order.StoryOf(document, FirstBodyParagraph().Id)[0].Id, 0);
+        _refuge = new FolioCaretRefuge(document, services);
+        var first = new DocumentPosition(services.Order.StoryOf(document, _refuge.FirstBodyParagraph().Id)[0].Id, 0);
         _anchor = _tracker.Track(first);
         _caret = _tracker.Track(first);
         document.Changed += OnDocumentChanged;
@@ -208,7 +210,7 @@ public sealed class FolioEditor : IDisposable
         };
         _caret.Position = paragraph is not null && _services.Order.Contains(Document, paragraph)
             ? new DocumentPosition(paragraph, 0)
-            : new DocumentPosition(FirstBodyParagraph().Id, 0);
+            : new DocumentPosition(_refuge.FirstBodyParagraph().Id, 0);
     }
 
     public void Refresh() => Notify();
@@ -785,15 +787,7 @@ public sealed class FolioEditor : IDisposable
 
     private ParagraphBlock Paragraph(string id) => _services.Stories.Find(Document, id).Paragraph;
 
-    private ParagraphBlock FirstBodyParagraph() =>
-        Document.Body.Blocks.OfType<ParagraphBlock>().FirstOrDefault() ?? _services.Stories.Paragraphs(Document).First();
-
-    private DocumentPosition Clamp(DocumentPosition position)
-    {
-        if (!_services.Order.Contains(Document, position.ParagraphId)) return new DocumentPosition(FirstBodyParagraph().Id, 0);
-        var length = Paragraph(position.ParagraphId).Length;
-        return position with { Offset = Math.Clamp(position.Offset, 0, length) };
-    }
+    private DocumentPosition Clamp(DocumentPosition position) => _refuge.Clamp(position);
 
     private void OnDocumentChanged(object? sender, EventArgs e)
     {
@@ -807,6 +801,7 @@ public sealed class FolioEditor : IDisposable
 
     private void Notify()
     {
+        _refuge.Note(Caret);
         _pending.Follow(Caret, HasSelection);
         Changed?.Invoke(this, EventArgs.Empty);
     }

@@ -213,7 +213,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             tableEdges ?? new PulseOffice.UI.Controls.Tables.TableEdgeChrome(texts));
         _stageKeys = new DeckStageKeys(_state, this, _text, _shapes, _canvasEditing, drawing, keyNavigation,
             keys ?? new PulseOffice.UI.Controls.Services.DocumentKeyScope(), _chords, nudges ?? new PulseOffice.UI.Controls.Shapes.ObjectNudgeKeys(),
-            tableKeys, cellEditor);
+            tableKeys, cellEditor, new SlideObjectCycle());
         _inspector = new DeckInspector(_state, this, _player, new PulseOffice.Presentations.UI.Motion.DeckElementNames(_state.Texts));
         _modes = new DeckModeViews(_state, this, renderer,
             new DeckMasterViews(_state, this, renderer, handoutLayout ?? new HandoutLayout(), masterSlides ?? new SlideFactory(), new DeckChoiceNames(_state.Texts),

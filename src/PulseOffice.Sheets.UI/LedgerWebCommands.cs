@@ -16,6 +16,7 @@ public sealed class LedgerWebCommands(
     [
         Prototype("ledger.image.externalEdit") with
         {
+            ReachesOutsideDocument = true,
             IconKey = "ledger.image.externalEdit",
             MenuPath = "format/image",
             ContextPaths = ["sheetobject/object"],

@@ -54,7 +54,6 @@ public static class DocumentsServiceCollectionExtensions
         services.AddSingleton<Fields.IFieldValueSource, Fields.ChapterFieldSource>();
         services.AddSingleton<Fields.IFieldValueSource, Fields.PageFieldSource>();
         services.AddSingleton<Fields.IFieldValueSource, Fields.ReferenceFieldSource>();
-        services.AddSingleton<Fields.IFieldValueSource, Fields.NoteReferenceFieldSource>();
         services.AddSingleton<Fields.IFieldValueSource, Fields.CitationFieldSource>();
         services.AddSingleton<Fields.IMergeRecords, Fields.MergeRecords>();
         services.AddSingleton<Fields.IMergeVariables, Fields.MergeVariables>();

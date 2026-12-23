@@ -42,7 +42,7 @@ public sealed class RecheckVLedgerTests
             Round206Scene.Fake<IDialogService>(), status, new SheetEditGuard(), Round206Scene.Fake<ISheetSortGate>(), Round206Scene.Fake<Dialogs.IValidationRules>(),
             new ValidationPlacement(), Round206Scene.Fake<Dialogs.ISheetReferenceSources>(), Round206Scene.Fake<Dialogs.ISheetReferenceReader>(),
             Round206Scene.Texts, null!, null!, Round206Scene.Fake<DataDialogs.ILedgerDialogProbes>(), Round206Scene.Fake<ISheetRangeFilters>(),
-            new Round206FixedOverwritePrompt(false), new AnsweringLivePanels(answers));
+            new Round206FixedOverwritePrompt(false), new AnsweringLivePanels(answers), null!);
 
         await commands.GetCommands().Single(command => command.Id.Value == "ledger.data.subtotals").Execute(null!, CancellationToken.None);
 

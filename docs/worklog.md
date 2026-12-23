@@ -19593,3 +19593,97 @@ The join run failed 49 tests. Causes and fixes:
   marks day-month dates without a year, and `CsvValueReader` keeps them as text.
 - Round 365's scriptable-command allow-list records only module content commands, so `CommandRecorderTests` uses real
   content ids instead of "a", "b", "c" (behaviour changed on purpose).
+
+## Round 366 (2026-12-23)
+Fixes of audit round 366 (Ledger).
+- **Budget templates (366-10)**: the difference style of all five budget templates had one `value()>0` map and a literal
+  minus in the default section, so negatives read "--17,50 €" and zero "-0,00 €". Each template now has a positive
+  (red, "+"), a negative (literal "-") and an unsigned zero style. Separately, `NumberFormat.ShowsMagnitude` treats a
+  plain second section after a lone `[>0]` or `[>=0]` first section as the negative section and shows the magnitude,
+  as the standard sections do, so foreign `[>0]"+"0;"-"0` codes no longer print a double minus; after any other
+  condition the sign stays.
+- **Dialog faults (366-2, 366-4)**: `LedgerDialogView` shows a fault text only after the user pressed a key or clicked
+  inside the dialog, or tried to confirm; a pristine dialog only disables its action. One rule for every Ledger dialog.
+- **Goal seek (366-1)**: when the search ends without a solution, Apply is disabled.
+- **Solver (366-3, 366-5)**: the empty constraint list says only that no constraint was added. The nonlinear engine
+  ends each search by projecting the point onto the violated constraint rows (minimal-norm correction from numeric
+  slopes, at most three passes, kept only when the excess falls), so kept values meet binding constraints exactly.
+  The status bar says "optimum" only for an optimal status, otherwise that a better solution may exist.
+- **Scenarios (366-6)**: the hint describes the real controls in five languages; a double click in any list panel runs
+  the source's default action (as Enter does), going to the range only when there is none.
+- **Validation (366-7, 366-8)**: the error-alert preview takes title, message and buttons from
+  `IValidationAlertContents`, the same source as the real alert; the duplicate preview keys were dropped. While an
+  alert waits for its answer the selection stays on the entered cell (`LedgerCellWriter.Write` says whether the entry
+  is settled).
+- **Conditional formats (366-9)**: the rules panel describes formulas (and formula operands) in the interface language.
+- Tests (written, not run): Round366ConditionalSignTests, Round366BudgetTemplateSignTests, Round366GoalSeekTests,
+  Round366HintTextsTests, Round366NonlinearBindingTests, Round366ListPanelDefaultActionTests,
+  Round366ConditionalDescriptionTests, LedgerEditorTests.Round366_an_invalid_entry_keeps_the_cell_while_its_alert_waits,
+  LedgerDataDialogsTests (preview defaults).
+## Round 367 (2026-12-23), Folio audit fixes
+
+- 367-1: a table cell whose paragraph already held its `=` formula field (read from DOCX) got a second, empty
+  `w:fldSimple` on save; `DocxCellFormulas.Write` now skips a cell that already carries a formula field.
+  `Round367CellFormulaFieldTests`.
+- 367-2: the shared table edge chrome (`TableEdgeChrome`, Folio and Deck) sat in the adorner layer with clipping off over
+  a host taller than the window, so its size handles of rows scrolled out of view were drawn over ruler, ribbon and title
+  bar. It now clips itself to the host's scroll viewer and follows scrolling. `Round367TableChromeClipTests`.
+- 367-3: table sort has a date key (`TableSortKind.Date`); the shared sort dialog offers a per-level key type
+  (`SortLevelsRequest.KeyTypes`), which Folio fills with Automatic, Text, Number and Date; automatic detects numbers,
+  then dates. Deck maps date columns of data tables to the date key. `Round367DateSortTests`.
+- 367-4: Merge cells is enabled only when the range holds more than one origin cell. `Round367MergeCellsTests`.
+- 367-5: the Special menu of the find field inserts regular-expression tokens (`\t`, `\n`, …) when Regular expression is
+  ticked (`FindSpecial.QueryForm`); the replacement field keeps the ^-codes it already understands.
+  `Round367RegexSpecialTests`.
+- 367-6: when the caret's paragraph disappears (undo of the row added by Tab), the caret goes to the end of the paragraph
+  that preceded it in reading order, not to the start of the document (`FolioCaretRefuge`). `Round367UndoAddedRowTests`.
+- 367-7: note references are evaluated by `ReferenceFieldSource` (the separate note source is gone): page and above/below
+  of the note's anchor are shown; DOCX writes `PAGEREF _RefNote… \h` and `NOTEREF … \p \h` and reads them back, ODT
+  already carried `text:reference-format`. Chapter is no longer offered for notes: Word has no chapter form of NOTEREF.
+  A chapter preview without headings is now empty instead of the paragraph text. `Round367NoteReferenceTests`,
+  `Round367NoteReferenceFormatTests`.
+- 367-8: word count always counts the body story (not the note the caret is in) and adds notes once when asked; lines
+  add the footnote areas' lines with notes (`IFolioWordCount`). `Round367WordCountNotesTests`.
+- 367-9, 367-10: the five letter templates carry a live long date field (`text:date`, per-language date style) instead of
+  "1 January 2027"; the Italian postcode placeholder is "00100" instead of "CAP". `Round367LetterTemplateTests`.
+- 367-11: HTML export resets paragraph and heading margins in the screen sheet (spacing set in the document still wins)
+  and writes paragraph line height. Our reader ignores screen-only sheets, so round trips are unchanged.
+  `Round367HtmlSpacingTests`.
+- 367-12: the palette icons of Open a template and Save as template come from aliases in `IconCatalog`.
+  `Round367TemplateIconTests`.
+## Round 368 (2026-12-23): Deck fixes (audit 368)
+- 368-1 (minor): the new-slide layout gallery drew empty placeholders as grey outlines only. `LayoutPreviews.Sample`
+  now fills empty text placeholders with their prompts so the master's title and body styles show, and the thumbnail
+  carries the deck's header/footer settings, drawn through `ThemePreview.Chrome`. Test: `Round368LayoutGalleryDesignTests`.
+- 368-2 (cosmetic): the status-bar zoom step buttons were "−"/"+" text at the small font; they are now `IconView`
+  glyphs (`InterfaceGlyphs.Minus`/`Plus`) like the zoom button beside them, in every module. Test: `Round368ZoomStepIconTests`.
+- 368-3 (medium): nothing on a slide could be selected without the mouse. `ISlideObjectCycle` (placeholders first, then
+  z-order, wrapping) lets Tab and Shift+Tab on the canvas select objects; Enter/F2 edit, Esc clears, F6 leaves the
+  region. The suspected stray undo came from Tab wrapping from Notes through the status bar to the ribbon's Undo button,
+  where Return undid the new slide; not a defect of its own. Test: `Round368SlideObjectCycleTests`.
+## Round 369 (2026-12-23) — cross-cutting fixes
+
+- 369-2, 369-4 (medium): the macro allow-list (`ScriptableCommandPolicy`) refused file, network and process commands by
+  matching substrings of their ids, which let `deck.insert.photoAlbum`, `deck.slide.saveBackground`,
+  `deck.slide.backgroundImage`, `folio.style.load`, `folio.insert.document`/`subdocument`, `folio.changes.compare`/`merge`,
+  `ledger.edit.compare`/`merge`, `ledger.image.svg`/`raster` and others through, and refused harmless ones such as
+  `deck.draw.point.close`. Restructured: `CommandDefinition.ReachesOutsideDocument` is declared by every command that
+  opens a file chooser, reads or writes another file, launches an external program or opens a link (imports, exports,
+  image insert/replace/save/external edit, packaged objects, media, links, compare and merge, mail merge, external data,
+  style load/export, content-control choice), and the policy refuses it; the substring list is gone, the id check keeps
+  only the module and content category. The command sweep now fails when a command that asks the file chooser is still
+  allowed to macros, and `Round369MacroFileAccessTests` checks the composed registry.
+- 369-3 (cosmetic): macro refusals were English `ArgumentException`s carrying ".NET (Parameter 'command')"; they are
+  now localized messages (`macro.command.*`, five languages) without a parameter suffix, and the macro editor's output
+  pane wraps long lines.
+- 369-1 (medium): an `update-state.json` whose root was not an object threw from `JsonUpdateStateStore.Load` on every
+  start, disabling update checks; a non-object root now reads as absent, and the next save heals the file.
+- 369-5 (minor): standalone Python release data of another shape (root, `assets` or entries not of the expected kind,
+  `size` not a number) threw `InvalidOperationException`; the catalog now offers nothing for it, and the engine's
+  provisioning also reports `InvalidOperationException` as a failed download.
+
+## Join of rounds 366-369: three failing tests (2026-12-23)
+
+- `Round359AgentConfirmationQueueTests`: round 365 withdraws a waiting confirmation when the same client repeats the same call, so the two identical calls of the test now meant "repeat" rather than "queue". The test now sends them from two clients, which is what it means to check. Its fake confirmation also kept requests in a plain `List`, filled from a thread-pool continuation while the test read it (a reader could see the new count before the item: the null reference); it is now a concurrent queue.
+- `Round369MacroFileAccessTests`: the test built `MacroEditorView` with an empty label table; the view's labels are a fixed set supplied by `MacroEditorLauncher`, so the test now supplies them as the other macro editor tests do. No view change.
+- `Round366NonlinearBindingTests`: the final tightening of the nonlinear solver projected onto violated constraints with a minimum-norm step that ignored the variable bounds; clamping a variable held at its bound undid part of the step and the pass stopped with a residual of about 1e-8. The step is now computed over an active set: variables the step would push past a bound are held and the step recomputed (`BoundedStep`), with up to six passes, so a binding linear constraint is met to rounding.

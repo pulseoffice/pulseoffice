@@ -35,7 +35,7 @@ public interface IConditionalRuleCatalog
 
     ConditionalRule Default(ConditionalRuleKind kind, Addressing.CellRange range);
 
-    string Describe(ConditionalRule rule, ITextCatalog texts);
+    string Describe(ConditionalRule rule, ITextCatalog texts, Func<string, string> shownFormula);
 }
 
 public sealed class ConditionalRuleCatalog : IConditionalRuleCatalog
@@ -138,20 +138,22 @@ public sealed class ConditionalRuleCatalog : IConditionalRuleCatalog
         };
     }
 
-    public string Describe(ConditionalRule rule, ITextCatalog texts)
+    public string Describe(ConditionalRule rule, ITextCatalog texts, Func<string, string> shownFormula)
     {
         ArgumentNullException.ThrowIfNull(rule);
         ArgumentNullException.ThrowIfNull(texts);
+        ArgumentNullException.ThrowIfNull(shownFormula);
         var kind = KindOf(rule);
-        var first = rule.Operands.Count > 0 ? rule.Operands[0] : string.Empty;
-        var second = rule.Operands.Count > 1 ? rule.Operands[1] : string.Empty;
+        string Shown(string operand) => operand.StartsWith('=') ? shownFormula(operand) : operand;
+        var first = rule.Operands.Count > 0 ? Shown(rule.Operands[0]) : string.Empty;
+        var second = rule.Operands.Count > 1 ? Shown(rule.Operands[1]) : string.Empty;
         var op = texts["condition.operator." + Camel(rule.Operator.ToString())];
         return kind switch
         {
             ConditionalRuleKind.DataBar => texts["conditional.kind.dataBar"],
             ConditionalRuleKind.ColorScale => texts.Format("conditional.describe.scale", rule.ScaleColors.Count),
             ConditionalRuleKind.IconSet => texts.Format("conditional.describe.icons", rule.IconCount),
-            ConditionalRuleKind.Formula => texts.Format("conditional.describe.formula", rule.Formula ?? string.Empty),
+            ConditionalRuleKind.Formula => texts.Format("conditional.describe.formula", rule.Formula is { Length: > 0 } formula ? shownFormula(formula) : string.Empty),
             ConditionalRuleKind.Date => op + " " + texts["condition.period." + Camel(rule.DatePeriod.ToString())],
             ConditionalRuleKind.Average when rule.StandardDeviations > 0 => op + " (" + texts.Format("condition.deviations.count", rule.StandardDeviations) + ")",
             _ when rule.Operator is ConditionOperator.Between or ConditionOperator.NotBetween =>

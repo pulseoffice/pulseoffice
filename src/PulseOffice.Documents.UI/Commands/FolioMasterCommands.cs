@@ -37,6 +37,7 @@ public sealed class FolioMasterCommands(
         new CommandDefinition
         {
             Id = new CommandId("folio.file.newMaster"),
+            ReachesOutsideDocument = true,
             Module = PulseOffice.Foundation.Modules.ModuleKind.Documents,
             Surface = CommandSurface.Advanced,
             Execute = (_, _) =>
@@ -62,16 +63,18 @@ public sealed class FolioMasterCommands(
                 return Task.CompletedTask;
             },
         },
-        Editing("folio.insert.document") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => InsertDocumentAsync(ct) },
-        Editing("folio.insert.subdocument") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => InsertSubdocumentAsync(ct) },
+        Editing("folio.insert.document") with { ReachesOutsideDocument = true, Surface = CommandSurface.Advanced, Execute = (_, ct) => InsertDocumentAsync(ct) },
+        Editing("folio.insert.subdocument") with { ReachesOutsideDocument = true, Surface = CommandSurface.Advanced, Execute = (_, ct) => InsertSubdocumentAsync(ct) },
         Editing("folio.edit.links") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && HasLinks(editor),
             Execute = (_, ct) => LinksAsync(ct),
         },
         Editing("folio.tools.updateLinks") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && (subdocuments.Linked(editor.Document).Count > 0 || ranges.Links(editor.Document).Count > 0),
             Execute = (_, ct) => UpdateLinksAsync(null, ct),

@@ -931,6 +931,25 @@ public sealed class LedgerEditorTests : IDisposable
         ErrorTitle = "Quantity",
     };
 
+    private sealed class PendingAlerts : IValidationAlertPrompt
+    {
+        public Task<ValidationAlertAnswer> AskAsync(DataValidation rule, CancellationToken ct) => new TaskCompletionSource<ValidationAlertAnswer>().Task;
+    }
+
+    [Fact]
+    public Task Round366_an_invalid_entry_keeps_the_cell_while_its_alert_waits() => Session.Dispatch(async () =>
+    {
+        await using var ledger = await Open();
+        ledger.Active.Validations.Add(OneToNine(ValidationAlert.Stop));
+        var view = (LedgerView)ledger.Service<PulseOffice.Shell.IDocumentWorkspace>().Active!.View;
+        view.ValidationAlerts = new PendingAlerts();
+        ledger.Select(0, 0, 0, 0);
+
+        ledger.Type("50");
+
+        Assert.Equal(new CellAddress(0, 0), ledger.Sheet.ActiveCell);
+    }, CancellationToken.None);
+
     [Theory]
     [InlineData(ValidationAlert.Warning, ValidationAlertAnswer.Accept, 50.0)]
     [InlineData(ValidationAlert.Information, ValidationAlertAnswer.Cancel, 0.0)]

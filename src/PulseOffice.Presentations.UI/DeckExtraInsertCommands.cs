@@ -27,7 +27,7 @@ public sealed class DeckExtraInsertCommands(
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Command("deck.insert.gallery", GalleryAsync),
-        Command("deck.insert.photoAlbum", PhotoAlbumAsync),
+        Command("deck.insert.photoAlbum", PhotoAlbumAsync) with { ReachesOutsideDocument = true },
         Command("deck.guide.insert", GuideAsync, edits: false),
     ];
 

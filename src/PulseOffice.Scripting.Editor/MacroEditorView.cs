@@ -148,6 +148,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
 
         _output.AcceptsReturn = true;
         _output.IsReadOnly = true;
+        _output.TextWrapping = Avalonia.Media.TextWrapping.Wrap;
         _output.FontFamily = _editor.FontFamily;
         _output.Sized(TextBox.FontSizeProperty, m => m.FontSizeSmall);
         _output.MinHeight = 110;

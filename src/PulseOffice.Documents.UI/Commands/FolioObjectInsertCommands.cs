@@ -73,8 +73,8 @@ public sealed class FolioObjectInsertCommands(
             },
         },
         Asynchronous("folio.insert.qrCode", QrAsync) with { Surface = CommandSurface.Advanced },
-        Asynchronous("folio.insert.media", ct => PackageAsync(PackagedObjectKind.Media, ct)),
-        Asynchronous("folio.insert.object", ct => PackageAsync(PackagedObjectKind.File, ct)) with { Surface = CommandSurface.Advanced },
+        Asynchronous("folio.insert.media", ct => PackageAsync(PackagedObjectKind.Media, ct)) with { ReachesOutsideDocument = true },
+        Asynchronous("folio.insert.object", ct => PackageAsync(PackagedObjectKind.File, ct)) with { ReachesOutsideDocument = true, Surface = CommandSurface.Advanced },
         Asynchronous("folio.insert.gallery", GalleryAsync) with { Surface = CommandSurface.Advanced },
         .. controls.All.Select(descriptor => Action(Insertion($"folio.form.insert.{Slug(descriptor.Kind)}") with
         {

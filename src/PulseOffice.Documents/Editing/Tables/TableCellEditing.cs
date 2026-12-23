@@ -21,7 +21,7 @@ public interface ITableCellEditing
 
 public sealed class TableCellEditing(ITableGrid grid, ITableCellFactory cells) : ITableCellEditing
 {
-    public bool CanMerge(TableSelection selection) => !selection.Range.IsSingleCell;
+    public bool CanMerge(TableSelection selection) => grid.Cells(selection.Table, selection.Range).Skip(1).Any();
 
     public DocumentEdit Merge(TextDocument document, UndoStack history, TableSelection selection)
     {

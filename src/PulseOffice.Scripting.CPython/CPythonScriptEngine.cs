@@ -104,7 +104,7 @@ public sealed class CPythonScriptEngine(
             {
                 runtime = await standalone.InstallAsync(consent, ct).ConfigureAwait(false);
             }
-            catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
+            catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException or System.Text.Json.JsonException)
             {
                 logger.LogError(ex, "The standalone Python could not be installed");
                 return false;

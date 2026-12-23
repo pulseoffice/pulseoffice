@@ -48,7 +48,7 @@ public sealed class ListPanel : UserControl
             _model.Select(_list.SelectedIndex);
             UpdateActions();
         };
-        _list.DoubleTapped += (_, _) => Launch(ListPanelActions.GoTo);
+        _list.DoubleTapped += (_, _) => Launch(source.DefaultAction is { } preferred && _model.CanAct(preferred) ? preferred : ListPanelActions.GoTo);
         _list.KeyDown += (_, e) =>
         {
             var action = e.Key switch

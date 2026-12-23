@@ -85,6 +85,8 @@ public sealed record CommandDefinition
 
     public bool RunsDocumentQueries { get; init; }
 
+    public bool ReachesOutsideDocument { get; init; }
+
     public bool AcceptsDoubleClick { get; init; }
 
     public bool ReportsFindings { get; init; }

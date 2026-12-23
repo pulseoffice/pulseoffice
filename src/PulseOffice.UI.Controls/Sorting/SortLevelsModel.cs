@@ -1,6 +1,6 @@
 namespace PulseOffice.UI.Controls.Sorting;
 
-public sealed record SortLevel(int Column, bool Descending = false, int CustomOrder = -1);
+public sealed record SortLevel(int Column, bool Descending = false, int CustomOrder = -1, int KeyType = 0);
 
 public sealed record SortLevelsRequest(string TitleKey, IReadOnlyList<string> Headers, IReadOnlyList<string> Letters)
 {
@@ -17,6 +17,8 @@ public sealed record SortLevelsRequest(string TitleKey, IReadOnlyList<string> He
     public bool OffersNatural { get; init; }
 
     public IReadOnlyList<string> CustomOrders { get; init; } = [];
+
+    public IReadOnlyList<string> KeyTypes { get; init; } = [];
 
     public IReadOnlyList<SortLevel> Initial { get; init; } = [];
 

@@ -24,12 +24,13 @@ public sealed class LedgerObjectFileCommands(
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Insert("ledger.insert.objectFile", ct => InsertAsync(PackagedObjectKind.File, ct)),
-        Insert("ledger.insert.media", ct => InsertAsync(PackagedObjectKind.Media, ct)),
-        Insert("ledger.tools.mediaPlayer", PlayerAsync) with { MenuPath = "tools/media", ForbiddenState = DocumentState.None },
+        Insert("ledger.insert.objectFile", ct => InsertAsync(PackagedObjectKind.File, ct)) with { ReachesOutsideDocument = true },
+        Insert("ledger.insert.media", ct => InsertAsync(PackagedObjectKind.Media, ct)) with { ReachesOutsideDocument = true },
+        Insert("ledger.tools.mediaPlayer", PlayerAsync) with { ReachesOutsideDocument = true, MenuPath = "tools/media", ForbiddenState = DocumentState.None },
 
         Prototype("ledger.object.openPackaged") with
         {
+            ReachesOutsideDocument = true,
             IconKey = "ledger.object.openPackaged",
             MenuPath = "insert/object",
             ContextPaths = ["sheetobject/object"],

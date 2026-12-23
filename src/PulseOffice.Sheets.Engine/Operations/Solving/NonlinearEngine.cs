@@ -96,8 +96,97 @@ internal sealed class NonlinearRelaxation(SolverProblem problem, SolverRun run) 
             if (function.Penalty >= 1e9 && !exact) break;
         }
 
+        current = Tightened(current, lower, upper);
         if (!Feasible(current)) return Repaired(current, lower, upper);
         return new RelaxedSolution(steady ? SolverStatus.Converged : SolverStatus.Optimal, current.Values, current.Cost, Sensitivity(function, current));
+    }
+
+    private SolverPoint Tightened(SolverPoint point, double[] lower, double[] upper)
+    {
+        for (var pass = 0; pass < 6; pass++)
+        {
+            var binding = Enumerable.Range(0, problem.Rows.Count)
+                .Where(index => problem.Rows[index].IsEquality ? point.Residuals[index] != 0 : point.Residuals[index] > 0)
+                .ToArray();
+            if (binding.Length == 0) return point;
+
+            if (BoundedStep(point, binding, lower, upper) is not { } step) return point;
+            var moved = problem.Evaluate(problem.Clamped([.. point.Values.Select((value, index) => value + step[index])], lower, upper));
+            if (!moved.IsValid || Excess(moved) >= Excess(point)) return point;
+            point = moved;
+        }
+
+        return point;
+    }
+
+    private double[]? BoundedStep(SolverPoint point, int[] binding, double[] lower, double[] upper)
+    {
+        var slopes = binding.Select(index => Slope(point, index)).ToArray();
+        var wanted = binding.Select(index => -point.Residuals[index]).ToArray();
+        var held = new bool[point.Values.Length];
+        for (var attempt = 0; attempt <= held.Length; attempt++)
+        {
+            var free = slopes.Select(slope => slope.Select((value, index) => held[index] ? 0 : value).ToArray()).ToArray();
+            if (Corrected(free, wanted) is not { } step) return null;
+            var blocked = Enumerable.Range(0, step.Length)
+                .Where(index => !held[index] && (step[index] < 0 && point.Values[index] + step[index] < lower[index] || step[index] > 0 && point.Values[index] + step[index] > upper[index]))
+                .ToArray();
+            if (blocked.Length == 0) return step;
+            foreach (var index in blocked) held[index] = true;
+        }
+
+        return null;
+    }
+
+    private double Excess(SolverPoint point) => problem.Rows
+        .Select((row, index) => row.IsEquality ? Math.Abs(point.Residuals[index]) : Math.Max(point.Residuals[index], 0))
+        .DefaultIfEmpty().Max();
+
+    private double[] Slope(SolverPoint point, int row)
+    {
+        var slope = new double[point.Values.Length];
+        for (var index = 0; index < slope.Length; index++)
+        {
+            var nudge = 1e-6 * (1 + Math.Abs(point.Values[index]));
+            var shifted = (double[])point.Values.Clone();
+            shifted[index] += nudge;
+            var after = problem.Evaluate(shifted);
+            if (!after.IsValid) return slope;
+            slope[index] = (after.Residuals[row] - point.Residuals[row]) / nudge;
+        }
+
+        return slope;
+    }
+
+    private double[]? Corrected(double[][] slopes, double[] wanted)
+    {
+        var count = slopes.Length;
+        var system = new double[count][];
+        for (var row = 0; row < count; row++)
+        {
+            system[row] = new double[count + 1];
+            for (var column = 0; column < count; column++) system[row][column] = Dot(slopes[row], slopes[column]);
+            system[row][count] = wanted[row];
+        }
+
+        for (var pivot = 0; pivot < count; pivot++)
+        {
+            var best = Enumerable.Range(pivot, count - pivot).MaxBy(row => Math.Abs(system[row][pivot]));
+            if (Math.Abs(system[best][pivot]) < 1e-12) return null;
+            (system[pivot], system[best]) = (system[best], system[pivot]);
+            for (var row = 0; row < count; row++)
+            {
+                if (row == pivot) continue;
+                var factor = system[row][pivot] / system[pivot][pivot];
+                for (var column = pivot; column <= count; column++) system[row][column] -= factor * system[pivot][column];
+            }
+        }
+
+        var weights = Enumerable.Range(0, count).Select(row => system[row][count] / system[row][row]).ToArray();
+        var step = new double[slopes[0].Length];
+        for (var row = 0; row < count; row++)
+            for (var index = 0; index < step.Length; index++) step[index] += weights[row] * slopes[row][index];
+        return step;
     }
 
     private RelaxedSolution Repaired(SolverPoint current, double[] lower, double[] upper)

@@ -84,11 +84,13 @@ public sealed class ThemePreview(ISlideRenderer renderer, Slide slide, SlideSize
         var height = width * ratio;
         if (width <= 0 || height <= 0) return;
         var target = new Rect((Bounds.Width - width) / 2, (Bounds.Height - height) / 2, width, height);
-        renderer.Render(context, slide, size, target, theme, master, _palette);
+        renderer.Render(context, slide, size, target, theme, master, _palette, chrome: Chrome);
         if (OutlinesPlaceholders) Outline(context, target);
     }
 
     public bool OutlinesPlaceholders { get; init; }
+
+    public SlideChrome Chrome { get; init; }
 
     private void Outline(DrawingContext context, Rect target)
     {

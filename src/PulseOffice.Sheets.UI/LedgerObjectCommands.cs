@@ -52,6 +52,7 @@ public sealed class LedgerObjectCommands(
         },
         Prototype("ledger.object.hyperlink.open") with
         {
+            ReachesOutsideDocument = true,
             MenuPath = "insert/link",
             ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,

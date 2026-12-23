@@ -120,7 +120,8 @@ public sealed class LedgerConditionCommands : LedgerCommandSet, IConditionalRule
         if (_panels.Store.Sheet is null) return;
         _panels.Panel.Register(new SidePanelPage(RulesPageKey, () =>
         {
-            _shown = new ConditionalRulesPanel(_panels.Store, () => Context.Selection, this, _editors, _texts);
+            _shown = new ConditionalRulesPanel(_panels.Store, () => Context.Selection, this, _editors, _texts,
+                canonical => _formulas.ToDisplay(canonical, _texts.Language.ToCode()));
             return _shown;
         }));
         _panels.Panel.Show(RulesPageKey);

@@ -165,7 +165,7 @@ public sealed class FolioFieldsModel
     {
         ArgumentNullException.ThrowIfNull(kind);
         var notes = kind.Kind is ReferenceTargetKind.Footnotes or ReferenceTargetKind.Endnotes;
-        var formats = notes ? _formats.Where(entry => entry.Format is ReferenceFormats.Text or ReferenceFormats.Page or ReferenceFormats.Direction or ReferenceFormats.Chapter) : _formats;
+        var formats = notes ? _formats.Where(entry => entry.Format is ReferenceFormats.Text or ReferenceFormats.Page or ReferenceFormats.Direction) : _formats;
         if (kind.Kind != ReferenceTargetKind.Captions) formats = formats.Where(entry => entry.Format is not (ReferenceFormats.Caption or ReferenceFormats.Category or ReferenceFormats.Value));
         return [.. formats];
     }
@@ -184,7 +184,6 @@ public sealed class FolioFieldsModel
             {
                 ReferenceFormats.Page => id is not null && SafeFacts()?.PageOf(id) is { } page ? page : "1",
                 ReferenceFormats.Direction => Direction(id),
-                ReferenceFormats.Chapter when id is not null && Block(id) is { } holder => Flat(_services.Updater.PreviewReference(_editor.Document, holder, format, Request(), _editor.Caret)),
                 _ => noteNumber,
             };
         }

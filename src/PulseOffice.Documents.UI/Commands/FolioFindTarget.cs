@@ -32,18 +32,18 @@ public sealed class FolioFindTarget(
 
     public IReadOnlyList<FindSpecial> Specials { get; } =
     [
-        new("folio.find.special.tab", "^t"),
-        new("folio.find.special.paragraph", "^p"),
-        new("folio.find.special.lineBreak", "^l"),
-        new("folio.find.special.pageBreak", "^m"),
-        new("folio.find.special.nonBreakingSpace", "^s"),
-        new("folio.find.special.nonBreakingHyphen", "^~"),
-        new("folio.find.special.optionalHyphen", "^-"),
-        new("folio.find.special.caret", "^^"),
-        new("folio.find.special.anyCharacter", "^?", InReplacement: false),
-        new("folio.find.special.anyDigit", "^#", InReplacement: false),
-        new("folio.find.special.anyLetter", "^$", InReplacement: false),
-        new("folio.find.special.whiteSpace", "^w", InReplacement: false),
+        new("folio.find.special.tab", "^t", QueryForm: new(Regex, "\\t")),
+        new("folio.find.special.paragraph", "^p", QueryForm: new(Regex, "\\n")),
+        new("folio.find.special.lineBreak", "^l", QueryForm: new(Regex, "\\u2028")),
+        new("folio.find.special.pageBreak", "^m", QueryForm: new(Regex, "\\f")),
+        new("folio.find.special.nonBreakingSpace", "^s", QueryForm: new(Regex, "\\u00A0")),
+        new("folio.find.special.nonBreakingHyphen", "^~", QueryForm: new(Regex, "\\u2011")),
+        new("folio.find.special.optionalHyphen", "^-", QueryForm: new(Regex, "\\u00AD")),
+        new("folio.find.special.caret", "^^", QueryForm: new(Regex, "\\^")),
+        new("folio.find.special.anyCharacter", "^?", InReplacement: false, QueryForm: new(Regex, "[^\\n\\f\\u000E\\u001D]")),
+        new("folio.find.special.anyDigit", "^#", InReplacement: false, QueryForm: new(Regex, "[0-9]")),
+        new("folio.find.special.anyLetter", "^$", InReplacement: false, QueryForm: new(Regex, "\\p{L}")),
+        new("folio.find.special.whiteSpace", "^w", InReplacement: false, QueryForm: new(Regex, "[ \\t\\u00A0]+")),
         new("folio.find.special.found", "^&", InQuery: false),
     ];
 

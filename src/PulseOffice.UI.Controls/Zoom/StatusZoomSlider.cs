@@ -3,6 +3,8 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using PulseOffice.Localization;
+using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Zoom;
@@ -44,8 +46,8 @@ public sealed class StatusZoomSlider : StackPanel
             ZoomRequested?.Invoke(this, Math.Round(PercentAt(_slider.Value)));
         };
 
-        _out = StepButton("−", -Step);
-        _in = StepButton("+", Step);
+        _out = StepButton(InterfaceGlyphs.Minus, -Step);
+        _in = StepButton(InterfaceGlyphs.Plus, Step);
         Children.Add(_out);
         Children.Add(_slider);
         Children.Add(_in);
@@ -109,17 +111,17 @@ public sealed class StatusZoomSlider : StackPanel
         ? _minimum + (Middle - _minimum) * position * 2
         : Middle + (_maximum - Middle) * (position - 0.5) * 2;
 
-    private Button StepButton(string glyph, double delta)
+    private Button StepButton(IconGeometry glyph, double delta)
     {
         var button = new Button
         {
-            Content = glyph,
+            Content = new IconView(glyph, m => m.IconSize - 4) { VerticalAlignment = VerticalAlignment.Center }
+                .Themed(IconView.ForegroundProperty, Palette.Keys.TextSecondary),
             Padding = new Thickness(4, 0),
             MinHeight = 0,
             VerticalAlignment = VerticalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
         }
-            .Sized(Button.FontSizeProperty, m => m.FontSizeSmall)
             .Sized(Button.HeightProperty, m => Math.Max(16, m.StatusBarHeight - 4));
         button.Classes.Add("ribbon");
         button.Click += (_, _) => StepBy(delta);

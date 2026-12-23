@@ -12,6 +12,7 @@ public sealed class LedgerLinkCommands(
     [
         Prototype("ledger.cell.hyperlink.open") with
         {
+            ReachesOutsideDocument = true,
             MenuPath = "insert/link",
             ContextPaths = ["cell/notes"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,

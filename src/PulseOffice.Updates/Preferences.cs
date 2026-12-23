@@ -45,6 +45,7 @@ public sealed class JsonUpdateStateStore(IUserDataPaths paths) : IUpdateStateSto
             if (!File.Exists(path) || new FileInfo(path).Length > 4096) return new UpdateState(null, null);
             using var document = JsonDocument.Parse(File.ReadAllText(path));
             var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return new UpdateState(null, null);
             DateTimeOffset? last = root.TryGetProperty("lastCheck", out var check) && check.ValueKind == JsonValueKind.String
                 && DateTimeOffset.TryParse(check.GetString(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var parsed)
                 ? parsed : null;
