@@ -156,7 +156,7 @@ internal sealed class OdtStylesWriter(
             properties.Add(new XAttribute(Pt + "gutter", measure.Length(page.Gutter)), page.GutterAtTop ? new XAttribute(Pt + "gutter-at-top", "true") : null);
         if (page.Background is { } background) properties.Add(new XAttribute(Fo + "background-color", measure.Fill(background)));
         if (page.Borders is { } box) borders.Write(properties, box);
-        if (page.Columns.Count > 1 || page.Columns.Separator) properties.Add(columns.Write(page.Columns));
+        if (page.Columns.Count > 1 || page.Columns.Separator) properties.Add(columns.Write(page.Columns, new PulseOffice.Foundation.Units.Twip(Math.Max(0, page.Width.Value - page.BoundMargins.Left.Value - page.Margins.Right.Value))));
         grids.Write(properties, page);
         properties.Add(new XElement(Style + "footnote-sep",
             new XAttribute(Style + "width", measure.Points(separator.Thickness)),

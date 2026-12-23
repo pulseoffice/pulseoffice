@@ -20,7 +20,7 @@ public sealed class DeckMasterCommands(
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Command("deck.master.new", _ => true, NewAsync),
-        Command("deck.master.delete", t => t.Deck.Masters.Count > 1, DeleteAsync),
+        Command("deck.master.delete", t => t.Deck.Masters.Count > 1, DeleteAsync) with { Irreversible = true },
         Command("deck.master.change", _ => true, ChangeAsync),
         Command("deck.master.elements", _ => true, ElementsAsync),
     ];

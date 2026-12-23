@@ -47,6 +47,7 @@ public sealed class DocxParagraphCodec(DocxValues values, DocxBorders boxes, Doc
             yield return new W.NumberingProperties(
                 new W.NumberingLevelReference { Val = Math.Clamp(extras.ListLevel, 0, DocxNumberingCodec.WordLevels - 1) },
                 new W.NumberingId { Val = listId });
+        if (properties.NumberLines is { } numberLines) yield return new W.SuppressLineNumbers { Val = !numberLines };
         if (properties.Borders is { } borders) yield return boxes.Write(new W.ParagraphBorders(), borders);
         if (properties.Fill is { } fill) yield return shading.Write(fill);
         if (properties.TabStops is { Count: > 0 } || extras.ClearedTabs.Count > 0)
@@ -88,6 +89,7 @@ public sealed class DocxParagraphCodec(DocxValues values, DocxBorders boxes, Doc
             Indent = hanging is { } h ? -h : first,
             KeepWithNext = values.Flag(container.GetFirstChild<W.KeepNext>()),
             KeepTogether = values.Flag(container.GetFirstChild<W.KeepLines>()),
+            NumberLines = values.Flag(container.GetFirstChild<W.SuppressLineNumbers>()) is { } suppressed ? !suppressed : null,
             PageBreakBefore = values.Flag(container.GetFirstChild<W.PageBreakBefore>()),
             Widows = widow is null ? null : widow.Value ? 2 : 0,
             Orphans = widow is null ? null : widow.Value ? 2 : 0,

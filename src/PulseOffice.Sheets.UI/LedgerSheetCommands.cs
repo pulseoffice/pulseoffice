@@ -58,6 +58,7 @@ public sealed class LedgerSheetCommands(
         Sheet("ledger.worksheet.delete", ContextPath, DeleteChange,
             _ => Context.Workbook is { } workbook && tabs.CanDelete(workbook, Context.SheetIndex)) with
         {
+            Irreversible = true,
             Execute = (_, ct) => DeleteAsync(ct),
         },
 

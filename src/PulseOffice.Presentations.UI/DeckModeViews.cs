@@ -130,6 +130,7 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
         {
             if (_modeNotesSlide is { } slide && _deck.Slides.Contains(slide)) _actions.SetNotes(slide, pane.Field.Text);
         };
+        pane.Engaged += (_, _) => _host.Reannounce();
         _modeNotes = pane;
 
         var grid = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };

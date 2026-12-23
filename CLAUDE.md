@@ -277,7 +277,8 @@ Central package management in `Directory.Packages.props`: **versions are never w
     `OutsideHistory`, and the workspace still shows the same document), it undoes back to the prepared point and compares
     a content fingerprint with the one taken before the command, then redoes and compares with the one after it; a
     difference fails with command, context and the first differing text of each package part. The fingerprint is the
-    module's native ODF writer into memory: every package part except `settings.xml` (view state) and `Thumbnails/`, with
+    module's native ODF writer into memory: every package part except `settings.xml` (view state) and `Thumbnails/` (and
+    their lines in `META-INF/manifest.xml`, since 2026-12-23: the sheet cursor makes `settings.xml` come and go), with
     the volatile dates removed from `meta.xml`. Commands that do not go through the history (view, dialogs, files, print,
     export) are skipped by that same test, not by a list; there is no per-command exception.
 

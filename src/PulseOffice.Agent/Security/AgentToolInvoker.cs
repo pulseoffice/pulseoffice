@@ -36,8 +36,7 @@ public sealed class AgentToolInvoker(
         {
             Record(client, tool, AgentOperationOutcome.Refused, $"requires {tool.Access}, allowed {preferences.Level}");
             return AgentToolResult.Failure(
-                $"The tool '{tool.Name}' needs the '{tool.Access.ToString().ToLowerInvariant()}' permission, " +
-                $"but PulseOffice allows only '{preferences.Level.ToString().ToLowerInvariant()}'. The user can raise it in Settings > Agent.");
+                AgentLevelRefusal.For($"The tool '{tool.Name}'", tool.Access, preferences.Level));
         }
 
         var parsed = new AgentArguments(arguments);

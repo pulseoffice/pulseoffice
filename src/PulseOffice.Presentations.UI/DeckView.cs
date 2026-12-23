@@ -175,6 +175,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _comments = new DeckCommentInPlace(_state, _canvas);
         var text = new DeckTextServices(composer, caretGeometry, plainPositions, editing, splice, word, focus);
         _notes = new DeckNotesSync(_state, actions, _options, new DeckNotesPane(texts, text.Field, 90, 220) { IsVisible = false });
+        _notes.Pane.Engaged += (_, _) => Reannounce();
         if (linkTips is not null)
         {
             _canvas.PointerMoved += (_, e) => linkTips.Show(_canvas, linkTips.At(_canvas, e.GetPosition(_canvas)));
@@ -405,19 +406,16 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         }, Avalonia.Threading.DispatcherPriority.Loaded);
     }
 
-    private void OnSelectedChanged(object? sender, EventArgs e) => PublishSelection();
+    private void OnSelectedChanged(object? sender, EventArgs e)
+    {
+        PublishSelection();
+        _inspector.FollowSelection(_state.Selected);
+    }
 
     private void OnFindHighlightsChanged(object? sender, EventArgs e) => ApplyFindHighlights();
 
-    private void ApplyFindHighlights()
-    {
-        if (FindHighlights is not { } highlights || highlights.QueryOf(_deck) is not { } query)
-        {
-            _canvas.Found = null;
-            return;
-        }
-        _canvas.Found = text => highlights.SpansIn(query, text);
-    }
+    private void ApplyFindHighlights() =>
+        _canvas.Found = FindHighlights is { } highlights && highlights.QueryOf(_deck) is { } query ? text => highlights.SpansIn(query, text) : null;
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {

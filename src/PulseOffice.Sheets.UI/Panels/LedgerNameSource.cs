@@ -20,7 +20,7 @@ public sealed class LedgerNameSource(
     ISheetRangeReferences ranges,
     IDefinedNameRenaming renaming,
     PulseOffice.Sheets.Engine.Localization.IFormulaLocalization localization,
-    PulseOffice.Sheets.Engine.Parsing.IFormulaExpressionParser parser) : LedgerListSource(context)
+    PulseOffice.Sheets.Engine.Parsing.IFormulaExpressionParser parser) : LedgerListSource(context), INameBoxDefinition
 {
     public override string Name => texts["panel.names.title"];
 
@@ -39,6 +39,24 @@ public sealed class LedgerNameSource(
 
     public Task DefineAsync(CancellationToken ct) =>
         Context.Workbook is { } workbook ? ActAsync(workbook, ListPanelActions.New, null, ct) : Task.CompletedTask;
+
+    public bool Define(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        if (Context.Workbook is not { } workbook) return false;
+        var entered = name.Trim();
+        if (!rules.IsValid(entered))
+        {
+            status.Report(texts.Format("names.invalid", entered), NotificationSeverity.Error);
+            return false;
+        }
+        if (workbook.FindName(entered) is not null) return false;
+        var selection = Context.Selection;
+        var expression = new Engine.Parsing.SheetNameQuoting().Qualified(workbook.Sheets[Context.SheetIndex].Name,
+            selection.IsSingleCell ? selection.Start.ToA1(true, true) : $"{selection.Start.ToA1(true, true)}:{selection.End.ToA1(true, true)}");
+        Apply(workbook, null, new DefinedName(entered, expression), texts["names.define.heading"]);
+        return true;
+    }
 
     protected override bool CanAct(Workbook workbook, string action, ListPanelRow? row) => action == ListPanelActions.New || Find(workbook, row) is not null;
 

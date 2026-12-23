@@ -15,6 +15,8 @@ public sealed class GeometryReplay : IGeometryReplay
 {
     private const double Flat = 1e-6;
 
+    private const double OneTwip = 0.05;
+
     public Action<IPageCanvas>? Replay(GeometryDrawing drawing, Matrix transform, double opacity)
     {
         ArgumentNullException.ThrowIfNull(drawing);
@@ -30,21 +32,28 @@ public sealed class GeometryReplay : IGeometryReplay
             if (stroke is not { } colour) return _ => { };
             var from = segment.Start.Transform(transform);
             var to = segment.End.Transform(transform);
-            return canvas => canvas.DrawLine(Point(from), Point(to), colour.Colour, Twip.FromPoints(thickness));
+            if (colour.Alpha >= 1) return canvas => canvas.DrawLine(Point(from), Point(to), colour.Colour, Twip.FromPoints(thickness));
+            return Painted([new Figure([from, to], false, false, [])], null, colour, thickness);
         }
 
         if (Figures(drawing.Geometry, transform) is not { Count: > 0 } figures) return null;
+        return Painted(figures, fill, stroke, thickness);
+    }
+
+    private Action<IPageCanvas> Painted(IReadOnlyList<Figure> figures, SolidColour? fill, SolidColour? stroke, double thickness)
+    {
         var points = figures.SelectMany(figure => figure.Points).ToList();
         var left = points.Min(point => point.X);
         var top = points.Min(point => point.Y);
-        var width = Math.Max(Flat, points.Max(point => point.X) - left);
-        var height = Math.Max(Flat, points.Max(point => point.Y) - top);
+        var width = Math.Max(OneTwip, points.Max(point => point.X) - left);
+        var height = Math.Max(OneTwip, points.Max(point => point.Y) - top);
         var outline = new ShapeOutline([.. figures.Select(figure => Normalised(figure, left, top, width, height, fill is not null))]);
         var path = new PrintPath(outline, new DocumentRect(Twip.FromPoints(left), Twip.FromPoints(top), Twip.FromPoints(width), Twip.FromPoints(height)))
         {
             Fill = fill?.Colour,
             FillOpacity = fill?.Alpha ?? 1,
             Stroke = stroke?.Colour,
+            StrokeOpacity = stroke?.Alpha ?? 1,
             StrokeWidth = Twip.FromPoints(stroke is null ? 0 : thickness),
         };
         return canvas => canvas.DrawPath(path);

@@ -144,6 +144,16 @@ internal sealed class OdpMasterReader(IMasterFactory masters, ISlideLayoutRegist
         return standard with { Layouts = [.. standard.Layouts.Select(layout => byKind[layout.Kind])] };
     }
 
+    public PlaceholderTemplate Seeded(XDocument? styles, string styleName, PlaceholderTemplate placeholder, Theme theme)
+    {
+        ArgumentNullException.ThrowIfNull(placeholder);
+        var style = styles?.Root?.Element(Office + "styles")?.Elements(Style + "style")
+            .FirstOrDefault(s => (string?)s.Attribute(Style + "family") == "presentation" && (string?)s.Attribute(Style + "name") == styleName);
+        return style is null
+            ? placeholder
+            : placeholder with { Seed = Seed(style, placeholder.Seed, theme), Frame = frames.Read(style).ToFrame(placeholder.Frame) };
+    }
+
     public SlideSize Size(XDocument? styles)
     {
         if (styles?.Root is not { } root) return SlideSize.Widescreen;

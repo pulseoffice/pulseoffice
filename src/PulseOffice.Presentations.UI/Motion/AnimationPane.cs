@@ -25,12 +25,13 @@ public sealed record AnimationPaneServices(
     IAnimationPresetRegistry Presets,
     IAnimationTimeline Timeline,
     IAnimationOrdering Ordering,
-    IAnimationPresetPreview Preview,
+    IAnimationMotions Preview,
     IAnimationLooks Looks,
     IMeasureUnits Units,
     IIconCatalog Icons,
     ITextCatalog Texts,
     IGalleryNavigator Navigator,
+    PulseOffice.Presentations.UI.Rendering.IRevealClipGeometry Clips,
     IAnimationSubtypeTable? Subtypes = null,
     ITextIterationReveal? Iteration = null,
     IFileDialogService? Files = null,
@@ -163,6 +164,16 @@ public sealed class AnimationPane : UserControl
         }
 
         _options.Content = view.Rows.FirstOrDefault(row => row.Effect.Id == _selectedId)?.Effect is { } selected ? _optionsBuilder.Build(selected) : null;
+    }
+
+    public void Follow(string? elementId)
+    {
+        if (elementId is null) return;
+        var effects = Effects;
+        if (effects.Any(effect => effect.Id == _selectedId && effect.TargetId == elementId)) return;
+        if (effects.FirstOrDefault(effect => effect.TargetId == elementId) is not { } first) return;
+        _selectedId = first.Id;
+        Refresh();
     }
 
     public void Select(string id)
@@ -370,7 +381,7 @@ public sealed class AnimationPane : UserControl
                 new AnimationPresetChoice(category, preset), _services.Looks.PresetName(preset), _services.Looks.CategoryName(category), preset))).ToList();
         var gallery = new ThumbnailGallery<AnimationPresetChoice>(
             items,
-            new AnimationPresetPainter(_services.Preview, _services.Looks, _services.Icons),
+            new AnimationPresetPainter(_services.Preview, _services.Clips, _services.Looks, _services.Icons),
             _services.Navigator,
             new ThumbnailGalleryOptions
             {

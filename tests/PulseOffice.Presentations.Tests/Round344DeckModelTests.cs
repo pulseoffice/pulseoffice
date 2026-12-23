@@ -56,10 +56,10 @@ public sealed class Round344DeckModelTests
     [Fact]
     public void Exit_and_path_tiles_rest_on_a_visible_centred_frame()
     {
-        var preview = new AnimationPresetPreview();
+        var preview = new AnimationMotions();
 
         Assert.Equal(1, preview.Resting(AnimationCategory.Exit, "fly-out").Opacity, 3);
-        Assert.Equal(PresetPreviewFrame.Rest, preview.Resting(AnimationCategory.MotionPath, "line"));
+        Assert.Equal(MotionFrame.Rest, preview.Resting(AnimationCategory.MotionPath, "line"));
         Assert.Equal(1, preview.Resting(AnimationCategory.Entrance, "fade").Opacity, 3);
     }
 

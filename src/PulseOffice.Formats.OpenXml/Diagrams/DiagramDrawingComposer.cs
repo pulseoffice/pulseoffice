@@ -74,6 +74,11 @@ internal sealed class DiagramDrawingComposer
         {
             var geometry = Geometry(box);
             if (box.Bounds.Width <= 0 || box.Bounds.Height <= 0) continue;
+            if (box.IsConnector && box.Path is { Count: > 1 } path)
+            {
+                shapes.Add(Line(box, path, styles));
+                continue;
+            }
             if (geometry is null && !box.HasText) continue;
             shapes.Add(Shape(box, geometry, styles));
         }
@@ -117,6 +122,29 @@ internal sealed class DiagramDrawingComposer
         if (box.HasText) shape.Add(Body(box, styles));
         return shape;
     }
+
+    private XElement Line(DiagramBox box, IReadOnlyList<(double X, double Y)> path, DiagramStyleSheet styles)
+    {
+        var bounds = box.Bounds;
+        var points = new XElement(Drawing + "path", new XAttribute("w", Emu(bounds.Width)), new XAttribute("h", Emu(bounds.Height)), new XAttribute("fill", "none"),
+            new XElement(Drawing + "moveTo", Point(path[0])),
+            path.Skip(1).Select(point => new XElement(Drawing + "lnTo", Point(point))));
+        var stroke = styles.Line(box) ?? new XElement(Drawing + "schemeClr", new XAttribute("val", "tx1"));
+        return new XElement(Shapes + "sp", new XAttribute("modelId", box.Point.Id),
+            new XElement(Shapes + "nvSpPr", new XElement(Shapes + "cNvPr", new XAttribute("id", "0"), new XAttribute("name", string.Empty)), new XElement(Shapes + "cNvSpPr")),
+            new XElement(Shapes + "spPr",
+                new XElement(Drawing + "xfrm",
+                    new XElement(Drawing + "off", new XAttribute("x", Emu(bounds.X)), new XAttribute("y", Emu(bounds.Y))),
+                    new XElement(Drawing + "ext", new XAttribute("cx", Emu(bounds.Width)), new XAttribute("cy", Emu(bounds.Height)))),
+                new XElement(Drawing + "custGeom", new XElement(Drawing + "avLst"), new XElement(Drawing + "gdLst"), new XElement(Drawing + "ahLst"),
+                    new XElement(Drawing + "cxnLst"), new XElement(Drawing + "rect", new XAttribute("l", 0), new XAttribute("t", 0), new XAttribute("r", 0), new XAttribute("b", 0)),
+                    new XElement(Drawing + "pathLst", points)),
+                new XElement(Drawing + "noFill"),
+                new XElement(Drawing + "ln", new XAttribute("w", _lineWidths.GetValueOrDefault(styles.LineReference(box), 12700)), new XElement(Drawing + "solidFill", stroke))));
+    }
+
+    private XElement Point((double X, double Y) point) =>
+        new(Drawing + "pt", new XAttribute("x", Emu(point.X)), new XAttribute("y", Emu(point.Y)));
 
     private XElement Adjustments(DiagramBox box, string? geometry)
     {

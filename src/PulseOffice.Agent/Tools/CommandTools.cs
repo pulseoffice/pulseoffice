@@ -33,9 +33,6 @@ public sealed class AgentCommandPolicy : IAgentCommandPolicy
         "shell.file.new.presentations",
     };
 
-    private readonly IReadOnlyList<string> _irreversibleFragments =
-        [".delete", ".remove", ".close", ".send", ".share", ".publish", ".print", ".clearAll", ".discard", ".revert", ".reload"];
-
     public bool IsForbidden(string id) =>
         _forbidden.Contains(id) || _forbiddenFragments.Any(fragment => id.Contains(fragment, StringComparison.OrdinalIgnoreCase));
 
@@ -51,9 +48,7 @@ public sealed class AgentCommandPolicy : IAgentCommandPolicy
     public bool IsIrreversible(AgentCommandInfo command)
     {
         ArgumentNullException.ThrowIfNull(command);
-        return command.OutsideHistory
-            || (!string.Equals(command.CategoryKey, "view", StringComparison.Ordinal)
-                && _irreversibleFragments.Any(fragment => command.Id.Contains(fragment, StringComparison.OrdinalIgnoreCase)));
+        return command.OutsideHistory || command.Irreversible;
     }
 
     public AgentConfirmationKind? ConfirmationOf(AgentCommandInfo command) =>
@@ -138,8 +133,7 @@ internal sealed class RunCommandTool(IAgentCommands commands, IAgentCommandPolic
         var command = await FindAsync(arguments.Text("id"), ct).ConfigureAwait(true);
         if (policy.AccessOf(command) > preferences.Level)
             throw new AgentArgumentException(
-                $"The command '{command.Id}' needs the '{policy.AccessOf(command).ToString().ToLowerInvariant()}' permission, " +
-                $"but PulseOffice allows only '{preferences.Level.ToString().ToLowerInvariant()}'.");
+                Security.AgentLevelRefusal.For($"The command '{command.Id}'", policy.AccessOf(command), preferences.Level));
         return policy.ConfirmationOf(command) is { } kind ? new AgentConfirmationNeed(kind, $"{command.ShownTitle} ({command.Id})") : null;
     }
 

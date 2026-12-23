@@ -20,10 +20,10 @@ public sealed class LedgerStructureCommands(
     [
         Structural("ledger.sheet.insertRowsAbove", StructureAxis.Rows, insertion: true, selection => (selection.Start.Row, selection.RowCount)),
         Structural("ledger.sheet.insertRowsBelow", StructureAxis.Rows, insertion: true, selection => (selection.End.Row + 1, selection.RowCount)),
-        Structural("ledger.sheet.deleteRows", StructureAxis.Rows, insertion: false, selection => (selection.Start.Row, selection.RowCount)),
+        Structural("ledger.sheet.deleteRows", StructureAxis.Rows, insertion: false, selection => (selection.Start.Row, selection.RowCount)) with { Irreversible = true },
         Structural("ledger.sheet.insertColumnsBefore", StructureAxis.Columns, insertion: true, selection => (selection.Start.Column, selection.ColumnCount)),
         Structural("ledger.sheet.insertColumnsAfter", StructureAxis.Columns, insertion: true, selection => (selection.End.Column + 1, selection.ColumnCount)),
-        Structural("ledger.sheet.deleteColumns", StructureAxis.Columns, insertion: false, selection => (selection.Start.Column, selection.ColumnCount)),
+        Structural("ledger.sheet.deleteColumns", StructureAxis.Columns, insertion: false, selection => (selection.Start.Column, selection.ColumnCount)) with { Irreversible = true },
         Counted("ledger.sheet.insertRows", StructureAxis.Rows),
         Counted("ledger.sheet.insertColumns", StructureAxis.Columns),
     ];

@@ -58,7 +58,7 @@ public sealed class DeckDrawCommands(IActiveDeckContext context, IDeckDrawingSta
             var here = nodes[handle.Node].Point;
             return editing.InsertNode(path, handle.Figure, handle.Node, new ShapePoint((here.X + next.X) / 2, (here.Y + next.Y) / 2));
         });
-        yield return Point("deck.draw.point.delete", (path, handle) => editing.DeleteNode(path, handle with { Part = PathHandlePart.Node }));
+        yield return Point("deck.draw.point.delete", (path, handle) => editing.DeleteNode(path, handle with { Part = PathHandlePart.Node })) with { Irreversible = true };
         yield return Point("deck.draw.point.corner", (path, handle) => editing.SetKind(path, handle, PathNodeKind.Corner));
         yield return Point("deck.draw.point.smooth", (path, handle) => editing.SetKind(path, handle, PathNodeKind.Smooth));
         yield return Point("deck.draw.point.symmetric", (path, handle) => editing.SetKind(path, handle, PathNodeKind.Symmetric));

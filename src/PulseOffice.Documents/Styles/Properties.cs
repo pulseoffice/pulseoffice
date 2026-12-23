@@ -114,6 +114,8 @@ public sealed record ParagraphProperties
 
     public bool? KeepTogether { get; init; }
 
+    public bool? NumberLines { get; init; }
+
     public int? Widows { get; init; }
 
     public int? Orphans { get; init; }
@@ -153,6 +155,7 @@ public sealed record ParagraphProperties
         Indent = Indent ?? under.Indent,
         KeepWithNext = KeepWithNext ?? under.KeepWithNext,
         KeepTogether = KeepTogether ?? under.KeepTogether,
+        NumberLines = NumberLines ?? under.NumberLines,
         Widows = Widows ?? under.Widows,
         Orphans = Orphans ?? under.Orphans,
         PageBreakBefore = PageBreakBefore ?? under.PageBreakBefore,

@@ -121,6 +121,7 @@ public sealed class XlsxReader
                     sheet.Frozen = new PulseOffice.Sheets.FrozenPanes(
                         (int)M.Max(0, M.Min(pane.VerticalSplit?.Value ?? 0, CellAddress.MaxRows - 1)),
                         (int)M.Max(0, M.Min(pane.HorizontalSplit?.Value ?? 0, CellAddress.MaxColumns - 1)));
+                sheet.Cursor = _cursor.Read(view, sheet.Frozen);
             }),
         ];
 
@@ -130,6 +131,8 @@ public sealed class XlsxReader
     private readonly XlsxUnreadTextLinks _unreadTextLinks = new();
 
     private readonly XlsxQueryTableMapper _queries = new();
+
+    private readonly XlsxSheetCursor _cursor = new();
 
     private readonly XlsxThemeColours _themeColours = new();
 

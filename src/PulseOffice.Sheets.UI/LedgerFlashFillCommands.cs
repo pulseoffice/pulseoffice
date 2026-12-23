@@ -37,7 +37,7 @@ public sealed class LedgerFlashFillCommands(
 
     private void Fill()
     {
-        if (Context.Workbook is not { } workbook || Context.Engine is not { } engine) return;
+        if (!Context.CommitEntry() || Context.Workbook is not { } workbook || Context.Engine is not { } engine) return;
         var sheet = workbook.Sheets[Context.SheetIndex];
         if (flashFill.Plan(sheet, Context.Selection.Start) is not { } plan)
         {
@@ -54,8 +54,11 @@ public sealed class LedgerFlashFillCommands(
         var before = snapshots.Capture(sheet);
         engine.Batch(() =>
         {
-            foreach (var (address, text) in plan.Values)
-                engine.SetValue(new SheetCell(index, address), CellValue.Text(text));
+            foreach (var (address, value) in plan.Values)
+            {
+                engine.SetValue(new SheetCell(index, address), value);
+                if (plan.StyleId is { } style) sheet.SetStyle(address, style);
+            }
         });
         var after = snapshots.Capture(sheet);
         Context.History?.Push(new DelegateAction(

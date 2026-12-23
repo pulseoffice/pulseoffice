@@ -35,10 +35,11 @@ public sealed class SparklineGroups(ISheetRangeReferences references) : ISparkli
         var data = new CellRange(requested.Start,
             new CellAddress(Math.Min(requested.End.Row, used.End.Row), Math.Min(requested.End.Column, used.End.Column)));
         var target = request.Destination;
-        var byRow = data.RowCount >= data.ColumnCount || target.ColumnCount == 1;
         var destinations = target.ColumnCount == 1 ? target.RowCount : target.ColumnCount;
-        var slots = byRow ? data.RowCount : data.ColumnCount;
-        if (destinations > 1) slots = Math.Min(slots, destinations);
+        var byRow = data.RowCount == destinations ? true
+            : data.ColumnCount == destinations ? false
+            : data.RowCount >= data.ColumnCount || target.ColumnCount == 1;
+        var slots = Math.Min(byRow ? data.RowCount : data.ColumnCount, destinations);
         var sheetName = request.Data.SheetIndex == request.HostSheet ? null : sourceSheet.Name;
 
         var lines = new List<Sparkline>();

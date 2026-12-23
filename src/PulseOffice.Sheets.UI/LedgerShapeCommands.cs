@@ -210,6 +210,7 @@ public sealed class LedgerShapeCommands(
 
         Prototype("ledger.object.delete") with
         {
+            Irreversible = true,
             MenuPath = "insert/object",
             ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,

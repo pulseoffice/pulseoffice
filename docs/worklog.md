@@ -19956,3 +19956,152 @@ The join run of rounds 374-377 failed 14 tests; causes and fixes:
   the bold face reports weight 400, so the replay cannot see it. The test checks italic, which has its own face, and the
   split runs. Open: printed and exported bold is lost with variable system fonts (`DrawingReplay.PaintGlyphs` reads the
   weight from the glyph typeface).
+
+## Round 378 (2026-12-23): Ledger fixes
+
+Fixes of the round 378 audit (flash fill, validation, names, view state, sparklines, external caches).
+- 378-1: flash fill with a number or date example no longer infers text programs over displayed dates. `IFlashFillValues`
+  matches a date example to a date source by value, a number example to a source value or the year, month or day of a
+  date source, writes real numbers with the example's style, and refuses what no program explains.
+- 378-2: `IActiveSheetContext.CommitEntry` commits the open cell editor and formula bar; flash fill commits first.
+- 378-3: `ILocalFormulas` (Sheets.UI) translates typed formulas to canonical and back, keeping the `=` as typed. The
+  validation dialog shows stored formulas localized and stores the list range, the custom formula and non-literal
+  bounds canonical; the list-range field accepts a formula that parses (`FormulaReferenceSource`). The same gap existed
+  for conditional-format threshold formulas (scales, bars, icon sets), now translated by `ConditionalRuleCompletion`
+  and shown localized by the editor. Names and the rule formula already were; pivot calculated fields hold only
+  arithmetic over field names.
+- 378-4: a valid new name typed in the name box names the selection (workbook scope, one undo step) through
+  `INameBoxDefinition` (`LedgerNameSource`); an invalid entry reports why.
+- 378-5: the validation preview follows the list-range text.
+- 378-6: `Worksheet.Cursor` (`SheetCursor`: active cell, selection, top-left cell) is kept by the view and restored on
+  open. XLSX: `tabSelected`, `topLeftCell` (view or frozen pane), `selection` with pane, active cell and sqref. ODS:
+  `CursorPositionX/Y` and `PositionLeft/Right/Top/Bottom` in the view settings (no selection range there).
+- 378-7: `SparklineGroups.Lay` lays the data along the orientation whose count matches the destination and never past it.
+- 378-8: ODS external caches are written natively, as hidden non-printing tables named `'<IRI>'#$Sheet` carrying
+  `table:table-source` in `copy-results-only` mode, and read back into `Workbook.ExternalBooks`; our own element keeps only
+  error values. The reader no longer turns such tables into sheets.
+Tests (written, run at the join): `Round378FlashFillDateTests`, `Round378SparklineLayoutTests`, `Round378LedgerUiTests`,
+`Round378ValidationFormulaTests`, `Round378SheetCursorTests`, `Round378OdsExternalCacheTests`.
+## Round 379 (2026-12-23)
+Fixes of audit round 379 (Folio and shared).
+- 379-8 (serious): closed documents stayed alive while another document opened at the same time stayed open.
+  `AutosaveCoordinator.Watch` built each history's handler in the scope that also held the set of all open histories, so
+  through C# closure chaining every handler kept every history (and its document and view) reachable; the
+  `PendingEdited` handler was never removed. Each document now has a `WatchedDocument` with its own history and one
+  handler, detached together. The other shell coordinators follow only the active document or keep weak tables. Test
+  `Round379AutosaveReleaseTests` (all three modules).
+- 379-2: replayed drawings (charts, formulas, Deck slides) printed translucent strokes opaque. `PrintPath` has a
+  `StrokeOpacity` honoured by the PDF canvas (fill and stroke alpha in separate graphics states: `PdfAlpha`), the SVG
+  canvas and the Avalonia canvas; `FillOpacity` no longer fades the outline. `GeometryReplay` sends translucent lines
+  through a path, whose bounds keep at least one twip so flat paths are not dropped; shape and connector lines carry
+  their own opacity. Tests `Round379DrawingReplayTests`, `Round379PdfStrokeOpacityTests`.
+- 379-3: bold chart text exported regular with variable fonts. Checked with Avalonia 12.1.2: for the variable Noto Sans
+  in bold, `GlyphTypeface.Weight` is Normal while `PlatformTypeface.Weight` is Bold; the replay reads both (and both
+  styles). Closes the queue item of the 374-377 join.
+- 379-4: per-key scans of the whole story in long documents. `ParagraphOrder` keeps a paragraph index per
+  `TextDocument.Revision` (rebuilt when an id is missing); `ContentTrails` remembers body-level trails and checks the
+  remembered slot before reuse (no more two list allocations per visited block); `FolioPageStyles.Current` is
+  remembered per caret, layout and revision. Tests `Round379ParagraphOrderTests`, `Round379TrailCacheTests`.
+- 379-5: uneven ODT columns were shown equal by other suites. Uneven columns are written without `fo:column-gap`, with
+  `style:rel-width` = text width (scaled to the page text width) plus the column's start and end indents, as ODF 1.3
+  describes; the reader subtracts the indents, scaling by the page text width when it is known. Files that carry a
+  column gap are read as before. Test `Round379OdtColumnsTests`.
+- 379-6: the last of uneven DOCX columns had an empty `w:space`: the conditional was typed `string`, so `null` became
+  an empty `StringValue`. Test `Round379FolioDocxTests`.
+- 379-7: DOCX `w:noProof` reads as the no-proofing language `zxx`, which spelling already skips, and `zxx` is written as
+  `w:noProof` without `w:lang`.
+- 379-1: paragraphs carry `NumberLines` (direct and in styles; ODF `text:number-lines`, DOCX `w:suppressLineNumbers`)
+  and line numbering skips them. DOCX sections without `w:lnNumType` are read as unnumbered paragraphs. ODF and the model
+  keep one line-numbering configuration per document, so sections that number differently (count, distance, restart on
+  each page) are declared as DOCX286 (texts in five languages). Tests `Round379FolioDocxTests`,
+  `Round379LineNumberTests`.
+- 379-9: spelling waves of a drop-capped word crossed the drop cap. Composed lines carry `DropCapEnd`; waves start
+  after it. Test `Round379DropCapTests`.
+
+## Round 380 (2026-12-23) — Deck fixes
+Fixes of the Deck audit of round 380 (report in the battery state folder, `audit-380.md`).
+- 380-1: generated org charts drew no connectors and stacked the assistant below the employees. `HierarchyDiagramAlgorithm`
+  now places an assistant branch (a `hierChild` whose children are `asst` points) right after the parent's node, in the
+  right half of the row, before the other children; `DiagramHierarchyConnectors` routes, after the layout, every
+  connector of a `hierChild` as an elbow from the parent node's bottom to the child node's top (a side line for
+  assistants), and `DiagramDrawingComposer` writes it as an open custom geometry stroked with the connector's line style.
+  The text fitter honours `primFontSz for="des" op="equ"`, so every node of an org chart shares one size.
+  Test `Round380SmartArtHierarchyTests` (`PulseOffice.Formats.OpenXml` now exposes its internals to its tests).
+- 380-2: the notes pane never re-announced the Deck context, so the ribbon kept the state computed with the canvas
+  focused. `DeckNotesPane.Engaged` (focus in, focus out, selection moved) re-announces it, in the normal view and in the
+  notes page view. Test `Round380DeckTests`.
+- 380-3: the default theme font Inter is Avalonia's bundled collection, unknown to the family lookup of the PDF and of the
+  layout faces. `FontFamilyMappingTable.Bundle` maps "Inter" to `fonts:Inter#Inter` at start-up, so `IRuntimeFonts`,
+  `PlatformFaces` and therefore `FolioFontLocator`, the requested-face locator of `PdfFaceLocator`, resolve and embed the
+  bundled face. Test `Round380BundledFontMappingTests`. To be confirmed live with `pdffonts` at the join.
+- 380-4: custom layouts could not be applied to existing slides. New command `deck.layouts.choose` ("Apply layout…",
+  Slide > Layout menu, thumbnail and canvas context menus, palette) opens `LayoutPicker` (the shared `GalleryPickerView`
+  over `ILayoutChoices`, every layout of every master with its preview) and applies the choice to every selected slide in
+  one undo step (`DeckLayoutActions.ApplyLayout` over a list). Test in `DeckRound109LayoutGalleryTests`.
+- 380-5: the status bar named the layout kind; it now names the slide's own layout when it has its own name. Test in
+  `DeckSlideStatusTests`.
+- 380-6: ODP wrote only bounds and slot of a further layout's placeholders. `SeedStyleBuilder` now writes a presentation
+  style for the placeholders of every layout (`OdfSeedNames.OfLayout` for layouts after the first of their kind), the
+  layout catalogue points to it (`pt:seed-style`), and the reader rebuilds seed and frame from it with the same code as
+  the master styles. Test `Round380OdpCustomLayoutSeedTests`.
+- 380-7: PPTX layouts were named with enum identifiers. `StandardLayoutNames` holds PowerPoint's English names; the
+  writer uses them and `HasOwnName` treats them as standard. Types `cust` for six content and `objOnly` for centred text
+  are not defects: PowerPoint has no six-content type and the reader maps `objOnly` back. Test `Round380PptxLayoutNameTests`.
+- 380-8: the show had its own small motion table (fly, zoom, fade, grow, pulse) beside the editor's preview table. There is
+  now one engine, `IAnimationMotions` (`AnimationMotions`, formerly `AnimationPresetPreview`), used by the scheduler, the
+  ribbon thumbnails and the animation pane. Frames carry opacity, slide-relative offsets, scale, rotation, a reveal shape
+  with its amount and direction, and a shift relative to the element (peek). `RevealAreas` turns a reveal into polygons
+  (wipe, blinds, checkerboard, random bars, dissolve, strips, split, box, circle, diamond, plus, wedge, wheel; "in"
+  forms are even-odd), drawn by `RevealClipGeometry` in `SlideRenderer` and in the thumbnails. Fly comes from off the
+  slide on the side of the effect's direction (`Subtype`); emphasis spin, teeter and wave rotate. Test
+  `Round380AnimationMotionTests` (every preset of the registry has a motion of its own, not the fallback fade).
+- 380-9: the animation pane did not follow the canvas selection; `AnimationPane.Follow` selects the first effect of the
+  selected element (without taking the focus). Test `Round380DeckMotionTests`.
+- 380-10: the ribbon effect gallery always added an effect; it now changes the last gallery effect of each selected
+  element that has one (keeping trigger and timing) and adds effects only for unanimated elements. Test
+  `Round380DeckMotionTests`.
+## Round 381 (2026-12-23), cross-cutting fixes
+
+- 381-1: the agent judged a command irreversible by fragments of its id (`.print`, `.delete`, …), so Print preview and
+  Printer setup were confirmed as actions that "cannot be undone". `CommandDefinition.Irreversible` is now declared,
+  like `ReachesOutsideDocument`, and carried by `AgentCommandInfo`; `AgentCommandPolicy.IsIrreversible` is
+  `OutsideHistory || Irreversible`. Declared on print, the five send commands, share, reload, close, window close,
+  session delete and the delete/remove commands that matched before (the AI agent settings page promises that deleting
+  asks for confirmation); not on print preview, printer setup, path-closing or view commands. Tests `Round381AgentPolicyTests`.
+- 381-2: the two level refusals (tool and command) were hand-written; one `AgentLevelRefusal` (a pure text function)
+  names the levels as the settings page shows them and the page "Settings > AI agent > What the agent may do".
+- 381-3: Spanish uses "Ancho" for every width string (character scale keeps "Anchura"). `Round381SpanishWidthTests`.
+- 381-4: toasts were stacked above the `DialogHost`, so they sat over the modal veil and their action was dismissed
+  and then refused by `ShellWindow.Run`. The toast host is now inside the dialog host's content, under the veil.
+  The toast puts its action button on a second row below the message (wrapping), so long labels in Touch no longer
+  squeeze the text into a narrow column; its maximum width follows the density. Tests `Round381ToastUnderVeilTests`,
+  `Round381ToastLayoutTests`.
+- The Debug build reporting 0.23.2 was a build older than the version commit: the current Debug output carries 0.23.3;
+  no code cause.
+- The grey close-button square in Ledger Format Cells under high contrast stays queued: every dialog close button is
+  the same `DialogHost` control with the same styles, and no cause was found without a live look.
+
+## Join of rounds 378-381 (2026-12-23): fixes of the join run
+
+The join run failed eleven tests; each was traced to its cause.
+
+- **Ledger paste commands in the command sweep** (`ledger.clipboard.paste`, `pasteText`, `pasteValues`, `pasteFormulas`,
+  `pasteTransposed`, `pasteLink`): undo restored the content, but round 378 made the sheet cursor model state written to
+  `settings.xml`, which is only present when some sheet has view settings. After the undo the cursor was back at the origin,
+  so the part disappeared and its `META-INF/manifest.xml` entry with it. The sweep's content fingerprint already left
+  `settings.xml` and `Thumbnails/` out as view state but compared the manifest entries that name them; it now drops those
+  entries too. The commands were correct.
+- **Line ceiling**: `LedgerView` (831) gave its cursor memory to `SheetCursorMemory` (LedgerViewParts: restores the
+  stored cursor, remembers selection and scrolling) and its place lookup to `LedgerCellEditing.GoToPlace`; `DeckView`
+  (805) builds its find highlight in one expression.
+- **Layout picker in Touch density**: the new `LayoutPicker` gallery grew past the dialog; it scrolls in a 360 px band
+  like the other long galleries.
+- **Org chart connectors**: the layout definition reaches each node's connector with `forEach axis="precedSib"
+  ptType="parTrans"`; the tree took the preceding sibling nodes instead of the node's parent transition, so no connector
+  was built. `precedSib` with `parTrans` or `sibTrans` now yields transitions. The round 380 test expected four
+  connectors, but the fixture's second top-level manager has no parent: three (two employees and the assistant) is right,
+  and the test says so.
+- **Validation dropdown preview test**: a text box raises `TextChanged` through the dispatcher; the test now runs the
+  dispatcher's jobs before reading the preview, as other dialog tests do.
+- **Bundled font mapping**: `RuntimeFonts` created its font collection in a field, which needs Avalonia's font manager;
+  the collection is now created and attached on the first registration, so resolving names works without a platform.

@@ -25,6 +25,7 @@ public sealed class ShellInterfaceCommands(
         new CommandDefinition
         {
             Id = new CommandId("shell.file.close"),
+            Irreversible = true,
             MenuPath = "file",
             DefaultGesture = "Ctrl+W",
             Surface = CommandSurface.Advanced,

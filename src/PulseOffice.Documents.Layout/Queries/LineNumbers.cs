@@ -7,17 +7,25 @@ namespace PulseOffice.Documents.Layout.Queries;
 public interface ILineNumbers
 {
     IReadOnlyDictionary<LineBox, int> Number(DocumentLayout layout, LineNumbering numbering, IReadOnlyDictionary<string, int> restarts);
+
+    IReadOnlyDictionary<LineBox, int> Number(DocumentLayout layout, LineNumbering numbering, IReadOnlyDictionary<string, int> restarts, IReadOnlySet<string> unnumbered) =>
+        Number(layout, numbering, restarts);
 }
 
 public sealed class LineNumbers : ILineNumbers
 {
-    private sealed record Numbered(LineNumbering Numbering, IReadOnlyDictionary<string, int> Restarts, IReadOnlyDictionary<LineBox, int> Numbers);
+    private sealed record Numbered(LineNumbering Numbering, IReadOnlyDictionary<string, int> Restarts, IReadOnlySet<string> Unnumbered, IReadOnlyDictionary<LineBox, int> Numbers);
+
+    private static readonly IReadOnlySet<string> NoneUnnumbered = new HashSet<string>(StringComparer.Ordinal);
 
     private readonly ConditionalWeakTable<DocumentLayout, Numbered> _cache = [];
 
-    public IReadOnlyDictionary<LineBox, int> Number(DocumentLayout layout, LineNumbering numbering, IReadOnlyDictionary<string, int> restarts)
+    public IReadOnlyDictionary<LineBox, int> Number(DocumentLayout layout, LineNumbering numbering, IReadOnlyDictionary<string, int> restarts) =>
+        Number(layout, numbering, restarts, NoneUnnumbered);
+
+    public IReadOnlyDictionary<LineBox, int> Number(DocumentLayout layout, LineNumbering numbering, IReadOnlyDictionary<string, int> restarts, IReadOnlySet<string> unnumbered)
     {
-        if (_cache.TryGetValue(layout, out var cached) && cached.Numbering == numbering && SameRestarts(cached.Restarts, restarts)) return cached.Numbers;
+        if (_cache.TryGetValue(layout, out var cached) && cached.Numbering == numbering && SameRestarts(cached.Restarts, restarts) && cached.Unnumbered.SetEquals(unnumbered)) return cached.Numbers;
         var numbers = new Dictionary<LineBox, int>(ReferenceEqualityComparer.Instance);
         var start = Math.Max(1, numbering.Start) - 1;
         var count = start;
@@ -29,11 +37,12 @@ public sealed class LineNumbers : ILineNumbers
             foreach (var line in ReadingOrder(page))
             {
                 if (line.Line.IsFirst && restarts.TryGetValue(line.ParagraphId, out var restart)) count = Math.Max(1, restart) - 1;
+                if (unnumbered.Contains(line.ParagraphId)) continue;
                 if (!numbering.CountBlankLines && line.Line.Runs.All(run => run.Text.Trim().Length == 0)) continue;
                 numbers[line] = ++count;
             }
         }
-        _cache.AddOrUpdate(layout, new Numbered(numbering, restarts, numbers));
+        _cache.AddOrUpdate(layout, new Numbered(numbering, restarts, unnumbered, numbers));
         return numbers;
     }
 

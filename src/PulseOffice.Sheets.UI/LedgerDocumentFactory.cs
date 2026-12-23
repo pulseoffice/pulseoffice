@@ -81,7 +81,8 @@ public sealed class LedgerDocumentFactory(
     LedgerCommentCommands? comments = null,
     PulseOffice.UI.Controls.Spelling.ISpellingMenu? spellingMenu = null,
     IPivotPageChoices? pivotPages = null,
-    Slicers.ILedgerSlicerInput? slicers = null) : ILedgerDocumentFactory, IDocumentViewSource
+    Slicers.ILedgerSlicerInput? slicers = null,
+    INameBoxDefinition? nameDefinition = null) : ILedgerDocumentFactory, IDocumentViewSource
 {
     public ModuleKind Module => ModuleKind.Sheets;
 
@@ -162,6 +163,7 @@ public sealed class LedgerDocumentFactory(
             Fill = fill,
             OptionGroups = optionGroups,
             NameBox = nameBox,
+            NameDefinition = nameDefinition,
             References = references,
             RibbonState = ribbonState,
             FormFocus = focusOrder is null ? null : new LedgerFormFocus(focusOrder),

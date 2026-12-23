@@ -129,6 +129,7 @@ public sealed class SheetDuplicator : ISheetDuplicator
             TabColorHex = source.TabColorHex,
             RightToLeft = source.RightToLeft,
             Zoom = source.Zoom,
+            Cursor = source.Cursor,
             ShowGridLines = source.ShowGridLines,
             ShowFormulas = source.ShowFormulas,
             ShowHeaders = source.ShowHeaders,

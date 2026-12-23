@@ -87,6 +87,8 @@ public sealed record CommandDefinition
 
     public bool ReachesOutsideDocument { get; init; }
 
+    public bool Irreversible { get; init; }
+
     public bool AcceptsDoubleClick { get; init; }
 
     public bool ReportsFindings { get; init; }

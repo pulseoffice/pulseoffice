@@ -128,6 +128,7 @@ public static class PulseMenuLayout
         ("deck.text.hiragana", "format/text/asian"),
         ("deck.text.katakana", "format/text/asian"),
         ("deck.layout.", "slide/layout"),
+        ("deck.layouts.choose", "slide/layout"),
         ("deck.design.themeDialog", "slide/design"),
         ("deck.slideSize", "slide/design"),
         ("deck.transition.", "slide/transition"),

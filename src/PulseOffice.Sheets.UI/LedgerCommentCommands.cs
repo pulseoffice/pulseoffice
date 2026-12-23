@@ -38,6 +38,7 @@ public sealed class LedgerCommentCommands(
 
         Prototype("ledger.comment.delete") with
         {
+            Irreversible = true,
             MenuPath = "insert/comment",
             ContextPaths = ["cell/notes"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,

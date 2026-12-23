@@ -42,6 +42,8 @@ public sealed class FontFamilyMappingTable(IFontFaceOrder? order = null) : IRead
 
     internal void Map(string family, FontFamily target) => _embedded[family] = target;
 
+    public void Bundle(string family, FontFamily target) => Map(family, target);
+
     internal void Substitute(string family, FontFamily target) => _substituted[family] = target;
 }
 
@@ -58,10 +60,9 @@ public sealed class RuntimeFonts(FontFamilyMappingTable mappings) : IRuntimeFont
 {
     private const string CollectionKey = "fonts:PulseOffice";
 
-    private readonly RuntimeFontCollection _collection = new(new Uri(CollectionKey));
+    private RuntimeFontCollection? _collection;
     private readonly HashSet<string> _faces = new(StringComparer.OrdinalIgnoreCase);
     private readonly Lock _lock = new();
-    private bool _attached;
 
     public bool Contains(string family) => mappings.Embeds(family);
 
@@ -72,16 +73,16 @@ public sealed class RuntimeFonts(FontFamilyMappingTable mappings) : IRuntimeFont
 
         lock (_lock)
         {
-            if (!_attached)
+            if (_collection is null)
             {
+                _collection = new RuntimeFontCollection(new Uri(CollectionKey));
                 FontManager.Current.AddFontCollection(_collection);
-                _attached = true;
             }
 
             foreach (var file in files)
             {
                 var key = $"{file.Family}|{file.Weight}|{file.Italic}";
-                if (_faces.Contains(key) || Load(file) is not { } typeface) continue;
+                if (_faces.Contains(key) || Load(_collection, file) is not { } typeface) continue;
                 _faces.Add(key);
 
                 var target = new FontFamily($"{CollectionKey}#{typeface.FamilyName}");
@@ -95,12 +96,12 @@ public sealed class RuntimeFonts(FontFamilyMappingTable mappings) : IRuntimeFont
         return added;
     }
 
-    private GlyphTypeface? Load(EmbeddedFontFile file)
+    private static GlyphTypeface? Load(RuntimeFontCollection collection, EmbeddedFontFile file)
     {
         try
         {
             using var stream = new MemoryStream(file.Data, writable: false);
-            return _collection.TryAddGlyphTypeface(stream, out var typeface) ? typeface : null;
+            return collection.TryAddGlyphTypeface(stream, out var typeface) ? typeface : null;
         }
         catch (Exception ex) when (ex is InvalidDataException or ArgumentException or InvalidOperationException
             or IndexOutOfRangeException or EndOfStreamException or NotSupportedException)

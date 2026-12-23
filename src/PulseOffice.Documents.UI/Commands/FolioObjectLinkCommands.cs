@@ -27,6 +27,7 @@ public sealed class FolioObjectLinkCommands(IActiveFolioContext context, IFolioO
         },
         Action(Editing("folio.object.hyperlink.remove") with
         {
+            Irreversible = true,
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Editable(editor) is { } target && objectLinks.Link(editor, target) is not null,
         }, editor =>

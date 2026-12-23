@@ -134,6 +134,7 @@ public sealed class LedgerConditionCommands : LedgerCommandSet, IConditionalRule
 
         var language = _texts.Language.ToCode();
         var formula = rule.Formula is { Length: > 0 } canonical ? _formulas.ToDisplay(canonical, language).TrimStart('=') : string.Empty;
+        rule = rule with { Thresholds = [.. rule.Thresholds.Select(threshold => Shown(threshold, language))] };
         var title = _texts[position < 0 ? "command.ledger.conditional.condition.title" : "conditional.action.edit"];
         var returnTo = _panels.Panel.Pages.Contains(RulesPageKey) ? RulesPageKey : null;
         while (true)
@@ -155,6 +156,14 @@ public sealed class LedgerConditionCommands : LedgerCommandSet, IConditionalRule
             rule = draft.Rule;
             formula = draft.TypedFormula;
         }
+    }
+
+    private ConditionalThreshold Shown(ConditionalThreshold threshold, string language)
+    {
+        if (threshold is not { Kind: ConditionalThresholdKind.Formula, Formula: { Length: > 0 } canonical }) return threshold;
+        var marked = canonical.StartsWith('=');
+        var shown = _formulas.ToDisplay(marked ? canonical : "=" + canonical, language);
+        return threshold with { Formula = marked ? shown : shown.TrimStart('=') };
     }
 
     public void Preview(string? key)

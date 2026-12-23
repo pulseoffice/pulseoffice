@@ -63,7 +63,37 @@ public sealed record SlideLayoutTemplate
     public bool HasOwnName =>
         Name.Trim().Length > 0
         && !string.Equals(Name, Kind.ToString(), StringComparison.OrdinalIgnoreCase)
+        && !string.Equals(Name, StandardLayoutNames.Of(Kind), StringComparison.OrdinalIgnoreCase)
         && !(Kind == SlideLayout.TitleSlide && string.Equals(Name, "title", StringComparison.Ordinal));
+}
+
+public static class StandardLayoutNames
+{
+    private static readonly Dictionary<SlideLayout, string> Names = new()
+    {
+        [SlideLayout.TitleSlide] = "Title Slide",
+        [SlideLayout.TitleAndContent] = "Title and Content",
+        [SlideLayout.SectionHeader] = "Section Header",
+        [SlideLayout.TwoContent] = "Two Content",
+        [SlideLayout.Comparison] = "Comparison",
+        [SlideLayout.TitleOnly] = "Title Only",
+        [SlideLayout.Blank] = "Blank",
+        [SlideLayout.ContentWithCaption] = "Content with Caption",
+        [SlideLayout.PictureWithCaption] = "Picture with Caption",
+        [SlideLayout.VerticalText] = "Title and Vertical Text",
+        [SlideLayout.VerticalTitleAndText] = "Vertical Title and Text",
+        [SlideLayout.CenteredText] = "Centered Text",
+        [SlideLayout.ContentAndTwoContent] = "Content and Two Content",
+        [SlideLayout.TwoContentAndContent] = "Two Content and Content",
+        [SlideLayout.ContentOverContent] = "Content over Content",
+        [SlideLayout.TwoContentOverContent] = "Two Content over Content",
+        [SlideLayout.FourContent] = "Four Content",
+        [SlideLayout.SixContent] = "Six Content",
+        [SlideLayout.VerticalTitleTextChart] = "Vertical Title, Text and Chart",
+        [SlideLayout.TitleTwoVerticalText] = "Title and Two Vertical Text",
+    };
+
+    public static string Of(SlideLayout kind) => Names.TryGetValue(kind, out var name) ? name : kind.ToString();
 }
 
 public sealed record MasterElements(bool Date = true, bool Footer = true, bool SlideNumber = true)

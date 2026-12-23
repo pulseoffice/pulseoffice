@@ -69,6 +69,7 @@ public sealed class LedgerObjectCommands(
         },
         Prototype("ledger.object.hyperlink.remove") with
         {
+            Irreversible = true,
             MenuPath = "insert/link",
             ContextPaths = ["sheetobject/object"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,

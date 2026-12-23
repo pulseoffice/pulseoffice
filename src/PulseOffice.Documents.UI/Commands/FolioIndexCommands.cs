@@ -67,6 +67,7 @@ public sealed class FolioIndexCommands(
         }, editor => refresh.UpdateIndexes(editor)),
         Action(Editing("folio.index.remove") with
         {
+            Irreversible = true,
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Around(editor) is not null,
         }, editor =>

@@ -134,6 +134,7 @@ public sealed class ObjectPathBuilder : IObjectPathBuilder
             : null,
         FillOpacity = style.Fill.Opacity,
         Stroke = style.Line.IsVisible ? PrintColor.FromHex(style.Line.ColorHex) : null,
+        StrokeOpacity = style.Line.Opacity,
         StrokeWidth = style.Line.Width,
         Shadow = style.Shadow.Enabled ? PrintColor.FromHex(style.Shadow.ColorHex) : null,
         ShadowOffsetX = style.Shadow.OffsetX,
@@ -207,6 +208,7 @@ public sealed class ObjectPathBuilder : IObjectPathBuilder
                 {
                     Fill = null,
                     Stroke = PrintColor.FromHex(connector.Style.Line.ColorHex),
+                    StrokeOpacity = connector.Style.Line.Opacity,
                     StrokeWidth = connector.Style.Line.Width,
                 };
 

@@ -96,6 +96,7 @@ public sealed class StyleResolver(IStyleChain chain, IDirectFormatting direct) :
             Indent = format.Indent,
             KeepWithNext = format.KeepWithNext,
             KeepTogether = format.KeepTogether,
+            NumberLines = format.NumberLines,
             Widows = format.Widows,
             Orphans = format.Orphans,
             PageBreakBefore = format.PageBreakBefore,

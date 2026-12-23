@@ -97,14 +97,14 @@ public sealed class MotionModelTests
     [Fact]
     public void L_anteprima_dei_preset_parte_nascosta_e_arriva_a_riposo()
     {
-        var preview = new AnimationPresetPreview();
+        var preview = new AnimationMotions();
         var registry = new AnimationPresetRegistry();
         foreach (var category in new[] { AnimationCategory.Entrance, AnimationCategory.Exit })
             foreach (var preset in registry.Presets(category))
             {
                 var start = preview.At(category, preset, category == AnimationCategory.Entrance ? 0 : 1);
                 var end = preview.At(category, preset, category == AnimationCategory.Entrance ? 1 : 0);
-                Assert.True(start.Opacity < 0.01 || start.Reveal < 0.01 || start.Scale < 0.5 || Math.Abs(start.OffsetY) > 0.1, $"{category} {preset}");
+                Assert.True(start.Opacity < 0.01 || start.Reveal < 0.01 || start.Scale < 0.5 || Math.Abs(start.OffsetY) > 0.1 || Math.Abs(start.OwnShiftY) > 0.1, $"{category} {preset}");
                 Assert.Equal(1, end.Opacity, 3);
                 Assert.Equal(1, end.Reveal, 3);
             }

@@ -146,6 +146,7 @@ public sealed class FolioFieldCommands(
         },
         Action(Editing("folio.hyperlink.remove") with
         {
+            Irreversible = true,
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && editor.EffectiveRun().Hyperlink is not null,
         }, RemoveLink),

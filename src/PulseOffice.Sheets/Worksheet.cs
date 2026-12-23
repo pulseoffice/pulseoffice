@@ -130,6 +130,8 @@ public sealed class Worksheet
 
     public double Zoom { get; set; } = 1;
 
+    public SheetCursor Cursor { get; set; } = SheetCursor.Origin;
+
     public bool ShowGridLines { get; set; } = true;
 
     public bool ShowFormulas { get; set; }

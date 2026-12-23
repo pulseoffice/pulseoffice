@@ -129,8 +129,8 @@ public sealed class DrawingReplay(IPageImageCapture images, IGeometryReplay geom
         var origin = run.BaselineOrigin.Transform(transform);
         var typeface = run.GlyphTypeface;
         var font = new PrintFont(typeface.FamilyName, run.FontRenderingEmSize * vertical,
-            typeface.Weight >= FontWeight.SemiBold || typeface.FontSimulations.HasFlag(FontSimulations.Bold),
-            typeface.Style is not FontStyle.Normal || typeface.FontSimulations.HasFlag(FontSimulations.Oblique));
+            typeface.Weight >= FontWeight.SemiBold || typeface.PlatformTypeface.Weight >= FontWeight.SemiBold || typeface.FontSimulations.HasFlag(FontSimulations.Bold),
+            typeface.Style is not FontStyle.Normal || typeface.PlatformTypeface.Style is not FontStyle.Normal || typeface.FontSimulations.HasFlag(FontSimulations.Oblique));
 
         canvas.DrawGlyphs(new PrintGlyphRun(text, origin.X, origin.Y, font, Colour(colour), advances)
         {

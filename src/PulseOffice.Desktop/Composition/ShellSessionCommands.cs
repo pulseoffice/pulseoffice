@@ -26,6 +26,7 @@ public sealed class ShellSessionCommands(IWorkSessions sessions, IOpenDocumentPa
         new CommandDefinition
         {
             Id = new CommandId("shell.file.session.delete"),
+            Irreversible = true,
             MenuPath = "file/sessions",
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => sessions.Named.Count > 0,

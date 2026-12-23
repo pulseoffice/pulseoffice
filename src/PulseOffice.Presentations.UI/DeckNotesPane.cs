@@ -32,7 +32,15 @@ public sealed class DeckNotesPane : UserControl
         Heading = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { _title } };
         Content = new StackPanel { Children = { Heading, scroller } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         Retitle();
+        Box.GotFocus += (_, _) => Engaged?.Invoke(this, EventArgs.Empty);
+        Box.LostFocus += (_, _) => Engaged?.Invoke(this, EventArgs.Empty);
+        Box.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == TextBox.SelectionStartProperty || e.Property == TextBox.SelectionEndProperty) Engaged?.Invoke(this, EventArgs.Empty);
+        };
     }
+
+    public event EventHandler? Engaged;
 
     public RichTextField Field { get; }
 

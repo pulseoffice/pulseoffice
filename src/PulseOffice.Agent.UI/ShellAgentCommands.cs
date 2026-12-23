@@ -27,7 +27,7 @@ public sealed class ShellAgentCommands(
             .Where(command => command.IsPresent(context))
             .Select(command => new AgentCommandInfo(
                 command.Id.Value, protocol.TitleOf(command), protocol.DescriptionOf(command), protocol.CategoryOf(command),
-                registry.CategoryKeyOf(command), command.Module, command.IsEnabled(context), command.OutsideHistory, command.RunsDocumentQueries, command.ReachesOutsideDocument)
+                registry.CategoryKeyOf(command), command.Module, command.IsEnabled(context), command.OutsideHistory, command.RunsDocumentQueries, command.ReachesOutsideDocument, command.Irreversible)
             {
                 InterfaceTitle = command.TitleOverride ?? texts[command.TitleKey],
             })

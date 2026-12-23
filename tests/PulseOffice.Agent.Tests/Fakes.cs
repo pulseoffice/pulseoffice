@@ -132,7 +132,7 @@ internal sealed class FakeCommands : IAgentCommands
     public List<AgentCommandInfo> Commands { get; } =
     [
         new("ledger.format.bold", "Bold", "Makes the text bold", "Format", "format", ModuleKind.Sheets, true),
-        new("ledger.sheet.delete", "Delete sheet", null, "Sheet", "sheet", ModuleKind.Sheets, true),
+        new("ledger.sheet.delete", "Delete sheet", null, "Sheet", "sheet", ModuleKind.Sheets, true, Irreversible: true),
         new("shell.file.exportPdf", "Export as PDF", null, "File", "file", ModuleKind.Shell, true),
         new("shell.tools.options", "Settings", null, "Tools", "tools", ModuleKind.Shell, true),
         new("ledger.data.sort", "Sort", null, "Data", "data", ModuleKind.Sheets, false),

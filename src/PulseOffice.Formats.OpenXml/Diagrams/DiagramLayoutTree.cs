@@ -48,6 +48,13 @@ internal sealed class DiagramBox(string name, DiagramPoint point)
 
     public double MinimumFontSize { get; set; } = 5;
 
+    public IReadOnlyList<(double X, double Y)>? Path { get; set; }
+
+    public bool IsAssistantBranch =>
+        Algorithm.Type == "hierChild"
+        && Children.Where(child => !child.IsConnector && !child.IsSpacer).ToList() is { Count: > 0 } placed
+        && placed.All(child => child.Point.Type == "asst");
+
     public string? PresetOverride { get; set; }
 
     public XElement? CustomProperties { get; set; }
@@ -272,6 +279,8 @@ internal sealed class DiagramTreeBuilder(DiagramDataModel model)
                 return Siblings(point).SkipWhile(sibling => sibling != point).Skip(1);
             }
             case "precedSib":
+                if (type == "parTrans") return model.ParentTransition(point) is { } incoming ? [incoming] : [];
+                if (type == "sibTrans") return Siblings(point).TakeWhile(sibling => sibling != point).Reverse().Select(model.SiblingTransition).OfType<DiagramPoint>();
                 return Siblings(point).TakeWhile(sibling => sibling != point).Reverse();
             default: return [point];
         }

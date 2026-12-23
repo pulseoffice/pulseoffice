@@ -91,8 +91,10 @@ internal static class Program
 
     private static AppBuilder BuildAvaloniaApp(
         Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory, ILogDetail? logDetail, PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable fontMappings,
-        IInstanceArrivalSink? instanceArrivals, Startup.IStartupLaunch launch) =>
-        AppBuilder.Configure(() => new App { LoggerFactory = loggerFactory, LogDetail = logDetail, FontMappings = fontMappings, InstanceArrivals = instanceArrivals, Launch = launch })
+        IInstanceArrivalSink? instanceArrivals, Startup.IStartupLaunch launch)
+    {
+        fontMappings.Bundle(BundledFontFamily, new Avalonia.Media.FontFamily(BundledFontCollection + "#" + BundledFontFamily));
+        return AppBuilder.Configure(() => new App { LoggerFactory = loggerFactory, LogDetail = logDetail, FontMappings = fontMappings, InstanceArrivals = instanceArrivals, Launch = launch })
             .UsePlatformDetect()
             .WithInterFont()
             .With(new Avalonia.Media.FontManagerOptions { FontFamilyMappings = fontMappings })
@@ -100,4 +102,9 @@ internal static class Program
             .With(new X11PlatformOptions { EnableDrawnDecorations = true })
             .AfterSetup(builder => new DeveloperTools.ConfiguredDeveloperTools().Attach(builder.Instance!))
             .LogToTrace();
+    }
+
+    private const string BundledFontFamily = "Inter";
+
+    private const string BundledFontCollection = "fonts:Inter";
 }

@@ -22,6 +22,16 @@ public sealed class DeckRound109LayoutGalleryTests
     private readonly ISlideFactory _factory = new SlideFactory();
     private readonly ISlideLayoutCatalog _catalog = new SlideLayoutCatalog();
 
+    internal PickedLayout Picker { get; } = new();
+
+    internal sealed class PickedLayout : ILayoutPicker
+    {
+        public string? Title { get; set; }
+
+        public Task<LayoutChoice?> AskAsync(Presentation deck, Slide current, CancellationToken ct) =>
+            Task.FromResult(new LayoutChoices(new DeckChoiceNames(new FakeTextCatalog())).For(deck, current).FirstOrDefault(choice => choice.Title == Title));
+    }
+
     private sealed class Scene
     {
         public required Presentation Deck { get; init; }
@@ -65,7 +75,7 @@ public sealed class DeckRound109LayoutGalleryTests
         var actions = new DeckActions(deck, history, _factory, texts, layoutCatalog: _catalog);
         var choices = new LayoutChoices(new DeckChoiceNames(texts));
         var context = new ActiveDeckContext();
-        var commands = new DeckLayoutCommands(context, choices, new NoDialogs(), texts);
+        var commands = new DeckLayoutCommands(context, choices, Picker, new NoDialogs(), texts);
         var scene = new Scene { Deck = deck, History = history, Actions = actions, Commands = commands, Choices = choices };
         context.Attach(new DeckTarget(deck, actions, () => scene.Current, () => scene.CurrentIndex, () => { },
             _ => { }, () => false, () => null, () => [], _ => { }, _ => { }, () => null, mode => scene.Mode = mode, () => scene.Mode, () => null,
@@ -108,6 +118,22 @@ public sealed class DeckRound109LayoutGalleryTests
 
         Assert.Equal("layout.custom.1", scene.Deck.Slides[0].LayoutId);
         Assert.All(scene.Deck.Slides[0].Elements.OfType<TextElement>(), text => Assert.Equal(4000, text.Bounds.Left.Value));
+        scene.History.Undo();
+        Assert.Same(before, scene.History.StatePoint);
+        Assert.Equal("layout.titleContent", scene.Deck.Slides[0].LayoutId);
+    }
+
+    [Fact]
+    public async Task Round380_choosing_a_custom_layout_from_the_menu_applies_it_to_every_selected_slide_in_one_step()
+    {
+        var scene = Build();
+        Picker.Title = "Quote";
+        Assert.True(scene.Enabled("deck.layouts.choose"));
+        var before = scene.History.StatePoint;
+
+        await scene.Run("deck.layouts.choose");
+
+        Assert.Equal("layout.custom.1", scene.Deck.Slides[0].LayoutId);
         scene.History.Undo();
         Assert.Same(before, scene.History.StatePoint);
         Assert.Equal("layout.titleContent", scene.Deck.Slides[0].LayoutId);

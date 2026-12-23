@@ -21,7 +21,25 @@ public interface IFolioPageStyles
 
 public sealed class FolioPageStyles(IBlockTree tree) : IFolioPageStyles
 {
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<FolioEditor, CurrentStyle> _current = new();
+
     public PageStyle Current(FolioEditor editor)
+    {
+        ArgumentNullException.ThrowIfNull(editor);
+        if (_current.TryGetValue(editor, out var known) && known.Matches(editor)) return known.Style;
+        var style = Resolve(editor);
+        _current.AddOrUpdate(editor, new CurrentStyle(editor.Document, editor.Document.Revision, editor.Caret.ParagraphId, editor.Layout, editor.RegionPage, style));
+        return style;
+    }
+
+    private sealed record CurrentStyle(TextDocument Document, long Revision, string ParagraphId, object Layout, int? RegionPage, PageStyle Style)
+    {
+        public bool Matches(FolioEditor editor) =>
+            ReferenceEquals(Document, editor.Document) && Revision == editor.Document.Revision && ParagraphId == editor.Caret.ParagraphId
+            && ReferenceEquals(Layout, editor.Layout) && RegionPage == editor.RegionPage;
+    }
+
+    private PageStyle Resolve(FolioEditor editor)
     {
         var sheet = editor.Document.Styles;
         if (RegionPageIndex(editor) is { } page) return sheet.Page.Find(editor.Layout.Pages[page].StyleName) ?? sheet.Page.All[0];

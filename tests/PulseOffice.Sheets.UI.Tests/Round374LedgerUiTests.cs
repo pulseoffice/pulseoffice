@@ -87,7 +87,7 @@ public sealed class Round374LedgerUiTests
         for (var row = 0; row < names.Length; row++) sheet.SetValue(new CellAddress(row, 1), CellValue.Text(names[row]));
         sheet.SetValue(CellAddress.First, CellValue.Text("Mario"));
         var presenter = new PulseOffice.Sheets.Formatting.CellPresenter(new PulseOffice.Sheets.Formatting.NumberFormatter(System.Globalization.CultureInfo.InvariantCulture, DateTime.FromOADate));
-        var command = new LedgerFlashFillCommands(context, new FlashFill(new SheetRegions(), new FlashFillInference(), presenter),
+        var command = new LedgerFlashFillCommands(context, new FlashFill(new SheetRegions(), new FlashFillInference(), presenter, new FlashFillValues(), new PulseOffice.Sheets.FilterColumnDates()),
             new SheetSnapshots(), new SheetEditGuard(), Fake<IStatusBarService>(), Texts).GetCommands().Single();
 
         Assert.Equal("Ctrl+E", command.DefaultGesture);

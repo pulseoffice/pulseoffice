@@ -157,6 +157,7 @@ internal static class LedgerToolsComposition
         services.AddSingleton<PulseOffice.Sheets.UI.ICellOverwritePrompt, PulseOffice.Sheets.UI.CellOverwritePrompt>();
         services.AddSingleton<PulseOffice.Sheets.UI.IValidationAlertContents, PulseOffice.Sheets.UI.ValidationAlertContents>();
         services.AddSingleton<PulseOffice.Sheets.UI.IValidationAlertPrompt, PulseOffice.Sheets.UI.ValidationAlertPrompt>();
+        services.AddSingleton<ILocalFormulas, LocalFormulas>();
         services.AddSingleton<LedgerToolCommands>();
         services.AddSingleton<LedgerFlashFillCommands>();
         services.AddSingleton<LedgerStyleCommands>();

@@ -82,6 +82,7 @@ public sealed class LedgerSparklineCommands(
 
         Prototype("ledger.sparkline.delete") with
         {
+            Irreversible = true,
             MenuPath = "insert/sparkline",
             ContextPaths = ["cell/sparkline"],
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,

@@ -30,10 +30,13 @@ namespace PulseOffice.Sheets.UI;
 
 public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRelease, IShellViewOptions, IPendingEditsOwner, PulseOffice.UI.Controls.Services.IDocumentFocusTarget, PulseOffice.UI.Controls.Services.IDropPointTarget, PulseOffice.UI.Controls.Navigation.IDocumentRegions, PulseOffice.Shell.IActiveContextClaim
 {
-    public void CommitPendingEdits()
+    public void CommitPendingEdits() => CommitEntry();
+
+    private bool CommitEntry()
     {
-        _editing.CommitEditor();
+        var settled = _editing.CommitEditor();
         _editing.CommitFormulaBar();
+        return settled;
     }
 
     private readonly Workbook _workbook;
@@ -128,19 +131,18 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         init => _grid.EnterMove = value;
     }
 
-    public bool GoToPlace(string place)
-    {
-        var reference = place.TrimStart('#');
-        if (reference.Length == 0) return false;
-        if (_editing.GoTo(reference)) return true;
-        var dot = reference.LastIndexOf('.');
-        return dot > 0 && !reference.Contains('!', StringComparison.Ordinal) && _editing.GoTo(reference[..dot] + "!" + reference[(dot + 1)..]);
-    }
+    public bool GoToPlace(string place) => _editing.GoToPlace(place);
 
     public INameBoxResolver NameBox
     {
         get => _editing.Resolver;
         init => _editing.Resolver = value;
+    }
+
+    public INameBoxDefinition? NameDefinition
+    {
+        get => _editing.NameDefinition;
+        init => _editing.NameDefinition = value;
     }
 
     public Engine.Operations.IReferenceCycler References
@@ -437,6 +439,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _grid.SelectedObjectChanged += (_, _) => _shapeText.FollowSelectedObject();
 
         _grid.SheetIndex = _workbook.ActiveSheetIndex();
+        new SheetCursorMemory(_workbook, _grid, _selection).Restore();
         BuildSheetTabs();
         OnSelectionChanged();
     }
@@ -651,6 +654,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             FocusArea = _editing.FocusArea,
             InsertIntoEntry = _editing.InsertIntoEntry,
             EditEntry = _editing.EditEntry,
+            CommitEntry = CommitEntry,
         };
 
     private ISheetReferencePickSink? _referencePick;

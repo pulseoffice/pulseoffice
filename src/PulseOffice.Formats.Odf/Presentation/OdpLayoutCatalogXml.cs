@@ -43,6 +43,7 @@ internal sealed class OdpLayoutCatalogXml
                         new XAttribute(Pulse + "y", Number(placeholder.Bounds.Top)),
                         new XAttribute(Pulse + "width", Number(placeholder.Bounds.Width)),
                         new XAttribute(Pulse + "height", Number(placeholder.Bounds.Height)),
+                        firsts.Contains(layout) ? null : new XAttribute(Pulse + "seed-style", SeedName(master, layout, placeholder)),
                         _slots.Attributes(placeholder.Slot))));
                 if (layout.Background is { } background) element.Add(new XAttribute(Pulse + "background", background.ToString()));
                 if (!firsts.Contains(layout))
@@ -54,6 +55,14 @@ internal sealed class OdpLayoutCatalogXml
             })));
     }
 
+    private string SeedName(SlideMaster master, SlideLayoutTemplate layout, PlaceholderTemplate placeholder)
+    {
+        var occurrence = layout.Placeholders.TakeWhile(other => !ReferenceEquals(other, placeholder)).Count(other => other.Role == placeholder.Role) + 1;
+        return _names.OfLayout(master.Id, layout.Id, placeholder.Role, occurrence);
+    }
+
+    private readonly OdfSeedNames _names = new();
+
     public void WriteSlide(XElement page, SlideMaster master, Slide slide)
     {
         ArgumentNullException.ThrowIfNull(page);
@@ -63,10 +72,12 @@ internal sealed class OdpLayoutCatalogXml
 
     public string? SlideLayoutId(XElement page) => (string?)page.Attribute(Pulse + "layout-id");
 
-    public SlideMaster Read(XElement masterPage, SlideMaster master, Func<XElement, string, IReadOnlyList<SlideElement>> decoration)
+    public SlideMaster Read(XElement masterPage, SlideMaster master, Func<XElement, string, IReadOnlyList<SlideElement>> decoration,
+        Func<string, PlaceholderTemplate, PlaceholderTemplate> seeded)
     {
         ArgumentNullException.ThrowIfNull(masterPage);
         ArgumentNullException.ThrowIfNull(decoration);
+        ArgumentNullException.ThrowIfNull(seeded);
         if (masterPage.Element(Pulse + "layouts") is not { } catalog) return master;
         var layouts = new List<SlideLayoutTemplate>();
         var ids = new HashSet<string>(StringComparer.Ordinal);
@@ -78,7 +89,9 @@ internal sealed class OdpLayoutCatalogXml
                 ?? master.Template(kind);
             var seen = new Dictionary<PlaceholderRole, int>();
             var placeholders = entry.Elements(Pulse + "placeholder")
-                .Select(placeholder => Placeholder(placeholder, basis, seen))
+                .Select(placeholder => Placeholder(placeholder, basis, seen) is { } read
+                    ? (string?)placeholder.Attribute(Pulse + "seed-style") is { Length: > 0 } style ? seeded(style, read) : read
+                    : null)
                 .OfType<PlaceholderTemplate>()
                 .ToList();
             layouts.Add(basis with

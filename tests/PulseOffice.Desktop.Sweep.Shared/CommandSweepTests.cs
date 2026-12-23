@@ -131,6 +131,9 @@ public abstract class CommandSweepTests : IDisposable
 
     private static readonly IReadOnlySet<string> VolatileParts = new HashSet<string>(StringComparer.Ordinal) { "settings.xml" };
 
+    private static readonly System.Text.RegularExpressions.Regex VolatileManifestEntries = new(
+        "<manifest:file-entry manifest:full-path=\"(settings\\.xml|Thumbnails/[^\"]*)\"[^>]*/>", System.Text.RegularExpressions.RegexOptions.Compiled);
+
     private static readonly System.Text.RegularExpressions.Regex VolatileMeta = new(
         "<(meta:creation-date|dc:date|meta:editing-duration|meta:print-date)>[^<]*</\\1>", System.Text.RegularExpressions.RegexOptions.Compiled);
 
@@ -408,7 +411,12 @@ public abstract class CommandSweepTests : IDisposable
             {
                 using var reader = new StreamReader(entry.Open());
                 var text = reader.ReadToEnd();
-                parts[entry.FullName] = entry.FullName == "meta.xml" ? VolatileMeta.Replace(text, string.Empty) : text;
+                parts[entry.FullName] = entry.FullName switch
+                {
+                    "meta.xml" => VolatileMeta.Replace(text, string.Empty),
+                    "META-INF/manifest.xml" => VolatileManifestEntries.Replace(text, string.Empty),
+                    _ => text,
+                };
             }
             return parts;
         }

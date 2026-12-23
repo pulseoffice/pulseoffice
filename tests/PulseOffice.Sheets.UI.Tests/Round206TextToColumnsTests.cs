@@ -29,7 +29,7 @@ public class Round206TextToColumnsTests
             new Engine.Operations.ValidationPlacement(), Round206Scene.Fake<Dialogs.ISheetReferenceSources>(),
             Round206Scene.Fake<Dialogs.ISheetReferenceReader>(), Round206Scene.Texts, null!, null!,
             Round206Scene.Fake<DataDialogs.ILedgerDialogProbes>(), Round206Scene.Fake<ISheetRangeFilters>(), overwrite,
-            new AnsweringLivePanels(new Dictionary<string, object> { ["options"] = choice }), null!);
+            new AnsweringLivePanels(new Dictionary<string, object> { ["options"] = choice }), null!, null!);
 
         await commands.GetCommands().Single(command => command.Id.Value == "ledger.data.textToColumns").Execute(null!, CancellationToken.None);
     }

@@ -193,7 +193,7 @@ public class LedgerRound7AuditTests
             Fake<Engine.Operations.ISheetSubtotals>(), split, Fake<IDialogService>(), status,
             new SheetEditGuard(), Fake<ISheetSortGate>(), Fake<Dialogs.IValidationRules>(), new Engine.Operations.ValidationPlacement(), Fake<Dialogs.ISheetReferenceSources>(),
             Fake<Dialogs.ISheetReferenceReader>(), Texts, null!, null!, Fake<DataDialogs.ILedgerDialogProbes>(), Fake<ISheetRangeFilters>(), new Round206FixedOverwritePrompt(true),
-            new AnsweringLivePanels(new Dictionary<string, object> { ["options"] = choice }), null!);
+            new AnsweringLivePanels(new Dictionary<string, object> { ["options"] = choice }), null!, null!);
 
         await Run(commands.GetCommands(), "ledger.data.textToColumns");
 

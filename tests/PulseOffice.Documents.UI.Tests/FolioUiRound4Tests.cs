@@ -150,7 +150,7 @@ public sealed class FolioUiRound4Tests
         scene.Type("Testo");
         scene.Document.LineNumbering = new PulseOffice.Documents.Styles.LineNumbering();
         var numbers = new CountingLineNumbers();
-        var marks = new PulseOffice.Documents.UI.Rendering.FolioLineNumberMarks(numbers, new PulseOffice.Documents.Blocks.BlockTree());
+        var marks = new PulseOffice.Documents.UI.Rendering.FolioLineNumberMarks(numbers, new PulseOffice.Documents.Blocks.BlockTree(), new PulseOffice.Documents.Styles.StyleResolver());
         var layout = scene.Editor.Layout;
 
         for (var frame = 0; frame < 4; frame++) marks.Apply(PulseOffice.Documents.UI.Rendering.PageMarks.None, scene.Document, layout);

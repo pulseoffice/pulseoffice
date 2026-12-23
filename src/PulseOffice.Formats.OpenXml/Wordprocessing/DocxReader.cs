@@ -70,6 +70,7 @@ public sealed class DocxReader : ITextDocumentReader
         ["DOCX173"] = Diagnostic.Info("DOCX173", "Picture bullets of Word lists whose picture is missing are imported as the character bullet Word keeps beside them."),
         ["DOCX172"] = Diagnostic.Warning("DOCX172", "Floating tables longer than a page are imported as ordinary tables in the text, not as floating frames: their position and the text wrapping around them are lost."),
         ["DOCX222"] = Diagnostic.Warning("DOCX222", "Tables wider than 1,024 columns, larger than 1,000,000 cells, or beyond 2,000,000 table cells in the whole document are cut: the excess rows and columns are not imported."),
+        ["DOCX286"] = Diagnostic.Info("DOCX286", "Sections number their lines in different ways (count, distance or restart on each page): PulseOffice keeps one line numbering for the whole document, that of the first numbered section."),
         ["DOCX285"] = Diagnostic.Info("DOCX285", "Footnote and endnote numbering set differently on some Word sections is imported as one setting for the whole document, the one of the last section."),
         ["DOCX221"] = Diagnostic.Warning("DOCX221", "Some fonts embedded in the DOCX file are damaged or in an unknown format and are not imported: the text uses an installed font instead."),
     };
@@ -278,11 +279,13 @@ public sealed class DocxReader : ITextDocumentReader
         PageStyle? current = null;
         var converted = 0;
         var inheritance = new DocxSectionInheritance();
+        var lineSections = new List<(int First, int End, LineNumbering? Numbering)>();
         for (var index = 0; index < spans.Count; index++)
         {
             var span = spans[index];
             var resolved = inheritance.Resolve(span.Properties);
             var end = index + 1 < spans.Count ? spans[index + 1].FirstBlock : document.Body.Count;
+            lineSections.Add((span.FirstBlock, end, _sections.LineNumbers(resolved)));
             var continuous = index > 0 && _sections.Continuous(span.Properties);
             var start = span.FirstBlock;
             var deferred = false;
@@ -347,6 +350,8 @@ public sealed class DocxReader : ITextDocumentReader
             };
         }
 
+        SectionLineNumbers(document, lineSections, context);
+
         for (var position = wraps.Count - 1; position >= 0; position--)
         {
             var (first, end, columns, nextColumn) = wraps[position];
@@ -354,6 +359,32 @@ public sealed class DocxReader : ITextDocumentReader
             document.Body.RemoveRange(first, end - first);
             document.Body.Insert(first, new SectionBlock(document.NextId("s"), "Section" + (position + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), new BlockContainer(content)) { Columns = columns, StartsInNextColumn = nextColumn });
         }
+    }
+
+    private void SectionLineNumbers(TextDocument document, List<(int First, int End, LineNumbering? Numbering)> sections, DocxReadContext context)
+    {
+        if (document.LineNumbering is not { } numbering) return;
+        foreach (var (first, end, own) in sections)
+        {
+            if (own is null)
+            {
+                for (var position = first; position < Math.Min(end, document.Body.Count); position++)
+                    foreach (var paragraph in ParagraphsOf(document.Body[position]))
+                        paragraph.Content = paragraph.Content with { NumberLines = false };
+            }
+            else if (own with { RestartEachSection = numbering.RestartEachSection, Start = numbering.Start } != numbering)
+                context.Losses.Add("DOCX286");
+        }
+    }
+
+    private readonly NestedContainers _nested = new();
+
+    private IEnumerable<ParagraphBlock> ParagraphsOf(Block block)
+    {
+        if (block is ParagraphBlock paragraph) yield return paragraph;
+        foreach (var nested in block.Accept(_nested))
+            foreach (var inner in nested.Container.Blocks)
+                foreach (var found in ParagraphsOf(inner)) yield return found;
     }
 
     private void RestartLines(TextDocument document, int first, int end, int start)

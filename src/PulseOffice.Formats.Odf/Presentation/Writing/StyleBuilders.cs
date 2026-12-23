@@ -124,17 +124,24 @@ internal sealed class SeedStyleBuilder(OdfUnits units, OdfTextFrameWriter frames
     public IEnumerable<XElement> Build(IReadOnlyList<(SlideMaster Master, Theme Theme, string Prefix)> masters)
     {
         var anyBullet = false;
+        var names = new OdfSeedNames();
         foreach (var (master, theme, prefix) in masters)
-            foreach (var layout in master.Layouts.DistinctBy(layout => layout.Kind))
+        {
+            var firsts = master.Layouts.DistinctBy(layout => layout.Kind).ToHashSet(ReferenceEqualityComparer.Instance);
+            foreach (var layout in master.Layouts)
             {
                 var seen = new Dictionary<PlaceholderRole, int>();
                 foreach (var placeholder in layout.Placeholders)
                 {
                     anyBullet |= placeholder.Seed.Bullet;
                     var occurrence = seen[placeholder.Role] = seen.GetValueOrDefault(placeholder.Role) + 1;
-                    yield return SeedStyle(prefix, layout.Kind, placeholder, theme, occurrence);
+                    var name = firsts.Contains(layout)
+                        ? names.Of(prefix, layout.Kind, placeholder.Role, occurrence)
+                        : names.OfLayout(master.Id, layout.Id, placeholder.Role, occurrence);
+                    yield return SeedStyle(name, placeholder, theme);
                 }
             }
+        }
 
         if (anyBullet)
             yield return new XElement(Text + "list-style",
@@ -144,7 +151,7 @@ internal sealed class SeedStyleBuilder(OdfUnits units, OdfTextFrameWriter frames
                     new XAttribute(Text + "bullet-char", "•")));
     }
 
-    private XElement SeedStyle(string prefix, SlideLayout kind, PlaceholderTemplate placeholder, Theme theme, int occurrence)
+    private XElement SeedStyle(string name, PlaceholderTemplate placeholder, Theme theme)
     {
         var seed = placeholder.Seed;
         var layout = new XElement(Style + "paragraph-properties", new XAttribute(Fo + "text-align", units.Align(seed.Align)));
@@ -152,7 +159,7 @@ internal sealed class SeedStyleBuilder(OdfUnits units, OdfTextFrameWriter frames
         layout.Add(frames.Indents(seed));
 
         return new XElement(Style + "style",
-            new XAttribute(Style + "name", new OdfSeedNames().Of(prefix, kind, placeholder.Role, occurrence)),
+            new XAttribute(Style + "name", name),
             new XAttribute(Style + "family", "presentation"),
             new XElement(Style + "graphic-properties", frames.Attributes(placeholder.Frame, placeholder.Bounds.Height)),
             layout,

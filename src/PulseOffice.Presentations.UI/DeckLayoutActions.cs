@@ -25,6 +25,18 @@ public sealed class DeckLayoutActions(
         return slide;
     }
 
+    public void ApplyLayout(IReadOnlyList<Slide> slides, SlideMaster master, SlideLayoutTemplate template)
+    {
+        ArgumentNullException.ThrowIfNull(slides);
+        if (slides.Count == 1)
+        {
+            ApplyLayout(slides[0], master, template);
+            return;
+        }
+        using var transaction = history.BeginTransaction(texts["deck.action.layout"]);
+        foreach (var slide in slides) ApplyLayout(slide, master, template);
+    }
+
     public void ApplyLayout(Slide slide, SlideMaster master, SlideLayoutTemplate template)
     {
         ArgumentNullException.ThrowIfNull(slide);

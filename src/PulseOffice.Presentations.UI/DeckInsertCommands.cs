@@ -165,6 +165,7 @@ public sealed class DeckInsertCommands(
 
         Prototype("deck.object.delete") with
         {
+            Irreversible = true,
             Surface = CommandSurface.Common,
             DefaultGesture = "Delete",
             RequiredState = DocumentState.DocumentOpen,

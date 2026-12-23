@@ -82,3 +82,10 @@ public sealed class SheetReferenceSources(
     public IReferenceSource ForExpression() => new ExpressionReferenceSource(
         pickers.For(new SheetReferencePickTarget(context, references, ReferenceShape.Range, ReferenceQualification.Always)));
 }
+
+public sealed class FormulaReferenceSource(IReferenceSource references, ILocalFormulas formulas) : IReferenceSource
+{
+ public bool IsValid(string text) => references.IsValid(text) || formulas.Parses(text);
+
+ public IReferencePicker? Picker => references.Picker;
+}

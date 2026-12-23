@@ -143,6 +143,8 @@ public sealed class FocusedSheetContext : IActiveSheetContext
 
     public bool EditEntry(string text, int selectionStart, int selectionLength) => Current.EditEntry(text, selectionStart, selectionLength);
 
+    public bool CommitEntry() => Current.CommitEntry();
+
     public void FreezePanes(int rows, int columns) => Current.FreezePanes(rows, columns);
 
     public void SplitPanes(int rows, int columns) => Current.SplitPanes(rows, columns);

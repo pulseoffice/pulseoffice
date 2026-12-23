@@ -67,7 +67,9 @@ public sealed class DeckSlideStatus : IDeckSlideStatus
         var position = _texts.Format("deck.status.slide", target.Deck.IndexOf(slide) + 1, target.Deck.Slides.Count);
         var layoutKey = "deck.layout." + char.ToLowerInvariant(slide.Layout.ToString()[0]) + slide.Layout.ToString()[1..];
         var notes = string.IsNullOrWhiteSpace(slide.Notes) ? string.Empty : $" · {_texts["deck.status.notes"]}";
-        Segment.Text = $"{position} · {_texts[layoutKey]}{notes}";
+        var layout = target.Deck.MasterOf(slide).Template(slide);
+        var layoutName = layout.HasOwnName ? layout.Name : _texts[layoutKey];
+        Segment.Text = $"{position} · {layoutName}{notes}";
         Segment.AccessibleName = Segment.Text;
         Segment.IsVisible = true;
         NotesToggle.Text = _texts["deck.status.notesToggle"];

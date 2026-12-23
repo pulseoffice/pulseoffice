@@ -52,6 +52,7 @@ public sealed class ShellDocumentCommands(
         new CommandDefinition
         {
             Id = new CommandId("shell.file.share"),
+            Irreversible = true,
             MenuPath = "file",
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,

@@ -55,10 +55,11 @@ public sealed class OdsViewSettingsMapper
             if (Flag(entry, "ShowGrid") is { } grid) sheet.ShowGridLines = grid;
             if (Flag(entry, "HasColumnRowHeaders") is { } shown) sheet.ShowHeaders = shown;
             sheet.ShowFormulas = Flag(entry, "ShowFormulas") == true;
+            sheet.Cursor = Cursor(entry, sheet.Frozen);
         }
     }
 
-    private bool HasViewSettings(Worksheet sheet) => Math.Abs(sheet.Zoom - 1) > 0.001 || !sheet.ShowGridLines || sheet.ShowFormulas || !sheet.ShowHeaders;
+    private bool HasViewSettings(Worksheet sheet) => !sheet.Cursor.IsOrigin || Math.Abs(sheet.Zoom - 1) > 0.001 || !sheet.ShowGridLines || sheet.ShowFormulas || !sheet.ShowHeaders;
 
     private bool? Flag(XElement entry, string name) => Item(entry, name) is { } item
         ? !string.Equals(item.Value.Trim(), "false", StringComparison.OrdinalIgnoreCase)
@@ -72,21 +73,39 @@ public sealed class OdsViewSettingsMapper
     private XElement Table(Worksheet sheet)
     {
         var (rows, columns) = (sheet.Frozen.Rows, sheet.Frozen.Columns);
+        var cursor = sheet.Cursor;
+        var left = columns > 0 ? 0 : cursor.TopLeft.Column;
+        var right = columns > 0 ? Math.Max(columns, cursor.TopLeft.Column) : 0;
+        var top = rows > 0 ? 0 : cursor.TopLeft.Row;
+        var bottom = rows > 0 ? Math.Max(rows, cursor.TopLeft.Row) : 0;
         return new XElement(_config + "config-item-map-entry", new XAttribute(_config + "name", sheet.Name),
+            Item("CursorPositionX", "int", Text(cursor.Active.Column)),
+            Item("CursorPositionY", "int", Text(cursor.Active.Row)),
             Item("HorizontalSplitMode", "short", columns > 0 ? "2" : "0"),
             Item("VerticalSplitMode", "short", rows > 0 ? "2" : "0"),
             Item("HorizontalSplitPosition", "int", Text(columns)),
             Item("VerticalSplitPosition", "int", Text(rows)),
             Item("ActiveSplitRange", "short", rows > 0 ? "2" : "3"),
-            Item("PositionLeft", "int", "0"),
-            Item("PositionRight", "int", Text(columns)),
-            Item("PositionTop", "int", "0"),
-            Item("PositionBottom", "int", Text(rows)),
+            Item("PositionLeft", "int", Text(left)),
+            Item("PositionRight", "int", Text(right)),
+            Item("PositionTop", "int", Text(top)),
+            Item("PositionBottom", "int", Text(bottom)),
             Item("ZoomType", "short", "0"),
             Item("ZoomValue", "int", Text((int)Math.Round(sheet.Zoom * 100))),
             Item("ShowGrid", "boolean", Flag(sheet.ShowGridLines)),
             Item("HasColumnRowHeaders", "boolean", Flag(sheet.ShowHeaders)),
             Item("ShowFormulas", "boolean", Flag(sheet.ShowFormulas)));
+    }
+
+    private SheetCursor Cursor(XElement entry, FrozenPanes frozen)
+    {
+        var active = new Sheets.Addressing.CellAddress(
+            Math.Clamp(Value(entry, "CursorPositionY"), 0, Sheets.Addressing.CellAddress.MaxRows - 1),
+            Math.Clamp(Value(entry, "CursorPositionX"), 0, Sheets.Addressing.CellAddress.MaxColumns - 1));
+        var topLeft = new Sheets.Addressing.CellAddress(
+            Math.Clamp(Value(entry, frozen.Rows > 0 ? "PositionBottom" : "PositionTop"), 0, Sheets.Addressing.CellAddress.MaxRows - 1),
+            Math.Clamp(Value(entry, frozen.Columns > 0 ? "PositionRight" : "PositionLeft"), 0, Sheets.Addressing.CellAddress.MaxColumns - 1));
+        return new SheetCursor(active, Sheets.Addressing.CellRange.Single(active), topLeft);
     }
 
     private XElement Item(string name, string type, string value) =>

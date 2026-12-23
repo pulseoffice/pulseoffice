@@ -746,6 +746,14 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         }
     }
 
+    public CellAddress TopLeftCell => new(
+        Math.Max(Geometry.RowAt(Viewport.Scroll.Y + Geometry.FrozenHeight), Geometry.FrozenRows),
+        Math.Max(Geometry.ColumnAt(Viewport.Scroll.X + Geometry.FrozenWidth), Geometry.FrozenColumns));
+
+    public void ScrollToCell(CellAddress cell) => ScrollPosition = new Vector(
+        Math.Max(Geometry.ColumnOffset(cell.Column) - Geometry.FrozenWidth, 0),
+        Math.Max(Geometry.RowOffset(cell.Row) - Geometry.FrozenHeight, 0));
+
     public event EventHandler? ViewportMoved { add => Viewport.Moved += value; remove => Viewport.Moved -= value; }
 
     public CellAddress? CellAtPointer(Point point) => Viewport.CellAt(Viewport.ToLocal(point));

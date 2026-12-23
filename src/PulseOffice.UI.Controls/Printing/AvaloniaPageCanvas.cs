@@ -144,16 +144,21 @@ public sealed class AvaloniaPageCanvas(
         var geometry = _geometry.Build(path.Outline, point => Scaled(point, area), filled);
 
         using var placement = context.PushTransform(Placement(path, area));
-        using var opacity = path.FillOpacity < 1 ? context.PushOpacity(Math.Clamp(path.FillOpacity, 0, 1)) : default;
-
-        if (path.Fill is { } fill) context.DrawGeometry(Brush(fill), null, geometry);
-        else if (path.Gradient is { } gradient) context.DrawGeometry(Gradient(gradient), null, geometry);
+        if (path.Fill is not null || path.Gradient is not null)
+        {
+            using var opacity = path.FillOpacity < 1 ? context.PushOpacity(Math.Clamp(path.FillOpacity, 0, 1)) : default;
+            if (path.Fill is { } fill) context.DrawGeometry(Brush(fill), null, geometry);
+            else if (path.Gradient is { } gradient) context.DrawGeometry(Gradient(gradient), null, geometry);
+        }
 
         if (path.Stroke is { } stroke)
+        {
+            using var opacity = path.StrokeOpacity < 1 ? context.PushOpacity(Math.Clamp(path.StrokeOpacity, 0, 1)) : default;
             context.DrawGeometry(
                 null,
                 new Pen(Brush(stroke), Math.Max(0.4, path.StrokeWidth.ToPoints() * scale)),
                 geometry);
+        }
     }
 
     public void DrawGlyphs(PrintGlyphRun run)

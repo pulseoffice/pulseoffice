@@ -1376,7 +1376,7 @@ preview at once.
 
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 20 since release 0.23.2 (rounds 358-377, 2026-12-23): patch release due. Next release after 20.
+rule 2-quater): 4 since release 0.23.3 (rounds 378-381, 2026-12-23). Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
@@ -1448,5 +1448,19 @@ rule 2-quater): 20 since release 0.23.2 (rounds 358-377, 2026-12-23): patch rele
 - Folio: re-checks of 371 (editing exceptions by offset and shading, outline presets, caption next style, clock fields from templates, Find Special labels, Ledger protect dialogs); legacy Word 2007/2010 protection with a real file; table handles under forms-only, comments-only and change tracking; master documents live; style export to a file.
 - Deck: notes bullets and levels from the keyboard; notes print and handouts live; ODP round trip of rich notes.
 - Cross-cutting: multi-window behaviour (needs a window manager on the virtual display); agent confirmations with the MCP client; macro file-chooser refusal from nested dialogs; recorded undo/redo; JS booleans; About list; palette reasons; second-launch hand-off; Keep PPTX; DOCX salvage naming; keyboard navigation of dialogs.
-- Printed and PDF bold lost with variable system fonts (Noto Sans): DrawingReplay.PaintGlyphs reads the weight from the glyph typeface, which reports 400 for bold faces of a variable font; take the weight from the run's requested font instead (found at the join of 374-377, 2026-12-23).
+- Done 2026-12-23 (round 379-3): the replay also reads weight and style from the platform typeface, which reports the variable font's bold. Was: printed and PDF bold lost with variable system fonts (Noto Sans): DrawingReplay.PaintGlyphs reads the weight from the glyph typeface, which reports 400 for bold faces of a variable font; take the weight from the run's requested font instead (found at the join of 374-377, 2026-12-23).
 - Flash fill refuses when another filled column sits right of the example column inside the current region (Excel ignores columns that do not help); seen live 2026-12-23.
+
+## Not covered by rounds 378-381 (2026-12-23): give to the next cycle
+- Ledger: `!` under German, Spanish and French (restart per language) and in conditional-format formulas; password field labels live; Break link re-check; secondary-axis chart and trendline style (370-1/2); our files in the reference suite's window.
+- Folio: print preview of chart bold; live copy/paste of sections and linked frames (375-1/5/6); captions in OnlyOffice (375-7); grammar beyond repeated words (scope decision).
+- Deck: presenter view (second display); notes bullets and levels from the keyboard; handout printing; corpus SmartArt files.
+- Cross-cutting: multi-window (no X11 window manager installed); keyboard navigation of dialogs; macro file-chooser refusal from nested dialogs; recorded undo/redo; JS booleans; second-launch hand-off; Folio in high contrast; the grey close button square in Ledger Format Cells under high contrast (cause not found).
+
+## Left open by round 378 (2026-12-23)
+- [ ] 378-8 follow-up: open an ODS of ours with external references in the reference suite and confirm it reads the
+  hidden `copy-results-only` cache tables (named with the relative IRI our formulas use) instead of showing Err:540.
+- [ ] 378-6 follow-up: check live that a reopened workbook lands on the saved cell and scroll position (view restores
+  the cursor at construction, before the first layout); switching sheets still shares one selection across sheets.
+- [ ] `ledger.name.fromLabels` defines names straight on the workbook, without the engine notification that
+  `LedgerNameSource` uses, so formulas already typed with those names may keep #NAME? until recalculated (not verified).

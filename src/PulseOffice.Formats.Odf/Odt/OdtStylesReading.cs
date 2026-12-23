@@ -264,7 +264,7 @@ internal sealed class OdtStylesReader(
             if (properties.Attribute(Style + "num-format") is { } format) page.NumberFormat = numbers.Value(format.Value);
             page.Background = measure.Fill((string?)properties.Attribute(Fo + "background-color"));
             page.Borders = borders.Read(properties) is { HasLines: true } box ? box : null;
-            page.Columns = columns.Read(properties);
+            page.Columns = columns.Read(properties, new Twip(Math.Max(0, page.Width.Value - page.BoundMargins.Left.Value - page.Margins.Right.Value)));
             grids.Read(properties, page);
         }
 

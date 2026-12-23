@@ -93,6 +93,7 @@ public static class PulseContextLayout
             "deck.insert.textBox", "deck.insert.image", "deck.insert.table", "deck.insert.chart", "deck.insert.comment"),
         .. Place("canvas/slide", "deck.slide.add", "deck.slide.duplicate", "deck.slide.hide", "deck.slide.rename"),
         ("deck.layout.", "canvas/slide/layout"),
+        ("deck.layouts.choose", "canvas/slide/layout"),
         .. Place("canvas/design",
             "deck.slideSize", "deck.slide.backgroundImage", "deck.slide.backgroundFill", "deck.slide.clearBackground", "deck.slide.saveBackground",
             "deck.slide.masterBackground", "deck.slide.masterObjects", "deck.master.change", "deck.design.themeDialog",

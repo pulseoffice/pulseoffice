@@ -90,6 +90,7 @@ public sealed class LedgerChartCommands(
 
         Prototype("ledger.chart.delete") with
         {
+            Irreversible = true,
             MenuPath = "insert/chart",
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,

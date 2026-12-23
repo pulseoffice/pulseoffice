@@ -34,10 +34,10 @@ public sealed class DeckTableCommands(
     [
         Table("deck.table.addRow", AddRow),
         Table("deck.table.insertRowAbove", InsertRowAbove),
-        Table("deck.table.removeRow", RemoveRow, CanRemoveRows),
+        Table("deck.table.removeRow", RemoveRow, CanRemoveRows) with { Irreversible = true },
         Table("deck.table.addColumn", AddColumn),
         Table("deck.table.insertColumnLeft", InsertColumnLeft),
-        Table("deck.table.removeColumn", RemoveColumn, CanRemoveColumns),
+        Table("deck.table.removeColumn", RemoveColumn, CanRemoveColumns) with { Irreversible = true },
         Select("deck.table.selectRow", (table, range) => range with { FirstColumn = 0, LastColumn = table.Snapshot.Columns.Count - 1 }),
         Select("deck.table.selectColumn", (table, range) => range with { FirstRow = 0, LastRow = table.Snapshot.Rows.Count - 1 }),
         Table("deck.table.sortAscending", table => Sort(table, false), table => table.Merges.Count == 0 && table.Snapshot.Rows.Count > 1),
@@ -283,6 +283,7 @@ public sealed class DeckTableCommands(
     private CommandDefinition DeleteCommand() =>
         Prototype("deck.table.delete") with
         {
+            Irreversible = true,
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,

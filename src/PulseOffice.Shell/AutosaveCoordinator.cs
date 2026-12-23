@@ -16,7 +16,7 @@ public sealed class AutosaveCoordinator : IDisposable
     private readonly TimeProvider _time;
     private readonly ILogger<AutosaveCoordinator> _logger;
     private readonly DispatcherTimer _timer = new();
-    private readonly Dictionary<UndoStack, EventHandler> _watched = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<UndoStack, WatchedDocument> _watched = new(ReferenceEqualityComparer.Instance);
     private TimeSpan _period;
     private bool _running;
 
@@ -92,27 +92,50 @@ public sealed class AutosaveCoordinator : IDisposable
 
     private void Watch(IReadOnlyList<OpenDocument> open, DateTimeOffset now)
     {
-        var histories = open.Select(document => document.History).ToHashSet(ReferenceEqualityComparer.Instance);
-        foreach (var gone in _watched.Keys.Where(history => !histories.Contains(history)).ToList()) Unwatch(gone);
-        foreach (var document in open.Where(document => !_watched.ContainsKey(document.History)))
+        var histories = new HashSet<UndoStack>(ReferenceEqualityComparer.Instance);
+        foreach (var document in open) histories.Add(document.History);
+        var gone = new List<UndoStack>();
+        foreach (var history in _watched.Keys)
         {
-            var history = document.History;
-            EventHandler changed = (_, _) => _schedule.Changed(history, _time.GetUtcNow());
-            history.Changed += changed;
-            history.ChangedOutsideHistory += changed;
-            _watched[history] = changed;
-            document.PendingEdited += (_, _) => _schedule.Changed(history, _time.GetUtcNow());
-            if (document.IsModified) _schedule.Changed(history, now);
+            if (!histories.Contains(history)) gone.Add(history);
+        }
+        foreach (var history in gone) Unwatch(history);
+        foreach (var document in open)
+        {
+            if (_watched.ContainsKey(document.History)) continue;
+            var watch = new WatchedDocument(document, ChangeHandler(document.History));
+            watch.Attach();
+            _watched[document.History] = watch;
+            if (document.IsModified) _schedule.Changed(document.History, now);
         }
     }
 
+    private EventHandler ChangeHandler(UndoStack history) => (_, _) => _schedule.Changed(history, _time.GetUtcNow());
+
     private void Unwatch(UndoStack history)
     {
-        var changed = _watched[history];
-        history.Changed -= changed;
-        history.ChangedOutsideHistory -= changed;
+        _watched[history].Detach();
         _watched.Remove(history);
         _schedule.Forget(history);
+    }
+
+    private sealed class WatchedDocument(OpenDocument document, EventHandler changed)
+    {
+        private readonly UndoStack _history = document.History;
+
+        public void Attach()
+        {
+            _history.Changed += changed;
+            _history.ChangedOutsideHistory += changed;
+            document.PendingEdited += changed;
+        }
+
+        public void Detach()
+        {
+            _history.Changed -= changed;
+            _history.ChangedOutsideHistory -= changed;
+            document.PendingEdited -= changed;
+        }
     }
 
     public void Dispose()

@@ -51,9 +51,13 @@ internal sealed class SheetViewSection : WorksheetSection
     public override void Write(WorksheetPart part, Sheet sheet, XlsxWriteContext context)
     {
         var zoomed = Math.Abs(sheet.Zoom - 1) > 0.001;
-        if (!sheet.RightToLeft && !sheet.Frozen.IsFrozen && !zoomed && sheet.ShowGridLines && !sheet.ShowFormulas && sheet.ShowHeaders) return;
+        var workbook = context.Workbook;
+        var active = workbook.Sheets.Count > 0 && ReferenceEquals(workbook.Sheets[workbook.ActiveSheetIndex()], sheet);
+        var cursor = sheet.Cursor;
+        if (!active && cursor.IsOrigin && !sheet.RightToLeft && !sheet.Frozen.IsFrozen && !zoomed && sheet.ShowGridLines && !sheet.ShowFormulas && sheet.ShowHeaders) return;
         var view = new SheetView
         {
+            TabSelected = active ? true : null,
             WorkbookViewId = 0,
             RightToLeft = sheet.RightToLeft ? true : null,
             ShowGridLines = sheet.ShowGridLines ? null : false,
@@ -61,18 +65,29 @@ internal sealed class SheetViewSection : WorksheetSection
             ShowRowColHeaders = sheet.ShowHeaders ? null : false,
             ZoomScale = zoomed ? (uint)Math.Round(sheet.Zoom * 100) : null,
         };
+        PaneValues? activePane = null;
         if (sheet.Frozen.IsFrozen)
         {
             var (rows, columns) = (sheet.Frozen.Rows, sheet.Frozen.Columns);
+            activePane = rows > 0 && columns > 0 ? PaneValues.BottomRight : rows > 0 ? PaneValues.BottomLeft : PaneValues.TopRight;
             view.Append(new Pane
             {
                 HorizontalSplit = columns > 0 ? columns : null,
                 VerticalSplit = rows > 0 ? rows : null,
-                TopLeftCell = new CellAddress(rows, columns).ToA1(),
-                ActivePane = rows > 0 && columns > 0 ? PaneValues.BottomRight : rows > 0 ? PaneValues.BottomLeft : PaneValues.TopRight,
+                TopLeftCell = new CellAddress(Math.Max(rows, cursor.TopLeft.Row), Math.Max(columns, cursor.TopLeft.Column)).ToA1(),
+                ActivePane = activePane.Value,
                 State = PaneStateValues.Frozen,
             });
         }
+        else if (cursor.TopLeft != CellAddress.First)
+            view.TopLeftCell = cursor.TopLeft.ToA1();
+        if (cursor.Active != CellAddress.First || !cursor.Selection.IsSingleCell || cursor.Selection.Start != cursor.Active)
+            view.Append(new Selection
+            {
+                Pane = activePane is { } pane ? new EnumValue<PaneValues>(pane) : null,
+                ActiveCell = cursor.Active.ToA1(),
+                SequenceOfReferences = new ListValue<StringValue> { InnerText = cursor.Selection.ToString() },
+            });
         Append(part, new SheetViews(view));
     }
 }

@@ -285,7 +285,7 @@ internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices 
             {
                 foreach (var line in group)
                 {
-                    var from = Math.Max(mark.Start, line.Line.Start);
+                    var from = Math.Max(mark.Start, Math.Max(line.Line.Start, line.Line.DropCapEnd));
                     var to = Math.Min(mark.Start + mark.Length, line.Line.End);
                     if (to <= from) continue;
                     using (Turn(context, page, line))

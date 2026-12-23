@@ -119,8 +119,8 @@ public sealed class PdfExporter(
 
                     foreach (var (name, alpha) in canvas.UsedAlphas)
                         resources.Append(CultureInfo.InvariantCulture,
-                            $"/{name} << /Type /ExtGState /ca {Math.Round(alpha, 3)} " +
-                            $"/CA {Math.Round(alpha, 3)} >> ");
+                            $"/{name} << /Type /ExtGState /ca {Math.Round(alpha.Fill, 3)} " +
+                            $"/CA {Math.Round(alpha.Stroke, 3)} >> ");
 
                     resources.Append(">> ");
                 }

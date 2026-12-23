@@ -112,6 +112,7 @@ public sealed class ValidationCriteriaEditor : UserControl
         _values.Changed += (_, _) => ShowDropdown();
         _dropdown.IsCheckedChanged += (_, _) => ShowDropdown();
         _sorted.IsCheckedChanged += (_, _) => ShowDropdown();
+        _range.TextChanged += (_, _) => ShowDropdown();
 
         Content = layout;
         Arrange();

@@ -47,6 +47,7 @@ public sealed class ShellWindowCommands(
         new CommandDefinition
         {
             Id = new CommandId("shell.window.close"),
+            Irreversible = true,
             IconKey = "shell.window.close",
             MenuPath = "view/windows",
             Surface = CommandSurface.Advanced,

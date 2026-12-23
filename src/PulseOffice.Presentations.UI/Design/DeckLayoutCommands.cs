@@ -9,6 +9,7 @@ namespace PulseOffice.Presentations.UI.Design;
 public sealed class DeckLayoutCommands(
     IActiveDeckContext context,
     ILayoutChoices layouts,
+    ILayoutPicker picker,
     IDialogService dialogs,
     ITextCatalog texts) : DeckCommandSet(context)
 {
@@ -37,9 +38,19 @@ public sealed class DeckLayoutCommands(
             Execute = (ctx, _) => ctx.Argument is string key ? Apply(key) : ShowLayouts(),
         },
 
+        Prototype("deck.layouts.choose") with
+        {
+            Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
+            ContextPaths = ["slide/layout"],
+            RequiredState = DocumentState.DocumentOpen,
+            ForbiddenState = DocumentState.ReadOnly,
+            EnabledWhen = _ => Context.Target is { } t && t.ViewMode() != DeckViewMode.Master && t.SlidesToCopy().Count > 0,
+            Execute = (_, ct) => ChooseAsync(ct),
+        },
+
         Manage("deck.layouts.rename", custom: true, RenameAsync),
         Manage("deck.layouts.duplicate", custom: false, DuplicateAsync),
-        Manage("deck.layouts.delete", custom: true, DeleteAsync),
+        Manage("deck.layouts.delete", custom: true, DeleteAsync) with { Irreversible = true },
     ];
 
     private RibbonBandSpec Band() =>
@@ -62,6 +73,14 @@ public sealed class DeckLayoutCommands(
         else if (key is null)
             t.Actions.AddSlide(SlideLayout.TitleAndContent, t.CurrentIndex());
         return Task.CompletedTask;
+    }
+
+    private async Task ChooseAsync(CancellationToken ct)
+    {
+        if (Context.Target is not { } t || t.SlidesToCopy() is not [var first, ..] slides) return;
+        if (await picker.AskAsync(t.Deck, first, ct).ConfigureAwait(true) is not { } choice) return;
+        var still = slides.Where(slide => t.Deck.Slides.Contains(slide)).ToList();
+        if (still.Count > 0 && t.Deck.Masters.Contains(choice.Master)) t.Actions.Layouts.ApplyLayout(still, choice.Master, choice.Layout);
     }
 
     private Task ShowLayouts()

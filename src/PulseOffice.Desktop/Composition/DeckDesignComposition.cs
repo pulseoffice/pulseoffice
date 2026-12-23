@@ -87,13 +87,16 @@ internal static class DeckDesignComposition
             provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
             new PulseOffice.Presentations.HeaderFooterResolver()));
         services.AddSingleton<PulseOffice.UI.Controls.Ribbon.IRibbonThumbnailPainter, PulseOffice.Presentations.UI.Design.LayoutThumbnailPainter>();
+        services.AddSingleton<PulseOffice.Presentations.UI.Design.ILayoutPicker, PulseOffice.Presentations.UI.Design.LayoutPicker>();
         services.AddSingleton<PulseOffice.Presentations.UI.Design.DeckLayoutCommands>();
         services.AddSingleton(_ => new PulseOffice.Presentations.UI.TransitionStage());
         services.AddSingleton<PulseOffice.Presentations.ITransitionFamilies, PulseOffice.Presentations.TransitionFamilies>();
         services.AddSingleton<PulseOffice.Presentations.ITransitionCatalog, PulseOffice.Presentations.TransitionCatalog>();
         services.AddSingleton<PulseOffice.Presentations.IAnimationTimeline, PulseOffice.Presentations.AnimationTimeline>();
         services.AddSingleton<PulseOffice.Presentations.IAnimationOrdering, PulseOffice.Presentations.AnimationOrdering>();
-        services.AddSingleton<PulseOffice.Presentations.IAnimationPresetPreview>(_ => new PulseOffice.Presentations.AnimationPresetPreview());
+        services.AddSingleton<PulseOffice.Presentations.IAnimationMotions>(_ => new PulseOffice.Presentations.AnimationMotions());
+        services.AddSingleton<PulseOffice.Presentations.IRevealAreas, PulseOffice.Presentations.RevealAreas>();
+        services.AddSingleton<PulseOffice.Presentations.UI.Rendering.IRevealClipGeometry, PulseOffice.Presentations.UI.Rendering.RevealClipGeometry>();
         services.AddSingleton<PulseOffice.Presentations.UI.Motion.IAnimationLooks, PulseOffice.Presentations.UI.Motion.AnimationLooks>();
         services.AddSingleton<PulseOffice.Presentations.UI.Motion.IDeckElementNames, PulseOffice.Presentations.UI.Motion.DeckElementNames>();
         services.AddSingleton<PulseOffice.Presentations.UI.Motion.IDeckSlidePictures>(provider => new PulseOffice.Presentations.UI.Motion.DeckSlidePictures(
@@ -112,12 +115,13 @@ internal static class DeckDesignComposition
             provider.GetRequiredService<PulseOffice.Presentations.IAnimationPresetRegistry>(),
             provider.GetRequiredService<PulseOffice.Presentations.IAnimationTimeline>(),
             provider.GetRequiredService<PulseOffice.Presentations.IAnimationOrdering>(),
-            provider.GetRequiredService<PulseOffice.Presentations.IAnimationPresetPreview>(),
+            provider.GetRequiredService<PulseOffice.Presentations.IAnimationMotions>(),
             provider.GetRequiredService<PulseOffice.Presentations.UI.Motion.IAnimationLooks>(),
             provider.GetRequiredService<PulseOffice.UI.Controls.Fields.IMeasureUnits>(),
             provider.GetRequiredService<IIconCatalog>(),
             provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
             provider.GetRequiredService<PulseOffice.UI.Controls.Galleries.IGalleryNavigator>(),
+            provider.GetRequiredService<PulseOffice.Presentations.UI.Rendering.IRevealClipGeometry>(),
             provider.GetRequiredService<PulseOffice.Presentations.IAnimationSubtypeTable>(),
             provider.GetRequiredService<PulseOffice.Presentations.ITextIterationReveal>(),
             provider.GetService<IFileDialogService>(),

@@ -38,6 +38,7 @@ public sealed class FolioContentControlCommands(IActiveFolioContext context, IFo
         },
         Action(Editing("folio.contentControl.remove") with
         {
+            Irreversible = true,
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Inside(editor) is { Control.ControlLocked: false },
         }, editor => controls.Remove(editor)),

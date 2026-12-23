@@ -233,6 +233,7 @@ internal sealed class HierarchyDiagramAlgorithm(string type) : DiagramAlgorithm
         var direction = Type == "hierRoot" ? "fromT" : box.Algorithm.Parameter("linDir", "fromL");
         var secondary = box.Algorithm.Parameter("secLinDir", string.Empty);
         var placed = children.Where(child => !child.IsConnector).ToList();
+        if (Type == "hierRoot") placed = [.. placed.Where(child => !child.IsAssistantBranch && child.Algorithm.Type != "hierChild"), .. placed.Where(child => child.IsAssistantBranch), .. placed.Where(child => !child.IsAssistantBranch && child.Algorithm.Type == "hierChild")];
         var count = placed.Count;
         var across = secondary == "fromT" ? 2 : direction is "fromL" or "fromR" ? Math.Max(1, placed.Sum(Width)) : 1;
         var levels = Math.Max(1, Vertical(box));
@@ -248,7 +249,9 @@ internal sealed class HierarchyDiagramAlgorithm(string type) : DiagramAlgorithm
             var width = unitWidth * span + (span - 1) * unitWidth * SpaceWidth;
             var height = unitHeight * Vertical(child) + (Vertical(child) - 1) * unitHeight * SpaceHeight;
             var indent = Type == "hierChild" && across == 1 && direction is "fromT" or "fromB" ? unitWidth * 0.1 : 0;
-            child.Bounds = new DiagramRect(parent.X + x + indent, parent.Y + y, width - 2 * indent, height);
+            child.Bounds = Type == "hierRoot" && child.IsAssistantBranch
+                ? new DiagramRect(parent.X + x + width / 2 + unitWidth * SpaceWidth / 2, parent.Y + y, width / 2 - unitWidth * SpaceWidth / 2, height)
+                : new DiagramRect(parent.X + x + indent, parent.Y + y, width - 2 * indent, height);
             if (direction is "fromT" or "fromB") y += height + unitHeight * SpaceHeight;
             else x += width + unitWidth * SpaceWidth;
             rowHeight = Math.Max(rowHeight, height);
@@ -290,6 +293,57 @@ internal sealed class HierarchyDiagramAlgorithm(string type) : DiagramAlgorithm
             "hierChild" when box.Algorithm.Parameter("secLinDir", string.Empty) == "fromT" => (children.Sum(Vertical) + 1) / 2,
             _ => children.Max(Vertical),
         };
+    }
+}
+
+internal sealed class DiagramHierarchyConnectors
+{
+    private const double Thinnest = 1;
+
+    public void Route(DiagramBox root)
+    {
+        ArgumentNullException.ThrowIfNull(root);
+        foreach (var box in root.SelfAndDescendants().Where(box => box.Algorithm.Type == "hierRoot"))
+        {
+            if (Node(box) is not { } parent) continue;
+            foreach (var branch in box.Children.Where(child => child.Algorithm.Type == "hierChild"))
+                for (var index = 0; index < branch.Children.Count; index++)
+                {
+                    if (!branch.Children[index].IsConnector) continue;
+                    var child = branch.Children.Skip(index + 1).FirstOrDefault(sibling => !sibling.IsConnector && !sibling.IsSpacer);
+                    if (child is null || Node(child) is not { } node) continue;
+                    Place(branch.Children[index], branch.IsAssistantBranch ? Assistant(parent.Bounds, node.Bounds) : Elbow(parent.Bounds, node.Bounds));
+                }
+        }
+    }
+
+    private DiagramBox? Node(DiagramBox hierarchy) =>
+        hierarchy.Children.FirstOrDefault(child => !child.IsConnector && !child.IsSpacer && child.Algorithm.Type is not ("hierChild" or "hierRoot")
+            && child.Bounds.Width > 0 && child.Bounds.Height > 0);
+
+    private IReadOnlyList<(double X, double Y)> Elbow(DiagramRect parent, DiagramRect child)
+    {
+        var start = (parent.CentreX, parent.Y + parent.Height);
+        var end = (child.CentreX, child.Y);
+        var middle = (start.Item2 + end.Item2) / 2;
+        return [start, (start.Item1, middle), (end.Item1, middle), end];
+    }
+
+    private IReadOnlyList<(double X, double Y)> Assistant(DiagramRect parent, DiagramRect child)
+    {
+        var start = (parent.CentreX, parent.Y + parent.Height);
+        var edge = child.CentreX >= parent.CentreX ? child.X : child.X + child.Width;
+        return [start, (start.Item1, child.CentreY), (edge, child.CentreY)];
+    }
+
+    private void Place(DiagramBox connector, IReadOnlyList<(double X, double Y)> points)
+    {
+        var left = points.Min(point => point.X);
+        var top = points.Min(point => point.Y);
+        var width = Math.Max(Thinnest, points.Max(point => point.X) - left);
+        var height = Math.Max(Thinnest, points.Max(point => point.Y) - top);
+        connector.Bounds = new DiagramRect(left, top, width, height);
+        connector.Path = [.. points.Select(point => (point.X - left, point.Y - top))];
     }
 }
 

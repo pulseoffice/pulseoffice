@@ -65,7 +65,7 @@ public sealed class PdfContentCanvas(DocumentSize pageSize, IPdfFontSet fonts, I
 
     private readonly StringBuilder _content = new();
     private readonly HashSet<IPdfFontResource> _fonts = [];
-    private readonly Dictionary<string, double> _alphas = new(StringComparer.Ordinal) { ["GSfull"] = 1 };
+    private readonly Dictionary<string, PdfAlpha> _alphas = new(StringComparer.Ordinal) { ["GSfull"] = new PdfAlpha(1, 1) };
     private readonly Dictionary<string, string> _patterns = new(StringComparer.Ordinal);
     private readonly List<(string Name, PdfImagePlacement Image)> _images = [];
 
@@ -73,7 +73,7 @@ public sealed class PdfContentCanvas(DocumentSize pageSize, IPdfFontSet fonts, I
 
     public IReadOnlyCollection<IPdfFontResource> UsedFonts => _fonts;
 
-    public IReadOnlyDictionary<string, double> UsedAlphas => _alphas;
+    public IReadOnlyDictionary<string, PdfAlpha> UsedAlphas => _alphas;
 
     public IReadOnlyDictionary<string, string> UsedPatterns => _patterns;
 
@@ -171,7 +171,7 @@ public sealed class PdfContentCanvas(DocumentSize pageSize, IPdfFontSet fonts, I
 
         _content.Append("q\n");
 
-        if (path.FillOpacity < 1 || path.Gradient is not null) AppendAlpha(path.FillOpacity);
+        if (path.FillOpacity < 1 || path.StrokeOpacity < 1 || path.Gradient is not null) AppendAlpha(path.FillOpacity, path.StrokeOpacity);
 
         var placement = AppendTransform(path, width, height);
 
@@ -253,16 +253,19 @@ public sealed class PdfContentCanvas(DocumentSize pageSize, IPdfFontSet fonts, I
         DrawPath(shifted);
     }
 
-    private void AppendAlpha(double opacity)
+    private void AppendAlpha(double fill, double stroke)
     {
-        if (!double.IsFinite(opacity)) opacity = 1;
-        var value = Math.Clamp(opacity, 0, 1);
-        var name = $"GS{(int)Math.Round(value * 1000)}";
+        var alpha = new PdfAlpha(Unit(fill), Unit(stroke));
+        var name = alpha.Fill == alpha.Stroke
+            ? $"GS{(int)Math.Round(alpha.Fill * 1000)}"
+            : $"GS{(int)Math.Round(alpha.Fill * 1000)}s{(int)Math.Round(alpha.Stroke * 1000)}";
 
-        _alphas[name] = value;
+        _alphas[name] = alpha;
 
         _content.Append(CultureInfo.InvariantCulture, $"/{name} gs\n");
     }
+
+    private static double Unit(double opacity) => double.IsFinite(opacity) ? Math.Clamp(opacity, 0, 1) : 1;
 
     private string Shading(PrintGradient gradient, double width, double height, PdfMatrix placement)
     {
@@ -567,3 +570,5 @@ public sealed class PdfContentCanvas(DocumentSize pageSize, IPdfFontSet fonts, I
         }
     }
 }
+
+public readonly record struct PdfAlpha(double Fill, double Stroke);

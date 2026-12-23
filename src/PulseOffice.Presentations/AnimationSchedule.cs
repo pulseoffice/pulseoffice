@@ -5,6 +5,8 @@ public readonly record struct ScheduledEffect(AnimationEffect Effect, int StartM
     public bool LoopsAt(int timeMs) => Effect.RepeatsIndefinitely && timeMs >= StartMs && timeMs < LoopUntilMs;
 }
 
+public readonly record struct ShapeReveal(RevealShape Shape, double Amount, string? Direction);
+
 public readonly record struct ElementVisual(double Opacity, double OffsetX, double OffsetY, double Scale, TextReveal Reveal = default)
 {
     public static readonly ElementVisual Shown = new(1, 0, 0, 1);
@@ -19,8 +21,18 @@ public readonly record struct ElementVisual(double Opacity, double OffsetX, doub
 
     public (double X, double Y)? Stretch { get; init; }
 
+    public double Rotation { get; init; }
+
+    public ShapeReveal? Clip { get; init; }
+
+    public double OwnShiftX { get; init; }
+
+    public double OwnShiftY { get; init; }
+
     public bool IsIdentity => Opacity >= 1 && OffsetX == 0 && OffsetY == 0 && Scale == 1 && Reveal.IsWhole && Paragraphs is null && SlideShiftX == 0 && SlideShiftY == 0
-        && Stretch is null;
+        && Stretch is null && Rotation == 0 && Clip is null && OwnShiftX == 0 && OwnShiftY == 0;
+
+    public bool Moves => OffsetX != 0 || OffsetY != 0 || Scale != 1 || SlideShiftX != 0 || SlideShiftY != 0 || Rotation != 0 || OwnShiftX != 0 || OwnShiftY != 0;
 
     public ElementVisual OfParagraph(int paragraph) =>
         Paragraphs is { } own && own.TryGetValue(paragraph, out var visual) ? visual : Shown;
@@ -59,7 +71,7 @@ public sealed class AnimationScheduler : IAnimationScheduler
 {
     private const int ClickGapMs = 500;
 
-    private readonly EffectMotions _motions = new();
+    private readonly IAnimationMotions _motions;
     private readonly IMotionPaths _paths;
     private readonly ITextIterationReveal _iteration;
     private readonly bool _mediaTakeTime;
@@ -69,26 +81,29 @@ public sealed class AnimationScheduler : IAnimationScheduler
     {
     }
 
-    public AnimationScheduler(ITextIterationReveal iteration, IMotionPaths? paths = null) : this(iteration, paths ?? new MotionPaths(), mediaTakeTime: true)
+    public AnimationScheduler(ITextIterationReveal iteration, IMotionPaths? paths = null, IAnimationMotions? motions = null)
+        : this(iteration, paths ?? new MotionPaths(), motions ?? new AnimationMotions(), mediaTakeTime: true)
     {
     }
 
-    private AnimationScheduler(ITextIterationReveal iteration, IMotionPaths paths, bool mediaTakeTime, Func<Slide, AnimationEffect, int?>? mediaLengthMs = null)
+    private AnimationScheduler(ITextIterationReveal iteration, IMotionPaths paths, IAnimationMotions motions, bool mediaTakeTime, Func<Slide, AnimationEffect, int?>? mediaLengthMs = null)
     {
         ArgumentNullException.ThrowIfNull(iteration);
         ArgumentNullException.ThrowIfNull(paths);
+        ArgumentNullException.ThrowIfNull(motions);
         _iteration = iteration;
         _paths = paths;
+        _motions = motions;
         _mediaTakeTime = mediaTakeTime;
         _mediaLengthMs = mediaLengthMs;
     }
 
-    public IAnimationScheduler ForPictures() => new AnimationScheduler(_iteration, _paths, mediaTakeTime: false);
+    public IAnimationScheduler ForPictures() => new AnimationScheduler(_iteration, _paths, _motions, mediaTakeTime: false);
 
     public IAnimationScheduler Knowing(Func<Slide, AnimationEffect, int?> mediaLengthMs)
     {
         ArgumentNullException.ThrowIfNull(mediaLengthMs);
-        return new AnimationScheduler(_iteration, _paths, _mediaTakeTime, mediaLengthMs);
+        return new AnimationScheduler(_iteration, _paths, _motions, _mediaTakeTime, mediaLengthMs);
     }
 
     public IReadOnlyList<ScheduledEffect> Schedule(IReadOnlyList<AnimationEffect> effects)
@@ -256,7 +271,7 @@ public sealed class AnimationScheduler : IAnimationScheduler
             var progress = scheduled.LoopsAt(timeMs) ? Cycle(scheduled, timeMs + Math.Max(0, loopElapsedMs)) : Progress(scheduled, timeMs);
             if (Iterated(scheduled, timeMs) is { } reveal)
             {
-                visual = visual with { Opacity = 1, OffsetX = 0, OffsetY = 0, Scale = 1, Reveal = reveal };
+                visual = visual with { Opacity = 1, OffsetX = 0, OffsetY = 0, Scale = 1, Reveal = reveal, SlideShiftX = 0, SlideShiftY = 0, Rotation = 0, Clip = null, OwnShiftX = 0, OwnShiftY = 0 };
                 continue;
             }
 
@@ -275,18 +290,13 @@ public sealed class AnimationScheduler : IAnimationScheduler
         var backwards = effect.Native?.Behaviours?.IterateBackwards ?? false;
         var span = Math.Max(1, scheduled.SpanMs > 0 ? scheduled.SpanMs : effect.DurationMs);
         var elapsed = Math.Max(0, timeMs - scheduled.StartMs) % span;
-        var motion = _motions.For(effect);
-        Func<double, double>? opacity = motion is StillMotion ? null : progress => motion.Visual(progress, ElementVisual.Shown).Opacity;
-        Func<double, ElementVisual>? moving = Moves(motion) ? progress => motion.Visual(progress, ElementVisual.Shown) : null;
+        Func<double, double>? opacity = progress => Motion(effect, progress, ElementVisual.Shown).Opacity;
+        Func<double, ElementVisual>? moving = Moves(effect) ? progress => Motion(effect, progress, ElementVisual.Shown) with { Clip = null } : null;
         return new TextReveal(unit, backwards, effect.Category == AnimationCategory.Exit, elapsed, Interval(effect), Math.Max(1, effect.DurationMs), opacity, moving);
     }
 
-    private bool Moves(EffectMotion motion)
-    {
-        if (motion is StillMotion) return false;
-        return new[] { 0.0, 0.5, 1.0 }.Select(progress => motion.Visual(progress, ElementVisual.Shown))
-            .Any(visual => visual.OffsetX != 0 || visual.OffsetY != 0 || visual.Scale != 1);
-    }
+    private bool Moves(AnimationEffect effect) =>
+        new[] { 0.0, 0.5, 1.0 }.Select(progress => Motion(effect, progress, ElementVisual.Shown)).Any(visual => visual.Moves);
 
     private double Progress(ScheduledEffect scheduled, int timeMs)
     {
@@ -307,106 +317,34 @@ public sealed class AnimationScheduler : IAnimationScheduler
 
     private ElementVisual Apply(AnimationEffect effect, double progress, ElementVisual current)
     {
-        if (effect.Category != AnimationCategory.MotionPath) return _motions.For(effect).Visual(progress, current);
+        if (effect.Category != AnimationCategory.MotionPath) return Motion(effect, progress, current);
         var eased = progress <= 0 ? 0 : progress >= 1 ? 1 : progress * progress * (3 - 2 * progress);
         var point = _paths.At(effect, eased);
         return current with { SlideShiftX = current.SlideShiftX + point.X, SlideShiftY = current.SlideShiftY + point.Y };
     }
-}
 
-internal sealed class EffectMotions
-{
-    private readonly IReadOnlyList<EffectMotion> _motions =
-    [
-        new FlyMotion(AnimationCategory.Entrance, "fly-in", entering: true, dx: 0, dy: 240),
-        new FlyMotion(AnimationCategory.Entrance, "fly-in-left", entering: true, dx: -320, dy: 0),
-        new ZoomInMotion(),
-        new FadeMotion(AnimationCategory.Entrance, entering: true),
-        new FlyMotion(AnimationCategory.Exit, "fly-out", entering: false, dx: 0, dy: 240),
-        new FadeMotion(AnimationCategory.Exit, entering: false),
-        new GrowMotion(),
-        new PulseMotion(),
-        new PathMotion(),
-    ];
-
-    private readonly EffectMotion _still = new StillMotion();
-
-    public EffectMotion For(AnimationEffect effect) =>
-        _motions.FirstOrDefault(motion => motion.Category == effect.Category && motion.Preset == effect.Preset)
-        ?? _motions.FirstOrDefault(motion => motion.Category == effect.Category && motion.Preset is null)
-        ?? _still;
-}
-
-internal abstract class EffectMotion
-{
-    public abstract AnimationCategory Category { get; }
-
-    public virtual string? Preset => null;
-
-    public ElementVisual Visual(double progress, ElementVisual current) => Shape(progress, Ease(progress), current);
-
-    protected abstract ElementVisual Shape(double progress, double eased, ElementVisual current);
-
-    private double Ease(double t) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
-}
-
-internal sealed class FadeMotion(AnimationCategory category, bool entering) : EffectMotion
-{
-    public override AnimationCategory Category => category;
-
-    protected override ElementVisual Shape(double progress, double eased, ElementVisual current) =>
-        new(entering ? eased : 1 - eased, 0, 0, 1);
-}
-
-internal sealed class FlyMotion(AnimationCategory category, string preset, bool entering, double dx, double dy) : EffectMotion
-{
-    public override AnimationCategory Category => category;
-
-    public override string? Preset => preset;
-
-    protected override ElementVisual Shape(double progress, double eased, ElementVisual current) =>
-        entering
-            ? new(Math.Min(1, eased * 1.5), (1 - eased) * dx, (1 - eased) * dy, 1)
-            : new(Math.Max(0, 1 - eased * 1.5), eased * dx, eased * dy, 1);
-}
-
-internal sealed class ZoomInMotion : EffectMotion
-{
-    public override AnimationCategory Category => AnimationCategory.Entrance;
-
-    public override string? Preset => "zoom";
-
-    protected override ElementVisual Shape(double progress, double eased, ElementVisual current) => new(eased, 0, 0, 0.4 + 0.6 * eased);
-}
-
-internal sealed class GrowMotion : EffectMotion
-{
-    public override AnimationCategory Category => AnimationCategory.Emphasis;
-
-    public override string? Preset => "grow";
-
-    protected override ElementVisual Shape(double progress, double eased, ElementVisual current) =>
-        current with { Scale = 1 + 0.25 * Math.Sin(progress * Math.PI) };
-}
-
-internal sealed class PulseMotion : EffectMotion
-{
-    public override AnimationCategory Category => AnimationCategory.Emphasis;
-
-    protected override ElementVisual Shape(double progress, double eased, ElementVisual current) =>
-        current with { Opacity = Math.Min(current.Opacity, 1 - 0.6 * Math.Sin(progress * Math.PI)) };
-}
-
-internal sealed class PathMotion : EffectMotion
-{
-    public override AnimationCategory Category => AnimationCategory.MotionPath;
-
-    protected override ElementVisual Shape(double progress, double eased, ElementVisual current) => current with { OffsetX = current.OffsetX + eased * 200 };
-}
-
-internal sealed class StillMotion : EffectMotion
-{
-    public override AnimationCategory Category => AnimationCategory.Entrance;
-
-    protected override ElementVisual Shape(double progress, double eased, ElementVisual current) => current;
+    private ElementVisual Motion(AnimationEffect effect, double progress, ElementVisual current)
+    {
+        if (effect.Category == AnimationCategory.Exit && progress >= 1) return ElementVisual.Absent;
+        var frame = _motions.At(effect.Category, effect.Preset, progress, effect.Subtype);
+        var clip = frame.Shape == RevealShape.Whole ? (ShapeReveal?)null : new ShapeReveal(frame.Shape, frame.Reveal, frame.Direction);
+        if (effect.Category is AnimationCategory.Entrance or AnimationCategory.Exit)
+            return new ElementVisual(frame.Opacity, 0, 0, frame.Scale)
+            {
+                SlideShiftX = frame.OffsetX,
+                SlideShiftY = frame.OffsetY,
+                Rotation = frame.Rotation,
+                Clip = clip,
+                OwnShiftX = frame.OwnShiftX,
+                OwnShiftY = frame.OwnShiftY,
+            };
+        return current with
+        {
+            Opacity = current.Opacity * frame.Opacity,
+            Scale = current.Scale * frame.Scale,
+            Rotation = current.Rotation + frame.Rotation,
+            SlideShiftX = current.SlideShiftX + frame.OffsetX,
+            SlideShiftY = current.SlideShiftY + frame.OffsetY,
+        };
+    }
 }

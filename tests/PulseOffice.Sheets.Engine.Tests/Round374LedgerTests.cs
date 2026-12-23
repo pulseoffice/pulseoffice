@@ -66,11 +66,11 @@ public sealed class Round374LedgerTests(EngineFixture fixture) : IClassFixture<E
         sheet[new CellAddress(0, 1)] = new Cell { Value = CellValue.Text("First") };
         sheet[new CellAddress(1, 1)] = new Cell { Value = CellValue.Text("Mario") };
 
-        var plan = new FlashFill(new SheetRegions(), new FlashFillInference(), new PulseOffice.Sheets.Formatting.CellPresenter(new PulseOffice.Sheets.Formatting.NumberFormatter(System.Globalization.CultureInfo.InvariantCulture, DateTime.FromOADate))).Plan(sheet, new CellAddress(2, 1));
+        var plan = new FlashFill(new SheetRegions(), new FlashFillInference(), new PulseOffice.Sheets.Formatting.CellPresenter(new PulseOffice.Sheets.Formatting.NumberFormatter(System.Globalization.CultureInfo.InvariantCulture, DateTime.FromOADate)), new FlashFillValues(), new PulseOffice.Sheets.FilterColumnDates()).Plan(sheet, new CellAddress(2, 1));
 
         Assert.NotNull(plan);
-        Assert.Equal("Anna", plan.Values[new CellAddress(2, 1)]);
-        Assert.Equal("Luca", plan.Values[new CellAddress(3, 1)]);
+        Assert.Equal("Anna", plan.Values[new CellAddress(2, 1)].AsText());
+        Assert.Equal("Luca", plan.Values[new CellAddress(3, 1)].AsText());
         Assert.Equal(2, plan.Values.Count);
     }
 }

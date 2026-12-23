@@ -7,6 +7,8 @@ namespace PulseOffice.Formats.OpenXml.Wordprocessing;
 
 public sealed class DocxCharacterCodec(DocxValues values, DocxBorders borders)
 {
+    public const string NoProofing = "zxx";
+
     private const int LargestHalfPoints = 3276;
     private const int LargestSpacing = 31680;
     private const int LargestScale = 600;
@@ -57,6 +59,7 @@ public sealed class DocxCharacterCodec(DocxValues values, DocxBorders borders)
             if (relief != FontRelief.Engraved) yield return new W.Emboss { Val = relief == FontRelief.Embossed };
             if (relief != FontRelief.Embossed) yield return new W.Imprint { Val = relief == FontRelief.Engraved };
         }
+        if (properties.Language == NoProofing) yield return new W.NoProof();
         if (properties.Hidden is { } hidden) yield return new W.Vanish { Val = hidden };
         if (properties.Color is { } color) yield return new W.Color { Val = values.Color(color) };
         if (properties.LetterSpacing is { } spacing) yield return new W.Spacing { Val = (int)Math.Round(spacing * 20) };
@@ -78,7 +81,7 @@ public sealed class DocxCharacterCodec(DocxValues values, DocxBorders borders)
                 },
             };
         if (properties.RightToLeft is { } rightToLeft) yield return new W.RightToLeftText { Val = rightToLeft };
-        if (properties.Language is { } language) yield return new W.Languages { Val = language };
+        if (properties.Language is { } language && language != NoProofing) yield return new W.Languages { Val = language };
         if (properties.Rotation is { } rotation) yield return new W.EastAsianLayout { Vertical = rotation is 90 or 270 };
     }
 
@@ -110,7 +113,7 @@ public sealed class DocxCharacterCodec(DocxValues values, DocxBorders borders)
                 : vertical == W.VerticalPositionValues.Superscript ? TextBaseline.Superscript
                 : vertical == W.VerticalPositionValues.Subscript ? TextBaseline.Subscript
                 : TextBaseline.Normal,
-            Language = container.GetFirstChild<W.Languages>()?.Val?.Value,
+            Language = values.Flag(container.GetFirstChild<W.NoProof>()) == true ? NoProofing : container.GetFirstChild<W.Languages>()?.Val?.Value,
             LetterSpacing = container.GetFirstChild<W.Spacing>()?.Val?.Value is { } spacing ? values.Bounded(spacing, -LargestSpacing, LargestSpacing) / 20.0 : null,
             ScaleWidth = container.GetFirstChild<W.CharacterScale>()?.Val?.Value is { } scale ? values.Bounded(scale, 1, LargestScale) : null,
             Kerning = container.GetFirstChild<W.Kern>()?.Val?.Value is { } kern ? kern > 0 : null,

@@ -5,6 +5,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="PulseOffice.Formats.OpenXml.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../PulseOffice.Formats/PulseOffice.Formats.csproj" />
     <ProjectReference Include="../PulseOffice.Formats.Package/PulseOffice.Formats.Package.csproj" />
     <ProjectReference Include="../PulseOffice.Sheets/PulseOffice.Sheets.csproj" />

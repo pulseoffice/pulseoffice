@@ -13,9 +13,10 @@ internal sealed class DiagramLayoutEngine(
     IDiagramAlgorithmRegistry algorithms,
     DiagramConstraintSolver solver,
     DiagramLayoutDefinitionReader definitions,
-    DiagramTextFitter fitter) : IDiagramLayoutEngine
+    DiagramTextFitter fitter,
+    DiagramHierarchyConnectors connectors) : IDiagramLayoutEngine
 {
-    public DiagramLayoutEngine() : this(new DiagramAlgorithmRegistry(), new DiagramConstraintSolver(), new DiagramLayoutDefinitionReader(), new DiagramTextFitter()) { }
+    public DiagramLayoutEngine() : this(new DiagramAlgorithmRegistry(), new DiagramConstraintSolver(), new DiagramLayoutDefinitionReader(), new DiagramTextFitter(), new DiagramHierarchyConnectors()) { }
 
     public DiagramBox? Layout(DiagramDataModel model, XDocument layout, double width, double height)
     {
@@ -24,6 +25,7 @@ internal sealed class DiagramLayoutEngine(
         var root = new DiagramTreeBuilder(model).Build(definition);
         root.Bounds = new DiagramRect(0, 0, width, height);
         Arrange(root, [], null, []);
+        connectors.Route(root);
         fitter.Fit(root);
         return root;
     }
@@ -69,7 +71,22 @@ internal sealed class DiagramTextFitter
             var smallest = group.Min(box => box.FontSize);
             foreach (var box in group) box.FontSize = smallest;
         }
+        foreach (var owner in root.SelfAndDescendants())
+            foreach (var equal in owner.Constraints.Where(constraint => constraint.Type == "primFontSz" && constraint.For == "des" && constraint.Operator == "equ"))
+            {
+                var shared = owner.SelfAndDescendants().Skip(1).Where(box => box.HasText && Matches(box, equal.PointType)).ToList();
+                if (shared.Count < 2) continue;
+                var smallest = shared.Min(box => box.FontSize);
+                foreach (var box in shared) box.FontSize = smallest;
+            }
     }
+
+    private bool Matches(DiagramBox box, string pointType) => pointType switch
+    {
+        "" or "all" => true,
+        "node" => box.Point.IsNode,
+        _ => box.Point.Type == pointType,
+    };
 
     private bool Fits(DiagramBox box, double size)
     {

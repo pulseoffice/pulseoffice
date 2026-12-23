@@ -19,7 +19,7 @@ public sealed class LedgerCellShiftCommands(
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Command("ledger.cells.insert", "Ctrl+Plus", insert: true),
-        Command("ledger.cells.delete", "Ctrl+Minus", insert: false),
+        Command("ledger.cells.delete", "Ctrl+Minus", insert: false) with { Irreversible = true },
     ];
 
     private CommandDefinition Command(string id, string gesture, bool insert) =>

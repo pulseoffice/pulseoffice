@@ -67,6 +67,8 @@ public sealed record SheetTarget
 
     public Func<string, int, int, bool>? EditEntry { get; init; }
 
+    public Func<bool>? CommitEntry { get; init; }
+
     public Action<CellAddress>? Reveal { get; init; }
 
     public Func<VisibleRange>? VisibleCells { get; init; }
@@ -146,6 +148,8 @@ public interface IActiveSheetContext
     bool InsertIntoEntry(string text) => false;
 
     bool EditEntry(string text, int selectionStart, int selectionLength) => false;
+
+    bool CommitEntry() => true;
 
     void FreezePanes(int rows, int columns);
 
@@ -256,6 +260,8 @@ public sealed class ActiveSheetContext : IActiveSheetContext
     public bool InsertIntoEntry(string text) => _target?.InsertIntoEntry?.Invoke(text) ?? false;
 
     public bool EditEntry(string text, int selectionStart, int selectionLength) => _target?.EditEntry?.Invoke(text, selectionStart, selectionLength) ?? false;
+
+    public bool CommitEntry() => _target?.CommitEntry?.Invoke() ?? true;
 
     public void FreezePanes(int rows, int columns) => _target?.FreezePanes(rows, columns);
 

@@ -82,9 +82,10 @@ public sealed class FolioReviewCommands(
         Commenting("folio.comment.reply", _ => ReplyAsync()),
         Commenting("folio.comment.edit", _ => EditCommentAsync()),
         Commenting("folio.comment.resolve", _ => Run(ToggleResolved)),
-        Commenting("folio.comment.delete", _ => Run(editor => DeleteComments(editor, anchors.At(editor.Document, editor.Caret) is { } here ? [here.Comment.Id] : []))),
+        Commenting("folio.comment.delete", _ => Run(editor => DeleteComments(editor, anchors.At(editor.Document, editor.Caret) is { } here ? [here.Comment.Id] : []))) with { Irreversible = true },
         Prototype("folio.comment.deleteAuthor") with
         {
+            Irreversible = true,
             ForbiddenState = DocumentState.ReadOnly,
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && editor.Document.Comments.All.Count > 0,
@@ -93,6 +94,7 @@ public sealed class FolioReviewCommands(
         },
         Prototype("folio.comment.deleteAll") with
         {
+            Irreversible = true,
             ForbiddenState = DocumentState.ReadOnly,
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && !editor.ReadOnly() && editor.Document.Comments.All.Count > 0,

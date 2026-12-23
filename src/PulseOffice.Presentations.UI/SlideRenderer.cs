@@ -78,7 +78,10 @@ public sealed class SlideRenderer : ISlideRenderer
         _iteration = new TextIterationReveal();
         _centres = new PulseOffice.Presentations.UI.Rendering.RevealUnitCentres(new PulseOffice.UI.Controls.Text.Rich.TextFrameComposer(new ListLabels()));
         _ink = new PulseOffice.Drawing.Shapes.ShapeTextInk();
+        _clips = new PulseOffice.Presentations.UI.Rendering.RevealClipGeometry(new RevealAreas());
     }
+
+    private readonly PulseOffice.Presentations.UI.Rendering.IRevealClipGeometry _clips;
 
     public void Render(
         DrawingContext context, Slide slide, SlideSize size, Rect target,
@@ -209,6 +212,7 @@ public sealed class SlideRenderer : ISlideRenderer
         var placement = new ElementPlacement(bounds, scale, target.Size);
 
         using var opacity = visual.IsIdentity ? default : context.PushOpacity(visual.Opacity);
+        using var reveal = visual.Clip is { } shaped && _clips.For(shaped, bounds) is { } area ? context.PushGeometryClip(area) : default;
         using var animation = visual.IsIdentity ? default : context.PushTransform(placement.Animated(visual));
         using var rotation = element.RotationDegrees == 0 ? default : context.PushTransform(placement.Rotated(element.RotationDegrees));
 
@@ -267,6 +271,7 @@ public sealed class SlideRenderer : ISlideRenderer
             var own = visual.OfParagraph(paragraph);
             if (own.Opacity <= 0.001) continue;
             using var opacity = own.IsIdentity ? default : context.PushOpacity(own.Opacity);
+            using var reveal = own.Clip is { } shaped && _clips.For(shaped, placement.Bounds) is { } area ? context.PushGeometryClip(area) : default;
             using var motion = own.IsIdentity ? default : context.PushTransform(placement.Animated(own));
             (element with { Text = Isolated(element, [paragraph], theme), Backdrop = null }).Accept(new ElementPaintVisitor(scene, _text, _media, _content));
         }
@@ -281,13 +286,14 @@ public sealed class SlideRenderer : ISlideRenderer
 
         public Matrix Animated(ElementVisual visual, Point centre)
         {
-            var dx = visual.OffsetX * Scale + visual.SlideShiftX * Slide.Width;
-            var dy = visual.OffsetY * Scale + visual.SlideShiftY * Slide.Height;
-            if (visual.Scale == 1 && visual.Stretch is null) return Matrix.CreateTranslation(dx, dy);
+            var dx = visual.OffsetX * Scale + visual.SlideShiftX * Slide.Width + visual.OwnShiftX * Bounds.Width;
+            var dy = visual.OffsetY * Scale + visual.SlideShiftY * Slide.Height + visual.OwnShiftY * Bounds.Height;
+            if (visual.Scale == 1 && visual.Stretch is null && visual.Rotation == 0) return Matrix.CreateTranslation(dx, dy);
 
             var (stretchX, stretchY) = visual.Stretch ?? (1, 1);
             return Matrix.CreateTranslation(-centre.X, -centre.Y)
                 * Matrix.CreateScale(visual.Scale * stretchX, visual.Scale * stretchY)
+                * Matrix.CreateRotation(visual.Rotation * Math.PI / 180.0)
                 * Matrix.CreateTranslation(centre.X + dx, centre.Y + dy);
         }
 

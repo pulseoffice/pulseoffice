@@ -264,7 +264,7 @@ public sealed class NotificationToastHostTests
         Dispatcher.UIThread.RunJobs();
 
         var toast = host.Toasts.Single();
-        Assert.Equal("Edit Mode", toast.ActionButton!.Content);
+        Assert.Equal("Edit Mode", Assert.IsType<TextBlock>(toast.ActionButton!.Content).Text);
         Assert.False(toast.ActionButton.Focusable);
 
         toast.ActionButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));

@@ -137,28 +137,41 @@ public interface IFolioLineNumberMarks
     PageMarks Apply(PageMarks marks, TextDocument document, DocumentLayout layout);
 }
 
-public sealed class FolioLineNumberMarks(PulseOffice.Documents.Layout.Queries.ILineNumbers numbers, PulseOffice.Documents.Blocks.IBlockTree tree) : IFolioLineNumberMarks
+public sealed class FolioLineNumberMarks(PulseOffice.Documents.Layout.Queries.ILineNumbers numbers, PulseOffice.Documents.Blocks.IBlockTree tree, PulseOffice.Documents.Styles.IStyleResolver styles) : IFolioLineNumberMarks
 {
-    private (DocumentLayout Layout, PulseOffice.Documents.Styles.LineNumbering Numbering, IReadOnlyDictionary<string, int> Restarts, IReadOnlyDictionary<LineBox, int> Table)? _last;
+    private (DocumentLayout Layout, PulseOffice.Documents.Styles.LineNumbering Numbering, IReadOnlyDictionary<string, int> Restarts, IReadOnlySet<string> Unnumbered, IReadOnlyDictionary<LineBox, int> Table)? _last;
 
     public PageMarks Apply(PageMarks marks, TextDocument document, DocumentLayout layout)
     {
         if (document.LineNumbering is not { } numbering) return marks;
-        var table = Table(layout, numbering, Restarts(document));
+        var (restarts, unnumbered) = Rules(document);
+        var table = Table(layout, numbering, restarts, unnumbered);
         return marks with { Numbering = numbering, LineNumber = line => table.TryGetValue(line, out var number) ? number : null };
     }
 
-    private Dictionary<string, int> Restarts(TextDocument document) =>
-        tree.Paragraphs(document.Body)
-            .Where(paragraph => paragraph.Content.LineNumberRestart is not null)
-            .ToDictionary(paragraph => paragraph.Id, paragraph => paragraph.Content.LineNumberRestart!.Value, StringComparer.Ordinal);
+    private (Dictionary<string, int> Restarts, HashSet<string> Unnumbered) Rules(TextDocument document)
+    {
+        var restarts = new Dictionary<string, int>(StringComparer.Ordinal);
+        var unnumbered = new HashSet<string>(StringComparer.Ordinal);
+        var byStyle = new Dictionary<string, bool>(StringComparer.Ordinal);
+        foreach (var paragraph in tree.Paragraphs(document.Body))
+        {
+            var content = paragraph.Content;
+            if (content.LineNumberRestart is { } restart) restarts.TryAdd(paragraph.Id, restart);
+            var styleName = content.StyleName ?? string.Empty;
+            if (!byStyle.TryGetValue(styleName, out var styleNumbers))
+                byStyle[styleName] = styleNumbers = styles.ResolveParagraphStyle(document.Styles, content.StyleName).Paragraph.NumberLines != false;
+            if (!(content.NumberLines ?? styleNumbers)) unnumbered.Add(paragraph.Id);
+        }
+        return (restarts, unnumbered);
+    }
 
-    private IReadOnlyDictionary<LineBox, int> Table(DocumentLayout layout, PulseOffice.Documents.Styles.LineNumbering numbering, IReadOnlyDictionary<string, int> restarts)
+    private IReadOnlyDictionary<LineBox, int> Table(DocumentLayout layout, PulseOffice.Documents.Styles.LineNumbering numbering, IReadOnlyDictionary<string, int> restarts, IReadOnlySet<string> unnumbered)
     {
         if (_last is { } last && ReferenceEquals(last.Layout, layout) && last.Numbering == numbering && last.Restarts.Count == restarts.Count
-            && last.Restarts.All(pair => restarts.TryGetValue(pair.Key, out var value) && value == pair.Value)) return last.Table;
-        var table = numbers.Number(layout, numbering, restarts);
-        _last = (layout, numbering, restarts, table);
+            && last.Restarts.All(pair => restarts.TryGetValue(pair.Key, out var value) && value == pair.Value) && last.Unnumbered.SetEquals(unnumbered)) return last.Table;
+        var table = numbers.Number(layout, numbering, restarts, unnumbered);
+        _last = (layout, numbering, restarts, unnumbered, table);
         return table;
     }
 }

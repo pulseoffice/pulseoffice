@@ -110,6 +110,7 @@ public sealed class LedgerDataCommands(
 
         Prototype("ledger.data.removeDuplicates") with
         {
+            Irreversible = true,
             MenuPath = "data/tools",
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.DocumentOpen,

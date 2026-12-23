@@ -142,6 +142,7 @@ public sealed class ShellCommands(
         new CommandDefinition
         {
             Id = new CommandId("shell.file.reload"),
+            Irreversible = true,
             MenuPath = "file",
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,

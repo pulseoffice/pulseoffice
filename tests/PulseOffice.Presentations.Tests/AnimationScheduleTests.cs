@@ -64,8 +64,8 @@ public sealed class AnimationScheduleTests
     public void FlyInMovesVertically()
     {
         var schedule = _scheduler.Schedule([Effect("a", AnimationTrigger.OnClick, 400, preset: "fly-in")]);
-        Assert.True(_scheduler.VisualAt("a", schedule, 0).OffsetY > 100);
-        Assert.Equal(0, _scheduler.VisualAt("a", schedule, 400).OffsetY, tolerance: 1);
+        Assert.True(_scheduler.VisualAt("a", schedule, 0).SlideShiftY >= 1);
+        Assert.Equal(0, _scheduler.VisualAt("a", schedule, 400).SlideShiftY, tolerance: 0.001);
     }
 
     [Fact]

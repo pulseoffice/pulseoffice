@@ -124,6 +124,7 @@ internal static class LedgerDataComposition
         services.AddSingleton<LedgerSelectionCommands>();
         services.AddSingleton<ISheetRegions, SheetRegions>();
         services.AddSingleton<IFlashFillInference, FlashFillInference>();
+        services.AddSingleton<IFlashFillValues, FlashFillValues>();
         services.AddSingleton<IFlashFill, FlashFill>();
         services.AddSingleton<PulseOffice.UI.Controls.Sorting.ISortLevelsDialog, PulseOffice.UI.Controls.Sorting.SortLevelsDialog>();
         services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.CultureSortOrders>();
@@ -167,6 +168,7 @@ internal static class LedgerDataComposition
         services.AddSingleton<LedgerTextCommands>();
         services.AddSingleton<LedgerScriptCommands>();
         services.AddSingleton<PulseOffice.Sheets.UI.Panels.LedgerNameSource>();
+        services.AddSingleton<PulseOffice.Sheets.UI.INameBoxDefinition>(provider => provider.GetRequiredService<PulseOffice.Sheets.UI.Panels.LedgerNameSource>());
         services.AddSingleton<PulseOffice.Sheets.UI.Panels.LedgerScenarioSource>();
         services.AddSingleton<PulseOffice.Sheets.UI.Panels.LedgerAccessibilitySource>();
         services.AddSingleton<LedgerAccessibilityCommands>();

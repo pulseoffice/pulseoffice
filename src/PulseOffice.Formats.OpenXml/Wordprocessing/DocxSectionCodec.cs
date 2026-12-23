@@ -134,14 +134,7 @@ public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader rea
         style.Columns = Columns(section) is { Count: > 1 } pageColumns ? pageColumns with { BalancedBeforeSection = true } : Columns(section);
         style.Gutter = new Twip(gutter);
         style.GutterAtTop = gutterAtTop;
-        if (section.GetFirstChild<W.LineNumberType>() is { CountBy: not null } lineNumbers)
-            context.Document.LineNumbering = new LineNumbering(Math.Max(1, (int)lineNumbers.CountBy.Value))
-            {
-                Distance = values.Points(lineNumbers.Distance?.Value) ?? 0.5 * 72 / 2.54,
-                RestartEachPage = (lineNumbers.Restart?.Value ?? W.LineNumberRestartValues.NewPage) == W.LineNumberRestartValues.NewPage,
-                RestartEachSection = lineNumbers.Restart?.Value == W.LineNumberRestartValues.NewSection,
-                Start = values.Bounded((lineNumbers.Start?.Value ?? 0) + 1L, 1, LargestStart),
-            };
+        if (LineNumbers(section) is { } lineNumbering) context.Document.LineNumbering = lineNumbering;
         var numbering = section.GetFirstChild<W.PageNumberType>();
         if (numbering?.Format?.Value is { } format)
             style.NumberFormat = formats.Model(format) is { } known and not NumberFormat.Bullet ? known : NumberFormat.Arabic;
@@ -170,6 +163,17 @@ public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader rea
             Display = false,
         };
     }
+
+    public LineNumbering? LineNumbers(W.SectionProperties section) =>
+        section.GetFirstChild<W.LineNumberType>() is { CountBy: not null } lineNumbers
+            ? new LineNumbering(Math.Max(1, (int)lineNumbers.CountBy.Value))
+            {
+                Distance = values.Points(lineNumbers.Distance?.Value) ?? 0.5 * 72 / 2.54,
+                RestartEachPage = (lineNumbers.Restart?.Value ?? W.LineNumberRestartValues.NewPage) == W.LineNumberRestartValues.NewPage,
+                RestartEachSection = lineNumbers.Restart?.Value == W.LineNumberRestartValues.NewSection,
+                Start = values.Bounded((lineNumbers.Start?.Value ?? 0) + 1L, 1, LargestStart),
+            }
+            : null;
 
     public int? LineNumberRestart(W.SectionProperties section) =>
         section.GetFirstChild<W.LineNumberType>() is { CountBy: not null, Restart.Value: var restart } lineNumbers && restart == W.LineNumberRestartValues.NewSection
@@ -203,7 +207,7 @@ public sealed class DocxSectionCodec(DocxBlockWriter writer, DocxBlockReader rea
         return spans.Select((span, index) => new W.Column
         {
             Width = values.Text((int)(room * Math.Max(0, span.Width.Value) / weights)),
-            Space = index < spans.Count - 1 ? values.Text(span.Gap.Value) : null,
+            Space = index < spans.Count - 1 ? new StringValue(values.Text(span.Gap.Value)) : null,
         });
     }
 

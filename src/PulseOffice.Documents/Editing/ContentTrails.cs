@@ -50,16 +50,31 @@ public interface IContentTrails
 public sealed class ContentTrails(IStoryCatalog stories) : IContentTrails
 {
     private readonly NestedContainers _nested = new();
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<TextDocument, Dictionary<string, ContentTrail>> _found = new();
 
     public ContentTrail Find(TextDocument document, string paragraphId)
     {
+        ArgumentNullException.ThrowIfNull(document);
+        var found = _found.GetOrCreateValue(document);
+        lock (found)
+        {
+            if (found.TryGetValue(paragraphId, out var known) && Holds(known)) return known;
+            found.Remove(paragraphId);
+        }
         foreach (var story in stories.Stories(document))
         {
-            var found = Search(story, paragraphId, [], []);
-            if (found is not null) return found with { Story = story };
+            if (Search(story, paragraphId, [], []) is not { } trail) continue;
+            var located = trail with { Story = story };
+            if (located.Depth == 1)
+                lock (found) found[paragraphId] = located;
+            return located;
         }
         throw new KeyNotFoundException($"Paragraph '{paragraphId}' not found.");
     }
+
+    private static bool Holds(ContentTrail trail) =>
+        trail.Steps is [var step] && ReferenceEquals(step.Container, trail.Story)
+        && step.Index < step.Container.Count && ReferenceEquals(step.Container[step.Index], trail.Paragraph);
 
     public TrailPoint Point(TextDocument document, DocumentPosition position) => new(Find(document, position.ParagraphId), position.Offset);
 
@@ -79,15 +94,14 @@ public sealed class ContentTrails(IStoryCatalog stories) : IContentTrails
         for (var index = 0; index < container.Count; index++)
         {
             var block = container[index];
-            List<TrailStep> here = [.. steps, new TrailStep(container, index)];
-            List<int> path = [.. order, index];
-            if (block is ParagraphBlock paragraph && paragraph.Id == paragraphId)
+            if (block is ParagraphBlock paragraph)
             {
-                return new ContentTrail(paragraph, container, here, path);
+                if (paragraph.Id == paragraphId) return new ContentTrail(paragraph, container, [.. steps, new TrailStep(container, index)], [.. order, index]);
+                continue;
             }
             foreach (var nested in block.Accept(_nested))
             {
-                var found = Search(nested.Container, paragraphId, here, [.. path, .. nested.Steps]);
+                var found = Search(nested.Container, paragraphId, [.. steps, new TrailStep(container, index)], [.. order, index, .. nested.Steps]);
                 if (found is not null) return found;
             }
         }

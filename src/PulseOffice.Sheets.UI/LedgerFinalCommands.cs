@@ -62,7 +62,7 @@ public sealed class LedgerFinalCommands(
         {
             DeletePivot();
             return Task.CompletedTask;
-        }) with { EnabledWhen = _ => HasPivot, UnavailableReasonKeyWhen = _ => HasPivot ? null : "palette.unavailable.noPivot" },
+        }) with { Irreversible = true, EnabledWhen = _ => HasPivot, UnavailableReasonKeyWhen = _ => HasPivot ? null : "palette.unavailable.noPivot" },
         Command("ledger.pivot.chart", "data/pivot", _ =>
         {
             InsertPivotChart();

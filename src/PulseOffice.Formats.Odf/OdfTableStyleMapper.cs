@@ -19,22 +19,27 @@ internal sealed class OdfTableStyleMapper
     {
         var master = _pages.MasterName(sheet.PageStyleName);
         if (!sheet.IsHidden && !sheet.RightToLeft && sheet.TabColorHex is not { Length: > 0 } && master == "Default") return;
-        var key = (sheet.IsHidden, sheet.TabColorHex, sheet.RightToLeft, master);
-        if (!_names.TryGetValue(key, out var name))
-        {
-            name = $"ta{_names.Count + 1}";
-            _names[key] = name;
-            var properties = new XElement(Namespaces.Style + "table-properties",
-                new XAttribute(Namespaces.Table + "display", sheet.IsHidden ? "false" : "true"),
-                new XAttribute(Namespaces.Style + "writing-mode", sheet.RightToLeft ? "rl-tb" : "lr-tb"));
-            if (sheet.TabColorHex is { Length: > 0 } tab) properties.Add(new XAttribute(Namespaces.Table + "tab-color", tab), new XAttribute(TableOoo + "tab-color", tab));
-            _declarations.Add(new XElement(Namespaces.Style + "style",
-                new XAttribute(Namespaces.Style + "name", name),
-                new XAttribute(Namespaces.Style + "family", "table"),
-                new XAttribute(Namespaces.Style + "master-page-name", master),
-                properties));
-        }
-        table.Add(new XAttribute(Namespaces.Table + "style-name", name));
+        table.Add(new XAttribute(Namespaces.Table + "style-name", Name((sheet.IsHidden, sheet.TabColorHex, sheet.RightToLeft, master))));
+    }
+
+    public void WriteHidden(XElement table) =>
+        table.Add(new XAttribute(Namespaces.Table + "style-name", Name((true, null, false, _pages.MasterName("Default")))));
+
+    private string Name((bool Hidden, string? Tab, bool Rtl, string Master) key)
+    {
+        if (_names.TryGetValue(key, out var name)) return name;
+        name = $"ta{_names.Count + 1}";
+        _names[key] = name;
+        var properties = new XElement(Namespaces.Style + "table-properties",
+            new XAttribute(Namespaces.Table + "display", key.Hidden ? "false" : "true"),
+            new XAttribute(Namespaces.Style + "writing-mode", key.Rtl ? "rl-tb" : "lr-tb"));
+        if (key.Tab is { Length: > 0 } tab) properties.Add(new XAttribute(Namespaces.Table + "tab-color", tab), new XAttribute(TableOoo + "tab-color", tab));
+        _declarations.Add(new XElement(Namespaces.Style + "style",
+            new XAttribute(Namespaces.Style + "name", name),
+            new XAttribute(Namespaces.Style + "family", "table"),
+            new XAttribute(Namespaces.Style + "master-page-name", key.Master),
+            properties));
+        return name;
     }
 
     public void Read(XElement table, XDocument content, Worksheet sheet)

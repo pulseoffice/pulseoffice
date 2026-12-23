@@ -59,6 +59,7 @@ public sealed class LineComposer(ILineBidi bidi, ILineBreakOpportunities opportu
         return new ComposedLine(request.ParagraphId, index, paragraph.SourceOf(span.Start), paragraph.SourceOf(span.End), request.ColumnWidth, height, geometry.Ascent, height - geometry.Ascent, arranged)
         {
             IsLast = span.IsLast,
+            DropCapEnd = dropped > 0 ? paragraph.SourceOf(dropped) : 0,
             Origin = directions is { RightToLeft: true } ? request.ColumnWidth - origin : origin,
             RightToLeft = directions?.RightToLeft ?? false,
             Bidirectional = directions is not null,

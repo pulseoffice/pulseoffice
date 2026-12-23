@@ -44,6 +44,7 @@ public sealed class ShellPrintCommands(
         new CommandDefinition
         {
             Id = new CommandId("shell.file.print"),
+            Irreversible = true,
             MenuPath = "file",
             DefaultGesture = "Ctrl+P",
             Surface = CommandSurface.Common,

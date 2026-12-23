@@ -204,6 +204,8 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
                 WriteTable(writer, sheet, sheetIndex);
                 foreach (var scenario in scenarios.Build(sheet)) Emit(writer, scenario);
             }
+            var externalBooks = new OdfExternalBookMapper();
+            foreach (var cache in externalBooks.BuildTables(workbook, _tableStyles)) Emit(writer, cache);
 
             if (_names.Build(workbook) is { } names) Emit(writer, names);
             foreach (var element in _external.BuildWorkbookElements(workbook)) Emit(writer, element);
@@ -211,7 +213,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
             if (_external.BuildMappings(workbook) is { } mappings) Emit(writer, mappings);
             if (new OdfPivotMapper().Build(workbook) is { } pivots) Emit(writer, pivots);
             if (new OdfConsolidationMapper().Build(workbook) is { } consolidation) Emit(writer, consolidation);
-            if (new OdfExternalBookMapper().Build(workbook) is { } books) Emit(writer, books);
+            if (externalBooks.Build(workbook) is { } books) Emit(writer, books);
 
             writer.WriteEndElement();
             writer.WriteEndElement();

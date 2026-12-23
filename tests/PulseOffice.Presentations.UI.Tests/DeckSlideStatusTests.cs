@@ -72,4 +72,23 @@ public sealed class DeckSlideStatusTests
         first.Close();
         second.Close();
     }, CancellationToken.None);
+
+    [Fact]
+    public Task Round380_the_status_names_the_custom_layout_of_the_slide() => Session.Dispatch(() =>
+    {
+        var window = new Window { Content = new Border() };
+        window.Show();
+        var deck = new Presentation();
+        deck.Master = new MasterFactory().CreateStandard(deck.Theme);
+        var custom = deck.Master.Template(SlideLayout.TitleAndContent) with { Id = "layout.custom.1", Name = "My layout" };
+        deck.Master = deck.Master with { Layouts = [.. deck.Master.Layouts, custom] };
+        deck.AddExisting(new SlideFactory().Create(deck.NextId(), custom));
+        var target = new DeckWindowTarget((Control)window.Content!, Target(deck));
+        var context = new TwoWindows(target, target);
+        var status = new StatusBarService(TimeProvider.System, new NotificationCenter(TimeProvider.System), new NotificationHistory(TimeProvider.System));
+        var segment = new DeckSlideStatus(context, status, new TextCatalog(UiLanguage.English)).Segment;
+
+        Assert.Contains("My layout", status.StateIn(window, segment).Text, StringComparison.Ordinal);
+        window.Close();
+    }, CancellationToken.None);
 }

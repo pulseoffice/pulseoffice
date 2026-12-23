@@ -32,7 +32,8 @@ public sealed class LedgerToolCommands(
     ISheetRangeFilters rangeFilters,
     ICellOverwritePrompt overwrite,
     PulseOffice.UI.Controls.Panels.ILivePreviewModals liveModals,
-    IValidationAlertContents alertContents) : LedgerCommandSet(context)
+    IValidationAlertContents alertContents,
+    ILocalFormulas formulas) : LedgerCommandSet(context)
 {
     private static readonly SubtotalFunction[] Functions =
     [
@@ -341,6 +342,23 @@ public sealed class LedgerToolCommands(
         new CellAddress(plan.Values.Min(entry => entry.Key.Row), plan.Values.Min(entry => entry.Key.Column)),
         new CellAddress(plan.Values.Max(entry => entry.Key.Row), plan.Values.Max(entry => entry.Key.Column)));
 
+    private Dialogs.ValidationDraft Shown(Dialogs.ValidationDraft draft) => draft with
+    {
+        First = draft.Kind == ValidationKind.Custom || !IsLiteral(draft.First) ? formulas.Shown(draft.First) : draft.First,
+        Second = IsLiteral(draft.Second) ? draft.Second : formulas.Shown(draft.Second),
+        ListRange = formulas.Shown(draft.ListRange),
+    };
+
+    private Dialogs.ValidationDraft Canonical(Dialogs.ValidationDraft draft) => draft with
+    {
+        First = draft.Kind == ValidationKind.Custom || !IsLiteral(draft.First) ? formulas.Canonical(draft.First) : draft.First,
+        Second = IsLiteral(draft.Second) ? draft.Second : formulas.Canonical(draft.Second),
+        ListRange = formulas.Canonical(draft.ListRange),
+    };
+
+    private static bool IsLiteral(string text) =>
+        text.Trim().Length == 0 || double.TryParse(text, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out _);
+
     private async Task ValidationAsync(CancellationToken ct)
     {
         if (Context.Workbook is not { } workbook) return;
@@ -350,10 +368,11 @@ public sealed class LedgerToolCommands(
 
         var range = Context.Selection;
         var existing = sheet.Validations.LastOrDefault(rule => rule.Range.Contains(range.Start));
-        var initial = validationRules.From(existing);
+        var initial = Shown(validationRules.From(existing));
 
         var criteria = new Dialogs.ValidationCriteriaEditor(
-            new Dialogs.ValidationCriteriaField("criteria", initial, validationRules, references.For(Dialogs.ReferenceShape.Range), kit.Icons), texts);
+            new Dialogs.ValidationCriteriaField("criteria", initial, validationRules,
+                new Dialogs.FormulaReferenceSource(references.For(Dialogs.ReferenceShape.Range), formulas), kit.Icons), texts);
         var help = new DataDialogs.ValidationHelpPane(kit, initial.InputTitle, initial.InputMessage, initial.ShowInputMessage);
         var error = new DataDialogs.ValidationErrorPane(kit, alertContents, initial.Alert, initial.ErrorTitle, initial.ErrorMessage, initial.ShowErrorAlert);
 
@@ -380,7 +399,7 @@ public sealed class LedgerToolCommands(
 
         if (draft is null) return;
 
-        var rule = validationRules.Build(draft, range);
+        var rule = validationRules.Build(Canonical(draft), range);
 
         List<DataValidation> before = [.. sheet.Validations];
 

@@ -29,11 +29,11 @@ public sealed class ShellSendCommands(
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Send("shell.file.sendMail", ct => MailAsync(Attachment.AsSaved, ct)),
-        Send("shell.file.sendMailAsOdf", ct => MailAsync(Attachment.OpenDocument, ct)),
-        Send("shell.file.sendMailAsOffice", ct => MailAsync(Attachment.Office, ct)),
-        Send("shell.file.sendMailAsPdf", ct => MailAsync(Attachment.Pdf, ct)),
-        Send("shell.file.sendBluetooth", BluetoothAsync),
+        Send("shell.file.sendMail", ct => MailAsync(Attachment.AsSaved, ct)) with { Irreversible = true },
+        Send("shell.file.sendMailAsOdf", ct => MailAsync(Attachment.OpenDocument, ct)) with { Irreversible = true },
+        Send("shell.file.sendMailAsOffice", ct => MailAsync(Attachment.Office, ct)) with { Irreversible = true },
+        Send("shell.file.sendMailAsPdf", ct => MailAsync(Attachment.Pdf, ct)) with { Irreversible = true },
+        Send("shell.file.sendBluetooth", BluetoothAsync) with { Irreversible = true },
         Send("shell.file.webPreview", PreviewAsync),
     ];
 

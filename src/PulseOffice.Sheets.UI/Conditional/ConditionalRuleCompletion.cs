@@ -19,7 +19,12 @@ public sealed class ConditionalRuleCompletion(IConditionalRuleCatalog catalog, I
         ArgumentNullException.ThrowIfNull(culture);
         if (ranges.Count == 0) return null;
 
-        var rule = draft.Rule with { Range = ranges[0], AdditionalRanges = [.. ranges.Skip(1)] };
+        var rule = draft.Rule with
+        {
+            Range = ranges[0],
+            AdditionalRanges = [.. ranges.Skip(1)],
+            Thresholds = [.. draft.Rule.Thresholds.Select(threshold => Canonical(threshold, language))],
+        };
         var kind = catalog.KindOf(rule);
 
         if (kind == ConditionalRuleKind.Formula)
@@ -44,6 +49,14 @@ public sealed class ConditionalRuleCompletion(IConditionalRuleCatalog catalog, I
             operands = [Math.Round(count).ToString(CultureInfo.InvariantCulture)];
         }
         return rule with { Formula = null, Operands = operands };
+    }
+
+    private ConditionalThreshold Canonical(ConditionalThreshold threshold, string language)
+    {
+        if (threshold is not { Kind: ConditionalThresholdKind.Formula, Formula: { Length: > 0 } typed }) return threshold;
+        var marked = typed.TrimStart().StartsWith('=');
+        var canonical = formulas.ToCanonical(marked ? typed.Trim() : "=" + typed.Trim(), language);
+        return threshold with { Formula = marked ? canonical : canonical.TrimStart('=') };
     }
 
     private string Operand(string typed, CultureInfo culture)

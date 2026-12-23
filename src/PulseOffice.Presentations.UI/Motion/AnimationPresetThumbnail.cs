@@ -66,15 +66,17 @@ public sealed class AnimationPresetThumbnail : UserControl
     private const int PlayMs = 900;
     private const int HoldMs = 400;
 
-    private readonly IAnimationPresetPreview _preview;
+    private readonly IAnimationMotions _preview;
+    private readonly PulseOffice.Presentations.UI.Rendering.IRevealClipGeometry _clips;
     private readonly AnimationPresetChoice _choice;
     private readonly Border _actor;
     private readonly Size _size;
     private DispatcherTimer? _timer;
     private DateTime _started;
 
-    public AnimationPresetThumbnail(AnimationPresetChoice choice, IAnimationPresetPreview preview, IAnimationLooks looks, IIconCatalog icons, Size size)
+    public AnimationPresetThumbnail(AnimationPresetChoice choice, IAnimationMotions preview, PulseOffice.Presentations.UI.Rendering.IRevealClipGeometry clips, IAnimationLooks looks, IIconCatalog icons, Size size)
     {
+        _clips = clips ?? throw new ArgumentNullException(nameof(clips));
         _choice = choice ?? throw new ArgumentNullException(nameof(choice));
         _preview = preview ?? throw new ArgumentNullException(nameof(preview));
         ArgumentNullException.ThrowIfNull(looks);
@@ -109,13 +111,13 @@ public sealed class AnimationPresetThumbnail : UserControl
 
     public bool IsPlaying => _timer is not null;
 
-    public PresetPreviewFrame Frame { get; private set; } = PresetPreviewFrame.Rest;
+    public MotionFrame Frame { get; private set; } = MotionFrame.Rest;
 
     public void ShowRest() => Show(_preview.Resting(_choice.Category, _choice.Preset));
 
     public void ShowAt(double progress) => Show(_preview.At(_choice.Category, _choice.Preset, progress));
 
-    private void Show(PresetPreviewFrame frame)
+    private void Show(MotionFrame frame)
     {
         Frame = frame;
         _actor.Opacity = Math.Clamp(Frame.Opacity, 0, 1);
@@ -125,10 +127,10 @@ public sealed class AnimationPresetThumbnail : UserControl
             {
                 new ScaleTransform(Frame.Scale, Frame.Scale),
                 new RotateTransform(Frame.Rotation),
-                new TranslateTransform(Frame.OffsetX * _size.Width, Frame.OffsetY * _size.Height),
+                new TranslateTransform((Frame.OffsetX + Frame.OwnShiftX) * _size.Width, (Frame.OffsetY + Frame.OwnShiftY) * _size.Height),
             },
         };
-        _actor.Clip = Frame.Reveal >= 1 ? null : new RectangleGeometry(new Rect(0, 0, _size.Width * Math.Clamp(Frame.Reveal, 0, 1), _size.Height));
+        _actor.Clip = Frame.Shape == RevealShape.Whole ? null : _clips.For(new ShapeReveal(Frame.Shape, Frame.Reveal, Frame.Direction), new Rect(0, 0, _size.Width, _size.Height));
     }
 
     public void Play()
@@ -155,9 +157,9 @@ public sealed class AnimationPresetThumbnail : UserControl
     }
 }
 
-public sealed class AnimationPresetPainter(IAnimationPresetPreview preview, IAnimationLooks looks, IIconCatalog icons) : IThumbnailPainter<AnimationPresetChoice>
+public sealed class AnimationPresetPainter(IAnimationMotions preview, PulseOffice.Presentations.UI.Rendering.IRevealClipGeometry clips, IAnimationLooks looks, IIconCatalog icons) : IThumbnailPainter<AnimationPresetChoice>
 {
-    public Control Create(AnimationPresetChoice item, Size size) => new AnimationPresetThumbnail(item, preview, looks, icons, size);
+    public Control Create(AnimationPresetChoice item, Size size) => new AnimationPresetThumbnail(item, preview, clips, looks, icons, size);
 
     public void Repaint(Control thumbnail, AnimationPresetChoice item)
     {

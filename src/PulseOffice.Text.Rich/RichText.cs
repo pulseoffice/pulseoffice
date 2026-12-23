@@ -290,6 +290,8 @@ public sealed record TextParagraph(string Text)
 
     public int? Orphans { get; init; }
 
+    public bool? NumberLines { get; init; }
+
     public bool? PageBreakBefore { get; init; }
 
     public bool? ColumnBreakBefore { get; init; }

@@ -155,6 +155,7 @@ public sealed class DeckEditCommands(
         },
         Prototype("deck.section.remove") with
         {
+            Irreversible = true,
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             ContextPaths = ["slide/section"],
             RequiredState = DocumentState.DocumentOpen,
@@ -180,6 +181,7 @@ public sealed class DeckEditCommands(
         },
         Prototype("deck.section.removeEmptyHere") with
         {
+            Irreversible = true,
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             ContextPaths = ["slide/section"],
             RequiredState = DocumentState.DocumentOpen,
@@ -193,6 +195,7 @@ public sealed class DeckEditCommands(
         },
         Prototype("deck.section.removeEmpty") with
         {
+            Irreversible = true,
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             ContextPaths = ["slide/section"],
             RequiredState = DocumentState.DocumentOpen,
@@ -247,7 +250,7 @@ public sealed class DeckEditCommands(
         SlidesCommand("deck.slide.delete", (t, slides) =>
         {
             foreach (var slide in slides) t.Actions.DeleteSlide(slide);
-        }, enabled: t => t.Deck.Slides.Count > t.SlidesToCopy().Count, contextPath: "slide/manage"),
+        }, enabled: t => t.Deck.Slides.Count > t.SlidesToCopy().Count, contextPath: "slide/manage") with { Irreversible = true },
         SlidesCommand("deck.slide.moveUp", (t, slides) =>
         {
             foreach (var slide in slides) t.Actions.MoveSlide(slide, t.Deck.IndexOf(slide) - 1);

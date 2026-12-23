@@ -33,11 +33,11 @@ public sealed class LedgerSheetToolsCommands(
 
         Change("ledger.break.removeRow", "sheet/breaks", sheet =>
             sheet.RowBreaks.Remove(Context.Selection.Start.Row),
-            sheet => sheet.RowBreaks.Contains(Context.Selection.Start.Row)),
+            sheet => sheet.RowBreaks.Contains(Context.Selection.Start.Row)) with { Irreversible = true },
 
         Change("ledger.break.removeColumn", "sheet/breaks", sheet =>
             sheet.ColumnBreaks.Remove(Context.Selection.Start.Column),
-            sheet => sheet.ColumnBreaks.Contains(Context.Selection.Start.Column)),
+            sheet => sheet.ColumnBreaks.Contains(Context.Selection.Start.Column)) with { Irreversible = true },
 
         Change("ledger.comment.toggleShown", "sheet/comments", sheet =>
         {
@@ -78,7 +78,7 @@ public sealed class LedgerSheetToolsCommands(
             sheet.Comments.Clear();
             status.Report(texts.Format("status.comments.removedAll", removed));
             return true;
-        }, sheet => sheet.Comments.Count > 0),
+        }, sheet => sheet.Comments.Count > 0) with { Irreversible = true },
 
         Change("ledger.outline.auto", "data/outline", sheet =>
         {

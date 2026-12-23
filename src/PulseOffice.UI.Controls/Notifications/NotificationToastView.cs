@@ -34,7 +34,7 @@ public sealed class NotificationToastView : Border
 
         Focusable = false;
         this.Sized(MinWidthProperty, m => m.Scaled(280));
-        MaxWidth = 520;
+        this.Sized(MaxWidthProperty, m => m.Scaled(520));
         HorizontalAlignment = HorizontalAlignment.Center;
         this.Sized(NotificationToastView.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
         BorderThickness = new Thickness(1);
@@ -79,13 +79,7 @@ public sealed class NotificationToastView : Border
             .Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingMedium, m.SpacingMedium, m.SpacingSmall, m.SpacingMedium))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 
-        var trailing = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            VerticalAlignment = VerticalAlignment.Center,
-        }
-            .Sized(StackPanel.SpacingProperty, m => m.SpacingSmall)
-            .Sized(StackPanel.MarginProperty, m => new Thickness(0, m.SpacingSmall, m.SpacingSmall, m.SpacingSmall));
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto") };
 
         if (entry.Notification.Action is { } action)
         {
@@ -93,12 +87,18 @@ public sealed class NotificationToastView : Border
             {
                 Classes = { "dialogQuiet" },
                 Focusable = false,
-                Content = action.LabelIn(texts),
+                Content = new TextBlock { Text = action.LabelIn(texts), TextWrapping = TextWrapping.Wrap },
                 FontWeight = FontWeight.SemiBold,
-                VerticalAlignment = VerticalAlignment.Center,
-            }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, 4)).Themed(Button.ForegroundProperty, tone);
+                HorizontalAlignment = HorizontalAlignment.Right,
+            }
+                .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, 4))
+                .Sized(Button.MarginProperty, m => new Thickness(m.SpacingSmall, -m.SpacingSmall, m.SpacingSmall, m.SpacingSmall))
+                .Themed(Button.ForegroundProperty, tone);
             ActionButton.Click += (_, _) => ActionRequested?.Invoke(this, action);
-            trailing.Children.Add(ActionButton);
+            Grid.SetRow(ActionButton, 1);
+            Grid.SetColumn(ActionButton, 2);
+            Grid.SetColumnSpan(ActionButton, 2);
+            row.Children.Add(ActionButton);
         }
 
         CloseButton = new Button
@@ -107,24 +107,25 @@ public sealed class NotificationToastView : Border
             Focusable = false,
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Top,
             Content = icons.Find("ui.close") is { } close ? new IconView(close, m => m.IconSize) : new TextBlock { Text = "✕" },
         }
             .Sized(Button.WidthProperty, m => m.ControlHeight)
-            .Sized(Button.HeightProperty, m => m.ControlHeight);
+            .Sized(Button.HeightProperty, m => m.ControlHeight)
+            .Sized(Button.MarginProperty, m => new Thickness(0, m.SpacingSmall, m.SpacingSmall, 0));
         ToolTip.SetTip(CloseButton, texts["notification.close"]);
         AutomationProperties.SetName(CloseButton, texts["notification.close"]);
         CloseButton.Click += (_, _) => CloseRequested?.Invoke(this, EventArgs.Empty);
-        trailing.Children.Add(CloseButton);
 
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto") };
         Grid.SetColumn(stripe, 0);
+        Grid.SetRowSpan(stripe, 2);
         Grid.SetColumn(glyph, 1);
         Grid.SetColumn(message, 2);
-        Grid.SetColumn(trailing, 3);
+        Grid.SetColumn(CloseButton, 3);
         row.Children.Add(stripe);
         row.Children.Add(glyph);
         row.Children.Add(message);
-        row.Children.Add(trailing);
+        row.Children.Add(CloseButton);
 
         Child = row;
 

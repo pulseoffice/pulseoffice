@@ -207,6 +207,8 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
         return _animationPane;
     }
 
+    public void FollowSelection(SlideElement? element) => _animationPane?.Follow(element?.Id);
+
     public void Reveal(DeckMotionPanel panel)
     {
         BuildInspector();

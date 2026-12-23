@@ -109,17 +109,32 @@ public sealed class DeckMotionCommands(
             t.ShowMotion(DeckMotionPanel.Animations);
             return Task.CompletedTask;
         }
-        switch (EffectsFor(key))
+        var effects = EffectsFor(key);
+        if (effects.Count == 0) return Task.CompletedTask;
+        var animations = slide.Animations.ToList();
+        var added = new List<AnimationEffect>();
+        foreach (var effect in effects)
         {
-            case [var effect]:
-                t.Actions.AddAnimation(slide, effect);
-                t.ShowMotion(DeckMotionPanel.Animations);
-                break;
-            case { Count: > 1 } effects:
-                t.Actions.ReplaceAnimations(slide, [.. slide.Animations, .. effects]);
-                t.ShowMotion(DeckMotionPanel.Animations);
-                break;
+            var existing = animations.FindLastIndex(own => own.TargetId == effect.TargetId && GalleryCategories.Contains(own.Category));
+            if (existing < 0)
+            {
+                added.Add(effect);
+                continue;
+            }
+            animations[existing] = animations[existing] with
+            {
+                Category = effect.Category,
+                Preset = effect.Preset,
+                Subtype = null,
+                MotionPath = null,
+                Native = null,
+            };
         }
+        if (added.Count == 1 && animations.SequenceEqual(slide.Animations))
+            t.Actions.AddAnimation(slide, added[0]);
+        else
+            t.Actions.ReplaceAnimations(slide, [.. animations, .. added]);
+        t.ShowMotion(DeckMotionPanel.Animations);
         return Task.CompletedTask;
     }
 

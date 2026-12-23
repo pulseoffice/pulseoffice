@@ -166,6 +166,7 @@ internal sealed class OdtParagraphCodec(OdtMeasure measure, OdtBorders borders, 
         if (properties.KeepTogether is { } together) element.Add(new XAttribute(Fo + "keep-together", together ? "always" : "auto"));
         if (properties.Widows is { } widows) element.Add(new XAttribute(Fo + "widows", widows));
         if (properties.Orphans is { } orphans) element.Add(new XAttribute(Fo + "orphans", orphans));
+        if (properties.NumberLines is { } numberLines) element.Add(new XAttribute(Text + "number-lines", numberLines ? "true" : "false"));
         if ((properties.PageBreakBefore, properties.ColumnBreakBefore) switch
             {
                 (true, _) => "page",
@@ -285,6 +286,7 @@ internal sealed class OdtParagraphCodec(OdtMeasure measure, OdtBorders borders, 
             KeepTogether = (string?)p.Attribute(Fo + "keep-together") is { } together ? together == "always" : null,
             Widows = measure.Integer((string?)p.Attribute(Fo + "widows")),
             Orphans = measure.Integer((string?)p.Attribute(Fo + "orphans")),
+            NumberLines = (string?)p.Attribute(Text + "number-lines") is { } numberLines ? numberLines == "true" : null,
             PageBreakBefore = (string?)p.Attribute(Fo + "break-before") switch { "page" => true, "auto" => false, _ => null },
             ColumnBreakBefore = (string?)p.Attribute(Fo + "break-before") == "column" ? true : null,
             PageNumberRestart = measure.Integer((string?)p.Attribute(Style + "page-number")),

@@ -250,6 +250,8 @@ public sealed record PrintPath(ShapeOutline Outline, DocumentRect Bounds)
 
     public PrintColor? Stroke { get; init; }
 
+    public double StrokeOpacity { get; init; } = 1;
+
     public Twip StrokeWidth { get; init; } = Twip.FromPoints(1);
 
     public double RotationDegrees { get; init; }

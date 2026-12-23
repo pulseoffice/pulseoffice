@@ -377,7 +377,8 @@ internal sealed class OdfMasterPages
         };
     }
 
-    public void Read(XDocument? styles, XElement? body, PulseOffice.Presentations.Presentation deck, IThemeCatalog themes, Func<Theme, string, SlideMaster> masters, Func<string, byte[]?> readBytes)
+    public void Read(XDocument? styles, XElement? body, PulseOffice.Presentations.Presentation deck, IThemeCatalog themes, Func<Theme, string, SlideMaster> masters, Func<string, byte[]?> readBytes,
+        Func<string, PlaceholderTemplate, Theme, PlaceholderTemplate> seeded)
     {
         var masterStyles = styles?.Root?.Element(OdfPackage.Namespaces.Office + "master-styles");
         _print.Read(masterStyles, deck, styles?.Root?.Element(OdfPackage.Namespaces.Office + "styles"));
@@ -444,10 +445,10 @@ internal sealed class OdfMasterPages
         }
 
         IReadOnlyList<SlideElement> Own(XElement entry, string id) => Decoration(entry, definitions, $"deco.{id}.", readBytes);
-        deck.Master = _catalog.Read(pages[0], deck.Master, Own);
+        deck.Master = _catalog.Read(pages[0], deck.Master, Own, (style, placeholder) => seeded(style, placeholder, deck.Theme));
         foreach (var page in pages.Skip(1))
             if ((string?)page.Attribute(Style + "name") is { } name && deck.Masters.FirstOrDefault(master => master.Id == name) is { } secondary)
-                deck.ReplaceMaster(_catalog.Read(page, secondary, Own));
+                deck.ReplaceMaster(_catalog.Read(page, secondary, Own, (style, placeholder) => seeded(style, placeholder, secondary.Theme)));
 
         var drawPages = body?.Elements(Draw + "page").ToList() ?? [];
         for (var index = 0; index < drawPages.Count && index < deck.Slides.Count; index++)

@@ -208,6 +208,8 @@ public sealed record ComposedLine(
 
     public bool Bidirectional { get; init; }
 
+    public int DropCapEnd { get; init; }
+
     public double CaretHeight => TextHeight ?? Height;
 
     public bool IsFirst => Index == 0;

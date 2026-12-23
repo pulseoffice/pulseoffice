@@ -143,6 +143,8 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
 
     public INameBoxResolver Resolver { get; set; } = new NameBoxResolver();
 
+    public INameBoxDefinition? NameDefinition { get; set; }
+
     public ICellEditorFit EditorFit { get; set; } = new CellEditorFit();
 
     public Engine.Operations.IReferenceCycler References { get; set; } = new Engine.Operations.ReferenceCycler();
@@ -707,9 +709,23 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     {
         if (e.Key != Key.Enter) return;
 
-        if (!GoTo(NameBox.Text ?? string.Empty)) SelectionStale?.Invoke(this, EventArgs.Empty);
+        var typed = NameBox.Text ?? string.Empty;
+        if (!GoTo(typed))
+        {
+            if (NameDefinition?.Define(typed) == true) _grid.Focus();
+            SelectionStale?.Invoke(this, EventArgs.Empty);
+        }
 
         e.Handled = true;
+    }
+
+    public bool GoToPlace(string place)
+    {
+        var reference = place.TrimStart('#');
+        if (reference.Length == 0) return false;
+        if (GoTo(reference)) return true;
+        var dot = reference.LastIndexOf('.');
+        return dot > 0 && !reference.Contains('!', StringComparison.Ordinal) && GoTo(reference[..dot] + "!" + reference[(dot + 1)..]);
     }
 
     public bool GoTo(string reference)

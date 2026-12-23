@@ -112,7 +112,10 @@ public sealed class SvgPageCanvas(DocumentSize pageSize, IPrintTextMeasure measu
         _body.Append(CultureInfo.InvariantCulture, $"<path transform=\"{transform}\" d=\"{data}\" fill=\"{fill}\"");
         if (path.FillOpacity < 1) _body.Append(CultureInfo.InvariantCulture, $" fill-opacity=\"{Number(path.FillOpacity)}\"");
         if (path.Stroke is { } stroke)
+        {
             _body.Append(CultureInfo.InvariantCulture, $" stroke=\"{Hex(stroke)}\" stroke-width=\"{Points(path.StrokeWidth)}\"");
+            if (path.StrokeOpacity < 1) _body.Append(CultureInfo.InvariantCulture, $" stroke-opacity=\"{Number(path.StrokeOpacity)}\"");
+        }
         _body.Append("/>");
     }
 

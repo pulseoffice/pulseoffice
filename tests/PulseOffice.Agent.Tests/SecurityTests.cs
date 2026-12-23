@@ -100,7 +100,7 @@ public sealed class SecurityTests : IDisposable
         var policy = new AgentCommandPolicy();
         var save = new AgentCommandInfo("shell.file.save", "Save", null, "File", "file", ModuleKind.Shell, true);
         var bold = new AgentCommandInfo("folio.format.bold", "Bold", null, "Format", "format", ModuleKind.Documents, true);
-        var close = new AgentCommandInfo("shell.window.close", "Close", null, "Window", "window", ModuleKind.Shell, true);
+        var close = new AgentCommandInfo("shell.window.close", "Close", null, "Window", "window", ModuleKind.Shell, true, Irreversible: true);
 
         Assert.Equal(AgentAccessLevel.Files, policy.AccessOf(save));
         Assert.Equal(AgentAccessLevel.Edit, policy.AccessOf(bold));

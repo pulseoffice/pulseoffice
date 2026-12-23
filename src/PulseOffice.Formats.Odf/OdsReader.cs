@@ -209,6 +209,7 @@ public sealed class OdsReader
         private readonly Dictionary<XElement, OdsTableState> _states = [];
         private readonly HashSet<XElement> _scenarios = [];
         private readonly OdfScenarioMapper _scenarioTables = new();
+        private readonly OdfExternalBookMapper _externalBooks = new();
         private OdsReadContext? _context;
 
         public OdsReadContext Context => _context ?? throw new InvalidOperationException("The content was not loaded.");
@@ -227,7 +228,7 @@ public sealed class OdsReader
             if (_scenarios.Contains(table)) return false;
             if (!_states.TryGetValue(table, out var state))
             {
-                if (_scenarioTables.IsScenario(table))
+                if (_scenarioTables.IsScenario(table) || _externalBooks.IsCacheTable(table))
                 {
                     _scenarios.Add(table);
                     return false;
@@ -241,7 +242,7 @@ public sealed class OdsReader
 
         public void TableEnded(XElement table)
         {
-            if (_states.ContainsKey(table) || _scenarios.Contains(table) || _scenarioTables.IsScenario(table)) return;
+            if (_states.ContainsKey(table) || _scenarios.Contains(table) || _scenarioTables.IsScenario(table) || _externalBooks.IsCacheTable(table)) return;
             _states[table] = reader._tables.Begin(table, Context);
         }
 
