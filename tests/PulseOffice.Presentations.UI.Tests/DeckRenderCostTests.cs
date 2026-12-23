@@ -26,7 +26,7 @@ public sealed class DeckRenderCostTests
     private static readonly UiThreadSession Session = UiThreadSession.StartNew(typeof(DeckHeadlessApp));
 
     private static void Record(string line) =>
-        File.AppendAllText(Path.Combine(Path.GetTempPath(), "pulseoffice-deck-render.txt"), $"{DateTimeOffset.Now:O} {line}\n");
+        File.AppendAllText(Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-deck-render.txt"), $"{DateTimeOffset.Now:O} {line}\n");
 
     private static RasterImageObject AnimatedGif()
     {

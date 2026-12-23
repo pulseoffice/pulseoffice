@@ -8,7 +8,7 @@ namespace PulseOffice.Shell.Tests;
 
 public sealed class PlatformRound23Tests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), $"platform-round23-{Guid.NewGuid():N}");
+    private readonly string _root = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"platform-round23-{Guid.NewGuid():N}");
 
     [Fact]
     public async Task SecretToolNamesStartingWithADashComeAfterTheEndOfOptions()

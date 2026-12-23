@@ -16,7 +16,7 @@ namespace PulseOffice.Desktop.Tests;
 public sealed class Round156ClosedDocumentTests : IDisposable
 {
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-closed-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-closed-" + Guid.NewGuid().ToString("N"));
 
     public Round156ClosedDocumentTests(HeadlessDesktopSession headless)
     {

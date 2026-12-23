@@ -6,7 +6,7 @@ namespace PulseOffice.Drawing.Tests;
 public class AssetLibraryTests : IDisposable
 {
     private readonly string _root =
-        Path.Combine(Path.GetTempPath(), "pulseoffice-raccolte-" + Guid.NewGuid().ToString("N"));
+        Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-raccolte-" + Guid.NewGuid().ToString("N"));
 
     private const string Svg =
         """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 2 L22 22"/></svg>""";

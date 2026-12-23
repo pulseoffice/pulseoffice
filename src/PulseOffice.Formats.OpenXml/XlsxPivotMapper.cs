@@ -290,7 +290,7 @@ public sealed class XlsxPivotMapper
             ApplyPatternFormats = false,
             ApplyAlignmentFormats = false,
             ApplyWidthHeightFormats = true,
-            DataCaption = "Values",
+            DataCaption = pivot.ShownValuesCaption is { Length: > 0 } valuesCaption ? valuesCaption : "Values",
             UpdatedVersion = 6,
             MinRefreshableVersion = 3,
             CreatedVersion = 6,
@@ -431,12 +431,31 @@ public sealed class XlsxPivotMapper
         return element;
     }
 
+    private string? DisplayNameOf(string? caption, PivotAggregation aggregation, string name, bool calculated)
+    {
+        if (caption is null) return null;
+        var trimmed = caption.TrimEnd();
+        return trimmed == _functions.DefaultCaption(aggregation, name) || trimmed == "Sum of " + name || trimmed == "Count of " + name
+            || (calculated && trimmed == name) ? null : caption;
+    }
+
+    private string DataFieldName(PivotField field, PivotDefinition pivot, List<XlsxPivotCacheColumn> columns)
+    {
+        var caption = field.DisplayName is { Length: > 0 } label ? label
+            : pivot.ShownCaptionOf(field) is { Length: > 0 } shown ? shown
+            : field.IsCalculated ? field.Label
+            : _functions.DefaultCaption(field);
+        var taken = columns.Any(column => string.Equals(column.Name, caption, StringComparison.OrdinalIgnoreCase))
+            || pivot.Fields.Any(other => other.IsCalculated && string.Equals(other.SourceName, caption, StringComparison.OrdinalIgnoreCase));
+        return taken ? caption + " " : caption;
+    }
+
     private DataField DataFieldOf(PivotField field, List<XlsxPivotCacheColumn> columns, XlsxPivotGroups groups, PivotDefinition pivot, PivotFormatTarget formats)
     {
         var index = field.IsCalculated ? _calculated.IndexOf(pivot, field, columns.Count + groups.DerivedCount) : IndexOf(field, columns);
         var data = new DataField
         {
-            Name = field.DisplayName is { Length: > 0 } label ? label : _functions.DefaultCaption(field),
+            Name = DataFieldName(field, pivot, columns),
             Field = (uint)Math.Max(index, 0),
             Subtotal = _functions.Aggregations.TryGetValue(field.Aggregation, out var function) ? function : DataConsolidateFunctionValues.Sum,
             BaseField = 0,
@@ -599,7 +618,7 @@ public sealed class XlsxPivotMapper
                 BaseField = BaseNameOf(data, cacheFields),
                 BaseItem = BaseItemOf(data, cacheFields, pivotFields),
                 NumberFormat = _formats.FormatCodeOf(data.NumberFormatId?.Value, formatCodes),
-                DisplayName = caption is null || caption == _functions.DefaultCaption(aggregation, name) || caption == "Sum of " + name || caption == "Count of " + name ? null : caption,
+                DisplayName = DisplayNameOf(caption, aggregation, name, formula is not null),
             });
         }
 

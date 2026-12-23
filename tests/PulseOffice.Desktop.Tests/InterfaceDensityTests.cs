@@ -21,7 +21,7 @@ namespace PulseOffice.Desktop.Tests;
 public sealed class InterfaceDensityTests : IDisposable
 {
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-density-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-density-" + Guid.NewGuid().ToString("N"));
 
     public InterfaceDensityTests(HeadlessDesktopSession headless)
     {

@@ -59,6 +59,7 @@ public sealed class LedgerPivotCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Workbook?.Pivots.Count > 0,
+            UnavailableReasonKeyWhen = _ => (Context.Workbook?.Pivots.Count > 0) ? null : "palette.unavailable.noPivot",
             RunsDocumentQueries = true,
             Execute = (_, ct) => RefreshAsync(ct),
         },

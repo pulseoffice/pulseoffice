@@ -27,7 +27,7 @@ public sealed class ExchangeMatrixTests : IDisposable
 
     private readonly UiThreadSession _session;
 
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-exchange-matrix-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-exchange-matrix-" + Guid.NewGuid().ToString("N"));
 
     public ExchangeMatrixTests(HeadlessDesktopSession headless)
     {
@@ -251,7 +251,7 @@ public abstract class ExchangeCrossingTests : IDisposable
 {
     private readonly UiThreadSession _session;
 
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-exchange-matrix-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-exchange-matrix-" + Guid.NewGuid().ToString("N"));
 
     protected ExchangeCrossingTests(HeadlessDesktopSession headless)
     {

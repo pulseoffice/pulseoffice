@@ -211,6 +211,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
             if (_external.BuildMappings(workbook) is { } mappings) Emit(writer, mappings);
             if (new OdfPivotMapper().Build(workbook) is { } pivots) Emit(writer, pivots);
             if (new OdfConsolidationMapper().Build(workbook) is { } consolidation) Emit(writer, consolidation);
+            if (new OdfExternalBookMapper().Build(workbook) is { } books) Emit(writer, books);
 
             writer.WriteEndElement();
             writer.WriteEndElement();

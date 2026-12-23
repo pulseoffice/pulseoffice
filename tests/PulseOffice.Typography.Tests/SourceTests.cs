@@ -178,7 +178,7 @@ fonts {
     [Fact]
     public void LaConfigurazioneUtenteSovrascriveGliIndirizziSoloInHttps()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"fonts-{Guid.NewGuid():N}.json");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"fonts-{Guid.NewGuid():N}.json");
         File.WriteAllText(path, """{"fontsource":{"enabled":false},"googleFonts":{"endpoint":"http://insicuro.test/","files":"https://mirror.test/"}}""");
         try
         {
@@ -210,7 +210,7 @@ public sealed class SynchronousProgress<T>(Action<T> report) : IProgress<T>
 
 public class CacheAndCatalogTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), $"quad-fonts-{Guid.NewGuid():N}");
+    private readonly string _root = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"quad-fonts-{Guid.NewGuid():N}");
 
     public void Dispose()
     {
@@ -528,7 +528,7 @@ public class CacheAndCatalogTests : IDisposable
 
 public class SystemSourceTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), $"quad-system-fonts-{Guid.NewGuid():N}");
+    private readonly string _root = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"quad-system-fonts-{Guid.NewGuid():N}");
 
     public void Dispose()
     {

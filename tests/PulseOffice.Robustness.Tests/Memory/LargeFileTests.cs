@@ -48,7 +48,7 @@ public sealed class LargeFileTests : IDisposable
     [Fact]
     public async Task A_seekable_file_larger_than_the_limit_is_refused_before_reading()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"pulse-large-{Guid.NewGuid():N}.csv");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"pulse-large-{Guid.NewGuid():N}.csv");
         try
         {
             await using (var file = File.Create(path)) file.SetLength(3L << 30);

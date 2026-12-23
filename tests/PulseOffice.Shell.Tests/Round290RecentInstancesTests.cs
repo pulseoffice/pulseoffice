@@ -7,7 +7,7 @@ namespace PulseOffice.Shell.Tests;
 public sealed class Round290RecentInstancesTests : IDisposable
 {
     private readonly string _directory =
-        Path.Combine(Path.GetTempPath(), "pulseoffice-recent290-" + Guid.NewGuid().ToString("N"));
+        Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-recent290-" + Guid.NewGuid().ToString("N"));
 
     public void Dispose()
     {

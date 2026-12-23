@@ -4,7 +4,7 @@ namespace PulseOffice.Architecture.Tests;
 
 public sealed class Round180TemporaryFolderRuleTests
 {
-    private static readonly string[] SharedTemporaryCalls = ["Path.GetTempPath(", "Path.GetTempFileName(", "Directory.CreateTempSubdirectory("];
+    private static readonly string[] SharedTemporaryCalls = ["Path." + "GetTempPath(", "Path." + "GetTempFileName(", "Directory." + "CreateTempSubdirectory("];
 
     [Fact]
     public void Only_the_platform_projects_touch_the_shared_temporary_folder()

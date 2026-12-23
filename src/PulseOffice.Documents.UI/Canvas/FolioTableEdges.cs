@@ -4,8 +4,12 @@ using PulseOffice.UI.Controls.Tables;
 
 namespace PulseOffice.Documents.UI.Canvas;
 
-public sealed class FolioTableEdges(FolioEditor editor, FolioCanvas canvas, ITableEdgeChrome chrome)
+public sealed class FolioTableEdges(FolioEditor editor, FolioCanvas canvas, ITableEdgeChrome chrome, PulseOffice.UI.Commands.IGuardedEdits? edits = null)
 {
+    private static readonly PulseOffice.UI.Commands.CommandId AddRowCommand = new("folio.table.edge.addRow");
+    private static readonly PulseOffice.UI.Commands.CommandId AddColumnCommand = new("folio.table.edge.addColumn");
+    private static readonly PulseOffice.UI.Commands.CommandId ResizeCommand = new("folio.table.edge.resize");
+
     public ITableEdgeChrome Chrome => chrome;
 
     public void Attach()
@@ -30,7 +34,7 @@ public sealed class FolioTableEdges(FolioEditor editor, FolioCanvas canvas, ITab
     public void Refresh()
     {
         if (editor.ReadOnly() || editor.SelectedObjectId is not null || !canvas.IsEffectivelyVisible
-            || editor.TableAt() is not { } at || TableBounds(at.Table.Id) is not { } bounds)
+            || editor.TableAt() is not { } at || editor.Cells.TableLocked(at.Table) || TableBounds(at.Table.Id) is not { } bounds)
         {
             chrome.Hide();
             return;
@@ -78,27 +82,37 @@ public sealed class FolioTableEdges(FolioEditor editor, FolioCanvas canvas, ITab
 
     public void ResizeRow(string tableId, int row, double points)
     {
-        if (editor.ReadOnly() || editor.TableAt() is not { } at || at.Table.Id != tableId || row < 0 || row >= at.Table.Rows.Count) return;
+        if (editor.TableAt() is not { } at || at.Table.Id != tableId || row < 0 || row >= at.Table.Rows.Count || editor.Cells.RefusesTable(at.Table)) return;
         var selection = new PulseOffice.Documents.Editing.Tables.TableSelection(at.At with { Row = row }, new PulseOffice.Document.Tables.TableCellRange(row, 0, row, 0));
-        editor.Tables.Geometry.SetRowHeight(editor.Document, editor.History, selection, Math.Round(Math.Max(4, points), 2), true);
-        editor.Normalize();
-        editor.Select(editor.Anchor, editor.Caret);
+        Guarded(ResizeCommand, () => editor.Tables.Geometry.SetRowHeight(editor.Document, editor.History, selection, Math.Round(Math.Max(4, points), 2), true));
     }
 
     public void ResizeColumn(string tableId, int column, double displayedDelta, double displayedWidth)
     {
-        if (editor.ReadOnly() || editor.TableAt() is not { } at || at.Table.Id != tableId || column < 0 || column >= at.Table.Columns.Count) return;
+        if (editor.TableAt() is not { } at || at.Table.Id != tableId || column < 0 || column >= at.Table.Columns.Count || editor.Cells.RefusesTable(at.Table)) return;
         var table = at.Table;
         var current = table.Columns[column].ToPoints();
-        editor.Cells.ResizeColumn(table, column, Math.Max(4, current + editor.Tables.Geometry.StoredColumnDelta(table, displayedDelta, displayedWidth)));
+        var points = Math.Max(4, current + editor.Tables.Geometry.StoredColumnDelta(table, displayedDelta, displayedWidth));
+        Guarded(ResizeCommand, () => editor.Tables.Geometry.ResizeColumn(editor.Document, editor.History, table, column, points));
     }
 
     public void Add(string tableId, bool row)
     {
-        if (editor.ReadOnly() || editor.TableAt() is not { } at || at.Table.Id != tableId) return;
+        if (editor.TableAt() is not { } at || at.Table.Id != tableId || editor.Cells.RefusesTable(at.Table)) return;
         var table = at.Table;
-        if (row) editor.Tables.Editing.InsertRow(editor.Document, editor.History, at.At with { Row = table.Rows.Count - 1 }, true);
-        else editor.Tables.Editing.InsertColumn(editor.Document, editor.History, at.At with { Column = table.ColumnCount - 1 }, true);
+        Guarded(row ? AddRowCommand : AddColumnCommand, () =>
+        {
+            if (row) editor.Tables.Editing.InsertRow(editor.Document, editor.History, at.At with { Row = table.Rows.Count - 1 }, true);
+            else editor.Tables.Editing.InsertColumn(editor.Document, editor.History, at.At with { Column = table.ColumnCount - 1 }, true);
+        });
+    }
+
+    private void Guarded(PulseOffice.UI.Commands.CommandId command, Action edit)
+    {
+        editor.History.EndMerging();
+        if (edits is null) edit();
+        else edits.Run(command, PulseOffice.Foundation.Modules.ModuleKind.Documents, edit);
+        editor.History.EndMerging();
         editor.Normalize();
         editor.Select(editor.Anchor, editor.Caret);
     }

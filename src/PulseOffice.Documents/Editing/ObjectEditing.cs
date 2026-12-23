@@ -237,7 +237,7 @@ public sealed class Captions(IStoryCatalog stories, IBlockTree tree, IStyleEditi
     private void EnsureStyle(TextDocument document, UndoStack history, string category)
     {
         if (document.Styles.Paragraph.Contains(category)) return;
-        styles.Add(document, history, document.Styles.Paragraph, new ParagraphStyle(category) { ParentName = DefaultStyleNames.Caption }, "caption-style");
+        styles.Add(document, history, document.Styles.Paragraph, new ParagraphStyle(category) { ParentName = DefaultStyleNames.Caption, NextStyleName = DefaultStyleNames.TextBody }, "caption-style");
     }
 }
 

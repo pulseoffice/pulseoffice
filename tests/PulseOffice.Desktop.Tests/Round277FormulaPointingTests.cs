@@ -20,7 +20,7 @@ namespace PulseOffice.Desktop.Tests;
 public sealed class Round277FormulaPointingTests : IDisposable
 {
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-point-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-point-" + Guid.NewGuid().ToString("N"));
 
     public Round277FormulaPointingTests(HeadlessDesktopSession headless)
     {

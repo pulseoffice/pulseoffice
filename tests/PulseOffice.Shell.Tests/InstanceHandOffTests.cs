@@ -57,7 +57,7 @@ public sealed class InstanceHandOffTests
     [Fact]
     public void A_real_local_socket_carries_the_arguments()
     {
-        var folder = Path.Combine(Path.GetTempPath(), "po-" + Guid.NewGuid().ToString("N")[..8]);
+        var folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, "po-" + Guid.NewGuid().ToString("N")[..8]);
         var socket = Path.Combine(folder, "i.sock");
         var files = new PrivateFilesFactory().Create();
         var logger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;

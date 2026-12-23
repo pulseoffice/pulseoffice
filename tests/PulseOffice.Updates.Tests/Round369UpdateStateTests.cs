@@ -5,7 +5,7 @@ namespace PulseOffice.Updates.Tests;
 
 public sealed class Round369UpdateStateTests : IDisposable
 {
-    private readonly string _home = Directory.CreateTempSubdirectory("pulse-r369-state-").FullName;
+    private readonly string _home = PulseOffice.Testing.TestTemp.CreateFolder("pulse-r369-state-").FullName;
 
     public void Dispose() => Directory.Delete(_home, recursive: true);
 

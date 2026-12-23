@@ -36,7 +36,7 @@ public sealed class TemplateThumbnailPainter(IPageCanvasFactory canvases) : IThu
         item.ModuleName.Length > 0 ? item.ModuleName[..1].ToUpper(CultureInfo.CurrentCulture) : string.Empty;
 }
 
-public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFooterOwner
+public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFooterOwner, IDialogAccentSource
 {
     private const string AllKey = "all";
 
@@ -223,9 +223,16 @@ public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFo
         Show(initial);
     }
 
+    public PulseOffice.Foundation.Modules.ModuleKind? AccentModule =>
+        _selected is { } card && Enum.TryParse<PulseOffice.Foundation.Modules.ModuleKind>(card.ModuleKey, out var module) ? module : null;
+
+    public event EventHandler? AccentModuleChanged;
+
     private void Show(TemplateCard? card)
     {
+        var before = AccentModule;
         _selected = card;
+        if (AccentModule != before) AccentModuleChanged?.Invoke(this, EventArgs.Empty);
         _confirm.IsEnabled = card is not null;
 
         if (card is null)

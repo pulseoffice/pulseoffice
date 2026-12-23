@@ -33,7 +33,7 @@ public sealed class XlsxFormulaSyntaxAuditTests
         Assert.Equal(internalFormula, _syntax.ToInternal(openXml));
 
     [Fact]
-    public void IRiferimentiAdAltriDocumentiSonoUnaPerditaDichiarata()
+    public void IRiferimentiAdAltriDocumentiNonSonoPiuUnaPerdita()
     {
         var workbook = Workbook.CreateDefault();
         Assert.True(CellAddress.TryParseA1("A1", out var a1));
@@ -41,7 +41,7 @@ public sealed class XlsxFormulaSyntaxAuditTests
 
         var report = new XlsxSpreadsheetWriter().CheckFidelity(workbook);
 
-        Assert.Contains(report.Losses, loss => loss.Code == "XLSX051");
+        Assert.DoesNotContain(report.Losses, loss => loss.Code == "XLSX051");
     }
 
     [Theory]

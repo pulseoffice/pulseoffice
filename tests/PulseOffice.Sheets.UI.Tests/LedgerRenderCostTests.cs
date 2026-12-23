@@ -29,7 +29,7 @@ public sealed class LedgerRenderCostTests
     private static readonly UiThreadSession Session = UiThreadSession.StartNew(typeof(LedgerHeadlessApp));
 
     private static void Record(string line) =>
-        File.AppendAllText(Path.Combine(Path.GetTempPath(), "pulseoffice-ledger-render.txt"), $"{DateTimeOffset.Now:O} {line}\n");
+        File.AppendAllText(Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-ledger-render.txt"), $"{DateTimeOffset.Now:O} {line}\n");
 
     private sealed class Scene
     {

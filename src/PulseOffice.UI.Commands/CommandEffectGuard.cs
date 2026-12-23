@@ -39,3 +39,26 @@ public sealed class CommandEffectScope(IReadOnlyList<ICommandEffectCheck> checks
         return Refused;
     }
 }
+
+public interface IGuardedEdits
+{
+    bool Run(CommandId id, PulseOffice.Foundation.Modules.ModuleKind module, Action edit);
+}
+
+public sealed class GuardedEdits(ICommandEffectChecks effects) : IGuardedEdits
+{
+    public bool Run(CommandId id, PulseOffice.Foundation.Modules.ModuleKind module, Action edit)
+    {
+        ArgumentNullException.ThrowIfNull(edit);
+        var scope = effects.Open(new CommandDefinition { Id = id, Module = module, Execute = (_, _) => Task.CompletedTask });
+        try
+        {
+            edit();
+        }
+        finally
+        {
+            scope.Finish();
+        }
+        return !scope.Refused;
+    }
+}

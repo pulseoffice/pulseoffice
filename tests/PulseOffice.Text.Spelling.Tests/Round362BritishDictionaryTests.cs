@@ -15,7 +15,7 @@ public sealed class Round362BritishDictionaryTests
     [Fact]
     public void British_English_has_its_own_bundled_dictionary()
     {
-        var locations = new DictionaryLocations(Path.Combine(Path.GetTempPath(), "pulseoffice-no-user-dictionaries"), new NoSystemFolders(), Path.Combine(AppContext.BaseDirectory, "dictionaries"));
+        var locations = new DictionaryLocations(Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-no-user-dictionaries"), new NoSystemFolders(), Path.Combine(AppContext.BaseDirectory, "dictionaries"));
         var provider = new HunspellDictionaryProvider(locations, NullLogger<HunspellDictionaryProvider>.Instance, new PulseOffice.Text.Spelling.Dictionaries.DictionaryChanges());
 
         var british = provider.For(LanguageTag.Parse("en-GB"))!;

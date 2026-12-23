@@ -17,7 +17,7 @@ public sealed class RedactionAndConversionTests
     [Fact]
     public void LeParoleDellaTabellaSiLeggonoSenzaGliSpazi()
     {
-        var folder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        var folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, Guid.NewGuid().ToString());
         Directory.CreateDirectory(folder);
 
         try

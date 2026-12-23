@@ -53,7 +53,7 @@ public sealed class Round322WindowModuleContextTests(HeadlessDesktopSession head
     private Task Run(string newCommand, Func<IServiceProvider, (Func<object?> Model, Func<int> Changes)> observe) =>
         _session.Dispatch(async () =>
         {
-            var dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-windows-322-" + Guid.NewGuid().ToString("N"));
+            var dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-windows-322-" + Guid.NewGuid().ToString("N"));
             Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, dataHome);
             var provider = ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable())
                 .BuildServiceProvider(ServiceConfiguration.ProviderOptions);

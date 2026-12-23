@@ -20,7 +20,7 @@ public sealed class Round310TwoWindowTests(HeadlessDesktopSession headless)
     [Fact]
     public Task A_torn_off_tab_lives_in_a_real_second_window_with_its_own_scope() => _session.Dispatch(async () =>
     {
-        var dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-windows-310-" + Guid.NewGuid().ToString("N"));
+        var dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-windows-310-" + Guid.NewGuid().ToString("N"));
         Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, dataHome);
         var provider = ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable())
             .BuildServiceProvider(ServiceConfiguration.ProviderOptions);

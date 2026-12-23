@@ -11,7 +11,7 @@ public sealed class SaveTargetTests : IDisposable
     private static readonly FileFilter Word = new("DOCX", ["*.docx"]);
     private static readonly FileFilter Plain = new("TXT", ["txt"]);
 
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulseoffice-target-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulseoffice-target-").FullName;
     private readonly DocumentWorkspace _workspace = new();
     private readonly Chooser _chooser = new();
     private readonly Prompt _prompt = new();

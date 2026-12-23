@@ -33,6 +33,7 @@ public sealed class ScriptFacadeTests
                 .AddSingleton<PulseOffice.Sheets.Engine.Operations.IValidationPlacement, PulseOffice.Sheets.Engine.Operations.ValidationPlacement>()
                 .AddSingleton<ISheetEditGuard, SheetEditGuard>()
         .AddSingleton<IScriptOutput, NullOutput>()
+        .AddSingleton<IScriptValueText>(new ScriptValueText(new ScriptExecutionPermissions()))
         .AddSingleton<PulseOffice.Scripting.IScriptExecutionPermissions, PulseOffice.Scripting.ScriptExecutionPermissions>()
         .AddSingleton<PulseOffice.Scripting.IScriptFileReader, PulseOffice.Scripting.ScriptFileReader>()
         .AddSingleton<PulseOffice.Scripting.IScriptInsertableFiles, PulseOffice.Scripting.ScriptInsertableFiles>()

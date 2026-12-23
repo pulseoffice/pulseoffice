@@ -16,7 +16,7 @@ public class SnapshotRoundTripTests
         var workbook = Workbook.CreateDefault();
 
 
-        var file = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".dati");
+        var file = Path.Combine(PulseOffice.Testing.TestTemp.Root, Guid.NewGuid().ToString("N") + ".dati");
 
         using (var stream = File.Create(file))
             Assert.True(registry.WriterFor(registry.Native)!.Write(workbook, stream).Succeeded);

@@ -711,6 +711,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     public event EventHandler<PageBreakMove>? PageBreakMoved { add => Events.PageBreakMoved += value; remove => Events.PageBreakMoved -= value; }
 
+    public event EventHandler<PrintAreaResize>? PrintAreaResized { add => Events.PrintAreaResized += value; remove => Events.PrintAreaResized -= value; }
+
     public event EventHandler<Outline.OutlineButton>? OutlineRequested { add => Events.OutlineRequested += value; remove => Events.OutlineRequested -= value; }
 
     public sealed record FilterButtonRequest(int Column, Rect Anchor);
@@ -762,6 +764,38 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     public sealed record NoteBoxChange(CellAddress Address, CommentBox? Before, CommentBox After);
 
     public sealed record PageBreakMove(bool IsRow, int From, int To, bool Manual = true);
+
+    public enum PrintAreaSide { Top, Bottom, Left, Right }
+
+    public sealed record PrintAreaEdge(int AreaIndex, CellRange Area, PrintAreaSide Side)
+    {
+        public bool IsRow => Side is PrintAreaSide.Top or PrintAreaSide.Bottom;
+
+        public int Boundary => Side switch
+        {
+            PrintAreaSide.Top => Area.Start.Row,
+            PrintAreaSide.Bottom => Area.End.Row + 1,
+            PrintAreaSide.Left => Area.Start.Column,
+            _ => Area.End.Column + 1,
+        };
+    }
+
+    public sealed record PrintAreaResize(PrintAreaEdge Edge, int To)
+    {
+        public CellRange? Resized()
+        {
+            var (start, end) = (Edge.Area.Start, Edge.Area.End);
+            var (top, bottom, left, right) = Edge.Side switch
+            {
+                PrintAreaSide.Top => (To, end.Row, start.Column, end.Column),
+                PrintAreaSide.Bottom => (start.Row, To - 1, start.Column, end.Column),
+                PrintAreaSide.Left => (start.Row, end.Row, To, end.Column),
+                _ => (start.Row, end.Row, start.Column, To - 1),
+            };
+            if (top < 0 || left < 0 || bottom < top || right < left) return null;
+            return new CellRange(new CellAddress(top, left), new CellAddress(bottom, right));
+        }
+    }
 
     public enum GridPart { Corner, RowHeader, ColumnHeader, Cell }
 

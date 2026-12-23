@@ -296,6 +296,27 @@ public sealed class Worksheet
 
     public bool TryGetCell(CellAddress address, out Cell cell) => _cells.TryGetValue(address, out cell!);
 
+    public HashSet<string> UnlockedEditRanges { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public AllowedEditRange? AllowedRangeAt(CellAddress address) =>
+        Protection.AllowedRanges.FirstOrDefault(range => range.Contains(address) && (range.PasswordHash is null || UnlockedEditRanges.Contains(range.Title)));
+
+    public AllowedEditRange? PasswordRangeAt(CellAddress address) =>
+        Protection.AllowedRanges.FirstOrDefault(range => range.Contains(address) && range.PasswordHash is not null && !UnlockedEditRanges.Contains(range.Title));
+
+    public bool IsLockedUnderProtection(CellAddress address, Styling.StyleCatalog styles)
+    {
+        ArgumentNullException.ThrowIfNull(styles);
+        return Protection.IsEnabled && styles.Get(StyleIdAt(address)).Locked && AllowedRangeAt(address) is null;
+    }
+
+    public int ShownFormatIdAt(CellAddress address, Styling.StyleCatalog styles)
+    {
+        ArgumentNullException.ThrowIfNull(styles);
+        var formatId = styles.Get(StyleIdAt(address)).NumberFormatId;
+        return formatId == 0 && TryGetCell(address, out var cell) && cell.HasFormula ? cell.InferredFormatId : formatId;
+    }
+
     public IEnumerable<KeyValuePair<CellAddress, Cell>> NonEmptyCells() =>
     _cells.OrderBy(kv => kv.Key);
 

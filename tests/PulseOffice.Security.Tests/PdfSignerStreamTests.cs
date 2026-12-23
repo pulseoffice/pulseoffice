@@ -60,7 +60,7 @@ public sealed class PdfSignerStreamTests
         file.Write(entries.ToArray());
         Write($"\nendstream\nendobj\nstartxref\n{xref}\n%%EOF\n");
 
-        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".pdf");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, Path.GetRandomFileName() + ".pdf");
         File.WriteAllBytes(path, file.ToArray());
         return path;
     }

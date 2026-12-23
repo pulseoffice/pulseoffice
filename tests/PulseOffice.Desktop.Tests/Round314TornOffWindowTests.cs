@@ -23,7 +23,7 @@ public sealed class Round314TornOffWindowTests(HeadlessDesktopSession headless)
     [Fact]
     public Task A_torn_off_window_has_its_own_side_panel_and_is_released_once_closed() => _session.Dispatch(async () =>
     {
-        var dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-windows-314-" + Guid.NewGuid().ToString("N"));
+        var dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-windows-314-" + Guid.NewGuid().ToString("N"));
         Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, dataHome);
         var provider = ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable())
             .BuildServiceProvider(ServiceConfiguration.ProviderOptions);

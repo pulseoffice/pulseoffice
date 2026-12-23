@@ -19687,3 +19687,152 @@ Fixes of audit round 366 (Ledger).
 - `Round359AgentConfirmationQueueTests`: round 365 withdraws a waiting confirmation when the same client repeats the same call, so the two identical calls of the test now meant "repeat" rather than "queue". The test now sends them from two clients, which is what it means to check. Its fake confirmation also kept requests in a plain `List`, filled from a thread-pool continuation while the test read it (a reader could see the new count before the item: the null reference); it is now a concurrent queue.
 - `Round369MacroFileAccessTests`: the test built `MacroEditorView` with an empty label table; the view's labels are a fixed set supplied by `MacroEditorLauncher`, so the test now supplies them as the other macro editor tests do. No view change.
 - `Round366NonlinearBindingTests`: the final tightening of the nonlinear solver projected onto violated constraints with a minimum-norm step that ignored the variable bounds; clamping a variable held at its bound undid part of the step and the pass stopped with a residual of about 1e-8. The step is now computed over an active set: variables the step would push past a bound are held and the step recomputed (`BoundedStep`), with up to six passes, so a binding linear constraint is met to rounding.
+
+## Round 370 (2026-12-23) — Ledger fixes
+- 370-1 (minor): clustered columns on two value axes were drawn side by side across both axis groups, while the XLSX
+  (two `c:barChart` groups) and the ODS (no `chart:group-bars-for-all-axes`) are drawn by every other reader with each
+  axis group clustered on its own, the secondary group over the primary. `BarPlot` now clusters each axis group on its
+  own and draws the primary group first, so screen and files agree. Test: `Round370ChartAndTemplateTests`.
+- 370-2 (cosmetic): trendlines were written without a line style; XLSX now writes `c:trendline/c:spPr` (series colour,
+  1.5 pt, dashed, as drawn) and ODS a `style:graphic-properties` on the regression-curve style (stroke colour and width,
+  our `pulseoffice:line-dash`; a dash style needs an office:styles part that chart objects do not have, so other readers
+  draw it solid in the series colour). Test: `Round370LedgerXlsxTests`.
+- 370-3 (cosmetic): the template gallery kept the accent of the module it was opened from. New `IDialogAccentSource`
+  (UI.Controls): `DialogHost` follows the content's accent module; `TemplateGalleryView` reports the selected template's
+  module. Test: `Round370TemplateAccentTests`.
+- 370-4 (minor): a column of `DATE()` formulas was not recognised as dates because only the stored style format was
+  checked; `Worksheet.ShownFormatIdAt` (style format, else the formula's inferred format) is used by `RangePivotSource.IsDateColumn`
+  and by the pivot's source formats, so the starter layout and ticking a date field no longer sum dates.
+  Test: `Round370PivotTests`.
+- 370-5 (minor): XLSX pivot data fields were written with English default captions. Rendering records the shown captions
+  (`PivotDefinition.ShownValueCaptions`, `ShownValuesCaption`); the writer uses them (calculated fields by their bare
+  name, with Excel's trailing space when the name is a cache field's) and the localized `dataCaption`. On reading, a
+  localized caption is kept as the field's display name, as Excel does; English defaults and a calculated field's own
+  name still read as default. Test: `Round370LedgerXlsxTests`.
+- 370-6 (medium): allowed edit ranges. `SheetProtection.AllowedRanges` (`AllowedEditRange`: title, ranges, optional
+  password key); `Worksheet.IsLockedUnderProtection` / `AllowedRangeAt` / `PasswordRangeAt` and the session's
+  `UnlockedEditRanges` are honoured by `SheetEditGuard`, `LedgerCellWriter`, `LedgerProtectionGuard` and the advanced
+  filter copy. Commands `ledger.worksheet.allowRanges` (dialog `AllowedRangesView`, Review > Protection and the sheet
+  menu; out of the history like protection; read-only while the sheet is protected) and `ledger.worksheet.unlockRange`
+  (password prompt, offered as the remedy when editing a password range). XLSX `protectedRanges` with the agile hash;
+  ODS: the reference suite has no allowed ranges in its format (it only stores unprotected cell styles), so they are our
+  `pulseoffice:allowed-edit-ranges` element in the table (title, A1 ranges, password key) that round-trips and is
+  ignored elsewhere. Tests: `Round370AllowedRangeTests`, `Round370ExternalAndRangeTests`.
+- 370-7 (cosmetic): the page-break-preview page label is now large (from the page size), bold and faint (16 % opacity).
+  370-8 (minor): the print area's outer edges can be dragged in page break preview (`PrintAreaEdgeGesture`, resize
+  cursor, one undo step "Resize print area"; without a print area the printed pages' bounds become one).
+  Test: `Round370PageBreakPreviewTests`.
+- 370-9 (medium): references to other workbooks. Canonical form `'[book]Sheet'.A1`; the lexer also reads
+  `'path/[file]Sheet'!A1`, `[file]Sheet!A1` and the ODF `'file:///…'#$Sheet.A1`. `Workbook.ExternalBooks` keeps the
+  cached values (`ExternalWorkbook`/`ExternalSheet`), which the evaluation context reads; a book never read gives #REF!.
+  XLSX reads `externalReferences` and `externalLink` parts (sheet names, cached cells) and turns `[n]` into the file,
+  writes them back with indexed formulas (XLSX051 is gone); ODS writes `['file:///…'#$Sheet.A1]` and keeps the cached
+  values in our `pulseoffice:external-books` element. `ledger.data.workbookLinks` (Data > external links) lists the
+  linked books, updates the values by reading the file through the spreadsheet format registry (an explicit user action),
+  changes the source or breaks the link (formulas become values), each one undo step (checkpoints now carry the
+  external books). Tests: `Round370ExternalBookTests`, `Round370ExternalAndRangeTests`.
+## Round 371 (2026-12-23), Folio audit fixes
+- 371-6 (serious): the table edge chrome (the "+" handles and the row and column drag handles) edited the table through the model directly, outside `CommandExecutor`, so document protection, forms-only protection, editing exceptions and the effect guards never saw it. New shared `IGuardedEdits` (UI.Commands, registered beside `ICommandEffectChecks`) runs an edit inside the same effect-check scope a command gets. `FolioTableEdges` asks `FolioCellCursor.RefusesTable` (the edit gate over every paragraph of the table, reporting the refusal) before acting, runs the edit through `IGuardedEdits`, and hides the chrome while `TableLocked` holds. Tab past the last cell uses the same table check. Deck's `DeckTableEdges` runs its edits through `IGuardedEdits` too (Deck has no document protection; read-only was already checked). Ledger does not use the chrome. Test: `Round371TableEdgeProtectionTests`.
+- 371-3: editing exceptions were paragraph-wide. `IEditingExceptions` now gives the covered ranges by offset (`Covers(document, range)`, `Spans`); `IEditGuard.Check(document, range)` refuses a selection or caret outside the exception in a partly covered paragraph, and `FolioEditGate` uses it for typing and range edits. The protection guard compares the text outside the exceptions run by run, so a command that changes text outside them is undone. Test: `Round371EditingExceptionTests`.
+- 371-4: editable regions are shaded with brackets at their ends while the document is read-only or comments-only protected (`FolioTextOverlays.PaintEditable`; the canvas receives `IEditingExceptions`). Test: `Round371EditableRegionCueTests`.
+- 371-1: DOCX protection written with Word's legacy attributes (`cryptAlgorithmSid`, `cryptSpinCount`, `hash`, `salt`) was read without its password. The reader maps SID 4/12/13/14 to SHA-1/256/384/512 and keeps the key as `legacy-<algorithm>`; `ProtectionKeys.Matches` hashes the legacy verifier string (the 32-bit XOR key of the password, bytes reversed, as eight upper-case hex digits) with salt and spin count, and the writer writes such a key back in the legacy form. ODT keeps it through the existing word-key setting. Ledger's XLSX protection has no such attributes. Test: `Round371DocxLegacyProtectionTests`.
+- 371-2: `w:permStart` ids came from the trailing digits of the range id, so two ranges could share one. The write context now allocates them (`DocxPermissionTable`), preferring those digits and moving on when taken. Range ids are internal identifiers that the interface never shows; ids of the form `permN` round-trip unchanged, others become `permN`, which is not a defect. Test: `Round371DocxLegacyProtectionTests`.
+- 371-5: the shared `IProtectionPasswordFields` (UI.Controls) gives password plus confirmation (with the mismatch message) when protection is set and a single "current password" field when it is lifted. Wired into Folio's document and change protection and Ledger's structure and change protection; Ledger's sheet protection view already asked twice. New text `protect.password.current` in five languages. Test: `Round371ProtectionPasswordFieldsTests`.
+- 371-7: table of contents entries begin with the chapter number of their heading (the layout's list label, through `IFieldLayoutFacts.ListLabel`), so the DOCX field result and the ODT index body carry it. Test: `Round371ContentsNumberTests`.
+- 371-8: the chapter numbering gallery holds seven presets and no longer sits in a scroll band (only galleries with more than eight presets scroll); the "1.1" preset (`ListPreset.Outlined`) previews `1`, `1.1`, `1.2`. Test: `Round371OutlinePresetTests`.
+- 371-9: a DOCX index whose content is a single paragraph carried the whole complex field in that paragraph; the field end now always sits in its own final paragraph, as Word writes it, and the reader drops that empty closing paragraph. Not checked again with the second OOXML reader in this round (no run here). The missing heading number in that reader is a separate matter of heading numbering in DOCX and stays queued. Test: `Round371DocxIndexFieldShapeTests`.
+- 371-10: the Caption style and the caption category styles created on demand have Text Body as their next style. Test: `Round371CaptionStyleTests`.
+- 371-11: date and time fields that are not fixed are refreshed when a Folio document is prepared or created, templates included (`IFolioFieldRefresh.RefreshClocks`, called from `FolioDocumentFactory`), outside the history, so the document does not count as modified. Test: `Round371ClockFieldTests`.
+- 371-12: the Find "Special" menu labels no longer embed Word's caret codes; the item shows the code it will insert in the current mode (`FindSpecial.Label`), and the five catalogs keep the names only. Test: `Round371FindSpecialLabelTests`.
+## Round 372 (2026-12-23) — Deck fixes
+- 372-2 (medium): speaker notes were a plain `string`, so formatting was flattened on reading ODP and PPTX and could not
+  be applied. Restructured: `Slide.NotesText` is a `RichText` (the paragraph and run model of Deck shape text: runs,
+  bullets, numbering, levels); `Slide.Notes` stays as the plain-text accessor (search, macros, agent, presenter view,
+  remote, print and handouts), and setting it keeps the paragraph formatting. ODP reads the notes frame with the shared
+  paragraph reader and writes it with `IOdfRichTextWriter`; PPTX reads the notes body with `DrawingParagraphReader`
+  (sizes inherit from the notes master style) and writes it with `ParagraphBuilder`, with hyperlinks related to the notes
+  part (`PptxPartRunLinks`). New plain notes take the notes master's default size (`NotesMaster.DefaultFontSize`). The
+  notes pane (normal view and notes view) is the new shared `RichTextField` (UI.Controls: the shared composer and painter
+  under an `InlineTextEditor`, typing spliced into the rich text by `ITextEditSplice`), and the Deck format commands
+  (Ctrl+B and the rest) reach it through `DeckTarget.ApplyText`/`ShapeText`/`ShapeRange` while it has the focus; each
+  format and each edit is one "notes" undo step (`DeckActions.SetNotes(Slide, RichText)`); replace-all and redaction
+  splice into the rich notes instead of flattening them. Folio and Ledger have no plain-text pane of this kind, so the
+  field is wired only in Deck for now. Tests: `Round372PptxRichNotesTests`, `Round372OdpRichNotesTests`,
+  `Round372DeckTests`.
+- 372-3 (medium): the Deck table sort took the key kind only from the column's declared kind, which stays text for typed
+  tables, and dropped the dialog's key type. `ITableSorter.Detect`/`Resolve` (shared with Folio, whose dialog now uses
+  them) detect numbers and dates in the interface culture and honour an explicit key type; the Deck dialog offers the key
+  types. Test: `Round372TableSortDetectionTests`.
+- 372-1 (minor): the outline view applied its text only on losing focus; it now applies after a 400 ms typing pause
+  (`OutlineTypingPause`), one undo step per pause, so slide and status bar follow while typing. Test: `Round372DeckTests`.
+- 372-4 (minor): the custom show editor could reorder only by dragging; "Move up"/"Move down" buttons and Alt+Up/Down on
+  the show list call `MoveSelectedInShow` (five languages). Test: `Round372DeckTests`.
+## Round 373 (2026-12-23) — cross-cutting fixes
+- 373-1 test temporary folders: every test now creates temporary files only through `tests/Shared/TestTemp.cs`
+  (linked into every test project): one folder per test process, `$TMPDIR/pulse-test-<pid>-<random>`, removed by an
+  assembly fixture (`TestTempCleanup`) when the process ends; folders of processes no longer running are removed at the
+  next start (a chunk killed by the runner leaves nothing behind for long). `TempFolder` is the disposable per-test
+  form. All 252 raw uses in 196 test files were moved to it; `Round373TestTemporaryFolderRuleTests` forbids the raw
+  calls in tests outside the helper. The scanner command now removes its own `scan-` folder after inserting.
+- 373-2 a command started by a macro or by the agent (below the files level) is tracked by `IAutomationStartedCommands`
+  until it ends; while one runs, `AutomationGuardedFileDialogService` (outermost file-dialog decorator) refuses every
+  file chooser with a status message, so a Browse button inside a dialog a script opened cannot pull a file in.
+- 373-3 recording notes a command whenever the history moved, not only when it is repeatable; Folio's keyboard undo and
+  redo, which bypass the executor, note themselves too. Undo and redo are recorded as `app.Run("shell.edit.undo")`.
+- 373-4 `IScriptValueText` renders logged values by the running language (the run scope now carries it): JavaScript
+  writes `true`/`false`, Python `True`/`False`; JavaScript `print` and `console.log` print Jint's own text.
+- 373-5 the agent's access level comes from `ReachesOutsideDocument` (now in `AgentCommandInfo`), category `file` and
+  document queries; the id-fragment list is gone. Such commands also need a file-access confirmation.
+  `shell.help.checkUpdates` and `deck.slideshow.remote` now declare `ReachesOutsideDocument`.
+- 373-6 About lists the bundled libraries and the Inter typeface with their licences (verified from the package
+  metadata); the heading reads "Bundled components and licences".
+- 373-7 Ledger and Deck commands that depend on content (picture, object, chart, table, hyperlink selected; pivots,
+  slicer sources, links, external data, slides, custom shows) give their reason in the palette, five languages.
+- 373-8 Ledger comments and Deck's comment go to Insert › Comment, the function wizard and AutoSum to Insert › Formula.
+  "Export as PDF" matching "collega" is its description ("…links and comments"): not a defect.
+- 373-9 documents handed over by a second launch wait until no dialog is open (`IModalQuiet`), as decision 26 asks.
+- 373-10 "Keep PPTX/DOCX/XLSX" is remembered per document path for the session (`IKeptSaveFormats`), cleared when the
+  document closes.
+- 373-11 DOCX salvage names each damaged part through the shared `PartDamageReport` used by XLSX and PPTX (DOCX105
+  recovered, new DOCX284 skipped).
+- 373-12 `TabStrip.ListName` is settable and `RibbonView` re-reads it on a language change.
+
+## Join of rounds 370-373 (2026-12-23)
+The join run failed 510 tests; causes and fixes:
+- 496 Folio tests: round 373 made `FolioEditingKeys` require the shell's `ICommandRecorder`, which compositions that
+  build Folio without the shell (Documents.UI tests) do not register. The recorder is now optional there, as it already
+  was for Deck and Ledger views; without it undo and redo are simply not recorded.
+- Agent: `folio.view.printLayout` matched the `.print` irreversible fragment and asked for a confirmation. View commands
+  never change the document, so the irreversible id fragments no longer apply to category `view`.
+- Line ceiling: `LedgerView` (801) hands the grid's request events to `LedgerCellOperations.FollowGridRequests`;
+  `DeckView` (808) builds its text services (composer, caret, positions, editing, splice and the rich field services
+  shared by the notes panes) in `DeckTextServices`.
+- Deck closed-document release: `InlineTextEditor` built its caret-blink `DispatcherTimer` with the constructor that
+  starts it at once, so an editor never attached to the visual tree (the rich notes field of round 372 in a hidden or
+  not yet shown pane) kept a running timer whose dispatcher reference held the whole view. The timer now starts only
+  when the editor is attached and stops when it is detached.
+- Toasts in the main window (reported by the user: the manual update check answered only in the bell): round 357 shows
+  a toast only in the window whose `ShellWindowScope` is the notification's origin, the origin is the focus tracker's
+  current scope, and the tracker's primary is the DI `ShellWindowScope`, but the main `ShellWindow` built its own scope,
+  so no stamped toast ever matched the main window. `ShellWindow` now receives its scope: the main window the DI one,
+  each new window from `ShellWindowFactory` its own. `JoinToastOriginTests` checks that the focused main window's scope
+  is the notification origin and that a second window has another scope.
+- `ledger.worksheet.allowRanges` on the ribbon had no icon: alias to the protect icon. Its dialog and the workbook
+  links dialog had fixed-width fields and a horizontal button row that overflowed in Comfortable and Touch: fields now
+  stretch and the buttons wrap.
+- Texts: `workbookLinks.broken.one` (singular) and the history name of the `clock-fields` step in five languages.
+- `Round373MenuGroupTests` joins the shared headless collection.
+- `TestTemp` (round 373) created folders with the default mode, so `TemporaryFiles` refused the test root as not
+  owner-only and swept a fresh sibling instead; test folders are now created owner-only, as
+  `Directory.CreateTempSubdirectory` did.
+- Test changed on purpose: `Round370ExternalAndRangeTests` looked for Excel's `externalLinks/` part name; the SDK
+  stores the part as `xl/externalReferences/externalReference1.xml`, a valid name readers find through the
+  relationship, so the test looks for that.
+- Clustered columns: `CategoryScale.Slot` left-aligned the cluster in the category (a quarter slot before, more after),
+  so a single secondary-axis column was not centred on the primary cluster as round 370 meant. The cluster is now
+  centred in its category.
+- `tools/run-tests.py --classes` looked for the fragments only in a project's own folder, so classes in linked sources
+  (the density and command sweep shards in `Desktop.Sweep.Shared`) selected no project; it now searches the linked
+  `.cs` files too.
+- Reruns: every failing class green; `Documents.UI.Tests` in full (598), `UI.Controls.Tests` and `Charts.Tests` in
+  full, `DensitySweepShard1`/`2` of the Sheets sweep green.

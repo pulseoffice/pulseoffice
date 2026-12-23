@@ -27,6 +27,8 @@ public sealed class Workbook : Security.IMacroSignatureHolder, PulseOffice.Docum
 
     public ExternalDataCatalog ExternalData { get; } = new();
 
+    public ExternalWorkbookCollection ExternalBooks { get; } = new();
+
     public Document.Forms.IMacroLibrary Macros { get; } = new Document.Forms.MacroLibrary();
 
     public string? DefaultLanguage { get; set; }

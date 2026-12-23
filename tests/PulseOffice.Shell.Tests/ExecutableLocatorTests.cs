@@ -25,7 +25,7 @@ public sealed class ExecutableLocatorTests
     [Fact]
     public void UnaCartellaAssolutaNelPathSiUsa()
     {
-        var directory = Path.GetTempPath();
+        var directory = PulseOffice.Testing.TestTemp.Root;
         var name = "pulseoffice-vero-" + Guid.NewGuid().ToString("N");
         var file = Path.Combine(directory, name);
         File.WriteAllText(file, string.Empty);

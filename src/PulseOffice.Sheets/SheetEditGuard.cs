@@ -11,12 +11,20 @@ public interface ISheetEditGuard
 
 public sealed class SheetEditGuard : ISheetEditGuard
 {
+    private const long OpenRangeCellLimit = 1_000_000;
+
     public bool CanWrite(Workbook workbook, Worksheet sheet, CellRange range)
     {
         ArgumentNullException.ThrowIfNull(workbook);
         ArgumentNullException.ThrowIfNull(sheet);
 
         if (!sheet.Protection.IsEnabled) return true;
+        if (sheet.Protection.AllowedRanges.Count > 0)
+        {
+            if (sheet.AllowedRangeAt(range.Start) is { } allowed && allowed.Covers(range)) return true;
+            if (range.CellCount <= OpenRangeCellLimit)
+                return !range.Cells().Any(address => sheet.IsLockedUnderProtection(address, workbook.Styles));
+        }
 
         bool Locked(int styleId) => workbook.Styles.Get(styleId).Locked;
 

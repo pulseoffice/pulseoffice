@@ -37,7 +37,7 @@ public sealed class SvgRasterizingTests
     [Fact]
     public void An_svg_image_never_embeds_a_local_file()
     {
-        var secret = Path.Combine(Path.GetTempPath(), $"pulse-secret-{Guid.NewGuid():N}.png");
+        var secret = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"pulse-secret-{Guid.NewGuid():N}.png");
         using (var surface = SkiaSharp.SKSurface.Create(new SkiaSharp.SKImageInfo(10, 10)))
         {
             surface.Canvas.Clear(SkiaSharp.SKColors.Red);

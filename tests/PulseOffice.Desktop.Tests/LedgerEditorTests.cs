@@ -24,7 +24,7 @@ public sealed class LedgerEditorTests : IDisposable
 {
     private readonly UiThreadSession Session;
 
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-ledger-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-ledger-" + Guid.NewGuid().ToString("N"));
 
     public LedgerEditorTests(HeadlessDesktopSession headless)
     {
@@ -175,7 +175,7 @@ public sealed class LedgerEditorTests : IDisposable
         await using var ledger = await Open();
         var window = ledger.Service<ShellWindow>();
         ledger.Service<IDocumentArrivals>().AcceptDrops(window);
-        var path = Path.Combine(Path.GetTempPath(), "pulseoffice-drop-" + Guid.NewGuid().ToString("N") + ".ods");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-drop-" + Guid.NewGuid().ToString("N") + ".ods");
         using (var output = File.Create(path))
             new PulseOffice.Formats.Odf.OdsWriter().Write(ledger.Sheet.Workbook!, output);
         try

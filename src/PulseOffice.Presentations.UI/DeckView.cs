@@ -150,7 +150,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         IDeckLinkTips? linkTips = null,
         IDeckPaneSizes? paneSizes = null,
         PulseOffice.UI.Controls.Tables.ITableEdgeChrome? tableEdges = null,
-        IOutlineLevelFormats? outlineLevels = null)
+        IOutlineLevelFormats? outlineLevels = null,
+        PulseOffice.UI.Commands.IGuardedEdits? guardedEdits = null)
     {
         Avalonia.Automation.AutomationProperties.SetControlTypeOverride(this, Avalonia.Automation.Peers.AutomationControlType.Pane);
         _masters = masters;
@@ -172,7 +173,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         Avalonia.Automation.AutomationProperties.SetName(_canvas, texts["a11y.slideEditor"]);
         _state = new DeckViewState(deck, actions, texts, _canvas, _options);
         _comments = new DeckCommentInPlace(_state, _canvas);
-        _notes = new DeckNotesSync(_state, actions, _options, new DeckNotesPane(texts, 90, 220) { IsVisible = false });
+        var text = new DeckTextServices(composer, caretGeometry, plainPositions, editing, splice, word);
+        _notes = new DeckNotesSync(_state, actions, _options, new DeckNotesPane(texts, text.Field, 90, 220) { IsVisible = false });
         if (linkTips is not null)
         {
             _canvas.PointerMoved += (_, e) => linkTips.Show(_canvas, linkTips.At(_canvas, e.GetPosition(_canvas)));
@@ -194,11 +196,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             richShapes, new PulseOffice.Presentations.UI.Rendering.SlideBackdrop());
         _rulers = new DeckRulers(new DeckRulerSources(_canvas, () => _state.Target, () => _deck.Grid.ShowRulers && ShowsStage, formatter ?? new RichTextFormatter(), paragraphRuler ?? new PulseOffice.UI.Controls.Rulers.ParagraphRuler()));
         _text = new DeckTextEditing(_state, this, _filmstrip, _shapes, _correction, _rulers, _ancestry,
-            composer ?? new PulseOffice.UI.Controls.Text.Rich.TextFrameComposer(new ListLabels()),
-            caretGeometry ?? new PulseOffice.UI.Controls.Text.Rich.TextCaretGeometry(),
-            plainPositions ?? new PlainTextPositions(),
-            editing ?? new PulseOffice.UI.Controls.Text.Editing.InlineEditingServices(new CaretRowNavigation(), new PulseOffice.Text.Input.PreeditComposer(), null),
-            splice ?? new TextEditSplice(), word, focus, outlineLevels ?? new OutlineLevelFormats());
+            text.Composer, text.Caret, text.Positions, text.Editing, text.Splice, word, focus, outlineLevels ?? new OutlineLevelFormats());
         _navigation = new DeckStageNavigation(_state, this, zoomLadder ?? new PulseOffice.UI.Controls.Zoom.ZoomLadder());
         _menus = new DeckCanvasMenus(_state, this, _text, _shapes, _filmstrip, _ancestry, contextMenus, contextChooser,
             menuKey ?? new PulseOffice.UI.Controls.Services.ContextMenuKey(), drawing) { Spelling = spelling };
@@ -210,7 +208,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             new PulseOffice.Document.Embedding.TableStructure(new PulseOffice.Document.Tables.TableSpans(), new PulseOffice.Document.Tables.ColumnWidths()),
             new PulseOffice.Document.Embedding.TableEdgeResizing(new PulseOffice.Document.Tables.ColumnWidths(), new PulseOffice.Document.Embedding.TableGeometry()),
             new PulseOffice.Document.Embedding.TableGeometry(),
-            tableEdges ?? new PulseOffice.UI.Controls.Tables.TableEdgeChrome(texts));
+            tableEdges ?? new PulseOffice.UI.Controls.Tables.TableEdgeChrome(texts), guardedEdits);
         _stageKeys = new DeckStageKeys(_state, this, _text, _shapes, _canvasEditing, drawing, keyNavigation,
             keys ?? new PulseOffice.UI.Controls.Services.DocumentKeyScope(), _chords, nudges ?? new PulseOffice.UI.Controls.Shapes.ObjectNudgeKeys(),
             tableKeys, cellEditor, new SlideObjectCycle());
@@ -218,7 +216,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _modes = new DeckModeViews(_state, this, renderer,
             new DeckMasterViews(_state, this, renderer, handoutLayout ?? new HandoutLayout(), masterSlides ?? new SlideFactory(), new DeckChoiceNames(_state.Texts),
                 new Design.LayoutChoices(new DeckChoiceNames(_state.Texts))), _correction, stillImages, new DeckOutlineText(), new OutlineSlideMatching(), new OutlineBlockMove(new DeckOutlineText()), new OutlineBlockTransfer(new DeckOutlineText()),
-            new DeckSectionHeaders(actions, texts, stripLayout, _deck), stripLayout, sizes);
+            new DeckSectionHeaders(actions, texts, stripLayout, _deck), stripLayout, sizes, text.Field);
         _insertion = new DeckObjectInsertion(_state, this, new DeckImagePlacement(images, extents ?? new PulseOffice.Drawing.Assets.ImageExtents()), new PicturePlaceholders());
 
         AddHandler(KeyDownEvent, _menus.OnMenuKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -471,8 +469,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         () => EditsMaster ? null : _state.Current,
         () => CurrentSlideIndex,
         () => _player.TogglePlay(),
-        _text.ApplyTextFormat,
-        () => _state.Editing is not null || _state.SelectedText is not null || _shapes.Editor.IsEditing || _state.Selected is ObjectElement { Content: PulseOffice.Drawing.Shapes.ShapeObject { Text.Length: > 0 } },
+        ApplyTextFormat,
+        () => ActiveNotes() is not null || _state.Editing is not null || _state.SelectedText is not null || _shapes.Editor.IsEditing || _state.Selected is ObjectElement { Content: PulseOffice.Drawing.Shapes.ShapeObject { Text.Length: > 0 } },
         () => EditsMaster ? null : _state.Selected,
         () => EditsMaster ? [] : _canvas.Selection,
         SelectElements,
@@ -532,8 +530,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             _state.MasterLayoutId = id;
             if (_state.Mode == DeckViewMode.Master) RefreshMode();
         },
-        ShapeText = _shapes.ShapeRichTextInFocus,
-        ShapeRange = () => _shapes.Editor.PendingProbe() is { } probe ? (probe.Start, probe.End) : _shapes.Editor.IsEditing ? _shapes.Editor.Selection : null,
+        ShapeText = () => ActiveNotes()?.Text ?? _shapes.ShapeRichTextInFocus(),
+        ShapeRange = () => ActiveNotes() is { } notes ? notes.Selection : _shapes.Editor.PendingProbe() is { } probe ? (probe.Start, probe.End) : _shapes.Editor.IsEditing ? _shapes.Editor.Selection : null,
         InsertParagraphsAtCaret = _text.InsertParagraphsAtCaret,
         EditTableCell = BeginTableCell,
         EditText = id =>
@@ -541,6 +539,13 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             if (_state.Current?.Find(id) is TextElement element) _text.BeginEdit(element);
         },
     };
+
+    private PulseOffice.UI.Controls.Text.Editing.RichTextField? ActiveNotes() => _notes.IsActive ? _notes.Pane.Field : _modes.ActiveNotes();
+
+    private void ApplyTextFormat(Func<RichText, (int Start, int End)?, RichText> transform)
+    {
+        if (!_notes.Format(transform) && !_modes.FormatNotes(transform)) _text.ApplyTextFormat(transform);
+    }
 
     private (string SlideId, PulseOffice.Foundation.Units.DocumentPoint Point)? _pressed;
 

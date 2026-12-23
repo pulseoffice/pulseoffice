@@ -23,7 +23,7 @@ public sealed class FolioGeneratedAndWindowStatusTests(HeadlessDesktopSession he
     [Fact]
     public Task Generated_documents_open_modified_and_an_unfocused_window_keeps_its_live_word_count() => _session.Dispatch(async () =>
     {
-        var dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-generated-" + Guid.NewGuid().ToString("N"));
+        var dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-generated-" + Guid.NewGuid().ToString("N"));
         Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, dataHome);
         var provider = ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable())
             .BuildServiceProvider(ServiceConfiguration.ProviderOptions);

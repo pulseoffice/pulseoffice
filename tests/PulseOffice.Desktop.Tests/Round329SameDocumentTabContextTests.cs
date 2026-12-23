@@ -23,7 +23,7 @@ public sealed class Round329SameDocumentTabContextTests(HeadlessDesktopSession h
     public Task A_background_tab_of_the_same_workbook_does_not_take_the_active_tab_context() =>
         _session.Dispatch(async () =>
         {
-            var dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-tabs-329-" + Guid.NewGuid().ToString("N"));
+            var dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-tabs-329-" + Guid.NewGuid().ToString("N"));
             Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, dataHome);
             var provider = ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable())
                 .BuildServiceProvider(ServiceConfiguration.ProviderOptions);

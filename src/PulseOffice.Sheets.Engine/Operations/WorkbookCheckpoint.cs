@@ -16,6 +16,8 @@ public sealed record WorkbookCheckpoint(
 
     public ConsolidationSettings? Consolidation { get; init; }
 
+    public ExternalWorkbookMemento? ExternalBooks { get; init; }
+
     public IReadOnlyList<Worksheet>? Captured { get; init; }
 }
 
@@ -51,6 +53,7 @@ public sealed class WorkbookCheckpoints(ISheetSnapshots snapshots) : IWorkbookCh
             ExternalData = workbook.ExternalData.Save(workbook.DatabaseRanges),
             Names = [.. workbook.DefinedNames],
             Consolidation = workbook.Consolidation,
+            ExternalBooks = workbook.ExternalBooks.Save(),
         };
     }
 
@@ -82,5 +85,6 @@ public sealed class WorkbookCheckpoints(ISheetSnapshots snapshots) : IWorkbookCh
         if (checkpoint.ExternalData is { } external) workbook.ExternalData.Restore(external, workbook.DatabaseRanges);
 
         workbook.Consolidation = checkpoint.Consolidation;
+        if (checkpoint.ExternalBooks is { } books) workbook.ExternalBooks.Restore(books);
     }
 }

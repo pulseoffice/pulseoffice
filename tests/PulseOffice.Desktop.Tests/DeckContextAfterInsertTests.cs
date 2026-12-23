@@ -21,7 +21,7 @@ public sealed class DeckContextAfterInsertTests(HeadlessDesktopSession headless)
     public Task An_inserted_table_shows_its_kind_without_a_click() =>
         _session.Dispatch(async () =>
         {
-            var dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-deckkind-" + Guid.NewGuid().ToString("N"));
+            var dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-deckkind-" + Guid.NewGuid().ToString("N"));
             Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, dataHome);
             var provider = ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable())
                 .BuildServiceProvider(ServiceConfiguration.ProviderOptions);

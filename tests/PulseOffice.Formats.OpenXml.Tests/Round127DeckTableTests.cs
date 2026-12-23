@@ -74,7 +74,7 @@ public sealed class Round127DeckTableTests
     public void A_table_linked_to_a_spreadsheet_range_keeps_its_link_through_pptx_and_odp()
     {
         var sample = Sample([]);
-        var link = new SheetRangeLink(Path.Combine(Path.GetTempPath(), "Sales.xlsx"), "North.East", "A1:B2");
+        var link = new SheetRangeLink(Path.Combine(PulseOffice.Testing.TestTemp.Root, "Sales.xlsx"), "North.East", "A1:B2");
         var element = sample.Slides[0].Elements.OfType<ObjectElement>().Single();
         sample.Slides[0].Replace(element with { Content = Table(sample) with { RangeLink = link } });
 

@@ -25,7 +25,7 @@ public sealed class LedgerContextAfterHistoryTests(HeadlessDesktopSession headle
     public Task A_table_defined_under_the_cursor_shows_its_kind_without_a_move() =>
         _session.Dispatch(async () =>
         {
-            var dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-kind-" + Guid.NewGuid().ToString("N"));
+            var dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-kind-" + Guid.NewGuid().ToString("N"));
             Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, dataHome);
             var provider = ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable())
                 .BuildServiceProvider(ServiceConfiguration.ProviderOptions);

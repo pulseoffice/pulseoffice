@@ -5,7 +5,7 @@ namespace PulseOffice.Shell.Tests;
 
 public sealed class DocumentArrivalsTests : IDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "pulseoffice-arrivals-" + Guid.NewGuid().ToString("N"));
+    private readonly string _folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-arrivals-" + Guid.NewGuid().ToString("N"));
 
     public DocumentArrivalsTests() => Directory.CreateDirectory(_folder);
 
@@ -40,7 +40,7 @@ public sealed class DocumentArrivalsTests : IDisposable
         await File.WriteAllTextAsync(document, "x", TestContext.Current.CancellationToken);
         await File.WriteAllTextAsync(other, "x", TestContext.Current.CancellationToken);
         var router = new Router();
-        var arrivals = new DocumentArrivals(router, TimeProvider.System, new PulseOffice.UI.Controls.Notifications.NotificationCenter(TimeProvider.System), new FakeTextCatalog(), NullLogger<DocumentArrivals>.Instance);
+        var arrivals = new DocumentArrivals(router, TimeProvider.System, new PulseOffice.UI.Controls.Notifications.NotificationCenter(TimeProvider.System), new FakeTextCatalog(), NullLogger<DocumentArrivals>.Instance, new ImmediateQuiet());
 
         await arrivals.OpenAsync(["-psn_0_12345", document, Path.Combine(_folder, "manca.odt"), other, null, document], TestContext.Current.CancellationToken);
 
@@ -50,7 +50,7 @@ public sealed class DocumentArrivalsTests : IDisposable
 
 public sealed class DocumentArrivalsStartupTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulseoffice-startup-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulseoffice-startup-").FullName;
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
@@ -83,7 +83,7 @@ public sealed class DocumentArrivalsStartupTests : IDisposable
         var template = Path.Combine(_folder, "modello.ots");
         await File.WriteAllTextAsync(template, "x", TestContext.Current.CancellationToken);
         var router = new Router();
-        var arrivals = new DocumentArrivals(router, TimeProvider.System, new PulseOffice.UI.Controls.Notifications.NotificationCenter(TimeProvider.System), new FakeTextCatalog(), NullLogger<DocumentArrivals>.Instance);
+        var arrivals = new DocumentArrivals(router, TimeProvider.System, new PulseOffice.UI.Controls.Notifications.NotificationCenter(TimeProvider.System), new FakeTextCatalog(), NullLogger<DocumentArrivals>.Instance, new ImmediateQuiet());
         arrivals.ExpectStartup([template]);
 
         if (systemFirst) await arrivals.OpenActivatedAsync([template], TestContext.Current.CancellationToken);
@@ -113,7 +113,7 @@ public sealed class DocumentArrivalsStartupTests : IDisposable
         await File.WriteAllTextAsync(file, "x", TestContext.Current.CancellationToken);
         var router = new Router();
         var clock = new Clock();
-        var arrivals = new DocumentArrivals(router, clock, new PulseOffice.UI.Controls.Notifications.NotificationCenter(TimeProvider.System), new FakeTextCatalog(), NullLogger<DocumentArrivals>.Instance);
+        var arrivals = new DocumentArrivals(router, clock, new PulseOffice.UI.Controls.Notifications.NotificationCenter(TimeProvider.System), new FakeTextCatalog(), NullLogger<DocumentArrivals>.Instance, new ImmediateQuiet());
         arrivals.ExpectStartup([file]);
         await arrivals.OpenStartupAsync(TestContext.Current.CancellationToken);
 
@@ -135,7 +135,7 @@ public sealed class DocumentArrivalsStartupTests : IDisposable
     {
         var file = Path.Combine(_folder, "s11a.odt");
         await File.WriteAllTextAsync(file, "x", TestContext.Current.CancellationToken);
-        var arrivals = new DocumentArrivals(new Router(), TimeProvider.System, new PulseOffice.UI.Controls.Notifications.NotificationCenter(TimeProvider.System), new FakeTextCatalog(), NullLogger<DocumentArrivals>.Instance);
+        var arrivals = new DocumentArrivals(new Router(), TimeProvider.System, new PulseOffice.UI.Controls.Notifications.NotificationCenter(TimeProvider.System), new FakeTextCatalog(), NullLogger<DocumentArrivals>.Instance, new ImmediateQuiet());
 
         Assert.False(arrivals.StartupPending);
         arrivals.ExpectStartup([file]);
@@ -244,7 +244,7 @@ public sealed class DocumentOpenRouterTests
     public async Task Riaprire_un_documento_gia_aperto_porta_alla_sua_scheda_invece_di_duplicarlo()
     {
         var workspace = new DocumentWorkspace();
-        var path = Path.Combine(Path.GetTempPath(), "lettera.odt");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, "lettera.odt");
         var first = new OpenDocument(PulseOffice.Foundation.Modules.ModuleKind.Documents, "lettera", new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack());
         first.RestoreLocation(path);
         var second = new OpenDocument(PulseOffice.Foundation.Modules.ModuleKind.Documents, "altro", new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack());
@@ -285,7 +285,7 @@ public sealed class DocumentOpenRouterTests
     {
         var opener = new SlowOpener();
         var router = new DocumentOpenRouter([opener], new NoDialogs(), new FakeTextCatalog(), new DocumentWorkspace(), new Templates(), new PulseOffice.Platform.RuntimeHostSystem());
-        var path = Path.Combine(Path.GetTempPath(), "lettera.odt");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, "lettera.odt");
 
         var first = router.OpenAsync(path, TestContext.Current.CancellationToken);
         var second = router.OpenAsync(path, TestContext.Current.CancellationToken);
@@ -320,7 +320,7 @@ public sealed class DocumentOpenRouterTests
     [Fact]
     public async Task Un_file_rotto_fra_quelli_arrivati_non_impedisce_di_aprire_gli_altri()
     {
-        var folder = Directory.CreateTempSubdirectory("pulseoffice-broken-").FullName;
+        var folder = PulseOffice.Testing.TestTemp.CreateFolder("pulseoffice-broken-").FullName;
         try
         {
             var broken = Path.Combine(folder, "rotto.odt");
@@ -328,7 +328,7 @@ public sealed class DocumentOpenRouterTests
             await File.WriteAllTextAsync(broken, "x", TestContext.Current.CancellationToken);
             await File.WriteAllTextAsync(good, "x", TestContext.Current.CancellationToken);
             var router = new BrokenFirstRouter();
-            var arrivals = new DocumentArrivals(router, TimeProvider.System, new PulseOffice.UI.Controls.Notifications.NotificationCenter(TimeProvider.System), new FakeTextCatalog(), Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentArrivals>.Instance);
+            var arrivals = new DocumentArrivals(router, TimeProvider.System, new PulseOffice.UI.Controls.Notifications.NotificationCenter(TimeProvider.System), new FakeTextCatalog(), Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentArrivals>.Instance, new ImmediateQuiet());
 
             await arrivals.OpenAsync([broken, good], TestContext.Current.CancellationToken);
 

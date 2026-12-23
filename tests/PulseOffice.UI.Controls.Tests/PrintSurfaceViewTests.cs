@@ -227,7 +227,7 @@ public sealed class PrintSurfaceViewTests
     [Fact]
     public void Printer_choices_survive_a_restart_and_the_driver_settings_only_the_session()
     {
-        var path = Path.Combine(Directory.CreateTempSubdirectory("tickets").FullName, "printers.json");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.CreateFolder("tickets").FullName, "printers.json");
         var tickets = new JsonPrinterTickets(path, Microsoft.Extensions.Logging.Abstractions.NullLogger<JsonPrinterTickets>.Instance);
         tickets.Remember("office", new PrinterTicket { Sides = PrintSides.LongEdge, Native = new byte[] { 1, 2 } }.With("ColorModel", "Gray"));
 

@@ -79,7 +79,7 @@ public sealed class LinuxHandOffTests
 
 public sealed class DirectExportTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulseoffice-direct-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulseoffice-direct-").FullName;
 
     private sealed class Answering(DirectExportAnswer answer) : IDialogService
     {

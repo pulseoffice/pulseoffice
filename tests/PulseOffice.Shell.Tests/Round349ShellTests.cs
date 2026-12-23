@@ -19,7 +19,7 @@ public sealed class Round349ShellTests
     [Fact]
     public void A_template_saved_outside_the_templates_folder_is_listed_from_the_recent_documents()
     {
-        var home = Directory.CreateTempSubdirectory("r349-").FullName;
+        var home = PulseOffice.Testing.TestTemp.CreateFolder("r349-").FullName;
         try
         {
             var saved = Path.Combine(home, "Letter.ott");

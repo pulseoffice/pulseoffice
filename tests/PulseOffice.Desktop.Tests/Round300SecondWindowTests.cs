@@ -20,7 +20,7 @@ public sealed class Round300SecondWindowTests(HeadlessDesktopSession headless)
     [Fact]
     public Task Every_module_opens_a_real_second_window_of_the_same_document_and_closes_it() => _session.Dispatch(async () =>
     {
-        var dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-window-300-" + Guid.NewGuid().ToString("N"));
+        var dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-window-300-" + Guid.NewGuid().ToString("N"));
         Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, dataHome);
         var provider = ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable())
             .BuildServiceProvider(ServiceConfiguration.ProviderOptions);

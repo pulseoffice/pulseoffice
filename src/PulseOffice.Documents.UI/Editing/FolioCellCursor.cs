@@ -41,7 +41,7 @@ public sealed class FolioCellCursor(FolioEditor editor)
             }
             if (row >= table.Rows.Count)
             {
-                if (editor.RefusesEdit()) return true;
+                if (RefusesTable(table)) return true;
                 tables.Editing.InsertRow(editor.Document, editor.History, at with { Row = table.Rows.Count - 1 }, true);
                 editor.Normalize();
             }
@@ -53,9 +53,13 @@ public sealed class FolioCellCursor(FolioEditor editor)
         return true;
     }
 
+    public bool RefusesTable(TableBlock table) => TableParagraphs(table).Any(editor.RefusesEdit);
+
+    public bool TableLocked(TableBlock table) => editor.ReadOnly() || TableParagraphs(table).Any(editor.Gate.Generated);
+
     public bool ResizeColumn(TableBlock table, int column, double points)
     {
-        if (TableParagraphs(table).Any(editor.RefusesEdit)) return false;
+        if (RefusesTable(table)) return false;
         editor.Tables.Geometry.ResizeColumn(editor.Document, editor.History, table, column, points);
         editor.Normalize();
         editor.Refresh();

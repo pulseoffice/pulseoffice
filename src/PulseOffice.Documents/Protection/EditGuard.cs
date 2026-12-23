@@ -21,6 +21,8 @@ public interface IEditGuard
 
     EditVerdict CheckContent(TextDocument document, string paragraphId);
 
+    EditVerdict Check(TextDocument document, DocumentRange range);
+
     bool CanComment(TextDocument document);
 
     bool CanResolveChanges(TextDocument document);
@@ -35,6 +37,17 @@ public sealed class EditGuard(IGeneratedRegions generated, IContentTrails trails
     public EditVerdict Check(TextDocument document, string paragraphId) => Check(document, paragraphId, true);
 
     public EditVerdict CheckContent(TextDocument document, string paragraphId) => Check(document, paragraphId, false);
+
+    public EditVerdict Check(TextDocument document, DocumentRange range)
+    {
+        var verdict = new[] { range.Start.ParagraphId, range.End.ParagraphId }.Select(id => Check(document, id, true))
+            .FirstOrDefault(candidate => candidate != EditVerdict.Allowed);
+        if (verdict != EditVerdict.Allowed) return verdict;
+        return document.Protection.Restriction is DocumentRestriction.ReadOnly or DocumentRestriction.Comments && exceptions is not null
+            && exceptions.Covers(document, range.Start.ParagraphId) && !exceptions.Covers(document, range)
+            ? EditVerdict.ProtectedDocument
+            : EditVerdict.Allowed;
+    }
 
     private EditVerdict Check(TextDocument document, string paragraphId, bool restricted)
     {

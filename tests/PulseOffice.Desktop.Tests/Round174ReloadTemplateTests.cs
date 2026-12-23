@@ -55,7 +55,7 @@ public sealed class Round174ReloadTemplateTests
     public async Task Reloading_a_template_being_edited_reopens_the_template_itself()
     {
         var workspace = new DocumentWorkspace();
-        var template = Path.Combine(Path.GetTempPath(), "invoice.ots");
+        var template = Path.Combine(PulseOffice.Testing.TestTemp.Root, "invoice.ots");
         var document = new OpenDocument(ModuleKind.Sheets, "invoice", new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack());
         document.RestoreLocation(template);
         workspace.Open(document);
@@ -80,9 +80,9 @@ public sealed class Round174ReloadTemplateTests
             made.RestoreLocation(path);
             return made;
         }
-        var path = Path.Combine(Path.GetTempPath(), "first.ods");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, "first.ods");
         workspace.Open(Make("first", path));
-        workspace.Open(Make("second", Path.Combine(Path.GetTempPath(), "second.ods")));
+        workspace.Open(Make("second", Path.Combine(PulseOffice.Testing.TestTemp.Root, "second.ods")));
         workspace.Activate(workspace.Documents[0]);
         var router = new Router(edited => workspace.Open(Make("first", edited)));
         var status = new StatusBarService(TimeProvider.System, new NotificationCenter(TimeProvider.System), new NotificationHistory(TimeProvider.System));

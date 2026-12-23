@@ -20,7 +20,7 @@ public sealed class ContextRefusalTests : IDisposable
 {
     private readonly UiThreadSession Session;
 
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-refusal-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-refusal-" + Guid.NewGuid().ToString("N"));
 
     public ContextRefusalTests(HeadlessDesktopSession headless)
     {

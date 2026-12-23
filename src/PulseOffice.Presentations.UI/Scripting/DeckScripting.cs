@@ -254,6 +254,7 @@ public sealed class DeckScriptGlobals(
     IStatusBarService status,
     DeckScriptHost host,
     IScriptCommands commands,
+    PulseOffice.Scripting.IScriptValueText values,
     DeckFacade deck,
     ScriptFilesFacade files) : IModuleScriptGlobals
 {
@@ -261,7 +262,7 @@ public sealed class DeckScriptGlobals(
 
     public IReadOnlyDictionary<string, object> Globals { get; } = new Dictionary<string, object>
     {
-        ["app"] = new AppFacade(dispatcher, output, status, host, commands, ModuleKind.Presentations),
+        ["app"] = new AppFacade(dispatcher, output, status, host, commands, ModuleKind.Presentations, values),
         ["deck"] = deck,
         ["files"] = files,
     };

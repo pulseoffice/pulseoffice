@@ -257,6 +257,7 @@ internal sealed class GridPointerInput(
             : viewport.RowBorderAt(point) >= 0 ? StandardCursorType.SizeNorthSouth
             : NoteCursor(point) is { } note ? note
             : PageBreakAt(point) is { } pageBreak ? pageBreak.IsRow ? StandardCursorType.SizeNorthSouth : StandardCursorType.SizeWestEast
+            : PrintAreaEdgeAt(point) is { } edge ? edge.IsRow ? StandardCursorType.SizeNorthSouth : StandardCursorType.SizeWestEast
             : ObjectAt(point) is null && cellLinks.LinkAt(point) is not null ? StandardCursorType.Hand
             : StandardCursorType.Arrow));
     }
@@ -405,11 +406,38 @@ internal sealed class GridPointerInput(
 
     private bool BeginPageBreakDrag(Point point, PointerPressedEventArgs e)
     {
-        if (PageBreakAt(point) is not { } found) return false;
-        Begin(new PageBreakGesture(options, surface, notifications, viewport, found.IsRow, found.Index, found.Manual), e.Pointer);
+        if (PageBreakAt(point) is { } found)
+            Begin(new PageBreakGesture(options, surface, notifications, viewport, found.IsRow, found.Index, found.Manual), e.Pointer);
+        else if (PrintAreaEdgeAt(point) is { } edge)
+            Begin(new PrintAreaEdgeGesture(options, surface, notifications, viewport, edge), e.Pointer);
+        else return false;
         e.Handled = true;
         return true;
     }
+
+    private SheetGridView.PrintAreaEdge? PrintAreaEdgeAt(Point point)
+    {
+        if (!options.ShowPageBreaks || options.DesignMode || viewport.Sheet is not { } sheet || !viewport.GridArea().Contains(point)) return null;
+        var areas = sheet.PrintRanges.Count > 0 ? sheet.PrintRanges.ToList() : Bounds(options.AutomaticPageBreaks.Pages);
+        for (var index = 0; index < areas.Count; index++)
+        {
+            var area = areas[index];
+            var box = new Rect(viewport.CellRect(area.Start).TopLeft, viewport.CellRect(area.End).BottomRight);
+            var across = point.X >= box.Left - PageBreakGrip && point.X <= box.Right + PageBreakGrip;
+            var along = point.Y >= box.Top - PageBreakGrip && point.Y <= box.Bottom + PageBreakGrip;
+            if (across && Math.Abs(point.Y - box.Bottom) <= PageBreakGrip) return new(index, area, SheetGridView.PrintAreaSide.Bottom);
+            if (along && Math.Abs(point.X - box.Right) <= PageBreakGrip) return new(index, area, SheetGridView.PrintAreaSide.Right);
+            if (across && Math.Abs(point.Y - box.Top) <= PageBreakGrip && area.Start.Row > 0) return new(index, area, SheetGridView.PrintAreaSide.Top);
+            if (along && Math.Abs(point.X - box.Left) <= PageBreakGrip && area.Start.Column > 0) return new(index, area, SheetGridView.PrintAreaSide.Left);
+        }
+        return null;
+    }
+
+    private List<CellRange> Bounds(IReadOnlyList<CellRange> pages) =>
+        pages.Count == 0 ? [] :
+        [new CellRange(
+            new CellAddress(pages.Min(page => page.Start.Row), pages.Min(page => page.Start.Column)),
+            new CellAddress(pages.Max(page => page.End.Row), pages.Max(page => page.End.Column)))];
 
     private bool BeginNoteDrag(Point point, PointerPressedEventArgs e)
     {

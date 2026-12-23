@@ -163,6 +163,7 @@ public sealed class LedgerFacadeContractTests
                 .AddSingleton<ISheetEditGuard, SheetEditGuard>()
                 .AddSingleton<IWorksheetTabPolicy, WorksheetTabPolicy>()
                 .AddSingleton<IScriptOutput>(Output)
+                .AddSingleton<PulseOffice.Scripting.IScriptValueText, PulseOffice.Scripting.ScriptValueText>()
                 .AddSingleton<PulseOffice.Foundation.Identity.IUserIdentity>(new Identity())
                 .AddSingleton<PulseOffice.Sheets.Formatting.INumberFormatter>(new PulseOffice.Sheets.Formatting.NumberFormatter(
                     System.Globalization.CultureInfo.InvariantCulture, serial => new DateTime(1899, 12, 30).AddDays(serial)))
@@ -280,7 +281,7 @@ public sealed class LedgerFacadeContractTests
 
         public string File(string name, byte[] content)
         {
-            var folder = Path.Combine(Path.GetTempPath(), "pulseoffice-ledger-facade-" + Guid.NewGuid().ToString("N"));
+            var folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-ledger-facade-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             var path = Path.Combine(folder, name);
             System.IO.File.WriteAllBytes(path, content);
@@ -336,7 +337,7 @@ public sealed class LedgerFacadeContractTests
 
         public SolverFacade Solver { get; }
 
-        public string Scratch { get; } = Directory.CreateTempSubdirectory("ledger-contract-").FullName;
+        public string Scratch { get; } = PulseOffice.Testing.TestTemp.CreateFolder("ledger-contract-").FullName;
 
         public void Table()
         {

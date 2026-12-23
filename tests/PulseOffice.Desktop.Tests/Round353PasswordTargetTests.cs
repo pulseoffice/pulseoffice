@@ -47,7 +47,7 @@ public sealed class Round353PasswordTargetTests
         {
             SuggestedExtension = suggested,
         };
-        if (path is not null) document.RestoreLocation(Path.Combine(Path.GetTempPath(), "round353-absent", path));
+        if (path is not null) document.RestoreLocation(Path.Combine(PulseOffice.Testing.TestTemp.Root, "round353-absent", path));
         workspace.Open(document);
         var history = new NotificationHistory(TimeProvider.System);
         var status = new StatusBarService(TimeProvider.System, new NotificationCenter(TimeProvider.System), history);

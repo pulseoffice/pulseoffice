@@ -95,7 +95,8 @@ public sealed class IndexComposer(IEnumerable<IIndexEntrySource> sources, IIndex
     {
         var runs = new List<TextRun>();
         var link = definition.Hyperlinks && entry.Link is { } target ? target : null;
-        if (entry.Prefix is { } prefix) runs.Add(new TextRun(prefix + " "));
+        var prefix = entry.Prefix ?? (definition.Kind == IndexKind.Contents && entry.HeadingId is { } heading && facts.ListLabel(heading)?.Trim() is { Length: > 0 } label ? label : null);
+        if (prefix is not null) runs.Add(new TextRun(prefix + " "));
         runs.Add(new TextRun(entry.Text) { Hyperlink = link, StyleName = link is null ? null : DefaultStyleNames.IndexLink });
         if (definition.PageNumbers && entry.ParagraphIds.Count > 0)
         {

@@ -21,7 +21,7 @@ public sealed class W22DesktopTests : IDisposable
 {
     private readonly UiThreadSession Session;
 
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-w22-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-w22-" + Guid.NewGuid().ToString("N"));
 
     public W22DesktopTests(HeadlessDesktopSession headless)
     {

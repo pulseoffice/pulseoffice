@@ -154,6 +154,8 @@ public sealed class ListPresetPainter(IListSampleRows rows) : IThumbnailPainter<
 {
     private readonly int[] _pattern = [0, 0, 0];
 
+    private readonly int[] _outlinePattern = [0, 1, 1];
+
     public Control Create(ListPreset item, Size size)
     {
         var view = new ListSampleView(rows, size.Width, size.Height);
@@ -164,7 +166,10 @@ public sealed class ListPresetPainter(IListSampleRows rows) : IThumbnailPainter<
     public void Repaint(Control thumbnail, ListPreset item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        if (thumbnail is ListSampleView view)
+        if (thumbnail is not ListSampleView view) return;
+        if (item.Outlined)
+            view.Show([item.Level with { Indent = 26, Hanging = 22, DisplayLevels = 1 }, item.Level with { Indent = 44, Hanging = 26, DisplayLevels = 2 }], _outlinePattern, ListSampleMode.Items);
+        else
             view.Show([item.Level with { Indent = 26, Hanging = 22 }], _pattern, ListSampleMode.Items);
     }
 }

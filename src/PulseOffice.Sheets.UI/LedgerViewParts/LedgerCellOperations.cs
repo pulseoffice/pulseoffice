@@ -93,6 +93,17 @@ internal sealed class LedgerCellOperations(
         grid.Refresh();
     }
 
+    public void FollowGridRequests()
+    {
+        grid.FillRequested += (_, request) => ApplyFill(request);
+        grid.ClearRequested += (_, range) => ClearContents(range);
+        grid.ResizeRequested += (_, request) => ApplyResize(request);
+        grid.NoteBoxChanged += (_, change) => ApplyNoteBox(change);
+        grid.PageBreakMoved += (_, move) => ApplyPageBreakMove(move);
+        grid.PrintAreaResized += (_, resize) => ApplyPrintAreaResize(resize);
+        grid.OutlineRequested += (_, button) => ApplyOutline(button);
+    }
+
     public void ApplyResize(SheetGridView.ResizeRequest request)
     {
         var sheet = workbook.Sheets[grid.SheetIndex];
@@ -154,6 +165,31 @@ internal sealed class LedgerCellOperations(
         Set(after);
         history.Push(new PulseOffice.Document.Commands.DelegateAction(
             texts["history.pageBreak.move"],
+            redo: () => Set(after),
+            undo: () => Set(before)));
+    }
+
+    public void ApplyPrintAreaResize(SheetGridView.PrintAreaResize resize)
+    {
+        ArgumentNullException.ThrowIfNull(resize);
+        var sheet = workbook.Sheets[grid.SheetIndex];
+        if (!writer.CanEdit() || resize.Resized() is not { } area)
+        {
+            grid.Refresh();
+            return;
+        }
+
+        var before = sheet.PrintRanges.ToList();
+        var after = before.Count == 0 ? [area] : before.Select((range, index) => index == resize.Edge.AreaIndex ? area : range).ToList();
+        void Set(IEnumerable<CellRange> ranges)
+        {
+            sheet.PrintRanges.Clear();
+            sheet.PrintRanges.AddRange(ranges);
+            grid.Refresh();
+        }
+        Set(after);
+        history.Push(new PulseOffice.Document.Commands.DelegateAction(
+            texts["history.printArea.resize"],
             redo: () => Set(after),
             undo: () => Set(before)));
     }

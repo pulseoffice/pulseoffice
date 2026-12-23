@@ -41,7 +41,7 @@ public sealed class PasteFidelityMatrixTests : IDisposable
 
     private readonly UiThreadSession _session;
 
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-paste-fidelity-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-paste-fidelity-" + Guid.NewGuid().ToString("N"));
 
     public PasteFidelityMatrixTests(HeadlessDesktopSession headless)
     {

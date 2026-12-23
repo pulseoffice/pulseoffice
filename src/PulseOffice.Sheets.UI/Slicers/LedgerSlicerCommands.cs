@@ -34,8 +34,9 @@ public sealed class LedgerSlicerCommands(
         {
             Surface = CommandSurface.Common | CommandSurface.ContextMenu,
             EnabledWhen = _ => HasSource(tables: true),
+            UnavailableReasonKeyWhen = _ => HasSource(tables: true) ? null : "palette.unavailable.noSlicerSource",
         },
-        Slicing("ledger.slicer.insertTimeline", ct => InsertAsync(timeline: true, ct)) with { EnabledWhen = _ => HasSource(tables: false) },
+        Slicing("ledger.slicer.insertTimeline", ct => InsertAsync(timeline: true, ct)) with { EnabledWhen = _ => HasSource(tables: false), UnavailableReasonKeyWhen = _ => HasSource(tables: false) ? null : "palette.unavailable.noSlicerSource" },
         Slicing("ledger.slicer.choose", ChooseAsync) with
         {
             Surface = CommandSurface.Common | CommandSurface.ContextMenu,

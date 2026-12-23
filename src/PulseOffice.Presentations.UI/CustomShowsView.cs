@@ -176,6 +176,22 @@ public sealed class CustomShowsView : UserControl, IDialogContent
         RebuildShowRows();
     }
 
+    public void MoveSelectedInShow(int step)
+    {
+        if (_current is null || _showSelected < 0 || _showSelected >= _current.Ids.Count) return;
+        var target = _showSelected + step;
+        if (step == 0 || target < 0 || target >= _current.Ids.Count) return;
+        MoveInShow(_showSelected, step > 0 ? target + 1 : target);
+        if (_showSelected >= 0 && _showSelected < _slidePanel.Children.Count) _slidePanel.Children[_showSelected].Focus();
+    }
+
+    private void OnShowKey(object? sender, Avalonia.Input.KeyEventArgs e)
+    {
+        if (e.KeyModifiers != Avalonia.Input.KeyModifiers.Alt || e.Key is not (Avalonia.Input.Key.Up or Avalonia.Input.Key.Down)) return;
+        MoveSelectedInShow(e.Key == Avalonia.Input.Key.Up ? -1 : 1);
+        e.Handled = true;
+    }
+
     public void RemoveFromShow(int index)
     {
         if (_current is null) return;
@@ -194,7 +210,12 @@ public sealed class CustomShowsView : UserControl, IDialogContent
 
         var add = TextButton(_texts["deck.customShows.add"], () => AddToShow(_deckSelected, _current?.Ids.Count ?? 0));
         var remove = TextButton(_texts["deck.customShows.remove"], () => RemoveFromShow(_showSelected));
-        var middle = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { add, remove } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        var up = TextButton(_texts["deck.customShows.moveUp"], () => MoveSelectedInShow(-1));
+        var down = TextButton(_texts["deck.customShows.moveDown"], () => MoveSelectedInShow(1));
+        ToolTip.SetTip(up, _texts["deck.customShows.moveUp.tip"]);
+        ToolTip.SetTip(down, _texts["deck.customShows.moveDown.tip"]);
+        _slidePanel.AddHandler(KeyDownEvent, OnShowKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        var middle = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { add, remove, up, down } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         var showHost = new Panel { Children = { new ScrollViewer { Content = _slidePanel }, _dropLayer } };
         var columns = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);

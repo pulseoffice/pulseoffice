@@ -17,6 +17,7 @@ public sealed class ScriptCommands(
     IScriptableCommandPolicy policy,
     IDialogService dialogs,
     PulseOffice.Scripting.Editor.IMacroEditorSessions editors,
+    IAutomationStartedCommands automation,
     ITextCatalog texts) : IScriptCommands
 {
     public bool Run(PulseOffice.Foundation.Modules.ModuleKind host, string command)
@@ -29,7 +30,7 @@ public sealed class ScriptCommands(
         if (OpenDialogs > editors.Open) throw Refusal("macro.command.dialogOpen", id.Value);
         if (!definition.IsApplicable(workspace.Context)) return false;
 
-        _ = executor().ExecuteAsync(definition, workspace.Context);
+        _ = automation.Track(executor().ExecuteAsync(definition, workspace.Context));
         return true;
     }
 

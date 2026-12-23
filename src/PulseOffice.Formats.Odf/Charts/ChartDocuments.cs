@@ -90,7 +90,8 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
                     ? new XAttribute(Loext + "label-string", explicitName)
                     : LabelAddress(definition, data, index) is { Length: > 0 } label ? new XAttribute(Chart + "label-cell-address", label) : null,
                 new XAttribute(Chart + "class", definition.IsLineSeries(index, data.Series.Count) ? "chart:line" : chartClass),
-                _formats.Children(SeriesStyleName(index), definition.SeriesFormat(index), extraStyles)));
+                _formats.Children(SeriesStyleName(index), definition.SeriesFormat(index), extraStyles,
+                    definition.SeriesColor(index, (IChartPalette?)data.Palette ?? _palette))));
 
         if (!vocabulary.IsCircular(definition.Type)) plot.Add(new XElement(Chart + "wall", new XAttribute(Chart + "style-name", WallStyleName)));
 

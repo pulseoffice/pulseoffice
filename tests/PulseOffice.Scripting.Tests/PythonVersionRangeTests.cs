@@ -28,7 +28,7 @@ public sealed class PythonVersionRangeTests
     public void Un_interprete_che_non_risponde_si_abbandona_entro_il_tetto_della_sonda()
     {
         if (OperatingSystem.IsWindows()) return;
-        var folder = Directory.CreateTempSubdirectory("pulse-probe-");
+        var folder = PulseOffice.Testing.TestTemp.CreateFolder("pulse-probe-");
         var script = Path.Combine(folder.FullName, "python3");
         File.WriteAllText(script, "#!/bin/sh\nprintf 'noise\\n' 1>&2\nexec sleep 40\n");
         File.SetUnixFileMode(script, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);

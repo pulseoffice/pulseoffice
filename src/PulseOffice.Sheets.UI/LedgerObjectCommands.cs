@@ -38,6 +38,7 @@ public sealed class LedgerObjectCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject is not null,
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject is not null) ? null : "palette.unavailable.needsObject",
             Execute = (_, ct) => RenameAsync(ct),
         },
         Prototype("ledger.object.hyperlink") with
@@ -48,6 +49,7 @@ public sealed class LedgerObjectCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject is not null,
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject is not null) ? null : "palette.unavailable.needsObject",
             Execute = (_, ct) => HyperlinkAsync(ct),
         },
         Prototype("ledger.object.hyperlink.open") with
@@ -58,6 +60,7 @@ public sealed class LedgerObjectCommands(
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             EnabledWhen = _ => Context.SelectedObject is { Hyperlink.Length: > 0 },
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject is { Hyperlink.Length: > 0 }) ? null : "palette.unavailable.needsHyperlink",
             Execute = (_, _) =>
             {
                 if (Context.SelectedObject is { Hyperlink: { Length: > 0 } link }) links.Follow(link, place => places.GoTo(Context, place));
@@ -72,6 +75,7 @@ public sealed class LedgerObjectCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject is { Hyperlink.Length: > 0 },
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject is { Hyperlink.Length: > 0 }) ? null : "palette.unavailable.needsHyperlink",
             Execute = (_, _) =>
             {
                 SetLink(null, texts["command.ledger.object.hyperlink.remove.title"]);
@@ -120,6 +124,7 @@ public sealed class LedgerObjectCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject is not null,
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject is not null) ? null : "palette.unavailable.needsObject",
             Execute = (_, _) =>
             {
                 Apply(id, change);

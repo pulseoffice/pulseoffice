@@ -78,6 +78,28 @@ public sealed class LedgerSheetCommands(
             Execute = (_, ct) => ProtectAsync(ct),
         },
 
+        Prototype("ledger.worksheet.allowRanges") with
+        {
+            IconKey = "ledger.worksheet.protect",
+            MenuPath = "sheet/worksheet",
+            Surface = CommandSurface.Advanced,
+            RequiredState = DocumentState.DocumentOpen,
+            ForbiddenState = DocumentState.ReadOnly,
+            OutsideHistory = true,
+            Execute = (_, ct) => AllowRangesAsync(ct),
+        },
+
+        Prototype("ledger.worksheet.unlockRange") with
+        {
+            IconKey = "ledger.worksheet.protect",
+            MenuPath = "sheet/worksheet",
+            Surface = CommandSurface.Advanced,
+            RequiredState = DocumentState.DocumentOpen,
+            ForbiddenState = DocumentState.ReadOnly,
+            EnabledWhen = _ => Context.Workbook is { } workbook && workbook.Sheets[Context.SheetIndex].PasswordRangeAt(Context.Selection.Start) is not null,
+            Execute = (_, ct) => UnlockRangeAsync(ct),
+        },
+
         Sheet("ledger.worksheet.hide", "sheet/appearance", workbook =>
         {
             if (!tabs.CanHide(workbook, Context.SheetIndex))
@@ -362,6 +384,39 @@ public sealed class LedgerSheetCommands(
         OutsideHistory(() => sheet.Protection = next);
 
         Context.SelectSheet(index);
+        Context.RequestRefresh();
+    }
+
+    private async Task AllowRangesAsync(CancellationToken ct)
+    {
+        if (Context.Workbook is not { } workbook) return;
+        var sheet = workbook.Sheets[Context.SheetIndex];
+        var drafts = await dialogs.ShowAsync<List<DataDialogs.AllowedRangeDraft>>(
+            new DataDialogs.AllowedRangesView(kit, sheet.Protection, Context.Selection.ToString()),
+            new DialogOptions { TitleKey = "command.ledger.worksheet.allowRanges.title" }, ct).ConfigureAwait(true);
+        if (drafts is null || sheet.Protection.IsEnabled) return;
+        IReadOnlyList<AllowedEditRange> ranges = [.. drafts.Select(draft => new AllowedEditRange(draft.Title, draft.Ranges,
+            draft.NewPassword is { } password ? _protectionKeys.Create(password) : draft.KeptPasswordHash))];
+        if (ranges.SequenceEqual(sheet.Protection.AllowedRanges)) return;
+        OutsideHistory(() => sheet.Protection = sheet.Protection with { AllowedRanges = ranges });
+        Context.RequestRefresh();
+    }
+
+    private async Task UnlockRangeAsync(CancellationToken ct)
+    {
+        if (Context.Workbook is not { } workbook) return;
+        var sheet = workbook.Sheets[Context.SheetIndex];
+        if (sheet.PasswordRangeAt(Context.Selection.Start) is not { } range) return;
+        var values = await dialogs.ShowAsync<Dictionary<string, object>>(
+            new FormPromptView(texts.Format("protect.ranges.unlock.explanation", range.Title), [new TextField("password", texts["protect.password"]) { Secret = true }], texts),
+            new DialogOptions { TitleKey = "command.ledger.worksheet.unlockRange.title", PreferredWidth = 380 }, ct).ConfigureAwait(true);
+        if (values is null) return;
+        if (!range.Accepts(values["password"] as string))
+        {
+            status.Report(texts["protect.wrongPassword"], NotificationSeverity.Error);
+            return;
+        }
+        sheet.UnlockedEditRanges.Add(range.Title);
         Context.RequestRefresh();
     }
 

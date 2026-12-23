@@ -118,6 +118,8 @@ internal static class PrintingAndCloudComposition
         services.TryAddSingleton<PulseOffice.Document.Versions.IVersionSequenceComparer, PulseOffice.Document.Versions.VersionSequenceComparer>();
         services.AddSingleton<IWorkbookMerger, WorkbookMerger>();
         services.AddSingleton<LedgerCompareCommands>();
+        services.AddSingleton<LedgerWorkbookLinkCommands>();
+        services.AddSingleton<PulseOffice.Sheets.Engine.Operations.IExternalBookLinks, PulseOffice.Sheets.Engine.Operations.ExternalBookLinks>();
         services.AddSingleton<WebDavResponseReader>();
         services.AddSingleton(_ => new HttpClient { Timeout = TimeSpan.FromSeconds(30) });
         services.AddSingleton<IRemoteStorage, WebDavStorage>();

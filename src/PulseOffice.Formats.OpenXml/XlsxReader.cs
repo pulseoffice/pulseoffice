@@ -13,6 +13,7 @@ public sealed class XlsxReader
     private readonly OoxmlAttributeSanitizer _sanitizer = new();
     private readonly OoxmlReadFailures _failures = new();
     private readonly OoxmlPackageRepair _repair = new();
+    private readonly PartDamageReport _damageReport = new();
     private readonly XlsxStyleReader _styles = new();
     private readonly XlsxFormControlMapper _controls = new();
     private readonly XlsxPackagedObjectMapper _packages = new();
@@ -51,6 +52,23 @@ public sealed class XlsxReader
                     AllowEditObjects = protection.Objects?.Value != true,
                     AllowSelectLockedCells = protection.SelectLockedCells?.Value != true,
                     AllowSelectUnlockedCells = protection.SelectUnlockedCells?.Value != true,
+                };
+            }),
+            new SheetPartReader((part, sheet, _) =>
+            {
+                if (part.Worksheet?.GetFirstChild<ProtectedRanges>() is not { } ranges) return;
+                var keys = new OoxmlProtectionKeys();
+                sheet.Protection = sheet.Protection with
+                {
+                    AllowedRanges = [.. ranges.Elements<ProtectedRange>()
+                        .Select(range => new PulseOffice.Sheets.AllowedEditRange(
+                            range.Name?.Value ?? string.Empty,
+                            [.. (range.SequenceOfReferences?.Items ?? []).SelectMany(reference => (reference.Value ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                                .Select(text => PulseOffice.Sheets.Addressing.CellRange.TryParseA1(text, out var cells) ? cells
+                                    : PulseOffice.Sheets.Addressing.CellAddress.TryParseA1(text, out var cell) ? new PulseOffice.Sheets.Addressing.CellRange(cell, cell) : (PulseOffice.Sheets.Addressing.CellRange?)null)
+                                .OfType<PulseOffice.Sheets.Addressing.CellRange>()],
+                            keys.Encode(new OoxmlProtectionKey(range.AlgorithmName?.Value, range.SpinCount?.Value, range.SaltValue?.Value, range.HashValue?.Value, range.Password?.Value))))
+                        .Where(range => range.Ranges.Count > 0)],
                 };
             }),
             new SheetPartReader((part, sheet, _) => new XlsxCommentMapper(new XlsxVmlDocuments()).Read(part, sheet)),
@@ -138,9 +156,7 @@ public sealed class XlsxReader
         {
             var damage = new List<PartDamage>();
             using var repaired = _repair.Repair(stream, damage);
-            diagnostics.AddRange(damage.Select(part => part.Kind != PartDamageKind.Skipped
-                ? Diagnostic.Warning("XLSX049", $"The part '{part.Part}' was damaged: what could be read was recovered.").With(part.Part)
-                : Diagnostic.Warning("XLSX050", $"The part '{part.Part}' was unreadable and was skipped.").With(part.Part)));
+            diagnostics.AddRange(_damageReport.Of(damage, new PartDamageCodes("XLSX049", "XLSX050")));
             using var document = SpreadsheetDocument.Open(repaired, isEditable: true, new OpenSettings { AutoSave = false });
             _sanitizer.Sanitize(document, part => part is WorksheetPart);
 
@@ -237,6 +253,7 @@ public sealed class XlsxReader
                 };
             workbook.Calculation = workbook.Calculation with { DateEpoch = _epochs.Read(workbookPart.Workbook?.WorkbookProperties?.Date1904?.Value == true) };
             new XlsxFormulaMapper().Read(workbookPart, workbook);
+            new XlsxExternalLinks().Read(workbookPart, workbook);
             _revisions.Read(workbookPart, workbook);
             if (new XlsxPivotMapper().Read(workbookPart, workbook) is var external and > 0)
                 diagnostics.Add(Diagnostic.Warning("XLSX081",

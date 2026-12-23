@@ -66,6 +66,7 @@ public sealed class DeckTableCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target?.Selected() is ObjectElement { Content: DataTableObject },
+            UnavailableReasonKeyWhen = _ => (Context.Target?.Selected() is ObjectElement { Content: DataTableObject }) ? null : "palette.unavailable.needsTable",
             Execute = (_, _) =>
             {
                 if (Context.Target is { } t && t.CurrentSlide() is { } slide
@@ -87,20 +88,21 @@ public sealed class DeckTableCommands(
     private DataTableObject Sort(DataTableObject table, bool descending)
     {
         var column = Columns(table)?.First ?? 0;
-        return column >= table.Snapshot.Columns.Count ? table : Sort(table, [(column, descending)]);
+        return column >= table.Snapshot.Columns.Count ? table : Sort(table, [(column, descending, 0)]);
     }
 
-    private DataTableObject Sort(DataTableObject table, IReadOnlyList<(int Column, bool Descending)> levels)
+    private readonly string[] _sortKinds = ["folio.table.sort.type.automatic", "folio.table.sort.type.text", "folio.table.sort.type.number", "folio.table.sort.type.date"];
+
+    private DataTableObject Sort(DataTableObject table, IReadOnlyList<(int Column, bool Descending, int KeyType)> levels)
     {
         var snapshot = table.Snapshot;
         var culture = System.Globalization.CultureInfo.CurrentCulture;
-        var texts = snapshot.Rows.Select(row => (IReadOnlyList<string>)[.. row.Select(value => Convert.ToString(value, culture) ?? string.Empty)]).ToList();
+        var cells = snapshot.Rows.Select(row => (IReadOnlyList<string>)[.. row.Select(value => Convert.ToString(value, culture) ?? string.Empty)]).ToList();
         var keys = levels
             .Where(level => level.Column < snapshot.Columns.Count)
-            .Select(level => new TableSortKey(level.Column, level.Descending,
-                snapshot.Columns[level.Column].Kind switch { DataValueKind.Number => TableSortKind.Numeric, DataValueKind.Date => TableSortKind.Date, _ => TableSortKind.Alphanumeric }))
+            .Select(level => new TableSortKey(level.Column, level.Descending, KindOf(snapshot.Columns[level.Column].Kind, level.KeyType, cells, level.Column, culture)))
             .ToList();
-        var order = sorter.Order(texts, keys, culture);
+        var order = sorter.Order(cells, keys, culture);
         var position = order.Select((source, target) => (source, target)).ToDictionary(pair => pair.source, pair => pair.target);
         return table with
         {
@@ -108,6 +110,11 @@ public sealed class DeckTableCommands(
             CellFormats = [.. table.CellFormats.Select(format => format.Row >= 0 && format.Row < order.Count ? format with { Row = position[format.Row] } : format)],
         };
     }
+
+    private TableSortKind KindOf(DataValueKind declared, int choice, IReadOnlyList<IReadOnlyList<string>> cells, int column, System.Globalization.CultureInfo culture) =>
+        choice == 0 && declared == DataValueKind.Number ? TableSortKind.Numeric
+        : choice == 0 && declared == DataValueKind.Date ? TableSortKind.Date
+        : sorter.Resolve(choice, cells.Select(row => column < row.Count ? row[column] : string.Empty), culture);
 
     private CommandDefinition SortCommand() =>
         Prototype("deck.table.sort") with
@@ -125,9 +132,10 @@ public sealed class DeckTableCommands(
                     OffersHeaderChoice = false,
                     OffersCase = false,
                     Initial = [new PulseOffice.UI.Controls.Sorting.SortLevel(Columns(current)?.First ?? 0)],
+                    KeyTypes = [.. _sortKinds.Select(key => texts[key])],
                 }, ct).ConfigureAwait(true);
                 if (choice is null || t.CurrentSlide() is not { } slide || t.Selected() is not ObjectElement { Content: DataTableObject } element) return;
-                t.Actions.EditTable(slide, element.Id, table => Sort(table, [.. choice.Levels.Select(level => (level.Column, level.Descending))]));
+                t.Actions.EditTable(slide, element.Id, table => Sort(table, [.. choice.Levels.Select(level => (level.Column, level.Descending, level.KeyType))]));
             },
         };
 
@@ -143,6 +151,7 @@ public sealed class DeckTableCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target?.Selected() is ObjectElement { Content: DataTableObject },
+            UnavailableReasonKeyWhen = _ => (Context.Target?.Selected() is ObjectElement { Content: DataTableObject }) ? null : "palette.unavailable.needsTable",
             RibbonControl = styleChoices?.Gallery(CurrentStyle, "deck.table.style", PreviewStyle),
             Execute = async (ctx, ct) =>
             {
@@ -167,6 +176,7 @@ public sealed class DeckTableCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target?.Selected() is ObjectElement { Content: DataTableObject },
+            UnavailableReasonKeyWhen = _ => (Context.Target?.Selected() is ObjectElement { Content: DataTableObject }) ? null : "palette.unavailable.needsTable",
             Execute = async (_, ct) =>
             {
                 if (Context.Target is not { } t || t.Selected() is not ObjectElement { Content: DataTableObject current }) return;
@@ -185,6 +195,7 @@ public sealed class DeckTableCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target?.Selected() is ObjectElement { Content: DataTableObject },
+            UnavailableReasonKeyWhen = _ => (Context.Target?.Selected() is ObjectElement { Content: DataTableObject }) ? null : "palette.unavailable.needsTable",
             RibbonControl = new BorderGallerySpec(
                 [.. borders.Presets.Select(preset => new RibbonChoice(preset, texts[$"command.ledger.border.{preset}.title"]) { IconKey = $"border.{preset}" })],
                 [.. borders.Lines.Select(line => new RibbonChoice(line, texts[$"border.{line}"]))],
@@ -261,6 +272,7 @@ public sealed class DeckTableCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target?.Selected() is ObjectElement { Content: DataTableObject },
+            UnavailableReasonKeyWhen = _ => (Context.Target?.Selected() is ObjectElement { Content: DataTableObject }) ? null : "palette.unavailable.needsTable",
             Execute = (_, _) =>
             {
                 format?.Open(PulseOffice.UI.Controls.Formatting.TableFormatSections.SizeKey);
@@ -275,6 +287,7 @@ public sealed class DeckTableCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target?.Selected() is ObjectElement { Content: DataTableObject },
+            UnavailableReasonKeyWhen = _ => (Context.Target?.Selected() is ObjectElement { Content: DataTableObject }) ? null : "palette.unavailable.needsTable",
             Execute = (_, _) =>
             {
                 if (Context.Target is { } t && t.CurrentSlide() is { } slide
@@ -291,6 +304,7 @@ public sealed class DeckTableCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target?.Selected() is ObjectElement { Content: DataTableObject },
+            UnavailableReasonKeyWhen = _ => (Context.Target?.Selected() is ObjectElement { Content: DataTableObject }) ? null : "palette.unavailable.needsTable",
             Execute = (_, ct) => EditAsync(ct),
         };
 
@@ -375,6 +389,7 @@ public sealed class DeckTableCommands(
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => Context.Target?.Selected() is ObjectElement { Content: DataTableObject },
+            UnavailableReasonKeyWhen = _ => (Context.Target?.Selected() is ObjectElement { Content: DataTableObject }) ? null : "palette.unavailable.needsTable",
             Execute = (_, _) =>
             {
                 if (Context.Target is { } t && t.Selected() is ObjectElement { Content: DataTableObject table } element)

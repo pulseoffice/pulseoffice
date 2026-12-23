@@ -73,7 +73,23 @@ public sealed class Slide
 
     public string? Name { get; set; }
 
-    public string Notes { get; set; } = string.Empty;
+    public RichText NotesText
+    {
+        get;
+        set => field = value ?? throw new ArgumentNullException(nameof(value));
+    } = RichText.Empty(PlaceholderRole.Body);
+
+    public string Notes
+    {
+        get => NotesText.PlainText;
+        set
+        {
+            var text = value ?? string.Empty;
+            NotesText = text.Length == 0
+                ? RichText.Empty(PlaceholderRole.Body)
+                : (NotesText.Paragraphs.Count > 0 ? NotesText : NotesText with { Paragraphs = [new TextParagraph(string.Empty) { FontSize = NotesMaster.DefaultFontSize }] }).WithPlainText(text);
+        }
+    }
 
     public bool Hidden { get; set; }
 
@@ -274,7 +290,7 @@ public sealed class Slide
             BackgroundLayout = BackgroundLayout,
             BackgroundFill = BackgroundFill,
             Name = Name,
-            Notes = Notes,
+            NotesText = NotesText,
             Hidden = Hidden,
             MasterId = MasterId,
             ShowMasterBackground = ShowMasterBackground,

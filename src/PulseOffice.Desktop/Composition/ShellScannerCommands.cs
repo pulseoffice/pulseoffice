@@ -111,7 +111,8 @@ public sealed class ShellScannerCommands(
 
         if (workspace.Active is not { } requester) return;
 
-        var target = Path.Combine(temporary.NewFolder("scan-"), "scan.png");
+        var folder = temporary.NewFolder("scan-");
+        var target = Path.Combine(folder, "scan.png");
         var activity = status.BeginActivity(texts["scanner.scanning"]);
 
         try
@@ -142,7 +143,7 @@ public sealed class ShellScannerCommands(
         {
             status.EndActivity(activity);
 
-            if (File.Exists(target)) File.Delete(target);
+            if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
         }
     }
 

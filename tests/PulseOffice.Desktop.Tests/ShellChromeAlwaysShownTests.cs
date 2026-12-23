@@ -19,7 +19,7 @@ public sealed class ShellChromeAlwaysShownTests : IDisposable
 {
     private readonly UiThreadSession Session;
 
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-chrome-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-chrome-" + Guid.NewGuid().ToString("N"));
 
     public ShellChromeAlwaysShownTests(HeadlessDesktopSession headless)
     {

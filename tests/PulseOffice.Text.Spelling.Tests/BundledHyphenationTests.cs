@@ -31,7 +31,7 @@ public sealed class BundledHyphenationTests
     public void Bundled_patterns_hyphenate_without_system_dictionaries()
     {
         var provider = new FileHyphenationProvider(
-            new DictionaryLocations(Path.Combine(Path.GetTempPath(), "pulseoffice-no-user-hyphenation"), new NoSystemFolders(), Bundled),
+            new DictionaryLocations(Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-no-user-hyphenation"), new NoSystemFolders(), Bundled),
             NullLogger<FileHyphenationProvider>.Instance, new DeclaredEncodingText(), new DictionaryChanges());
 
         Assert.NotEmpty(provider.For(LanguageTag.Parse("it-IT"))!.Positions("calcolatrice"));

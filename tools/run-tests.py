@@ -686,7 +686,9 @@ def main():
     if options.classes:
         projects = [project for project in projects if any(
             any(fragment in source.read_text(errors="ignore") for fragment in options.classes)
-            for source in project.parent.rglob("*.cs") if "/obj/" not in source.as_posix() and "/bin/" not in source.as_posix())]
+            for source in [*project.parent.rglob("*.cs"), *(file for file, owners in graph.linked.items()
+                                                            if project in owners and file.suffix == ".cs" and file.exists())]
+            if "/obj/" not in source.as_posix() and "/bin/" not in source.as_posix())]
     if options.list:
         for project in projects:
             print(project.stem)

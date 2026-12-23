@@ -6,7 +6,7 @@ namespace PulseOffice.Shell.Tests;
 
 public sealed class Round345ArrivalsTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulse-r345-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulse-r345-").FullName;
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
@@ -34,7 +34,7 @@ public sealed class Round345ArrivalsTests : IDisposable
         var texts = new FakeTextCatalog();
         texts.Add("shell.arrivals.missing", "missing {0}");
         texts.Add("shell.arrivals.unsupported", "unsupported {0}");
-        var arrivals = new DocumentArrivals(new Router(), TimeProvider.System, center, texts, NullLogger<DocumentArrivals>.Instance);
+        var arrivals = new DocumentArrivals(new Router(), TimeProvider.System, center, texts, NullLogger<DocumentArrivals>.Instance, new ImmediateQuiet());
 
         await arrivals.OpenAsync([markdown, Path.Combine(_folder, "gone.odt")], TestContext.Current.CancellationToken);
 

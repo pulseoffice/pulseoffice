@@ -174,7 +174,7 @@ public sealed class DocxIndexCodec(IIndexStyles styles, DocxIndexSettings settin
         if (index.Kind == IndexKind.Objects) return paragraphs;
         var first = index.Title.Length > 0 && section.Content.Blocks.FirstOrDefault() is ParagraphBlock title && title.StyleName == styles.Heading(index) && paragraphs.FirstOrDefault() is W.Paragraph ? 1 : 0;
         if (first >= paragraphs.Count || paragraphs[first] is not W.Paragraph) paragraphs.Insert(first, new W.Paragraph());
-        if (paragraphs[^1] is not W.Paragraph) paragraphs.Add(new W.Paragraph());
+        if (paragraphs[^1] is not W.Paragraph || paragraphs.Count == first + 1) paragraphs.Add(new W.Paragraph());
         var opening = (W.Paragraph)paragraphs[first];
         var after = opening.ParagraphProperties;
         var begin = new W.FieldChar { FieldCharType = W.FieldCharValues.Begin, Dirty = true };

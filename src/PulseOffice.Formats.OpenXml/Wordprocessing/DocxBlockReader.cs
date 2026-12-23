@@ -144,6 +144,8 @@ public sealed class DocxBlockReader(IDirectFormatting formatting, DocxParagraphC
                     pending = null;
                     if (open is not null && scan.Closes && scan.Opening is null)
                     {
+                        if (added is ParagraphBlock { Length: 0, Marks.Count: 0 } && open.Content.Count > 1 && ReferenceEquals(open.Content[^1], added))
+                            open.Content.RemoveAt(open.Content.Count - 1);
                         Close(open, context);
                         open = null;
                     }

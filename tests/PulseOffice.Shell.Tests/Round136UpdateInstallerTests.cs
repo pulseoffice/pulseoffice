@@ -9,7 +9,7 @@ namespace PulseOffice.Shell.Tests;
 
 public sealed class Round136UpdateInstallerTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulse-r136-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulse-r136-").FullName;
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 

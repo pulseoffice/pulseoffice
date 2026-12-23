@@ -100,13 +100,8 @@ public sealed class FolioTableDialogs(
             KeyTypes = [.. _sortKinds.Select(key => texts[key])],
         }, ct).ConfigureAwait(true);
         if (choice is null) return null;
-        return [.. choice.Levels.Select(level => new TableSortKey(range.Left + level.Column, level.Descending, level.KeyType switch
-        {
-            1 => TableSortKind.Alphanumeric,
-            2 => TableSortKind.Numeric,
-            3 => TableSortKind.Date,
-            _ => Detected(table, range, range.Left + level.Column),
-        }))];
+        return [.. choice.Levels.Select(level => new TableSortKey(range.Left + level.Column, level.Descending,
+            sorter.Resolve(level.KeyType, ColumnTexts(table, range, range.Left + level.Column), CultureInfo.CurrentCulture)))];
     }
 
     public async Task<string?> FormulaAsync(string? current, CancellationToken ct)
@@ -315,11 +310,7 @@ public sealed class FolioTableDialogs(
         return letters.ToString();
     }
 
-    private TableSortKind Detected(TableBlock table, TableCellRange range, int column)
-    {
-        var values = Enumerable.Range(range.Top, range.RowCount).Select(row => table.Rows[row].Cells[column]).Where(cell => !cell.Covered)
-            .Select(cell => grid.PlainText(cell).Trim()).Where(text => text.Length > 0).ToList();
-        if (values.All(text => sorter.IsNumber(text, CultureInfo.CurrentCulture))) return TableSortKind.Numeric;
-        return values.Count > 0 && values.All(text => sorter.IsDate(text, CultureInfo.CurrentCulture)) ? TableSortKind.Date : TableSortKind.Alphanumeric;
-    }
+    private IEnumerable<string> ColumnTexts(TableBlock table, TableCellRange range, int column) =>
+        Enumerable.Range(range.Top, range.RowCount).Select(row => table.Rows[row].Cells[column]).Where(cell => !cell.Covered)
+            .Select(cell => grid.PlainText(cell));
 }

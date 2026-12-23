@@ -17,13 +17,39 @@ public interface ISaveFormatPrompt
     Task<SaveFormatChoice> AskAsync(string path, CancellationToken ct = default);
 }
 
+public interface IKeptSaveFormats
+{
+    bool Kept(string path);
+
+    void Keep(string path);
+}
+
+public sealed class KeptSaveFormats : IKeptSaveFormats
+{
+    private readonly HashSet<string> _kept = new(StringComparer.Ordinal);
+
+    public KeptSaveFormats(IDocumentWorkspace workspace)
+    {
+        ArgumentNullException.ThrowIfNull(workspace);
+        workspace.DocumentClosed += (_, document) =>
+        {
+            if (document.Path is { } path) _kept.Remove(path);
+        };
+    }
+
+    public bool Kept(string path) => _kept.Contains(path);
+
+    public void Keep(string path) => _kept.Add(path);
+}
+
 public sealed class SaveFormatPrompt(
     IDialogService dialogs,
     ISettingsService settings,
     IDocumentFormatFamily families,
     ITextCatalog texts,
     IUnattendedOpening unattended,
-    IDefaultSaveFormat defaultFormat) : ISaveFormatPrompt
+    IDefaultSaveFormat defaultFormat,
+    IKeptSaveFormats kept) : ISaveFormatPrompt
 {
     private const string OpenDocumentFamily = "ODF";
     private const string KeepAlways = "always";
@@ -36,6 +62,7 @@ public sealed class SaveFormatPrompt(
         if (families.Of(path) == OpenDocumentFamily) return SaveFormatChoice.KeepCurrent;
         if (defaultFormat.PrefersOfficeOpenXml) return SaveFormatChoice.KeepCurrent;
         if (!settings.Get<bool>(ShellSettingKeys.AskFormatOnSave)) return SaveFormatChoice.KeepCurrent;
+        if (kept.Kept(path)) return SaveFormatChoice.KeepCurrent;
 
         var format = Path.GetExtension(path).TrimStart('.').ToUpperInvariant();
 
@@ -59,6 +86,9 @@ public sealed class SaveFormatPrompt(
         {
             case KeepAlways:
                 settings.Set(ShellSettingKeys.AskFormatOnSave, false);
+                return SaveFormatChoice.KeepCurrent;
+            case SaveFormatChoice.KeepCurrent:
+                kept.Keep(path);
                 return SaveFormatChoice.KeepCurrent;
             case SaveFormatChoice choice:
                 return choice;

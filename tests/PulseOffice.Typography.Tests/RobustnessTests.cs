@@ -207,7 +207,7 @@ public class RobustnessTests
     [Fact]
     public void DueFamiglieConLoStessoNomeDiCartellaNonSiConfondono()
     {
-        var root = Path.Combine(Path.GetTempPath(), $"fontcache-{Guid.NewGuid():N}");
+        var root = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"fontcache-{Guid.NewGuid():N}");
         try
         {
             var store = new FileFontCacheStore(root);
@@ -226,7 +226,7 @@ public class RobustnessTests
     [Fact]
     public async Task SalvataggiConcorrentiNonLascianoFileTemporanei()
     {
-        var root = Path.Combine(Path.GetTempPath(), $"fontcache-{Guid.NewGuid():N}");
+        var root = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"fontcache-{Guid.NewGuid():N}");
         try
         {
             var store = new FileFontCacheStore(root);

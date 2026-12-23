@@ -365,13 +365,8 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _grid.ReferenceCommitRequested += (_, _) => _referencePick?.Commit();
         _grid.ReferenceCancelRequested += (_, _) => _referencePick?.Cancel();
 
-        _grid.FillRequested += (_, request) => _operations.ApplyFill(request);
-        _grid.ClearRequested += (_, range) => _operations.ClearContents(range);
+        _operations.FollowGridRequests();
         _grid.ObjectsDeleteRequested += (_, objects) => _objects.DeleteObjects(objects);
-        _grid.ResizeRequested += (_, request) => _operations.ApplyResize(request);
-        _grid.NoteBoxChanged += (_, change) => _operations.ApplyNoteBox(change);
-        _grid.PageBreakMoved += (_, move) => _operations.ApplyPageBreakMove(move);
-        _grid.OutlineRequested += (_, button) => _operations.ApplyOutline(button);
         _grid.FormControlChanged += (_, change) => _objects.ApplyFormControl(change);
         _grid.FreeformCompleted += (_, completed) => _objects.InsertFreeform(completed);
         _grid.FreeformEdited += (_, edited) => _objects.ApplyFreeform(edited);

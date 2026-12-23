@@ -6,7 +6,7 @@ namespace PulseOffice.Data.Tests;
 
 public sealed class ReadOnlyExecutionTests : IDisposable
 {
-    private readonly string _file = Path.Combine(Path.GetTempPath(), $"pulseoffice-readonly-{Guid.NewGuid():N}.db");
+    private readonly string _file = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"pulseoffice-readonly-{Guid.NewGuid():N}.db");
     private readonly SqliteDatabaseProvider _provider = new(new NoCredentialStore());
     private readonly ConnectionDescriptor _connection;
 

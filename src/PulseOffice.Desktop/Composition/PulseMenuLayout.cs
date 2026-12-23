@@ -150,7 +150,7 @@ public static class PulseMenuLayout
         ("deck.insert.character.*", "insert/text/characters"),
         ("deck.connector.", "insert/draw"),
         ("deck.insert.hyperlink", "insert/link"),
-        ("deck.insert.comment", "insert/link"),
+        ("deck.insert.comment", "insert/comment"),
         ("deck.insert.object", "insert/object"),
         ("deck.control.", "insert/controls"),
         ("deck.draw.editPoints", "insert/draw"),
@@ -409,10 +409,10 @@ public static class PulseMenuLayout
 
         ("ledger.insert.hyperlink", "insert/link"),
         ("ledger.cell.hyperlink.open", "insert/link"),
-        ("ledger.comment.edit", "insert/link"),
-        ("ledger.comment.", "insert/link"),
-        ("ledger.formula.wizard", "insert/link"),
-        ("ledger.formula.autoSum", "insert/link"),
+        ("ledger.comment.edit", "insert/comment"),
+        ("ledger.comment.", "insert/comment"),
+        ("ledger.formula.wizard", "insert/formula"),
+        ("ledger.formula.autoSum", "insert/formula"),
 
         ("ledger.format.cells", "format/cells"),
         ("ledger.format.paragraph", "format/cells"),
@@ -495,6 +495,8 @@ public static class PulseMenuLayout
 
         ("ledger.worksheet.colour", "sheet/worksheet/appearance"),
         ("ledger.worksheet.protect", "sheet/worksheet/appearance"),
+        ("ledger.worksheet.allowRanges", "sheet/worksheet/appearance"),
+        ("ledger.worksheet.unlockRange", "sheet/worksheet/appearance"),
         ("ledger.worksheet.hide", "sheet/worksheet/appearance"),
         ("ledger.worksheet.show", "sheet/worksheet/appearance"),
         ("ledger.sheet.rightToLeft", "sheet/worksheet/appearance"),
@@ -556,6 +558,7 @@ public static class PulseMenuLayout
         ("ledger.data.refresh", "data/external"),
 
         ("ledger.data.externalLinks", "data/external/links"),
+        ("ledger.data.workbookLinks", "data/external/links"),
         ("ledger.file.links", "data/external/links"),
         ("ledger.data.streams", "data/external/links"),
 

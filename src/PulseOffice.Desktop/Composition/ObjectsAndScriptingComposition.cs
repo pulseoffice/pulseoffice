@@ -73,6 +73,7 @@ internal static class ObjectsAndScriptingComposition
         services.AddSingleton<PulseOffice.Text.Redaction.ITextRedactor, PulseOffice.Text.Redaction.TextRedactor>();
         services.AddSingleton<PulseOffice.UI.Controls.Prompts.IRedactionPrompt, PulseOffice.UI.Controls.Prompts.RedactionPrompt>();
         services.AddSingleton<PulseOffice.UI.Controls.Prompts.IZoomPrompt, PulseOffice.UI.Controls.Prompts.ZoomPrompt>();
+        services.AddSingleton<PulseOffice.UI.Controls.Prompts.IProtectionPasswordFields, PulseOffice.UI.Controls.Prompts.ProtectionPasswordFields>();
         services.AddSingleton<PulseOffice.UI.Controls.Zoom.IZoomChoice, PulseOffice.UI.Controls.Zoom.ZoomChoice>();
         services.AddSingleton<PulseOffice.Drawing.Assets.IQrVersionTable, PulseOffice.Drawing.Assets.QrVersionTable>();
         services.AddSingleton<PulseOffice.Drawing.Assets.IQrReedSolomon, PulseOffice.Drawing.Assets.QrReedSolomon>();
@@ -100,6 +101,7 @@ internal static class ObjectsAndScriptingComposition
                 provider.GetRequiredService<PulseOffice.Scripting.IScriptExecutionPermissions>()));
         services.AddSingleton<Sheets.UI.Scripting.LedgerScriptHost>();
         services.TryAddSingleton<PulseOffice.Scripting.IScriptExecutionPermissions, PulseOffice.Scripting.ScriptExecutionPermissions>();
+        services.TryAddSingleton<PulseOffice.Scripting.IScriptValueText, PulseOffice.Scripting.ScriptValueText>();
         services.TryAddSingleton<PulseOffice.Scripting.IScriptFileReader, PulseOffice.Scripting.ScriptFileReader>();
         services.TryAddSingleton<PulseOffice.Scripting.IScriptInsertableFiles, PulseOffice.Scripting.ScriptInsertableFiles>();
         services.TryAddSingleton<PulseOffice.Charts.IDelimitedChartData, PulseOffice.Charts.DelimitedChartData>();

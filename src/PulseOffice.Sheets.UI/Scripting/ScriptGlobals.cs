@@ -12,6 +12,7 @@ public sealed class ScriptGlobals(
     PulseOffice.UI.Controls.Services.IStatusBarService status,
     LedgerScriptHost host,
     IScriptCommands commands,
+    PulseOffice.Scripting.IScriptValueText values,
     DocumentFacade document,
     SheetFacade sheet,
     PivotFacade pivot,
@@ -34,7 +35,7 @@ public sealed class ScriptGlobals(
 
     public IReadOnlyDictionary<string, object> Globals { get; } = new Dictionary<string, object>
     {
-        ["app"] = new AppFacade(dispatcher, output, status, host, commands, PulseOffice.Foundation.Modules.ModuleKind.Sheets),
+        ["app"] = new AppFacade(dispatcher, output, status, host, commands, PulseOffice.Foundation.Modules.ModuleKind.Sheets, values),
         ["doc"] = document,
         ["sheet"] = sheet,
         ["pivot"] = pivot,

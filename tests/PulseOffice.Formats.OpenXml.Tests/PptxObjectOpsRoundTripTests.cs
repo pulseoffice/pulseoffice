@@ -43,7 +43,7 @@ public sealed class PptxObjectOpsRoundTripTests
     [Fact]
     public void LinkedImageStaysLinked()
     {
-        var file = Path.Combine(Path.GetTempPath(), $"qo-link-{Guid.NewGuid():N}.png");
+        var file = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"qo-link-{Guid.NewGuid():N}.png");
         File.WriteAllBytes(file, new byte[] { 9, 8, 7, 6 });
         try
         {

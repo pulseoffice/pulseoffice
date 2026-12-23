@@ -92,7 +92,7 @@ public class CloudRound30Tests
     [InlineData("""{"OneDrive": {"clientId": "id", "scopes": 7}}""")]
     public void AMalformedApplicationFileDoesNotThrow(string json)
     {
-        var folder = Directory.CreateTempSubdirectory("pulse-cloud30-");
+        var folder = PulseOffice.Testing.TestTemp.CreateFolder("pulse-cloud30-");
         var file = Path.Combine(folder.FullName, "cloud.json");
         File.WriteAllText(file, json);
 

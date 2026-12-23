@@ -21,7 +21,7 @@ public class DictionaryScanTests
     {
         if (OperatingSystem.IsWindows()) return;
 
-        var root = Directory.CreateTempSubdirectory("dictionaries").FullName;
+        var root = PulseOffice.Testing.TestTemp.CreateFolder("dictionaries").FullName;
         var locked = Directory.CreateDirectory(Path.Combine(root, "a-locked")).FullName;
         File.WriteAllText(Path.Combine(root, "it_IT.aff"), "SET UTF-8\n");
         File.WriteAllText(Path.Combine(root, "it_IT.dic"), "1\ncasa\n");

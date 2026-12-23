@@ -112,6 +112,43 @@ internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices 
         }
     }
 
+    public Dictionary<string, IReadOnlyList<(int Start, int End)>> EditableMap() =>
+        services.Exceptions is { } exceptions && editor.Document.Protection.Restriction is PulseOffice.Documents.Protection.DocumentRestriction.ReadOnly or PulseOffice.Documents.Protection.DocumentRestriction.Comments
+            ? new(exceptions.Spans(editor.Document), StringComparer.Ordinal)
+            : [];
+
+    public void PaintEditable(DrawingContext context, PageBox page, Dictionary<string, IReadOnlyList<(int Start, int End)>> editable, IBrush? accent)
+    {
+        if (editable.Count == 0 || accent is not ISolidColorBrush solid) return;
+        var fill = new SolidColorBrush(solid.Color, 0.1);
+        var bracket = new Pen(accent, 1);
+        foreach (var line in page.AllLines)
+        {
+            if (!editable.TryGetValue(line.ParagraphId, out var spans)) continue;
+            var composed = line.Line;
+            foreach (var (start, end) in spans)
+            {
+                var from = Math.Max(start, composed.Start);
+                var to = Math.Min(end, composed.End);
+                if (to <= from) continue;
+                using (Turn(context, page, line))
+                {
+                    foreach (var (left, right) in services.Geometry.BandsOf(line, from, to))
+                        context.FillRectangle(fill, new Rect(left, line.Top, Math.Max(1, right - left), composed.CaretHeight));
+                    if (start >= composed.Start && start <= composed.End) Bracket(context, bracket, services.Geometry.XOf(line, start), line.Top, composed.CaretHeight, 1);
+                    if (end >= composed.Start && end <= composed.End) Bracket(context, bracket, services.Geometry.XOf(line, end), line.Top, composed.CaretHeight, -1);
+                }
+            }
+        }
+    }
+
+    private static void Bracket(DrawingContext context, Pen pen, double x, double top, double height, double direction)
+    {
+        context.DrawLine(pen, new Point(x, top), new Point(x, top + height));
+        context.DrawLine(pen, new Point(x, top), new Point(x + 2 * direction, top));
+        context.DrawLine(pen, new Point(x, top + height), new Point(x + 2 * direction, top + height));
+    }
+
     public void PaintLayoutText(DrawingContext context, PageBox page, IBrush? accent)
     {
         var texts = editor.LayoutTexts.Where(text => text.Page == page.Index).ToList();

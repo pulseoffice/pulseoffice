@@ -297,6 +297,7 @@ public sealed class FolioCanvas : Control
         var sheet = _services.Comments.Shows(_editor.Document) ? _services.Comments.Sheet(_editor.Document) : null;
         var current = sheet is null ? null : sheet.Anchors.LastOrDefault(anchor => _overlays.Covers(anchor, _editor.Caret))?.Comment.Id;
         var controls = _overlays.ControlRanges(layout, marks.FieldShadings);
+        var editable = _overlays.EditableMap();
         _balloons.Clear();
         foreach (var slot in _arrangement.Pages.Where(slot => slot.Intersects(top, bottom)))
         {
@@ -309,6 +310,7 @@ public sealed class FolioCanvas : Control
             {
                 if (sheet is not null) _overlays.PaintCommentRanges(context, page, sheet);
                 _overlays.PaintControls(context, page, controls, Accent);
+                _overlays.PaintEditable(context, page, editable, Accent);
                 _overlays.PaintFound(context, page, Accent);
                 _overlays.PaintSelection(context, page, selection, Accent);
                 _overlays.PaintLayoutText(context, page, Accent);

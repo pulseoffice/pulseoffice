@@ -5,6 +5,7 @@ namespace PulseOffice.Formats.Odf;
 public sealed class OdfFormulaSyntax : FormulaDialect
 {
     private readonly OdfFunctionNames _functions = new();
+    private readonly OdfBookUris _uris = new();
 
     protected override FunctionNameTable? Functions => _functions;
 
@@ -38,6 +39,16 @@ public sealed class OdfFormulaSyntax : FormulaDialect
         @"(?<reference>\[[^\]]+\])#",
         RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
+    private const string Cell = @"\$?[A-Z]{1,3}\$?[0-9]{1,7}";
+
+    private static readonly Regex OdfExternal = new(
+        $@"\[\$?'(?<book>(?:[^']|'')+)'#\$?(?<sheet>'(?:[^']|'')+'|[^.\]]+)\.(?<start>{Cell})(?::(?:\$?(?:'(?:[^']|'')+'|[^.\]]+))?\.(?<end>{Cell}))?\]",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
+    private static readonly Regex OurExternal = new(
+        $@"'\[(?<book>[^\]']*(?:''[^\]']*)*)\](?<sheet>(?:[^']|'')+)'[.!](?<start>{Cell})(?::(?<end>{Cell}))?",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
     protected override string Prefix => OdfPrefix;
 
     protected override bool ImportsOutsideQuotes => false;
@@ -49,8 +60,24 @@ public sealed class OdfFormulaSyntax : FormulaDialect
     public string ToInternalExpression(string odfExpression) =>
         ToInternal(OdfPrefix + odfExpression)?.TrimStart('=') ?? string.Empty;
 
-    protected override string Export(string segment) => ExportedSpill.Replace(ExportReferences(segment), match =>
+    protected override string Export(string segment) => ExportedSpill.Replace(ExportExternal(segment), match =>
         $"_xlfn.ANCHORARRAY({match.Groups["reference"].Value})");
+
+    private string ExportExternal(string segment)
+    {
+        var books = new List<string>();
+        var marked = OurExternal.Replace(segment, match =>
+        {
+            var book = _uris.Of(match.Groups["book"].Value.Replace("''", "'", StringComparison.Ordinal));
+            var sheet = match.Groups["sheet"].Value.Replace("''", "'", StringComparison.Ordinal);
+            var end = match.Groups["end"].Success ? $":.{match.Groups["end"].Value}" : string.Empty;
+            books.Add($"['{book.Replace("'", "''", StringComparison.Ordinal)}'#${Quote(sheet)}.{match.Groups["start"].Value}{end}]");
+            return $"\u0001{books.Count - 1}\u0001";
+        });
+        var exported = ExportReferences(marked);
+        for (var index = 0; index < books.Count; index++) exported = exported.Replace($"\u0001{index}\u0001", books[index], StringComparison.Ordinal);
+        return exported;
+    }
 
     private string ExportReferences(string segment) => OurReference.Replace(OurWhole.Replace(segment, match =>
         SameKind(match.Groups["start"].Value, match.Groups["end"].Value)
@@ -63,12 +90,20 @@ public sealed class OdfFormulaSyntax : FormulaDialect
         return reference + "]";
     });
 
-    protected override string Import(string segment) => OdfWhole.Replace(ImportCells(DeletedReference.Replace(OdfSpill.Replace(segment, match => match.Groups["reference"].Value + "#"), "#REF!")), match =>
+    protected override string Import(string segment) => OdfWhole.Replace(ImportCells(DeletedReference.Replace(OdfSpill.Replace(ImportExternal(segment), match => match.Groups["reference"].Value + "#"), "#REF!")), match =>
     {
         if (!SameKind(match.Groups["start"].Value, match.Groups["end"].Value)) return match.Value;
         var sheet = Unquote(match.Groups["sheet"].Value.TrimStart('$'));
         var qualifier = string.IsNullOrEmpty(sheet) ? string.Empty : Quote(sheet) + ".";
         return qualifier + match.Groups["start"].Value + ":" + match.Groups["end"].Value;
+    });
+
+    private string ImportExternal(string segment) => OdfExternal.Replace(segment, match =>
+    {
+        var sheet = Unquote(match.Groups["sheet"].Value);
+        var book = match.Groups["book"].Value;
+        var end = match.Groups["end"].Success ? ":" + match.Groups["end"].Value : string.Empty;
+        return $"'[{book}]{sheet.Replace("'", "''", StringComparison.Ordinal)}'.{match.Groups["start"].Value}{end}";
     });
 
     private bool SameKind(string start, string end) =>
@@ -96,4 +131,15 @@ public sealed class OdfFormulaSyntax : FormulaDialect
             : sheetName;
 
     private static readonly Regex CellLike = new(@"^[A-Za-z]{1,3}[0-9]+$", RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+}
+
+internal sealed class OdfBookUris
+{
+    public string Of(string book)
+    {
+        if (book.Contains("://", StringComparison.Ordinal)) return book;
+        if (book.StartsWith('/')) return "file://" + book;
+        if (book.Length > 2 && book[1] == ':') return "file:///" + book.Replace('\\', '/');
+        return book;
+    }
 }

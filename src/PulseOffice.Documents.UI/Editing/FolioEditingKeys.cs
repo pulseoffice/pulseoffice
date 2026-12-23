@@ -27,6 +27,7 @@ public sealed class FolioEditingKeys(
     IStatusBarService status,
     ITextCatalog texts,
     ILogger<FolioEditingKeys> logger,
+    PulseOffice.Shell.ICommandRecorder? recorder = null,
     PulseOffice.UI.Controls.Exchange.IOfferingPaste? offering = null) : IFolioEditingKeys
 {
     private readonly CommandDefinition _undo = Step("shell.edit.undo", ModuleKind.Shell);
@@ -43,14 +44,14 @@ public sealed class FolioEditingKeys(
     {
         ArgumentNullException.ThrowIfNull(editor);
         if (editor.ReadOnly() || !editor.History.CanUndo) return false;
-        return Guarded(_undo, editor.History.Undo);
+        return Recorded(_undo, editor.History.Undo);
     }
 
     public bool Redo(FolioEditor editor)
     {
         ArgumentNullException.ThrowIfNull(editor);
         if (editor.ReadOnly() || !editor.History.CanRedo) return false;
-        return Guarded(_redo, editor.History.Redo);
+        return Recorded(_redo, editor.History.Redo);
     }
 
     public Task CopyAsync() => GuardedAsync(_copy, () => exchange.CopyAsync(ModuleKind.Documents));
@@ -58,6 +59,14 @@ public sealed class FolioEditingKeys(
     public Task CutAsync() => GuardedAsync(_cut, () => exchange.CutAsync(ModuleKind.Documents));
 
     public Task PasteAsync() => GuardedAsync(_paste, () => offering?.PasteAsync(ModuleKind.Documents) ?? exchange.PasteAsync(ModuleKind.Documents));
+
+    private bool Recorded(CommandDefinition step, Action move)
+    {
+        var place = recorder?.Locate() ?? [];
+        if (!Guarded(step, move)) return false;
+        recorder?.Note(step, place);
+        return true;
+    }
 
     private bool Guarded(CommandDefinition step, Action move)
     {

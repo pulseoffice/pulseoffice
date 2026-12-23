@@ -21,7 +21,7 @@ public sealed class Round321WindowContextClaimTests(HeadlessDesktopSession headl
     [Fact]
     public Task Activating_a_window_gives_the_deck_commands_its_own_presentation() => _session.Dispatch(async () =>
     {
-        var dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-windows-321-" + Guid.NewGuid().ToString("N"));
+        var dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-windows-321-" + Guid.NewGuid().ToString("N"));
         Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, dataHome);
         var provider = ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable())
             .BuildServiceProvider(ServiceConfiguration.ProviderOptions);

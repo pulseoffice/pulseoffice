@@ -11,7 +11,7 @@ public sealed class FolioAutoTextTests
     [Fact]
     public Task UnaVoceDelGlossarioSiSalvaESiRilegge() => FolioScene.RunAsync(() =>
     {
-        var folder = Path.Combine(Path.GetTempPath(), "pulse-autotext-" + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulse-autotext-" + Guid.NewGuid().ToString("N"));
         try
         {
             var scene = new FolioScene();
@@ -42,7 +42,7 @@ public sealed class FolioAutoTextTests
     [Fact]
     public Task UnaScritturaFallitaNonRovinaLaVoceEsistente() => FolioScene.RunAsync(() =>
     {
-        var folder = Path.Combine(Path.GetTempPath(), "pulse-autotext-" + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulse-autotext-" + Guid.NewGuid().ToString("N"));
         try
         {
             var scene = new FolioScene();

@@ -15,7 +15,7 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
-internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISlideRenderer renderer, DeckMasterViews masters, DeckTextCorrection correction, PulseOffice.UI.Controls.Objects.IAnimatedImageProbe stillImages, IDeckOutlineText outlineText, IOutlineSlideMatching outlineMatching, IOutlineBlockMove outlineMove, IOutlineBlockTransfer outlineTransfer, DeckSectionHeaders sectionHeaders, SlideStripLayout stripLayout, IDeckPaneSizes sizes)
+internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISlideRenderer renderer, DeckMasterViews masters, DeckTextCorrection correction, PulseOffice.UI.Controls.Objects.IAnimatedImageProbe stillImages, IDeckOutlineText outlineText, IOutlineSlideMatching outlineMatching, IOutlineBlockMove outlineMove, IOutlineBlockTransfer outlineTransfer, DeckSectionHeaders sectionHeaders, SlideStripLayout stripLayout, IDeckPaneSizes sizes, PulseOffice.UI.Controls.Text.Editing.RichTextFieldServices notesServices)
 {
     private readonly DeckViewState _state = state;
     private readonly IDeckViewHost _host = host;
@@ -27,8 +27,10 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
     private readonly DeckMasterViews _masters = masters;
     private readonly DeckTextCorrection _correction = correction;
 
-    private TextBox? _modeNotes;
+    private DeckNotesPane? _modeNotes;
+    private Slide? _modeNotesSlide;
     private TextBox? _outlineEditor;
+    private readonly OutlineTypingPause _outlinePause = new(TimeSpan.FromMilliseconds(400));
 
     public Control Build(DeckViewMode mode, Control normal) => mode switch
     {
@@ -42,8 +44,19 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
 
     public void CommitPendingEdits(Slide? slide)
     {
-        if (slide is not null && _modeNotes is { IsVisible: true } notes && TopLevel.GetTopLevel(notes) is not null) _actions.SetNotes(slide, notes.Text ?? string.Empty);
+        if (_modeNotesSlide is { } shown && _modeNotes is { IsVisible: true } notes && TopLevel.GetTopLevel(notes) is not null && _deck.Slides.Contains(shown)) _actions.SetNotes(shown, notes.Field.Text);
         if (_outlineEditor is { } outline && TopLevel.GetTopLevel(outline) is not null) ApplyOutline(outline.Text ?? string.Empty);
+    }
+
+    public PulseOffice.UI.Controls.Text.Editing.RichTextField? ActiveNotes() =>
+        _modeNotes is { IsActive: true } notes && TopLevel.GetTopLevel(notes) is not null ? notes.Field : null;
+
+    public bool FormatNotes(Func<PulseOffice.Text.Rich.RichText, (int Start, int End)?, PulseOffice.Text.Rich.RichText> transform)
+    {
+        if (ActiveNotes() is not { } field || _modeNotesSlide is not { } slide || !_deck.Slides.Contains(slide)) return false;
+        field.Format(transform);
+        _actions.SetNotes(slide, field.Text);
+        return true;
     }
 
     private SlideDragSession? _drag;
@@ -106,15 +119,18 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
         canvas.Fields = new PulseOffice.Presentations.SlideFieldsFactory().For(_deck, _state.Current);
         canvas.Show(_state.Current);
 
-        var pane = new DeckNotesPane(_texts, 160, 320).Sized(DeckNotesPane.MarginProperty, m => new Thickness(m.SpacingLarge));
-        if (_state.Current is { } shown) pane.WithNavigation(_deck.IndexOf(shown), _deck.Slides.Count, _host.GoToSlide);
-        var notes = pane.Box;
-        notes.Text = _state.Current?.Notes ?? string.Empty;
-        notes.LostFocus += (_, _) =>
+        var pane = new DeckNotesPane(_texts, notesServices, 160, 320).Sized(DeckNotesPane.MarginProperty, m => new Thickness(m.SpacingLarge));
+        _modeNotesSlide = _state.Current;
+        if (_state.Current is { } shown)
         {
-            if (_state.Current is { } slide) _actions.SetNotes(slide, notes.Text ?? string.Empty);
+            pane.WithNavigation(_deck.IndexOf(shown), _deck.Slides.Count, _host.GoToSlide);
+            pane.Load(shown, _deck.ThemeOf(shown));
+        }
+        pane.Box.LostFocus += (_, _) =>
+        {
+            if (_modeNotesSlide is { } slide && _deck.Slides.Contains(slide)) _actions.SetNotes(slide, pane.Field.Text);
         };
-        _modeNotes = notes;
+        _modeNotes = pane;
 
         var grid = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
         Grid.SetRow(canvas, 0);
@@ -140,7 +156,14 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
             e.Handled = true;
         }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         editor.AddHandler(TextBox.CuttingToClipboardEvent, (_, _) => DetachCutBlocks(editor), Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
-        editor.TextChanged += (_, _) => ReattachCutBlocks(editor.Text ?? string.Empty);
+        editor.TextChanged += (_, _) =>
+        {
+            ReattachCutBlocks(editor.Text ?? string.Empty);
+            if (editor.IsKeyboardFocusWithin) _outlinePause.Restart(() =>
+            {
+                if (ReferenceEquals(_outlineEditor, editor) && TopLevel.GetTopLevel(editor) is not null) ApplyOutline(editor.Text ?? string.Empty);
+            });
+        };
         editor.PropertyChanged += (_, e) =>
         {
             if (e.Property == TextBox.CaretIndexProperty && editor.IsKeyboardFocusWithin) FollowOutlineCaret(editor);

@@ -85,6 +85,8 @@ public sealed record SheetProtection
 
     public bool AllowEditScenarios { get; init; }
 
+    public IReadOnlyList<AllowedEditRange> AllowedRanges { get; init; } = [];
+
     public bool PermitsColumnFormat => !IsEnabled || AllowFormatColumns;
 
     public bool PermitsRowFormat => !IsEnabled || AllowFormatRows;
@@ -97,4 +99,19 @@ public sealed record SheetProtection
         PasswordHash is null || (password is not null && PasswordKey.Parse(PasswordHash).Matches(password));
 
     public static readonly SheetProtection None = new();
+}
+
+public sealed record AllowedEditRange(string Title, IReadOnlyList<Addressing.CellRange> Ranges, string? PasswordHash = null)
+{
+    public bool Contains(Addressing.CellAddress address) => Ranges.Any(range => range.Contains(address));
+
+    public bool Covers(Addressing.CellRange range) => Ranges.Any(own => own.Contains(range.Start) && own.Contains(range.End));
+
+    public bool Accepts(string? password) =>
+        PasswordHash is null || (password is not null && PasswordKey.Parse(PasswordHash).Matches(password));
+
+    public bool Equals(AllowedEditRange? other) =>
+        other is not null && Title == other.Title && PasswordHash == other.PasswordHash && Ranges.SequenceEqual(other.Ranges);
+
+    public override int GetHashCode() => HashCode.Combine(Title, PasswordHash, Ranges.Count);
 }

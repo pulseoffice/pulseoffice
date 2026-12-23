@@ -12,7 +12,7 @@ namespace PulseOffice.Agent.Tests;
 
 public sealed class AgentServerDrainTests : IDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "pulse-agent-drain-" + Guid.NewGuid().ToString("N"));
+    private readonly string _folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulse-agent-drain-" + Guid.NewGuid().ToString("N"));
     private readonly HttpClient _http = new();
 
     public void Dispose()

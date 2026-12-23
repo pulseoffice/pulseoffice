@@ -22,7 +22,7 @@ namespace PulseOffice.Desktop.Tests;
 public sealed class VersionComparisonTests : IDisposable
 {
     private readonly UiThreadSession _session;
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "pulseoffice-versions-" + Guid.NewGuid().ToString("N"));
+    private readonly string _folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-versions-" + Guid.NewGuid().ToString("N"));
 
     public VersionComparisonTests(HeadlessDesktopSession headless)
     {

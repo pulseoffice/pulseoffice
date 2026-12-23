@@ -11,7 +11,7 @@ namespace PulseOffice.Shell.Tests;
 public sealed class Round303DocumentWindowTests : IDisposable
 {
     private readonly string _directory =
-        Path.Combine(Path.GetTempPath(), "pulseoffice-round303-" + Guid.NewGuid().ToString("N"));
+        Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-round303-" + Guid.NewGuid().ToString("N"));
 
     private readonly NotificationCenter _notifications = new(TimeProvider.System);
     private readonly NotificationHistory _history = new(TimeProvider.System);

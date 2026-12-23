@@ -78,3 +78,16 @@ internal sealed class PptxSlideLinkResolver(ISlideTargetResolver targets)
         session.PendingSlideLinks.Clear();
     }
 }
+
+internal sealed class PptxPartRunLinks(OpenXmlPart part) : IDrawingRunLinks
+{
+    private readonly HyperlinkTargets _targets = new();
+
+    public string? Read(D.HyperlinkOnClick? link) =>
+        link?.Id?.Value is { Length: > 0 } relationship ? _targets.Of(part, relationship) : null;
+
+    public D.HyperlinkOnClick? Build(string target) =>
+        !target.StartsWith('#') && Uri.TryCreate(target, UriKind.RelativeOrAbsolute, out var uri)
+            ? new D.HyperlinkOnClick { Id = part.AddHyperlinkRelationship(uri, true).Id }
+            : null;
+}

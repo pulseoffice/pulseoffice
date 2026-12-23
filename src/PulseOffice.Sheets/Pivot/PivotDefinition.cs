@@ -145,6 +145,13 @@ public sealed record PivotDefinition
 
     public CellRange? OutputRange { get; init; }
 
+    public IReadOnlyList<string> ShownValueCaptions { get; init; } = [];
+
+    public string? ShownValuesCaption { get; init; }
+
+    public string ShownCaptionOf(PivotField field) =>
+        In(PivotArea.Value).ToList().IndexOf(field) is var index and >= 0 && index < ShownValueCaptions.Count ? ShownValueCaptions[index] : string.Empty;
+
     public IEnumerable<PivotField> In(PivotArea area) =>
         Fields.Where(f => f.Area == area).OrderBy(f => f.AreaOrder);
 

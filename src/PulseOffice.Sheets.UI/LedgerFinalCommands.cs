@@ -57,17 +57,17 @@ public sealed class LedgerFinalCommands(
         Command("ledger.format.tableStyles", "format/styles", ct => TableStylesAsync(ct)),
         Command("ledger.format.theme", "format/styles", ct => ThemeAsync(ct)),
 
-        Command("ledger.pivot.calculatedField", "data/pivot", ct => CalculatedFieldAsync(ct)) with { EnabledWhen = _ => HasPivot },
+        Command("ledger.pivot.calculatedField", "data/pivot", ct => CalculatedFieldAsync(ct)) with { EnabledWhen = _ => HasPivot, UnavailableReasonKeyWhen = _ => HasPivot ? null : "palette.unavailable.noPivot" },
         Command("ledger.pivot.delete", "data/pivot", _ =>
         {
             DeletePivot();
             return Task.CompletedTask;
-        }) with { EnabledWhen = _ => HasPivot },
+        }) with { EnabledWhen = _ => HasPivot, UnavailableReasonKeyWhen = _ => HasPivot ? null : "palette.unavailable.noPivot" },
         Command("ledger.pivot.chart", "data/pivot", _ =>
         {
             InsertPivotChart();
             return Task.CompletedTask;
-        }) with { EnabledWhen = _ => HasPivot },
+        }) with { EnabledWhen = _ => HasPivot, UnavailableReasonKeyWhen = _ => HasPivot ? null : "palette.unavailable.noPivot" },
 
         Command("ledger.object.enterGroup", "format/arrange", _ =>
         {

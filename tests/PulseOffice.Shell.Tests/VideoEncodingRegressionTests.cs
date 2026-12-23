@@ -130,7 +130,7 @@ public sealed class VideoEncodingRegressionTests
 
         var encoder = new VideoToolboxVideoEncoder();
         var frames = new ListVideoFrameSource([new VideoFrame(new byte[64 * 64 * 4], 500)], 64, 64);
-        var path = Path.Combine(Path.GetTempPath(), "pulseoffice-assente-" + Guid.NewGuid().ToString("N"), "video.mp4");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-assente-" + Guid.NewGuid().ToString("N"), "video.mp4");
 
         var result = await encoder.EncodeAsync(frames, 25, path, TestContext.Current.CancellationToken);
 
@@ -143,7 +143,7 @@ public sealed class VideoEncodingRegressionTests
         if (!OperatingSystem.IsMacOS()) return;
 
         var source = new TrackingFrameSource(40, 64, 64);
-        var path = Path.Combine(Path.GetTempPath(), "pulseoffice-video-" + Guid.NewGuid().ToString("N") + ".mp4");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-video-" + Guid.NewGuid().ToString("N") + ".mp4");
 
         try
         {
@@ -167,7 +167,7 @@ public sealed class VideoEncodingRegressionTests
 
         using var cancellation = new CancellationTokenSource();
         var source = new TrackingFrameSource(100, 64, 64, cancelAt: 5, cancellation);
-        var path = Path.Combine(Path.GetTempPath(), "pulseoffice-video-" + Guid.NewGuid().ToString("N") + ".mp4");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-video-" + Guid.NewGuid().ToString("N") + ".mp4");
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new VideoToolboxVideoEncoder().EncodeAsync(source, 25, path, cancellation.Token));
 
@@ -181,7 +181,7 @@ public sealed class VideoEncodingRegressionTests
         if (!OperatingSystem.IsMacOS()) return;
 
         var source = new TrackingFrameSource(10, 64, 64, failAt: 3);
-        var path = Path.Combine(Path.GetTempPath(), "pulseoffice-video-" + Guid.NewGuid().ToString("N") + ".mp4");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-video-" + Guid.NewGuid().ToString("N") + ".mp4");
 
         var result = await new VideoToolboxVideoEncoder().EncodeAsync(source, 25, path, TestContext.Current.CancellationToken);
 

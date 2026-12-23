@@ -1,6 +1,7 @@
 using System.Xml.Linq;
 using PulseOffice.Formats.Odf.TextCodecs;
 using PulseOffice.Presentations;
+using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Formats.Odf;
 
@@ -277,14 +278,16 @@ internal sealed class AnimationReader(OdfAnimationMapper animations) : OdpPageRe
     }
 }
 
-internal sealed class NotesReader(IOdfParagraphText paragraphText) : OdpPageReader
+internal sealed class NotesReader(IOdfParagraphReader paragraphs) : OdpPageReader
 {
     public override void Read(XElement page, SlideAssembly<string> assembly, OdpReadContext context)
     {
         if (page.Element(Presentation + "notes") is not { } notes) return;
-        var body = notes.Elements(Draw + "frame").FirstOrDefault(frame => (string?)frame.Attribute(Presentation + "class") == "notes") ?? notes;
-        var text = paragraphText.Read(body);
-        if (text.Trim().Length > 0) assembly.Slide.Notes = text;
+        var frame = notes.Elements(Draw + "frame").FirstOrDefault(candidate => (string?)candidate.Attribute(Presentation + "class") == "notes")
+            ?? notes.Elements(Draw + "frame").FirstOrDefault(candidate => candidate.Element(Draw + "text-box") is { } box && box.Value.Trim().Length > 0);
+        if (frame is null) return;
+        var text = new RichText(PlaceholderRole.Body, paragraphs.Read(frame, context.Styles.Text, context.Styles.Presentation.Levels(frame)));
+        if (!text.IsEmpty && text.PlainText.Trim().Length > 0) assembly.Slide.NotesText = text;
     }
 }
 

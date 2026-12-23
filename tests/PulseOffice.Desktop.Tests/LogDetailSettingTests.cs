@@ -37,7 +37,7 @@ public sealed class LogDetailSettingTests
     [Fact]
     public void The_startup_reader_finds_the_level_in_the_settings_file()
     {
-        var file = Path.Combine(Directory.CreateTempSubdirectory("pulseoffice-log-").FullName, "settings.json");
+        var file = Path.Combine(PulseOffice.Testing.TestTemp.CreateFolder("pulseoffice-log-").FullName, "settings.json");
         File.WriteAllText(file, """{ "diagnostics.logLevel": "debug" }""");
         try
         {

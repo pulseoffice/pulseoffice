@@ -12,7 +12,8 @@ public sealed class ShellAgentCommands(
     IAgentUiThread ui,
     IAgentOperationGate gate,
     ITextCatalog texts,
-    IAgentProtocolTexts protocol) : IAgentCommands
+    IAgentProtocolTexts protocol,
+    PulseOffice.UI.Controls.Services.IAutomationStartedCommands automation) : IAgentCommands
 {
     private readonly IReadOnlySet<string> _outsideHistory = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -26,7 +27,7 @@ public sealed class ShellAgentCommands(
             .Where(command => command.IsPresent(context))
             .Select(command => new AgentCommandInfo(
                 command.Id.Value, protocol.TitleOf(command), protocol.DescriptionOf(command), protocol.CategoryOf(command),
-                registry.CategoryKeyOf(command), command.Module, command.IsEnabled(context), command.OutsideHistory, command.RunsDocumentQueries)
+                registry.CategoryKeyOf(command), command.Module, command.IsEnabled(context), command.OutsideHistory, command.RunsDocumentQueries, command.ReachesOutsideDocument)
             {
                 InterfaceTitle = command.TitleOverride ?? texts[command.TitleKey],
             })
@@ -50,7 +51,9 @@ public sealed class ShellAgentCommands(
         CommandOutcome outcome;
         try
         {
-            outcome = await executor().ExecuteAsync(command, context, ct).ConfigureAwait(true);
+            var running = executor().ExecuteAsync(command, context, ct);
+            if (!MayChooseFiles(command)) _ = automation.Track(running);
+            outcome = await running.ConfigureAwait(true);
         }
         finally
         {
@@ -65,4 +68,7 @@ public sealed class ShellAgentCommands(
             _ => new AgentCommandRun(AgentCommandOutcome.Refused, outcome.Reason),
         };
     }
+
+    private bool MayChooseFiles(CommandDefinition command) =>
+        command.ReachesOutsideDocument || command.RunsDocumentQueries || registry.CategoryKeyOf(command) == "file";
 }

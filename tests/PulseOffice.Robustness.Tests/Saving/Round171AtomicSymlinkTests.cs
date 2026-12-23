@@ -5,7 +5,7 @@ namespace PulseOffice.Robustness.Tests.Saving;
 
 public sealed class Round171AtomicSymlinkTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulse-r171-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulse-r171-").FullName;
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 

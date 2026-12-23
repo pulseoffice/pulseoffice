@@ -24,6 +24,7 @@ public sealed class OdfProtectionMapper
 
     public void Write(Worksheet sheet, XElement table)
     {
+        WriteAllowedRanges(sheet, table);
         if (!sheet.Protection.IsEnabled) return;
 
         table.Add(new XAttribute(Namespaces.Table + "protected", "true"));
@@ -36,6 +37,33 @@ public sealed class OdfProtectionMapper
         foreach (var option in Options)
             if (option.Get(sheet.Protection)) options.Add(new XAttribute(Namespaces.Loext + option.Token, "true"));
         table.AddFirst(options);
+    }
+
+    private void WriteAllowedRanges(Worksheet sheet, XElement table)
+    {
+        if (sheet.Protection.AllowedRanges.Count == 0) return;
+        table.AddFirst(new XElement(Ours + "allowed-edit-ranges",
+            sheet.Protection.AllowedRanges.Select(range => new XElement(Ours + "allowed-edit-range",
+                new XAttribute(Ours + "title", range.Title),
+                new XAttribute(Ours + "ranges", string.Join(" ", range.Ranges.Select(cells => cells.ToString()))),
+                range.PasswordHash is { Length: > 0 } key ? new XAttribute(Ours + "key", key) : null))));
+    }
+
+    private void ReadAllowedRanges(XElement table, Worksheet sheet)
+    {
+        if (table.Element(Ours + "allowed-edit-ranges") is not { } list) return;
+        sheet.Protection = sheet.Protection with
+        {
+            AllowedRanges = [.. list.Elements(Ours + "allowed-edit-range")
+                .Select(element => new AllowedEditRange(
+                    (string?)element.Attribute(Ours + "title") ?? string.Empty,
+                    [.. ((string?)element.Attribute(Ours + "ranges") ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(text => Sheets.Addressing.CellRange.TryParseA1(text, out var cells) ? cells
+                            : Sheets.Addressing.CellAddress.TryParseA1(text, out var cell) ? new Sheets.Addressing.CellRange(cell, cell) : (Sheets.Addressing.CellRange?)null)
+                        .OfType<Sheets.Addressing.CellRange>()],
+                    (string?)element.Attribute(Ours + "key")))
+                .Where(range => range.Ranges.Count > 0)],
+        };
     }
 
     private sealed record ProtectionOption(string Token, Func<SheetProtection, bool> Get, Func<SheetProtection, bool, SheetProtection> Set);
@@ -61,6 +89,7 @@ public sealed class OdfProtectionMapper
 
     public void Read(XElement table, Worksheet sheet)
     {
+        ReadAllowedRanges(table, sheet);
         if ((string?)table.Attribute(Namespaces.Table + "protected") != "true") return;
 
         var protection = sheet.Protection with

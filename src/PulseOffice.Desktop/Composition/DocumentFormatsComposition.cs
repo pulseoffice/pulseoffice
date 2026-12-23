@@ -96,6 +96,7 @@ internal static class DocumentFormatsComposition
         services.AddSingleton<PulseOffice.UI.Controls.Printing.IPageImageCapture, PulseOffice.UI.Controls.Printing.PageImageCapture>();
         services.AddSingleton<IDocumentFormatFamily, DocumentFormatFamily>();
         services.AddSingleton<IDefaultSaveFormat, SettingsDefaultSaveFormat>();
+        services.AddSingleton<IKeptSaveFormats, KeptSaveFormats>();
         services.AddSingleton<ISaveFormatPrompt, SaveFormatPrompt>();
         services.AddSingleton<PathExecutableLocator>();
         services.AddSingleton<IExecutableLocator>(s => s.GetRequiredService<PathExecutableLocator>());
@@ -103,7 +104,8 @@ internal static class DocumentFormatsComposition
         services.AddSingleton<IPortalFileChooser>(s => s.GetRequiredService<IHostSystem>().IsLinux
             ? new PulseOffice.Platform.Linux.XdgPortalFileChooser(new PortalRequestNaming())
             : new NoPortalFileChooser());
-        services.AddSingleton<IFileDialogService>(s => new PulseOffice.UI.Controls.Services.ReportingFileDialogService(
+        services.AddSingleton<PulseOffice.UI.Controls.Services.IAutomationStartedCommands, PulseOffice.UI.Controls.Services.AutomationStartedCommands>();
+        services.AddSingleton<IFileDialogService>(s => new PulseOffice.UI.Controls.Services.AutomationGuardedFileDialogService(new PulseOffice.UI.Controls.Services.ReportingFileDialogService(
             new PulseOffice.UI.Controls.Services.LocalizedFileDialogService(
                 new SaveTargetDialogService(
                     new PulseOffice.UI.Controls.Services.LockingFileDialogService(
@@ -121,7 +123,10 @@ internal static class DocumentFormatsComposition
                 s.GetRequiredService<PulseOffice.UI.Controls.Services.IFileTypeNames>()),
             s.GetRequiredService<PulseOffice.UI.Controls.Services.IStatusBarService>(),
             s.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
-            s.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PulseOffice.UI.Controls.Services.ReportingFileDialogService>>()));
+            s.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PulseOffice.UI.Controls.Services.ReportingFileDialogService>>()),
+            s.GetRequiredService<PulseOffice.UI.Controls.Services.IAutomationStartedCommands>(),
+            s.GetRequiredService<PulseOffice.UI.Controls.Services.IStatusBarService>(),
+            s.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
         services.AddSingleton<PulseOffice.UI.Controls.Services.IInterfaceLock, PulseOffice.UI.Controls.Services.InterfaceLock>();
         services.AddSingleton<PulseOffice.Shell.IDocumentLoadStageWeights, PulseOffice.Shell.DocumentLoadStageWeights>();
         services.AddSingleton<PulseOffice.Shell.IDocumentLoadingSurfaces, PulseOffice.Shell.DocumentLoadingSurfaces>();

@@ -7,7 +7,7 @@ public sealed class FileErrorTextsTests
 {
     private readonly FileErrorTexts _texts = new(new FileFailureClassifier(), new TextCatalog(UiLanguage.English));
 
-    private static string Folder => Path.Combine(Path.GetTempPath(), "locked");
+    private static string Folder => Path.Combine(PulseOffice.Testing.TestTemp.Root, "locked");
 
     private static string File => Path.Combine(Folder, "budget.ods");
 

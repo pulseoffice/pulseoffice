@@ -22,11 +22,15 @@ public interface IScriptExecutionPermissions
 {
     ScriptPermissions Current { get; }
 
+    ScriptLanguage? Language { get; }
+
     CancellationToken Cancellation { get; }
 
     IDisposable Enter(ScriptPermissions permissions);
 
     IDisposable Enter(ScriptPermissions permissions, CancellationToken cancellation);
+
+    IDisposable Enter(ScriptPermissions permissions, CancellationToken cancellation, ScriptLanguage language);
 
     void Demand(ScriptCapability capability);
 }
@@ -39,13 +43,21 @@ public sealed class ScriptExecutionPermissions : IScriptExecutionPermissions
 
     public CancellationToken Cancellation => _current.Value?.Cancellation ?? CancellationToken.None;
 
+    public ScriptLanguage? Language => _current.Value?.Language;
+
     public IDisposable Enter(ScriptPermissions permissions) => Enter(permissions, Cancellation);
 
-    public IDisposable Enter(ScriptPermissions permissions, CancellationToken cancellation)
+    public IDisposable Enter(ScriptPermissions permissions, CancellationToken cancellation) =>
+        Enter(permissions, cancellation, _current.Value?.Language);
+
+    public IDisposable Enter(ScriptPermissions permissions, CancellationToken cancellation, ScriptLanguage language) =>
+        Enter(permissions, cancellation, (ScriptLanguage?)language);
+
+    private IDisposable Enter(ScriptPermissions permissions, CancellationToken cancellation, ScriptLanguage? language)
     {
         ArgumentNullException.ThrowIfNull(permissions);
         var previous = _current.Value;
-        _current.Value = new RunScope(permissions, cancellation);
+        _current.Value = new RunScope(permissions, cancellation, language);
         return new Scope(this, previous);
     }
 
@@ -65,7 +77,7 @@ public sealed class ScriptExecutionPermissions : IScriptExecutionPermissions
         if (!allowed) throw new ScriptPermissionException(capability);
     }
 
-    private sealed record RunScope(ScriptPermissions Permissions, CancellationToken Cancellation);
+    private sealed record RunScope(ScriptPermissions Permissions, CancellationToken Cancellation, ScriptLanguage? Language);
 
     private sealed class Scope(ScriptExecutionPermissions owner, RunScope? previous) : IDisposable
     {

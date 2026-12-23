@@ -64,12 +64,13 @@ public sealed class BarPlot : ChartPlotBase
         var columns = Enumerable.Range(0, data.Series.Count).Where(series => !frame.Definition.IsLineSeries(series, data.Series.Count)).ToList();
         var lines = Enumerable.Range(0, data.Series.Count).Where(series => frame.Definition.IsLineSeries(series, data.Series.Count));
 
+        var order = PrimaryFirst(frame, columns);
         for (var index = 0; index < categories.Count; index++)
-            for (var slot = 0; slot < columns.Count; slot++)
+            foreach (var series in order)
             {
-                var series = columns[slot];
                 if (!IsPlotted(data.Series[series], index) || Value(data.Series[series], index) == 0) continue;
-                var (start, width) = categories.Slot(index, slot, columns.Count);
+                var (place, count) = AxisGroupSlot(frame, columns, series, secondary is not null);
+                var (start, width) = categories.Slot(index, place, count);
                 var own = ScaleOf(frame, series, scale, secondary);
                 frame.Context.FillRectangle(PointBrush(frame.Definition, data, series, index), Rectangle(false, start, width, Baseline(frame, series, own, secondary), own.Position(Value(data.Series[series], index))));
             }
@@ -121,11 +122,13 @@ public sealed class BarPlot : ChartPlotBase
         var secondary = Secondary(frame, data, horizontal);
         var categories = Categories(frame, data, horizontal);
 
+        var order = PrimaryFirst(frame, Enumerable.Range(0, data.Series.Count));
         for (var index = 0; index < categories.Count; index++)
-            for (var series = 0; series < data.Series.Count; series++)
+            foreach (var series in order)
             {
                 if (!IsPlotted(data.Series[series], index) || Value(data.Series[series], index) == 0) continue;
-                var (start, width) = categories.Slot(index, series, data.Series.Count);
+                var (place, count) = AxisGroupSlot(frame, Enumerable.Range(0, data.Series.Count).ToList(), series, secondary is not null);
+                var (start, width) = categories.Slot(index, place, count);
                 var own = ScaleOf(frame, series, scale, secondary);
                 var position = own.Position(Value(data.Series[series], index));
 
@@ -133,6 +136,17 @@ public sealed class BarPlot : ChartPlotBase
                     PointBrush(frame.Definition, data, series, index),
                     Rectangle(horizontal, start, width, Baseline(frame, series, own, secondary), position));
             }
+    }
+
+    private List<int> PrimaryFirst(ChartFrame frame, IEnumerable<int> series) =>
+        [.. series.OrderBy(index => frame.Definition.SeriesFormat(index).SecondaryAxis)];
+
+    private (int Slot, int Count) AxisGroupSlot(ChartFrame frame, IReadOnlyList<int> columns, int series, bool split)
+    {
+        if (!split) return (columns.ToList().IndexOf(series), columns.Count);
+        var onSecondary = frame.Definition.SeriesFormat(series).SecondaryAxis;
+        var group = columns.Where(column => frame.Definition.SeriesFormat(column).SecondaryAxis == onSecondary).ToList();
+        return (group.IndexOf(series), group.Count);
     }
 
     private void DrawStacked(ChartFrame frame, ChartData data, bool horizontal)
@@ -225,7 +239,8 @@ public sealed class BarPlot : ChartPlotBase
                     continue;
                 }
 
-                var (start, width) = categories.Slot(index, slot, columns.Count);
+                var (place, count) = AxisGroupSlot(frame, columns, series, secondary is not null);
+                var (start, width) = categories.Slot(index, place, count);
                 var own = ScaleOf(frame, series, scale, secondary);
                 var value = Value(data.Series[series], index);
                 var along = own.Position(value);

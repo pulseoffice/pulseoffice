@@ -47,11 +47,12 @@ public sealed class InlineTextEditor : Decorator, IInlineImeSurface
         Child = box;
         Cursor = new Cursor(StandardCursorType.Ibeam);
 
-        _blink = new DispatcherTimer(TimeSpan.FromMilliseconds(530), DispatcherPriority.Render, (_, _) =>
+        _blink = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(530) };
+        _blink.Tick += (_, _) =>
         {
             _caretShown = !_caretShown;
             InvalidateVisual();
-        });
+        };
 
         box.PropertyChanged += (_, e) =>
         {

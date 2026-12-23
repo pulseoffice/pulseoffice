@@ -5,7 +5,7 @@ namespace PulseOffice.Remote.Tests;
 
 public sealed class ConnectionDirectoryRound29Tests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulse-remote-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulse-remote-").FullName;
 
     [Fact]
     public void ACorruptConnectionsFileKeepsOnlyWellFormedEntries()

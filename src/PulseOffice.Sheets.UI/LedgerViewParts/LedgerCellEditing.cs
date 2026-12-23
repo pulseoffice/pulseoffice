@@ -371,6 +371,11 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         _grid.EnsureVisible(_selection.Active);
 
         var sheet = _workbook.Sheets[_grid.SheetIndex];
+        if (_writer.IsLocked(sheet, _selection.Active) && sheet.PasswordRangeAt(_selection.Active) is { } guarded)
+        {
+            _status.Report(_texts.Format("status.protection.rangePassword", guarded.Title), NotificationSeverity.Warning, LedgerRemedies.UnlockRange);
+            return;
+        }
         if (_writer.IsLocked(sheet, _selection.Active))
         {
             _status.Report(_texts["status.protection.locked"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);

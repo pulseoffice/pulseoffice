@@ -24,7 +24,17 @@ public sealed class DocxProtectionCodec
             Enforcement = OnOffValue.FromBoolean(true),
         };
         var wordKey = protection.IsActive ? protection.Key?.ForWord : document.Changes.WordProtectionKey;
-        if (wordKey is { } key)
+        if (wordKey is { IsLegacyWord: true } legacy)
+        {
+            element.CryptographicProviderType = W.CryptProviderValues.RsaFull;
+            element.CryptographicAlgorithmClass = W.CryptAlgorithmClassValues.Hash;
+            element.CryptographicAlgorithmType = W.CryptAlgorithmValues.TypeAny;
+            element.CryptographicAlgorithmSid = LegacySid(legacy.Algorithm[ProtectionKey.LegacyPrefix.Length..]);
+            element.CryptographicSpinCount = (uint)Math.Max(0, legacy.SpinCount);
+            element.Hash = Convert.ToBase64String(legacy.Hash);
+            element.Salt = Convert.ToBase64String(legacy.Salt);
+        }
+        else if (wordKey is { } key)
         {
             element.AlgorithmName = key.Algorithm;
             element.HashValue = Convert.ToBase64String(key.Hash);
@@ -59,7 +69,42 @@ public sealed class DocxProtectionCodec
                 key = null;
             }
         }
+        key ??= LegacyKey(element);
         document.Protection = new DocumentProtection(restriction, key);
         if (restriction == DocumentRestriction.TrackedChanges) document.Changes.IsRecording = true;
     }
+
+    private static ProtectionKey? LegacyKey(W.DocumentProtection element)
+    {
+        if (element.Hash?.Value is not { Length: > 0 } hash || LegacyAlgorithm(element.CryptographicAlgorithmSid?.Value ?? 4) is not { } algorithm) return null;
+        try
+        {
+            return new ProtectionKey(ProtectionKey.LegacyPrefix + algorithm, Convert.FromBase64String(hash))
+            {
+                Salt = element.Salt?.Value is { Length: > 0 } salt ? Convert.FromBase64String(salt) : [],
+                SpinCount = element.CryptographicSpinCount?.Value is { } spin ? (int)Math.Min(spin, int.MaxValue) : 0,
+            };
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+
+    private static string? LegacyAlgorithm(int sid) => sid switch
+    {
+        4 => "SHA-1",
+        12 => "SHA-256",
+        13 => "SHA-384",
+        14 => "SHA-512",
+        _ => null,
+    };
+
+    private static int LegacySid(string algorithm) => algorithm switch
+    {
+        "SHA-256" => 12,
+        "SHA-384" => 13,
+        "SHA-512" => 14,
+        _ => 4,
+    };
 }

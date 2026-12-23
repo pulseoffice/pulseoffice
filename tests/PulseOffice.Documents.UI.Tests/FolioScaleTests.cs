@@ -28,7 +28,7 @@ public sealed class FolioScaleTests
     };
 
     private static void Record(string line) =>
-        File.AppendAllText(Path.Combine(Path.GetTempPath(), "pulseoffice-folio-scale.txt"), $"{DateTimeOffset.Now:O} {line}\n");
+        File.AppendAllText(Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-folio-scale.txt"), $"{DateTimeOffset.Now:O} {line}\n");
 
     [Fact]
     public Task TwoThousandParagraphsBuildAndExportInBoundedTime() => FolioScene.RunAsync(() =>

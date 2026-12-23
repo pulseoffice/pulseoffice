@@ -17,7 +17,7 @@ namespace PulseOffice.Desktop.Tests;
 public sealed class ChromeCostTests : IDisposable
 {
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-chrome-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-chrome-" + Guid.NewGuid().ToString("N"));
 
     public ChromeCostTests(HeadlessDesktopSession headless)
     {
@@ -32,7 +32,7 @@ public sealed class ChromeCostTests : IDisposable
     }
 
     private static void Record(string line) =>
-        File.AppendAllText(Path.Combine(Path.GetTempPath(), "pulseoffice-chrome-cost.txt"), $"{DateTimeOffset.Now:O} {line}\n");
+        File.AppendAllText(Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-chrome-cost.txt"), $"{DateTimeOffset.Now:O} {line}\n");
 
     [Theory]
     [InlineData(ModuleKind.Documents, SelectionKind.TextCaret)]

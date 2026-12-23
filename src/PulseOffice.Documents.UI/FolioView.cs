@@ -37,7 +37,8 @@ public sealed record FolioViewServices(
     IFolioEditingKeys EditingKeys,
     IFolioRegionEntry Regions,
     PulseOffice.Shell.ICommandRecorder? Recorder = null,
-    IFolioObjectActivation? Activation = null);
+    IFolioObjectActivation? Activation = null,
+    PulseOffice.UI.Commands.IGuardedEdits? Edits = null);
 
 public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, IDocumentFocusTarget, ITextEditingTarget, IInlineImeSurface, IActiveContextClaim, PulseOffice.UI.Controls.Services.IDropPointTarget
 {
@@ -70,7 +71,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
             .Themed(FolioCanvas.DeskProperty, Palette.Keys.Canvas);
         _canvas.Bind(FolioCanvas.AccentProperty, _canvas.GetResourceObservable("PulseAccent"));
         scroll.Content = _canvas;
-        _tableEdges = new PulseOffice.Documents.UI.Canvas.FolioTableEdges(editor, _canvas, new PulseOffice.UI.Controls.Tables.TableEdgeChrome(services.Canvas.Texts));
+        _tableEdges = new PulseOffice.Documents.UI.Canvas.FolioTableEdges(editor, _canvas, new PulseOffice.UI.Controls.Tables.TableEdgeChrome(services.Canvas.Texts), services.Edits);
         _tableEdges.Attach();
         Avalonia.Automation.AutomationProperties.SetName(_sink, services.Canvas.Texts["folio.surface.name"]);
         _sink.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;

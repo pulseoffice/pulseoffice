@@ -10,7 +10,7 @@ public sealed class MacroFolderHostSystemTests
     [InlineData(HostSystemKind.Linux, false)]
     public void A_folder_differing_only_in_letter_case_is_inside_only_where_paths_ignore_case(HostSystemKind kind, bool accepted)
     {
-        var root = Path.Combine(Path.GetTempPath(), "pulse-macro-case-" + Guid.NewGuid().ToString("N"), "Macros");
+        var root = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulse-macro-case-" + Guid.NewGuid().ToString("N"), "Macros");
         var folder = new MacroFileFolder(root, new FixedHostSystem(kind));
         var other = Path.Combine(Path.GetDirectoryName(root)!, "MACROS", "note.txt");
 

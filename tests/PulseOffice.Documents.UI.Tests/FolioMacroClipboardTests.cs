@@ -49,7 +49,7 @@ public sealed class FolioMacroClipboardTests
             DispatchProxy.Create<IStatusBarService, BrokenExchange>(),
             new PulseOffice.Localization.TextCatalog(),
             Microsoft.Extensions.Logging.Abstractions.NullLogger<ScriptClipboardOperations>.Instance);
-        var facade = new AppFacade(new DirectDispatcher(), null!, null!, new FolioScriptHost(exchange, operations), null!, PulseOffice.Foundation.Modules.ModuleKind.Documents);
+        var facade = new AppFacade(new DirectDispatcher(), null!, null!, new FolioScriptHost(exchange, operations), null!, PulseOffice.Foundation.Modules.ModuleKind.Documents, null!);
 
         facade.Paste();
 

@@ -8,7 +8,7 @@ namespace PulseOffice.Shell.Tests;
 public sealed class Round174RecoveryOwnershipTests : IDisposable
 {
     private readonly string _directory =
-        Path.Combine(Path.GetTempPath(), "pulseoffice-recovery-174-" + Guid.NewGuid().ToString("N"));
+        Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-recovery-174-" + Guid.NewGuid().ToString("N"));
 
     private sealed class TextProvider : IDocumentSnapshotProvider
     {

@@ -15,7 +15,7 @@ namespace PulseOffice.Shell.Tests;
 
 public sealed class ModuleDocumentServiceTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulseoffice-servizio-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulseoffice-servizio-").FullName;
     private readonly Recents _recents = new();
     private readonly Dialogs _dialogs = new();
     private readonly DocumentWorkspace _workspace = new();

@@ -117,6 +117,10 @@ The rules below apply to every build and test run, by hand or by agents:
 - **Build with few nodes and no resident servers**: `-m:2`, `-nodeReuse:false` and `MSBUILDDISABLENODEREUSE=1` (no
   MSBuild worker processes left behind), `-p:UseSharedCompilation=false` (no VBCSCompiler server holding 1–2 GB), and
   `dotnet build-server shutdown` after the build.
+- **Test temporary files** (2026-12-23): tests create temporary files and folders only through `tests/Shared/TestTemp.cs`
+  (`TestTemp.Root`, `TestTemp.CreateFolder`, `TempFolder`): one `pulse-test-<pid>-…` folder under `$TMPDIR` per test
+  process, removed when the process ends or, after a kill, at the next start. `Round373TestTemporaryFolderRuleTests`
+  forbids the raw temporary-folder calls elsewhere in `tests/`.
 - **Test processes use the workstation GC and give memory back**: `DOTNET_gcServer=0`, `DOTNET_GCConserveMemory=7`,
   `DOTNET_TieredPGO=0`.
 - **Direct tests are manual only** (user rule, 2026-11-28): `./pulse-cmd.py direct generate` and `./pulse-cmd.py direct
@@ -696,6 +700,10 @@ native macOS menu, modal service, settings schema.
    **Cleanup after each cycle** (user rule, 2026-12-23): as soon as the GitHub workflow started by the cycle's push to
    `main` is running, the agents' build and temporary folders of that cycle (their worktrees once merged, with `bin` and
    `obj`, and their folders under `/var/tmp`) are deleted: the published build comes from the workflow, not from them.
+   **Study the code first** (user rule, 2026-12-23): every agent brief says so explicitly. Fixing agents read the code
+   around a defect thoroughly (callers, related types, shared components, earlier rounds that touched it) before changing
+   anything; audit agents search the code in depth before calling something a problem, so that what they report is a
+   real defect with its verified cause, not a guess.
 2-bis. **Restructure instead of patching**: if a change requires redoing the
    structure, it is redone. A sequence of minimal patches on a structure that no longer holds
    produces unmaintainable code precisely while the project grows.

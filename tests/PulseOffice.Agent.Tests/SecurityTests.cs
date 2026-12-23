@@ -9,7 +9,7 @@ namespace PulseOffice.Agent.Tests;
 
 public sealed class SecurityTests : IDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "pulse-agent-" + Guid.NewGuid().ToString("N"));
+    private readonly string _folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulse-agent-" + Guid.NewGuid().ToString("N"));
     private readonly PulseOffice.Platform.IPrivateFiles _files = new PulseOffice.Platform.PrivateFilesFactory().Create();
 
     public void Dispose()
@@ -117,7 +117,7 @@ public sealed class SecurityTests : IDisposable
     [InlineData("folio.image.externalEdit")]
     public void Deck_commands_that_read_files_or_launch_an_editor_need_the_files_level(string id)
     {
-        var command = new AgentCommandInfo(id, id, null, "Insert", "insert", ModuleKind.Presentations, true);
+        var command = new AgentCommandInfo(id, id, null, "Insert", "insert", ModuleKind.Presentations, true, ReachesOutsideDocument: true);
 
         Assert.Equal(AgentAccessLevel.Files, new AgentCommandPolicy().AccessOf(command));
     }
@@ -154,7 +154,7 @@ public sealed class SecurityTests : IDisposable
     [InlineData("folio.tools.updateLinks")]
     public void I_comandi_che_leggono_database_rete_o_file_esterni_chiedono_il_livello_file(string id)
     {
-        var command = new AgentCommandInfo(id, id, null, "Data", "data", ModuleKind.Sheets, true);
+        var command = new AgentCommandInfo(id, id, null, "Data", "data", ModuleKind.Sheets, true, ReachesOutsideDocument: true);
         Assert.Equal(AgentAccessLevel.Files, new AgentCommandPolicy().AccessOf(command));
     }
 

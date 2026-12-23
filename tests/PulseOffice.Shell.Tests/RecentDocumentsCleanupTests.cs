@@ -7,7 +7,7 @@ namespace PulseOffice.Shell.Tests;
 public class RecentDocumentsCleanupTests : IDisposable
 {
     private readonly string _directory =
-        Path.Combine(Path.GetTempPath(), "pulseoffice-recent-" + Guid.NewGuid().ToString("N"));
+        Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-recent-" + Guid.NewGuid().ToString("N"));
 
     [Fact]
     public void UnaScritturaFallitaNonLasciaIlFileTemporaneo()

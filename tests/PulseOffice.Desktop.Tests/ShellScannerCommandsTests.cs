@@ -16,13 +16,13 @@ namespace PulseOffice.Desktop.Tests;
 [Collection(HeadlessDesktopCollection.Name)]
 public sealed class ShellScannerCommandsTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulseoffice-scan-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulseoffice-scan-").FullName;
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
     private sealed class Folders(string root) : ITemporaryFiles
     {
-        public string NewFolder(string prefix) => Directory.CreateTempSubdirectory(Path.Combine(root, prefix)[(root.Length + 1)..]).FullName;
+        public string NewFolder(string prefix) => PulseOffice.Testing.TestTemp.CreateFolder(Path.Combine(root, prefix)[(root.Length + 1)..]).FullName;
     }
 
     private sealed class Scanner(Action during) : IScannerService, IScannerServiceProvider

@@ -182,7 +182,8 @@ public sealed class AppFacade(
     IStatusBarService status,
     IScriptHost host,
     IScriptCommands commands,
-    PulseOffice.Foundation.Modules.ModuleKind module) : ScriptFacade(dispatcher)
+    PulseOffice.Foundation.Modules.ModuleKind module,
+    IScriptValueText values) : ScriptFacade(dispatcher)
 {
     public string Name => "PulseOffice";
 
@@ -193,10 +194,10 @@ public sealed class AppFacade(
     public string Version =>
         typeof(AppFacade).Assembly.GetName().Version?.ToString() ?? "0.0";
 
-    public void Log(object? message) => output.Write(Render(message));
+    public void Log(object? message) => output.Write(values.Of(message));
 
     public void Status(object? message) =>
-        Show(() => status.Report(Render(message)));
+        Show(() => status.Report(values.Of(message)));
 
     public bool HasClipboard => Read(() => host.HasClipboard);
 
@@ -209,13 +210,4 @@ public sealed class AppFacade(
     public void PasteValues() => Complete(host.PasteValues);
 
     public bool Run(string command) => Read(() => commands.Run(module, command));
-
-    private string Render(object? message) => message switch
-    {
-        null => string.Empty,
-        double number => number.ToString("0.############", CultureInfo.CurrentCulture),
-        System.Collections.IEnumerable list and not string =>
-            string.Join(", ", list.Cast<object?>().Select(Render)),
-        _ => message.ToString() ?? string.Empty,
-    };
 }

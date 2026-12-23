@@ -158,7 +158,12 @@ internal sealed class XlsxWriteContext(Book workbook, XlsxStyleMapper styles, Xl
     private readonly PulseOffice.Sheets.Engine.Operations.TableReferenceFlattening _tableReferences = new();
 
     public string Formula(string formula, int sheetIndex, CellAddress address) =>
-        _tableReferences.Flatten(formula, workbook, new SheetCell(sheetIndex, address), Tables.Writes);
+        ExternalLinks.Indexed(_tableReferences.Flatten(formula, workbook, new SheetCell(sheetIndex, address), Tables.Writes), ExternalPlan);
+
+    public XlsxExternalLinks ExternalLinks { get; } = new();
+
+    public XlsxExternalPlan ExternalPlan => _externalPlan ??= ExternalLinks.Plan(workbook);
+    private XlsxExternalPlan? _externalPlan;
     private readonly XlsxDateEpochs _epochs = new();
     private readonly XlsxCalendarCells _calendar = new(workbook);
 

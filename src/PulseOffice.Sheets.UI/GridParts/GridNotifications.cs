@@ -29,6 +29,8 @@ internal sealed class GridNotifications(object sender)
 
     public event EventHandler<SheetGridView.PageBreakMove>? PageBreakMoved;
 
+    public event EventHandler<SheetGridView.PrintAreaResize>? PrintAreaResized;
+
     public event EventHandler<SlicerRequest>? SlicerRequested;
 
     public event EventHandler<CellAddress>? NoteEditRequested;
@@ -80,6 +82,8 @@ internal sealed class GridNotifications(object sender)
     public void NoteBox(SheetGridView.NoteBoxChange change) => NoteBoxChanged?.Invoke(sender, change);
 
     public void PageBreak(SheetGridView.PageBreakMove move) => PageBreakMoved?.Invoke(sender, move);
+
+    public void PrintAreaResize(SheetGridView.PrintAreaResize resize) => PrintAreaResized?.Invoke(sender, resize);
 
     public void NoteEdit(CellAddress address) => NoteEditRequested?.Invoke(sender, address);
 }

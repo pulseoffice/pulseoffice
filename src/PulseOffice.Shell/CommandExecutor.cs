@@ -91,9 +91,9 @@ public sealed class CommandExecutor(
             return new CommandOutcome(CommandOutcomeKind.Refused, string.Join(" ", refusals.Select(notification => notification.Message).Distinct()), messages);
         }
 
-        if (IsRepeatable(command) && Changed(target, startPoint))
+        if (Changed(target, startPoint))
         {
-            LastRepeatable = command;
+            if (IsRepeatable(command)) LastRepeatable = command;
             recorder.Note(command, place);
         }
 

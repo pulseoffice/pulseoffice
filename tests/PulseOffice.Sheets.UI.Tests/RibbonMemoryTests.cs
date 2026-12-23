@@ -8,7 +8,7 @@ public class RibbonMemoryTests
     [Fact]
     public void ChoicesSurviveANewInstance()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"ribbon-{Guid.NewGuid():N}.json");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"ribbon-{Guid.NewGuid():N}.json");
         try
         {
             var first = new RibbonMemory(path);
@@ -32,7 +32,7 @@ public class RibbonMemoryTests
     [Fact]
     public void AnUnreadableFileFallsBackToDefaults()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"ribbon-{Guid.NewGuid():N}.json");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"ribbon-{Guid.NewGuid():N}.json");
         try
         {
             File.WriteAllText(path, "{ rotto");

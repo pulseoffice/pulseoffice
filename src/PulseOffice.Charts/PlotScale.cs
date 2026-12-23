@@ -130,7 +130,7 @@ public sealed record CategoryScale(int Count, double From, double To, bool Rever
         if (seriesCount <= 0) return (Start(index), Width);
 
         var inner = Width / (seriesCount + 0.5);
-        var padding = inner / 4;
+        var padding = (Width - inner * seriesCount) / 2 + inner * 0.05;
 
         return (Start(index) + padding + inner * series, inner * 0.9);
     }

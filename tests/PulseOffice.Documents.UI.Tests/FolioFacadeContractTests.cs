@@ -443,7 +443,7 @@ public sealed class FolioFacadeContractTests
         },
         ["InsertImage"] = f =>
         {
-            var folder = Path.Combine(Path.GetTempPath(), "pulseoffice-folio-facade-" + Guid.NewGuid().ToString("N"));
+            var folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-folio-facade-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             var path = Path.Combine(folder, "dot.png");
             File.WriteAllBytes(path, Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="));
@@ -573,7 +573,7 @@ public sealed class FolioFacadeContractTests
 
     private static string TempFile(string name, byte[] content)
     {
-        var folder = Path.Combine(Path.GetTempPath(), "pulseoffice-folio-facade-" + Guid.NewGuid().ToString("N"));
+        var folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-folio-facade-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, name);
         File.WriteAllBytes(path, content);

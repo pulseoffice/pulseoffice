@@ -456,7 +456,7 @@ public sealed class DeclaredEncodingTextTests
     [Fact]
     public void UnFileDichiaratoLatin1SiLeggeConGliAccenti()
     {
-        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".dat");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, Guid.NewGuid() + ".dat");
 
         try
         {

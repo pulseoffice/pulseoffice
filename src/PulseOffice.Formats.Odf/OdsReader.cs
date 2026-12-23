@@ -121,6 +121,7 @@ public sealed class OdsReader
         if (macroMapper.BasicLoss(package) is { } basicLoss) diagnostics.Add(basicLoss);
         new OdfVersionMapper().Read(package, workbook.Versions);
         _names.Read(content, workbook);
+        new OdfExternalBookMapper().Read(content, workbook);
         new OdsViewSettingsMapper().Read(package.ReadXml("settings.xml"), workbook);
         if (content.Root?.Element(Namespaces.Office + "body")?.Element(Namespaces.Office + "spreadsheet") is { } body)
             workbook.Calculation = new OdfCalculationSettingsMapper().Read(body);

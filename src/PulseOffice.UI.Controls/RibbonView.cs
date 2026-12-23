@@ -40,12 +40,14 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
     private readonly IRibbonReductionPlanner _planner;
     private RibbonGroupsPanel? _groups;
     private string? _signature;
+    private readonly PulseOffice.Localization.ITextCatalog _texts;
 
     public RibbonView(RibbonServices services)
     {
         ArgumentNullException.ThrowIfNull(services);
 
         _planner = services.Planner;
+        _texts = services.Texts;
         _factory = new RibbonItemFactory(new RibbonBuildContext(services, Invoke));
 
         _tabStrip = new RibbonTabStrip { ListName = services.Texts["ribbon.tabs"] }
@@ -162,6 +164,8 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        _texts.LanguageChanged += OnLanguageChanged;
+        _tabStrip.ListName = _texts["ribbon.tabs"];
         _top = TopLevel.GetTopLevel(this);
         if (_top is null) return;
         _top.AddHandler(KeyDownEvent, OnTopKeyDown, RoutingStrategies.Tunnel, true);
@@ -171,9 +175,12 @@ public sealed class RibbonView : ContentControl, Text.ITextEditingCompanion, IKe
         if (_top is WindowBase window) window.Deactivated += OnTopDeactivated;
     }
 
+    private void OnLanguageChanged(object? sender, EventArgs e) => _tabStrip.ListName = _texts["ribbon.tabs"];
+
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
+        _texts.LanguageChanged -= OnLanguageChanged;
         KeyTips.Close();
         if (_top is null) return;
         _top.RemoveHandler(KeyDownEvent, OnTopKeyDown);

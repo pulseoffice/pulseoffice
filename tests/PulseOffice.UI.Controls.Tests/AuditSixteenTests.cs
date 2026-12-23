@@ -45,7 +45,7 @@ public sealed class AuditSixteenTests
     [Fact]
     public void UnProfiloRovinatoVieneMessoDaParte()
     {
-        var folder = Directory.CreateTempSubdirectory("qo-ac-");
+        var folder = PulseOffice.Testing.TestTemp.CreateFolder("qo-ac-");
         try
         {
             var path = Path.Combine(folder.FullName, "autocorrect.json");

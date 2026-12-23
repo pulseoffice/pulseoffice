@@ -63,7 +63,7 @@ public sealed class OdpReader : IPresentationReader
                 new ConnectorGlueReader(new SlideConnectorGlue()),
                 new GroupReader(),
                 new AnimationReader(new OdfAnimationMapper()),
-                new NotesReader(paragraphText),
+                new NotesReader(paragraphs),
                 new CommentReader(paragraphText),
             ]);
     }

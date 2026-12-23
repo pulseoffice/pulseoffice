@@ -25,6 +25,7 @@ public sealed class DocxReader : ITextDocumentReader
     private readonly OoxmlAttributeSanitizer _sanitizer = new();
     private readonly OoxmlReadFailures _failures = new();
     private readonly OoxmlPackageRepair _repair = new();
+    private readonly PartDamageReport _damageReport = new();
     private readonly DocxRangeMarkPlacement _rangeMarks = new();
     private readonly DocxTablesInParagraphs _misplacedTables = new();
     private readonly DocxSmartTags _smartTags = new();
@@ -183,7 +184,7 @@ public sealed class DocxReader : ITextDocumentReader
             _drawings.Glue(document, context);
             _ids.ReserveAll(document);
             var diagnostics = context.Losses.Select(code => _losses[code]).ToList();
-            if (damage.Any(part => part.Kind != PartDamageKind.Trimmed)) diagnostics.Add(Diagnostic.Warning("DOCX105", "Some damaged parts of the DOCX file were repaired or skipped."));
+            diagnostics.AddRange(_damageReport.Of(damage.Where(part => part.Kind != PartDamageKind.Trimmed), new PartDamageCodes("DOCX105", "DOCX284")));
             if (damage.Any(part => part.Kind == PartDamageKind.Trimmed))
                 diagnostics.Add(Diagnostic.Warning("DOCX220", "Content nested deeper than PulseOffice can read, such as tables, controls or shapes inside one another hundreds of times, is not imported below that depth."));
             return OperationResult<TextDocument>.Ok(document, diagnostics);

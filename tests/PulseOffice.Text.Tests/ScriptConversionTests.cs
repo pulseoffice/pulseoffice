@@ -72,7 +72,7 @@ public class ScriptConversionTests
     [Fact]
     public void LaTabellaRovesciataMappaOgniCandidato()
     {
-        var folder = Directory.CreateTempSubdirectory().FullName;
+        var folder = PulseOffice.Testing.TestTemp.CreateFolder().FullName;
         File.WriteAllText(Path.Combine(folder, "hhc_char.dic"), "가:伽佳\U00020000\n");
 
         var tables = new FolderTextConversionTables(folder, new TextConversionTableReader());
@@ -98,7 +98,7 @@ public class ScriptConversionTests
     [Fact]
     public void UnaTabellaRovesciataConverteNellAltroVerso()
     {
-        var folder = Directory.CreateTempSubdirectory().FullName;
+        var folder = PulseOffice.Testing.TestTemp.CreateFolder().FullName;
 
         File.WriteAllText(Path.Combine(folder, "stc_char.dic"), "万:萬\n历:曆\n");
 
@@ -113,7 +113,7 @@ public class ScriptConversionTests
     [Fact]
     public void SenzaTabelleNonSiDichiaraNessunaConversione()
     {
-        var folder = Directory.CreateTempSubdirectory().FullName;
+        var folder = PulseOffice.Testing.TestTemp.CreateFolder().FullName;
 
         Assert.Empty(new FolderTextConversionTables(folder, new TextConversionTableReader()).Available);
     }

@@ -5,7 +5,7 @@ namespace PulseOffice.UI.Controls.Tests;
 
 public sealed class FileDialogStartFolderTests
 {
-    private static readonly string Root = Path.GetTempPath();
+    private static readonly string Root = PulseOffice.Testing.TestTemp.Root;
 
     private readonly string _documents = Path.Combine(Root, "Documents");
     private readonly string _work = Path.Combine(Root, "work");

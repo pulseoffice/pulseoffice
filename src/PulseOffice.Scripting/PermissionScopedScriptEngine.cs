@@ -21,7 +21,7 @@ public sealed class PermissionScopedScriptEngine(IScriptEngine inner, IScriptExe
         ArgumentNullException.ThrowIfNull(context);
         using var timeCap = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeCap.CancelAfter(context.Permissions.Timeout);
-        using var scope = permissions.Enter(context.Permissions, timeCap.Token);
+        using var scope = permissions.Enter(context.Permissions, timeCap.Token, inner.Language);
         return await inner.ExecuteAsync(source, context, ct).ConfigureAwait(true);
     }
 

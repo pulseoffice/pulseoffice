@@ -10,7 +10,7 @@ public class RecentDocumentsTests : IDisposable
 
     private string TemporaryFile()
     {
-        var path = Path.Combine(Path.GetTempPath(), "pulseoffice-" + Guid.NewGuid().ToString("N") + ".ods");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-" + Guid.NewGuid().ToString("N") + ".ods");
         File.WriteAllText(path, "prova");
         _files.Add(path);
         return path;
@@ -18,7 +18,7 @@ public class RecentDocumentsTests : IDisposable
 
     private RecentDocuments Build(int capacity = 12)
     {
-        var store = Path.Combine(Path.GetTempPath(), "pulseoffice-recenti-" + Guid.NewGuid().ToString("N") + ".json");
+        var store = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-recenti-" + Guid.NewGuid().ToString("N") + ".json");
         _files.Add(store);
 
         return new RecentDocuments(NullLogger<RecentDocuments>.Instance, store, capacity);
@@ -27,7 +27,7 @@ public class RecentDocumentsTests : IDisposable
     [Fact]
     public void ConConfrontoSensibileAlleMaiuscoleDuePercorsiDiversiRestanoDistinti()
     {
-        var store = Path.Combine(Path.GetTempPath(), "pulseoffice-recenti-" + Guid.NewGuid().ToString("N") + ".json");
+        var store = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-recenti-" + Guid.NewGuid().ToString("N") + ".json");
         _files.Add(store);
         var recent = new RecentDocuments(NullLogger<RecentDocuments>.Instance, store, 12, StringComparison.Ordinal);
 
@@ -115,7 +115,7 @@ public class RecentDocumentsTests : IDisposable
     {
         var recent = Build();
         var file = TemporaryFile();
-        var link = Path.Combine(Path.GetTempPath(), "pulseoffice-collegamento-" + Guid.NewGuid().ToString("N"));
+        var link = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-collegamento-" + Guid.NewGuid().ToString("N"));
         Directory.CreateSymbolicLink(link, Path.GetDirectoryName(file)!);
         _links.Add(link);
 
@@ -129,10 +129,10 @@ public class RecentDocumentsTests : IDisposable
     public void UnElencoSalvatoConLoStessoFileDueVolteSiRileggeConUnaVoceSola()
     {
         var file = TemporaryFile();
-        var link = Path.Combine(Path.GetTempPath(), "pulseoffice-collegamento-" + Guid.NewGuid().ToString("N"));
+        var link = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-collegamento-" + Guid.NewGuid().ToString("N"));
         Directory.CreateSymbolicLink(link, Path.GetDirectoryName(file)!);
         _links.Add(link);
-        var store = Path.Combine(Path.GetTempPath(), "pulseoffice-recenti-" + Guid.NewGuid().ToString("N") + ".json");
+        var store = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-recenti-" + Guid.NewGuid().ToString("N") + ".json");
         _files.Add(store);
         File.WriteAllText(store, System.Text.Json.JsonSerializer.Serialize(new[]
         {

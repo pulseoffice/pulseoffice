@@ -25,6 +25,7 @@ public sealed class IconCatalog : IIconCatalog
 
     private static readonly Dictionary<string, string> Aliases = new(StringComparer.Ordinal)
     {
+        ["ledger.worksheet.allowRanges"] = "ledger.worksheet.protect",
         ["ledger.fill.red"] = "fill",
         ["ledger.fill.green"] = "fill",
         ["ledger.fill.yellow"] = "fill",

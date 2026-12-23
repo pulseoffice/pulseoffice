@@ -44,7 +44,7 @@ public sealed class PdfVisibleSignatureFontTests
     public void AVisiblySignedArchivePdfEmbedsTheAppearanceFont()
     {
         if (!PdfFallbackFontsInstalled()) return;
-        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".pdf");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, Path.GetRandomFileName() + ".pdf");
         try
         {
             using (var stream = File.Create(path))

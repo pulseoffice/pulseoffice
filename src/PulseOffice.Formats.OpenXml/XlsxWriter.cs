@@ -84,6 +84,21 @@ public sealed class XlsxWriter
                     Password = _keys.Decode(sheet.Protection.PasswordHash)?.LegacyPassword is { } legacy ? new DocumentFormat.OpenXml.HexBinaryValue(legacy) : null,
                 }
                 : null),
+            new ElementSection((sheet, _) => sheet.Protection.AllowedRanges.Count == 0 ? null
+                : new ProtectedRanges(sheet.Protection.AllowedRanges.Select(range =>
+                {
+                    var key = _keys.Decode(range.PasswordHash);
+                    return new ProtectedRange
+                    {
+                        Name = range.Title,
+                        SequenceOfReferences = new DocumentFormat.OpenXml.ListValue<DocumentFormat.OpenXml.StringValue>(range.Ranges.Select(cells => new DocumentFormat.OpenXml.StringValue(cells.ToString()))),
+                        AlgorithmName = key?.Algorithm,
+                        SpinCount = key?.SpinCount,
+                        SaltValue = key?.Salt,
+                        HashValue = key?.Hash,
+                        Password = key?.LegacyPassword is { } legacy ? new DocumentFormat.OpenXml.HexBinaryValue(legacy) : null,
+                    };
+                }))),
             new ElementSection((sheet, _) => _scenarios.Build(sheet)),
             new ElementSection((sheet, context) => context.Tables.CarriesSheetFilter(IndexOf(context.Workbook, sheet)) ? null
                 : _autoFilter.Build(context.Workbook, sheet, context.Conditionals)
@@ -184,8 +199,9 @@ public sealed class XlsxWriter
         context.ValidationLists.Write(workbookPart, sheets, sheetId++);
 
         var definedNames = _metadata.BuildDefinedNames(workbook).Concat(_queries.DefinedNames(workbook)).Concat(_rangeFilters.DefinedNames(workbook)).ToList();
-        DocumentFormat.OpenXml.OpenXmlElement last = sheets;
-        if (definedNames.Count > 0) last = workbookPart.Workbook.InsertAfter(new DefinedNames(definedNames), sheets);
+        context.ExternalLinks.Write(workbookPart, workbook, context.ExternalPlan, sheets);
+        DocumentFormat.OpenXml.OpenXmlElement last = workbookPart.Workbook.GetFirstChild<ExternalReferences>() ?? (DocumentFormat.OpenXml.OpenXmlElement)sheets;
+        if (definedNames.Count > 0) last = workbookPart.Workbook.InsertAfter(new DefinedNames(definedNames), last);
         if (workbook.Calculation.Iterative
             || workbook.Calculation.MaxIterations != PulseOffice.Sheets.CalculationSettings.DefaultMaxIterations
             || workbook.Calculation.MaxChange != PulseOffice.Sheets.CalculationSettings.DefaultMaxChange)

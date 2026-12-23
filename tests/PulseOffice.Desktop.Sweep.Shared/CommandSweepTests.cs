@@ -103,7 +103,7 @@ public abstract class CommandSweepTests : IDisposable
 {
     private readonly UiThreadSession Session;
 
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-sweep-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-sweep-" + Guid.NewGuid().ToString("N"));
 
     protected CommandSweepTests(HeadlessDesktopSession headless)
     {

@@ -5,7 +5,7 @@ namespace PulseOffice.Shell.Tests;
 
 public sealed class Round357RecoveryTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulse-run-357").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulse-run-357").FullName;
 
     [Fact]
     public void Recovery_data_is_due_soon_after_the_first_change_and_then_once_a_period_while_changes_continue()

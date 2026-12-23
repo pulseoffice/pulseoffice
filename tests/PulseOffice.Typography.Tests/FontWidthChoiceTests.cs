@@ -9,7 +9,7 @@ public sealed class FontWidthChoiceTests
     [Fact]
     public void FraUnaVersioneStrettaEUnaNormaleSiSceglieLaNormale()
     {
-        var directory = Directory.CreateTempSubdirectory("pulse-fonts-");
+        var directory = PulseOffice.Testing.TestTemp.CreateFolder("pulse-fonts-");
         try
         {
             var builder = new KerningFont();
@@ -33,7 +33,7 @@ public sealed class FontWidthChoiceTests
     public void UnaSottocartellaIlleggibileNonNascondeICaratteriDelleAltre()
     {
         if (OperatingSystem.IsWindows()) return;
-        var directory = Directory.CreateTempSubdirectory("pulse-fonts-");
+        var directory = PulseOffice.Testing.TestTemp.CreateFolder("pulse-fonts-");
         var locked = Directory.CreateDirectory(Path.Combine(directory.FullName, "chiusa"));
         try
         {

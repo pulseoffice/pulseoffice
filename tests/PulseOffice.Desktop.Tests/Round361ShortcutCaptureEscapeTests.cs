@@ -22,7 +22,7 @@ namespace PulseOffice.Desktop.Tests;
 public sealed class Round361ShortcutCaptureEscapeTests : IDisposable
 {
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-r361-capture-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-r361-capture-" + Guid.NewGuid().ToString("N"));
 
     public Round361ShortcutCaptureEscapeTests(HeadlessDesktopSession headless)
     {

@@ -6,7 +6,7 @@ namespace PulseOffice.Text.Spelling.Tests;
 
 public sealed class UserDictionaryRound29Tests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulse-user-dic-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulse-user-dic-").FullName;
 
     private string PathOf => Path.Combine(_folder, "user.dic");
 

@@ -22,7 +22,7 @@ namespace PulseOffice.Desktop.Tests;
 public sealed class ShortcutEditorEscapeTests : IDisposable
 {
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-shortcut-escape-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-shortcut-escape-" + Guid.NewGuid().ToString("N"));
 
     public ShortcutEditorEscapeTests(HeadlessDesktopSession headless)
     {

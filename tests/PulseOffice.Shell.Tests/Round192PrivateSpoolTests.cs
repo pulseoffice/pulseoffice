@@ -8,7 +8,7 @@ public sealed class Round192PrivateSpoolTests
     [Fact]
     public void The_spool_file_is_private_readable_and_gone_once_closed()
     {
-        var root = Directory.CreateTempSubdirectory("pulse-spool-test-").FullName;
+        var root = PulseOffice.Testing.TestTemp.CreateFolder("pulse-spool-test-").FullName;
         try
         {
             using var temporary = new TemporaryFiles(root);

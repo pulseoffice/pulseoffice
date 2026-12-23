@@ -5,7 +5,7 @@ namespace PulseOffice.Shell.Tests;
 
 public sealed class Round288RecentPinningTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulseoffice-recent-288-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulseoffice-recent-288-").FullName;
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 

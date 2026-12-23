@@ -12,11 +12,13 @@ public sealed record PageBox(double X, double Y, double Width, double Height)
 
 public sealed record NotesMaster
 {
+    public const double DefaultFontSize = 12;
+
     public PageBox SlideBox { get; init; } = new(0.125, 0.08, 0.75, 0.36);
 
     public PageBox NotesBox { get; init; } = new(0.1, 0.48, 0.8, 0.42);
 
-    public double FontSize { get; init => field = double.IsFinite(value) ? Math.Clamp(value, 1, 4000) : 12; } = 12;
+    public double FontSize { get; init => field = double.IsFinite(value) ? Math.Clamp(value, 1, 4000) : DefaultFontSize; } = DefaultFontSize;
 
     public string Header { get; init; } = string.Empty;
 

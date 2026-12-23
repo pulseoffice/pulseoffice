@@ -34,7 +34,7 @@ public class QueryRefresherTests : IDisposable
     }
 
     private readonly string _file =
-        Path.Combine(Path.GetTempPath(), $"pulseoffice-prova-{Guid.NewGuid():N}.db");
+        Path.Combine(PulseOffice.Testing.TestTemp.Root, $"pulseoffice-prova-{Guid.NewGuid():N}.db");
 
     private readonly ConnectionDescriptor _connection;
     private readonly DatabaseProviderRegistry _providers = new();
@@ -339,7 +339,7 @@ public class FileConnectionDirectoryTests : IDisposable
     }
 
     private readonly string _path =
-        Path.Combine(Path.GetTempPath(), $"connessioni-{Guid.NewGuid():N}.json");
+        Path.Combine(PulseOffice.Testing.TestTemp.Root, $"connessioni-{Guid.NewGuid():N}.json");
 
     public void Dispose()
     {
@@ -418,7 +418,7 @@ public class ConnessioniScritteTests : IDisposable
     }
 
     private readonly string _path =
-        Path.Combine(Path.GetTempPath(), $"connessioni-{Guid.NewGuid():N}.json");
+        Path.Combine(PulseOffice.Testing.TestTemp.Root, $"connessioni-{Guid.NewGuid():N}.json");
 
     private readonly MemoriaCredenziali _credentials = new();
 
@@ -499,7 +499,7 @@ public class ConnessioniInChiaroTests : IDisposable
     }
 
     private readonly string _path =
-        Path.Combine(Path.GetTempPath(), $"connessioni-{Guid.NewGuid():N}.json");
+        Path.Combine(PulseOffice.Testing.TestTemp.Root, $"connessioni-{Guid.NewGuid():N}.json");
 
     private readonly MemoriaCredenziali _credentials = new();
 

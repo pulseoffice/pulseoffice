@@ -20,7 +20,7 @@ namespace PulseOffice.Desktop.Tests;
 public sealed class Round280CrossSheetPointingTests : IDisposable
 {
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-cross-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-cross-" + Guid.NewGuid().ToString("N"));
 
     public Round280CrossSheetPointingTests(HeadlessDesktopSession headless)
     {

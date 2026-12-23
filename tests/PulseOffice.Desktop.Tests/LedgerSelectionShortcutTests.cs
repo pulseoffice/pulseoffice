@@ -21,7 +21,7 @@ public sealed class LedgerSelectionShortcutTests : IDisposable
 {
     private readonly UiThreadSession Session;
 
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-shortcuts-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-shortcuts-" + Guid.NewGuid().ToString("N"));
 
     public LedgerSelectionShortcutTests(HeadlessDesktopSession headless)
     {

@@ -6,7 +6,7 @@ namespace PulseOffice.Shell.Tests;
 
 public sealed class WorkSessionTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulse-sessions").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulse-sessions").FullName;
 
     private string File => Path.Combine(_folder, "sessions.json");
 

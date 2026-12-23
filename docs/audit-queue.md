@@ -1376,7 +1376,7 @@ preview at once.
 
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 12 since release 0.23.2 (rounds 358-369, 2026-12-23). Next release after 20.
+rule 2-quater): 16 since release 0.23.2 (rounds 358-373, 2026-12-23). Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
@@ -1425,3 +1425,20 @@ rule 2-quater): 12 since release 0.23.2 (rounds 358-369, 2026-12-23). Next relea
 - Deck: talk template in de, en, es, fr; round 360 re-checks (Morph in the show, outline bullets, layout restyling, prompt text, handout lines, media picture fades, custom show editor, table header typing); SmartArt import; text effects; image editing; numbering and footers per section; notes formatting and print.
 - Cross-cutting: macro recording records only allowed commands; allow-list live checks (nextDocument, checkUpdates, openPackaged, externalEdit, settings, other-module commands, refusal while a dialog is open); agent confirmations withdrawn after 2 minutes or on a repeated call; DOCX/PPTX salvage warnings; palette hint; unavailable reasons; About licences; ribbon tab list name; review of MCP paths that open URLs or start processes; ODS with an unusual file name; the PPTX keep-format prompt that seemed to return after "Keep PPTX".
 - Tab cycling between drawing objects in Ledger and Folio, as Deck got in round 368 (2026-12-23).
+
+## Not covered by rounds 370-373 (2026-12-23): give to the next cycle
+- Ledger: budget template live in en, es, fr; nonlinear solver exact constraints live; scenarios hint and double click; cursor while a validation alert waits; localized conditional-format formulas; allowed ranges in ODS; reopening the secondary-axis chart XLSX in Ledger.
+- Folio: TOC inside a roman-numbered section followed by an arabic one; style export to a file.
+- Deck: Morph in the show; media picture fades; SmartArt import (needs a PPTX with SmartArt); table header typing; talk template live in de, en, es, fr; format round trips.
+- Cross-cutting: agent confirmations live with the MCP client (withdrawal after 2 minutes, repeated call).
+
+## Left open by round 370 (2026-12-23)
+- 370-9 remainder: ODS cached values use our own element rather than the reference suite's hidden `table:table-source`
+  tables (files from that suite still show those as sheets); defined names that refer to other workbooks are not indexed
+  in XLSX; whole-column external ranges (`D:D`) are not parsed; there is no automatic update on opening (only the
+  explicit Update in Edit links). The display keeps the full path (`'[/path/file.xlsx]Sheet'!A1`), not Excel's
+  `'/path/[file.xlsx]Sheet'!A1`.
+- 370-2 remainder: ODS trendline dash needs a chart-object styles part; drawn solid by other readers.
+## Round 371 (Folio) open points
+- 371-9 follow-up: re-check the bibliography DOCX with the second OOXML reader after the field-shape fix (end in its own paragraph); that reader also dropped the chapter number of a heading numbered through chapter numbering, which is a separate check of how outline numbering is written to DOCX.
+- 371-1 follow-up: a DOCX protected by Word 2007/2010 (legacy `w:hash`) has not been opened here; the verifier was checked against the specification's example password only.

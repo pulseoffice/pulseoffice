@@ -33,7 +33,7 @@ public interface IAgentWorkspace
     Task<AgentRendering> RenderAsync(AgentTarget target, int page, string? range, int width, CancellationToken ct);
 }
 
-public sealed record AgentCommandInfo(string Id, string Title, string? Description, string? Category, string? CategoryKey, ModuleKind Module, bool IsEnabled, bool OutsideHistory = false, bool RunsDocumentQueries = false)
+public sealed record AgentCommandInfo(string Id, string Title, string? Description, string? Category, string? CategoryKey, ModuleKind Module, bool IsEnabled, bool OutsideHistory = false, bool RunsDocumentQueries = false, bool ReachesOutsideDocument = false)
 {
     public string? InterfaceTitle { get; init; }
 

@@ -23,7 +23,7 @@ public sealed class Round24CryptoTests
         var service = new OoxmlSignatureService(
             new OoxmlSignatureBuilder(algorithms, new RelationshipTransform(algorithms), new OoxmlSignatureScope(), new CertificateJudge()),
             new OpcPackageStore());
-        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".docx");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, Path.GetRandomFileName() + ".docx");
 
         try
         {
@@ -90,7 +90,7 @@ public sealed class Round24CryptoTests
         var judge = new CertificateJudge(
             new CustomRootCertificateTrust([trusted]), new TrustedTimestampVerifier(), TimeProvider.System);
         var signer = new PdfSigner(judge);
-        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".pdf");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, Path.GetRandomFileName() + ".pdf");
 
         try
         {

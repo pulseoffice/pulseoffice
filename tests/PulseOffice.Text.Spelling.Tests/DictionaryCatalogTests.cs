@@ -32,7 +32,7 @@ public sealed class DictionaryCatalogTests : IDisposable
         \patterns{
         """;
 
-    private readonly string _root = Directory.CreateTempSubdirectory("dictionary-catalog").FullName;
+    private readonly string _root = PulseOffice.Testing.TestTemp.CreateFolder("dictionary-catalog").FullName;
 
     public void Dispose()
     {

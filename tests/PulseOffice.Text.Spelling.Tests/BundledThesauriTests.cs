@@ -16,7 +16,7 @@ public sealed class BundledThesauriTests
     }
 
     private static IThesaurusProvider Provider(params string[] system) =>
-        new FileThesaurusProvider(new DictionaryLocations(Path.Combine(Path.GetTempPath(), "pulseoffice-no-user-thesauri"), new Folders(system), Bundled),
+        new FileThesaurusProvider(new DictionaryLocations(Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-no-user-thesauri"), new Folders(system), Bundled),
             NullLogger<FileThesaurusProvider>.Instance, new DeclaredEncodingText(), new DictionaryChanges());
 
     [Fact]
@@ -42,7 +42,7 @@ public sealed class BundledThesauriTests
     [Fact]
     public void A_system_thesaurus_wins_over_the_bundled_one()
     {
-        var system = Directory.CreateTempSubdirectory("pulseoffice-system-thesaurus").FullName;
+        var system = PulseOffice.Testing.TestTemp.CreateFolder("pulseoffice-system-thesaurus").FullName;
         File.WriteAllLines(Path.Combine(system, "th_it_IT_v2.dat"), ["UTF-8", "casa|1", "(s.)|dimora"]);
 
         var book = Provider(system).For(LanguageTag.Parse("it-IT"))!;

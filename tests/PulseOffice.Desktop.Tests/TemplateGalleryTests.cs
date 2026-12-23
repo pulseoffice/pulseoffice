@@ -23,7 +23,7 @@ namespace PulseOffice.Desktop.Tests;
 public sealed class TemplateGalleryTests : IDisposable
 {
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-templates-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-templates-" + Guid.NewGuid().ToString("N"));
 
     public TemplateGalleryTests(HeadlessDesktopSession headless)
     {

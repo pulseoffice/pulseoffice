@@ -24,7 +24,7 @@ namespace PulseOffice.Desktop.Tests;
 public sealed class WindowAppearanceTests : IDisposable
 {
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-appearance-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-appearance-" + Guid.NewGuid().ToString("N"));
 
     public WindowAppearanceTests(HeadlessDesktopSession headless)
     {

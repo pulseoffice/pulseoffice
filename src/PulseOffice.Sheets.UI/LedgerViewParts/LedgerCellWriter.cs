@@ -207,7 +207,7 @@ internal sealed class LedgerCellWriter(
     }
 
     public bool IsLocked(Worksheet sheet, CellAddress address) =>
-        sheet.Protection.IsEnabled && workbook.Styles.Get(sheet.StyleIdAt(address)).Locked;
+        sheet.IsLockedUnderProtection(address, workbook.Styles);
 
     public bool WriteValidated(SheetCell target, Cell content)
     {
@@ -225,6 +225,8 @@ internal sealed class LedgerCellWriter(
         }
 
         RecordWrite(target, previous, sheet[target.Address]);
+        if (content.Formula?.Contains("'[", StringComparison.Ordinal) == true && engine.GetValue(target) is { IsError: true, Error: CellError.Reference })
+            status.Report(texts["workbookLinks.notRead"], NotificationSeverity.Warning, LedgerRemedies.WorkbookLinks);
         return true;
     }
 

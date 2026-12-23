@@ -9,7 +9,7 @@ namespace PulseOffice.Presentations.UI.Tests;
 
 public sealed class WindowsMediaFailureTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), $"pulse-media-tests-{Guid.NewGuid():N}");
+    private readonly string _root = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"pulse-media-tests-{Guid.NewGuid():N}");
     private readonly TemporaryFiles _temporary;
 
     public WindowsMediaFailureTests() => _temporary = new TemporaryFiles(_root);

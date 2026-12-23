@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Acornima;
 using Jint;
+using Jint.Native;
 using Jint.Runtime;
 using PulseOffice.Foundation.Modules;
 
@@ -116,8 +117,8 @@ public sealed class JavaScriptEngine : IScriptEngine
 
                 if (context.OnOutput is { } output)
                 {
-                    engine.SetValue("print", new Action<object?>(v => output(v?.ToString() ?? "undefined")));
-                    engine.SetValue("console", new { log = new Action<object?>(v => output(v?.ToString() ?? "undefined")) });
+                    engine.SetValue("print", new Action<JsValue>(v => output(v.ToString())));
+                    engine.SetValue("console", new { log = new Action<JsValue>(v => output(v.ToString())) });
                 }
 
                 var result = engine.Evaluate(source);

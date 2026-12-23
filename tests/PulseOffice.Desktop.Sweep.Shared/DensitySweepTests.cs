@@ -232,7 +232,7 @@ public abstract class DensitySweepTests : IDisposable
     private static readonly InterfaceDensity[] Densities = Enum.GetValues<InterfaceDensity>();
 
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-density-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-density-" + Guid.NewGuid().ToString("N"));
 
     protected DensitySweepTests(HeadlessDesktopSession headless)
     {

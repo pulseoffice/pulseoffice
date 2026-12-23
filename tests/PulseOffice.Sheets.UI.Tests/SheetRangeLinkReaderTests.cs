@@ -20,7 +20,7 @@ public abstract class SheetRangeLinkBench : IDisposable
 
     private readonly SpreadsheetFormatRegistry _formats = new([new OdsSpreadsheetReader()], [new OdsSpreadsheetWriter()], new PulseOffice.Formats.Intake.DocumentIntake());
     private readonly ServiceProvider _services = new ServiceCollection().AddSheetsEngine().BuildServiceProvider();
-    protected readonly string _folder = Directory.CreateTempSubdirectory("range-link").FullName;
+    protected readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("range-link").FullName;
 
     private sealed class PlainMeasure : PulseOffice.Printing.Svg.ISvgPageWriter
     {

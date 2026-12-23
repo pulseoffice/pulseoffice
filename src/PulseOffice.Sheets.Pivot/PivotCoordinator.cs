@@ -70,7 +70,12 @@ public sealed class PivotCoordinator(IPivotEngine engine, IPivotRenderer rendere
 
         var written = renderer.Render(table, definition, destination, workbook.Styles, labels, workbook.NumberFormats, SourceFormats(workbook, source, definition));
 
-        var stored = definition with { OutputRange = written };
+        var stored = definition with
+        {
+            OutputRange = written,
+            ShownValueCaptions = [.. definition.In(PivotArea.Value).Select(labels.ValueCaptionOf)],
+            ShownValuesCaption = labels.Values,
+        };
 
         if (existing is null) workbook.Pivots.Add(stored);
         else workbook.Pivots[workbook.Pivots.IndexOf(existing)] = stored;
@@ -150,7 +155,7 @@ public sealed class PivotCoordinator(IPivotEngine engine, IPivotRenderer rendere
         {
             var address = new CellAddress(row, column);
             if (source.GetValue(address).Kind != Values.ValueKind.Number) continue;
-            var id = workbook.Styles.Get(source.StyleIdAt(address)).NumberFormatId;
+            var id = source.ShownFormatIdAt(address, workbook.Styles);
             if (shared is { } seen && seen != id) return null;
             shared = id;
         }

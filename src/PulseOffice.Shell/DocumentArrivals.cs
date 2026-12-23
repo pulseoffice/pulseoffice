@@ -25,7 +25,7 @@ public interface IDocumentArrivals
 }
 
 public sealed class DocumentArrivals(
-    IDocumentOpenRouter router, TimeProvider time, INotificationCenter notifications, ITextCatalog texts, ILogger<DocumentArrivals> logger)
+    IDocumentOpenRouter router, TimeProvider time, INotificationCenter notifications, ITextCatalog texts, ILogger<DocumentArrivals> logger, IModalQuiet quiet)
     : IDocumentArrivals, IDisposable
 {
     private readonly List<string> _refusedAtStartup = [];
@@ -121,6 +121,7 @@ public sealed class DocumentArrivals(
             {
                 try
                 {
+                    await quiet.WaitAsync(ct).ConfigureAwait(true);
                     logger.LogInformation("Opening arrived document {Path}", path);
                     await router.OpenAsync(path, ct).ConfigureAwait(true);
                 }

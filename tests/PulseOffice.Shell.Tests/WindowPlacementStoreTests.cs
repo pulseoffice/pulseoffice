@@ -7,7 +7,7 @@ namespace PulseOffice.Shell.Tests;
 public class WindowPlacementStoreTests : IDisposable
 {
     private readonly string _directory =
-        Path.Combine(Path.GetTempPath(), "pulseoffice-window-" + Guid.NewGuid().ToString("N"));
+        Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-window-" + Guid.NewGuid().ToString("N"));
 
     [Fact]
     public void UnFileIlleggibileNonFermaLAvvio()

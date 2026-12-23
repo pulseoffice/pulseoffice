@@ -23,7 +23,7 @@ namespace PulseOffice.Desktop.Tests;
 public sealed class FolioLiveAuditTests : IDisposable
 {
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-folio-live-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-folio-live-" + Guid.NewGuid().ToString("N"));
 
     public FolioLiveAuditTests(HeadlessDesktopSession headless)
     {

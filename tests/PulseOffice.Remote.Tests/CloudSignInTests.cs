@@ -146,7 +146,7 @@ public class CloudSignInTests
     [Fact]
     public void SenzaRegistrazioneLApplicazioneLoDiceInveceDiProvarci()
     {
-        var applications = new CloudApplications(Path.Combine(Path.GetTempPath(), "cloud-che-non-esiste.json"));
+        var applications = new CloudApplications(Path.Combine(PulseOffice.Testing.TestTemp.Root, "cloud-che-non-esiste.json"));
 
         var outcome = applications.For(RemoteProtocol.Dropbox);
 

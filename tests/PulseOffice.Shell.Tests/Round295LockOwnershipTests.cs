@@ -4,7 +4,7 @@ namespace PulseOffice.Shell.Tests;
 
 public sealed class Round295LockOwnershipTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulse-lock-295-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulse-lock-295-").FullName;
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 

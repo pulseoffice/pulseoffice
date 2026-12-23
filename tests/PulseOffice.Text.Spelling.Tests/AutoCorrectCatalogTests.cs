@@ -57,7 +57,7 @@ public sealed class AutoCorrectCatalogTests
     [Fact]
     public void UnFileDatCostruitoSiLegge()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"acor_{Guid.NewGuid():N}.dat");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"acor_{Guid.NewGuid():N}.dat");
         try
         {
             using (var archive = ZipFile.Open(path, ZipArchiveMode.Create))
@@ -87,8 +87,8 @@ public sealed class AutoCorrectCatalogTests
     public void UnFileRovinatoODtdVengonoIgnorati()
     {
         var reader = new AcorListReader(new AutoCorrectEntryNormalizer());
-        var broken = Path.Combine(Path.GetTempPath(), $"acor_{Guid.NewGuid():N}.dat");
-        var dtd = Path.Combine(Path.GetTempPath(), $"acor_{Guid.NewGuid():N}.dat");
+        var broken = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"acor_{Guid.NewGuid():N}.dat");
+        var dtd = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"acor_{Guid.NewGuid():N}.dat");
         try
         {
             File.WriteAllText(broken, "non è uno zip");
@@ -121,7 +121,7 @@ public sealed class AutoCorrectCatalogTests
     [Fact]
     public void UnJsonDiAltroFormatoNonSiLegge()
     {
-        var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.json");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"{Guid.NewGuid():N}.json");
         try
         {
             File.WriteAllText(path, "{\"format\":\"altro\",\"replacements\":{\"a\":\"b\"}}");

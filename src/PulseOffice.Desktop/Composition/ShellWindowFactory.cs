@@ -31,8 +31,10 @@ public sealed class ShellWindowFactory(
     public IShellWindowHandle Create()
     {
         var workspace = new DocumentWorkspace();
+        var dialogHost = dialogs.Create();
+        var sidePanel = new SidePanelView(texts, icons);
         var window = ActivatorUtilities.CreateInstance<ShellWindow>(
-            provider, workspace, dialogs.Create(), new SidePanelView(texts, icons));
+            provider, workspace, dialogHost, sidePanel, new ShellWindowScope(workspace, dialogHost, dialogHost, sidePanel));
         wiring.Attach(window);
         placements.AttachTornOff(window, host().Focused as Avalonia.Controls.Window);
         window.UpdateForContext(workspace.Context);

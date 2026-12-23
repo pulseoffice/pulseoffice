@@ -15,7 +15,7 @@ namespace PulseOffice.Desktop.Tests;
 [Collection(HeadlessDesktopCollection.Name)]
 public sealed class TemplateSaveTests(HeadlessDesktopSession headless) : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulseoffice-templates-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulseoffice-templates-").FullName;
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 

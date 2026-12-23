@@ -203,6 +203,7 @@ public sealed class LedgerShapeCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => queryRefresh.CanRefresh(Context.Workbook),
+            UnavailableReasonKeyWhen = _ => queryRefresh.CanRefresh(Context.Workbook) ? null : "palette.unavailable.noExternalData",
             RunsDocumentQueries = true,
             Execute = (_, ct) => queryRefresh.RefreshAsync(ct),
         },

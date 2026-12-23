@@ -29,8 +29,9 @@ public sealed class DeckTextActions(Presentation deck, ITextCatalog texts, DeckA
             .ToList();
         var notesChanges = notes is null
             ? []
-            : deck.Slides.Select(slide => (Slide: slide, Before: slide.Notes, After: notes(slide.Notes)))
-                .Where(entry => entry.After != entry.Before)
+            : deck.Slides.Select(slide => (Slide: slide, Before: slide.NotesText, Plain: slide.Notes))
+                .Select(entry => (entry.Slide, entry.Before, After: notes(entry.Plain) is var edited && edited != entry.Plain ? _splice.Apply(entry.Before, edited) : entry.Before))
+                .Where(entry => !ReferenceEquals(entry.After, entry.Before))
                 .ToList();
 
         var changed = elements.Count + notesChanges.Count;
@@ -40,13 +41,13 @@ public sealed class DeckTextActions(Presentation deck, ITextCatalog texts, DeckA
             () =>
             {
                 foreach (var entry in elements) entry.Slide.Replace(entry.After);
-                foreach (var entry in notesChanges) entry.Slide.Notes = entry.After;
+                foreach (var entry in notesChanges) entry.Slide.NotesText = entry.After;
                 deck.Raise();
             },
             () =>
             {
                 foreach (var entry in elements) entry.Slide.Replace(entry.Before);
-                foreach (var entry in notesChanges) entry.Slide.Notes = entry.Before;
+                foreach (var entry in notesChanges) entry.Slide.NotesText = entry.Before;
                 deck.Raise();
             });
 
@@ -130,14 +131,18 @@ public sealed class DeckTextActions(Presentation deck, ITextCatalog texts, DeckA
             });
     }
 
-    public void SetNotes(Slide slide, string notes)
+    public void SetNotes(Slide slide, string notes) => SetNotes(slide, _splice.Apply(slide.NotesText, notes ?? string.Empty));
+
+    public void SetNotes(Slide slide, RichText notes)
     {
-        var before = slide.Notes;
-        if (before == notes) return;
+        ArgumentNullException.ThrowIfNull(notes);
+        var before = slide.NotesText;
+        var after = notes.IsEmpty ? RichText.Empty(PlaceholderRole.Body) : notes;
+        if (before.Paragraphs.SequenceEqual(after.Paragraphs) || (before.IsEmpty && after.IsEmpty)) return;
 
         Do(texts["deck.action.notes"],
-            () => { slide.Notes = notes; deck.Raise(); },
-            () => { slide.Notes = before; deck.Raise(); });
+            () => { slide.NotesText = after; deck.Raise(); },
+            () => { slide.NotesText = before; deck.Raise(); });
     }
 
     public void SetSlideText(Slide slide, PlaceholderRole role, string text) =>

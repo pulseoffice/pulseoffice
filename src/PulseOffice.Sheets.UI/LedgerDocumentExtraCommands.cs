@@ -23,7 +23,7 @@ public sealed class LedgerDocumentExtraCommands(
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Simple("ledger.file.links", "data/external", false, ct => LinksAsync(ct)) with { ReachesOutsideDocument = true, RunsDocumentQueries = true, EnabledWhen = _ => Context.Workbook is { } workbook && workbook.Sheets.Any(sheet => sheet.QueryBindings.All.Count > 0 || sheet.Objects.Any(placed => placed.Content is PulseOffice.Drawing.Assets.RasterImageObject { LinkPath.Length: > 0 })) },
+        Simple("ledger.file.links", "data/external", false, ct => LinksAsync(ct)) with { ReachesOutsideDocument = true, RunsDocumentQueries = true, EnabledWhen = _ => HasLinks(), UnavailableReasonKeyWhen = _ => HasLinks() ? null : "palette.unavailable.noLinks" },
         Simple("ledger.image.export", "format/image", true, _ => ExportImageAsync(), () => Context.SelectedObject?.Content is Drawing.Assets.RasterImageObject) with { ReachesOutsideDocument = true },
     ];
 
@@ -37,6 +37,10 @@ public sealed class LedgerDocumentExtraCommands(
         EnabledWhen = _ => Context.HasTarget && (applies?.Invoke() ?? true),
         Execute = (_, ct) => run(ct),
     };
+
+    private bool HasLinks() =>
+        Context.Workbook is { } workbook && workbook.Sheets.Any(sheet => sheet.QueryBindings.All.Count > 0
+            || sheet.Objects.Any(placed => placed.Content is PulseOffice.Drawing.Assets.RasterImageObject { LinkPath.Length: > 0 }));
 
     private async Task LinksAsync(CancellationToken ct)
     {

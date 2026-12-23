@@ -15,7 +15,7 @@ public sealed class BundledDictionariesTests
     [Fact]
     public void The_five_interface_languages_ship_with_the_app_and_suggest_corrections()
     {
-        var locations = new DictionaryLocations(Path.Combine(Path.GetTempPath(), "pulseoffice-no-user-dictionaries"), new NoSystemFolders(), Path.Combine(AppContext.BaseDirectory, "dictionaries"));
+        var locations = new DictionaryLocations(Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-no-user-dictionaries"), new NoSystemFolders(), Path.Combine(AppContext.BaseDirectory, "dictionaries"));
         var provider = new HunspellDictionaryProvider(locations, NullLogger<HunspellDictionaryProvider>.Instance, new PulseOffice.Text.Spelling.Dictionaries.DictionaryChanges());
 
         foreach (var language in new[] { "en", "it", "de", "es", "fr" })

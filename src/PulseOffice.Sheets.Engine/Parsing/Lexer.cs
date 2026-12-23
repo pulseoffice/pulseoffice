@@ -104,6 +104,7 @@ public sealed class Lexer(string input, char decimalSeparator = '.')
             case '"': return ReadString(start);
             case '#': return ReadError(start);
             case '\'': return ReadQuotedSheetReference(start);
+            case '[' when ReadBracketedBook(start) is { } external: return external;
         }
 
         if (char.IsAsciiDigit(ch) || (ch == decimalSeparator && _pos + 1 < _text.Length && char.IsAsciiDigit(_text[_pos + 1])))
@@ -161,6 +162,10 @@ public sealed class Lexer(string input, char decimalSeparator = '.')
         if (_pos >= _text.Length) throw new FormulaSyntaxException("Unterminated sheet name", start);
         _pos++;
 
+        if (_pos < _text.Length && _text[_pos] == '#') return ReadOdfExternal(start, sb.ToString());
+        var name = ExternalName(sb.ToString());
+        sb.Clear().Append(name);
+
         if (_pos < _text.Length && (_text[_pos] == '.' || _text[_pos] == '!'))
         {
             _pos++;
@@ -169,6 +174,64 @@ public sealed class Lexer(string input, char decimalSeparator = '.')
             return new Token(TokenKind.Reference, $"{sb}!{_text[refStart.._pos]}", start);
         }
         throw new FormulaSyntaxException("Expected a reference after the sheet name", _pos);
+    }
+
+    private static string ExternalName(string quoted)
+    {
+        var open = quoted.IndexOf('[', StringComparison.Ordinal);
+        var close = quoted.IndexOf(']', StringComparison.Ordinal);
+        if (open <= 0 || close < open + 2) return quoted;
+        return $"[{quoted[..open]}{quoted[(open + 1)..close]}]{quoted[(close + 1)..]}";
+    }
+
+    private Token ReadOdfExternal(int start, string book)
+    {
+        _pos++;
+        if (_pos < _text.Length && _text[_pos] == '$') _pos++;
+        string sheet;
+        if (_pos < _text.Length && _text[_pos] == '\'')
+        {
+            var quoted = new System.Text.StringBuilder();
+            _pos++;
+            while (_pos < _text.Length)
+            {
+                if (_text[_pos] == '\'')
+                {
+                    if (_pos + 1 < _text.Length && _text[_pos + 1] == '\'') { quoted.Append('\''); _pos += 2; continue; }
+                    break;
+                }
+                quoted.Append(_text[_pos++]);
+            }
+            _pos++;
+            sheet = quoted.ToString();
+        }
+        else
+        {
+            var sheetStart = _pos;
+            while (_pos < _text.Length && _text[_pos] != '.') _pos++;
+            sheet = _text[sheetStart.._pos];
+        }
+        if (_pos >= _text.Length || _text[_pos] != '.') throw new FormulaSyntaxException("Expected a reference after the sheet name", _pos);
+        _pos++;
+        var refStart = _pos;
+        while (_pos < _text.Length && (char.IsLetterOrDigit(_text[_pos]) || _text[_pos] == '$')) _pos++;
+        return new Token(TokenKind.Reference, $"[{book}]{sheet}!{_text[refStart.._pos]}", start);
+    }
+
+    private Token? ReadBracketedBook(int start)
+    {
+        var close = _text.IndexOf(']', _pos);
+        if (close < _pos + 2) return null;
+        var sheetEnd = close + 1;
+        while (sheetEnd < _text.Length && (char.IsLetterOrDigit(_text[sheetEnd]) || _text[sheetEnd] is '_' or ' ')) sheetEnd++;
+        if (sheetEnd == close + 1 || sheetEnd >= _text.Length || _text[sheetEnd] is not ('!' or '.')) return null;
+        var refStart = sheetEnd + 1;
+        var refEnd = refStart;
+        while (refEnd < _text.Length && (char.IsLetterOrDigit(_text[refEnd]) || _text[refEnd] == '$')) refEnd++;
+        if (refEnd == refStart) return null;
+        var name = _text[_pos..sheetEnd];
+        _pos = refEnd;
+        return new Token(TokenKind.Reference, $"{name}!{_text[refStart..refEnd]}", start);
     }
 
     private Token ReadNumber(int start)

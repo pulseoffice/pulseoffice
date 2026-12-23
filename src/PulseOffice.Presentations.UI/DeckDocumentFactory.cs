@@ -57,6 +57,7 @@ public sealed class DeckDocumentFactory(
     IDocumentWorkspace workspace,
     Themes.IThemeNames themeNames,
     PulseOffice.UI.Controls.Formatting.IChartPartFocus? chartParts = null,
+    PulseOffice.UI.Commands.IGuardedEdits? guardedEdits = null,
     PulseOffice.UI.Controls.Text.ITextBoxPrimarySelection? primarySelection = null,
     PulseOffice.UI.Controls.Forms.IFormControlFieldEditor? fieldEditor = null,
     PulseOffice.Document.Forms.IFormFocusOrder? focusOrder = null,
@@ -111,7 +112,7 @@ public sealed class DeckDocumentFactory(
     {
         var actions = new DeckActions(deck, history, slides, texts, readOnly, optionGroups: optionGroups, fitting: fitting, groupEditing: groupEditing, tableFrames: tableFrames);
         var renderer = new SlideRenderer(objectRenderer, texts);
-        var view = new DeckView(deck, actions, renderer, masters, scheduler, texts, contextMenus, deckContext, connectors, drawing, images, contextChooser, autoCorrect, autoCorrectSettings, spelling, autoSpell, userWords, design, forms, editing, formatter, zoomLadder, nudges: nudges, extents: extents, linkTips: linkTips, paneSizes: paneSizes)
+        var view = new DeckView(deck, actions, renderer, masters, scheduler, texts, contextMenus, deckContext, connectors, drawing, images, contextChooser, autoCorrect, autoCorrectSettings, spelling, autoSpell, userWords, design, forms, editing, formatter, zoomLadder, nudges: nudges, extents: extents, linkTips: linkTips, paneSizes: paneSizes, guardedEdits: guardedEdits)
         {
             RibbonState = ribbonState,
             FieldEditor = fieldEditor,

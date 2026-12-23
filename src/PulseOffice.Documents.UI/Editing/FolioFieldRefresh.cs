@@ -16,6 +16,8 @@ public interface IFolioFieldRefresh
     bool UpdateIndexes(FolioEditor editor, string? sectionId = null);
 
     void ShowMergeRecord(FolioEditor editor);
+
+    void RefreshClocks(TextDocument document);
 }
 
 public sealed class FolioFieldRefresh(IFieldUpdater fields, IIndexEditing indexes, IFieldLayoutFactsFactory facts, TimeProvider clock) : IFolioFieldRefresh
@@ -47,6 +49,16 @@ public sealed class FolioFieldRefresh(IFieldUpdater fields, IIndexEditing indexe
         fields.Refresh(editor.Document, recorder, Request(Facts(editor)) with { Kinds = _mergeKinds });
         recorder.Commit(new PulseOffice.Document.Commands.UndoStack());
         editor.Refresh();
+    }
+
+    private readonly IReadOnlySet<TextFieldKind> _clockKinds = new HashSet<TextFieldKind> { TextFieldKind.Date, TextFieldKind.Time };
+
+    public void RefreshClocks(TextDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        if (!fields.Present(document, _clockKinds)) return;
+        var recorder = new PulseOffice.Documents.Editing.EditRecorder(document, "clock-fields");
+        fields.Refresh(document, recorder, Request(new NoFieldLayoutFacts()) with { Kinds = _clockKinds });
     }
 
     private FieldUpdate Request(IFieldLayoutFacts current) => new(current, clock.GetLocalNow().DateTime);

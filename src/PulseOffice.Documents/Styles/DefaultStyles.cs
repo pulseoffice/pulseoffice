@@ -163,6 +163,7 @@ public sealed class DefaultStyleSheetFactory : IDefaultStyleSheetFactory
             style.Paragraph = new ParagraphProperties { SpaceBefore = 6, SpaceAfter = 6 };
             style.Character = new CharacterProperties { FontSize = 12, Italic = true };
             style.Category = ParagraphStyleCategory.Special;
+            style.NextStyleName = DefaultStyleNames.TextBody;
         }));
         sheet.Paragraph.Add(Child(DefaultStyleNames.Index, DefaultStyleNames.Standard, style =>
             style.Category = ParagraphStyleCategory.Index));

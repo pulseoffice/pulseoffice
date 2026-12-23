@@ -7,7 +7,7 @@ namespace PulseOffice.Settings.Tests;
 public class JsonSettingsStoreTests : IDisposable
 {
     private readonly string _directory =
-        Path.Combine(Path.GetTempPath(), "pulseoffice-prove-" + Guid.NewGuid().ToString("N"));
+        Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-prove-" + Guid.NewGuid().ToString("N"));
 
     private string Path_ => System.IO.Path.Combine(_directory, "settings.json");
 

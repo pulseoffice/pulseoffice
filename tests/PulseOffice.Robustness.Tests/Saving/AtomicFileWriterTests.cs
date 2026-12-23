@@ -30,7 +30,7 @@ public sealed class AtomicFileWriterTests : IDisposable
         public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulse-atomic-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulse-atomic-").FullName;
     private readonly AtomicFileWriter _writer = new();
 
     public void Dispose()

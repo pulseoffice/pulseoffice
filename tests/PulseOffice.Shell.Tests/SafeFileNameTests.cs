@@ -13,7 +13,7 @@ public sealed class SafeFileNameTests
     [InlineData("C:x", "C_x")]
     public void Un_nome_preso_dal_documento_non_esce_mai_dalla_cartella(string name, string expected)
     {
-        var folder = Path.Combine(Path.GetTempPath(), "cartella");
+        var folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, "cartella");
         var safe = new SafeFileName().Of(name, "versione");
 
         Assert.Equal(expected, safe);

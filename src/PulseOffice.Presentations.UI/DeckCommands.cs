@@ -96,6 +96,7 @@ public sealed class DeckCommands(
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => workspace.Active?.Model is Presentation { CustomShows.Count: > 0 },
+            UnavailableReasonKeyWhen = _ => (workspace.Active?.Model is Presentation { CustomShows.Count: > 0 }) ? null : "palette.unavailable.noCustomShows",
             Execute = (_, ct) => PresentCustomAsync(ct),
         },
 

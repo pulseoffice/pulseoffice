@@ -25,10 +25,6 @@ public sealed class AgentCommandPolicy : IAgentCommandPolicy
 
     private readonly IReadOnlyList<string> _forbiddenFragments = [".macro.", ".security", ".signature", ".password", ".options"];
 
-    private readonly IReadOnlyList<string> _fileFragments =
-        [".export", ".print", ".send", ".share", ".publish", ".open", ".save", ".import", ".insertFile", "FromFile", ".link", "imageLink", ".externalEdit", ".remote", ".scan",
-         ".refresh", ".provider", ".streams", ".externalLinks", ".xmlSource", ".updateLinks"];
-
     private readonly IReadOnlySet<string> _emptyDocuments = new HashSet<string>(StringComparer.Ordinal)
     {
         "shell.file.newBlank",
@@ -47,7 +43,7 @@ public sealed class AgentCommandPolicy : IAgentCommandPolicy
     {
         ArgumentNullException.ThrowIfNull(command);
         if (_emptyDocuments.Contains(command.Id)) return AgentAccessLevel.Edit;
-        return command.CategoryKey == "file" || command.RunsDocumentQueries || _fileFragments.Any(fragment => command.Id.Contains(fragment, StringComparison.OrdinalIgnoreCase))
+        return command.CategoryKey == "file" || command.RunsDocumentQueries || command.ReachesOutsideDocument
             ? AgentAccessLevel.Files
             : AgentAccessLevel.Edit;
     }
@@ -55,12 +51,15 @@ public sealed class AgentCommandPolicy : IAgentCommandPolicy
     public bool IsIrreversible(AgentCommandInfo command)
     {
         ArgumentNullException.ThrowIfNull(command);
-        return command.OutsideHistory || _irreversibleFragments.Any(fragment => command.Id.Contains(fragment, StringComparison.OrdinalIgnoreCase));
+        return command.OutsideHistory
+            || (!string.Equals(command.CategoryKey, "view", StringComparison.Ordinal)
+                && _irreversibleFragments.Any(fragment => command.Id.Contains(fragment, StringComparison.OrdinalIgnoreCase)));
     }
 
     public AgentConfirmationKind? ConfirmationOf(AgentCommandInfo command) =>
         command.RunsDocumentQueries ? AgentConfirmationKind.DocumentQueries
         : IsIrreversible(command) ? AgentConfirmationKind.Irreversible
+        : command.ReachesOutsideDocument ? AgentConfirmationKind.FileAccess
         : null;
 }
 

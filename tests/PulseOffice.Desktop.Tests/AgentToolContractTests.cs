@@ -22,9 +22,9 @@ public sealed class AgentToolContractTests : IDisposable
 {
     private readonly UiThreadSession Session;
 
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-agent-contract-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-agent-contract-" + Guid.NewGuid().ToString("N"));
 
-    private readonly string _files = Path.Combine(Path.GetTempPath(), "pulseoffice-agent-files-" + Guid.NewGuid().ToString("N"));
+    private readonly string _files = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-agent-files-" + Guid.NewGuid().ToString("N"));
 
     public AgentToolContractTests(HeadlessDesktopSession headless)
     {

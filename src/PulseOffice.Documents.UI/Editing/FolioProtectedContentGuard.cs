@@ -79,20 +79,60 @@ public sealed class FolioProtectedContentGuard(
         public override bool Counts(PulseOffice.Documents.Marks.InlineMark mark) => mark is not PulseOffice.Documents.Marks.CommentMark;
     }
 
-    private sealed record ExceptedBodyRegion(IEditingExceptions Exceptions, IReadOnlyList<ParagraphMark> Paragraphs) : GuardedRegion
+    private sealed record OutsideParagraph(string Id, PulseOffice.Text.Rich.TextParagraph Shape, IReadOnlyList<PulseOffice.Text.Rich.TextRun> Outside, IReadOnlyList<PulseOffice.Documents.Marks.InlineMark>? Marks);
+
+    private sealed record ExceptedBodyRegion(IEditingExceptions Exceptions, IReadOnlyList<OutsideParagraph> Paragraphs) : GuardedRegion
     {
+        public static ExceptedBodyRegion Of(IEditingExceptions exceptions, IBlockTree tree, TextDocument document) =>
+            new(exceptions, Outside(exceptions, tree, document));
+
         public override bool Changed(IBlockTree tree, TextDocument document)
         {
-            var covered = Exceptions.Covered(document);
-            var now = tree.Paragraphs(document.Body).Where(paragraph => !covered.Contains(paragraph.Id)).ToList();
+            var now = Outside(Exceptions, tree, document);
             if (now.Count != Paragraphs.Count) return true;
             for (var index = 0; index < now.Count; index++)
             {
-                if (now[index].Id != Paragraphs[index].Id || !Equals(now[index].Content, Paragraphs[index].Content)) return true;
-                if (!ReferenceEquals(now[index].Marks, Paragraphs[index].Marks)
-                    && !now[index].Marks.Where(Kept).SequenceEqual(Paragraphs[index].Marks.Where(Kept))) return true;
+                var (current, then) = (now[index], Paragraphs[index]);
+                if (current.Id != then.Id || !Equals(current.Shape, then.Shape) || !current.Outside.SequenceEqual(then.Outside)) return true;
+                if ((current.Marks is null) != (then.Marks is null)) return true;
+                if (current.Marks is not null && then.Marks is not null && !ReferenceEquals(current.Marks, then.Marks)
+                    && !current.Marks.Where(Kept).SequenceEqual(then.Marks.Where(Kept))) return true;
             }
             return false;
+        }
+
+        private static List<OutsideParagraph> Outside(IEditingExceptions exceptions, IBlockTree tree, TextDocument document)
+        {
+            var spans = exceptions.Spans(document);
+            var result = new List<OutsideParagraph>();
+            foreach (var paragraph in tree.Paragraphs(document.Body))
+            {
+                var shape = paragraph.Content with { Text = string.Empty, Runs = Array.Empty<PulseOffice.Text.Rich.TextRun>() };
+                if (!spans.TryGetValue(paragraph.Id, out var covered))
+                {
+                    result.Add(new OutsideParagraph(paragraph.Id, shape, paragraph.Content.EffectiveRuns(), paragraph.Marks));
+                    continue;
+                }
+                if (covered.Any(span => span.Start <= 0 && span.End >= paragraph.Length)) continue;
+                var pieces = new List<PulseOffice.Text.Rich.TextRun>();
+                var offset = 0;
+                foreach (var run in paragraph.Content.EffectiveRuns())
+                {
+                    var from = offset;
+                    offset += run.Text.Length;
+                    var piece = new System.Text.StringBuilder();
+                    for (var at = from; at < offset; at++)
+                        if (!covered.Any(span => at >= span.Start && at < span.End)) piece.Append(run.Text[at - from]);
+                        else if (piece.Length > 0)
+                        {
+                            pieces.Add(run with { Text = piece.ToString() });
+                            piece.Clear();
+                        }
+                    if (piece.Length > 0) pieces.Add(run with { Text = piece.ToString() });
+                }
+                result.Add(new OutsideParagraph(paragraph.Id, shape, pieces, null));
+            }
+            return result;
         }
 
         private static bool Kept(PulseOffice.Documents.Marks.InlineMark mark) => mark is not PulseOffice.Documents.Marks.CommentMark;
@@ -120,9 +160,7 @@ public sealed class FolioProtectedContentGuard(
         {
             if (!tree.Paragraphs(body).Any(paragraph => paragraph.Marks.Any(mark => mark is PulseOffice.Documents.Marks.EditableRangeMark { ForEveryone: true })))
                 return [new BodyRegion(Snapshot(body))];
-            var covered = exceptions.Covered(document);
-            return [new ExceptedBodyRegion(exceptions, [.. tree.Paragraphs(body).Where(paragraph => !covered.Contains(paragraph.Id))
-                .Select(paragraph => new ParagraphMark(paragraph.Id, paragraph.Content, paragraph.Marks))])];
+            return [ExceptedBodyRegion.Of(exceptions, tree, document)];
         }
         var blocks = tree.Blocks(body).ToList();
         List<GuardedRegion> regions =

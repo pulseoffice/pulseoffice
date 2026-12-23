@@ -21,7 +21,7 @@ public sealed class FolioCommentCommandTests : IDisposable
 {
     private readonly UiThreadSession Session;
 
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-comments-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-comments-" + Guid.NewGuid().ToString("N"));
 
     public FolioCommentCommandTests(HeadlessDesktopSession headless)
     {

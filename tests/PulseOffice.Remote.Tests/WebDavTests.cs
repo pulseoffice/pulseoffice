@@ -130,7 +130,7 @@ public class WebDavTests
     [Fact]
     public void LeConnessioniSiSalvanoESiRileggono()
     {
-        var path = Path.Combine(Directory.CreateTempSubdirectory().FullName, "remote.json");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.CreateFolder().FullName, "remote.json");
 
         var directory = new FileRemoteConnectionDirectory(path);
         directory.Save(new RemoteConnection { Name = "nuvola", Url = "https://x/dav", User = "ada" });

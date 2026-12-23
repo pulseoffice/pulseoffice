@@ -8,7 +8,7 @@ public sealed class ExternalDataFetcherTests
     [Fact]
     public async Task UnPercorsoRelativoSiRisolveDallaCartellaDelDocumento()
     {
-        var folder = Directory.CreateTempSubdirectory("qo-ext").FullName;
+        var folder = PulseOffice.Testing.TestTemp.CreateFolder("qo-ext").FullName;
         var data = Directory.CreateDirectory(Path.Combine(folder, "dati")).FullName;
         await File.WriteAllTextAsync(Path.Combine(data, "a b.csv"), "x;y", TestContext.Current.CancellationToken);
         using var fetcher = new ExternalDataFetcher(new PulseOffice.Foundation.Network.OutboundHttpClients(new PulseOffice.Foundation.Network.AddressClassifier(), new PulseOffice.Foundation.Network.DirectConnection()), new PulseOffice.Foundation.Network.NetworkSharePaths());

@@ -32,7 +32,7 @@ public class PivotSourceRefresherTests : IDisposable
         public Task RemoveAsync(string id, CancellationToken ct = default) => Task.CompletedTask;
     }
 
-    private readonly string _file = Path.Combine(Path.GetTempPath(), $"pulseoffice-pivot-{Guid.NewGuid():N}.db");
+    private readonly string _file = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"pulseoffice-pivot-{Guid.NewGuid():N}.db");
     private readonly ConnectionDescriptor _connection;
     private readonly DatabaseProviderRegistry _providers = new();
 

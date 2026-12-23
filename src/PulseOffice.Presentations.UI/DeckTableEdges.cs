@@ -4,8 +4,10 @@ using PulseOffice.UI.Controls.Tables;
 
 namespace PulseOffice.Presentations.UI;
 
-internal sealed class DeckTableEdges(DeckViewState state, ITableStructure structure, ITableEdgeResizing resizing, TableGeometry geometry, ITableEdgeChrome chrome)
+internal sealed class DeckTableEdges(DeckViewState state, ITableStructure structure, ITableEdgeResizing resizing, TableGeometry geometry, ITableEdgeChrome chrome, PulseOffice.UI.Commands.IGuardedEdits? edits = null)
 {
+    private static readonly PulseOffice.UI.Commands.CommandId EdgeCommand = new("deck.table.edge");
+
     public ITableEdgeChrome Chrome => chrome;
 
     public void Attach()
@@ -63,15 +65,21 @@ internal sealed class DeckTableEdges(DeckViewState state, ITableStructure struct
     public void Resize(Slide slide, string id, Func<DataTableObject, DataTableObject> change)
     {
         if (state.Actions.IsReadOnly || slide.Find(id) is not ObjectElement { Content: DataTableObject }) return;
-        state.Actions.EditTable(slide, id, change);
+        Guarded(() => state.Actions.EditTable(slide, id, change));
     }
 
     public void Add(Slide slide, string id, bool row)
     {
         if (state.Actions.IsReadOnly || slide.Find(id) is not ObjectElement { Content: DataTableObject }) return;
-        state.Actions.EditTable(slide, id, table => row
+        Guarded(() => state.Actions.EditTable(slide, id, table => row
             ? structure.InsertRow(table, table.Snapshot.Rows.Count)
             : structure.InsertColumn(table, table.Snapshot.Columns.Count,
-                new DataColumn(string.Empty, DataValueKind.Text)));
+                new DataColumn(string.Empty, DataValueKind.Text))));
+    }
+
+    private void Guarded(Action edit)
+    {
+        if (edits is null) edit();
+        else edits.Run(EdgeCommand, PulseOffice.Foundation.Modules.ModuleKind.Presentations, edit);
     }
 }

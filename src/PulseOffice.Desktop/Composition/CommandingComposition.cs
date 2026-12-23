@@ -68,6 +68,7 @@ internal static class CommandingComposition
                 : new PulseOffice.UI.Commands.Shortcuts.PcDefaultGestureChoice());
         services.AddSingleton<CommandRegistry>();
         services.AddSingleton<ICommandEffectChecks, CommandEffectChecks>();
+        services.AddSingleton<IGuardedEdits, GuardedEdits>();
         services.AddSingleton<PulseOffice.UI.Controls.Services.IDialogResultAdmission, PulseOffice.Shell.WorkspaceDialogAdmission>();
         services.AddSingleton<CommandExecutor>();
         services.AddSingleton<RibbonProjection>(provider => new RibbonProjection(

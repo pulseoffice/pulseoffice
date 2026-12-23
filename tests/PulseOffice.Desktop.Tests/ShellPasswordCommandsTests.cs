@@ -14,7 +14,7 @@ namespace PulseOffice.Desktop.Tests;
 [Collection(HeadlessDesktopCollection.Name)]
 public sealed class ShellPasswordCommandsTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulseoffice-password-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulseoffice-password-").FullName;
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 

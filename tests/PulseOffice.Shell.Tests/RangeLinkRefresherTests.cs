@@ -24,7 +24,7 @@ public sealed class RangeLinkRefresherTests : IDisposable
     private readonly NotificationHistory _notices;
     private readonly RangeLinkRefresher _refresher;
     private readonly OpenDocument _document = new(ModuleKind.Documents, "Doc", new Border(), new UndoStack()) { Model = new object() };
-    private readonly string _folder = Directory.CreateTempSubdirectory("range-consent").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("range-consent").FullName;
 
     public RangeLinkRefresherTests()
     {

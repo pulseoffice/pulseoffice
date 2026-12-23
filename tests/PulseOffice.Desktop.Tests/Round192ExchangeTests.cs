@@ -17,7 +17,7 @@ public sealed class Round192ExchangeTests : IDisposable
 {
     private readonly UiThreadSession _session;
 
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-round192-exchange-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-round192-exchange-" + Guid.NewGuid().ToString("N"));
 
     public Round192ExchangeTests(HeadlessDesktopSession headless)
     {

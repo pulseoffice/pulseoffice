@@ -10,7 +10,7 @@ public sealed class IsolatedLogTests
     public void Con_una_cartella_dati_usa_e_getta_anche_il_registro_ci_finisce_dentro()
     {
         var previous = Environment.GetEnvironmentVariable(LogPaths.DataHomeVariable);
-        var home = Path.Combine(Path.GetTempPath(), "pulse-isolated-" + Guid.NewGuid().ToString("N"));
+        var home = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulse-isolated-" + Guid.NewGuid().ToString("N"));
         try
         {
             Environment.SetEnvironmentVariable(LogPaths.DataHomeVariable, home);
@@ -26,7 +26,7 @@ public sealed class IsolatedLogTests
     [Fact]
     public void Two_writers_of_one_log_file_do_not_cut_each_other_and_still_roll_by_size()
     {
-        var folder = Directory.CreateTempSubdirectory("pulse-shared-log-").FullName;
+        var folder = PulseOffice.Testing.TestTemp.CreateFolder("pulse-shared-log-").FullName;
         var previous = Serilog.Log.Logger;
         try
         {

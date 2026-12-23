@@ -3,6 +3,24 @@ using PulseOffice.Documents;
 
 namespace PulseOffice.Formats.OpenXml.Wordprocessing;
 
+public sealed class DocxPermissionTable
+{
+    private readonly Dictionary<string, int> _ids = new(StringComparer.Ordinal);
+    private readonly HashSet<int> _used = [];
+
+    public int this[string rangeId]
+    {
+        get
+        {
+            if (_ids.TryGetValue(rangeId, out var id)) return id;
+            id = DocxPermissionIds.Of(rangeId);
+            while (!_used.Add(id)) id = id == int.MaxValue ? 0 : id + 1;
+            _ids[rangeId] = id;
+            return id;
+        }
+    }
+}
+
 public sealed class DocxIdTable
 {
     private readonly Dictionary<string, int> _ids = new(StringComparer.Ordinal);
@@ -42,6 +60,8 @@ public sealed class DocxWriteContext(TextDocument document, OpenXmlPart part)
     public DocxListMap Lists { get; } = new();
 
     public DocxIdTable Bookmarks { get; } = new(0);
+
+    public DocxPermissionTable Permissions { get; } = new();
 
     public DocxIdTable Comments { get; } = new(0);
 

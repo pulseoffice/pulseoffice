@@ -14,7 +14,7 @@ namespace PulseOffice.Shell.Tests;
 public class EncryptedRecoveryTests : IDisposable
 {
     private readonly string _directory =
-        Path.Combine(Path.GetTempPath(), "pulseoffice-recovery-" + Guid.NewGuid().ToString("N"));
+        Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-recovery-" + Guid.NewGuid().ToString("N"));
 
     public void Dispose()
     {

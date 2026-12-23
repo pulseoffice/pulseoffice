@@ -38,6 +38,7 @@ public sealed class DeckLinkCommands(
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => Linked().Any() || Ranges().Count > 0,
+            UnavailableReasonKeyWhen = _ => (Linked().Any() || Ranges().Count > 0) ? null : "palette.unavailable.noLinks",
             Execute = (_, ct) => ManageAsync(ct),
         },
         Prototype("deck.tools.updateLinks") with

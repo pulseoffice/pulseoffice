@@ -243,6 +243,7 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Shell.IDocumentOpenRouter>(s => s.GetRequiredService<PulseOffice.Shell.DocumentOpenRouter>());
         services.AddSingleton<PulseOffice.Shell.IDocumentModuleOf>(s => s.GetRequiredService<PulseOffice.Shell.DocumentOpenRouter>());
         services.AddSingleton<PulseOffice.Shell.IUnattendedOpening, PulseOffice.Shell.UnattendedOpening>();
+        services.AddSingleton<PulseOffice.Shell.IModalQuiet, PulseOffice.Shell.DialogModalQuiet>();
         services.AddSingleton<PulseOffice.Shell.IDocumentArrivals, PulseOffice.Shell.DocumentArrivals>();
         services.AddSingleton<PulseOffice.Shell.IDragPictureOverlay, PulseOffice.Shell.DragPictureOverlay>();
         services.AddSingleton<PulseOffice.Shell.IExchangeDragDrop, PulseOffice.Shell.ExchangeDragDrop>();

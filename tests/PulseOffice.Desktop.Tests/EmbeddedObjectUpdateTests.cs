@@ -32,7 +32,7 @@ public sealed class EmbeddedObjectUpdateTests : IDisposable
     private const int PlainRows = 7;
 
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-embedded-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-embedded-" + Guid.NewGuid().ToString("N"));
 
     public EmbeddedObjectUpdateTests(HeadlessDesktopSession headless)
     {

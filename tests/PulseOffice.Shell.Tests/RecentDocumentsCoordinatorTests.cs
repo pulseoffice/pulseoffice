@@ -8,7 +8,7 @@ namespace PulseOffice.Shell.Tests;
 public class RecentDocumentsCoordinatorTests : IDisposable
 {
     private readonly string _directory =
-        Path.Combine(Path.GetTempPath(), "pulseoffice-recentc-" + Guid.NewGuid().ToString("N"));
+        Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-recentc-" + Guid.NewGuid().ToString("N"));
 
     private sealed class Prompt(MissingRecentAnswer answer) : IMissingRecentPrompt
     {

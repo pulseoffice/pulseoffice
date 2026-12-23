@@ -6,7 +6,7 @@ namespace PulseOffice.Data.Tests;
 public class ConnectionDirectoryTests : IDisposable
 {
     private readonly string _path =
-        Path.Combine(Path.GetTempPath(), "pulseoffice-connections-" + Guid.NewGuid().ToString("N") + ".json");
+        Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-connections-" + Guid.NewGuid().ToString("N") + ".json");
 
     private sealed class MemoryCredentials : ICredentialStore
     {

@@ -34,7 +34,7 @@ public sealed class FolioEditGate(FolioEditor editor, FolioEditingServices servi
         var verdict = services.Order.Between(editor.Document, range.Start, range.End)
             .Select(paragraph => services.Guard.Check(editor.Document, paragraph.Id))
             .FirstOrDefault(candidate => candidate != EditVerdict.Allowed);
-        return Refuses(verdict);
+        return Refuses(verdict == EditVerdict.Allowed ? services.Guard.Check(editor.Document, range) : verdict);
     }
 
     public bool RefusesFormat(DocumentRange range)
@@ -53,9 +53,7 @@ public sealed class FolioEditGate(FolioEditor editor, FolioEditingServices servi
         return DocumentLocked() && Refuses(EditVerdict.ProtectedDocument);
     }
 
-    public EditVerdict Verdict() =>
-        new[] { editor.Anchor.ParagraphId, editor.Caret.ParagraphId }.Select(id => services.Guard.Check(editor.Document, id))
-            .FirstOrDefault(verdict => verdict != EditVerdict.Allowed);
+    public EditVerdict Verdict() => services.Guard.Check(editor.Document, editor.Selection);
 
     public bool FillsForm() =>
         !editor.ReadOnly() && services.Controls.Forms.Fills(editor.Document, editor.HasSelection ? editor.Selection : DocumentRange.At(editor.Caret));

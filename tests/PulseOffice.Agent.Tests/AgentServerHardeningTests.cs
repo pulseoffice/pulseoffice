@@ -13,7 +13,7 @@ namespace PulseOffice.Agent.Tests;
 
 public sealed class AgentServerHardeningTests : IDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "pulse-agent-hardening-" + Guid.NewGuid().ToString("N"));
+    private readonly string _folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulse-agent-hardening-" + Guid.NewGuid().ToString("N"));
 
     public void Dispose()
     {

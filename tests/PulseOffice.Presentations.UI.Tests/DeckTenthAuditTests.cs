@@ -8,7 +8,7 @@ namespace PulseOffice.Presentations.UI.Tests;
 
 public sealed class DeckTenthAuditTests : IDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "pulseoffice-deck-media-" + Guid.NewGuid().ToString("N"));
+    private readonly string _folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-deck-media-" + Guid.NewGuid().ToString("N"));
     private readonly IDeckMediaFiles _media = new DeckMediaFiles(new PulseOffice.Platform.ExecutableFileTypes(), new PulseOffice.Foundation.Network.NetworkSharePaths());
 
     public DeckTenthAuditTests() => Directory.CreateDirectory(Path.Combine(_folder, "clips"));

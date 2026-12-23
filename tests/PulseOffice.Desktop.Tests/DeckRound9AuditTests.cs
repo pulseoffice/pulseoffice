@@ -25,7 +25,7 @@ namespace PulseOffice.Desktop.Tests;
 public sealed class DeckRound9AuditTests : IDisposable
 {
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-round9-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-round9-" + Guid.NewGuid().ToString("N"));
 
     public DeckRound9AuditTests(HeadlessDesktopSession headless)
     {

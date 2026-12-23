@@ -92,7 +92,7 @@ public sealed class DeckFacadeContractTests
 
         public string File(string name, byte[] content)
         {
-            var folder = Path.Combine(Path.GetTempPath(), "pulseoffice-deck-facade-" + Guid.NewGuid().ToString("N"));
+            var folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-deck-facade-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             var path = Path.Combine(folder, name);
             System.IO.File.WriteAllBytes(path, content);

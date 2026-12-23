@@ -100,7 +100,7 @@ public sealed class EmbeddedFileLauncherTests : IDisposable
         Assert.True(result.Succeeded);
         var opened = Assert.Single(_opener.Opened);
         Assert.Equal(Path.GetFileName(name), Path.GetFileName(opened));
-        Assert.StartsWith(Path.GetTempPath().TrimEnd(Path.DirectorySeparatorChar), Path.GetFullPath(opened), StringComparison.Ordinal);
+        Assert.StartsWith(PulseOffice.Testing.TestTemp.SystemTemp.TrimEnd(Path.DirectorySeparatorChar), Path.GetFullPath(opened), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -22,7 +22,7 @@ namespace PulseOffice.Desktop.Tests;
 public sealed class LanguageSwitchTests : IDisposable
 {
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-language-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-language-" + Guid.NewGuid().ToString("N"));
 
     public LanguageSwitchTests(HeadlessDesktopSession headless)
     {

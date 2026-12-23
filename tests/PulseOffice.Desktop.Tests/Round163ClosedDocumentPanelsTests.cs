@@ -16,7 +16,7 @@ namespace PulseOffice.Desktop.Tests;
 public sealed class Round163ClosedDocumentPanelsTests : IDisposable
 {
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-closed-panels-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-closed-panels-" + Guid.NewGuid().ToString("N"));
 
     public Round163ClosedDocumentPanelsTests(HeadlessDesktopSession headless)
     {

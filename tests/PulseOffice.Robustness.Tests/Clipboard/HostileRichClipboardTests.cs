@@ -66,7 +66,7 @@ public sealed class HostileRichClipboardTests : IDisposable
     [Fact]
     public async Task HostileHtmlNeverTouchesNetworkOrFiles()
     {
-        var secret = Path.Combine(Path.GetTempPath(), "pulse-secret-" + Guid.NewGuid().ToString("N") + ".png");
+        var secret = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulse-secret-" + Guid.NewGuid().ToString("N") + ".png");
         var html = $"""
             <html><body>
             <script>alert(1)</script><p onclick="x()">ok</p>

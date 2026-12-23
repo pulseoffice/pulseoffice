@@ -52,6 +52,30 @@ public sealed class AboutDialog(IDialogService dialogs, ITextCatalog texts, IAbo
         new("about.credit.autocorrect", "MPL-2.0"),
     ];
 
+    private static readonly AboutLibrary[] Libraries =
+    [
+        new(".NET", "MIT"),
+        new("Avalonia", "MIT"),
+        new("Inter", "OFL-1.1"),
+        new("AvaloniaEdit, TextMateSharp", "MIT"),
+        new("CommunityToolkit.Mvvm", "MIT"),
+        new("Microsoft.Extensions", "MIT"),
+        new("DocumentFormat.OpenXml", "MIT"),
+        new("SkiaSharp, Svg.Skia", "MIT"),
+        new("HarfBuzzSharp", "MIT"),
+        new("Tmds.DBus.Protocol", "MIT"),
+        new("Jint", "BSD-2-Clause"),
+        new("IronPython", "Apache-2.0"),
+        new("Python.NET (pythonnet)", "MIT"),
+        new("WeCantSpell.Hunspell", "MPL-1.1 OR GPL-2.0 OR LGPL-2.1"),
+        new("BouncyCastle", "MIT"),
+        new("Serilog", "Apache-2.0"),
+        new("Vortice.MediaFoundation", "MIT"),
+        new("Microsoft.Data.SqlClient, Microsoft.Data.Sqlite, System.Data.Odbc", "MIT"),
+        new("Npgsql", "PostgreSQL"),
+        new("MySqlConnector", "MIT"),
+    ];
+
     private static readonly AboutLink[] Links =
     [
         new("about.link.website", "https://pulseoffice.github.io/"),
@@ -74,6 +98,7 @@ public sealed class AboutDialog(IDialogService dialogs, ITextCatalog texts, IAbo
         {
             Components = Components,
             Links = Links,
+            Libraries = Libraries,
         };
     }
 

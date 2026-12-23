@@ -6,7 +6,7 @@ namespace PulseOffice.Security.Tests;
 
 public sealed class CertificateFileTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulseoffice-p12-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulseoffice-p12-").FullName;
 
     [Fact]
     public void Un_certificato_in_un_file_PKCS12_si_carica_con_la_chiave_e_firma_un_ODT()

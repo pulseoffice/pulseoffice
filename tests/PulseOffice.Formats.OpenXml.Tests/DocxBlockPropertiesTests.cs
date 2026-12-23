@@ -99,7 +99,7 @@ public sealed class DocxBlockPropertiesTests
     {
         var document = new TextDocument();
         var cell = new TableCell(new BlockContainer([new ParagraphBlock("p1", "42", DefaultStyleNames.Standard)]));
-        var link = new PulseOffice.Document.Embedding.SheetRangeLink(Path.Combine(Path.GetTempPath(), "Budget 2027.ods"), "Q1 'net'", "B2:D9");
+        var link = new PulseOffice.Document.Embedding.SheetRangeLink(Path.Combine(PulseOffice.Testing.TestTemp.Root, "Budget 2027.ods"), "Q1 'net'", "B2:D9");
         document.Body.Replace([new ParagraphBlock("p0", "before", DefaultStyleNames.Standard), new TableBlock("t1", [new TableRow([cell])], [Twip.FromPoints(100)]) { RangeLink = link }]);
 
         foreach (var read in new[] { ThroughDocx(document), ThroughOdt(document), ThroughOdt(ThroughDocx(document)) })

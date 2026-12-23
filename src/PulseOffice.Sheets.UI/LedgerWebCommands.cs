@@ -24,6 +24,7 @@ public sealed class LedgerWebCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject?.Content is RasterImageObject,
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject?.Content is RasterImageObject) ? null : "palette.unavailable.needsImage",
             Execute = (_, ct) => EditExternallyAsync(ct),
         },
     ];

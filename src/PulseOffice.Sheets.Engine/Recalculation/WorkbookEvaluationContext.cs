@@ -29,6 +29,8 @@ internal sealed class WorkbookEvaluationContext(CalculationEngine engine, SheetC
 
     public CellValue GetCellValue(string? sheetName, CellAddress address)
     {
+        if (ExternalSheetReference.Parse(sheetName) is { } external)
+            return engine.Workbook.ExternalBooks.ValueAt(external, address) ?? CellValue.FromError(CellError.Reference);
         var index = ResolveSheetIndex(sheetName);
         if (index < 0) return CellValue.FromError(CellError.Reference);
         return engine.GetValue(new SheetCell(index, address));
@@ -36,6 +38,13 @@ internal sealed class WorkbookEvaluationContext(CalculationEngine engine, SheetC
 
     public CellRange? ContentWithin(string? sheetName, CellRange range)
     {
+        if (ExternalSheetReference.Parse(sheetName) is { } outside)
+        {
+            if (engine.Workbook.ExternalBooks.Find(outside.Book)?.Find(outside.Sheet) is not { Cells.Count: > 0 } cached) return null;
+            var bottom = Math.Min(range.End.Row, cached.Cells.Keys.Max(cell => cell.Row));
+            var right = Math.Min(range.End.Column, cached.Cells.Keys.Max(cell => cell.Column));
+            return bottom < range.Start.Row || right < range.Start.Column ? null : new CellRange(range.Start, new CellAddress(bottom, right));
+        }
         var index = ResolveSheetIndex(sheetName);
         if (index < 0 || engine.SheetAt(index) is not { } sheet) return range;
         var lastRow = Math.Min(range.End.Row, Math.Max(sheet.LastUsedRow, engine.SpillBottom(index)));
@@ -46,6 +55,27 @@ internal sealed class WorkbookEvaluationContext(CalculationEngine engine, SheetC
 
     public IEnumerable<CellValue> GetRangeValues(string? sheetName, CellRange range)
     {
+        if (ExternalSheetReference.Parse(sheetName) is { } external)
+        {
+            if (engine.Workbook.ExternalBooks.Find(external.Book) is null)
+            {
+                yield return CellValue.FromError(CellError.Reference);
+                yield break;
+            }
+            var cached = engine.Workbook.ExternalBooks.Find(external.Book)!.Find(external.Sheet);
+            var lastCached = cached is { Cells.Count: > 0 } ? cached.Cells.Keys.Max(cell => cell.Row) : -1;
+            for (var row = range.Start.Row; row <= range.End.Row; row++)
+            {
+                if (row > lastCached)
+                {
+                    for (long rest = (long)(range.End.Row - row + 1) * range.ColumnCount; rest > 0; rest--) yield return CellValue.Empty;
+                    yield break;
+                }
+                for (var column = range.Start.Column; column <= range.End.Column; column++)
+                    yield return cached!.ValueAt(new CellAddress(row, column));
+            }
+            yield break;
+        }
         var index = ResolveSheetIndex(sheetName);
         if (index < 0)
         {
@@ -93,7 +123,9 @@ internal sealed class WorkbookEvaluationContext(CalculationEngine engine, SheetC
 
     public FormulaNode? ResolveTableReference(TableReferenceNode node) => engine.Tables.Reference(engine.Workbook, node, current);
 
-    public bool SheetExists(string sheetName) => engine.Workbook.FindSheet(sheetName) is not null;
+    public bool SheetExists(string sheetName) =>
+        engine.Workbook.FindSheet(sheetName) is not null
+        || (ExternalSheetReference.Parse(sheetName) is { } external && engine.Workbook.ExternalBooks.Find(external.Book) is not null);
 
     public string CurrentSheetName => engine.SheetAt(current.SheetIndex)?.Name ?? string.Empty;
 

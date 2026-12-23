@@ -47,7 +47,7 @@ public sealed class RangePivotSource : IPivotSource
         {
             var address = new CellAddress(_range.Start.Row + row + 1, _range.Start.Column + column);
             if (_sheet.GetValue(address).Kind != ValueKind.Number) continue;
-            var format = workbook.NumberFormats.Get(workbook.Styles.Get(_sheet.StyleIdAt(address)).NumberFormatId);
+            var format = workbook.NumberFormats.Get(_sheet.ShownFormatIdAt(address, workbook.Styles));
             return format.Sections.Any(section => section.ValueKind == Formatting.FormatValueKind.DateTime);
         }
         return false;

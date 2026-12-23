@@ -9,7 +9,7 @@ namespace PulseOffice.Remote.Tests;
 public class ICloudDriveTests : IDisposable
 {
     private readonly string _folder =
-        Path.Combine(Path.GetTempPath(), "pulseoffice-icloud-" + Guid.NewGuid().ToString("N"));
+        Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-icloud-" + Guid.NewGuid().ToString("N"));
 
     private sealed class Folder(string? path) : ISyncedFolderLocator
     {

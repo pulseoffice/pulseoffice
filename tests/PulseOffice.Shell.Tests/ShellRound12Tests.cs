@@ -7,7 +7,7 @@ namespace PulseOffice.Shell.Tests;
 
 public sealed class SharedLockReadingTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("pulse-lock-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("pulse-lock-").FullName;
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
@@ -84,21 +84,21 @@ public sealed class TemplatePreviewCacheTests
 
     private sealed class Paths : PulseOffice.Settings.IUserDataPaths
     {
-        public string ConfigurationDirectory => Path.GetTempPath();
+        public string ConfigurationDirectory => PulseOffice.Testing.TestTemp.Root;
 
-        public string CacheDirectory => Path.GetTempPath();
+        public string CacheDirectory => PulseOffice.Testing.TestTemp.Root;
 
-        public string SettingsFile => Path.Combine(Path.GetTempPath(), "settings.json");
+        public string SettingsFile => Path.Combine(PulseOffice.Testing.TestTemp.Root, "settings.json");
 
-        public string RecoveryDirectory => Path.GetTempPath();
+        public string RecoveryDirectory => PulseOffice.Testing.TestTemp.Root;
 
-        public string Configuration(string name) => Path.Combine(Path.GetTempPath(), name);
+        public string Configuration(string name) => Path.Combine(PulseOffice.Testing.TestTemp.Root, name);
     }
 
     private readonly Operations _operations = new();
 
     private TemplateLibrary Library() =>
-        new(new DocumentOperationsCatalog([_operations]), new Paths(), new RecentDocuments(NullLogger<RecentDocuments>.Instance, Path.Combine(Path.GetTempPath(), "r12-recent-absent.json")), new BuiltInTemplates(new BuiltInTemplateFolder(Path.Combine(Path.GetTempPath(), "r12-no-built-ins")), new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English)), NullLogger<TemplateLibrary>.Instance);
+        new(new DocumentOperationsCatalog([_operations]), new Paths(), new RecentDocuments(NullLogger<RecentDocuments>.Instance, Path.Combine(PulseOffice.Testing.TestTemp.Root, "r12-recent-absent.json")), new BuiltInTemplates(new BuiltInTemplateFolder(Path.Combine(PulseOffice.Testing.TestTemp.Root, "r12-no-built-ins")), new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English)), NullLogger<TemplateLibrary>.Instance);
 
     [Fact]
     public void A_changed_template_replaces_its_old_preview()

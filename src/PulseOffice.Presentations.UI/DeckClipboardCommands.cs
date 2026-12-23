@@ -27,6 +27,7 @@ public sealed class DeckClipboardCommands(
             ForbiddenState = DocumentState.ReadOnly,
             DefaultGesture = "Ctrl+Alt+Shift+V",
             EnabledWhen = _ => HasSlide(),
+            UnavailableReasonKeyWhen = _ => HasSlide() ? null : "palette.unavailable.noSlide",
             Execute = (_, _) => PasteTextAsync(),
         },
         Prototype("deck.clipboard.pasteSpecial") with
@@ -36,6 +37,7 @@ public sealed class DeckClipboardCommands(
             ForbiddenState = DocumentState.ReadOnly,
             DefaultGesture = "Ctrl+Shift+V",
             EnabledWhen = _ => HasSlide(),
+            UnavailableReasonKeyWhen = _ => HasSlide() ? null : "palette.unavailable.noSlide",
             Execute = (_, ct) => PasteSpecialAsync(ct),
         },
     ];

@@ -18,6 +18,7 @@ public sealed class SheetFacade(
     IScriptDispatcher dispatcher,
     IActiveSheetContext context,
     IScriptOutput output,
+    IScriptValueText values,
     ISheetStructure structure,
     ISheetMerge merge,
     ISheetSort sorter,
@@ -189,7 +190,7 @@ public sealed class SheetFacade(
         context.RequestRefresh();
     });
 
-    public void Log(object? message) => output.Write(message?.ToString() ?? string.Empty);
+    public void Log(object? message) => output.Write(values.Of(message));
 
     public void Bold(string reference, bool on = true) =>
         Style(reference, style => style with { Font = style.Font with { Bold = on } });

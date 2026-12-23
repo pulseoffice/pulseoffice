@@ -268,6 +268,7 @@ public sealed class ShellCommands(
         {
             Id = new CommandId(PulseOffice.Shell.Updates.UpdateCoordinator.CommandId),
             MenuPath = "help",
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced,
             Execute = (_, ct) => updates.CheckNowAsync(ct),
         },

@@ -28,8 +28,11 @@ public sealed class LedgerPartialCommands(
     PulseOffice.Shell.IDocumentWorkspace? workspace = null,
     IWorkbookCheckpoints? checkpoints = null,
     ISheetBookTransfer? transfer = null,
-    IProtectionKeys? protectionKeys = null) : LedgerCommandSet(context)
+    IProtectionKeys? protectionKeys = null,
+    PulseOffice.UI.Controls.Prompts.IProtectionPasswordFields? passwordFields = null) : LedgerCommandSet(context)
 {
+    private PulseOffice.UI.Controls.Prompts.IProtectionPasswordFields Passwords => passwordFields ?? new PulseOffice.UI.Controls.Prompts.ProtectionPasswordFields(texts);
+
     private readonly IProtectionKeys _protectionKeys = protectionKeys ?? new PortableProtectionKeys();
 
     private readonly ISheetBookTransfer _transfer = transfer ?? new SheetBookTransfer();
@@ -307,7 +310,7 @@ public sealed class LedgerPartialCommands(
                 [
                     new CheckField("structure", texts["protect.structure"], current.Structure),
                     new CheckField("windows", texts["protect.windows"], current.Windows),
-                    new TextField("password", texts["protect.password"], string.Empty),
+                    .. Passwords.For(current.PasswordHash is not null),
                 ],
                 texts),
             new DialogOptions { TitleKey = "command.ledger.file.protectStructure.title" }, ct)

@@ -27,7 +27,7 @@ public sealed class MacroWritePermissionAgentTests
     [Fact]
     public async Task Uno_script_dell_agente_al_livello_modifica_non_scrive_nella_cartella_delle_macro()
     {
-        var root = Path.Combine(Path.GetTempPath(), "pulse-agent-files-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulse-agent-files-" + Guid.NewGuid().ToString("N"));
         var permissions = new ScriptExecutionPermissions();
         var globals = new FilesGlobals(new ScriptFilesFacade(permissions, new MacroFileFolder(root), new PulseOffice.Platform.ConfinedFileWriter(new PulseOffice.Platform.FileSystemLinks())));
         var scripts = new ModuleAgentScripts([new PulseOffice.Scripting.JavaScript.JavaScriptEngine()], [globals], permissions);

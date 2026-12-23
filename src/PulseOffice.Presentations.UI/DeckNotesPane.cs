@@ -5,6 +5,8 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls;
+using PulseOffice.UI.Controls.Text.Editing;
+using PulseOffice.Text.Rich;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
@@ -18,33 +20,34 @@ public sealed class DeckNotesPane : UserControl
     private readonly TextBlock _title;
     private readonly ITextCatalog _texts;
 
-    public DeckNotesPane(ITextCatalog texts, double shortest, double tallest)
+    public DeckNotesPane(ITextCatalog texts, RichTextFieldServices services, double shortest, double tallest)
     {
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _title = new TextBlock { FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        Box = new TextBox
-        {
-            AcceptsReturn = true,
-            TextWrapping = TextWrapping.Wrap,
-            FontSize = NotesFontSize,
-            MinHeight = shortest,
-            MaxHeight = tallest,
-            VerticalContentAlignment = VerticalAlignment.Top,
-        };
+        Field = new RichTextField(services, NotesFontSize / PulseOffice.Presentations.NotesMaster.DefaultFontSize) { MinHeight = shortest };
+        Field.Box.FontSize = NotesFontSize;
+        var scroller = new ScrollViewer { Content = Field, MaxHeight = tallest, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled }
+            .Themed(ScrollViewer.BackgroundProperty, Palette.Keys.Surface);
         Heading = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { _title } };
-        Content = new StackPanel { Children = { Heading, Box } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        Content = new StackPanel { Children = { Heading, scroller } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         Retitle();
     }
 
-    public TextBox Box { get; }
+    public RichTextField Field { get; }
+
+    public TextBox Box => Field.Box;
+
+    public bool IsActive => IsVisible && Field.IsActive;
+
+    public void Load(Slide slide, ITextTheme theme) => Field.Load(slide.NotesText, theme);
 
     public Grid Heading { get; }
 
     public void Retitle()
     {
         _title.Text = _texts["deck.presenter.notes"];
-        Box.PlaceholderText = _texts["deck.notes.placeholder"];
+        Field.Placeholder = _texts["deck.notes.placeholder"];
         AutomationProperties.SetName(Box, _texts["deck.presenter.notes"]);
     }
 

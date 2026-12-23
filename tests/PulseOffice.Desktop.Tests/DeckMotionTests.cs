@@ -23,7 +23,7 @@ namespace PulseOffice.Desktop.Tests;
 public sealed class DeckMotionTests : IDisposable
 {
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-motion-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-motion-" + Guid.NewGuid().ToString("N"));
 
     public DeckMotionTests(HeadlessDesktopSession headless)
     {

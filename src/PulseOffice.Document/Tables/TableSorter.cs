@@ -18,6 +18,10 @@ public interface ITableSorter
     bool IsNumber(string text, CultureInfo culture);
 
     bool IsDate(string text, CultureInfo culture);
+
+    TableSortKind Detect(IEnumerable<string> values, CultureInfo culture);
+
+    TableSortKind Resolve(int choice, IEnumerable<string> values, CultureInfo culture);
 }
 
 public sealed class TableSorter : ITableSorter
@@ -68,6 +72,22 @@ public sealed class TableSorter : ITableSorter
     public bool IsNumber(string text, CultureInfo culture) => Number(text.Trim(), culture) is not null;
 
     public bool IsDate(string text, CultureInfo culture) => Date(text.Trim(), culture) is not null;
+
+    public TableSortKind Detect(IEnumerable<string> values, CultureInfo culture)
+    {
+        var filled = values.Select(text => text.Trim()).Where(text => text.Length > 0).ToList();
+        if (filled.Count == 0) return TableSortKind.Alphanumeric;
+        if (filled.All(text => IsNumber(text, culture))) return TableSortKind.Numeric;
+        return filled.All(text => IsDate(text, culture)) ? TableSortKind.Date : TableSortKind.Alphanumeric;
+    }
+
+    public TableSortKind Resolve(int choice, IEnumerable<string> values, CultureInfo culture) => choice switch
+    {
+        1 => TableSortKind.Alphanumeric,
+        2 => TableSortKind.Numeric,
+        3 => TableSortKind.Date,
+        _ => Detect(values, culture),
+    };
 
     private double? Date(string text, CultureInfo culture) =>
         DateTime.TryParse(text, culture, DateTimeStyles.AllowWhiteSpaces, out var value) ? value.ToOADate()

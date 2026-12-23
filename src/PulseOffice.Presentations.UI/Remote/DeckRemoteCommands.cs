@@ -20,6 +20,7 @@ public sealed class DeckRemoteCommands(
     [
         Prototype("deck.slideshow.remote") with
         {
+            ReachesOutsideDocument = true,
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
             EnabledWhen = _ => Context.Target is not null,

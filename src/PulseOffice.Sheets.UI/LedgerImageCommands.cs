@@ -42,6 +42,7 @@ public sealed class LedgerImageCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject is not null,
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject is not null) ? null : "palette.unavailable.needsObject",
             Execute = (_, _) => OpenFormat("size"),
         },
 
@@ -69,6 +70,7 @@ public sealed class LedgerImageCommands(
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             EnabledWhen = _ => Context.SelectedObject?.Content is RasterImageObject,
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject?.Content is RasterImageObject) ? null : "palette.unavailable.needsImage",
             Execute = (_, ct) => SaveAsync(ct),
         },
 
@@ -81,6 +83,7 @@ public sealed class LedgerImageCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject?.Content is RasterImageObject,
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject?.Content is RasterImageObject) ? null : "palette.unavailable.needsImage",
             Execute = (_, ct) => ReplaceAsync(ct),
         },
 
@@ -92,6 +95,7 @@ public sealed class LedgerImageCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject?.Content is RasterImageObject,
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject?.Content is RasterImageObject) ? null : "palette.unavailable.needsImage",
             Execute = (_, _) => OpenFormat("picture"),
         },
 
@@ -103,6 +107,7 @@ public sealed class LedgerImageCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject?.Content is RasterImageObject,
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject?.Content is RasterImageObject) ? null : "palette.unavailable.needsImage",
             Execute = (_, _) => OpenFormat("picture"),
         },
 
@@ -114,6 +119,7 @@ public sealed class LedgerImageCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject?.Content is RasterImageObject,
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject?.Content is RasterImageObject) ? null : "palette.unavailable.needsImage",
             Execute = (_, _) => OpenFormat("replaceColours"),
         },
 
@@ -125,6 +131,7 @@ public sealed class LedgerImageCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject?.Content is RasterImageObject,
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject?.Content is RasterImageObject) ? null : "palette.unavailable.needsImage",
             Execute = (_, ct) => CompressAsync(ct),
         },
 
@@ -136,6 +143,7 @@ public sealed class LedgerImageCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject is not null,
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject is not null) ? null : "palette.unavailable.needsObject",
             Execute = (_, _) => OpenFormat("properties"),
         },
 
@@ -147,6 +155,7 @@ public sealed class LedgerImageCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject?.Content is RasterImageObject,
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject?.Content is RasterImageObject) ? null : "palette.unavailable.needsImage",
             Execute = (_, _) =>
             {
                 if (Context.SelectedObject is not null) pictures.Crop();
@@ -171,6 +180,7 @@ public sealed class LedgerImageCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject?.Content is RasterImageObject,
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject?.Content is RasterImageObject) ? null : "palette.unavailable.needsImage",
             Execute = (_, _) =>
             {
                 Apply(id, change);

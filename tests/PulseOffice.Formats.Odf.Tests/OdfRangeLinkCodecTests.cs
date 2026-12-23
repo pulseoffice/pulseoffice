@@ -13,7 +13,7 @@ public sealed class OdfRangeLinkCodecTests
     [InlineData("North.East", "'North.East'.A1:C3")]
     public void Dde_items_quote_sheet_names_as_the_reference_suite_does_and_read_back(string sheet, string item)
     {
-        var path = Path.Combine(Path.GetTempPath(), "My book.ods");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, "My book.ods");
         var link = new SheetRangeLink(path, sheet, "A1:C3");
 
         var source = _codec.DdeSource(link, "RangeLink_t1");

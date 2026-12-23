@@ -38,7 +38,7 @@ public sealed class StandalonePythonStoreTests
         var release = "{\"assets\":[" +
             $"{{\"name\":\"{name}\",\"size\":4,\"browser_download_url\":\"https://github.com/astral-sh/python-build-standalone/releases/download/20260101/{name}\"}}," +
             "{\"name\":\"SHA256SUMS\",\"browser_download_url\":\"https://github.com/astral-sh/python-build-standalone/releases/download/20260101/SHA256SUMS\"}]}";
-        var root = Directory.CreateTempSubdirectory("pulse-standalone-").FullName;
+        var root = PulseOffice.Testing.TestTemp.CreateFolder("pulse-standalone-").FullName;
         var consent = new Consent();
         var store = new StandalonePythonStore(root, new HttpClient(new Server(release, $"{new string('0', 64)}  {name}\n")),
             catalog, new PythonDiscovery(), NullLogger<StandalonePythonStore>.Instance);

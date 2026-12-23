@@ -21,7 +21,7 @@ public class EncryptedSampleExport
     public void ScriveICampioniCifratiPerLaVerificaEsterna()
     {
         var folder = Environment.GetEnvironmentVariable(FolderVariable);
-        var target = string.IsNullOrEmpty(folder) ? Path.Combine(Path.GetTempPath(), "pulseoffice-samples-" + Guid.NewGuid().ToString("N")) : folder;
+        var target = string.IsNullOrEmpty(folder) ? Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-samples-" + Guid.NewGuid().ToString("N")) : folder;
         Directory.CreateDirectory(target);
         try
         {

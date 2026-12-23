@@ -14,7 +14,7 @@ namespace PulseOffice.Remote.Tests;
 public class RemoteVersionTests : IDisposable
 {
     private readonly string _folder =
-        Path.Combine(Path.GetTempPath(), "pulseoffice-versions-" + Guid.NewGuid().ToString("N"));
+        Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-versions-" + Guid.NewGuid().ToString("N"));
 
     public RemoteVersionTests() => Directory.CreateDirectory(_folder);
 

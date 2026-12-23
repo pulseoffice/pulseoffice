@@ -9,7 +9,7 @@ using P = DocumentFormat.OpenXml.Presentation;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal sealed class PptxPrintMasters(IHandoutLayout layout, IDrawingPlainText plainText)
+internal sealed class PptxPrintMasters(IHandoutLayout layout, IDrawingPlainText plainText, ParagraphBuilder paragraphs)
 {
     public const long PageWidth = 7560000;
     public const long PageHeight = 10692000;
@@ -24,7 +24,10 @@ internal sealed class PptxPrintMasters(IHandoutLayout layout, IDrawingPlainText 
     private static readonly PageBox FooterBox = new(0.057, 0.945, 0.43, 0.035);
     private static readonly PageBox NumberBox = new(0.513, 0.945, 0.43, 0.035);
 
-    public PptxPrintMasters() : this(new HandoutLayout(), new DrawingPlainText()) { }
+    public PptxPrintMasters() : this(new HandoutLayout(), new DrawingPlainText(), new OoxmlWriteUnits(new SchemeRoles())) { }
+
+    private PptxPrintMasters(IHandoutLayout layout, IDrawingPlainText plainText, OoxmlWriteUnits units)
+        : this(layout, plainText, new ParagraphBuilder(units, new RunPropertiesBuilder(units), new DrawingFieldTypes())) { }
 
     public void Write(PptxWriteSession session, PptxThemeWriter themes)
     {
@@ -64,14 +67,14 @@ internal sealed class PptxPrintMasters(IHandoutLayout layout, IDrawingPlainText 
 
         foreach (var slide in deck.Slides)
         {
-            if (string.IsNullOrEmpty(slide.Notes)) continue;
+            if (slide.NotesText.IsEmpty) continue;
             if (!session.RelationshipBySlide.TryGetValue(slide.Id, out var relationship)) continue;
             if (session.Part.GetPartById(relationship) is not SlidePart slidePart) continue;
 
             var notesSlide = slidePart.AddNewPart<NotesSlidePart>();
             notesSlide.AddPart(notesPart);
             notesSlide.AddPart(slidePart);
-            notesSlide.NotesSlide = NotesSlide(deck.NotesMaster, slide.Notes);
+            notesSlide.NotesSlide = NotesSlide(deck.NotesMaster, slide.NotesText, deck.ThemeOf(slide), new PptxPartRunLinks(notesSlide));
         }
     }
 
@@ -110,7 +113,7 @@ internal sealed class PptxPrintMasters(IHandoutLayout layout, IDrawingPlainText 
         }
     }
 
-    public string? NotesOf(SlidePart slide)
+    public P.Shape? NotesBodyOf(SlidePart slide)
     {
         ArgumentNullException.ThrowIfNull(slide);
         var tree = slide.NotesSlidePart?.NotesSlide?.CommonSlideData?.ShapeTree;
@@ -118,10 +121,13 @@ internal sealed class PptxPrintMasters(IHandoutLayout layout, IDrawingPlainText 
             ?? tree?.Elements<P.Shape>().FirstOrDefault(shape => shape.TextBody is not null
                 && shape.NonVisualShapeProperties?.ApplicationNonVisualDrawingProperties?.PlaceholderShape is null
                 && shape.TextBody.Descendants<D.Text>().Any(run => run.Text.Trim().Length > 0));
-        if (body?.TextBody is not { } text) return null;
-        var joined = plainText.Body(text);
-        return joined.Trim().Length == 0 ? null : joined;
+        return body?.TextBody is { } text && plainText.Body(text).Trim().Length > 0 ? body : null;
     }
+
+    public double? NotesFontSize(PresentationPart presentation) =>
+        presentation.NotesMasterPart?.NotesMaster?.NotesStyle?.GetFirstChild<D.Level1ParagraphProperties>()?.GetFirstChild<D.DefaultRunProperties>()?.FontSize?.Value is >= MinimumFontHundredths and <= MaximumFontHundredths and var hundredths
+            ? hundredths / 100.0
+            : null;
 
     private P.NotesMaster NotesMaster(NotesMaster master)
     {
@@ -150,13 +156,17 @@ internal sealed class PptxPrintMasters(IHandoutLayout layout, IDrawingPlainText 
         return new P.HandoutMaster(new P.CommonSlideData(tree), ColorMap(), new P.HandoutMasterExtensionList(extension));
     }
 
-    private P.NotesSlide NotesSlide(NotesMaster master, string notes)
+    private P.NotesSlide NotesSlide(NotesMaster master, PulseOffice.Text.Rich.RichText notes, Theme theme, IDrawingRunLinks links)
     {
         uint id = 2;
         var tree = Tree();
         tree.Append(Shape(id++, "Slide Image", P.PlaceholderValues.SlideImage, null, master.SlideBox, [], 0));
-        tree.Append(Shape(id, "Notes", P.PlaceholderValues.Body, 1, master.NotesBox,
-            notes.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n'), 0));
+        var shape = Shape(id, "Notes", P.PlaceholderValues.Body, 1, master.NotesBox, [], 0);
+        var body = shape.TextBody!;
+        body.RemoveAllChildren<D.Paragraph>();
+        foreach (var paragraph in notes.Paragraphs) body.Append(paragraphs.Build(paragraph, theme, links));
+        if (!body.Elements<D.Paragraph>().Any()) body.Append(new D.Paragraph());
+        tree.Append(shape);
         return new P.NotesSlide(new P.CommonSlideData(tree), new P.ColorMapOverride(new D.MasterColorMapping()));
     }
 
@@ -254,10 +264,13 @@ internal sealed class PrintMastersReader(PptxPrintMasters masters) : IPptxPresen
     public void Read(PresentationPart part, PulseOffice.Presentations.Presentation deck, SlideIndex index) => masters.Read(part, deck);
 }
 
-internal sealed class NotesSlideReader(PptxPrintMasters masters) : IPptxSlidePartReader
+internal sealed class NotesSlideReader(PptxPrintMasters masters, DrawingParagraphReader paragraphs) : IPptxSlidePartReader
 {
     public void Read(PptxSlideSource source, SlideAssembly<uint> assembly)
     {
-        if (masters.NotesOf(source.Slide) is { } notes) assembly.Slide.Notes = notes;
+        if (masters.NotesBodyOf(source.Slide) is not { TextBody: { } body }) return;
+        var style = new UniformStyleLayer(new LevelStyle { FontSize = masters.NotesFontSize(source.Presentation) ?? NotesMaster.DefaultFontSize });
+        var read = paragraphs.Read(body, style, false, new PptxPartRunLinks(source.Slide.NotesSlidePart!));
+        assembly.Slide.NotesText = new PulseOffice.Text.Rich.RichText(PulseOffice.Text.Rich.PlaceholderRole.Body, read);
     }
 }

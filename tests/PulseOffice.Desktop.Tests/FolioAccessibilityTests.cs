@@ -24,7 +24,7 @@ public sealed class FolioAccessibilityTests : IDisposable
     private static readonly RawInputModifiers Primary = (RawInputModifiers)PulseOffice.UI.Controls.Shortcuts.ShortcutGesture.Primary;
 
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-folio-a11y-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-folio-a11y-" + Guid.NewGuid().ToString("N"));
 
     public FolioAccessibilityTests(HeadlessDesktopSession headless)
     {

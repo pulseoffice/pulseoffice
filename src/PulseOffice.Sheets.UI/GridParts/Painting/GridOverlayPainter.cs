@@ -243,13 +243,18 @@ internal sealed class GridOverlayPainter(
                 if (!box.Intersects(area)) continue;
                 context.DrawRectangle(border, box);
                 var label = new FormattedText(string.Format(System.Globalization.CultureInfo.CurrentCulture, options.PageLabelFormat, index + 1),
-                    System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, Math.Clamp(box.Height / 6, 12, 48),
-                    theme.Brush(Palette.Keys.TextDisabled, theme.Accent));
+                    System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(Typeface.Default.FontFamily, weight: FontWeight.Bold),
+                    PageWatermarkSize(box), theme.Brush(Palette.Keys.TextSecondary, theme.Accent));
                 var visibleBox = box.Intersect(area);
-                context.DrawText(label, new Point(visibleBox.Center.X - label.Width / 2, visibleBox.Center.Y - label.Height / 2));
+                using (context.PushOpacity(PageWatermarkOpacity))
+                    context.DrawText(label, new Point(visibleBox.Center.X - label.Width / 2, visibleBox.Center.Y - label.Height / 2));
             }
         }
     }
+
+    internal const double PageWatermarkOpacity = 0.16;
+
+    internal static double PageWatermarkSize(Rect box) => Math.Clamp(Math.Min(box.Height / 2.5, box.Width / 4), 28, 160);
 
     private void PaintBreakPreview(DrawingContext context)
     {

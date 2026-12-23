@@ -25,7 +25,7 @@ public sealed class DeckEditorTests : IDisposable
 {
     private readonly UiThreadSession Session;
 
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-deck-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-deck-" + Guid.NewGuid().ToString("N"));
 
     public DeckEditorTests(HeadlessDesktopSession headless)
     {

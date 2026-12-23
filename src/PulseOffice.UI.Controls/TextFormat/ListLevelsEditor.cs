@@ -95,7 +95,7 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
                 }))],
             services.Painter,
             services.Navigator,
-            new ThumbnailGalleryOptions { TileWidth = GalleryTileWidth, ThumbnailHeight = 52, Columns = 4, Scrolls = true, BandHeight = 236, AccessibleName = texts["textFormat.list.gallery"] });
+            new ThumbnailGalleryOptions { TileWidth = GalleryTileWidth, ThumbnailHeight = 52, Columns = 4, Scrolls = _presets.Count > 8, BandHeight = 236, AccessibleName = texts["textFormat.list.gallery"] });
         _gallery.SelectionChanged += (_, preset) => Choose(preset);
 
         _levelList = new ListBox

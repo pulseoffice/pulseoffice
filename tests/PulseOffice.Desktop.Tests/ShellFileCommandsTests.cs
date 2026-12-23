@@ -44,7 +44,7 @@ public sealed class ShellFileCommandsTests
     {
         var workspace = new DocumentWorkspace();
         var document = new OpenDocument(ModuleKind.Sheets, "conti", new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack());
-        document.RestoreLocation(Path.Combine(Path.GetTempPath(), "conti.ods"));
+        document.RestoreLocation(Path.Combine(PulseOffice.Testing.TestTemp.Root, "conti.ods"));
         document.MarkModified();
         workspace.Open(document);
         var status = new StatusBarService(TimeProvider.System, new NotificationCenter(TimeProvider.System), new NotificationHistory(TimeProvider.System));

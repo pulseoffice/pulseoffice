@@ -28,8 +28,11 @@ public sealed class LedgerTailCommands(
     DataDialogs.LedgerDialogKit kit,
     PulseOffice.Sheets.Engine.Operations.IDefinedNameRules names,
     IExternalDataDestination? destinations = null,
-    ICellOverwritePrompt? overwrite = null) : LedgerCommandSet(context)
+    ICellOverwritePrompt? overwrite = null,
+    PulseOffice.UI.Controls.Prompts.IProtectionPasswordFields? passwordFields = null) : LedgerCommandSet(context)
 {
+    private PulseOffice.UI.Controls.Prompts.IProtectionPasswordFields Passwords => passwordFields ?? new PulseOffice.UI.Controls.Prompts.ProtectionPasswordFields(texts);
+
     private readonly IExternalDataDestination _destinations = destinations ?? new ExternalDataDestination();
     private readonly ICellOverwritePrompt _overwrite = overwrite ?? new CellOverwritePrompt(dialogs, texts);
 
@@ -53,6 +56,7 @@ public sealed class LedgerTailCommands(
         ForbiddenState = DocumentState.ReadOnly,
         EnabledWhen = _ => Context.HasTarget
             && (id != "ledger.data.providerRefresh" || Context.Workbook?.ExternalData.IsEmpty == false),
+        UnavailableReasonKeyWhen = _ => id == "ledger.data.providerRefresh" && Context.Workbook?.ExternalData.IsEmpty != false ? "palette.unavailable.noExternalData" : null,
         Execute = (_, ct) => run(ct),
     };
 
@@ -101,7 +105,7 @@ public sealed class LedgerTailCommands(
                 texts["review.protect.explanation"],
                 [
                     new CheckField("protected", texts["review.protect.enabled"], changes.IsProtected),
-                    new TextField("password", texts["protect.password"], string.Empty),
+                    .. Passwords.For(changes.IsProtected),
                 ],
                 texts),
             new DialogOptions { TitleKey = "command.ledger.review.protectChanges.title" }, ct)

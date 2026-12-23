@@ -68,6 +68,7 @@ public sealed class LedgerChartCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject?.Content is ChartDefinition,
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject?.Content is ChartDefinition) ? null : "palette.unavailable.needsChart",
             Execute = (_, _) => { EditChart(); return Task.CompletedTask; },
         },
 
@@ -79,6 +80,7 @@ public sealed class LedgerChartCommands(
             RequiredState = DocumentState.DocumentOpen | DocumentState.ObjectSelected,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.SelectedObject?.Content is ChartDefinition,
+            UnavailableReasonKeyWhen = _ => (Context.SelectedObject?.Content is ChartDefinition) ? null : "palette.unavailable.needsChart",
             Execute = (_, _) =>
             {
                 MoveChartToNewSheet();

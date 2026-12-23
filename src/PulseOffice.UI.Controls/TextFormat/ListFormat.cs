@@ -92,7 +92,10 @@ public sealed record ListLevelFormat(ListNumbering Numbering)
     public int? RestartAfter { get; init; }
 }
 
-public sealed record ListPreset(string Key, ListLevelFormat Level, string Caption);
+public sealed record ListPreset(string Key, ListLevelFormat Level, string Caption)
+{
+    public bool Outlined { get; init; }
+}
 
 public sealed record ListFormatRequest(
     IReadOnlyList<ListLevelFormat> Levels,

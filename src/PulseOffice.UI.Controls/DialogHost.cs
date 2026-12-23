@@ -464,7 +464,15 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
 
         frame.Loaded += (_, _) => Fit(frame, options, Bounds);
 
-        if (options.Accent is { } module && _accents is { } accents) accents.SetModule(frame, module);
+        if (options.Accent is { } module && _accents is { } accents)
+        {
+            accents.SetModule(frame, (content as IDialogAccentSource)?.AccentModule ?? module);
+            if (content is IDialogAccentSource source)
+                source.AccentModuleChanged += (_, _) =>
+                {
+                    if (entry.Frame == frame) accents.SetModule(frame, source.AccentModule ?? module);
+                };
+        }
 
         entry.Shell = shell;
         entry.Frame = frame;

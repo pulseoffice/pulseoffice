@@ -19,7 +19,7 @@ public sealed class Round337ShortcutDefaultsTests : IDisposable
 {
     private readonly UiThreadSession Session;
 
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-r337-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-r337-" + Guid.NewGuid().ToString("N"));
 
     public Round337ShortcutDefaultsTests(HeadlessDesktopSession headless)
     {

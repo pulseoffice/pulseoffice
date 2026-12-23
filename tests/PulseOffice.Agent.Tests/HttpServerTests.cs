@@ -14,7 +14,7 @@ namespace PulseOffice.Agent.Tests;
 
 public sealed class HttpServerTests : IAsyncDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "pulse-agent-http-" + Guid.NewGuid().ToString("N"));
+    private readonly string _folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulse-agent-http-" + Guid.NewGuid().ToString("N"));
     private readonly Harness _harness = new();
     private readonly AgentSessions _sessions = new(TimeProvider.System, new AgentLimits());
     private readonly FileAgentAccessCode _code;

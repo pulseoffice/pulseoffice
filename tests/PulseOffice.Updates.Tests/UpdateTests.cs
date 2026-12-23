@@ -144,7 +144,7 @@ public sealed class VerificationTests
 
 public sealed class DownloaderTests : IDisposable
 {
-    private readonly string _home = Directory.CreateTempSubdirectory("pulse-updates-").FullName;
+    private readonly string _home = PulseOffice.Testing.TestTemp.CreateFolder("pulse-updates-").FullName;
     private readonly ECDsa _signer = ECDsa.Create(ECCurve.NamedCurves.nistP256);
     private readonly byte[] _package = Encoding.UTF8.GetBytes("the new application");
 
@@ -209,7 +209,7 @@ public sealed class DownloaderTests : IDisposable
 
 public sealed class ServiceTests : IDisposable
 {
-    private readonly string _home = Directory.CreateTempSubdirectory("pulse-updates-").FullName;
+    private readonly string _home = PulseOffice.Testing.TestTemp.CreateFolder("pulse-updates-").FullName;
 
     public void Dispose() => Directory.Delete(_home, recursive: true);
 

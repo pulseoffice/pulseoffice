@@ -8,7 +8,7 @@ public class TemporaryFilesTests
     [Fact]
     public void AllUscitaLaCartellaDellaSessioneSparisce()
     {
-        var root = Directory.CreateTempSubdirectory("qo-temp-test-").FullName;
+        var root = PulseOffice.Testing.TestTemp.CreateFolder("qo-temp-test-").FullName;
 
         try
         {
@@ -30,7 +30,7 @@ public class TemporaryFilesTests
     [Fact]
     public async Task Sessions_of_dead_processes_are_cleaned_at_start_whatever_their_age()
     {
-        var root = Directory.CreateTempSubdirectory("qo-temp-test-").FullName;
+        var root = PulseOffice.Testing.TestTemp.CreateFolder("qo-temp-test-").FullName;
 
         try
         {
@@ -59,7 +59,7 @@ public class TemporaryFilesTests
     [Fact]
     public async Task A_live_session_holds_its_lock_against_another_instance()
     {
-        var root = Directory.CreateTempSubdirectory("qo-temp-test-").FullName;
+        var root = PulseOffice.Testing.TestTemp.CreateFolder("qo-temp-test-").FullName;
 
         try
         {
@@ -81,7 +81,7 @@ public class TemporaryFilesTests
     public void UnaRadiceCheEUnCollegamentoNonOspitaIFileDellaSessione()
     {
         if (OperatingSystem.IsWindows()) return;
-        var target = Directory.CreateTempSubdirectory("qo-temp-target-").FullName;
+        var target = PulseOffice.Testing.TestTemp.CreateFolder("qo-temp-target-").FullName;
         var link = target + "-link";
         Directory.CreateSymbolicLink(link, target);
 
@@ -105,7 +105,7 @@ public class TemporaryFilesTests
     public void UnaRadiceApertaAGliAltriUtentiNonOspitaIFileDellaSessione()
     {
         if (OperatingSystem.IsWindows()) return;
-        var shared = Directory.CreateTempSubdirectory("qo-temp-shared-").FullName;
+        var shared = PulseOffice.Testing.TestTemp.CreateFolder("qo-temp-shared-").FullName;
         File.SetUnixFileMode(shared, (UnixFileMode)0b111_111_111);
 
         try
@@ -127,7 +127,7 @@ public class TemporaryFilesTests
     public void UnaRadiceIlleggibileNonFaCadereLAvvio()
     {
         if (OperatingSystem.IsWindows()) return;
-        var locked = Directory.CreateTempSubdirectory("qo-temp-locked-").FullName;
+        var locked = PulseOffice.Testing.TestTemp.CreateFolder("qo-temp-locked-").FullName;
         File.SetUnixFileMode(locked, UnixFileMode.None);
 
         try

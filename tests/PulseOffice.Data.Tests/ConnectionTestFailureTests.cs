@@ -8,7 +8,7 @@ public sealed class ConnectionTestFailureTests
     [Fact]
     public async Task A_failed_connection_test_carries_the_driver_message()
     {
-        var missing = Path.Combine(Path.GetTempPath(), "pulse-missing-" + Guid.NewGuid().ToString("N"), "none.db");
+        var missing = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulse-missing-" + Guid.NewGuid().ToString("N"), "none.db");
         var descriptor = new ConnectionDescriptor
         {
             Id = "c",

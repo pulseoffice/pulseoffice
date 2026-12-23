@@ -5,7 +5,7 @@ namespace PulseOffice.UI.Controls.Tests.Objects;
 
 public sealed class ExternalEditWatcherTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("edit-watch-").FullName;
+    private readonly string _folder = PulseOffice.Testing.TestTemp.CreateFolder("edit-watch-").FullName;
     private readonly ManualTime _time = new();
 
     [Fact]

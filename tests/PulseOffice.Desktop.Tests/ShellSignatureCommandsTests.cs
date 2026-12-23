@@ -38,7 +38,7 @@ public sealed class ShellSignatureCommandsTests
     {
         var workspace = new DocumentWorkspace();
         var document = new OpenDocument(ModuleKind.Documents, "lettera", new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack());
-        document.RestoreLocation(Path.Combine(Path.GetTempPath(), "lettera.odt"));
+        document.RestoreLocation(Path.Combine(PulseOffice.Testing.TestTemp.Root, "lettera.odt"));
         document.MarkModified();
         workspace.Open(document);
         var history = new NotificationHistory(TimeProvider.System);

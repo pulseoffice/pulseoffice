@@ -29,7 +29,7 @@ public sealed class CPythonScriptEngineTests(CPythonHostFixture fixture) : IClas
     {
         public int Installs { get; private set; }
 
-        public string Root => Path.GetTempPath();
+        public string Root => PulseOffice.Testing.TestTemp.Root;
 
         public PythonRuntimeDescriptor? Installed() => null;
 

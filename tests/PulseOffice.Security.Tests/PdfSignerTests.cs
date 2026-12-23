@@ -20,7 +20,7 @@ public sealed class PdfSignerTests
 
     private static string Pdf(string trailer = "")
     {
-        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".pdf");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, Path.GetRandomFileName() + ".pdf");
 
         var builder = new StringBuilder();
         var offsets = new List<int>();
@@ -54,7 +54,7 @@ public sealed class PdfSignerTests
     [Fact]
     public void UnFileQualunqueNonEUnPdf()
     {
-        var path = Path.GetTempFileName();
+        var path = PulseOffice.Testing.TestTemp.CreateFile();
 
         try
         {

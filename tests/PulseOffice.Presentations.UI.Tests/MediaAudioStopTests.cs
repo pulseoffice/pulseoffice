@@ -7,7 +7,7 @@ namespace PulseOffice.Presentations.UI.Tests;
 
 public sealed class MediaAudioStopTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), $"pulse-media-stop-{Guid.NewGuid():N}");
+    private readonly string _root = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"pulse-media-stop-{Guid.NewGuid():N}");
     private readonly TemporaryFiles _temporary;
 
     public MediaAudioStopTests() => _temporary = new TemporaryFiles(_root);

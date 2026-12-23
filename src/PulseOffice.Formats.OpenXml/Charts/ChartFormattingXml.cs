@@ -189,7 +189,7 @@ internal sealed class OoxmlSeriesFormats
         if (format.Marker != MarkerSymbol.Automatic && CarriesMarkers(series)) Marker(series, format);
         _points.Apply(series, format.Points);
         if (!CarriesTrendlines(series)) return;
-        if (format.Trendline is { } trendline) BeforeData(series, Trendline(trendline));
+        if (format.Trendline is { } trendline) BeforeData(series, Trendline(trendline, SeriesColour(series)));
         var directed = series is C.ScatterChartSeries or C.BubbleChartSeries;
         if (format.ErrorBars is { } bars) BeforeData(series, ErrorBars(bars, directed ? C.ErrorBarDirectionValues.Y : null));
         if (format.XErrorBars is { } across && directed) BeforeData(series, ErrorBars(across, C.ErrorBarDirectionValues.X));
@@ -239,10 +239,21 @@ internal sealed class OoxmlSeriesFormats
         else series.AppendChild(element);
     }
 
-    private C.Trendline Trendline(ChartTrendline trendline)
+    private static OpenXmlElement? SeriesColour(OpenXmlCompositeElement series)
+    {
+        var properties = series.GetFirstChild<C.ChartShapeProperties>();
+        var fill = properties?.GetFirstChild<A.SolidFill>() ?? properties?.GetFirstChild<A.Outline>()?.GetFirstChild<A.SolidFill>();
+        return fill?.FirstChild?.CloneNode(true);
+    }
+
+    private C.Trendline Trendline(ChartTrendline trendline, OpenXmlElement? colour)
     {
         var element = new C.Trendline();
         if (trendline.Name is { Length: > 0 } name) element.AppendChild(new C.TrendlineName(name));
+        var line = new A.Outline { Width = (int)PulseOffice.Foundation.Units.Emu.FromPoints(TrendlineWidthPoints).Value, CapType = A.LineCapValues.Round };
+        if (colour is not null) line.AppendChild(new A.SolidFill(colour));
+        line.AppendChild(new A.PresetDash { Val = A.PresetLineDashValues.Dash });
+        element.AppendChild(new C.ChartShapeProperties(line));
         element.AppendChild(new C.TrendlineType { Val = _trendlines.First(pair => pair.Kind == trendline.Kind).Value });
         if (trendline.Kind == TrendlineKind.Polynomial) element.AppendChild(new C.PolynomialOrder { Val = (byte)trendline.EffectiveOrder });
         if (trendline.Kind == TrendlineKind.MovingAverage) element.AppendChild(new C.Period { Val = (uint)trendline.EffectivePeriod });
@@ -253,6 +264,8 @@ internal sealed class OoxmlSeriesFormats
         element.AppendChild(new C.DisplayEquation { Val = trendline.DisplayEquation });
         return element;
     }
+
+    public const double TrendlineWidthPoints = 1.5;
 
     private C.ErrorBars ErrorBars(ChartErrorBars bars, C.ErrorBarDirectionValues? direction)
     {

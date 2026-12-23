@@ -154,7 +154,17 @@ public abstract class TabStrip<TItem> : ThemedSurface, ITabStripAccess
         if (index >= 0 && index < _items.Count) Chosen(index, _items[index]);
     }
 
-    public string? ListName { get; init; }
+    public string? ListName
+    {
+        get => _listName;
+        set
+        {
+            _listName = value;
+            Announce();
+        }
+    }
+
+    private string? _listName;
 
     private void Announce()
     {

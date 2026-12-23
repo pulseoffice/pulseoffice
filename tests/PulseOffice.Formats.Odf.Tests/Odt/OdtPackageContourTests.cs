@@ -74,7 +74,7 @@ public sealed class OdtPackageContourTests
     [Fact]
     public void UnOdtSiFirmaESiVerifica()
     {
-        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".odt");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, Path.GetRandomFileName() + ".odt");
         try
         {
             using (var file = File.Create(path)) new OdtWriter().Write(OdtRoundTripTests.Sample(), file);

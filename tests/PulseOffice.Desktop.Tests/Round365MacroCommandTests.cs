@@ -45,7 +45,7 @@ public class Round365MacroCommandTests(HeadlessDesktopSession headless)
             NullLogger<CommandExecutor>.Instance);
         var sessions = new MacroEditorSessions();
         for (var i = 0; i < editors; i++) sessions.Enter();
-        return new Scene(new ScriptCommands(registry, () => executor, workspace, new ScriptableCommandPolicy(), new Dialogs(openDialogs), sessions, Fake<PulseOffice.Localization.ITextCatalog>()), ran);
+        return new Scene(new ScriptCommands(registry, () => executor, workspace, new ScriptableCommandPolicy(), new Dialogs(openDialogs), sessions, new PulseOffice.UI.Controls.Services.AutomationStartedCommands(), Fake<PulseOffice.Localization.ITextCatalog>()), ran);
     }
 
     [Theory]

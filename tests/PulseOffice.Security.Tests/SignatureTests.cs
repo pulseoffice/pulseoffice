@@ -176,7 +176,7 @@ public sealed class OdfSignatureServiceTests
     private static string Package(
         string extension = ".ods", string mimeType = "application/vnd.oasis.opendocument.spreadsheet")
     {
-        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + extension);
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, Path.GetRandomFileName() + extension);
 
         using var archive = new ZipArchive(File.Create(path), ZipArchiveMode.Create);
 

@@ -28,7 +28,7 @@ public sealed class ListPresetCatalog(ITextCatalog texts) : IListPresetCatalog
             {
                 new("outline.plain", new ListLevelFormat(ListNumbering.Arabic) { Suffix = string.Empty }, "1"),
                 new("outline.dot", new ListLevelFormat(ListNumbering.Arabic) { Suffix = "." }, "1."),
-                new(FullOutline, new ListLevelFormat(ListNumbering.Arabic) { Suffix = string.Empty }, "1.1"),
+                new(FullOutline, new ListLevelFormat(ListNumbering.Arabic) { Suffix = string.Empty }, "1.1") { Outlined = true },
                 new("outline.roman", new ListLevelFormat(ListNumbering.UpperRoman) { Suffix = "." }, "I."),
                 new("outline.letter", new ListLevelFormat(ListNumbering.UpperLetter) { Suffix = "." }, "A."),
                 new("outline.lower", new ListLevelFormat(ListNumbering.LowerLetter) { Suffix = ")" }, "a)"),

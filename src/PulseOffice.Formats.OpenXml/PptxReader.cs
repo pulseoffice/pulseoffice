@@ -10,6 +10,7 @@ public sealed class PptxReader : IPresentationReader
     private readonly OoxmlAttributeSanitizer _sanitizer = new();
     private readonly OoxmlReadFailures _failures = new();
     private readonly OoxmlPackageRepair _repair = new();
+    private readonly PartDamageReport _damageReport = new();
     private readonly IReadOnlyList<IPptxReadLoss> _readLosses = [new PptxEquations(), new PptxUnknownPresets(new UnknownPresetShapes(new PulseOffice.Drawing.Shapes.ShapePresets())), new PptxUnsupportedClickActions()];
     private readonly PptxThemeReader _theme;
     private readonly PptxMasterReader _master;
@@ -58,6 +59,7 @@ public sealed class PptxReader : IPresentationReader
         var normalizer = new DrawingShapeColourNormalizer(colourReader, colourModifiers);
         var identities = new PptxLayoutIdentity(layouts);
         _master = new PptxMasterReader(masters, values, classifier, schemes, inheritance, frames, maps, shapes, backgrounds, normalizer, identities);
+        var paragraphReader = new DrawingParagraphReader(new DrawingRunReader(new DrawingFieldTypes(), styles, new RunColorReader(values, schemes, new PresetColors())), styles, new DrawingParagraphLevels());
         _slides = new SlideListReader(new PptxSlideReader(
             identities,
             schemes,
@@ -66,7 +68,7 @@ public sealed class PptxReader : IPresentationReader
             classifier,
             new PptxTransitionMapper(),
             new TextShapeReader(classifier, inheritance,
-                new DrawingParagraphReader(new DrawingRunReader(new DrawingFieldTypes(), styles, new RunColorReader(values, schemes, new PresetColors())), styles, new DrawingParagraphLevels()),
+                paragraphReader,
                 new PptxInteractionMapper(),
                 frames,
                 new PptxTextBackdrops(new XlsxShapeStyleMapper(), new DrawingPresetGeometry())),
@@ -83,7 +85,7 @@ public sealed class PptxReader : IPresentationReader
                 new PptxAnimationReader(new PptxAnimationMapper(), new PptxSounds(new SoundTypes())),
                 new PptxCommentReader(new PptxCommentMapper(new PulseOffice.Formats.Packaging.XmlCharacterFilter(), new DrawingML.DrawingPlainText())),
                 new BackgroundImageReader(backgrounds),
-                new NotesSlideReader(new PptxPrintMasters()),
+                new NotesSlideReader(new PptxPrintMasters(), paragraphReader),
             ],
             normalizer,
             backgrounds), new PptxDiagramExpander(new Diagrams.DiagramDrawingGenerator()));
@@ -159,9 +161,7 @@ public sealed class PptxReader : IPresentationReader
             foreach (var reader in _parts) reader.Read(part, deck, index);
 
             new SlideBackgroundNormalizer().Normalize(deck);
-            var diagnostics = damage.Select(part => part.Kind != PartDamageKind.Skipped
-                ? Diagnostic.Warning("PPTX025", $"The part '{part.Part}' was damaged: what could be read was recovered.").With(part.Part)
-                : Diagnostic.Warning("PPTX026", $"The part '{part.Part}' was unreadable and was skipped.").With(part.Part)).ToList();
+            var diagnostics = _damageReport.Of(damage, new PartDamageCodes("PPTX025", "PPTX026")).ToList();
             diagnostics.AddRange(readLosses);
             diagnostics.AddRange(fontLosses);
             return OperationResult<Presentation>.Ok(deck, diagnostics);

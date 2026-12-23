@@ -55,7 +55,7 @@ public sealed class FolioMergeTests
     public Task IFileSeparatiPrendonoIlNomeDallaColonna() => FolioScene.RunAsync(() =>
     {
         var scene = new FolioScene(Letter);
-        var folder = Directory.CreateTempSubdirectory("pulse-merge-").FullName;
+        var folder = PulseOffice.Testing.TestTemp.CreateFolder("pulse-merge-").FullName;
 
         var result = Output(scene).Files(scene.Document, Data, [0, 1, 2], MergeTarget.OdtFiles, folder, "lettera", "Nome");
 

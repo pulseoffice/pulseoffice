@@ -7,7 +7,7 @@ namespace PulseOffice.Shell.Tests;
 
 public sealed class LegacyDesktopIntegrationCleanupTests : IDisposable
 {
-    private readonly string _root = Directory.CreateTempSubdirectory("pulse-legacy-cleanup-").FullName;
+    private readonly string _root = PulseOffice.Testing.TestTemp.CreateFolder("pulse-legacy-cleanup-").FullName;
     private readonly RecordingProcesses _processes = new();
 
     private string Home => Path.Combine(_root, "home");

@@ -30,7 +30,7 @@ public sealed class OoxmlSignatureServiceTests
 
     private static string Package()
     {
-        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".docx");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, Path.GetRandomFileName() + ".docx");
 
         using var archive = new ZipArchive(File.Create(path), ZipArchiveMode.Create);
 

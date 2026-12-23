@@ -22,7 +22,7 @@ namespace PulseOffice.Desktop.Tests;
 public sealed class DeckDesignDialogTests : IDisposable
 {
     private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(Path.GetTempPath(), "pulseoffice-design-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-design-" + Guid.NewGuid().ToString("N"));
 
     public DeckDesignDialogTests(HeadlessDesktopSession headless)
     {

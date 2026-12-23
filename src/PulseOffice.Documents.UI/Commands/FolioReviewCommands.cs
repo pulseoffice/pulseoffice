@@ -37,8 +37,11 @@ public sealed class FolioReviewCommands(
     IStatusBarService status,
     ITextCatalog texts,
     PulseOffice.UI.Controls.Review.ICommentBalloon balloons,
-    IFolioCommentInPlace inPlace) : FolioCommandSet(context)
+    IFolioCommentInPlace inPlace,
+    PulseOffice.UI.Controls.Prompts.IProtectionPasswordFields? passwordFields = null) : FolioCommandSet(context)
 {
+    private PulseOffice.UI.Controls.Prompts.IProtectionPasswordFields Passwords => passwordFields ?? new PulseOffice.UI.Controls.Prompts.ProtectionPasswordFields(texts);
+
     public const string ReviewPage = "review";
 
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -290,7 +293,7 @@ public sealed class FolioReviewCommands(
         var values = await forms.AskAsync("command.folio.changes.protect.title", "folio.changes.protect.explanation",
         [
             new CheckField("protected", texts["review.protect.enabled"], log.ProtectionKey is not null),
-            new TextField("password", texts["protect.password"]) { Secret = true },
+            .. Passwords.For(log.ProtectionKey is not null),
         ], ct).ConfigureAwait(true);
         if (values is null) return;
         var password = values.Text("password");
@@ -323,7 +326,7 @@ public sealed class FolioReviewCommands(
         var values = await forms.AskAsync("command.folio.protect.document.title", "folio.protect.explanation",
         [
             new ChoiceField("restriction", texts["folio.protect.restriction"], [.. options.Select(option => texts[$"folio.protect.{option.ToString().ToLowerInvariant()}"])], Array.IndexOf(options, current.Restriction)),
-            new TextField("password", texts["protect.password"]) { Secret = true },
+            .. Passwords.For(current.Key is not null),
         ], ct).ConfigureAwait(true);
         if (values is null) return;
         var password = values.Text("password");

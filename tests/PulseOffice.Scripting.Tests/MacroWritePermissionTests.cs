@@ -10,7 +10,7 @@ namespace PulseOffice.Scripting.Tests;
 [Collection("scripting")]
 public sealed class MacroWritePermissionTests : IDisposable
 {
-    private readonly string _scratch = Path.Combine(Path.GetTempPath(), "pulse-macro-files-" + Guid.NewGuid().ToString("N"));
+    private readonly string _scratch = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulse-macro-files-" + Guid.NewGuid().ToString("N"));
     private readonly ScriptExecutionPermissions _permissions = new();
     private readonly Sha256MacroFingerprints _fingerprints = new();
     private readonly FileMacroWriteGrants _grants;

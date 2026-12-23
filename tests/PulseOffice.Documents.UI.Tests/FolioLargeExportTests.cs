@@ -41,7 +41,7 @@ public sealed class FolioLargeExportTests
         var churn = GC.GetAllocatedBytesForCurrentThread() - allocated;
         var retained = GC.GetTotalMemory(forceFullCollection: true) - before;
         var perPage = stream.Length / (double)printable.PageCount;
-        File.AppendAllText(Path.Combine(Path.GetTempPath(), "pulseoffice-large-export.txt"),
+        File.AppendAllText(Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-large-export.txt"),
             $"{DateTimeOffset.Now:O} pages={printable.PageCount} bytes={stream.Length} perPage={perPage:0} ms={clock.ElapsedMilliseconds} allocated={churn} retained={retained}\n");
 
         Assert.True(result.Succeeded);

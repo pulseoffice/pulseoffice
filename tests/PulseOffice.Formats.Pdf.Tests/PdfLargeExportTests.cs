@@ -43,7 +43,7 @@ public sealed class PdfLargeExportTests
         Assert.True(stream.Length / 500 < 4_000, $"{stream.Length / 500} bytes per page");
         Assert.True(churn / 500 < 3_500_000, $"{churn / 500} bytes allocated per page");
         Assert.True(clock.Elapsed < TimeSpan.FromSeconds(30), clock.Elapsed.ToString());
-        File.AppendAllText(Path.Combine(Path.GetTempPath(), "pulseoffice-large-export.txt"),
+        File.AppendAllText(Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-large-export.txt"),
             $"pdf pages=500 bytes={stream.Length} ms={clock.ElapsedMilliseconds} allocated={churn}\n");
     }
 }

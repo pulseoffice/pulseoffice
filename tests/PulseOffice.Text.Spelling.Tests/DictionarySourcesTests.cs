@@ -31,7 +31,7 @@ public sealed class DictionarySourcesTests : IDisposable
         </LexicalResource>
         """;
 
-    private readonly string _root = Directory.CreateTempSubdirectory("dictionary-sources").FullName;
+    private readonly string _root = PulseOffice.Testing.TestTemp.CreateFolder("dictionary-sources").FullName;
 
     public void Dispose()
     {

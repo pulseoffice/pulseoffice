@@ -6,7 +6,7 @@ namespace PulseOffice.Scripting.Tests;
 [Collection("scripting")]
 public sealed class MacroFolderSwapTests : IDisposable
 {
-    private readonly string _scratch = Path.Combine(Path.GetTempPath(), "pulse-macro-swap-" + Guid.NewGuid().ToString("N"));
+    private readonly string _scratch = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulse-macro-swap-" + Guid.NewGuid().ToString("N"));
     private readonly ScriptExecutionPermissions _permissions = new();
     private readonly MacroFileFolder _folder;
     private readonly string _outside;

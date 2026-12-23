@@ -71,6 +71,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         ITextCatalog texts,
         IIconCatalog icons,
         SidePanelView sidePanel,
+        ShellWindowScope scope,
         ISettingsService settings,
         IRecentDocuments recent,
         PulseOffice.UI.Controls.Ribbon.RibbonServices ribbonServices,
@@ -103,7 +104,7 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
         ArgumentNullException.ThrowIfNull(workspace);
         ArgumentNullException.ThrowIfNull(dialogHost);
         ArgumentNullException.ThrowIfNull(sidePanel);
-        Scope = new ShellWindowScope(workspace, dialogHost, dialogHost, sidePanel);
+        Scope = scope ?? throw new ArgumentNullException(nameof(scope));
         _interfaceLock = interfaceLock ?? throw new ArgumentNullException(nameof(interfaceLock));
         _regionCycle = regionCycle ?? throw new ArgumentNullException(nameof(regionCycle));
         _statusZoom = statusZoom ?? throw new ArgumentNullException(nameof(statusZoom));

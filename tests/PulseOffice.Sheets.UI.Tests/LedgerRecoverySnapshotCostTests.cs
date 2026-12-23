@@ -15,7 +15,7 @@ public sealed class LedgerRecoverySnapshotCostTests
     private const int Rows = 20_000;
 
     private static void Record(string line) =>
-        File.AppendAllText(Path.Combine(Path.GetTempPath(), "pulseoffice-recovery-cost.txt"), $"{DateTimeOffset.Now:O} {line}\n");
+        File.AppendAllText(Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-recovery-cost.txt"), $"{DateTimeOffset.Now:O} {line}\n");
 
     private static Workbook Cells(int rows)
     {

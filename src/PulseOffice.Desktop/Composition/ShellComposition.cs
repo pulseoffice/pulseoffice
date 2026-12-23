@@ -158,6 +158,7 @@ public sealed class ShellComposition(IServiceProvider services)
     {
         registry.RegisterRange(_services.GetRequiredService<LedgerPrintCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerCompareCommands>().GetCommands());
+        registry.RegisterRange(_services.GetRequiredService<LedgerWorkbookLinkCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<ShellScannerCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerWebCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerObjectFileCommands>().GetCommands());

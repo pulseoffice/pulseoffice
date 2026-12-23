@@ -308,7 +308,7 @@ public sealed class LedgerDataDialogCommands(
     {
         var target = workbook.Sheets[output.SheetIndex];
         if (target.Protection.IsEnabled
-            && cells.Any(pair => workbook.Styles.Get(target.StyleIdAt(pair.Address)).Locked))
+            && cells.Any(pair => target.IsLockedUnderProtection(pair.Address, workbook.Styles)))
         {
             status.Report(texts["status.filter.protected"], NotificationSeverity.Error);
             return;

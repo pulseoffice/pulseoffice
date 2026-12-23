@@ -65,7 +65,7 @@ public sealed class Round369MacroFileAccessTests(HeadlessDesktopSession headless
         var workspace = new DocumentWorkspace();
         workspace.Open(new OpenDocument(ModuleKind.Sheets, "Book", new Panel(), new UndoStack()));
         var registry = new CommandRegistry(texts);
-        var commands = new ScriptCommands(registry, () => throw new InvalidOperationException(), workspace, new ScriptableCommandPolicy(), new NoDialogs(), new MacroEditorSessions(), texts);
+        var commands = new ScriptCommands(registry, () => throw new InvalidOperationException(), workspace, new ScriptableCommandPolicy(), new NoDialogs(), new MacroEditorSessions(), new PulseOffice.UI.Controls.Services.AutomationStartedCommands(), texts);
 
         var unknown = Assert.Throws<InvalidOperationException>(() => commands.Run(ModuleKind.Sheets, "nope.x"));
 

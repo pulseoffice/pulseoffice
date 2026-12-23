@@ -65,7 +65,7 @@ public class Round176AgentExportTests
             Fake<PulseOffice.UI.Commands.ICommandEffectChecks>(), new AgentOperationGate(workspace, Fake<PulseOffice.UI.Controls.Services.IDialogService>()));
         var document = new OpenDocument(ModuleKind.Sheets, "Secret", new Avalonia.Controls.Panel(), new UndoStack());
         workspace.Open(document);
-        var path = Path.Combine(Path.GetTempPath(), "round176-secret.ods");
+        var path = Path.Combine(PulseOffice.Testing.TestTemp.Root, "round176-secret.ods");
 
         var written = await new ShellAgentWorkspace(services).ExportAsync(ids.IdOf(document), path, TestContext.Current.CancellationToken);
 
@@ -89,8 +89,8 @@ public class Round176AgentExportTests
         workspace.Open(document);
         var agent = new ShellAgentWorkspace(services);
 
-        var written = await agent.ExportAsync(ids.IdOf(document), Path.Combine(Path.GetTempPath(), "round353.csv"), TestContext.Current.CancellationToken);
-        var refused = await Assert.ThrowsAsync<AgentHostException>(() => agent.ExportAsync(ids.IdOf(document), Path.Combine(Path.GetTempPath(), "round353.tsv"), TestContext.Current.CancellationToken));
+        var written = await agent.ExportAsync(ids.IdOf(document), Path.Combine(PulseOffice.Testing.TestTemp.Root, "round353.csv"), TestContext.Current.CancellationToken);
+        var refused = await Assert.ThrowsAsync<AgentHostException>(() => agent.ExportAsync(ids.IdOf(document), Path.Combine(PulseOffice.Testing.TestTemp.Root, "round353.tsv"), TestContext.Current.CancellationToken));
 
         Assert.Equal("CSV001", Assert.Single(written.Losses).Code);
         Assert.Contains(".csv", refused.Message, StringComparison.Ordinal);

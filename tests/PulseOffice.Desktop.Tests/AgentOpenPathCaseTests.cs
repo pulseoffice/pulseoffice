@@ -40,7 +40,7 @@ public class AgentOpenPathCaseTests
     public async Task Opening_a_file_with_a_different_letter_case_finds_the_opened_document_where_paths_ignore_case()
     {
         if (OperatingSystem.IsLinux()) return;
-        var folder = Directory.CreateTempSubdirectory("pulse-agent-case");
+        var folder = PulseOffice.Testing.TestTemp.CreateFolder("pulse-agent-case");
         var stored = Path.Combine(folder.FullName, "Report.ods");
         await File.WriteAllBytesAsync(stored, [], TestContext.Current.CancellationToken);
         var requested = Path.Combine(folder.FullName, "REPORT.ODS");

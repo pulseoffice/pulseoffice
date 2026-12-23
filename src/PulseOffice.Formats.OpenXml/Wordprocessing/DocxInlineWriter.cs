@@ -368,7 +368,7 @@ public sealed class DocxInlineWriter(IDirectFormatting formatting, DocxCharacter
                 yield return new ControlEdge(control.ControlId, control.Edge == MarkEdge.Start ? control.Control ?? new ContentControl() : null);
                 break;
             case EditableRangeMark editable:
-                var permissionId = DocxPermissionIds.Of(editable.RangeId);
+                var permissionId = context.Permissions[editable.RangeId];
                 if (editable.Edge != MarkEdge.End)
                 {
                     var start = new W.PermStart { Id = permissionId };

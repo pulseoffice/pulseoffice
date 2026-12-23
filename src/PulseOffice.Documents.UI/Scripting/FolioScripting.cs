@@ -601,6 +601,7 @@ public sealed class FolioScriptGlobals(
     IStatusBarService status,
     FolioScriptHost host,
     IScriptCommands commands,
+    PulseOffice.Scripting.IScriptValueText values,
     FolioFacade doc,
     ScriptFilesFacade files) : IModuleScriptGlobals
 {
@@ -608,7 +609,7 @@ public sealed class FolioScriptGlobals(
 
     public IReadOnlyDictionary<string, object> Globals { get; } = new Dictionary<string, object>
     {
-        ["app"] = new AppFacade(dispatcher, output, status, host, commands, ModuleKind.Documents),
+        ["app"] = new AppFacade(dispatcher, output, status, host, commands, ModuleKind.Documents, values),
         ["doc"] = doc,
         ["files"] = files,
     };

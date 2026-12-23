@@ -92,6 +92,16 @@ public enum PartDamageKind { Recovered, Skipped, Trimmed }
 
 public sealed record PartDamage(string Part, PartDamageKind Kind);
 
+public sealed record PartDamageCodes(string Recovered, string Skipped);
+
+public sealed class PartDamageReport
+{
+    public IEnumerable<PulseOffice.Foundation.Diagnostics.Diagnostic> Of(IEnumerable<PartDamage> damage, PartDamageCodes codes) =>
+        damage.Select(part => part.Kind != PartDamageKind.Skipped
+            ? PulseOffice.Foundation.Diagnostics.Diagnostic.Warning(codes.Recovered, $"The part '{part.Part}' was damaged: what could be read was recovered.").With(part.Part)
+            : PulseOffice.Foundation.Diagnostics.Diagnostic.Warning(codes.Skipped, $"The part '{part.Part}' was unreadable and was skipped.").With(part.Part));
+}
+
 internal interface IPackageRepairStep
 {
     bool Apply(PackageModel package);

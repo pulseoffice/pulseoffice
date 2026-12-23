@@ -371,11 +371,6 @@ public sealed class XlsxSpreadsheetWriter(SignatureLineImage signatureImages, Ve
         if (formulas > 0)
             losses.Add(Diagnostic.Warning("XLSX021", $"{formulas} math formulas travel as OMML in a custom XML part: Excel does not show them on the sheet.").With(formulas));
 
-        var foreignReferences = workbook.Sheets.Sum(sheet => sheet.CellAddresses.Count(address =>
-            sheet[address].Formula is { } text && text.Contains("'file:", StringComparison.OrdinalIgnoreCase)));
-        if (foreignReferences > 0)
-            losses.Add(Diagnostic.Warning("XLSX051", $"{foreignReferences} formulas refer to other documents: XLSX needs an external link part that is not written, and the references break.").With(foreignReferences));
-
         var operations = workbook.Sheets.Sum(sheet =>
         {
             var tables = _dataTables.Plan(sheet);

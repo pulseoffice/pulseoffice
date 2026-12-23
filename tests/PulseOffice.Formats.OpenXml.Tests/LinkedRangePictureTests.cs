@@ -19,7 +19,7 @@ public sealed class LinkedRangePictureTests
 {
     private const string Svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"40pt\" height=\"20pt\" viewBox=\"0 0 40 20\"><rect width=\"40\" height=\"20\" fill=\"#16A34A\"/></svg>";
 
-    private static readonly SheetRangeLink Link = new(Path.Combine(Path.GetTempPath(), "Budget 2027.xlsx"), "Q1 net", "B2:D9")
+    private static readonly SheetRangeLink Link = new(Path.Combine(PulseOffice.Testing.TestTemp.Root, "Budget 2027.xlsx"), "Q1 net", "B2:D9")
     {
         Refresh = RangeLinkRefresh.Every(15),
         Digest = "0123456789abcdef",

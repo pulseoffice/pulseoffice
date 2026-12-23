@@ -46,7 +46,8 @@ public sealed record FolioCanvasServices(
     Editing.IFolioFindHighlights Found,
     IFolioRegionTags RegionTags,
     PulseOffice.Platform.ISelectionClipboard Primary,
-    Editing.IFolioCommentInPlace CommentInPlace)
+    Editing.IFolioCommentInPlace CommentInPlace,
+    PulseOffice.Documents.Protection.IEditingExceptions? Exceptions = null)
 {
     public PulseOffice.Documents.Objects.IGroupMemberText GroupText { get; init; } = new PulseOffice.Documents.Objects.GroupMemberText();
 

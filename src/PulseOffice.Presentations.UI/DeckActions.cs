@@ -356,6 +356,9 @@ public sealed class DeckActions
     public void SetNotes(Slide slide, string notes) =>
         _text.SetNotes(slide, notes);
 
+    public void SetNotes(Slide slide, PulseOffice.Text.Rich.RichText notes) =>
+        _text.SetNotes(slide, notes);
+
     public void SetSlideText(Slide slide, PlaceholderRole role, string text) =>
         _text.SetSlideText(slide, role, text);
 

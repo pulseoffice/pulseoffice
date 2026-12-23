@@ -208,13 +208,18 @@ internal sealed class OdfChartSeriesFormats : OdfChartXml
             yield return new XAttribute(PulseChart + "line-dash", format.Dash switch { LineDash.Dot => "dot", LineDash.DashDot => "dash-dot", _ => "dash" });
     }
 
-    public IEnumerable<XElement> Children(string seriesStyle, ChartSeriesFormat format, IList<XElement> styles)
+    public IEnumerable<XElement> Children(string seriesStyle, ChartSeriesFormat format, IList<XElement> styles, string? colour = null)
     {
         if (format.Trendline is { } trendline)
         {
             var name = seriesStyle + "-trend";
             styles.Add(new XElement(Style + "style", new XAttribute(Style + "name", name), new XAttribute(Style + "family", "chart"),
-                new XElement(Style + "chart-properties", Regression(trendline))));
+                new XElement(Style + "chart-properties", Regression(trendline)),
+                new XElement(Style + "graphic-properties",
+                    new XAttribute(Draw + "stroke", "solid"),
+                    new XAttribute(PulseChart + "line-dash", "dash"),
+                    new XAttribute(Svg + "stroke-width", TrendWidth),
+                    colour is { Length: > 0 } ? new XAttribute(Svg + "stroke-color", colour.StartsWith('#') ? colour : "#" + colour) : null)));
             yield return new XElement(Chart + "regression-curve", new XAttribute(Chart + "style-name", name),
                 trendline.DisplayEquation || trendline.DisplayRSquared
                     ? new XElement(Chart + "equation",
@@ -226,6 +231,8 @@ internal sealed class OdfChartSeriesFormats : OdfChartXml
         if (format.XErrorBars is { } across) yield return Indicator(seriesStyle + "-error-x", "x", across, styles);
         foreach (var point in _points.Write(seriesStyle, format.Points, styles)) yield return point;
     }
+
+    private const string TrendWidth = "1.5pt";
 
     private XElement Indicator(string name, string dimension, ChartErrorBars bars, IList<XElement> styles)
     {

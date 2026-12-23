@@ -19,7 +19,7 @@ public interface IFolioDocumentFactory
 
 public sealed class FolioDocumentFactory(
     ITextDocumentFactory documents, FolioEditingServices editing, IFolioWordTally words, Func<FolioViewServices> views, PulseOffice.Localization.IInterfaceCulture culture, INewDocumentNames names,
-    IFolioProgressivePlan? progressive = null) : IFolioDocumentFactory, IDocumentViewSource
+    IFolioProgressivePlan? progressive = null, IFolioFieldRefresh? fieldRefresh = null) : IFolioDocumentFactory, IDocumentViewSource
 {
     public ModuleKind Module => ModuleKind.Documents;
 
@@ -90,6 +90,7 @@ public sealed class FolioDocumentFactory(
 
     private void Settle(TextDocument document)
     {
+        fieldRefresh?.RefreshClocks(document);
         if (string.IsNullOrEmpty(document.Language)) document.Language = document.Styles.DefaultCharacter.Language ?? culture.Culture.Name;
         if (!document.Body.Blocks.OfType<PulseOffice.Documents.Blocks.ParagraphBlock>().Any())
             document.Body.Add(new PulseOffice.Documents.Blocks.ParagraphBlock(document.NextId("p"), string.Empty, PulseOffice.Documents.Styles.DefaultStyleNames.Standard));

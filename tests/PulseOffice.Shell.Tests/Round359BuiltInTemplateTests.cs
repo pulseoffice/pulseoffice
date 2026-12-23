@@ -31,7 +31,7 @@ public sealed class Round359BuiltInTemplateTests
     {
         var templates = new BuiltInTemplates(new BuiltInTemplateFolder(Root), new TextCatalog(UiLanguage.English));
 
-        Assert.Null(templates.ModuleOf(Path.Combine(Path.GetTempPath(), "Letter.fodt")));
+        Assert.Null(templates.ModuleOf(Path.Combine(PulseOffice.Testing.TestTemp.Root, "Letter.fodt")));
         var letter = templates.Files().First(file => file.Module == ModuleKind.Documents);
         Assert.Equal(ModuleKind.Documents, templates.ModuleOf(letter.Path));
     }

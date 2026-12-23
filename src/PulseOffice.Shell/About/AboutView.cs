@@ -14,11 +14,15 @@ public sealed record AboutCredit(string NameKey, string Licence);
 
 public sealed record AboutLink(string TitleKey, string Url);
 
+public sealed record AboutLibrary(string Name, string Licence);
+
 public sealed record AboutFacts(string Version, string Runtime, string System, IReadOnlyList<AssetPack> Credits)
 {
     public IReadOnlyList<AboutCredit> Components { get; init; } = [];
 
     public IReadOnlyList<AboutLink> Links { get; init; } = [];
+
+    public IReadOnlyList<AboutLibrary> Libraries { get; init; } = [];
 }
 
 public sealed class AboutView : UserControl, IDialogContent, IDialogFooterOwner
@@ -89,6 +93,8 @@ public sealed class AboutView : UserControl, IDialogContent, IDialogFooterOwner
             credits.Children.Add(Line(pack.License.AttributionText ?? $"{pack.DisplayName} — {pack.License.Name}", Palette.Keys.TextSecondary));
         foreach (var component in facts.Components)
             credits.Children.Add(Line($"{texts[component.NameKey]} — {component.Licence}", Palette.Keys.TextSecondary));
+        foreach (var library in facts.Libraries)
+            credits.Children.Add(Line($"{library.Name} — {library.Licence}", Palette.Keys.TextSecondary));
         layout.Children.Add(new Border
         {
             Child = credits,

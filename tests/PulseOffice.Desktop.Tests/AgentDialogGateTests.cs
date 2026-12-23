@@ -58,7 +58,7 @@ public class AgentDialogGateTests
         var second = new OpenDocument(ModuleKind.Sheets, "Second", new Panel(), new UndoStack());
         workspace.Open(first);
         workspace.Open(second);
-        var commands = new ShellAgentCommands(workspace, registry, () => null!, new InlineUi(), gate, Fake<PulseOffice.Localization.ITextCatalog>(), Fake<IAgentProtocolTexts>());
+        var commands = new ShellAgentCommands(workspace, registry, () => null!, new InlineUi(), gate, Fake<PulseOffice.Localization.ITextCatalog>(), Fake<IAgentProtocolTexts>(), new PulseOffice.UI.Controls.Services.AutomationStartedCommands());
         return new Scene(new ShellAgentWorkspace(services), commands, workspace, ids, first, second, dialogs);
     }
 

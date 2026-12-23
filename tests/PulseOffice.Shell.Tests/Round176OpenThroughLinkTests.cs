@@ -4,7 +4,7 @@ namespace PulseOffice.Shell.Tests;
 
 public sealed class Round176OpenThroughLinkTests : IDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "pulseoffice-r176-" + Guid.NewGuid().ToString("N"));
+    private readonly string _folder = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-r176-" + Guid.NewGuid().ToString("N"));
 
     public Round176OpenThroughLinkTests() => Directory.CreateDirectory(_folder);
 

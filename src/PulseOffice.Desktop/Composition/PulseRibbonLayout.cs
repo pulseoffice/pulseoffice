@@ -606,6 +606,7 @@ public static class PulseRibbonLayout
         ("ledger.edit.merge", "review/changes"),
 
         ("ledger.worksheet.protect", "review/protection"),
+        ("ledger.worksheet.allowRanges", "review/protection"),
         ("ledger.file.protectStructure", "review/protection"),
         ("ledger.review.protectChanges", "review/protection"),
         ("shell.file.share@Sheets", "review/protection"),

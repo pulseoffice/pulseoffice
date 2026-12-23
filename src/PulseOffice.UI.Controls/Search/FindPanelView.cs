@@ -152,8 +152,9 @@ public sealed class FindPanelView : UserControl
             var menu = new MenuFlyout();
             foreach (var special in specials)
             {
-                var item = new MenuItem { Header = _texts[special.LabelKey] };
-                item.Click += (_, _) => InsertSpecial(field, code(special));
+                var inserted = code(special);
+                var item = new MenuItem { Header = special.Label(_texts[special.LabelKey], inserted) };
+                item.Click += (_, _) => InsertSpecial(field, inserted);
                 menu.Items.Add(item);
             }
             menu.ShowAt(button);

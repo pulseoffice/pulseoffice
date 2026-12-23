@@ -95,7 +95,7 @@ public sealed class StartupProgressTests
     [Fact]
     public void Theme_and_language_are_read_from_the_settings_file_before_the_services_exist()
     {
-        var file = Path.Combine(Path.GetTempPath(), $"pulse-startup-{Guid.NewGuid():N}.json");
+        var file = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"pulse-startup-{Guid.NewGuid():N}.json");
         File.WriteAllText(file, """{ "appearance.theme": "dark", "general.language": "de", "other": 3 }""");
         try
         {
@@ -112,7 +112,7 @@ public sealed class StartupProgressTests
     [Fact]
     public void A_missing_or_broken_settings_file_gives_the_system_defaults()
     {
-        var file = Path.Combine(Path.GetTempPath(), $"pulse-startup-{Guid.NewGuid():N}.json");
+        var file = Path.Combine(PulseOffice.Testing.TestTemp.Root, $"pulse-startup-{Guid.NewGuid():N}.json");
         var expected = new StartupPreferences(ThemePreference.System, UiLanguage.System);
 
         Assert.Equal(expected, new SettingsFileStartupPreferences(file, "a", "b").Read());

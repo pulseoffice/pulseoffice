@@ -22,7 +22,7 @@ public sealed class ReviewPanelCostTests
     private const int Count = 5000;
 
     private static void Record(string line) =>
-        File.AppendAllText(Path.Combine(Path.GetTempPath(), "pulseoffice-chrome-cost.txt"), $"{DateTimeOffset.Now:O} {line}\n");
+        File.AppendAllText(Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-chrome-cost.txt"), $"{DateTimeOffset.Now:O} {line}\n");
 
     private sealed record Costs(TimeSpan Opened, TimeSpan Burst, int Realized, int Reads, int Items);
 
@@ -155,7 +155,7 @@ public sealed class NavigatorPanelCostTests
         Measure(Count / 10);
         var small = Measure(Count / 10);
         var large = Measure(Count);
-        File.AppendAllText(Path.Combine(Path.GetTempPath(), "pulseoffice-chrome-cost.txt"),
+        File.AppendAllText(Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-chrome-cost.txt"),
             $"{DateTimeOffset.Now:O} navigator headings={Count} burst of {Edits} changes={large.Burst.TotalMilliseconds:0} realized={large.Realized} reads per burst={large.ReadsPerBurst}\n");
 
         Assert.Equal(Count, large.Visible);

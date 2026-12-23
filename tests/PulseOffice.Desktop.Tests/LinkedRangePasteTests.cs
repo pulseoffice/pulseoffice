@@ -22,7 +22,7 @@ public sealed class LinkedRangePasteTests(HeadlessDesktopSession headless)
     public Task A_range_pasted_as_a_linked_picture_follows_its_source_in_folio_and_deck() => headless.Session.Dispatch(async () =>
     {
         await using var suite = await new ExchangeSuiteFactory().Open();
-        var book = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".ods");
+        var book = Path.Combine(PulseOffice.Testing.TestTemp.Root, Guid.NewGuid().ToString("N") + ".ods");
         suite.Ledger.SelectRange(new CellRange(new CellAddress(0, 0), new CellAddress(1, 1)));
         suite.Service<IDocumentWorkspace>().Active!.RestoreLocation(book);
         suite.Sheet[new CellAddress(0, 0)] = new Cell { Value = CellValue.Text("before") };
