@@ -13,6 +13,9 @@ public sealed record PanelChoice(string Key, string Title, string? Icon = null);
 
 public sealed class PanelChoiceBox : UserControl
 {
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new PulseOffice.UI.Controls.Accessibility.FieldAutomationPeer(this, namedByField: true);
+
     private readonly IIconCatalog _icons;
     private readonly ComboBox _box;
     private IReadOnlyList<PanelChoice> _choices = [];

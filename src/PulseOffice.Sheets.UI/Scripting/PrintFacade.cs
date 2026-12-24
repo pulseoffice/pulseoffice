@@ -251,18 +251,18 @@ public sealed class PrintFacade(
         var setup = change(catalog.For(sheet).Setup);
         var name = catalog.OwnNameFor(sheet, workbook.Sheets);
         var previousName = sheet.PageStyleName;
-        var previousSetup = catalog.Find(name)?.Setup;
+        var previousStyle = catalog.Find(name);
 
         void Apply()
         {
-            catalog.Define(name, setup);
+            catalog.DefineOwn(name, setup);
             sheet.PageStyleName = name;
         }
 
         void Revert()
         {
-            if (previousSetup is null) catalog.Remove(name);
-            else catalog.Define(name, previousSetup);
+            if (previousStyle is null) catalog.Remove(name);
+            else catalog.Restore(previousStyle);
             sheet.PageStyleName = previousName;
         }
 

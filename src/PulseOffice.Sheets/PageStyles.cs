@@ -9,6 +9,8 @@ public sealed record PageStyle
     public required PageSetup Setup { get; init; }
 
     public bool IsBuiltIn { get; init; }
+
+    public bool IsSheetOwn { get; init; }
 }
 
 public sealed class PageStyleCatalog
@@ -36,18 +38,35 @@ public sealed class PageStyleCatalog
 
     public PageStyle Default => _styles[0];
 
-    public PageStyle Define(string name, PageSetup setup, bool builtIn = false)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentNullException.ThrowIfNull(setup);
+    public PageStyle Define(string name, PageSetup setup, bool builtIn = false, bool sheetOwn = false) =>
+        Restore(new PageStyle { Name = name, Setup = setup, IsBuiltIn = builtIn, IsSheetOwn = sheetOwn });
 
-        var style = new PageStyle { Name = name, Setup = setup, IsBuiltIn = builtIn };
-        var existing = Find(name);
+    public PageStyle DefineOwn(string name, PageSetup setup) =>
+        Define(name, setup, sheetOwn: Find(name) is not { } existing || existing.IsSheetOwn);
+
+    public PageStyle Restore(PageStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        ArgumentException.ThrowIfNullOrWhiteSpace(style.Name);
+        ArgumentNullException.ThrowIfNull(style.Setup);
+
+        var existing = Find(style.Name);
 
         if (existing is null) _styles.Add(style);
         else _styles[_styles.IndexOf(existing)] = style;
 
         return style;
+    }
+
+    public IEnumerable<string> NamedStylesOf(IEnumerable<Worksheet> sheets)
+    {
+        ArgumentNullException.ThrowIfNull(sheets);
+
+        return sheets.Select(sheet => Find(sheet.PageStyleName))
+            .OfType<PageStyle>()
+            .Where(style => !style.IsBuiltIn && !style.IsSheetOwn)
+            .Select(style => style.Name)
+            .Distinct(StringComparer.OrdinalIgnoreCase);
     }
 
     public void CopyTo(PageStyleCatalog target)

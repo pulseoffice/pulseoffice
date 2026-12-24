@@ -18,6 +18,8 @@ public sealed record ShapeTextEditStart(string Id, ShapeObject Shape, ShapeTextP
     public string? Typed { get; init; }
 
     public string? Placeholder { get; init; }
+
+    public string? Name { get; init; }
 }
 
 public sealed record ShapeTextEdited(string Id, ShapeObject Original, ShapeObject Edited)
@@ -237,6 +239,7 @@ public sealed class ShapeTextEditor : Decorator
         Place(start.Placement);
         IsVisible = true;
         _box.PlaceholderText = start.Placeholder;
+        Avalonia.Automation.AutomationProperties.SetName(_box, start.Name);
         _box.Text = start.Typed is { } typed ? text + typed : text;
         _box.Focus();
         _box.SelectionStart = _box.SelectionEnd = _box.CaretIndex = _box.Text?.Length ?? 0;

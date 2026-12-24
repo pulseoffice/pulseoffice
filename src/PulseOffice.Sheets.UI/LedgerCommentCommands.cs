@@ -18,7 +18,8 @@ public sealed class LedgerCommentCommands(
     LedgerReviewSource reviews,
     ICommentMentions mentions,
     ICommentBalloon balloons,
-    ICommentInPlace inPlace) : LedgerCommandSet(context)
+    ICommentInPlace inPlace,
+    ILedgerCommentProtection protection) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -136,11 +137,5 @@ public sealed class LedgerCommentCommands(
         status.Report(texts["status.comment.removed"]);
     }
 
-    private bool Protected(Worksheet sheet)
-    {
-        if (!sheet.Protection.IsEnabled) return false;
-
-        status.Report(texts["status.protection.objects"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
-        return true;
-    }
+    private bool Protected(Worksheet sheet) => protection.Refuses(sheet);
 }

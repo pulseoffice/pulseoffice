@@ -3,6 +3,7 @@ using PulseOffice.Foundation.Diagnostics;
 using PulseOffice.Foundation.Modules;
 using PulseOffice.Platform;
 using PulseOffice.Shell;
+using PulseOffice.UI.Controls.Notifications;
 
 namespace PulseOffice.Documents.UI.Shell;
 
@@ -57,6 +58,12 @@ public sealed class FolioDocumentService(
         fileNames.Name(model, name);
         var prepared = documents.Prepare(model, progress, ct);
         return title => documents.CreateFrom(prepared, title);
+    }
+
+    protected override void Loaded(TextDocument model)
+    {
+        if (model.Objects.All.Any(item => item.Content is PulseOffice.Documents.Objects.EmbeddedContent { Value: PulseOffice.Drawing.Assets.RasterImageObject { Data.IsEmpty: true, LinkPath.Length: > 0 } }))
+            Status.Report(Texts["links.notLoaded"], NotificationSeverity.Info);
     }
 
     protected override Action Stamp(TextDocument model, string fileName)

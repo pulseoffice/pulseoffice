@@ -16,6 +16,9 @@ public sealed record LockedSize(double Width, double Height, bool Locked);
 
 public sealed class SizeLock : UserControl
 {
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new PulseOffice.UI.Controls.Accessibility.FieldAutomationPeer(this, namedByField: false);
+
     private readonly MeasureField _width;
     private readonly MeasureField _height;
     private readonly ToggleButton _lock;

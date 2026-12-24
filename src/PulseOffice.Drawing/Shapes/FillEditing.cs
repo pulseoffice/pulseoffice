@@ -125,7 +125,7 @@ public sealed class FillPatternCatalog : IFillPatternCatalog
     {
         ArgumentNullException.ThrowIfNull(pattern);
         ArgumentNullException.ThrowIfNull(current);
-        return current with { Kind = pattern.Kind, AngleDegrees = pattern.AngleDegrees, Distance = Twip.FromPoints(pattern.DistancePoints) };
+        return current with { Kind = pattern.Kind, AngleDegrees = pattern.AngleDegrees, Distance = Twip.FromPoints(pattern.DistancePoints), Preset = null };
     }
 
     public FillPattern? Match(ShapeHatch hatch)

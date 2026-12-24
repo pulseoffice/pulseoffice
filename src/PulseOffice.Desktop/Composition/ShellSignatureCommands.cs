@@ -154,7 +154,7 @@ public sealed class ShellSignatureCommands(
             pdf.Sign(chosen.Path, certificate, values["reason"] as string, values["place"] as string, appearance);
             var signedPath = chosen.Path;
             status.Report(texts.Format("signPdf.done", chosen.Name), NotificationSeverity.Success,
-                new CallbackNotificationAction(texts["notification.action.open"], () => opener.OpenFile(signedPath)));
+                new CallbackNotificationAction("notification.action.open", () => opener.OpenFile(signedPath)));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.Security.Cryptography.CryptographicException)
         {

@@ -17,6 +17,8 @@ public interface ITextCatalog
 
     string In(UiLanguage language, string key) => this[key];
 
+    IReadOnlyCollection<string> KeysIn(UiLanguage language) => [];
+
     void Use(UiLanguage language);
 
     event EventHandler? LanguageChanged;

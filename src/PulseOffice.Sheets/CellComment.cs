@@ -22,9 +22,17 @@ public sealed record CellComment
 
     public IReadOnlyList<CommentMention> Mentions { get; init; } = [];
 
-    public bool IsThread => Replies.Count > 0 || IsResolved || Mentions.Count > 0;
+    public CommentKind Kind { get; init; }
+
+    public bool IsThread => Kind == CommentKind.Thread || Replies.Count > 0 || IsResolved || Mentions.Count > 0;
 
     public IEnumerable<string> Texts => new[] { Text }.Concat(Replies.Select(reply => reply.Text));
+}
+
+public enum CommentKind
+{
+    Note,
+    Thread,
 }
 
 public sealed record CommentReply

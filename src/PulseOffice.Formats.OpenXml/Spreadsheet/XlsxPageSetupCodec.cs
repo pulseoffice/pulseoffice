@@ -213,7 +213,7 @@ internal sealed class XlsxPageSetupCodec
 
         if (setup == fallback) return;
         var existing = workbook.PageStyles.All.FirstOrDefault(style => style.Setup == setup);
-        sheet.PageStyleName = existing?.Name ?? workbook.PageStyles.Define("PageStyle_" + sheet.Name, setup).Name;
+        sheet.PageStyleName = existing?.Name ?? workbook.PageStyles.Define("PageStyle_" + sheet.Name, setup, sheetOwn: true).Name;
     }
 
     private int? Pages(uint? declared) => (declared ?? DefaultFitPages) is var pages and > 0 ? (int)Math.Min(pages, (uint)short.MaxValue) : null;

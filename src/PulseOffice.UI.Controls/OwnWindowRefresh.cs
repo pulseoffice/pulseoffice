@@ -1,4 +1,6 @@
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 
 namespace PulseOffice.UI.Controls;
@@ -37,12 +39,16 @@ public sealed class OwnWindowRefresh
         {
             _window.Activated -= OnActivated;
             _window.Closed -= OnClosed;
+            _window.RemoveHandler(InputElement.PointerPressedEvent, OnPointer);
+            _window.RemoveHandler(InputElement.KeyDownEvent, OnKey);
         }
         _window = window;
         if (_window is not null)
         {
             _window.Activated += OnActivated;
             _window.Closed += OnClosed;
+            _window.AddHandler(InputElement.PointerPressedEvent, OnPointer, RoutingStrategies.Tunnel, handledEventsToo: true);
+            _window.AddHandler(InputElement.KeyDownEvent, OnKey, RoutingStrategies.Tunnel, handledEventsToo: true);
         }
     }
 
@@ -51,5 +57,16 @@ public sealed class OwnWindowRefresh
     private void OnActivated(object? sender, EventArgs e)
     {
         if (_pending && _owner.IsAttachedToVisualTree()) Run();
+    }
+
+    private void OnPointer(object? sender, PointerPressedEventArgs e) => RunPending();
+
+    private void OnKey(object? sender, KeyEventArgs e) => RunPending();
+
+    private void RunPending()
+    {
+        if (!_pending || !_owner.IsAttachedToVisualTree()) return;
+        _pending = false;
+        _refresh();
     }
 }

@@ -19,9 +19,21 @@ public interface IShapeBrushes
     ShapeSurroundings Behind(ShapeFill fill, ShapeSurroundings backdrop);
 }
 
-public sealed class ShapeBrushes(PulseOffice.UI.Controls.Objects.IBitmapPixels pixels) : IShapeBrushes
+public sealed class ShapeBrushes(PulseOffice.UI.Controls.Objects.IBitmapPixels pixels, IDrawingPatternBits patterns, DrawingPatternPresets presets) : IShapeBrushes
 {
+    private static readonly Color HatchInk = Colors.SteelBlue;
+
+    private static readonly Color HatchPaper = Colors.White;
+
+    private const int PatternPixelsPerCell = 4;
+
+    private const double PatternCellPoints = 0.75;
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(string Preset, Color Ink, Color Paper), Avalonia.Media.Imaging.Bitmap> _patterns = new();
+
     public ShapeBrushes() : this(new PulseOffice.UI.Controls.Objects.BitmapPixels()) { }
+
+    public ShapeBrushes(PulseOffice.UI.Controls.Objects.IBitmapPixels pixels) : this(pixels, new DrawingPatternBits(), new DrawingPatternPresets()) { }
 
     public Color Colour(string? hex, Color fallback) =>
         hex is not null && Color.TryParse(hex, out var colour) ? colour : fallback;
@@ -196,8 +208,10 @@ public sealed class ShapeBrushes(PulseOffice.UI.Controls.Objects.IBitmapPixels p
 
     private IBrush Hatch(ShapeHatch hatch, double opacity)
     {
+        if (presets.Kept(hatch) is { } preset && patterns.Rows(preset.Token) is { } rows) return Pattern(hatch, rows, opacity);
+
         var distance = Math.Max(2, hatch.Distance.ToPoints());
-        var colour = new ImmutableSolidColorBrush(Colour(hatch.ColorHex, Colors.SteelBlue));
+        var colour = new ImmutableSolidColorBrush(Colour(hatch.ColorHex, HatchInk));
 
         var lines = new GeometryGroup();
 
@@ -208,9 +222,11 @@ public sealed class ShapeBrushes(PulseOffice.UI.Controls.Objects.IBitmapPixels p
             var dx = Math.Cos(radians) * distance;
             var dy = Math.Sin(radians) * distance;
 
-            lines.Children.Add(new LineGeometry(
-                new Point(distance / 2 - dx, distance / 2 - dy),
-                new Point(distance / 2 + dx, distance / 2 + dy)));
+            var shifts = Math.Abs(dx) < 1e-9 || Math.Abs(dy) < 1e-9 ? [0.0] : new[] { -distance, 0, distance };
+            foreach (var shift in shifts)
+                lines.Children.Add(new LineGeometry(
+                    new Point(distance / 2 - dx + shift, distance / 2 - dy),
+                    new Point(distance / 2 + dx + shift, distance / 2 + dy)));
         }
 
         Line(hatch.AngleDegrees);
@@ -223,7 +239,7 @@ public sealed class ShapeBrushes(PulseOffice.UI.Controls.Objects.IBitmapPixels p
             drawing.Children.Add(new GeometryDrawing
             {
                 Geometry = new RectangleGeometry(new Rect(0, 0, distance, distance)),
-                Brush = new ImmutableSolidColorBrush(Colour(background, Colors.White)),
+                Brush = new ImmutableSolidColorBrush(Colour(background, HatchPaper)),
             });
 
         drawing.Children.Add(new GeometryDrawing
@@ -239,6 +255,40 @@ public sealed class ShapeBrushes(PulseOffice.UI.Controls.Objects.IBitmapPixels p
             DestinationRect = new RelativeRect(0, 0, distance, distance, RelativeUnit.Absolute),
             Opacity = opacity,
         };
+    }
+
+    private ImageBrush Pattern(ShapeHatch hatch, IReadOnlyList<byte> rows, double opacity)
+    {
+        var ink = Colour(hatch.ColorHex, HatchInk);
+        var paper = hatch.BackgroundHex is { } background ? Colour(background, HatchPaper) : Colors.Transparent;
+        var key = (hatch.Preset!, ink, paper);
+        var tile = _patterns.GetOrAdd(key, _ => PatternTile(rows, ink, paper));
+        var side = DrawingPatternBits.Size * PatternCellPoints;
+        return new ImageBrush(tile)
+        {
+            TileMode = TileMode.Tile,
+            Stretch = Stretch.Fill,
+            DestinationRect = new RelativeRect(0, 0, side, side, RelativeUnit.Absolute),
+            Opacity = opacity,
+        };
+    }
+
+    private Avalonia.Media.Imaging.Bitmap PatternTile(IReadOnlyList<byte> rows, Color ink, Color paper)
+    {
+        var side = DrawingPatternBits.Size * PatternPixelsPerCell;
+        var data = new byte[side * side * 4];
+        for (var y = 0; y < side; y++)
+            for (var x = 0; x < side; x++)
+            {
+                var colour = patterns.IsSet(rows, x / PatternPixelsPerCell, y / PatternPixelsPerCell) ? ink : paper;
+                var offset = (y * side + x) * 4;
+                var alpha = colour.A / 255.0;
+                data[offset] = (byte)Math.Round(colour.B * alpha);
+                data[offset + 1] = (byte)Math.Round(colour.G * alpha);
+                data[offset + 2] = (byte)Math.Round(colour.R * alpha);
+                data[offset + 3] = colour.A;
+            }
+        return pixels.Create(new PulseOffice.Drawing.Assets.Filters.BgraImage(data, side, side));
     }
 
     public Pen? Stroke(ShapeLine line)

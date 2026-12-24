@@ -20,6 +20,9 @@ public interface INaturalWidth
 
 public sealed class IconChoiceGroup : UserControl, INaturalWidth
 {
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new PulseOffice.UI.Controls.Accessibility.FieldAutomationPeer(this, namedByField: false);
+
     private const double FrameAllowance = 6;
 
     private readonly IReadOnlyList<IconChoice> _choices;
@@ -75,7 +78,6 @@ public sealed class IconChoiceGroup : UserControl, INaturalWidth
          .Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
 
         AutomationProperties.SetName(this, accessibleName);
-        AutomationProperties.SetName(frame, accessibleName);
         Content = frame;
     }
 

@@ -22,6 +22,9 @@ public sealed record Swatch(string Key, string Label, string Fill)
 
 public sealed class SwatchStrip : UserControl, INaturalWidth
 {
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new PulseOffice.UI.Controls.Accessibility.FieldAutomationPeer(this, namedByField: false);
+
     private const double SwatchGap = 2;
     private const double SwatchFrame = 6;
     private const double CustomMark = 14;

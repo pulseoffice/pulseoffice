@@ -40,8 +40,7 @@ internal sealed class LedgerFillOptions
             HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center,
             VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center,
         }.Sized(Avalonia.Controls.Button.WidthProperty, m => m.IconOf(Size)).Sized(Avalonia.Controls.Button.HeightProperty, m => m.IconOf(Size));
-        Avalonia.Automation.AutomationProperties.SetName(Button, texts["ledger.fillOptions.button"]);
-        ToolTip.SetTip(Button, texts["ledger.fillOptions.button"]);
+        new PulseOffice.UI.Controls.LiveLanguage.LiveTexts(texts).NameAndTip(Button, catalog => catalog["ledger.fillOptions.button"]);
         Button.Click += (_, _) => Open();
         _popup = new Popup
         {

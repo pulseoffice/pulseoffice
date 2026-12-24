@@ -144,7 +144,7 @@ public sealed class LedgerFindTarget(
 
         var options = OptionsOf(request) with { HistoryLabel = label };
         var found = search.FindAll(workbook, context.SheetIndex, request.Query, options, scope);
-        if (options.InComments && found.Any(match => workbook.Sheets[match.SheetIndex].Protection.IsEnabled))
+        if (options.InComments && found.Any(match => workbook.Sheets[match.SheetIndex].Protection.BlocksObjects))
         {
             status.Report(texts["status.protection.objects"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
             return (texts["status.protection.objects"], true);

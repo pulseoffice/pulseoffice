@@ -82,7 +82,8 @@ public sealed class LedgerDocumentFactory(
     PulseOffice.UI.Controls.Spelling.ISpellingMenu? spellingMenu = null,
     IPivotPageChoices? pivotPages = null,
     Slicers.ILedgerSlicerInput? slicers = null,
-    INameBoxDefinition? nameDefinition = null) : ILedgerDocumentFactory, IDocumentViewSource
+    INameBoxDefinition? nameDefinition = null,
+    Engine.Localization.IFormulaPunctuationConvention? punctuation = null) : ILedgerDocumentFactory, IDocumentViewSource
 {
     public ModuleKind Module => ModuleKind.Sheets;
 
@@ -155,7 +156,7 @@ public sealed class LedgerDocumentFactory(
         copyMarquee.Follow(history);
         var view = new LedgerView(
             workbook, engine, presenter, conditional, sheetContext, workspace, history, status, texts,
-            validator, contextMenus, design, tools, spelling, autoCorrect, autoCorrectSettings, autoInput: autoInput, formBinding: formBinding, linkTips: linkTips, nudges: nudges)
+            validator, contextMenus, design, tools, spelling, autoCorrect, autoCorrectSettings, autoInput: autoInput, formBinding: formBinding, linkTips: linkTips, nudges: nudges, punctuation: punctuation)
         {
             FormEvents = formEvents,
             SheetEvents = sheetEvents,

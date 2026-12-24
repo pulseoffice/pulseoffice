@@ -239,6 +239,8 @@ internal sealed class OdtMarkWriter(OdtCommentWriter comments, OdtNoteWriter not
 
 internal sealed class OdtCommentWriter : OdtXml
 {
+    private readonly RecordedMoments _moments = new();
+
     public IEnumerable<XNode> Write(CommentMark mark, OdtStyleSink sink, OdtWriteSession session, IOdtBlockWriter blocks)
     {
         if (mark.Edge == MarkEdge.End)
@@ -261,7 +263,7 @@ internal sealed class OdtCommentWriter : OdtXml
         if (comment.ParentId is { } parent) annotation.Add(new XAttribute(Loext + "parent-name", parent));
         annotation.Add(new XAttribute(Loext + "resolved", comment.Resolved ? "true" : "false"));
         annotation.Add(new XElement(Dc + "creator", comment.Author));
-        annotation.Add(new XElement(Dc + "date", comment.Date.ToString("yyyy-MM-ddTHH:mm:ss.fffffffzzz", CultureInfo.InvariantCulture)));
+        annotation.Add(new XElement(Dc + "date", _moments.WriteUnzoned(comment.Date)));
         if (comment.Initials is { } initials) annotation.Add(new XElement(Meta + "creator-initials", initials));
         blocks.Write(annotation, comment.Content.Blocks, sink, session);
         return annotation;

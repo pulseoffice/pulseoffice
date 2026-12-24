@@ -49,13 +49,18 @@ internal sealed class DeckCanvasMenus(DeckViewState state, IDeckViewHost host, D
         TextBox box, Point? pointer, string? language, Func<int, string> scope) =>
         pointer is { } at ? menu.Choices(box, at, language, scope) : menu.Choices(box, language, scope);
 
+    public Func<Control?> SorterPanel { get; set; } = () => null;
+
+    private bool InSlideList(Control focused) =>
+        _ancestry.IsInside(focused, _filmstrip.Panel) || SorterPanel() is { } sorter && _ancestry.IsInside(focused, sorter);
+
     public void OnMenuKey(object? sender, KeyEventArgs e)
     {
         if (!_menuKey.Matches(e)) return;
-        if (TopLevel.GetTopLevel(_host.View)?.FocusManager?.GetFocusedElement() is Control focused && _ancestry.IsInside(focused, _filmstrip.Panel))
+        if (TopLevel.GetTopLevel(_host.View)?.FocusManager?.GetFocusedElement() is Control focused && InSlideList(focused))
         {
             e.Handled = true;
-            _contextMenus.OpenAt("slide", focused, Middle(focused));
+            _contextMenus.OpenAt(SlideTileInteraction.MenuRoot, focused, Middle(focused));
             return;
         }
         Control? editor = _shapes.Editor.IsEditing ? _shapes.Editor.Box : _text.Editor;

@@ -163,7 +163,8 @@ internal sealed class OdfPageStyleMapper
         var master = new XElement(Namespaces.Style + "master-page",
             new XAttribute(Namespaces.Style + "name", MasterName(style.Name)),
             new XAttribute(Namespaces.Style + "display-name", style.Name),
-            new XAttribute(Namespaces.Style + "page-layout-name", layout));
+            new XAttribute(Namespaces.Style + "page-layout-name", layout),
+            style.IsSheetOwn ? new XAttribute(_sheetOwn, "true") : null);
         var setup = style.Setup;
         master.Add(Regions("header", setup.Header));
         if (setup.DifferentOddEven) master.Add(Regions("header-left", setup.EvenHeader));
@@ -196,7 +197,7 @@ internal sealed class OdfPageStyleMapper
             var layout = (string?)master.Attribute(Namespaces.Style + "page-layout-name") is { } layoutName
                 ? layouts.GetValueOrDefault(layoutName)
                 : null;
-            catalog.Define(name, Setup(layout, master), string.Equals(name, "Default", StringComparison.Ordinal));
+            catalog.Define(name, Setup(layout, master), string.Equals(name, "Default", StringComparison.Ordinal), (string?)master.Attribute(_sheetOwn) == "true");
         }
     }
 
@@ -275,6 +276,7 @@ internal sealed class OdfPageStyleMapper
             ? Math.Clamp(percent, MinimumScalePercent, MaximumScalePercent) / 100
             : 1.0;
 
+    private readonly XName _sheetOwn = XNamespace.Get("urn:pulseoffice:spreadsheet") + "sheet-own";
     private readonly XName _commentsAsDisplayed = XNamespace.Get("urn:pulseoffice:spreadsheet") + "comments-as-displayed";
 
     private const double MinimumScalePercent = 10;

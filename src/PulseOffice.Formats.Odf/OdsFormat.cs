@@ -202,15 +202,23 @@ public sealed class OdsSpreadsheetWriter(bool template, SignatureLineImage signa
         if (unportable > 0)
             losses.Add(Diagnostic.Warning("ODF027", $"{unportable} sheets have a name other ODF applications reject (apostrophe at the start or end, or one of [ ] * ? : / \\): they rename them on open and references break.").With(unportable));
 
+        var extensionPermissions = new OdfProtectionMapper().ExtensionPermissions;
         var protections = workbook.Sheets.Count(sheet => sheet.Protection.IsEnabled
-            && (sheet.Protection.AllowFormatCells || sheet.Protection.AllowSort));
+            && extensionPermissions.Any(permission => permission(sheet.Protection)));
         if (protections > 0)
-            losses.Add(Diagnostic.Info("ODF026", $"{protections} protected sheets allow formatting cells or sorting: ODF has neither exception and the sheet forbids both.").With(protections));
+            losses.Add(Diagnostic.Info("ODF026", $"{protections} protected sheets allow editing objects, formatting cells, columns or rows, inserting hyperlinks, sorting, using pivot tables or editing scenarios: ODF has none of these exceptions, so they are kept in a PulseOffice extension other applications ignore, and there the sheet forbids them.").With(protections));
 
-        var excelKeys = workbook.Sheets.Count(sheet => sheet.Protection.IsEnabled && IsExcelKey(sheet.Protection.PasswordHash))
-            + (workbook.Protection.Structure && IsExcelKey(workbook.Protection.PasswordHash) ? 1 : 0);
+        if (workbook.Protection.Windows)
+            losses.Add(Diagnostic.Info("ODF288", "The workbook windows are protected: ODF has no window protection, so it is kept in a PulseOffice extension other applications ignore.").With(1));
+
+        var allowedRanges = workbook.Sheets.Sum(sheet => sheet.Protection.AllowedRanges.Count);
+        if (allowedRanges > 0)
+            losses.Add(Diagnostic.Info("ODF289", $"{allowedRanges} ranges editable on a protected sheet: ODF has no such ranges, so they are kept with their passwords in a PulseOffice extension other applications ignore, and there the cells stay locked.").With(allowedRanges));
+
+        var excelKeys = workbook.Sheets.Count(sheet => sheet.Protection.IsEnabled && IsAgileExcelKey(sheet.Protection.PasswordHash))
+            + (workbook.Protection.IsEnabled && IsAgileExcelKey(workbook.Protection.PasswordHash) ? 1 : 0);
         if (excelKeys > 0)
-            losses.Add(Diagnostic.Warning("ODF029", $"{excelKeys} protections carry an Excel password: ODF cannot store it, the protection is kept and unlocks without a password.").With(excelKeys));
+            losses.Add(Diagnostic.Warning("ODF029", $"{excelKeys} protections carry an Excel password hashed with a modern algorithm: ODF cannot store it, the protection is kept and unlocks without a password.").With(excelKeys));
 
         var reversed = workbook.Sheets.SelectMany(sheet => sheet.ConditionalRules).Count(rule => rule.Visual == Sheets.Formatting.ConditionalVisual.IconSet && rule.ReverseIcons);
         if (reversed > 0)
@@ -231,8 +239,8 @@ public sealed class OdsSpreadsheetWriter(bool template, SignatureLineImage signa
         return losses.Count == 0 ? FidelityReport.Perfect : new FidelityReport(losses);
     }
 
-    private bool IsExcelKey(string? hash) =>
-        PasswordKey.ForOdf(hash) is { } key && (key.StartsWith(PasswordKey.OoxmlPrefix, StringComparison.Ordinal) || key.StartsWith(PasswordKey.OoxmlLegacyPrefix, StringComparison.Ordinal));
+    private bool IsAgileExcelKey(string? hash) =>
+        PasswordKey.ForOdf(hash) is { } key && key.StartsWith(PasswordKey.OoxmlPrefix, StringComparison.Ordinal);
 
     private readonly OdfChartVocabulary _charts = new();
 

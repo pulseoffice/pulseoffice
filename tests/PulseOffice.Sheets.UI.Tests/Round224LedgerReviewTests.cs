@@ -20,17 +20,18 @@ public sealed class Round224LedgerReviewTests
     {
         var (context, workbook) = Round224SheetContext.Create(Engines);
         workbook.Sheets[0].Comments[CellAddress.First] = new CellComment { Text = "Question", Author = "Ada" };
-        var review = new LedgerReviewSource(context, null!, new PulseOffice.Foundation.Review.AuthorPalette(), Texts, new Round224SheetContext.Identity());
+        var review = new LedgerReviewSource(context, null!, new PulseOffice.Foundation.Review.AuthorPalette(), Texts, new Round224SheetContext.Identity(), new LedgerCommentProtection(null!, Texts));
 
-        review.Reply("0:A1", "Answer @Ada");
-        review.ToggleResolved(["0:A1"]);
+        var root = review.Comments[0].Id;
+        review.Reply(root, "Answer @Ada");
+        review.ToggleResolved([root]);
 
         var comment = workbook.Sheets[0].Comments[CellAddress.First];
         Assert.True(comment.IsResolved);
         Assert.Equal(("Answer @Ada", "Bob"), (comment.Replies[0].Text, comment.Replies[0].Author));
-        Assert.Contains(review.Comments, item => item.Id == "0:A1#0" && item.Depth == 1);
+        Assert.Contains(review.Comments, item => item.Id == root + "#0" && item.Depth == 1);
 
-        review.Delete(["0:A1#0"]);
+        review.Delete([root + "#0"]);
         Assert.Empty(workbook.Sheets[0].Comments[CellAddress.First].Replies);
 
         context.History!.Undo();

@@ -21101,3 +21101,115 @@ The join run failed 37 tests. Causes and fixes:
   probe values for the round 409 properties (crops, tile alignment and flip, shadow alignment and preset, reflection
   opacities, hatch preset) and ignores the perspective fields of the inner shadow, which DrawingML's inner shadow does
   not have.
+
+## Round 411 (2026-12-24): Ledger protection and comments fixes
+- 411-1: workbook window protection without structure is written in XLSX (`lockWindows` alone) and read back; ODS keeps it
+  in our `windows-protected` attribute with its key, declared as ODF288 (ODF has no window protection).
+- 411-2: ODF026 now names every protection permission kept in our extension (edit objects plus the seven `OwnOptions`,
+  exposed as `OdfProtectionMapper.ExtensionPermissions`) and says they are kept for PulseOffice; five languages.
+- 411-3: legacy 16-bit Excel sheet and workbook passwords go into ODS as `legacy-hash-excel` keys (two hash bytes, no
+  second algorithm) and come back as the same `ooxml-legacy:` key; ODF029 now only counts modern (spin-hash) keys.
+- 411-4: one predicate for notes on protected sheets, `ILedgerCommentProtection` (`SheetProtection.BlocksObjects`),
+  used by the note commands, the sheet-tools note commands, the review panel source, find and replace in notes and
+  fill; refusals in the review panel now report `status.protection.objects`.
+- 411-5: `OwnWindowRefresh` also runs a deferred refresh on the next pointer press or key in its window (activation may
+  not be reported after a native file dialog), and review panel ids carry a per-workbook token, so an action from a
+  stale list never acts on another workbook's note.
+- 411-6: page styles synthesised for one sheet (XLSX reader, page setup commands, macros) are `PageStyle.IsSheetOwn`
+  (ODS keeps it as our `sheet-own` attribute); XLSX033 counts only named styles (`PageStyleCatalog.NamedStylesOf`).
+- 411-7: ODS annotations read the reference suite's threaded-comment extension element (text, replies, dates, resolved, author) when our own encoding is
+  absent, and threads are written with it as well, beside our encoding.
+- 411-8: `CellStyle.HideAll` models ODF `hidden-and-protected`: a protected sheet shows, edits and prints nothing for
+  such cells; XLSX can hide only the formula, declared as XLSX253; new "Hide everything" toggle in Format Cells.
+- 411-9: `CellComment.Kind` (Note or Thread), set by the XLSX threaded-comments reader and by ODS threads, so a lone
+  Excel thread stays a thread through XLSX and ODS. Separate "new note" and "new comment" commands are not added.
+- 411-10: show-formulas view and the formula bar use one rule, `SheetProtection.HidesFormulaOf` / `HidesContentOf`.
+- 411-11: allow-edit ranges in ODS are declared as ODF289 (kept in our extension, ignored by other applications).
+Tests: `Round411OdsProtectionAndCommentsTests`, `Round411XlsxProtectionAndCommentsTests`,
+`Round411LedgerCommentProtectionTests`.
+## Round 412 (2026-12-24)
+Folio fixes from audit round 412 (images, links, PDF navigation, ODF dates).
+- **412-1 pictures in table cells and linked pictures**: inline pictures in body table cells had no object box (the table
+  flow added the cell lines but never placed their inline objects, unlike frames), so they were invisible on screen, in
+  print and in PDF; `TableFlow` now places them, in nested tables too, turned with the text in a rotated cell. Linked pictures keep the consent model already used
+  by Deck: they are not read on open; the screen draws the dashed placeholder with the file name (print and PDF still skip
+  it, round 339) and the status bar says that External Links updates them.
+- **412-2**: an SVG picture in ODT keeps `svg:title`, `svg:desc` and the aspect lock (`OdtDrawingWriter`).
+- **412-3/4/5 PDF navigation**: bookmark and sequence targets are destinations in every story (notes, headers, footers,
+  text boxes; headings stay body and cell only); pictures and shapes with a hyperlink get a link annotation; bookmark and
+  heading reference fields are links to their bookmark when it exists (the DOCX writer always writes `\h`); areas in a
+  turned object follow its rotation.
+- **412-6 rotated anchored pictures in ODT**: the reference suite takes a graphic frame's position from `svg:x`/`svg:y`
+  and only the rotation from `draw:transform` (checked by converting a hand-edited file), so a frame with a transform now
+  also carries `svg:x`/`svg:y`; our reader keeps taking the position from the transform.
+- **412-7 ODF dates**: zone-less dates stay local wall time when read (2026-12-13); comment, change and version dates in
+  ODT, ODS and ODP are now written as zone-less wall time (`IRecordedMoments.WriteUnzoned`) instead of with an offset or
+  `Z`, which the reference suite converted to UTC and so moved every date by the local offset. This replaces the writing half
+  of the 2026-12-13 decision (`Z`); reading is unchanged, so files already written with `Z` or an offset still read exactly.
+  A moment that local wall time cannot tell (the repeated autumn hour, a missing date) keeps its offset, so our own files
+  always read back the same instant. A file moved to another time zone shows the same wall time, as in other suites.
+- Tests: `Round412CellPictureLayoutTests`, `Round412OdtPictureAndDateTests`, `Round412FolioPdfLinkMarkTests`.
+- Queued: pictures inline in headers, footers and notes have the same missing object box (docs/audit-queue.md).
+## Round 413 (2026-12-24)
+Fixes of the Deck audit round 413 and the open part of 409-8.
+- Pattern fills: the 8x8 cells of the 54 DrawingML presets live in the shared `DrawingPatternBits` (Text.Rich, beside
+  `DrawingPatternPresets`, moved there from the OOXML codec). `ShapeBrushes` draws a hatch from its cells while its
+  preset still matches its kind, angle and distance (6 pt tile, 4 px per cell); edited hatches and hatches chosen in
+  the fill editor (which now clears the token) draw as lines, and line tiles add the line shifted by one tile so
+  diagonals join. Fixes the checkerboard moire of dense presets and the straight lines drawn for wave, zigzag, bricks,
+  confetti and the like.
+- ODP picture fills: a scaled tile also writes `draw:fill-image-width/height` (natural size times scale) and its offset
+  `draw:fill-image-ref-point-x/y`; our reader keeps the scale when our attributes are present and reads the native
+  offset from other files. Researched: ODF 1.3 defines both attributes for fill images; other suites ignore our scale.
+- ODP pictures cropped to a shape are written as `draw:custom-shape` with the preset geometry and a stretched bitmap
+  fill linking the picture (the form other suites save "crop to shape" in), carrying our child
+  element `picture` with a link to the original, from which our reader rebuilds the picture with crop, tone, frame and
+  alt text; being an ordinary link it also survives the flat format (a first version kept the path in an attribute, and
+  the flat file lost the picture). A picture that is also trimmed fills the shape with a rendered PNG of its visible part
+  (`OdfCroppedPicture`), since fills ignore the crop. ODF has no clip-to-shape for `draw:image`.
+- Guides: `GridSettings.GuidesChanged` refreshes command states after guide gestures; a guide released outside the
+  slide (or pulled from a ruler without entering it) is removed, also when the
+  pointer capture is lost; a guide pulled while another rests on the slide edge drags that one, never an unrelated guide.
+- Slide sorter: `SlideTileInteraction` is the single thumbnail interaction of filmstrip and sorter (drag, pick with
+  modifiers, right button selects and opens the slide menu without picking, menu key in both).
+- Presenter view: `IShowScreenChoice` places show and console on different screens when there are two or more
+  (Automatic: show away from the app's screen, console on it); `ShowWindowPlacement.PlacePresenter` maximizes the
+  console there.
+- Group effects (409-8): `GroupEffectPainter` draws a group's shadow, glow and reflection behind its members from their
+  recorded silhouette, inside the slide renderer that screen, print and PDF share. Nested groups each draw their own
+  effect, hidden members are left out, and the slide thumbnails follow the group effects.
+- Tests: Round413PatternTests, Round413OdpPictureFillTests, Round413GuideTests, Round413SorterMenuTests,
+  Round413PresenterScreenTests, Round413GroupEffectTests. The 8x8 cells were compared with an independent table of the
+  same presets: all equal up to the tile's starting row.
+## Round 414 fixes (2026-12-24)
+Cross-cutting fixes of audit round 414 (accessibility and live language, findings 414-1 to 414-10).
+- Live language for names set from code: `ILiveTexts`/`LiveTexts` (UI.Controls/LiveLanguage) applies a name, or a name
+  and tooltip, at once and again on every `ITextCatalog.LanguageChanged` while the control is in the visual tree (and on
+  re-attach, catching up with changes made while detached). Used by the paste-options button, Ledger fill-options
+  button, name box, formula bar and grid name, Folio and Deck rulers, the slide editor name, Deck notes navigation
+  buttons, the scroll bar and slider namer (which remembers each part's original Avalonia name and the bar name it gave,
+  so it can rename after a switch) and the step button namer.
+- Notification history follows the language: each record keeps the language it was posted in, and
+  `INotificationTranslation` finds the catalog entry the message came from (exact text, or a `{n}` template matched
+  with captured arguments, singular forms included; when several entries match, only a translation they agree on is
+  used) and shows it in the current language. Names inside a message stay as they were written.
+  Callback notification actions carry a label key instead of a formatted label.
+- High contrast contextual ribbon tabs: `IContextualTabLooks` (replaces the static `RibbonTabStrip.ContextualLook`)
+  recognises the high-contrast variant by its key, and the label colour comes from `IColorContrast.Readable` against
+  every tinted palette background at 4.5:1 (7:1 in high contrast).
+- Accessibility checker places: shared `IObjectNames` (UI.Controls/Objects; kind from content, ordinal among the
+  objects of the same kind, title or name first) used by Folio, Deck and Ledger, and by `DeckElementNames`; the Folio
+  audit no longer falls back to the object id.
+- Shape text editor field is named by its host (`ShapeTextEditStart.Name`: "Shape text", "Table cell text"); the slide
+  editor value names an empty selected placeholder ("Title, empty") and unnamed objects by kind and ordinal.
+- Field wrappers built on `UserControl` expose `FieldAutomationPeer`: no custom/unknown role, no type name, no
+  content-presenter level among the children (which follow the presenter when its content comes later). A wrapper whose
+  inner field carries the name is unnamed and no control element (`NamedFieldControl`, the shared base that forwards
+  name, label and help text to the field: NumberBox, MeasureField, RangeFieldControl, whose boxes in dialog rows had no
+  name when only the wrapper was named; also ColorFieldControl, PanelChoiceBox, PanelSearchBox, SolverOptionField). A
+  wrapper of several controls stays a named group (IconChoiceGroup, SwatchStrip, AngleField, SizeLock, DialogSection).
+- Ledger grid accessible value writes the sheet with the formula convention's separator and quotes names that need it.
+- The page number drawn in Ledger's page-break view follows the language too.
+- 414-1 (Folio caret offset): Avalonia 12.1.2 offers only `IValueProvider` to the AT-SPI bridge, with caret offset 0
+  for every text field, so the surface keeps announcing the caret paragraph (or selection) as its value; character,
+  word and line review need a text provider from the platform. Recorded as an open point.

@@ -105,9 +105,10 @@ internal sealed class CellProtectProperty : OdfCellProperty
 {
     public override bool Write(CellStyle style, XElement properties)
     {
-        if (style.Locked && !style.HideFormula) return false;
+        if (style.Locked && !style.HideFormula && !style.HideAll) return false;
         properties.Add(new XAttribute(Namespaces.Style + "cell-protect", (style.Locked, style.HideFormula) switch
         {
+            _ when style.HideAll => "hidden-and-protected",
             (true, true) => "protected formula-hidden",
             (false, true) => "formula-hidden",
             _ => "none",
@@ -120,7 +121,8 @@ internal sealed class CellProtectProperty : OdfCellProperty
             ? style with
             {
                 Locked = protect.Contains("protected", StringComparison.Ordinal),
-                HideFormula = protect.Contains("formula-hidden", StringComparison.Ordinal) || protect == "hidden-and-protected",
+                HideFormula = protect.Contains("formula-hidden", StringComparison.Ordinal),
+                HideAll = protect == "hidden-and-protected",
             }
             : style;
 }

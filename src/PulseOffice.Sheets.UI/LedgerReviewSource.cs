@@ -13,9 +13,13 @@ public sealed class LedgerReviewSource : IReviewSource
     private readonly ITextCatalog _texts;
     private readonly PulseOffice.Foundation.Identity.IUserIdentity _identity;
     private readonly CommentMentions _mentions = new();
+    private readonly ILedgerCommentProtection _protection;
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Workbook, string> _workbookTokens = new();
+    private long _nextToken;
 
-    public LedgerReviewSource(IActiveSheetContext context, ILedgerChangeResolution resolution, PulseOffice.Foundation.Review.IAuthorPalette palette, ITextCatalog texts, PulseOffice.Foundation.Identity.IUserIdentity identity)
+    public LedgerReviewSource(IActiveSheetContext context, ILedgerChangeResolution resolution, PulseOffice.Foundation.Review.IAuthorPalette palette, ITextCatalog texts, PulseOffice.Foundation.Identity.IUserIdentity identity, ILedgerCommentProtection protection)
     {
+        _protection = protection;
         _identity = identity;
         _context = context;
         _resolution = resolution;
@@ -55,14 +59,14 @@ public sealed class LedgerReviewSource : IReviewSource
             var colors = _palette.For(all.SelectMany(item => new[] { item.Comment.Author }.Concat(item.Comment.Replies.Select(reply => reply.Author))).Select(author => author ?? string.Empty));
             return [.. all.SelectMany(item => new[]
             {
-                new ReviewItem(Key(item.Index, item.Address), ReviewItemKind.Comment, item.Comment.Author ?? string.Empty, item.Comment.CreatedAt,
+                new ReviewItem(Key(workbook, item.Index, item.Address), ReviewItemKind.Comment, item.Comment.Author ?? string.Empty, item.Comment.CreatedAt,
                     item.Comment.Text, colors[item.Comment.Author ?? string.Empty])
                 {
                     Place = Place(workbook, item.Index, item.Address),
                     Resolved = item.Comment.IsResolved,
                 },
             }.Concat(item.Comment.Replies.Select((reply, position) => new ReviewItem(
-                Key(item.Index, item.Address) + "#" + position.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                Key(workbook, item.Index, item.Address) + "#" + position.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 ReviewItemKind.Comment, reply.Author ?? string.Empty, reply.CreatedAt, reply.Text, colors[reply.Author ?? string.Empty])
             {
                 Depth = 1,
@@ -74,7 +78,7 @@ public sealed class LedgerReviewSource : IReviewSource
 
     public string? Current => _context.Workbook is { } workbook
         && workbook.Sheets[_context.SheetIndex].Comments.ContainsKey(_context.Selection.Start)
-            ? Key(_context.SheetIndex, _context.Selection.Start)
+            ? Key(workbook, _context.SheetIndex, _context.Selection.Start)
             : _context.Workbook?.Changes.Changes.FirstOrDefault(change => change.State == ChangeState.Pending && change.SheetIndex == _context.SheetIndex && change.Address == _context.Selection.Start)?.Id;
 
     public void Go(string id)
@@ -85,7 +89,7 @@ public sealed class LedgerReviewSource : IReviewSource
             Select(change.SheetIndex, change.Address);
             return;
         }
-        if (Parse(Root(id)) is { } cell) Select(cell.Index, cell.Address);
+        if (Parse(workbook, Root(id)) is { } cell) Select(cell.Index, cell.Address);
     }
 
     public void Accept(IReadOnlyList<string> ids)
@@ -127,8 +131,7 @@ public sealed class LedgerReviewSource : IReviewSource
     public void ToggleResolved(IReadOnlyList<string> ids)
     {
         if (_context.Workbook is not { } workbook) return;
-        var threads = ids.Select(Root).Distinct(StringComparer.Ordinal).Select(Parse).OfType<(int Index, CellAddress Address)>()
-            .Where(cell => cell.Index < workbook.Sheets.Count && !workbook.Sheets[cell.Index].Protection.IsEnabled && workbook.Sheets[cell.Index].Comments.ContainsKey(cell.Address))
+        var threads = Editable(workbook, ids.Select(Root).Distinct(StringComparer.Ordinal))
             .Select(cell => (cell.Index, cell.Address, Before: workbook.Sheets[cell.Index].Comments[cell.Address]))
             .ToList();
         if (threads.Count == 0) return;
@@ -146,10 +149,10 @@ public sealed class LedgerReviewSource : IReviewSource
 
     private void Change(string id, string titleKey, Func<CellComment, int?, CellComment> change)
     {
-        if (_context.Workbook is not { } workbook || Parse(Root(id)) is not { } cell) return;
+        if (_context.Workbook is not { } workbook || Parse(workbook, Root(id)) is not { } cell) return;
         if (cell.Index >= workbook.Sheets.Count) return;
         var sheet = workbook.Sheets[cell.Index];
-        if (sheet.Protection.IsEnabled || !sheet.Comments.TryGetValue(cell.Address, out var before)) return;
+        if (!sheet.Comments.TryGetValue(cell.Address, out var before) || _protection.Refuses(sheet)) return;
         var after = change(before, ReplyIndex(id));
         if (ReferenceEquals(after, before)) return;
         void Set(CellComment comment)
@@ -174,8 +177,7 @@ public sealed class LedgerReviewSource : IReviewSource
             Change(reply, "command.ledger.comment.delete.title", (comment, position) => position is { } index && index < comment.Replies.Count
                 ? comment with { Replies = [.. comment.Replies.Where((_, item) => item != index)] }
                 : comment);
-        var removed = ids.Where(id => ReplyIndex(id) is null).Select(Parse).OfType<(int Index, CellAddress Address)>()
-            .Where(cell => cell.Index < workbook.Sheets.Count && !workbook.Sheets[cell.Index].Protection.IsEnabled && workbook.Sheets[cell.Index].Comments.ContainsKey(cell.Address))
+        var removed = Editable(workbook, ids.Where(id => ReplyIndex(id) is null))
             .Select(cell => (cell.Index, cell.Address, Comment: workbook.Sheets[cell.Index].Comments[cell.Address]))
             .ToList();
         if (removed.Count == 0) return;
@@ -202,11 +204,27 @@ public sealed class LedgerReviewSource : IReviewSource
     private string Place(Workbook workbook, int index, CellAddress address) =>
         index < workbook.Sheets.Count ? workbook.Sheets[index].Name + "." + address.ToA1() : address.ToA1();
 
-    private string Key(int index, CellAddress address) => index.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + address.ToA1();
-
-    private (int Index, CellAddress Address)? Parse(string id)
+    private List<(int Index, CellAddress Address)> Editable(Workbook workbook, IEnumerable<string> roots)
     {
-        var parts = id.Split(':', 2);
+        var cells = roots.Select(root => Parse(workbook, root)).OfType<(int Index, CellAddress Address)>()
+            .Where(cell => cell.Index < workbook.Sheets.Count && workbook.Sheets[cell.Index].Comments.ContainsKey(cell.Address))
+            .ToList();
+        var refused = cells.Select(cell => workbook.Sheets[cell.Index]).Distinct().Where(sheet => _protection.Blocks(sheet)).ToList();
+        if (refused.Count > 0) _protection.Refuses(refused[0]);
+        return [.. cells.Where(cell => !refused.Contains(workbook.Sheets[cell.Index]))];
+    }
+
+    private string TokenOf(Workbook workbook) =>
+        _workbookTokens.GetValue(workbook, _ => Interlocked.Increment(ref _nextToken).ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+    private string Key(Workbook workbook, int index, CellAddress address) =>
+        TokenOf(workbook) + "/" + index.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + address.ToA1();
+
+    private (int Index, CellAddress Address)? Parse(Workbook workbook, string id)
+    {
+        var scoped = id.Split('/', 2);
+        if (scoped.Length != 2 || scoped[0] != TokenOf(workbook)) return null;
+        var parts = scoped[1].Split(':', 2);
         if (parts.Length != 2 || !int.TryParse(parts[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var index)) return null;
         return CellAddress.TryParseA1(parts[1], out var address) ? (index, address) : null;
     }

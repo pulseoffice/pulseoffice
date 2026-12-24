@@ -62,7 +62,8 @@ internal sealed class LedgerCellWriter(
     public string EditableText(Cell cell, Worksheet sheet, CellAddress address) =>
         SpillAnchor(sheet, address) is { } anchor
             ? EditableText(workbook.Sheets[anchor.SheetIndex][anchor.Address], workbook.Sheets[anchor.SheetIndex], anchor.Address)
-        : cell.HasFormula && sheet.Protection.IsEnabled && workbook.Styles.Get(sheet.StyleIdAt(address)).HideFormula ? string.Empty
+        : sheet.Protection.HidesContentOf(workbook.Styles.Get(sheet.StyleIdAt(address)))
+            || (cell.HasFormula && sheet.Protection.HidesFormulaOf(workbook.Styles.Get(sheet.StyleIdAt(address)))) ? string.Empty
         : cell.HasFormula
         ? Formulas?.ToDisplay(Shown(cell), FormulaLanguage) ?? Shown(cell)
         : EditTexts.Value(cell.Value, workbook.NumberFormats.CodeOf(workbook.Styles.Get(sheet.StyleIdAt(address)).NumberFormatId), workbook.Calculation.DateEpoch);

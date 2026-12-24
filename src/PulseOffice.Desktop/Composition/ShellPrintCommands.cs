@@ -198,7 +198,7 @@ public sealed class ShellPrintCommands(
             ? texts.Format("status.export.done", result.Value)
             : texts.Format("status.export.doneWithWarning", result.Value, texts.Format(warning.MessageKey, [.. warning.Arguments])),
             warning is null ? NotificationSeverity.Success : NotificationSeverity.Warning,
-            written is null ? null : new CallbackNotificationAction(texts["notification.action.open"], () => opener.OpenFile(written)));
+            written is null ? null : new CallbackNotificationAction("notification.action.open", () => opener.OpenFile(written)));
     }
 
     public Task PrintAsync(OpenDocument document, CancellationToken ct)

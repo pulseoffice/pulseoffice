@@ -62,6 +62,14 @@ public sealed class OdfDeckShapeMapper
 
     public XElement BuildImage(ObjectElement element, string href, string? styleName = null) => _images.Build(element, href, styleName);
 
+    public XElement BuildClippedImage(ObjectElement element, ShapeKind clip, string href, string styleName, IOdfTextStyleSink textStyles) =>
+        _images.Clipped(_shapes.Build(element, new ShapeObject { Id = element.Id, Shape = clip }, styleName, textStyles), element, href);
+
+    public bool IsClippedImage(XElement node) => _images.IsClipped(node);
+
+    public ObjectElement? ReadClippedImage(XElement node, string id, Func<string, byte[]?> readBytes, IReadOnlyDictionary<string, XElement>? definitions) =>
+        _images.ReadClipped(node, id, readBytes, definitions);
+
     public XElement BuildVector(ObjectElement element, string svgHref, string fallbackHref, string? styleName) =>
         _images.BuildVector(element, svgHref, fallbackHref, styleName);
 

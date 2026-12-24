@@ -404,10 +404,21 @@ internal sealed class TableFlow(PaginationRun run, ITableComposer tables, PageSt
             run.Lines.Add(line);
             foreach (var note in line.Line.Notes) run.Footnotes.Reserve(note, run.Y + height);
         }
+        foreach (var cell in box.Cells) PlaceInlineObjects(cell.Content, null);
         run.Y += height;
         run.ColumnEmpty = false;
         _onlyHeaders = false;
         return overflow;
+    }
+
+    private void PlaceInlineObjects(IReadOnlyList<LayoutBox> content, TurnedBox? turn)
+    {
+        foreach (var box in content)
+        {
+            if (box is LineBox line) run.PlaceInlineObjects(line, turn);
+            else if (box is TableBox nested) foreach (var cell in nested.Cells) PlaceInlineObjects(cell.Content, turn);
+            else if (box is TurnedBox turned) PlaceInlineObjects(turned.Content, turned);
+        }
     }
 
     private IEnumerable<CellBox> WithoutDrawnEdges(IReadOnlyList<CellBox> drawn, IReadOnlyList<CellBox> cells)

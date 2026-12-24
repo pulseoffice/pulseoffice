@@ -38,7 +38,7 @@ public sealed class AlternativeTextRule(PulseOffice.Document.Embedding.IAlternat
     public IEnumerable<AccessibilityIssue> Check(TextDocument document) =>
         document.Objects.All
             .Where(item => item.Content is EmbeddedContent { Value: var value } && alternative.Missing(value))
-            .Select(item => new AccessibilityIssue(AccessibilityIssueKind.MissingAltText, ObjectId: item.Id, Detail: item.Name ?? item.Id));
+            .Select(item => new AccessibilityIssue(AccessibilityIssueKind.MissingAltText, ObjectId: item.Id, Detail: item.Name));
 }
 
 public sealed class HeadingOrderRule(IDocumentOutline outline) : IAccessibilityRule

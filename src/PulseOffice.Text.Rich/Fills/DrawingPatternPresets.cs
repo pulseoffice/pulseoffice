@@ -1,9 +1,8 @@
-using PulseOffice.Drawing.Shapes;
 using PulseOffice.Foundation.Units;
 
-namespace PulseOffice.Formats.OpenXml;
+namespace PulseOffice.Drawing.Shapes;
 
-internal sealed record DrawingPatternPreset(string Token, HatchKind Kind, double AngleDegrees, double DistancePoints)
+public sealed record DrawingPatternPreset(string Token, HatchKind Kind, double AngleDegrees, double DistancePoints)
 {
     public bool Matches(ShapeHatch hatch) =>
         hatch.Kind == Kind && Math.Abs(Folded(hatch.AngleDegrees) - Folded(AngleDegrees)) < 0.5
@@ -19,10 +18,10 @@ internal sealed record DrawingPatternPreset(string Token, HatchKind Kind, double
         Preset = Token,
     };
 
-    private double Folded(double degrees) => ((degrees % 180) + 180) % 180;
+    private static double Folded(double degrees) => ((degrees % 180) + 180) % 180;
 }
 
-internal sealed class DrawingPatternPresets
+public sealed class DrawingPatternPresets
 {
     private readonly IReadOnlyList<DrawingPatternPreset> _presets =
     [
@@ -50,13 +49,19 @@ internal sealed class DrawingPatternPresets
 
     public IReadOnlyList<DrawingPatternPreset> All => _presets;
 
+    public DrawingPatternPreset? Kept(ShapeHatch hatch)
+    {
+        ArgumentNullException.ThrowIfNull(hatch);
+        return hatch.Preset is { } chosen && _presets.FirstOrDefault(preset => preset.Token == chosen) is { } kept && kept.Matches(hatch) ? kept : null;
+    }
+
     public ShapeHatch Read(string? token, ShapeHatch hatch) =>
         _presets.FirstOrDefault(preset => preset.Token == token) is { } found ? found.Apply(hatch) : _presets[1].Apply(hatch);
 
     public string Token(ShapeHatch hatch)
     {
         ArgumentNullException.ThrowIfNull(hatch);
-        if (hatch.Preset is { } chosen && _presets.FirstOrDefault(preset => preset.Token == chosen) is { } kept && kept.Matches(hatch)) return kept.Token;
+        if (Kept(hatch) is { } kept) return kept.Token;
         return (_presets.FirstOrDefault(preset => preset.Matches(hatch))
             ?? _presets.Where(preset => preset.Points(hatch)).MinBy(preset => Math.Abs(preset.DistancePoints - hatch.Distance.ToPoints()))
             ?? _presets.Where(preset => preset.Kind == hatch.Kind).MinBy(preset => Math.Abs(preset.DistancePoints - hatch.Distance.ToPoints()))!).Token;

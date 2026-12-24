@@ -325,8 +325,11 @@ public sealed class XlsxSpreadsheetWriter(SignatureLineImage signatureImages, Ve
         if (unwrittenPapers > 0)
             losses.Add(Diagnostic.Warning("XLSX234", $"{unwrittenPapers} sheets print on a custom paper size: XLSX names papers only by a fixed code, so the size is lost and Excel prints on its default paper.").With(unwrittenPapers));
 
-        var namedPages = workbook.Sheets.Select(sheet => sheet.PageStyleName)
-            .Where(name => !string.Equals(name, "Default", StringComparison.Ordinal)).Distinct().Count();
+        var hiddenAll = workbook.Styles.Styles.Count(style => style.HideAll);
+        if (hiddenAll > 0)
+            losses.Add(Diagnostic.Warning("XLSX253", $"{hiddenAll} cell styles hide the whole content on a protected sheet: XLSX can hide only the formula, so those cells show their values in Excel and when opened again.").With(hiddenAll));
+
+        var namedPages = workbook.PageStyles.NamedStylesOf(workbook.Sheets).Count();
         if (namedPages > 0)
             losses.Add(Diagnostic.Info("XLSX033", $"{namedPages} named page styles: XLSX writes page setup sheet by sheet and the style name is lost.").With(namedPages));
 

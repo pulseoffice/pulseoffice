@@ -91,8 +91,8 @@ public sealed class CellStyleLayering : ICellStyleLayering
         new(CellStyleProperties.Rotation, (a, b) => a.RotationDegrees == b.RotationDegrees, (to, from) => to with { RotationDegrees = from.RotationDegrees }),
         new(CellStyleProperties.Indent, (a, b) => a.Indent == b.Indent, (to, from) => to with { Indent = from.Indent }),
         new(CellStyleProperties.NumberFormat, (a, b) => a.NumberFormatId == b.NumberFormatId, (to, from) => to with { NumberFormatId = from.NumberFormatId }),
-        new(CellStyleProperties.Locked, (a, b) => a.Locked == b.Locked && a.HideFormula == b.HideFormula && a.HideWhenPrinting == b.HideWhenPrinting,
-            (to, from) => to with { Locked = from.Locked, HideFormula = from.HideFormula, HideWhenPrinting = from.HideWhenPrinting })
+        new(CellStyleProperties.Locked, (a, b) => a.Locked == b.Locked && a.HideFormula == b.HideFormula && a.HideAll == b.HideAll && a.HideWhenPrinting == b.HideWhenPrinting,
+            (to, from) => to with { Locked = from.Locked, HideFormula = from.HideFormula, HideAll = from.HideAll, HideWhenPrinting = from.HideWhenPrinting })
         {
             Get = style => style.Locked,
             Set = (style, value) => style with { Locked = value },

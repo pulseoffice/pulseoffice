@@ -37,6 +37,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     private readonly IGridTheme _theme;
     private readonly SheetGridParts _parts;
     private readonly PulseOffice.UI.Controls.Shortcuts.TypingChordGuard _chords = new();
+    private readonly PulseOffice.Sheets.Engine.Parsing.SheetNameQuoting _sheetQuoting = new();
 
     public SheetGridView(
         CalculationEngine engine, ICellPresenter presenter,
@@ -110,10 +111,12 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         get
         {
             var address = _selection.Active;
-            var sheet = _engine.Workbook.Sheets[Viewport.SheetIndex].Name;
-            return PresentedText(address) is { Length: > 0 } shown ? $"{sheet}!{address}: {shown}" : $"{sheet}!{address}";
+            var place = _sheetQuoting.Quoted(_engine.Workbook.Sheets[Viewport.SheetIndex].Name) + SheetSeparator() + address;
+            return PresentedText(address) is { Length: > 0 } shown ? $"{place}: {shown}" : place;
         }
     }
+
+    public Func<char> SheetSeparator { get; init; } = () => '.';
 
     public event EventHandler? AccessibleValueChanged;
 

@@ -95,6 +95,10 @@ public sealed record SheetProtection
 
     public bool BlocksObjects => IsEnabled && !AllowEditObjects;
 
+    public bool HidesFormulaOf(Styling.CellStyle style) => IsEnabled && (style.HideFormula || style.HideAll);
+
+    public bool HidesContentOf(Styling.CellStyle style) => IsEnabled && style.HideAll;
+
     public bool Accepts(string? password) =>
         PasswordHash is null || (password is not null && PasswordKey.Parse(PasswordHash).Matches(password));
 

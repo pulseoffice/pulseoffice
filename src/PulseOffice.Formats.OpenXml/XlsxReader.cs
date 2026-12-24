@@ -232,10 +232,11 @@ public sealed class XlsxReader
                 diagnostics.Add(Diagnostic.Info("XLSX080",
                     $"{chartSheets} chart sheets were read as sheets holding their chart: on saving they become worksheets with the chart placed on them.").With(chartSheets));
 
-            if (workbookPart.Workbook?.GetFirstChild<WorkbookProtection>() is { LockStructure.Value: true } locked)
+            if (workbookPart.Workbook?.GetFirstChild<WorkbookProtection>() is { } locked
+                && (locked.LockStructure?.Value == true || locked.LockWindows?.Value == true))
                 workbook.Protection = workbook.Protection with
                 {
-                    Structure = true,
+                    Structure = locked.LockStructure?.Value == true,
                     Windows = locked.LockWindows?.Value == true,
                     PasswordHash = new OoxmlProtectionKeys().Encode(new OoxmlProtectionKey(
                         locked.WorkbookAlgorithmName?.Value, locked.WorkbookSpinCount?.Value, locked.WorkbookSaltValue?.Value, locked.WorkbookHashValue?.Value, locked.WorkbookPassword?.Value)),

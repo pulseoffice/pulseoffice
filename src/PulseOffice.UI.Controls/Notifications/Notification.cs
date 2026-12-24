@@ -15,9 +15,13 @@ public abstract record NotificationAction
     public abstract string LabelIn(ITextCatalog texts);
 }
 
-public sealed record CallbackNotificationAction(string Label, Action Run) : NotificationAction
+public sealed record CallbackNotificationAction(string LabelKey, Action Run) : NotificationAction
 {
-    public override string LabelIn(ITextCatalog texts) => Label;
+    public override string LabelIn(ITextCatalog texts)
+    {
+        ArgumentNullException.ThrowIfNull(texts);
+        return texts[LabelKey];
+    }
 }
 
 public sealed record CommandNotificationAction(string CommandId, string LabelKey) : NotificationAction

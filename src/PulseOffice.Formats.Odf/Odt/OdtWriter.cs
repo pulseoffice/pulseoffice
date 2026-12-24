@@ -370,6 +370,8 @@ internal sealed class OdtDocumentWriter(
 
 internal sealed class OdtChangeWriter(IOdfParagraphText paragraphs) : OdtXml
 {
+    private readonly RecordedMoments _moments = new();
+
     public XElement? Write(TextDocument document, OdtWriteSession session, IOdtBlockWriter blocks, IReadOnlySet<string> elsewhere)
     {
         var log = document.Changes;
@@ -416,7 +418,7 @@ internal sealed class OdtChangeWriter(IOdfParagraphText paragraphs) : OdtXml
         var info = new XElement(Office + "change-info",
             new XElement(Dc + "creator", change.Author),
             MoveOf(change) is { } shared && moves.TryGetValue(shared, out var number) ? new XElement(Loext + "move-id", number.ToString(System.Globalization.CultureInfo.InvariantCulture)) : null,
-            new XElement(Dc + "date", change.Date.ToString("yyyy-MM-ddTHH:mm:ss.fffffffzzz", System.Globalization.CultureInfo.InvariantCulture)));
+            new XElement(Dc + "date", _moments.WriteUnzoned(change.Date)));
         if (change.Comment is { } comment) info.Add(paragraphs.Paragraphs(comment));
 
         XElement body = change switch

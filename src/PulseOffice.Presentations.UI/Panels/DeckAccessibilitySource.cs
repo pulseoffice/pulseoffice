@@ -16,10 +16,13 @@ public sealed class DeckAccessibilitySource : IListPanelSource
     private readonly IAlternativeTextCheck _alternative;
     private readonly IDialogService _dialogs;
     private readonly ITextCatalog _texts;
+    private readonly PulseOffice.UI.Controls.Objects.IObjectNames _objects;
     private DeckTarget? _seen;
 
-    public DeckAccessibilitySource(IActiveDeckContext context, IAlternativeTextCheck alternative, IDialogService dialogs, ITextCatalog texts)
+    public DeckAccessibilitySource(IActiveDeckContext context, IAlternativeTextCheck alternative, IDialogService dialogs, ITextCatalog texts,
+        PulseOffice.UI.Controls.Objects.IObjectNames? objects = null)
     {
+        _objects = objects ?? new PulseOffice.UI.Controls.Objects.ObjectNames(texts ?? throw new ArgumentNullException(nameof(texts)));
         _context = context ?? throw new ArgumentNullException(nameof(context));
         _alternative = alternative ?? throw new ArgumentNullException(nameof(alternative));
         _dialogs = dialogs ?? throw new ArgumentNullException(nameof(dialogs));
@@ -62,7 +65,7 @@ public sealed class DeckAccessibilitySource : IListPanelSource
             if (!HasTitle(slide))
                 rows.Add(new ListPanelRow(Key(index, null), _texts["deck.accessibility.missingSlideTitle"], place));
             rows.AddRange(slide.Elements.OfType<ObjectElement>().Where(element => _alternative.Missing(element.Content))
-                .Select(element => new ListPanelRow(Key(index, element.Id), _texts["folio.accessibility.missingAltText"], place + " · " + (element.Content.Name ?? element.Id))));
+                .Select(element => new ListPanelRow(Key(index, element.Id), _texts["folio.accessibility.missingAltText"], place + " · " + _objects.Readable(element.Content, slide.InZOrder().OfType<ObjectElement>().Select(other => other.Content)))));
         }
         return rows;
     }

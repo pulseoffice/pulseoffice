@@ -26,7 +26,7 @@ internal sealed class TextDocumentDescriber
         text.AppendLine($"changes recording={document.Changes.IsRecording} show={document.Changes.ShowChanges} key={Convert.ToBase64String(document.Changes.ProtectionKey ?? [])}");
         foreach (var change in document.Changes.All)
         {
-            text.AppendLine($"change {change.Id} {change.Kind} {change.Author} {change.Date:O} {change.Comment}");
+            text.AppendLine($"change {change.Id} {change.Kind} {change.Author} {change.Date.UtcDateTime:O} {change.Comment}");
             if (change is Deletion deletion) Blocks(text, deletion.Removed, "  ");
         }
         Styles(text, document.Styles);
@@ -41,7 +41,7 @@ internal sealed class TextDocumentDescriber
         }
         foreach (var comment in document.Comments.All)
         {
-            text.AppendLine($"comment {comment.Id} {comment.Author} {comment.Initials} {comment.Date:O} parent={comment.ParentId} resolved={comment.Resolved}");
+            text.AppendLine($"comment {comment.Id} {comment.Author} {comment.Initials} {comment.Date.UtcDateTime:O} parent={comment.ParentId} resolved={comment.Resolved}");
             Blocks(text, comment.Content, "  ");
         }
         foreach (var item in document.Objects.All.OrderBy(item => item.Id, StringComparer.Ordinal)) Object(text, item);

@@ -88,8 +88,7 @@ public sealed class DeckNotesPane : UserControl
             Content = new IconView(glyph, m => m.IconSize - 2).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary),
             IsEnabled = enabled,
         }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall));
-        AutomationProperties.SetName(button, _texts[key]);
-        ToolTip.SetTip(button, _texts[key]);
+        new PulseOffice.UI.Controls.LiveLanguage.LiveTexts(_texts).NameAndTip(button, catalog => catalog[key]);
         button.Click += (_, _) => run();
         return button;
     }

@@ -45,6 +45,7 @@ public sealed class Round225HardCodedColourTests
         ["PulseOffice.Presentations.UI/Rendering/ElementPainters.cs"] = 2,
         ["PulseOffice.Presentations.UI/ShowRehearsalClock.cs"] = 2,
         ["PulseOffice.Presentations.UI/SlideImageRenderer.cs"] = 1,
+        ["PulseOffice.Presentations.UI/Rendering/GroupEffectPainter.cs"] = 3,
         ["PulseOffice.Presentations.UI/Rendering/SlideBackdrop.cs"] = 1,
         ["PulseOffice.Presentations.UI/Rendering/SlideCommentMarkers.cs"] = 3,
         ["PulseOffice.Presentations.UI/SlideView.cs"] = 16,

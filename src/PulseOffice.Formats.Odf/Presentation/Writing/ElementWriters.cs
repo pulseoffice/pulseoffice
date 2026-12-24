@@ -275,10 +275,19 @@ internal sealed class ImageObjectWriter(OdfDeckShapeMapper shapes, OdfUnits unit
             return shapes.BuildImage(element, new PulseOffice.Formats.LinkedFiles().ToPackageHref(new PulseOffice.Formats.LinkedFiles().ToHref(linked)), GraphicStyle(element, image, session));
 
         var path = session.AddOwnMedia($"Pictures/{units.FileSafe(element.Id)}.{units.Images.Extension(image.MediaType)}", image.Data.ToArray(), image.MediaType);
+        if (image.Clip != PulseOffice.Drawing.Shapes.ShapeKind.Rectangle && GraphicStyle(element, image, session, Shown(element, image, path, session)) is { } clipped)
+            return shapes.BuildClippedImage(element, image.Clip, path, clipped, session.TextStyles);
         return shapes.BuildImage(element, path, GraphicStyle(element, image, session));
     }
 
-    private string? GraphicStyle(ObjectElement element, PulseOffice.Drawing.Assets.RasterImageObject image, OdpWriteSession session)
+    private readonly OdfCroppedPicture _cropped = new();
+
+    private string Shown(ObjectElement element, PulseOffice.Drawing.Assets.RasterImageObject image, string original, OdpWriteSession session) =>
+        _cropped.Png(image, new PulseOffice.Foundation.Units.DocumentSize(element.Bounds.Width, element.Bounds.Height), session.Vectors) is { } visible
+            ? session.AddOwnMedia($"Pictures/{units.FileSafe(element.Id)}-cropped.png", visible, session.Vectors.FallbackMediaType)
+            : original;
+
+    private string? GraphicStyle(ObjectElement element, PulseOffice.Drawing.Assets.RasterImageObject image, OdpWriteSession session, string? picture = null)
     {
         var grayscale = image.Filter == PulseOffice.Drawing.Assets.ImageFilter.Grayscale;
         if (!grayscale && image.Crop == default && image.Tone.IsNeutral && !image.IsFramed) return null;
@@ -286,6 +295,11 @@ internal sealed class ImageObjectWriter(OdfDeckShapeMapper shapes, OdfUnits unit
         var name = session.NextStyle("gr");
         var properties = new XElement(Style + "graphic-properties");
         if (image.IsFramed) _frames.Write(properties, image, name, session.ShapeStyles);
+        if (picture is not null)
+        {
+            session.ShapeStyles.WriteLinkedPicture(properties, picture);
+            if (!image.IsFramed || image.Frame.Line is not { IsVisible: true }) properties.SetAttributeValue(Draw + "stroke", "none");
+        }
         if (grayscale) properties.Add(new XAttribute(Draw + "color-mode", "greyscale"));
         if (image.Crop != default) properties.Add(new XAttribute(Fo + "clip", clip.Write(image, new PulseOffice.Foundation.Units.DocumentSize(element.Bounds.Width, element.Bounds.Height))));
         new OdfImageTone().Write(properties, image.Tone);
@@ -398,6 +412,8 @@ internal sealed class FormControlsWriter(OdfUnits units, OdfFormControlMapper co
 
 internal sealed class CommentsWriter(OdfUnits units, IOdfParagraphText text) : OdpXml
 {
+    private readonly RecordedMoments _moments = new();
+
     public IEnumerable<XElement> Write(Slide slide) =>
         slide.Comments.Select(comment => new XElement(Office + "annotation",
             new XAttribute(Draw + "id", comment.Id),
@@ -406,6 +422,6 @@ internal sealed class CommentsWriter(OdfUnits units, IOdfParagraphText text) : O
             comment.ParentId is { } parent ? new XAttribute(OdfPackage.Namespaces.Loext + "parent-name", parent) : null,
             comment.Resolved ? new XAttribute(OdfPackage.Namespaces.Loext + "resolved", "true") : null,
             new XElement(Dc + "creator", comment.Author),
-            new XElement(Dc + "date", comment.CreatedAt.ToString("o", System.Globalization.CultureInfo.InvariantCulture)),
+            new XElement(Dc + "date", _moments.WriteUnzoned(comment.CreatedAt)),
             text.Paragraphs(comment.Text)));
 }

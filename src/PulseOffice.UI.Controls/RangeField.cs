@@ -30,8 +30,10 @@ public sealed record RangeField(string Key, string Label, string Initial, IRefer
     }
 }
 
-public sealed class RangeFieldControl : UserControl
+public sealed class RangeFieldControl : PulseOffice.UI.Controls.Accessibility.NamedFieldControl
 {
+    protected override Control Field => _box;
+
     private readonly RangeField _field;
     private readonly TextBox _box;
     private readonly TextBlock _error;

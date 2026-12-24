@@ -17,7 +17,7 @@ public sealed class PasteOptionsButton : Button
 
     private readonly Func<bool> _belongsHere;
 
-    public PasteOptionsButton(IPasteOptionsOffer offer, ITextCatalog texts, IIconCatalog? icons, Func<bool>? belongsHere = null)
+    public PasteOptionsButton(IPasteOptionsOffer offer, ITextCatalog texts, IIconCatalog? icons, Func<bool>? belongsHere = null, PulseOffice.UI.Controls.LiveLanguage.ILiveTexts? live = null)
     {
         _belongsHere = belongsHere ?? (() => true);
         ArgumentNullException.ThrowIfNull(texts);
@@ -32,8 +32,7 @@ public sealed class PasteOptionsButton : Button
         HorizontalAlignment = HorizontalAlignment.Right;
         VerticalAlignment = VerticalAlignment.Bottom;
         IsVisible = false;
-        AutomationProperties.SetName(this, texts["pasteOptions.button"]);
-        ToolTip.SetTip(this, texts["pasteOptions.button"]);
+        (live ?? new PulseOffice.UI.Controls.LiveLanguage.LiveTexts(texts)).NameAndTip(this, catalog => catalog["pasteOptions.button"]);
         _flyout = new Flyout { Content = new ScrollViewer { Content = _list, MaxHeight = 420 }, Placement = Avalonia.Controls.PlacementMode.BottomEdgeAlignedLeft };
         _flyout.Opening += (_, _) => Fill();
         Flyout = _flyout;

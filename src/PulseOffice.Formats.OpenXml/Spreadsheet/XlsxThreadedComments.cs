@@ -42,6 +42,7 @@ internal sealed class XlsxThreadedComments(OoxmlTextEscape escape) : IXlsxSheetP
             sheet.Comments[address] = new CellComment
             {
                 Text = Text(root),
+                Kind = CommentKind.Thread,
                 Author = Author(root, people),
                 Mentions = Mentions(root, people),
                 CreatedAt = Created(root),

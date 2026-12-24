@@ -9,9 +9,11 @@ public sealed class SlideAccessibleSelection : IAccessibleSurface
 {
     private readonly SlideView _view;
     private readonly ITextCatalog _texts;
+    private readonly Motion.IDeckElementNames _names;
 
-    public SlideAccessibleSelection(SlideView view, ITextCatalog texts)
+    public SlideAccessibleSelection(SlideView view, ITextCatalog texts, Motion.IDeckElementNames? names = null)
     {
+        _names = names ?? new Motion.DeckElementNames(texts ?? throw new ArgumentNullException(nameof(texts)));
         _view = view ?? throw new ArgumentNullException(nameof(view));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         _view.SelectionChanged += (_, _) => AccessibleValueChanged?.Invoke(this, EventArgs.Empty);
@@ -36,10 +38,14 @@ public sealed class SlideAccessibleSelection : IAccessibleSurface
 
     private string Describe(SlideElement element) => element switch
     {
-        TextElement text => text.Text.PlainText,
+        TextElement text when text.Text.PlainText.Length > 0 => text.Text.PlainText,
+        TextElement text => _texts.Format("a11y.slide.emptyText", Named(text)),
         ObjectElement { Content: var content } => content.Description is { Length: > 0 } described ? described
             : content.Title is { Length: > 0 } titled ? titled
-            : content.Name ?? _texts["a11y.slide.object"],
-        _ => _texts["a11y.slide.object"],
+            : Named(element),
+        _ => Named(element),
     };
+
+    private string Named(SlideElement element) =>
+        _view.Slide is { } slide && _names.Of(slide, element.Id) is var name && name != element.Id ? name : _texts["a11y.slide.object"];
 }

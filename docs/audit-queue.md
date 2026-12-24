@@ -1390,7 +1390,7 @@ preview at once.
 
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 12 since release 0.23.4 (rounds 399-410, 2026-12-24). Next release after 20.
+rule 2-quater): 16 since release 0.23.4 (rounds 399-414, 2026-12-24). Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
@@ -1583,3 +1583,23 @@ rule 2-quater): 12 since release 0.23.4 (rounds 399-410, 2026-12-24). Next relea
   text keeps the cell; an edited formula of that kind becomes dynamic.
 - Workbook links: `ExternalBookLinks.Localize` (engine, no access to `IHostSystem`) still compares folders ordinally.
 - ShapeStylePropertyAuditTests PPTX runs 6.1 s since round 409: make it fast (2026-12-24).
+
+## Not covered by rounds 411-414 (2026-12-24): give to the next cycle
+- Ledger: Ctrl+Shift+Enter live, false #REF! on new external references, automatic series colour, X error bars (407 re-checks); printing with comments; workbook structure protection live; OnlyOffice; labels from cells, Update all, link refresh.
+- Folio: 408 re-checks (thread resolve, UnknownChange, compare anchoring, filtered-empty text); OnlyOffice; wrap types other than square; image compression live.
+- Deck: Merge Shapes in Folio and Ledger live; text box formatting panel; smart guides; presenter view on two monitors; OnlyOffice; sorter multi-selection hide/duplicate.
+- Cross-cutting: encoding-loss prompt and localized encoding names through the save flow; Ledger formatted-text paste; formatted text with tables into Deck/Ledger; dialog sweep in Spanish and English; Orca itself.
+- File locking (user decision, 2026-12-24): read and write Office's owner file (~$name beside the document, Office's format: owner name, as Excel and Word write it) in addition to our .~lock.<name># file, so a document open in Office shows as busy in PulseOffice and the other way round. No OS-level deny-write handle on the document (option 2 declined). Next cycle, cross-cutting fixer.
+- Folio, medium (found while fixing round 412, confirmed with a throwaway layout test): a picture inline in a header or footer paragraph gets no `ObjectBox`, so it is not drawn on screen, in print or in PDF. `PageFrames.Stories` emits the lines and nobody places their inline objects (only `ObjectFlow.Inline` does, for body lines, table cells and frames); `FootnoteFlow.Area` looks the same for notes (read in code, not tested). Placing them also has to settle hit testing and selection, which read `PageBox.Objects`.
+
+## Left open by round 413 (2026-12-24)
+- Pictures cropped to a shape in ODT and ODS still store the clip only as our frame attribute; ODP now writes the
+  native custom shape with a stretched bitmap fill (round 413). Apply the same form to Folio and Ledger pictures.
+- Group soft edge and group inner shadow are kept in the model but not drawn (round 413 draws group shadow, glow and
+  reflection).
+- Presenter console placement on two real monitors (round 413 decides the screens; not seen live).
+- Slide sorter: a focused slide does not answer to the arrow keys, Home, End or Shift+arrows as the slide panel does (a
+  grid needs its own up and down).
+
+## Open from round 414 (2026-12-24)
+- 414-1 [platform] Caret offset, character, word and line review of document text for screen readers: Avalonia 12.1.2 has no text provider and its Linux bridge reports caret offset 0 for every field; look again when Avalonia gains one.

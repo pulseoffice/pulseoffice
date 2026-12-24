@@ -73,6 +73,7 @@ public sealed class SlideRenderer : ISlideRenderer
         _media = new MediaElementPainter(objects, _header);
         _backdrops = backdrops;
         _brushes = brushes;
+        _groupEffects = new PulseOffice.Presentations.UI.Rendering.GroupEffectPainter(brushes, new ShapeEffectBounds());
         _text = new TextElementPainter(texts, new ListLabels());
         _content = new StandardContentPainters(objects, texts);
         _iteration = new TextIterationReveal();
@@ -125,8 +126,23 @@ public sealed class SlideRenderer : ISlideRenderer
 
         if (palette.Underlay is { } underlay) layers.Add(new SlideLayer(target, underlay));
 
-        foreach (var element in slide.InZOrder().Where(element => !element.Hidden).Select(element => palette.Live is { } live && live.Id == element.Id ? live : element).Select(_tables.Drawn))
+        var shown = slide.InZOrder().Where(element => !element.Hidden).Select(element => palette.Live is { } live && live.Id == element.Id ? live : element).Select(_tables.Drawn).ToList();
+        var groupEffects = _groupEffects.Plan(slide);
+        foreach (var element in shown)
         {
+            foreach (var plan in groupEffects[element.Id])
+            {
+                var effects = plan.Effects;
+                var members = shown.Where(member => plan.Leaves.Contains(member.Id)).Select(member => (member, visuals?.Invoke(member.Id) ?? ElementVisual.Shown)).ToList();
+                layers.Add(new SlideLayer(target, context =>
+                {
+                    var recording = new DrawingGroup();
+                    using (var recorder = recording.Open())
+                        foreach (var (member, memberVisual) in members)
+                            PaintElement(recorder, member, target, scale, theme, palette, fields, memberVisual, backdrop);
+                    _groupEffects.Paint(context, recording, effects, scale);
+                }));
+            }
             var visual = visuals?.Invoke(element.Id) ?? ElementVisual.Shown;
             layers.Add(new SlideLayer(Bounds(element, target, scale),
                 context => PaintElement(context, element, target, scale, theme, palette, fields, visual, backdrop)) { Element = visual.IsIdentity ? element : null });
@@ -142,6 +158,8 @@ public sealed class SlideRenderer : ISlideRenderer
     }
 
     private readonly PulseOffice.Presentations.UI.Rendering.SlideTableFrames _tables = new();
+
+    private readonly PulseOffice.Presentations.UI.Rendering.IGroupEffectPainter _groupEffects;
 
     private readonly PulseOffice.Drawing.Assets.ImageHeader _header = new();
 

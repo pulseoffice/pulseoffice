@@ -8,8 +8,13 @@ public sealed class OdfProtectionMapper
 {
     private const string Sha256 = "http://www.w3.org/2000/09/xmldsig#sha256";
     private const string Unreadable = "unreadable";
+    private const string ExcelLegacy = "http://docs.oasis-open.org/office/ns/table/legacy-hash-excel";
     private static readonly XNamespace Ours = "urn:pulseoffice:spreadsheet";
     private readonly XName _editObjects = Ours + "edit-objects";
+    private readonly XName _windowsProtected = Ours + "windows-protected";
+
+    public IReadOnlyList<Func<SheetProtection, bool>> ExtensionPermissions =>
+        [p => p.AllowEditObjects, .. OwnOptions.Select(option => option.Get)];
 
     private readonly ProtectionOption[] OwnOptions =
     [
@@ -81,9 +86,10 @@ public sealed class OdfProtectionMapper
 
     public void Write(Workbook workbook, XElement spreadsheet)
     {
-        if (!workbook.Protection.Structure) return;
+        if (!workbook.Protection.IsEnabled) return;
 
-        spreadsheet.Add(new XAttribute(Namespaces.Table + "structure-protected", "true"));
+        if (workbook.Protection.Structure) spreadsheet.Add(new XAttribute(Namespaces.Table + "structure-protected", "true"));
+        if (workbook.Protection.Windows) spreadsheet.Add(new XAttribute(_windowsProtected, "true"));
         Key(spreadsheet, workbook.Protection.PasswordHash);
     }
 
@@ -110,9 +116,11 @@ public sealed class OdfProtectionMapper
 
     public void Read(XElement spreadsheet, Workbook workbook)
     {
-        if ((string?)spreadsheet.Attribute(Namespaces.Table + "structure-protected") != "true") return;
+        var structure = (string?)spreadsheet.Attribute(Namespaces.Table + "structure-protected") == "true";
+        var windows = (string?)spreadsheet.Attribute(_windowsProtected) == "true";
+        if (!structure && !windows) return;
 
-        workbook.Protection = workbook.Protection with { Structure = true, PasswordHash = HashOf(spreadsheet) };
+        workbook.Protection = workbook.Protection with { Structure = structure, Windows = windows, PasswordHash = HashOf(spreadsheet) };
     }
 
     public void Key(XElement element, string? hash)
@@ -128,7 +136,16 @@ public sealed class OdfProtectionMapper
             if (parts.Length == 3 && parts[1].Length > 0) element.Add(new XAttribute(Namespaces.Loext + "protection-key-digest-algorithm-2", parts[1]));
             return;
         }
-        if (hash.StartsWith(PasswordKey.OoxmlPrefix, StringComparison.Ordinal) || hash.StartsWith(PasswordKey.OoxmlLegacyPrefix, StringComparison.Ordinal)) return;
+        if (hash.StartsWith(PasswordKey.OoxmlLegacyPrefix, StringComparison.Ordinal))
+        {
+            if (!int.TryParse(hash[PasswordKey.OoxmlLegacyPrefix.Length..], System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out var legacy)
+                || legacy is < 0 or > 0xFFFF) return;
+            element.Add(
+                new XAttribute(Namespaces.Table + "protection-key", Convert.ToBase64String([(byte)(legacy >> 8), (byte)legacy])),
+                new XAttribute(Namespaces.Table + "protection-key-digest-algorithm", ExcelLegacy));
+            return;
+        }
+        if (hash.StartsWith(PasswordKey.OoxmlPrefix, StringComparison.Ordinal)) return;
 
         element.Add(
             new XAttribute(Namespaces.Table + "protection-key", hash),
@@ -141,6 +158,14 @@ public sealed class OdfProtectionMapper
 
         var algorithm = (string?)element.Attribute(Namespaces.Table + "protection-key-digest-algorithm") ?? string.Empty;
         var second = (string?)element.Attribute(Namespaces.Loext + "protection-key-digest-algorithm-2") ?? string.Empty;
+        if (algorithm == ExcelLegacy && second.Length == 0 && LegacyBytes(key) is { } bytes)
+            return PasswordKey.OoxmlLegacyPrefix + ((bytes[0] << 8) | bytes[1]).ToString("X4", System.Globalization.CultureInfo.InvariantCulture);
         return algorithm == Sha256 && second.Length == 0 ? key : $"{PasswordKey.OdfPrefix}{algorithm}|{second}|{key}";
+    }
+
+    private byte[]? LegacyBytes(string key)
+    {
+        var bytes = new byte[3];
+        return Convert.TryFromBase64String(key, bytes, out var written) && written == 2 ? bytes[..2] : null;
     }
 }

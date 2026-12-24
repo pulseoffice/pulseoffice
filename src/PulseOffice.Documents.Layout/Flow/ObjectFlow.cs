@@ -201,22 +201,33 @@ internal sealed class ObjectFlow(PaginationRun pagination, PaginationRequest req
         return stories.Emit(frame, 0, frame.Atoms.Count, rect.X + inset, rect.Y + inset + slack + (frame.Atoms.Count > 0 ? frame.Atoms[0].Top : 0), Math.Max(1, rect.Width - 2 * inset), StoryKind.Frame, id);
     }
 
-    public void Inline(LineBox box)
+    public void Inline(LineBox box, TurnedBox? turn = null)
     {
         foreach (var run in box.Line.Runs.Where(run => run.Kind == GlyphRunKind.Object && run.ObjectId is not null).ToList())
         {
             var item = request.Object(run.ObjectId!);
             var rect = new LayoutRect(box.Left + run.X, box.Baseline - run.Ascent, run.Width, run.Ascent + run.Descent);
+            if (turn is not null) rect = CarriedBy(turn, rect);
             var content = item is null ? [] : FrameContent(item.Id, rect);
             _objects.Add(new ObjectBox(run.ObjectId!, rect, ObjectLayer.Inline)
             {
                 Content = content,
                 FittedHeight = item is not null && Resizes(item) && request.FrameTurn(item.Id) == 0 ? Grown(item, rect).Height : null,
-                RotationDegrees = item?.RotationDegrees ?? 0,
+                RotationDegrees = (item?.RotationDegrees ?? 0) + (turn?.RotationDegrees ?? 0),
                 FlipHorizontal = item?.FlipHorizontal ?? false,
                 FlipVertical = item?.FlipVertical ?? false,
                 ZOrder = item?.ZOrder ?? 0,
             });
         }
+    }
+
+    private LayoutRect CarriedBy(TurnedBox turn, LayoutRect rect)
+    {
+        var (sin, cos) = Math.SinCos(turn.RotationDegrees * Math.PI / 180);
+        var centerX = turn.Bounds.X + turn.Bounds.Width / 2;
+        var centerY = turn.Bounds.Y + turn.Bounds.Height / 2;
+        var dx = rect.X + rect.Width / 2 - centerX;
+        var dy = rect.Y + rect.Height / 2 - centerY;
+        return rect with { X = centerX + dx * cos - dy * sin - rect.Width / 2, Y = centerY + dx * sin + dy * cos - rect.Height / 2 };
     }
 }

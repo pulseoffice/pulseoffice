@@ -13,6 +13,6 @@ public sealed class UncleanExitNotice(IRunMarker marker, IStatusBarService statu
     {
         if (!marker.PreviousRunCrashed) return;
         status.Report(new Notification(texts["crash.notice"], NotificationSeverity.Warning,
-            new CallbackNotificationAction(texts["crash.notice.logs"], () => opener.OpenFolder(LogPaths.LogDirectory))));
+            new CallbackNotificationAction("crash.notice.logs", () => opener.OpenFolder(LogPaths.LogDirectory))));
     }
 }

@@ -31,6 +31,20 @@ internal sealed class OdsAnnotationVocabulary
 
     public XName Person => Pulse + "person";
 
+    public XName Thread => Namespaces.Loext + "threaded-comment";
+
+    public XName ThreadReply => Namespaces.Loext + "reply";
+
+    public XName ThreadText => Namespaces.Loext + "text";
+
+    public XName ThreadId => Namespaces.Loext + "id";
+
+    public XName ThreadDate => Namespaces.Loext + "date-time";
+
+    public XName ThreadResolved => Namespaces.Loext + "resolved";
+
+    public XName ThreadAuthor => Namespaces.Loext + "author";
+
     public XName Annotation => Namespaces.Office + "annotation";
 
     public XName AnnotationEnd => Namespaces.Office + "annotation-end";
@@ -70,6 +84,7 @@ internal sealed class OdsAnnotationBuilder(IOdfParagraphText paragraphs)
         for (var index = 0; index < comment.Replies.Count; index++) AddReply(root, comment.Replies[index], index);
         AddMentions(root, comment.Text, comment.Mentions, null);
         for (var index = 0; index < comment.Replies.Count; index++) AddMentions(root, comment.Replies[index].Text, comment.Replies[index].Mentions, index);
+        if (comment.IsThread) root.Add(Thread(comment, name));
 
         if (comment.AnnotatedText is { } span && Locate(cell, span.Start + span.Length) is { } end
             && Insert(end.Paragraph, end.Offset, new XElement(_names.AnnotationEnd, new XAttribute(_names.Name, name))))
@@ -121,6 +136,28 @@ internal sealed class OdsAnnotationBuilder(IOdfParagraphText paragraphs)
         }
     }
 
+    private XElement Thread(CellComment comment, string name)
+    {
+        var thread = ThreadEntry(_names.Thread, name, comment.Text, comment.Author, comment.CreatedAt);
+        thread.Add(new XAttribute(_names.ThreadResolved, comment.IsResolved ? "true" : "false"));
+        for (var index = 0; index < comment.Replies.Count; index++)
+        {
+            var reply = comment.Replies[index];
+            thread.Add(ThreadEntry(_names.ThreadReply, name + "-" + index.ToString(CultureInfo.InvariantCulture), reply.Text, reply.Author, reply.CreatedAt));
+        }
+        return thread;
+    }
+
+    private XElement ThreadEntry(XName element, string id, string text, string? author, DateTimeOffset created)
+    {
+        var entry = new XElement(element,
+            new XAttribute(_names.ThreadId, id),
+            new XAttribute(_names.ThreadDate, Stamp(created)));
+        if (author is { Length: > 0 }) entry.Add(new XAttribute(_names.ThreadAuthor, author));
+        entry.Add(new XElement(_names.ThreadText, paragraphs.Paragraphs(text)));
+        return entry;
+    }
+
     private void AddMentions(XElement root, string text, IEnumerable<CommentMention> mentions, int? reply)
     {
         foreach (var mention in _mentions.Kept(text, mentions))
@@ -140,7 +177,7 @@ internal sealed class OdsAnnotationBuilder(IOdfParagraphText paragraphs)
         return reply.Author is { Length: > 0 } author ? $"{author}, {date}:" : $"{date}:";
     }
 
-    public string Stamp(DateTimeOffset created) => _moments.Write(created);
+    public string Stamp(DateTimeOffset created) => _moments.WriteUnzoned(created);
 
     private XElement Annotation(string text, string? author, DateTimeOffset created, bool display)
     {
@@ -237,12 +274,16 @@ internal sealed class CommentPartReader(TableCells cells, IOdfParagraphText para
             if (annotations.FirstOrDefault(annotation => annotation.Attribute(_names.ParentName) is null) is not { } root) continue;
 
             var name = root.Attribute(_names.Name)?.Value;
+            var thread = root.Element(_names.Thread);
             var structured = root.Elements(_names.Paragraph).Any(paragraph => paragraph.Attribute(_names.Reply) is not null);
+            var foreign = thread is not null && !structured;
             var text = structured
                 ? string.Join('\n', root.Elements(_names.Paragraph).Where(paragraph => paragraph.Attribute(_names.Reply) is null).Select(paragraphs.Line))
+                : foreign ? ThreadText(thread!)
                 : paragraphs.Read(root);
             var replies = structured
                 ? StructuredReplies(root)
+                : foreign ? ThreadReplies(thread!)
                 : name is null
                     ? []
                     : annotations.Where(annotation => annotation.Attribute(_names.ParentName)?.Value == name)
@@ -253,10 +294,11 @@ internal sealed class CommentPartReader(TableCells cells, IOdfParagraphText para
             sheet.Comments[cell.Address] = new CellComment
             {
                 Text = text,
-                Author = Author(root),
+                Kind = thread is null ? CommentKind.Note : CommentKind.Thread,
+                Author = foreign ? thread!.Attribute(_names.ThreadAuthor)?.Value ?? Author(root) : Author(root),
                 IsAlwaysVisible = root.Attribute(Namespaces.Office + "display")?.Value == "true",
-                CreatedAt = Created(root),
-                IsResolved = root.Attribute(_names.Resolved)?.Value == "true",
+                CreatedAt = foreign && _moments.Read(thread!.Attribute(_names.ThreadDate)?.Value) is { } threadDate ? threadDate : Created(root),
+                IsResolved = root.Attribute(_names.Resolved)?.Value == "true" || (foreign && thread!.Attribute(_names.ThreadResolved)?.Value == "true"),
                 Replies = replies,
                 Mentions = Mentions(root, text, null),
                 Box = Box(root, sheet, cell.Address),
@@ -264,6 +306,17 @@ internal sealed class CommentPartReader(TableCells cells, IOdfParagraphText para
             };
         }
     }
+
+    private string ThreadText(XElement entry) =>
+        entry.Element(_names.ThreadText) is { } text ? paragraphs.Read(text) : string.Empty;
+
+    private List<CommentReply> ThreadReplies(XElement thread) =>
+        [.. thread.Elements(_names.ThreadReply).Take(MaximumReplies).Select(reply => new CommentReply
+        {
+            Text = ThreadText(reply),
+            Author = reply.Attribute(_names.ThreadAuthor)?.Value,
+            CreatedAt = Parsed(reply.Attribute(_names.ThreadDate)?.Value),
+        })];
 
     private List<CommentReply> StructuredReplies(XElement root)
     {

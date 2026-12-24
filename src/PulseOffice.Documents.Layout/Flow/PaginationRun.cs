@@ -550,6 +550,8 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
         _columnEmpty = false;
     }
 
+    internal void PlaceInlineObjects(LineBox box, TurnedBox? turn) => _anchored.Inline(box, turn);
+
     private void AddLine(ParagraphEntry entry, LineBox box, double left, double width)
     {
         _lines.Add(box);

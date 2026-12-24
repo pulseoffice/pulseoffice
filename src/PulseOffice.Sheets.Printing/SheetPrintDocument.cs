@@ -514,7 +514,7 @@ public sealed class SheetPrintDocument : IPrintableDocument
         var appearance = _conditional.At(_sheet, address);
         var style = appearance.Over(_styles.Get(cell.StyleId));
 
-        if (style.HideWhenPrinting)
+        if (style.HideWhenPrinting || _sheet.Protection.HidesContentOf(style))
         {
             if (Setup.PrintGridLines) PaintGridLines(canvas, bounds, firstRow, firstColumn);
             return;

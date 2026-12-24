@@ -59,6 +59,10 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
 
     public Control? Pane => _paneHost.Child;
 
+    public bool FocusPane() =>
+        _paneHost.Child is { } pane && (pane.Focus(NavigationMethod.Tab)
+            || Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(pane).OfType<TextBox>().FirstOrDefault() is { } box && box.Focus(NavigationMethod.Tab));
+
     public void ShowPane(Control? pane)
     {
         if (!ReferenceEquals(_paneHost.Child, pane)) _paneHost.Child = pane;
@@ -283,33 +287,23 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         frame.LostFocus += (_, _) => frame.Background = Brushes.Transparent;
         Avalonia.Automation.AutomationProperties.SetName(frame, SlideAccessibleName(slide, index));
 
-        frame.PointerPressed += (_, e) =>
-        {
-            if (e.GetCurrentPoint(frame).Properties.IsLeftButtonPressed)
-                _drag.Begin(slide, e.GetPosition(_filmstrip), _drag.PlatformSlop(e.Pointer.Type));
-        };
-        frame.PointerMoved += (_, e) =>
-        {
-            if (_drag.From >= 0) _drag.Track(_filmstrip, e.GetPosition(_filmstrip), _frames);
-        };
-        frame.PointerCaptureLost += (_, _) => _drag.Cancel();
-        frame.PointerReleased += (_, e) =>
-        {
-            _filmstripHadFocus = e.InitialPressMouseButton != Avalonia.Input.MouseButton.Right;
-            if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Left
-                && _drag.Finish(_filmstrip, e.GetPosition(_filmstrip), _frames)) return;
-            if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Right)
-            {
-                if (!_state.Slides.Marks(slide, _state.Current)) _state.Slides.Collapse(slide);
-                if (!ReferenceEquals(slide, _state.Current)) _host.Select(slide);
-                _contextMenus.Open("slide", _host.View, () => CurrentThumbnailFrame?.Focus());
-                return;
-            }
-            _state.Slides.Pick(_deck, slide, _state.Slides.PickFor(e.KeyModifiers));
-            _host.Select(_state.Slides.Lead(_deck, slide));
-        };
+        Interaction.Attach(frame, slide);
 
         return tile;
+    }
+
+    private SlideTileInteraction? _interaction;
+
+    private SlideTileInteraction Interaction => _interaction ??= CreateInteraction();
+
+    private SlideTileInteraction CreateInteraction()
+    {
+        var interaction = new SlideTileInteraction(_state, _host, _contextMenus, _drag, () => _filmstrip, () => _frames)
+        {
+            FocusTarget = () => CurrentThumbnailFrame,
+        };
+        interaction.Released += (_, button) => _filmstripHadFocus = button != MouseButton.Right;
+        return interaction;
     }
 
     private string SlideAccessibleName(Slide slide, int index)

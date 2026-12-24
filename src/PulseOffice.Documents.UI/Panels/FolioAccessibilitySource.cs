@@ -10,9 +10,12 @@ using PulseOffice.UI.Controls.Panels;
 namespace PulseOffice.Documents.UI.Panels;
 
 public sealed class FolioAccessibilitySource(
-    IActiveFolioContext context, IAccessibilityAudit audit, IFolioObjectEditing objects, IFolioForms forms, ITextCatalog texts)
+    IActiveFolioContext context, IAccessibilityAudit audit, IFolioObjectEditing objects, IFolioForms forms, ITextCatalog texts,
+    PulseOffice.UI.Controls.Objects.IObjectNames? names = null)
     : FolioListSource(context)
 {
+    private readonly PulseOffice.UI.Controls.Objects.IObjectNames _names = names ?? new PulseOffice.UI.Controls.Objects.ObjectNames(texts);
+
     private IReadOnlyList<AccessibilityIssue> _issues = [];
 
     public override string Name => texts["panel.accessibility.title"];
@@ -29,10 +32,18 @@ public sealed class FolioAccessibilitySource(
     protected override IReadOnlyList<ListPanelRow> Rows(FolioEditor editor)
     {
         _issues = audit.Check(editor.Document);
-        return [.. _issues.Select((issue, index) => new ListPanelRow(Key(issue, index), Title(issue), issue.Detail is { Length: > 0 } detail ? Trim(detail) : null)
+        return [.. _issues.Select((issue, index) => new ListPanelRow(Key(issue, index), Title(issue), Detail(editor, issue) is { Length: > 0 } detail ? Trim(detail) : null)
         {
             CanGoTo = issue.ObjectId is not null || issue.ParagraphId is not null,
         })];
+    }
+
+    private string? Detail(FolioEditor editor, AccessibilityIssue issue)
+    {
+        if (issue is not { Kind: AccessibilityIssueKind.MissingAltText, Detail: null or "", ObjectId: { } id }) return issue.Detail;
+        var contents = editor.Document.Objects.All.Select(item => item.Content).OfType<EmbeddedContent>().Select(content => content.Value).ToList();
+        return editor.Document.Objects.All.FirstOrDefault(item => item.Id == id)?.Content is EmbeddedContent { Value: var value }
+            ? _names.Readable(value, contents) : null;
     }
 
     protected override bool CanAct(FolioEditor editor, string action, ListPanelRow? row) =>

@@ -548,7 +548,7 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
 
         if (Grid is { ShowGuides: true } && GuideAt(point) is { } guideIndex)
         {
-            _gesture = new GuideGesture(this, guideIndex);
+            _gesture = new GuideGesture(this, guideIndex, outside: false);
             e.Pointer.Capture(this);
             e.Handled = true;
             return;
@@ -691,8 +691,9 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
     public bool BeginGuide(bool horizontal, IPointer pointer)
     {
         if (!Editable || Grid is not { ShowGuides: true } grid) return false;
-        grid.AddGuide(new SlideGuide(horizontal, 0));
-        _gesture = new GuideGesture(this, grid.Guides.Count - 1);
+        var pulled = new SlideGuide(horizontal, 0);
+        grid.AddGuide(pulled);
+        _gesture = new GuideGesture(this, grid.IndexOfGuide(pulled), outside: true);
         pointer.Capture(this);
         InvalidateVisual();
         return true;
@@ -742,8 +743,9 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
             CompleteDrawing(closed: false);
             return;
         }
-        if (_gesture is null) return;
+        if (_gesture is not { } interrupted) return;
         _gesture = null;
+        if (interrupted is GuideGesture) interrupted.Release();
         InvalidateVisual();
     }
 
@@ -1322,8 +1324,10 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
         public abstract void Release();
     }
 
-    private sealed class GuideGesture(SlideView view, int index) : CanvasGesture(view)
+    private sealed class GuideGesture(SlideView view, int index, bool outside) : CanvasGesture(view)
     {
+        private bool _outside = outside;
+
         public override void Move(Point point, KeyModifiers modifiers)
         {
             if (View.Grid is not { } grid || index >= grid.Guides.Count) return;
@@ -1333,12 +1337,17 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
                 ? (int)Math.Round((point.Y - View._target.Y) / View._scale)
                 : (int)Math.Round((point.X - View._target.X) / View._scale);
 
-            grid.MoveGuide(index, Math.Clamp(position, 0, guide.Horizontal ? View.Size.Height.Value : View.Size.Width.Value));
+            var extent = guide.Horizontal ? View.Size.Height.Value : View.Size.Width.Value;
+            _outside = position < 0 || position > extent;
+            grid.MoveGuide(index, Math.Clamp(position, 0, extent));
             View.InvalidateVisual();
         }
 
         public override void Release()
         {
+            if (!_outside || View.Grid is not { } grid) return;
+            grid.RemoveGuide(index);
+            View.InvalidateVisual();
         }
     }
 

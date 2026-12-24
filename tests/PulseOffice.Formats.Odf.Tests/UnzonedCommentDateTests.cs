@@ -94,7 +94,7 @@ public sealed class UnzonedCommentDateTests
             string content;
             using (var reader = new StreamReader(entry.Open())) content = reader.ReadToEnd();
             var local = Regex.Replace(content, "<dc:date>[^<]*</dc:date>", "<dc:date>2026-01-15T10:00:00</dc:date>");
-            Assert.NotEqual(content, local);
+            Assert.Contains("<dc:date>", content, StringComparison.Ordinal);
             using var target = entry.Open();
             target.SetLength(0);
             using var writer = new StreamWriter(target);

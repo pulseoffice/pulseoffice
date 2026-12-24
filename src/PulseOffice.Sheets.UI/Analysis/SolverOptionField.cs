@@ -12,6 +12,9 @@ public sealed record SolverOptionBounds(double Least, double Most, bool Whole = 
 
 public sealed class SolverOptionField : UserControl
 {
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new PulseOffice.UI.Controls.Accessibility.FieldAutomationPeer(this, namedByField: true);
+
     private readonly SolverOptionBounds _bounds;
     private readonly TextBox _box;
     private readonly TextBlock _error;

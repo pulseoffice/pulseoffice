@@ -18,10 +18,11 @@ public sealed class Round408LedgerResolveTests
         var (context, workbook) = Round224SheetContext.Create(Engines);
         workbook.Sheets[0].Comments[CellAddress.First] = new CellComment { Text = "Question", Author = "Ada" };
         var review = new LedgerReviewSource(context, null!, new PulseOffice.Foundation.Review.AuthorPalette(),
-            new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English), new Round224SheetContext.Identity());
-        review.Reply("0:A1", "Answer");
+            new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English), new Round224SheetContext.Identity(), new LedgerCommentProtection(null!, null!));
+        var root = review.Comments[0].Id;
+        review.Reply(root, "Answer");
 
-        review.ToggleResolved(["0:A1", "0:A1#0"]);
+        review.ToggleResolved([root, root + "#0"]);
         Assert.True(workbook.Sheets[0].Comments[CellAddress.First].IsResolved);
 
         context.History!.Undo();

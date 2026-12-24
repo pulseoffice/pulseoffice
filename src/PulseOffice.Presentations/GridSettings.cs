@@ -8,6 +8,8 @@ public sealed class GridSettings
 {
     private readonly List<SlideGuide> _guides = [];
 
+    public event EventHandler? GuidesChanged;
+
     public bool ShowGrid { get; set; }
 
     public bool SnapToGrid { get; set; } = true;
@@ -65,12 +67,17 @@ public sealed class GridSettings
         target.SnapToPageMargins = SnapToPageMargins;
         target._guides.Clear();
         target._guides.AddRange(_guides);
+        target.GuidesChanged?.Invoke(target, EventArgs.Empty);
     }
 
     public void AddGuide(SlideGuide guide)
     {
-        if (!_guides.Contains(guide)) _guides.Add(guide);
+        if (_guides.Contains(guide)) return;
+        _guides.Add(guide);
+        GuidesChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    public int IndexOfGuide(SlideGuide guide) => _guides.IndexOf(guide);
 
     public void MoveGuide(int index, int position)
     {
@@ -80,8 +87,15 @@ public sealed class GridSettings
 
     public void RemoveGuide(int index)
     {
-        if (index >= 0 && index < _guides.Count) _guides.RemoveAt(index);
+        if (index < 0 || index >= _guides.Count) return;
+        _guides.RemoveAt(index);
+        GuidesChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public void ClearGuides() => _guides.Clear();
+    public void ClearGuides()
+    {
+        if (_guides.Count == 0) return;
+        _guides.Clear();
+        GuidesChanged?.Invoke(this, EventArgs.Empty);
+    }
 }

@@ -195,6 +195,7 @@ internal sealed class GridCellPainter(
 
                 cell = cell with { StyleId = sheet.StyleIdAt(address) };
                 var style = engine.Workbook.Styles.Get(cell.StyleId);
+                if (sheet.Protection.HidesContentOf(style)) continue;
                 var appearance = ConditionalAppearance.None;
                 if (!rules.IsEmpty)
                 {
@@ -204,7 +205,7 @@ internal sealed class GridCellPainter(
                     if (appearance.IconIndex is not null) bounds = bounds.Deflate(new Thickness(icons.Reserve(bounds), 0, 0, 0));
                 }
 
-                var presented = options.ShowFormulas && cell.HasFormula
+                var presented = options.ShowFormulas && cell.HasFormula && !sheet.Protection.HidesFormulaOf(style)
                     ? new FormattedCell(options.FormulaText(cell.Formula!), null, false)
                     : Fitted(cell, style, bounds);
 

@@ -78,8 +78,9 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
         _sink.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
         _sink.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top;
         _rulers = new FolioRulers(editor, _canvas, scroll, services.Rulers);
-        Avalonia.Automation.AutomationProperties.SetName(_rulers.Horizontal, services.Canvas.Texts["ruler.horizontal"]);
-        Avalonia.Automation.AutomationProperties.SetName(_rulers.Vertical, services.Canvas.Texts["ruler.vertical"]);
+        var live = new PulseOffice.UI.Controls.LiveLanguage.LiveTexts(services.Canvas.Texts);
+        live.Name(_rulers.Horizontal, catalog => catalog["ruler.horizontal"]);
+        live.Name(_rulers.Vertical, catalog => catalog["ruler.vertical"]);
         _scroll = scroll;
         RowDefinitions = new RowDefinitions("Auto,*");
         ColumnDefinitions = new ColumnDefinitions("Auto,*");

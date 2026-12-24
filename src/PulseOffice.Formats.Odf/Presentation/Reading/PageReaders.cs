@@ -120,7 +120,9 @@ internal sealed class CustomShapeReader(OdfDeckShapeMapper shapes, OdfAltTextMap
     protected override IEnumerable<XElement> Candidates(XElement page) => page.Elements(Draw + "custom-shape").Where(node => !freeText.Is(node));
 
     protected override ObjectElement? ReadOne(XElement node, string id, OdpReadContext context) =>
-        shapes.IsFontwork(node) ? shapes.ReadFontwork(node, id, context.Styles.Drawings) : shapes.ReadShape(node, id, context.Styles.Drawings);
+        shapes.IsClippedImage(node) && shapes.ReadClippedImage(node, id, context.ReadBytes, context.Styles.Drawings) is { } picture ? picture
+        : shapes.IsFontwork(node) ? shapes.ReadFontwork(node, id, context.Styles.Drawings)
+        : shapes.ReadShape(node, id, context.Styles.Drawings);
 }
 
 internal sealed class ImageReader(OdfDeckShapeMapper shapes, OdfAltTextMapper altText) : OdpObjectReader(altText)

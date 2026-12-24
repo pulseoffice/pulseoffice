@@ -170,13 +170,13 @@ public sealed class XlsxWriter
         context.Styles.DeclareDefaultFormat(workbook);
         context.ValidationLists.NameFor(workbook);
 
-        if (workbook.Protection.Structure)
+        if (workbook.Protection.IsEnabled)
         {
             var key = _keys.Decode(workbook.Protection.PasswordHash);
             workbookPart.Workbook.AppendChild(new WorkbookProtection
             {
-                LockStructure = true,
-                LockWindows = workbook.Protection.Windows,
+                LockStructure = workbook.Protection.Structure ? true : null,
+                LockWindows = workbook.Protection.Windows ? true : null,
                 WorkbookAlgorithmName = Present(key?.Algorithm),
                 WorkbookSpinCount = key?.SpinCount,
                 WorkbookSaltValue = PresentBinary(key?.Salt),

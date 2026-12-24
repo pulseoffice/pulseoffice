@@ -115,7 +115,7 @@ public sealed class LedgerPrintCommands(
         {
             if (setup != current)
             {
-                workbook.PageStyles.Define(name, setup);
+                workbook.PageStyles.DefineOwn(name, setup);
                 sheet.PageStyleName = name;
             }
             Areas(areas, rowsAfter, columnsAfter);
@@ -125,7 +125,7 @@ public sealed class LedgerPrintCommands(
         {
             if (setup != current)
             {
-                if (previousStyle is not null) workbook.PageStyles.Define(previousStyle.Name, previousStyle.Setup, previousStyle.IsBuiltIn);
+                if (previousStyle is not null) workbook.PageStyles.Restore(previousStyle);
                 else workbook.PageStyles.Remove(name);
                 sheet.PageStyleName = previousName;
             }

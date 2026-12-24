@@ -19,13 +19,16 @@ public sealed class NotificationHistoryView : Border
     private readonly IIconCatalog _icons;
     private readonly ITextCatalog _texts;
     private readonly INotificationActionRunner _runner;
+    private readonly INotificationTranslation _translation;
     private readonly NotificationLook _look = new();
     private readonly StackPanel _rows;
     private readonly Button _clear;
 
     public NotificationHistoryView(
-        INotificationHistory history, IIconCatalog icons, ITextCatalog texts, INotificationActionRunner runner)
+        INotificationHistory history, IIconCatalog icons, ITextCatalog texts, INotificationActionRunner runner,
+        INotificationTranslation? translation = null)
     {
+        _translation = translation ?? new NotificationTranslation(texts ?? throw new ArgumentNullException(nameof(texts)));
         _history = history ?? throw new ArgumentNullException(nameof(history));
         _icons = icons ?? throw new ArgumentNullException(nameof(icons));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
@@ -131,7 +134,7 @@ public sealed class NotificationHistoryView : Border
 
         var message = new TextBlock
         {
-            Text = notification.Message,
+            Text = _translation.MessageOf(record),
             TextWrapping = TextWrapping.Wrap,
         }.Sized(TextBlock.FontSizeProperty, m => m.FontSize).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
 

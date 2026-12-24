@@ -321,7 +321,7 @@ internal sealed class LedgerCellOperations(
                 : previous with { Formula = cell.Formula, Value = cell.Value, StyleId = cell.StyleId, ExplicitStyle = cell.ExplicitStyle });
         }
 
-        if (!sheet.Protection.IsEnabled) CopyComments(sheet, Fill.Comments(sheet, lanes.Source, lanes.Target, direction));
+        if (!sheet.Protection.BlocksObjects) CopyComments(sheet, Fill.Comments(sheet, lanes.Source, lanes.Target, direction));
         if (!sheet.Protection.IsEnabled && mode != FillMode.WithoutFormatting
             && Fill.Validations(sheet, lanes.Source, lanes.Target, direction) is { } validations)
             ReplaceValidations(sheet, validations);

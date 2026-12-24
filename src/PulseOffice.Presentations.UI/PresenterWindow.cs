@@ -85,7 +85,7 @@ public sealed class PresenterWindow : Window
         _show.SlideChanged += OnSlideChanged;
         _show.VisualsChanged += OnVisualsChanged;
         AddHandler(KeyDownEvent, OnKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        Opened += (_, _) => { Refresh(); Focus(); };
+        Opened += (_, _) => { _show.Placement.PlacePresenter(this, _show); Refresh(); Focus(); };
     }
 
     private Control BuildLayout()

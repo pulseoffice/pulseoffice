@@ -9,7 +9,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls;
 
-public sealed class NumberBox : UserControl
+public sealed class NumberBox : PulseOffice.UI.Controls.Accessibility.NamedFieldControl
 {
     private readonly NumberEntry _entry;
     private readonly TextBox _box;
@@ -100,19 +100,7 @@ public sealed class NumberBox : UserControl
 
     public string Text => _box.Text ?? string.Empty;
 
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == Avalonia.Automation.AutomationProperties.NameProperty)
-            Avalonia.Automation.AutomationProperties.SetName(_box, change.GetNewValue<string?>());
-        else if (change.Property == Avalonia.Automation.AutomationProperties.LabeledByProperty)
-        {
-            if (change.GetNewValue<Control?>() is { } label) Avalonia.Automation.AutomationProperties.SetLabeledBy(_box, label);
-            else _box.ClearValue(Avalonia.Automation.AutomationProperties.LabeledByProperty);
-        }
-        else if (change.Property == Avalonia.Automation.AutomationProperties.HelpTextProperty)
-            Avalonia.Automation.AutomationProperties.SetHelpText(_box, change.GetNewValue<string?>());
-    }
+    protected override Control Field => _box;
 
     public double Read()
     {

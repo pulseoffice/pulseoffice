@@ -41,7 +41,7 @@ internal sealed class DeckShapeTextEditing(DeckViewState state, IDeckViewHost ho
         _state.SelectedText = null;
         _state.Overlay.Margin = new Thickness(_canvas.Target.X, _canvas.Target.Y, 0, 0);
         _shapeText.SelectionBrush = SelectionBrush();
-        _shapeText.Begin(start);
+        _shapeText.Begin(start.Name is null ? start with { Name = _state.Texts["a11y.tableCellText"] } : start);
         _host.AttachContext();
     }
 
@@ -82,7 +82,7 @@ internal sealed class DeckShapeTextEditing(DeckViewState state, IDeckViewHost ho
         _state.SelectedText = null;
         _state.Overlay.Margin = new Thickness(_canvas.Target.X, _canvas.Target.Y, 0, 0);
         _shapeText.SelectionBrush = SelectionBrush();
-        _shapeText.Begin(new PulseOffice.UI.Controls.Shapes.ShapeTextEditStart(element.Id, shape, ShapePlacement(element, shape), Backdrop()) { Typed = typed });
+        _shapeText.Begin(new PulseOffice.UI.Controls.Shapes.ShapeTextEditStart(element.Id, shape, ShapePlacement(element, shape), Backdrop()) { Typed = typed, Name = _state.Texts["a11y.shapeText"] });
         _host.AttachContext();
     }
 

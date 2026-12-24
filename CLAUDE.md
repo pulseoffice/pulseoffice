@@ -665,6 +665,10 @@ native macOS menu, modal service, settings schema.
   copied once per show (`ShowMediaCopies`). The fixed Windows path and the macOS backends are **not yet verified** on a
   real machine. Media can start by themselves since 2026-12-21 (decision 31); a file of ours with such media has not been opened
   in PowerPoint, and the system player used as fallback cannot be paused or stopped by the app.
+- **Screen reader text review in documents** (round 414): Avalonia 12.1.2 exposes no text provider, only
+  `IValueProvider`, and its AT-SPI bridge reports caret offset 0 for every text field; the document surfaces
+  (`IAccessibleSurface`) therefore announce the caret paragraph or selection as their value, and character, word and
+  line review are not available until the platform offers a text pattern.
 - **Avalonia 12 developer tools**: `AvaloniaUI.DiagnosticsSupport` hooked into Debug builds (F12);
   the tools window is an external program (`avdt`, AvaloniaUI Developer Tools) that requires an Avalonia
   account: not installed here, so F12 has not been tried live.

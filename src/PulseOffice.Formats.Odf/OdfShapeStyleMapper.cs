@@ -26,6 +26,19 @@ public sealed class OdfShapeStyleMapper
 
     public IReadOnlyList<XElement> Definitions => _definitions.Items;
 
+    public void WriteLinkedPicture(XElement properties, string href)
+    {
+        ArgumentNullException.ThrowIfNull(properties);
+        var name = _definitions.Share(Namespaces.Draw + "fill-image", "Image",
+            new XAttribute(Namespaces.Xlink + "href", href),
+            new XAttribute(Namespaces.Xlink + "type", "simple"),
+            new XAttribute(Namespaces.Xlink + "show", "embed"),
+            new XAttribute(Namespaces.Xlink + "actuate", "onLoad"));
+        properties.SetAttributeValue(Namespaces.Draw + "fill", "bitmap");
+        properties.SetAttributeValue(Namespaces.Draw + "fill-image-name", name);
+        properties.SetAttributeValue(Namespaces.Style + "repeat", "stretch");
+    }
+
     public XElement Build(string name, ShapeStyle style)
     {
         ArgumentNullException.ThrowIfNull(style);

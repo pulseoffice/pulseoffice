@@ -47,7 +47,7 @@ public sealed class LedgerWorkbookLinkWatcher(
         document.Changed += (_, _) => SavedMaybe(document);
         if (uses.Count > 0)
             status.Report(new Notification(texts.Format("workbookLinks.onOpen", uses.Count), NotificationSeverity.Warning,
-                new CallbackNotificationAction(texts["workbookLinks.update"], () =>
+                new CallbackNotificationAction("workbookLinks.update", () =>
                 {
                     watched.Consented = true;
                     _ = RefreshAsync(document, [.. links.Uses(workbook).Select(use => use.Target)], true);

@@ -135,7 +135,7 @@ public sealed class SheetRenaming(IChartSheetReferences charts) : ISheetRenaming
             var source = forward ? styleBefore : styleAfter;
 
             if (workbook.PageStyles.Find(source) is { } style && workbook.PageStyles.Find(target) is null)
-                workbook.PageStyles.Define(target, style.Setup);
+                workbook.PageStyles.Restore(style with { Name = target });
 
             plan.Sheet.PageStyleName = target;
         }

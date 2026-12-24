@@ -8,8 +8,11 @@ using PulseOffice.UI.Controls.Services;
 namespace PulseOffice.Sheets.UI.Panels;
 
 public sealed class LedgerAccessibilitySource(
-    IActiveSheetContext context, IAlternativeTextCheck alternative, IDialogService dialogs, ITextCatalog texts) : LedgerListSource(context)
+    IActiveSheetContext context, IAlternativeTextCheck alternative, IDialogService dialogs, ITextCatalog texts,
+    PulseOffice.UI.Controls.Objects.IObjectNames? objects = null) : LedgerListSource(context)
 {
+    private readonly PulseOffice.UI.Controls.Objects.IObjectNames _objects = objects ?? new PulseOffice.UI.Controls.Objects.ObjectNames(texts);
+
     private const string TitleKey = "title";
 
     public override string Name => texts["panel.accessibility.title"];
@@ -32,7 +35,7 @@ public sealed class LedgerAccessibilitySource(
         {
             var sheet = workbook.Sheets[index];
             rows.AddRange(sheet.Objects.Where(placed => alternative.Missing(placed.Content))
-                .Select(placed => new ListPanelRow(Key(index, placed.Id), texts["folio.accessibility.missingAltText"], sheet.Name + " · " + (placed.Content.Name ?? placed.Id))));
+                .Select(placed => new ListPanelRow(Key(index, placed.Id), texts["folio.accessibility.missingAltText"], sheet.Name + " · " + _objects.Readable(placed.Content, sheet.Objects.Select(other => other.Content)))));
         }
         return rows;
     }

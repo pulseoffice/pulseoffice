@@ -22,12 +22,14 @@ public sealed class NotificationHistoryButton : Button
     private const double BadgeOverhang = 8;
 
     public NotificationHistoryButton(
-        INotificationHistory history, IIconCatalog icons, ITextCatalog texts, INotificationActionRunner runner)
+        INotificationHistory history, IIconCatalog icons, ITextCatalog texts, INotificationActionRunner runner,
+        INotificationTranslation? translation = null)
     {
         _history = history ?? throw new ArgumentNullException(nameof(history));
         ArgumentNullException.ThrowIfNull(icons);
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
         ArgumentNullException.ThrowIfNull(runner);
+        var messages = translation ?? new NotificationTranslation(texts);
 
         _count = new TextBlock
         {
@@ -72,7 +74,7 @@ public sealed class NotificationHistoryButton : Button
         flyout.Closed += (_, _) => _open = false;
         Click += (_, _) =>
         {
-            flyout.Content = new NotificationHistoryView(history, icons, texts, runner);
+            flyout.Content = new NotificationHistoryView(history, icons, texts, runner, messages);
             flyout.ShowAt(this);
             _history.MarkRead();
         };

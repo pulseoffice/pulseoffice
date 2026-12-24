@@ -18,7 +18,7 @@ public sealed class SlideThumbnailStamp : IEquatable<SlideThumbnailStamp>
             deck.MasterOf(slide), deck.ThemeOf(slide), slide.Layout, slide.Background, slide.BackgroundImage,
             slide.Name, slide.Hidden, slide.ShowMasterBackground, slide.ShowMasterObjects, slide.Elements.Count,
         ];
-        return new SlideThumbnailStamp([.. header, .. slide.Elements]);
+        return new SlideThumbnailStamp([.. header, .. slide.Elements, .. slide.Groups.Where(group => group.Effects is not null)]);
     }
 
     private static bool HasFields(Slide slide) =>

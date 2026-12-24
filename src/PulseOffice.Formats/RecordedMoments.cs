@@ -7,6 +7,8 @@ public interface IRecordedMoments
     DateTimeOffset? Read(string? text);
 
     string Write(DateTimeOffset moment);
+
+    string WriteUnzoned(DateTimeOffset moment);
 }
 
 public sealed class RecordedMoments(TimeZoneInfo? zone = null) : IRecordedMoments
@@ -31,6 +33,12 @@ public sealed class RecordedMoments(TimeZoneInfo? zone = null) : IRecordedMoment
 
     public string Write(DateTimeOffset moment) =>
         moment.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss'Z'", CultureInfo.InvariantCulture);
+
+    public string WriteUnzoned(DateTimeOffset moment)
+    {
+        var wall = TimeZoneInfo.ConvertTime(moment, Zone).DateTime.ToString("yyyy-MM-ddTHH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture);
+        return Read(wall) == moment ? wall : moment.ToString("yyyy-MM-ddTHH:mm:ss.FFFFFFFzzz", CultureInfo.InvariantCulture);
+    }
 
     private static string WithReadableFraction(string text)
     {

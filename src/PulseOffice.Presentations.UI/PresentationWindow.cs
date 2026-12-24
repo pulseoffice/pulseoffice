@@ -22,6 +22,8 @@ public sealed class PresentationWindow : Window, IShowSteering
     private readonly ShowAnimator _animator = new();
     private readonly ShowWindowPlacement _placement;
 
+    public ShowWindowPlacement Placement => _placement;
+
     private readonly SlideView _front;
     private readonly SlideView _back;
     private readonly Panel _stage;
@@ -94,7 +96,7 @@ public sealed class PresentationWindow : Window, IShowSteering
         _manualAdvance = options.ManualAdvance;
         _kiosk = options.Kiosk;
         _loopClock = new ShowLoopClock(options.Kiosk, options.LoopPauseMs, options.KioskRestartMs);
-        _placement = new ShowWindowPlacement(options.MonitorIndex, options.Windowed);
+        _placement = new ShowWindowPlacement(options.MonitorIndex, options.Windowed, options.WithPresenter, options.ScreenChoice);
         _forms = options.Forms;
         _fieldEditor = options.FieldEditor;
         _linkTips = options.LinkTips;

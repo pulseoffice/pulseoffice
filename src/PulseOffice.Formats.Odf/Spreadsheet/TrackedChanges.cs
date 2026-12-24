@@ -46,7 +46,7 @@ internal sealed class OdfTrackedChangesMapper(PulseOffice.Formats.Odf.TextCodecs
 
         var info = new XElement(Namespaces.Office + "change-info",
             new XElement(Namespaces.Dc + "creator", change.Author ?? string.Empty),
-            new XElement(Namespaces.Dc + "date", _moments.Write(change.At)));
+            new XElement(Namespaces.Dc + "date", _moments.WriteUnzoned(change.At)));
         if (change.Comment is { Length: > 0 } comment) info.Add(_paragraphs.Paragraphs(comment));
 
         return new XElement(Namespaces.Table + "cell-content-change",

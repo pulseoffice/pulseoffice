@@ -14,8 +14,11 @@ public interface IStepButtonAutomationNames
     void Name(Button button);
 }
 
-public sealed class StepButtonAutomationNames(ITextCatalog texts) : IStepButtonAutomationNames
+public sealed class StepButtonAutomationNames(ITextCatalog texts, PulseOffice.UI.Controls.LiveLanguage.ILiveTexts? live = null) : IStepButtonAutomationNames
 {
+    private readonly PulseOffice.UI.Controls.LiveLanguage.ILiveTexts _live = live ?? new PulseOffice.UI.Controls.LiveLanguage.LiveTexts(texts);
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Button, string> _given = [];
+
     private ClassHandlerSubscription? _subscription;
 
     public IDisposable Attach()
@@ -28,8 +31,11 @@ public sealed class StepButtonAutomationNames(ITextCatalog texts) : IStepButtonA
     public void Name(Button button)
     {
         ArgumentNullException.ThrowIfNull(button);
-        if (!string.IsNullOrEmpty(AutomationProperties.GetName(button))) return;
-        if (button.Classes.Contains(StepButtons.IncreaseRole)) AutomationProperties.SetName(button, texts["measure.increase"]);
-        else if (button.Classes.Contains(StepButtons.DecreaseRole)) AutomationProperties.SetName(button, texts["measure.decrease"]);
+        if (_given.TryGetValue(button, out _) || !string.IsNullOrEmpty(AutomationProperties.GetName(button))) return;
+        var key = button.Classes.Contains(StepButtons.IncreaseRole) ? "measure.increase"
+            : button.Classes.Contains(StepButtons.DecreaseRole) ? "measure.decrease" : null;
+        if (key is null) return;
+        _given.Add(button, key);
+        _live.Name(button, catalog => catalog[key]);
     }
 }

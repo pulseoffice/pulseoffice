@@ -84,6 +84,8 @@ public sealed record CellStyle
 
     public bool HideFormula { get; init; }
 
+    public bool HideAll { get; init; }
+
     public bool HideWhenPrinting { get; init; }
 
     public CellAsianLayout Asian { get; init; } = CellAsianLayout.Default;

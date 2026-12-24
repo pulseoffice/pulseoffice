@@ -11,6 +11,9 @@ namespace PulseOffice.UI.Controls.Panels;
 
 public sealed class PanelSearchBox : UserControl
 {
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new PulseOffice.UI.Controls.Accessibility.FieldAutomationPeer(this, namedByField: true);
+
     private readonly TextBox _box;
 
     public TextBox Input => _box;

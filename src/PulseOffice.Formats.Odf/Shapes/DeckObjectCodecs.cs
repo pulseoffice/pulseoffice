@@ -306,6 +306,29 @@ internal sealed class DeckImageCodec(OdfImageTypes types, VectorFallback vectors
         return null;
     }
 
+    private readonly XName _picture = new OdfShapeVocabulary().PulseShape + "picture";
+
+    public XElement Clipped(XElement shape, ObjectElement element, string href)
+    {
+        shape.Add(Embedded(_picture, href));
+        if (element.Content is RasterImageObject raster
+            && new OdfImageMapCodec().Build(raster.Map, new DocumentSize(element.Bounds.Width, element.Bounds.Height)) is { } map)
+            shape.AddFirst(map);
+        return shape;
+    }
+
+    public bool IsClipped(XElement node) => node.Element(_picture) is not null;
+
+    public ObjectElement? ReadClipped(XElement node, string id, Func<string, byte[]?> readBytes, IReadOnlyDictionary<string, XElement>? definitions)
+    {
+        if ((string?)node.Element(_picture)?.Attribute(Xlink + "href") is not { Length: > 0 } href) return null;
+        var frame = new XElement(Draw + "frame",
+            node.Attributes(),
+            node.Elements().Where(child => child.Name != _picture && child.Name != Draw + "enhanced-geometry" && child.Name != Text + "p"),
+            Embedded(Draw + "image", href));
+        return Read(frame, id, readBytes, definitions);
+    }
+
     public XElement Build(ObjectElement element, string href, string? styleName)
     {
         var frame = Placed(Draw + "frame", element, Embedded(Draw + "image", href));

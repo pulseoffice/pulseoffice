@@ -13,7 +13,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Fields;
 
-public sealed class MeasureField : UserControl
+public sealed class MeasureField : PulseOffice.UI.Controls.Accessibility.NamedFieldControl
 {
     private const double PixelsPerStep = 4;
     private const string FrameColumnGroup = "PulseMeasureFrame";
@@ -164,6 +164,8 @@ public sealed class MeasureField : UserControl
     }
 
     public string Text => _box.Text ?? string.Empty;
+
+    protected override Control Field => _box;
 
     public string UnitLabel => _entry.DisplayLabel;
 

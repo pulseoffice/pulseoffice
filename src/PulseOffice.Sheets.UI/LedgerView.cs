@@ -50,6 +50,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     private readonly SheetSelection _selection = new();
     private readonly SheetGridView _grid;
     private readonly ITextCatalog _texts;
+    private readonly Engine.Localization.IFormulaPunctuationConvention _punctuation;
 
     private readonly SheetTabStrip _sheetTabs;
     private readonly SheetTabSurface _tabSurface;
@@ -243,9 +244,11 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         IContextMenuKey? menuKey = null,
         Drawing.Shapes.IShapeTextParagraphs? shapeParagraphs = null,
         PulseOffice.UI.Controls.Links.ILinkTips? linkTips = null,
-        PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys? nudges = null)
+        PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys? nudges = null,
+        Engine.Localization.IFormulaPunctuationConvention? punctuation = null)
     {
         Avalonia.Automation.AutomationProperties.SetControlTypeOverride(this, Avalonia.Automation.Peers.AutomationControlType.Pane);
+        _punctuation = punctuation ?? new Engine.Localization.FormulaPunctuationConvention();
         _menuKey = menuKey ?? new ContextMenuKey();
         _contextMenus = contextMenus;
 
@@ -267,8 +270,9 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             SlicerRenderer = new PulseOffice.UI.Controls.Slicers.SlicerRenderer(_texts),
             ChartData = new Engine.Operations.ChartDataExtractor(new LocalizedSeriesNames(_texts), new Engine.Operations.PresentedChartCellText(presenter)),
             PageLabelFormat = _texts["ledger.pageBreaks.page"],
+            SheetSeparator = () => _punctuation.For(_texts.Language.ToCode()).Sheet,
         };
-        Avalonia.Automation.AutomationProperties.SetName(_grid, _texts["a11y.sheetGrid"]);
+        new PulseOffice.UI.Controls.LiveLanguage.LiveTexts(_texts).Name(_grid, catalog => catalog["a11y.sheetGrid"]);
 
         _overlay = new Canvas { IsHitTestVisible = false, ClipToBounds = true };
 
@@ -515,6 +519,8 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
         _shownLanguage = _texts.Language;
+        _grid.PageLabelFormat = _texts["ledger.pageBreaks.page"];
+        _grid.InvalidateVisual();
         _layout.FollowLanguage();
         ShowStatus();
         if (_editing.IsIdle) OnSelectionChanged();

@@ -98,12 +98,33 @@ internal sealed class FillPropertyWriter : GraphicPropertyWriter
         }
         if (!bitmap.Tiled || !bitmap.HasTilePlacement) return;
         if (_referencePoints.FirstOrDefault(pair => pair.Token == bitmap.TileAlignment).Odf is { } point) context.Set(Namespaces.Draw + "fill-image-ref-point", point);
+        NativeTilePlacement(context, bitmap);
         if (Math.Abs(bitmap.TileScaleX - 1) > 1e-6) context.Set(pulse + "fill-image-scale-x", measure.Number(bitmap.TileScaleX));
         if (Math.Abs(bitmap.TileScaleY - 1) > 1e-6) context.Set(pulse + "fill-image-scale-y", measure.Number(bitmap.TileScaleY));
         if (bitmap.TileOffsetX.Value != 0) context.Set(pulse + "fill-image-offset-x", measure.Length(bitmap.TileOffsetX));
         if (bitmap.TileOffsetY.Value != 0) context.Set(pulse + "fill-image-offset-y", measure.Length(bitmap.TileOffsetY));
         if (bitmap.TileFlip is "x" or "y" or "xy") context.Set(pulse + "fill-image-flip", bitmap.TileFlip);
     }
+
+    private readonly PulseOffice.Drawing.Assets.ImageHeader _header = new();
+
+    private void NativeTilePlacement(GraphicWriteContext context, ShapeBitmap bitmap)
+    {
+        var natural = _header.NaturalTwips(bitmap.Data);
+        var scales = !bitmap.HasChosenTileSize && natural is not null;
+        var width = bitmap.TileWidthRatio > 0 ? 0 : bitmap.TileWidth.Value > 0 ? bitmap.TileWidth.Value : (natural?.Width ?? 0) * (scales ? Math.Abs(bitmap.TileScaleX) : 1);
+        var height = bitmap.TileHeightRatio > 0 ? 0 : bitmap.TileHeight.Value > 0 ? bitmap.TileHeight.Value : (natural?.Height ?? 0) * (scales ? Math.Abs(bitmap.TileScaleY) : 1);
+        if (scales && (Math.Abs(bitmap.TileScaleX - 1) > 1e-6 || Math.Abs(bitmap.TileScaleY - 1) > 1e-6))
+        {
+            context.Set(Namespaces.Draw + "fill-image-width", context.Measure.Length(new Twip((int)Math.Round(width))));
+            context.Set(Namespaces.Draw + "fill-image-height", context.Measure.Length(new Twip((int)Math.Round(height))));
+        }
+        if (bitmap.TileOffsetX.Value != 0 && width >= 1) context.Set(Namespaces.Draw + "fill-image-ref-point-x", RefPoint(context, bitmap.TileOffsetX.Value / width));
+        if (bitmap.TileOffsetY.Value != 0 && height >= 1) context.Set(Namespaces.Draw + "fill-image-ref-point-y", RefPoint(context, bitmap.TileOffsetY.Value / height));
+    }
+
+    private static string RefPoint(GraphicWriteContext context, double share) =>
+        context.Measure.Number((share % 1 + 1) % 1 * 100) + "%";
 
     private void Gradient(GraphicWriteContext context, ShapeGradient gradient)
     {

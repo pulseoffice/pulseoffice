@@ -24,6 +24,8 @@ internal sealed class OdtDrawingWriter(ObjectWriterChain chain, OdfFormControlMa
     private readonly OdfRangeLinkCodec _rangeLinks = new();
     private readonly OdpElementRotation _rotation = new();
     private readonly OdtLogicalViewBox _viewBox = new();
+    private readonly OdfAltTextMapper _altText = new();
+    private readonly OdfAspectLockMapper _aspectLocks = new();
 
     private ShapeObject MirrorFolded(ShapeObject shape, AnchoredObject item) => shape with
     {
@@ -59,7 +61,7 @@ internal sealed class OdtDrawingWriter(ObjectWriterChain chain, OdfFormControlMa
         }
         else if (content is VectorGraphicObject vector)
         {
-            built = Vector(element, vector, session);
+            built = _aspectLocks.Write(_altText.Write(Vector(element, vector, session), vector), vector);
         }
         else if (content is ShapeGroupObject group)
         {

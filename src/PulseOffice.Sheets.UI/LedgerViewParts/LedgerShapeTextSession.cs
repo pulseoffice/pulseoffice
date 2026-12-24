@@ -70,7 +70,7 @@ internal sealed class LedgerShapeTextSession
         Editor.SelectionBrush = _host.FindResource("PulseAccent") is ISolidColorBrush accent
             ? new SolidColorBrush(accent.Color, 0.3)
             : new SolidColorBrush(Color.FromArgb(80, 22, 163, 74));
-        Editor.Begin(new ShapeTextEditStart(shape.Id, shape, Placement(request.Placed), _grid.ShapeTextBackdrop) { Typed = request.Typed, Placeholder = request.Placeholder });
+        Editor.Begin(new ShapeTextEditStart(shape.Id, shape, Placement(request.Placed), _grid.ShapeTextBackdrop) { Typed = request.Typed, Placeholder = request.Placeholder, Name = _texts["a11y.shapeText"] });
         SelectionStale?.Invoke(this, EventArgs.Empty);
     }
 

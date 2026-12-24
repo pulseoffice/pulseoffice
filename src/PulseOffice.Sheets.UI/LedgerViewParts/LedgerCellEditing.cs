@@ -75,8 +75,9 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
             .Sized(TextBox.FontSizeProperty, m => m.FontSize)
             .Sized(TextBox.CornerRadiusProperty, m => new CornerRadius(m.Radius));
 
-        Avalonia.Automation.AutomationProperties.SetName(NameBox, _texts["ledger.nameBox"]);
-        Avalonia.Automation.AutomationProperties.SetName(FormulaBox, _texts["command.ledger.view.formulaBar.title"]);
+        var live = new PulseOffice.UI.Controls.LiveLanguage.LiveTexts(_texts);
+        live.Name(NameBox, catalog => catalog["ledger.nameBox"]);
+        live.Name(FormulaBox, catalog => catalog["command.ledger.view.formulaBar.title"]);
 
         CellEditor = new TextBox
         {

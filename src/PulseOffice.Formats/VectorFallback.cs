@@ -38,13 +38,15 @@ public sealed class VectorFallback(IVectorRasterizer rasterizer, SvgRecolour rec
         return Encoding.UTF8.GetBytes(svg);
     }
 
-    public byte[] Png(byte[] svg, DocumentSize size)
+    public byte[] Png(byte[] svg, DocumentSize size) => Rendered(svg, size) ?? TransparentPixel;
+
+    public byte[]? Rendered(byte[] svg, DocumentSize size)
     {
         ArgumentNullException.ThrowIfNull(svg);
         var width = Math.Max(1, size.Width.ToPoints()) * PixelsPerPoint;
         var height = Math.Max(1, size.Height.ToPoints()) * PixelsPerPoint;
         var scale = Math.Min(1, LargestSide / Math.Max(width, height));
-        return rasterizer.Png(svg, (int)Math.Ceiling(width * scale), (int)Math.Ceiling(height * scale)) ?? TransparentPixel;
+        return rasterizer.Png(svg, (int)Math.Ceiling(width * scale), (int)Math.Ceiling(height * scale));
     }
 
     public bool IsSvg(byte[] data, string? mediaType, string? href)

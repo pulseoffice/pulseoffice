@@ -96,7 +96,7 @@ public sealed class XlsxStyleMapper
             var declared = catalog.DeclaredAlong(named);
             _includes.Write(format, declared);
             if (_alignment.Build(style) is { } alignment) format.Alignment = alignment;
-            if ((declared & CellStyleProperties.Locked) != 0) format.Protection = new Protection { Locked = style.Locked, Hidden = style.HideFormula ? true : null };
+            if ((declared & CellStyleProperties.Locked) != 0) format.Protection = new Protection { Locked = style.Locked, Hidden = style.HideFormula || style.HideAll ? true : null };
             _extension.Write(style, format);
             _namedFormats.AppendChild(format);
             _namedStyles.AppendChild(new DocumentFormat.OpenXml.Spreadsheet.CellStyle
@@ -151,9 +151,9 @@ public sealed class XlsxStyleMapper
             format.ApplyAlignment = true;
         }
 
-        if (!style.Locked || style.HideFormula)
+        if (!style.Locked || style.HideFormula || style.HideAll)
         {
-            format.Protection = new Protection { Locked = style.Locked ? null : false, Hidden = style.HideFormula ? true : null };
+            format.Protection = new Protection { Locked = style.Locked ? null : false, Hidden = style.HideFormula || style.HideAll ? true : null };
             format.ApplyProtection = true;
         }
 

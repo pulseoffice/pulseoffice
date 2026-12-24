@@ -3,12 +3,17 @@ using Avalonia.Media;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls.Panels;
 using PulseOffice.UI.Controls.Ribbon;
+using PulseOffice.UI.Theming;
 using Xunit;
 
 namespace PulseOffice.UI.Controls.Tests;
 
 public sealed class RibbonContextualHighlightTests
 {
+    private static readonly ContextualTabLooks Looks = new(new WcagColorContrast());
+
+    private static PaletteVariant Variant(bool dark) => dark ? PaletteVariant.Dark : PaletteVariant.Light;
+
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
@@ -18,21 +23,21 @@ public sealed class RibbonContextualHighlightTests
     {
         var tab = new RibbonTab("Picture", []) { IsContextual = true, AccentHex = "#DC2626" };
 
-        var look = Assert.IsType<ContextualTabLook>(RibbonTabStrip.ContextualLook(tab, selected: false, hovered, dark));
+        var look = Assert.IsType<ContextualTabLook>(Looks.For(tab, selected: false, hovered, Variant(dark)));
 
         Assert.Equal(Color.Parse("#DC2626"), look.Band);
         Assert.Equal((0xDC, 0x26, 0x26), (look.Tint.R, look.Tint.G, look.Tint.B));
         Assert.InRange(look.Tint.A, 20, 90);
         Assert.True(look.Text.R > look.Text.G + 80 && look.Text.G == look.Text.B);
         if (dark) Assert.True(look.Text.G > 0x26);
-        Assert.Null(RibbonTabStrip.ContextualLook(new RibbonTab("Home", []), false, hovered, dark));
+        Assert.Null(Looks.For(new RibbonTab("Home", []), false, hovered, Variant(dark)));
     }
 
     [Fact]
     public void Hovering_a_contextual_tab_deepens_its_tint()
     {
         var tab = new RibbonTab("Table", []) { IsContextual = true, AccentHex = "#2563EB" };
-        Assert.True(RibbonTabStrip.ContextualLook(tab, false, true, false)!.Tint.A > RibbonTabStrip.ContextualLook(tab, false, false, false)!.Tint.A);
+        Assert.True(Looks.For(tab, false, true, PaletteVariant.Light)!.Tint.A > Looks.For(tab, false, false, PaletteVariant.Light)!.Tint.A);
     }
 
     [Fact]

@@ -17,8 +17,13 @@ public interface IScrollBarAutomationNames
     void Name(Slider slider);
 }
 
-public sealed class ScrollBarAutomationNames(ITextCatalog texts) : IScrollBarAutomationNames
+public sealed class ScrollBarAutomationNames(ITextCatalog texts, PulseOffice.UI.Controls.LiveLanguage.ILiveTexts? live = null) : IScrollBarAutomationNames
 {
+    private readonly PulseOffice.UI.Controls.LiveLanguage.ILiveTexts _live = live ?? new PulseOffice.UI.Controls.LiveLanguage.LiveTexts(texts);
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Control, string> _given = [];
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Control, string> _originals = [];
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Control, object> _followed = [];
+
     private readonly IReadOnlyDictionary<string, string> Keys = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         ["Line up"] = "scrollBar.lineUp",
@@ -50,8 +55,31 @@ public sealed class ScrollBarAutomationNames(ITextCatalog texts) : IScrollBarAut
     public void Name(ScrollBar bar)
     {
         ArgumentNullException.ThrowIfNull(bar);
-        if (string.IsNullOrEmpty(AutomationProperties.GetName(bar)))
-            AutomationProperties.SetName(bar, texts[bar.Orientation == Avalonia.Layout.Orientation.Vertical ? "scrollBar.vertical" : "scrollBar.horizontal"]);
+        FollowLanguage(bar, () => Rename(bar));
+    }
+
+    public void Name(Slider slider)
+    {
+        ArgumentNullException.ThrowIfNull(slider);
+        FollowLanguage(slider, () => Rename(slider));
+    }
+
+    private void FollowLanguage(Control control, Action rename)
+    {
+        if (_followed.TryGetValue(control, out _))
+        {
+            rename();
+            return;
+        }
+        _followed.Add(control, rename);
+        _live.Follow(control, rename);
+    }
+
+    private void Rename(ScrollBar bar)
+    {
+        var current = AutomationProperties.GetName(bar);
+        if (string.IsNullOrEmpty(current) || (_given.TryGetValue(bar, out var given) && given == current))
+            Give(bar, texts[bar.Orientation == Avalonia.Layout.Orientation.Vertical ? "scrollBar.vertical" : "scrollBar.horizontal"]);
         foreach (var part in bar.GetVisualDescendants().OfType<Control>())
         {
             if (part is Thumb)
@@ -61,9 +89,8 @@ public sealed class ScrollBarAutomationNames(ITextCatalog texts) : IScrollBarAut
         }
     }
 
-    public void Name(Slider slider)
+    private void Rename(Slider slider)
     {
-        ArgumentNullException.ThrowIfNull(slider);
         var vertical = slider.Orientation == Avalonia.Layout.Orientation.Vertical;
         foreach (var part in slider.GetVisualDescendants().OfType<Control>())
         {
@@ -76,6 +103,12 @@ public sealed class ScrollBarAutomationNames(ITextCatalog texts) : IScrollBarAut
         }
     }
 
+    private void Give(ScrollBar bar, string name)
+    {
+        _given.AddOrUpdate(bar, name);
+        AutomationProperties.SetName(bar, name);
+    }
+
     private void NameSliderOf(Control part)
     {
         if (part.TemplatedParent is Slider slider) Name(slider);
@@ -83,7 +116,10 @@ public sealed class ScrollBarAutomationNames(ITextCatalog texts) : IScrollBarAut
 
     private string Original(Control part)
     {
+        if (_originals.TryGetValue(part, out var original)) return original;
         var current = AutomationProperties.GetName(part) ?? string.Empty;
-        return Keys.Keys.FirstOrDefault(english => texts[Keys[english]] == current) ?? current;
+        var english = Keys.Keys.FirstOrDefault(name => texts[Keys[name]] == current) ?? current;
+        if (Keys.ContainsKey(english)) _originals.Add(part, english);
+        return english;
     }
 }

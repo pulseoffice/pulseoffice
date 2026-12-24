@@ -232,6 +232,9 @@ public sealed class FormatCellsView
         layout.Children.Add(Toggle(_texts["format.protection.hideFormula"], _style.HideFormula,
             value => _style = _style with { HideFormula = value }));
 
+        layout.Children.Add(Toggle(_texts["format.protection.hideAll"], _style.HideAll,
+            value => _style = _style with { HideAll = value }));
+
         layout.Children.Add(Toggle(_texts["format.protection.hideWhenPrinting"], _style.HideWhenPrinting,
             value => _style = _style with { HideWhenPrinting = value }));
 

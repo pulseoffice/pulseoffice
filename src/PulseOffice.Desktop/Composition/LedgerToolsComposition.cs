@@ -96,6 +96,7 @@ internal static class LedgerToolsComposition
         services.AddSingleton<LedgerLinkCommands>();
         services.AddSingleton<LedgerChangeCommands>();
         services.AddSingleton<ILedgerChangeResolution, LedgerChangeResolution>();
+        services.AddSingleton<ILedgerCommentProtection, LedgerCommentProtection>();
         services.AddSingleton<LedgerReviewSource>();
         services.AddSingleton<PulseOffice.Sheets.ICommentMentions, PulseOffice.Sheets.CommentMentions>();
         services.AddSingleton<ScriptEngineFactory>();

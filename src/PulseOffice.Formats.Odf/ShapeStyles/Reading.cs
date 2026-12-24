@@ -69,15 +69,16 @@ internal sealed class FillPropertyReader : GraphicPropertyReader
             return null;
         }
         var repeat = context.Get(Namespaces.Style + "repeat") ?? "repeat";
-        return new ShapeBitmap
+        var scaled = context.Get(context.Vocabulary.PulseShape + "fill-image-scale-x") is not null || context.Get(context.Vocabulary.PulseShape + "fill-image-scale-y") is not null;
+        var bitmap = new ShapeBitmap
         {
             Data = data,
             MediaType = _header.MediaType(data) ?? "image/png",
             Tiled = repeat == "repeat",
-            TileWidth = Ratio(context.Get(Namespaces.Draw + "fill-image-width")) is null ? context.Measure.ParseLength(context.Get(Namespaces.Draw + "fill-image-width"), Foundation.Units.Twip.Zero) : Foundation.Units.Twip.Zero,
-            TileHeight = Ratio(context.Get(Namespaces.Draw + "fill-image-height")) is null ? context.Measure.ParseLength(context.Get(Namespaces.Draw + "fill-image-height"), Foundation.Units.Twip.Zero) : Foundation.Units.Twip.Zero,
-            TileWidthRatio = Ratio(context.Get(Namespaces.Draw + "fill-image-width")) ?? 0,
-            TileHeightRatio = Ratio(context.Get(Namespaces.Draw + "fill-image-height")) ?? 0,
+            TileWidth = scaled ? Foundation.Units.Twip.Zero : Ratio(context.Get(Namespaces.Draw + "fill-image-width")) is null ? context.Measure.ParseLength(context.Get(Namespaces.Draw + "fill-image-width"), Foundation.Units.Twip.Zero) : Foundation.Units.Twip.Zero,
+            TileHeight = scaled ? Foundation.Units.Twip.Zero : Ratio(context.Get(Namespaces.Draw + "fill-image-height")) is null ? context.Measure.ParseLength(context.Get(Namespaces.Draw + "fill-image-height"), Foundation.Units.Twip.Zero) : Foundation.Units.Twip.Zero,
+            TileWidthRatio = scaled ? 0 : Ratio(context.Get(Namespaces.Draw + "fill-image-width")) ?? 0,
+            TileHeightRatio = scaled ? 0 : Ratio(context.Get(Namespaces.Draw + "fill-image-height")) ?? 0,
             CropLeft = Fraction(context, "fill-image-crop-left"),
             CropTop = Fraction(context, "fill-image-crop-top"),
             CropRight = Fraction(context, "fill-image-crop-right"),
@@ -89,6 +90,21 @@ internal sealed class FillPropertyReader : GraphicPropertyReader
             TileAlignment = _referencePoints.FirstOrDefault(pair => pair.Odf == context.Get(Namespaces.Draw + "fill-image-ref-point")).Token,
             TileFlip = context.Get(context.Vocabulary.PulseShape + "fill-image-flip"),
         };
+        return bitmap.Tiled ? NativeOffsets(context, bitmap) : bitmap;
+    }
+
+    private ShapeBitmap NativeOffsets(GraphicReadContext context, ShapeBitmap bitmap)
+    {
+        var natural = _header.NaturalTwips(bitmap.Data);
+        var width = bitmap.TileWidth.Value > 0 ? bitmap.TileWidth.Value : bitmap.TileWidthRatio > 0 ? 0 : natural?.Width * Math.Abs(bitmap.TileScaleX) ?? 0;
+        var height = bitmap.TileHeight.Value > 0 ? bitmap.TileHeight.Value : bitmap.TileHeightRatio > 0 ? 0 : natural?.Height * Math.Abs(bitmap.TileScaleY) ?? 0;
+        if (context.Get(context.Vocabulary.PulseShape + "fill-image-offset-x") is null && width > 0
+            && context.Measure.ParsePercent(context.Get(Namespaces.Draw + "fill-image-ref-point-x"), 0) is var x and not 0)
+            bitmap = bitmap with { TileOffsetX = new Foundation.Units.Twip((int)Math.Round(x * width)) };
+        if (context.Get(context.Vocabulary.PulseShape + "fill-image-offset-y") is null && height > 0
+            && context.Measure.ParsePercent(context.Get(Namespaces.Draw + "fill-image-ref-point-y"), 0) is var y and not 0)
+            bitmap = bitmap with { TileOffsetY = new Foundation.Units.Twip((int)Math.Round(y * height)) };
+        return bitmap;
     }
 
     private double Fraction(GraphicReadContext context, string name) => Math.Clamp(context.Measure.ParseNumber(context.Get(context.Vocabulary.PulseShape + name), 0), -10, 1);

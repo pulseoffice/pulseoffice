@@ -38,7 +38,7 @@ public sealed class OdfVersionMapper
                 new XAttribute(VersionList + "comment", version.Comment),
                 new XAttribute(VersionList + "creator", version.Author ?? string.Empty),
                 new XAttribute(Dc + "date-time",
-                    _moments.Write(version.Created))));
+                    _moments.WriteUnzoned(version.Created))));
         }
 
         package.WriteXml(ListPath, new XDocument(list));

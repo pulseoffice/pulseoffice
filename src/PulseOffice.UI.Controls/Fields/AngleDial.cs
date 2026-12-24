@@ -243,6 +243,9 @@ public sealed class AngleDial : Control
 
 public sealed class AngleField : UserControl
 {
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new PulseOffice.UI.Controls.Accessibility.FieldAutomationPeer(this, namedByField: false);
+
     private readonly AngleDial _dial;
     private readonly MeasureField _field;
     private bool _syncing;

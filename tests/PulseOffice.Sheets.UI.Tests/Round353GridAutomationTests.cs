@@ -38,7 +38,7 @@ public sealed class Round353GridAutomationTests
         Assert.Equal("Sheet cells", peer.GetName());
         Assert.Equal(AutomationControlType.DataGrid, peer.GetAutomationControlType());
         var value = Assert.IsAssignableFrom<IValueProvider>(peer).Value;
-        Assert.EndsWith("!B3: 42", value, StringComparison.Ordinal);
+        Assert.EndsWith(".B3: 42", value, StringComparison.Ordinal);
         Assert.Equal([value], changes);
     }, TestContext.Current.CancellationToken);
 }

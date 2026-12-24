@@ -173,7 +173,6 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _slideRenderer = renderer;
         _canvas = new SlideView(renderer) { Size = deck.Size, Editable = true, Grid = deck.Grid, Deck = deck, Focusable = true, FocusAdorner = null };
         _canvas.Accessible = new SlideAccessibleSelection(_canvas, texts);
-        Avalonia.Automation.AutomationProperties.SetName(_canvas, texts["a11y.slideEditor"]);
         _state = new DeckViewState(deck, actions, texts, _canvas, _options);
         _announcer = new DeckAnnouncer(_state, actions, deckContext);
         _comments = new DeckCommentInPlace(_state, _canvas);
@@ -220,7 +219,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _modes = new DeckModeViews(_state, this, renderer,
             new DeckMasterViews(_state, this, renderer, handoutLayout ?? new HandoutLayout(), masterSlides ?? new SlideFactory(), new DeckChoiceNames(_state.Texts),
                 new Design.LayoutChoices(new DeckChoiceNames(_state.Texts))), _correction, stillImages, new DeckOutlineText(), new OutlineSlideMatching(), new OutlineBlockMove(new DeckOutlineText()), new OutlineBlockTransfer(new DeckOutlineText()),
-            new DeckSectionHeaders(actions, texts, stripLayout, _deck), stripLayout, _paneSizes, text.Field);
+            new DeckSectionHeaders(actions, texts, stripLayout, _deck), stripLayout, _paneSizes, text.Field, contextMenus);
+        _menus.SorterPanel = () => _modes.SorterPanel;
         _insertion = new DeckObjectInsertion(_state, this, new DeckImagePlacement(images, extents ?? new PulseOffice.Drawing.Assets.ImageExtents()), new PicturePlaceholders());
 
         AddHandler(KeyDownEvent, _menus.OnMenuKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -231,8 +231,9 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _tableEdges.Attach();
         _canvas.SelectionChanged += OnCanvasSelectionChanged;
         _comments.Attach();
-        Avalonia.Automation.AutomationProperties.SetName(_rulers.Horizontal, texts["ruler.horizontal"]);
-        Avalonia.Automation.AutomationProperties.SetName(_rulers.Vertical, texts["ruler.vertical"]);
+        var live = new PulseOffice.UI.Controls.LiveLanguage.LiveTexts(texts);
+        foreach (var (control, key) in new (Control, string)[] { (_rulers.Horizontal, "ruler.horizontal"), (_rulers.Vertical, "ruler.vertical"), (_canvas, "a11y.slideEditor") })
+            live.Name(control, catalog => catalog[key]);
         _canvas.SelectionChanged += (_, _) => _rulers.Update();
         _canvasEditing.Attach();
         _canvas.TableCellPicked += (_, picked) => _ = !picked.Extend && BeginTableCell();
@@ -355,7 +356,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
                 () => railPanel.IsKeyboardFocusWithin,
                 () =>
                 {
-                    if (_filmstrip.Pane is { } pane) return pane.Focus(NavigationMethod.Tab) || FocusOutline(pane);
+                    if (_filmstrip.Pane is not null) return _filmstrip.FocusPane();
                     if (_filmstrip.CurrentThumbnailFrame is not { } current) return false;
                     current.BringIntoView();
                     return current.Focus(NavigationMethod.Tab);
@@ -386,15 +387,13 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
     public DeckViewMode ViewMode => _state.Mode;
 
-    private static bool FocusOutline(Control pane) =>
-        Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(pane).OfType<TextBox>().FirstOrDefault() is { } box && box.Focus(NavigationMethod.Tab);
-
     protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         _state.Target = BuildTarget();
         _deckContext.Attach(this, _state.Target);
         _drawing.Changed += OnDrawingStateChanged;
+        _deck.Grid.GuidesChanged += OnDrawingStateChanged;
         _texts.LanguageChanged += OnLanguageChanged;
         if (_shownLanguage is { } shown && shown != _texts.Language) OnLanguageChanged(this, EventArgs.Empty);
         _shownLanguage = _texts.Language;
@@ -560,6 +559,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         if (_state.Target is not null) _deckContext.Detach(_state.Target);
         _drawing.Leave();
         _drawing.Changed -= OnDrawingStateChanged;
+        _deck.Grid.GuidesChanged -= OnDrawingStateChanged;
         _texts.LanguageChanged -= OnLanguageChanged;
         _proofing.StopProofing(DictionaryChanges);
         if (FindHighlights is not null) FindHighlights.Changed -= OnFindHighlightsChanged;

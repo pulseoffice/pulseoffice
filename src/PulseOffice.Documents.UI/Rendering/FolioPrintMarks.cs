@@ -17,6 +17,8 @@ public sealed record FolioMarkIndex(
 {
     public IReadOnlyDictionary<string, IReadOnlyList<FolioFormSpan>> Fields { get; init; } = new Dictionary<string, IReadOnlyList<FolioFormSpan>>();
 
+    public IReadOnlyDictionary<string, string> ObjectLinks { get; init; } = new Dictionary<string, string>();
+
     public static readonly FolioMarkIndex Empty = new(
         new Dictionary<string, (int, string)>(), new Dictionary<string, IReadOnlyList<(string, int)>>(), new Dictionary<string, IReadOnlyList<(int, PrintNote)>>());
 }
@@ -38,13 +40,16 @@ public sealed class FolioPrintMarks(IDocumentOutline outline, IBookmarkCatalog b
     {
         ArgumentNullException.ThrowIfNull(document);
         var headings = outline.Headings(document).ToDictionary(entry => entry.Paragraph.Id, entry => (entry.Level, entry.Text.Trim()), StringComparer.Ordinal);
-        var targets = bookmarks.Bookmarks(document)
+        var targets = bookmarks.Bookmarks(document).Concat(bookmarks.SequenceTargets(document))
             .GroupBy(bookmark => bookmark.ParagraphId, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => (IReadOnlyList<(string, int)>)[.. group.Select(bookmark => (bookmark.Name, bookmark.Offset))], StringComparer.Ordinal);
         var notes = anchors.All(document)
             .GroupBy(anchor => anchor.Start.ParagraphId, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => (IReadOnlyList<(int, PrintNote)>)[.. group.Select(anchor => (anchor.Start.Offset, Note(document, anchor.Comment)))], StringComparer.Ordinal);
-        return new FolioMarkIndex(headings, targets, notes) { Fields = Fields(document) };
+        var objectLinks = document.Objects.All
+            .Where(item => item.Hyperlink is { Length: > 0 })
+            .ToDictionary(item => item.Id, item => item.Hyperlink!, StringComparer.Ordinal);
+        return new FolioMarkIndex(headings, targets, notes) { Fields = Fields(document), ObjectLinks = objectLinks };
     }
 
     public void Mark(IPageCanvas canvas, PageBox page, FolioMarkIndex index)
@@ -121,6 +126,7 @@ public sealed class FolioPrintMarks(IDocumentOutline outline, IBookmarkCatalog b
     private sealed class MarkVisitor(IPageCanvas canvas, FolioMarkIndex index) : ILayoutVisitor
     {
         private readonly ObjectTurns _turns = new();
+        private readonly HashSet<string> _targetNames = index.Targets.Values.SelectMany(targets => targets).Select(target => target.Name).ToHashSet(StringComparer.Ordinal);
         private readonly Dictionary<string, (FolioFormSpan Span, LayoutRect Area, System.Text.StringBuilder Text, string Paragraph, string First, PrintFont? Font)> _fields = new(StringComparer.Ordinal);
         private readonly List<string> _fieldOrder = [];
 
@@ -177,9 +183,8 @@ public sealed class FolioPrintMarks(IDocumentOutline outline, IBookmarkCatalog b
 
         public void VisitLine(LineBox line)
         {
-            if (line.Story is not (StoryKind.Body or StoryKind.Cell)) return;
             var paragraph = line.ParagraphId;
-            if (line.Line.IsFirst && index.Headings.TryGetValue(paragraph, out var heading))
+            if (line.Story is StoryKind.Body or StoryKind.Cell && line.Line.IsFirst && index.Headings.TryGetValue(paragraph, out var heading))
             {
                 canvas.MarkHeading(heading.Level, heading.Title, Top(line));
                 canvas.MarkTarget("folio-heading-" + paragraph, Top(line));
@@ -196,9 +201,25 @@ public sealed class FolioPrintMarks(IDocumentOutline outline, IBookmarkCatalog b
         public void VisitRun(LayoutGlyphRun run, LineBox line)
         {
             Collect(run, line);
-            if (run.Style?.Hyperlink is not { Length: > 0 } target || run.Width <= 0) return;
+            if (LinkOf(run) is not { Length: > 0 } target || run.Width <= 0) return;
             canvas.MarkLink(Rect(_turns.Bounds(new LayoutRect(line.Left + run.X, line.Top, run.Width, line.Line.Height))), target);
         }
+
+        public void VisitObject(ObjectBox item)
+        {
+            _turns.Push(item.Bounds, item.RotationDegrees);
+            if (index.ObjectLinks.TryGetValue(item.ObjectId, out var target))
+                canvas.MarkLink(Rect(_turns.Bounds(item.Bounds)), target);
+        }
+
+        public void LeaveObject(ObjectBox item) => _turns.Pop();
+
+        private string? LinkOf(LayoutGlyphRun run) => run.Style switch
+        {
+            { Hyperlink: { Length: > 0 } hyperlink } => hyperlink,
+            { Field: PulseOffice.Text.Rich.TextFieldKind.Bookmark or PulseOffice.Text.Rich.TextFieldKind.Reference, FieldArgument: { Length: > 0 } bookmark } when _targetNames.Contains(bookmark) => "#" + bookmark,
+            _ => null,
+        };
 
         private double Top(LineBox line) => _turns.Bounds(line.Bounds).Y;
 

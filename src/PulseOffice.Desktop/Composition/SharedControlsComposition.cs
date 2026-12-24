@@ -59,6 +59,8 @@ internal static class SharedControlsComposition
         services.AddSingleton<PulseOffice.UI.Controls.Shapes.IShapeChooser, PulseOffice.UI.Controls.Shapes.ShapeChooser>();
         services.AddSingleton<PulseOffice.UI.Controls.Shapes.IConnectorSitesDialog, PulseOffice.UI.Controls.Shapes.ConnectorSitesDialog>();
         services.AddSingleton<PulseOffice.UI.Controls.Rulers.IParagraphRuler, PulseOffice.UI.Controls.Rulers.ParagraphRuler>();
+        services.AddSingleton<PulseOffice.UI.Controls.Objects.IObjectNames, PulseOffice.UI.Controls.Objects.ObjectNames>();
+        services.AddSingleton<PulseOffice.UI.Controls.LiveLanguage.ILiveTexts, PulseOffice.UI.Controls.LiveLanguage.LiveTexts>();
         services.AddSingleton<PulseOffice.UI.Controls.Accessibility.IScrollBarAutomationNames, PulseOffice.UI.Controls.Accessibility.ScrollBarAutomationNames>();
         services.AddSingleton<PulseOffice.UI.Controls.Accessibility.IContentAutomationNames, PulseOffice.UI.Controls.Accessibility.ContentAutomationNames>();
         services.AddSingleton<PulseOffice.UI.Controls.Accessibility.IStepButtonAutomationNames, PulseOffice.UI.Controls.Accessibility.StepButtonAutomationNames>();

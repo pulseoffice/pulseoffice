@@ -1,6 +1,6 @@
 namespace PulseOffice.UI.Controls.Notifications;
 
-public sealed record NotificationRecord(Notification Notification, DateTimeOffset At, int Repeats = 1);
+public sealed record NotificationRecord(Notification Notification, DateTimeOffset At, int Repeats = 1, PulseOffice.Localization.UiLanguage? Language = null);
 
 public interface INotificationHistory
 {
@@ -17,7 +17,7 @@ public interface INotificationHistory
     void Clear();
 }
 
-public sealed class NotificationHistory(TimeProvider time) : INotificationHistory
+public sealed class NotificationHistory(TimeProvider time, PulseOffice.Localization.ITextCatalog? texts = null) : INotificationHistory
 {
     public const int Capacity = 200;
 
@@ -53,10 +53,10 @@ public sealed class NotificationHistory(TimeProvider time) : INotificationHistor
             var now = time.GetUtcNow();
 
             if (_entries.Count > 0 && Same(_entries[0].Notification, notification))
-                _entries[0] = _entries[0] with { Notification = notification, At = now, Repeats = _entries[0].Repeats + 1 };
+                _entries[0] = _entries[0] with { Notification = notification, At = now, Repeats = _entries[0].Repeats + 1, Language = texts?.Language };
             else
             {
-                _entries.Insert(0, new NotificationRecord(notification, now));
+                _entries.Insert(0, new NotificationRecord(notification, now, Language: texts?.Language));
                 if (_entries.Count > Capacity) _entries.RemoveAt(_entries.Count - 1);
             }
 

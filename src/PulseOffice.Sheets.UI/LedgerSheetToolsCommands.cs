@@ -17,8 +17,10 @@ public sealed class LedgerSheetToolsCommands(
     PulseOffice.UI.Controls.Popovers.IPopoverService popovers,
     IStatusBarService status,
     ITextCatalog texts,
-    ILedgerPlaceNavigation? places = null) : LedgerCommandSet(context)
+    ILedgerPlaceNavigation? places = null,
+    ILedgerCommentProtection? commentProtection = null) : LedgerCommandSet(context)
 {
+    private readonly ILedgerCommentProtection _commentProtection = commentProtection ?? new LedgerCommentProtection(status, texts);
     private readonly ILedgerPlaceNavigation _places = places ?? new LedgerPlaceNavigation(new NameBoxResolver());
 
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -150,11 +152,13 @@ public sealed class LedgerSheetToolsCommands(
 
         var sheetIndex = Context.SheetIndex;
         var sheet = workbook.Sheets[sheetIndex];
-        if (sheet.Protection.IsEnabled)
+        if (id.StartsWith("ledger.comment.", StringComparison.Ordinal))
         {
-            status.Report(
-                texts[id.StartsWith("ledger.comment.", StringComparison.Ordinal) ? "status.protection.objects" : "status.protection.format"],
-                PulseOffice.UI.Controls.Notifications.NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
+            if (_commentProtection.Refuses(sheet)) return;
+        }
+        else if (sheet.Protection.IsEnabled)
+        {
+            status.Report(texts["status.protection.format"], PulseOffice.UI.Controls.Notifications.NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
             return;
         }
 
