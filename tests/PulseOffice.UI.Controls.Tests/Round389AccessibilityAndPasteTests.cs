@@ -61,7 +61,7 @@ public sealed class Round389AccessibilityAndPasteTests
     [Fact]
     public Task A_slider_first_loaded_hidden_gets_its_parts_named_when_its_template_applies() => MacroEventsViewTests.Session.Dispatch(() =>
     {
-        new ScrollBarAutomationNames(English).Attach();
+        new ScrollBarAutomationNames(new TextCatalog(UiLanguage.Italian)).Attach();
         var slider = new Slider { Width = 200, Maximum = 100, IsVisible = false };
         var window = new Window { Width = 300, Height = 100, Content = slider };
         window.Show();

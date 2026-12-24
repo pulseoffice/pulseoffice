@@ -179,15 +179,17 @@ public sealed class CsvSpreadsheetReader(
 }
 
 public sealed class CsvSpreadsheetWriter(
-    IDelimitedText delimited, CsvOptions? options = null, SpreadsheetFormat? format = null) : ISpreadsheetWriter
+    IDelimitedText delimited, CsvOptions? options = null, SpreadsheetFormat? format = null, Text.Plain.ITextEncodingFit? fit = null) : ISpreadsheetWriter
 {
     private readonly CsvOptions _options = options ?? CsvOptions.Default;
+
+    private readonly Text.Plain.ITextEncodingFit _fit = fit ?? new Text.Plain.TextEncodingFit();
 
     public SpreadsheetFormat Format { get; } = format ?? CsvFormats.Csv;
 
     public CsvOptions Options => _options;
 
-    public CsvSpreadsheetWriter WithOptions(CsvOptions chosen) => new(delimited, chosen, Format);
+    public CsvSpreadsheetWriter WithOptions(CsvOptions chosen) => new(delimited, chosen, Format, _fit);
 
     private static Worksheet Saved(Workbook workbook) => workbook.Sheets[workbook.ActiveSheetIndex()];
 
@@ -214,6 +216,11 @@ public sealed class CsvSpreadsheetWriter(
         if (!_options.GuardFormulas && sheet.NonEmptyCells().Any(pair => pair.Value.Value.Kind == ValueKind.Text && LooksLikeFormula(pair.Value.Value.AsText())))
             losses.Add(Diagnostic.Warning("CSV005", "Some text cells start with =, +, - or @: other spreadsheet programs may run them as formulas when they open the file."));
 
+        var unwritable = _fit.Unwritable(_options.Encoding, Fields(sheet, workbook));
+        if (unwritable > 0)
+            losses.Add(Diagnostic.Warning("CSV007", $"Characters that {_options.Encoding.EncodingName} cannot hold are written as '?' ({unwritable} in all).")
+                .With(unwritable.ToString(CultureInfo.InvariantCulture), _options.Encoding.EncodingName));
+
         return new FidelityReport(losses);
     }
 
@@ -229,7 +236,7 @@ public sealed class CsvSpreadsheetWriter(
         var sheet = Saved(workbook);
         var area = sheet.UsedRange();
 
-        using var writer = new StreamWriter(stream, _options.Encoding, leaveOpen: true)
+        using var writer = new StreamWriter(stream, _fit.ForWriting(_options.Encoding), leaveOpen: true)
         {
             NewLine = _options.LineEnding,
         };
@@ -240,21 +247,23 @@ public sealed class CsvSpreadsheetWriter(
             return OperationResult<bool>.Ok(true);
         }
 
-        var formats = workbook.NumberFormats;
-
         for (var row = 0; row <= range.End.Row; row++)
-        {
-            var fields = new List<string>();
-
-            for (var column = 0; column <= range.End.Column; column++)
-                fields.Add(Render(sheet[new CellAddress(row, column)] with { StyleId = sheet.StyleIdAt(new CellAddress(row, column)) }, workbook, formats));
-
-            writer.WriteLine(delimited.JoinLine(fields, _options.Delimiter));
-        }
+            writer.WriteLine(delimited.JoinLine(Row(sheet, workbook, row, range.End.Column), _options.Delimiter));
 
         writer.Flush();
         return OperationResult<bool>.Ok(true);
     }
+
+    private List<string> Row(Worksheet sheet, Workbook workbook, int row, int lastColumn)
+    {
+        var fields = new List<string>(lastColumn + 1);
+        for (var column = 0; column <= lastColumn; column++)
+            fields.Add(Render(sheet[new CellAddress(row, column)] with { StyleId = sheet.StyleIdAt(new CellAddress(row, column)) }, workbook, workbook.NumberFormats));
+        return fields;
+    }
+
+    private IEnumerable<string> Fields(Worksheet sheet, Workbook workbook) =>
+        sheet.NonEmptyCells().Select(pair => Render(pair.Value with { StyleId = sheet.StyleIdAt(pair.Key) }, workbook, workbook.NumberFormats));
 
     private string Render(Cell cell, Workbook workbook, NumberFormatCatalog formats)
     {

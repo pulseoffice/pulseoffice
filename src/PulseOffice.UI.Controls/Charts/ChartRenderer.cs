@@ -196,6 +196,7 @@ public sealed partial class ChartRenderer
         var options = definition.DataLabels;
         if (options.IsValuesOnly) return text.Number(label.Value);
         var parts = new List<string>();
+        if (options.ShowCellRange && definition.SeriesFormat(label.Series, data).LabelCells?.At(label.Index) is { } cell) parts.Add(cell);
         if (options.ShowSeriesName && label.Series >= 0 && label.Series < data.Series.Count) parts.Add(data.Series[label.Series].Name);
         if (options.ShowCategory && label.Index >= 0 && label.Index < data.Categories.Count) parts.Add(data.Categories[label.Index]);
         if (options.ShowValue) parts.Add(text.Formatted(label.Value, options.NumberFormat));

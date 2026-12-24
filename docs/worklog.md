@@ -20806,3 +20806,165 @@ Round402SaveTargetTests (Shell.Tests), Round402BoundPythonMacroTests (Sheets.UI.
 - `Round402ShortcutImportTests`: the bare provider has no commands, so the import applied nothing; the test registers
   its own command. `Round397StartupAssembliesTests`: the xUnit runner itself loads `System.Runtime.Numerics` before the
   test starts, so assemblies already loaded by the runner are excluded from the deferred check.
+
+## Round 403 (2026-12-24)
+Ledger fixes for audit round 403 (charts and workbook links), worktree `fix-403`.
+- **Combination charts (403-10, serious)**: `ChartDefinition.SeriesTypes` gives each series of a `ColumnLine`
+  combination its own type (column, stacked or horizontal bars, line variants, area variants); `IsLineSeries` and the new
+  `IsAreaSeries` read it, the old `LineSeriesIndices`/`LineSeriesCount` remain the fallback. XLSX: `CombinationFamily`
+  reads every 2-D bar, line and area group of the plot area in `c:order` order, so column+area, stacked column+line,
+  bar+line and two bar groups with different grouping keep every series, trendline and secondary axis; the writer emits
+  one group per series type and axis. ODS: `chart:class` per series plus our `pulsechart:series-type`; the reader rebuilds
+  the per-series types whenever the classes differ. The bar plot draws area series under the columns. Mixtures with
+  scatter, pie, radar or 3D groups remain open.
+- **Chart frames in ODF (403-3)**: the chart area became transparent on 2026-12-23, and ODS frames had no style, so
+  other readers drew their default blue graphic style behind it. One `OdfChartFrameStyle` (no fill, no stroke) now
+  styles every chart frame in ODS, ODP and ODT.
+- **Tables (403-1, 403-4, 403-5)**: `DatabaseRange` carries `CalculatedColumns`, `StyleName` (look key) and `Banding`.
+  A formula typed in an otherwise empty body column becomes the calculated column and fills the body as its own undo
+  step; growth uses it. `ITableTotals` appends or removes a real totals row (label, SUBTOTAL(109;…)). The table tab has
+  style, totals row, banded rows and columns, first and last column and convert to range (`LedgerTableDesignCommands`
+  over the shared table style gallery). XLSX maps `calculatedColumnFormula` and `tableStyleInfo` (our looks to built-in
+  style names, both ways); ODS uses `pulsesheet:` attributes and `calculated-column` children on the database range.
+- **Workbook links (403-6, 403-7)**: `IWorkbookLinkRefresh` reads a source from the open document with that path or
+  from disk off the interface thread; `LedgerWorkbookLinkWatcher` refreshes books that formulas start using (typing is
+  consent), asks with a notification when a workbook with links opens, and refreshes consented dependents when an open
+  source is saved. Full paths beside the document are rewritten to the bare name so one file is one link
+  (`IExternalBookLinks.Localize`); XLSX writes `sheetNames` for every sheet the formulas use; the links dialog has Update
+  all and a state per link.
+- **Chart editor (403-2, 403-9)**: the shared series editor edits polynomial order, moving-average period, forecasts,
+  intercept, equation, R², trendline name, error direction, end caps, custom error ranges and horizontal error bars.
+  Data labels can show values from cells (`ShowCellRange`, `ChartSeriesFormat.LabelCells`, texts read by the extractor
+  into `ChartData.LabelTexts`); XLSX uses Excel's 2012 `c15:datalabelsRange` and `c15:showDataLabelsRange` extensions,
+  ODS our `pulsechart:label-cells`.
+- **Name box (403-8)**: after a failed entry its text is selected again and the next click selects it whole
+  (`WholeTextOnClick.Rearm`); the message says "reference or name". Multi-area references wait for 342-15.
+Tests (written and compiled, not run): Round403CombinationChartTests, Round403ChartFrameStyleTests, Round403TableTests,
+Round403TablePropertiesTests, Round403ExternalLinkTests, Round403LabelCellsTests, Round403ChartSeriesOptionsTests,
+Round403WholeTextOnClickTests.
+## Round 404 (2026-12-24): Folio styles, columns and sections (fixes)
+
+- 404-3 (medium): a page or column break with content on both sides inside a DOCX paragraph was dropped. The block
+  reader now splits such paragraphs in place before reading (`DocxPageBreaks.Split`): runs are cut at the break with
+  their properties on both sides, the section properties stay on the last part, a break inside a complex field is left
+  alone, and the following part carries the break before (no new list number: `numId` 0). The writer already writes
+  break-before; ODT has no break inside a paragraph, and soft page breaks are layout hints, ignored as before.
+- 404-4 (medium): page columns balanced before a following section (Word section columns) were written as page-layout
+  columns, which other readers neither balance nor end before a `text:section`. `OdtPageColumnSections` now projects a
+  copy of the document: those page styles get one column, and the page body outside sections is wrapped in column
+  `text:section`s marked `pt:page-columns` (the page style name), as the reference suite writes such documents; our
+  reader unwraps them and restores the page columns with `BalancedBeforeSection`.
+- 404-1 (minor): numbering-type DOCX styles named nothing. Abstract numberings with `w:styleLink`, and those pointing
+  at them with `w:numStyleLink`, now give the list the numbering style's name and set `ListStyle.NumberingStyle`;
+  DOCX writes such lists as a numbering style with `w:numPr` plus `w:styleLink`, ODT as `pt:numbering-style`.
+  Styles are adopted before numbering is read so the names resolve.
+- 404-2 (cosmetic): `DocumentStyle.QuickStyle` keeps `w:qFormat` for every style (ODT `pt:quick-style`).
+- 404-5 (minor): loading styles from a template now goes through `IFolioTemplateStyles`: password gate, decode on a
+  worker thread, status-bar error and log line when the file cannot be read.
+- Tests: `Round404FolioStylesSectionsTests` (OpenXml), `Round404TemplateStylesTests` (Documents.UI); not run (join).
+## Round 405 (2026-12-24): Deck tables, charts, macro API and embedded spreadsheets, fixes
+
+- 405-1 (table text size): both writers now write the effective size of every cell run (`a:rPr/@sz` and
+  `a:endParaRPr` in PPTX; a paragraph style with `fo:font-size` on every cell paragraph in ODP, `OdfTableFontSize`).
+  Readers take the most common size as `DataTableStyle.FontSize` and treat an absent size as the presentation
+  default, 18 pt, so a PowerPoint table without `sz` no longer shrinks to 11 pt; runs at the base size stay plain.
+- 405-2 (pasted range): `DeckExchange` places a pasted or linked table into the empty content placeholder at the
+  placeholder's width, with rows at natural height (scaled only if they would run off the slide); a table placed in a
+  free area that has to shrink is scaled whole through `ITableScaling` (fonts, rows, run sizes, margins), never only
+  its frame.
+- 405-3 (charts): the shared series editor has a whole-series colour (`ChartSettings.SeriesColors`, already written by
+  both formats); a new "Design" section of the shared chart format panel offers a colour scheme, a chart style and
+  "Switch row/column" (`IChartLooks`). Switching toggles `SeriesInColumns`; for inline data (Folio, Deck) the mapper
+  transposes the data and drops per-series formats and colours; disabled for per-series sources and pivot charts.
+  Styles are presets over stored properties (grid, labels, legend, line width, marker), so they cross both formats.
+- 405-4 (optimal row height): `OptimalRowSizing`/`MinimalRowSizing` measure every cell through `ITableRowMeasure`
+  (wrapped lines at the column width, turned text by its length, stacked text by its characters, margins, run sizes);
+  Deck measures with Avalonia text (`DeckTableTextExtent`), headless code with an estimate. A direction or padding
+  change in the format panel grows rows that no longer fit.
+- 405-5 (macro/agent API): `deck.InsertTable(slide, rows, columns)`, `deck.AddTextBox(slide, text, leftCm, topCm,
+  widthCm, heightCm)` and `deck.AddShape(slide, kind, …)` return the shape number; five-language descriptions;
+  docs/macro-api.md updated by hand (rerun the catalog test with the write variable to confirm).
+- 405-6 (frame handles): `DeckTableEdges` no longer adds a row line on the table's bottom edge (as for the right edge),
+  so the bottom frame handles resize the whole table.
+- 405-7 (embedded spreadsheets): an embedded ODF document (spreadsheet, text, presentation, drawing) is written in ODP
+  and ODT as a real sub-document (`draw:object xlink:href="./Object N"`, every file of the package under the folder,
+  listed in the manifest with the folder's media type, PNG replacement), and read back into the same package
+  (`OdfEmbeddedDocuments`). In PPTX, DOCX and XLSX a packaged file is written with a valid ProgID
+  (`OoxmlOleIdentity`): OOXML packages keep their Office ProgID and package part, any other file (an ODS included) is an
+  OLE Package object (`Package`, compound file with `\u0001CompObj` and `\u0001Ole10Native`) and is read back with its
+  file name and media type; MIME types are no longer written as ProgIDs. Converting the ODS to an `Excel.Sheet.12`
+  workbook was not chosen: the OOXML codecs cannot read ODS, and the Package object keeps the user's exact file.
+  Not yet seen in PowerPoint or Word (queued).
+- Tests (written, not run): Round405PptxTableAndEmbeddedObjectTests, Round405OdpTableAndEmbeddedObjectTests,
+  Round405TableRowsAndScalingTests, Round405ChartLooksTests, Round405DeckTests, and three new
+  DeckFacadeContractTests cases.
+## Round 406 (2026-12-24): cross-cutting fixes (file handling, encodings, open routing, macro consent)
+- **406-1 Save a Copy renamed the open document**: `ModuleDocumentService.WriteAndReportAsync` stamped the model
+  (file-name fields, `FileName`, `Properties.MarkSaved`) unconditionally. `Stamp` now returns the undo of what it
+  changed; a copy (`adopt: false`) and every failed or cancelled write restore the model, so the copy carries its own
+  name and the open document keeps its name, fields and metadata. Folio, Deck and Ledger services implement it;
+  `IFileNameFields.Name` accepts a null name for the restore.
+- **406-2 text exports in a code page lost characters silently**: new shared `ITextEncodingFit`
+  (Formats.Interchange/Text/Plain): writes with a `?` replacement fallback instead of the code pages' best fit (Ω no
+  longer becomes O) and counts what the encoding cannot hold. `CsvSpreadsheetWriter` (CSV, and TSV/TXT through the same
+  writer) declares it as **CSV007** in `CheckFidelity`, so the keep-format prompt and the save status warn before and
+  after writing. Five-language text.
+- **406-3 Folio TXT always wrote UTF-8**: the reader records the detected encoding and byte-order mark on
+  `TextDocument.TextEncoding` (`TextFileEncoding`, kept by `Clone`); `PlainTextWriter` writes back in it through
+  `ITextEncodingFit` and declares **TXT003** when the text holds characters that encoding cannot write. Documents not
+  read from a text file stay UTF-8. A separate encoding chooser for Folio's text save was not added: keeping the read
+  encoding removes the silent change, and the loss is declared when it matters.
+- **406-4 raw .NET messages for long paths**: `FileFailureClassifier` gained `PathTooLong` (`PathTooLongException`,
+  Win32 206), `InvalidName` (Win32 123) and `ReadOnlyVolume` (EROFS 30, Win32 19), with `file.error.{open,save}.tooLong`,
+  `file.error.{open,save}.invalidName` and `file.error.save.readOnlyVolume` in five languages; only the file name is
+  shown.
+- **406-5 "Document" as HTML/EPUB title**: without a title property or heading the writers use the stem of the
+  document's file name (the localized untitled name for a new document). Deck's HTML export already used the localized
+  default name.
+- **406-6 the Open dialog ignored the chosen filter**: `DocumentOpenRouter.OpenDialogAsync` keeps which opener owns
+  each filter it lists and opens with that opener when it handles the file (a `.txt` under Ledger's Text filter opens in
+  Ledger); "All supported" keeps the first-opener default. The Avalonia open picker now reports the selected type
+  (`OpenFilePickerWithResultAsync`), the portal reports `current_filter`, and `LocalizedFileDialogService` maps the
+  localized filter back to the caller's own object.
+- **406-7 "open read-only" ignored on Linux**: the portal frontend does not pass the backend's `writable` to the
+  caller. `XdgPortalFileChooser` now sends our own checkbox through the OpenFile `choices` option
+  (`PortalRequestNaming.ReadOnlyChoice`, label `dialog.open.readOnlyChoice`) and reads it back from the `choices`
+  result; `writable == false` stays a second signal. The GTK backend still shows its own box beside ours (worklog
+  343-11); ours is labelled with the app name. Side bug fixed: the router applies the read-only request only to a
+  document that this open created, never to a tab that was already open (possibly modified).
+- **406-8 consent wording for a chosen macro**: `MacroRunOrigin` (Document, User) flows from `DocumentMacroCall`
+  through `IDocumentMacroGate.AllowAsync` to `IMacroConsentPrompt`; runs started from Run Macro and the palette
+  (`DocumentMacroLauncher`) ask `macro.consent.questionChosen` ("Run the macro … of this document?"), event-bound runs
+  keep the old question.
+
+Tests (compiled, not run): ModuleDocumentServiceTests.Round406_save_a_copy_writes_the_copy_name_and_leaves_the_open_document_named_as_before,
+Round406TextEncodingTests (Formats.Interchange.Tests), Round406FileErrorTextsTests, Round406OpenDialogRoutingTests,
+Round345PortalChooserTests.Round406_our_read_only_choice_is_sent_and_read_back_with_the_chosen_filter (Shell.Tests),
+DocumentMacroGateTests.Round406_a_macro_the_user_chose_is_asked_about_as_chosen_not_as_requested_by_the_document
+(UI.Controls.Tests).
+
+## Join of rounds 403-406: test failures fixed (2026-12-24)
+
+The join run of rounds 403-406 failed 19 tests. Causes and fixes:
+- `FileFailureClassifier` (round 406) declared the long-path, invalid-name and read-only-volume kinds and their texts but
+  never classified them: `PathTooLongException`, Win32 206/123/19 and POSIX 30 now map to them.
+- `OoxmlOleIdentity` (round 405) built its compound-file service in a field; it takes `ICompoundFile` through its
+  constructor now. A file unwrapped from an OLE Package also gets its media type from the shared `MediaTypes` table, so an
+  embedded sound comes back as `audio/wav` instead of `application/octet-stream`.
+- XLSX tables (round 403) wrote `tableStyleInfo` with an empty `name` when the table has no style; the attribute is now
+  written only for a known style.
+- Data labels from cells (round 403): the XLSX `c15:f` formula was written as an empty element (a text node in an unknown
+  element is dropped); it is the SDK's typed `c15:f` now. ODS readers did not count `pulsechart:data-label-cells` as
+  shown labels, so a chart showing only cell labels lost them. The round's test used the ODF dot form `Dati.C2:C3`;
+  chart references in the model use `!`, so the test now uses `Dati!C2:C3`.
+- Combination charts (round 403): the XLSX reader took the first chart group's axes as primary; the writer puts area and
+  bar groups before line groups, so a secondary column group came first and the series' axes were swapped. The primary
+  axes are now those of the first group whose value axis does not cross at the maximum.
+- Tests changed because a round changed behaviour on purpose: `OdsConditionalAndChartTests` checks per-series types
+  instead of `LineSeriesCount` (round 403 reads combinations into `SeriesTypes`); `ChartFormatPanelTests` expects
+  round 405's Design section; `Round382DataLabelEditorTests` counts round 403's fifth part (values from cells);
+  `EmbeddedObjectUpdateTests` compares the entries of an ODF package embedded in ODT (XML parts parsed) instead of its bytes, since round
+  405 writes it as a real sub-document and packs it again on reading (DOCX keeps the exact bytes).
+- Texts: `table.converted` used the Italian quotes in every language; `workbookLinks.onOpen` had no singular.
+- Menu plan: round 403's `ledger.table.*` commands had no menu rule; they sit under "sheet/names" with the other table
+  commands.

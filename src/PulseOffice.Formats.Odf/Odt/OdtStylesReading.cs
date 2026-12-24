@@ -304,6 +304,7 @@ internal sealed class OdtStylesReader(
             : (string?)element.Attribute(Pt + "parent-name");
         style.DisplayName = (string?)element.Attribute(Pt + "display-name");
         style.Hidden = (string?)element.Attribute(Pt + "hidden") == "true" || (string?)element.Attribute(Style + "hidden") == "true";
+        style.QuickStyle = (string?)element.Attribute(Pt + "quick-style") == "true";
         return style;
     }
 
@@ -388,6 +389,7 @@ internal sealed class OdtStylesReader(
             DisplayName = (string?)element.Attribute(Pt + "display-name"),
             ParentName = (string?)element.Attribute(Pt + "parent-name"),
             Hidden = (string?)element.Attribute(Pt + "hidden") == "true",
+            NumberingStyle = (string?)element.Attribute(Pt + "numbering-style") == "true",
         };
         return style;
     }

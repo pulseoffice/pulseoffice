@@ -7,6 +7,12 @@ namespace PulseOffice.Formats.OpenXml;
 
 internal sealed record XlsxTable(string Name, string SheetName, CellRange Range, int HeaderRows, int TotalsRows, IReadOnlyList<string> Columns, SortSettings? Sort = null)
 {
+    public IReadOnlyList<(int Offset, string Formula)> Calculated { get; init; } = [];
+
+    public string? StyleName { get; init; }
+
+    public PulseOffice.Document.Tables.TableBanding? Banding { get; init; }
+
     public int FirstDataRow => Range.Start.Row + HeaderRows;
 
     public int LastDataRow => Range.End.Row - TotalsRows;
@@ -24,6 +30,8 @@ internal sealed class XlsxTableCatalog
     private readonly Dictionary<string, XlsxTable> _tables = new(StringComparer.OrdinalIgnoreCase);
 
     private readonly XlsxSortStateCodec _sorts = new();
+    private readonly XlsxFormulaSyntax _formulas = new();
+    private readonly XlsxTableStyleNames _styleNames = new();
 
     public IReadOnlyCollection<XlsxTable> All => _tables.Values;
 
@@ -41,11 +49,25 @@ internal sealed class XlsxTableCatalog
                 if (tablePart.Table is not { } table) continue;
                 var name = table.DisplayName?.Value ?? table.Name?.Value;
                 if (name is null || table.Reference?.Value is not { } reference || !CellRange.TryParseA1(reference, out var range)) continue;
-                var columns = table.TableColumns?.Elements<DocumentFormat.OpenXml.Spreadsheet.TableColumn>()
-                    .Select(column => column.Name?.Value ?? string.Empty).ToList() ?? [];
+                var tableColumns = table.TableColumns?.Elements<DocumentFormat.OpenXml.Spreadsheet.TableColumn>().ToList() ?? [];
+                var columns = tableColumns.Select(column => column.Name?.Value ?? string.Empty).ToList();
+                var info = table.TableStyleInfo;
                 _tables[name] = new XlsxTable(name, sheetName, range,
                     (int)Math.Min(table.HeaderRowCount?.Value ?? 1, (uint)range.RowCount), (int)Math.Min(table.TotalsRowCount?.Value ?? 0, (uint)range.RowCount), columns,
-                    _sorts.Read(table.GetFirstChild<DocumentFormat.OpenXml.Spreadsheet.SortState>(), range));
+                    _sorts.Read(table.GetFirstChild<DocumentFormat.OpenXml.Spreadsheet.SortState>(), range))
+                {
+                    Calculated = [.. tableColumns.Select((column, offset) => (offset, column.CalculatedColumnFormula?.Text))
+                        .Where(entry => entry.Text is { Length: > 0 }).Select(entry => (entry.offset, entry.Text!))],
+                    StyleName = _styleNames.Key(info?.Name?.Value),
+                    Banding = info is null ? null : new PulseOffice.Document.Tables.TableBanding
+                    {
+                        BandedRows = info.ShowRowStripes?.Value ?? false,
+                        BandedColumns = info.ShowColumnStripes?.Value ?? false,
+                        FirstColumn = info.ShowFirstColumn?.Value ?? false,
+                        LastColumn = info.ShowLastColumn?.Value ?? false,
+                        LastRow = (table.TotalsRowCount?.Value ?? 0) > 0,
+                    },
+                };
             }
         }
     }
@@ -64,6 +86,9 @@ internal sealed class XlsxTableCatalog
                 HasHeader = table.HeaderRows > 0,
                 HasTotalsRow = table.TotalsRows > 0 && table.Range.RowCount > table.HeaderRows,
                 Sort = table.Sort,
+                StyleName = table.StyleName,
+                Banding = table.Banding,
+                CalculatedColumns = [.. table.Calculated.Select(entry => new TableCalculatedColumn(entry.Offset, _formulas.ToInternal(entry.Formula)))],
             });
         }
     }

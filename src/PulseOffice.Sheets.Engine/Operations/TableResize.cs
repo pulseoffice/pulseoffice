@@ -11,6 +11,10 @@ public interface ITableResize
     string? Refusal(Workbook workbook, DatabaseRange table, CellRange range);
 
     void Resize(CalculationEngine engine, DatabaseRange table, CellRange range, Func<int, string> columnName);
+
+    DatabaseRange? CalculatedBy(Workbook workbook, int sheetIndex, CellAddress typed);
+
+    void FillCalculatedColumn(CalculationEngine engine, DatabaseRange table, int columnOffset);
 }
 
 public sealed class TableResize : ITableResize
@@ -70,7 +74,7 @@ public sealed class TableResize : ITableResize
                         row > old.End.Row ? Pattern(row, firstBody, lastBody) : row,
                         column > old.End.Column ? Pattern(column, old.Start.Column, old.End.Column) : column);
                     if (old.Contains(model) && sheet.OwnStyleAt(model) is { } style) sheet.SetStyle(address, style);
-                    if (row > old.End.Row && column <= old.End.Column) FillCalculated(engine, table.SheetIndex, sheet, address, lastBody, firstBody);
+                    if (row > old.End.Row && column <= old.End.Column) FillCalculated(engine, table, sheet, address, lastBody, firstBody);
                 }
 
             if (table.HasHeader)
@@ -94,9 +98,54 @@ public sealed class TableResize : ITableResize
         return model >= first ? model : last;
     }
 
-    private void FillCalculated(CalculationEngine engine, int sheetIndex, Worksheet sheet, CellAddress address, int lastBody, int firstBody)
+    public DatabaseRange? CalculatedBy(Workbook workbook, int sheetIndex, CellAddress typed)
     {
-        if (lastBody - 1 < firstBody || sheet[address] is not { HasFormula: false } target || !target.Value.IsEmpty) return;
+        ArgumentNullException.ThrowIfNull(workbook);
+        if (sheetIndex < 0 || sheetIndex >= workbook.Sheets.Count) return null;
+        var sheet = workbook.Sheets[sheetIndex];
+        if (sheet[typed].Formula is not { } formula) return null;
+        foreach (var table in workbook.DatabaseRanges.All.Where(table => table.SheetIndex == sheetIndex && table.QueryBindingId is null))
+        {
+            if (typed.Row < table.FirstBodyRow || typed.Row > table.LastBodyRow || typed.Column < table.Range.Start.Column || typed.Column > table.Range.End.Column) continue;
+            if (table.LastBodyRow <= table.FirstBodyRow) return null;
+            var offset = typed.Column - table.Range.Start.Column;
+            if (_translator.Translate(formula, table.FirstBodyRow - typed.Row, 0) is not { } first) return null;
+            var current = table.CalculatedFormula(offset);
+            if (string.Equals(current, first, StringComparison.Ordinal)) return null;
+            var others = Enumerable.Range(table.FirstBodyRow, table.LastBodyRow - table.FirstBodyRow + 1).Where(row => row != typed.Row)
+                .Select(row => (Row: row, Cell: sheet[new CellAddress(row, typed.Column)]));
+            var takesOver = others.All(other => other.Cell is { HasFormula: false } plain && plain.Value.IsEmpty
+                || current is not null && other.Cell.Formula is { } held && _translator.Translate(current, other.Row - table.FirstBodyRow, 0) == held);
+            return takesOver ? table.WithCalculated(offset, first) : null;
+        }
+        return null;
+    }
+
+    public void FillCalculatedColumn(CalculationEngine engine, DatabaseRange table, int columnOffset)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        ArgumentNullException.ThrowIfNull(table);
+        if (table.CalculatedFormula(columnOffset) is not { } formula) return;
+        var column = table.Range.Start.Column + columnOffset;
+        engine.Batch(() =>
+        {
+            for (var row = table.FirstBodyRow; row <= table.LastBodyRow; row++)
+                if (_translator.Translate(formula, row - table.FirstBodyRow, 0) is { } shifted && engine.Workbook.Sheets[table.SheetIndex][new CellAddress(row, column)].Formula != shifted)
+                    engine.SetFormula(new SheetCell(table.SheetIndex, new CellAddress(row, column)), shifted);
+            engine.Workbook.DatabaseRanges.Define(table);
+        });
+    }
+
+    private void FillCalculated(CalculationEngine engine, DatabaseRange table, Worksheet sheet, CellAddress address, int lastBody, int firstBody)
+    {
+        var sheetIndex = table.SheetIndex;
+        if (sheet[address] is not { HasFormula: false } target || !target.Value.IsEmpty) return;
+        if (table.CalculatedFormula(address.Column - table.Range.Start.Column) is { } calculated)
+        {
+            if (_translator.Translate(calculated, address.Row - firstBody, 0) is { } placed) engine.SetFormula(new SheetCell(sheetIndex, address), placed);
+            return;
+        }
+        if (lastBody - 1 < firstBody) return;
         var last = sheet[new CellAddress(lastBody, address.Column)].Formula;
         var before = sheet[new CellAddress(lastBody - 1, address.Column)].Formula;
         if (last is null || before is null || _translator.Translate(before, 2, 0) is not { } expected || expected != _translator.Translate(last, 1, 0)) return;

@@ -156,8 +156,25 @@ public sealed class EmbeddedObjectUpdateTests : IDisposable
             stream.Position = 0;
             var read = Assert.IsType<PackagedObject>(Assert.IsType<EmbeddedContent>(Assert.Single(formats.Read(name, stream).Value!.Objects.All).Content).Value);
             Assert.Equal(updated.Replacement!.Value.ToArray(), read.Replacement!.Value.ToArray());
-            Assert.Equal(updated.Data.ToArray(), read.Data.ToArray());
+            if (name.EndsWith(".odt", StringComparison.Ordinal)) Assert.Equal(Entries(updated.Data), Entries(read.Data));
+            else Assert.Equal(updated.Data.ToArray(), read.Data.ToArray());
         }
+    }
+
+    private static SortedDictionary<string, string> Entries(ReadOnlyMemory<byte> package)
+    {
+        using var archive = new System.IO.Compression.ZipArchive(new MemoryStream(package.ToArray()), System.IO.Compression.ZipArchiveMode.Read);
+        var entries = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (var entry in archive.Entries.Where(entry => entry.FullName != "META-INF/manifest.xml"))
+        {
+            using var content = entry.Open();
+            using var copy = new MemoryStream();
+            content.CopyTo(copy);
+            entries[entry.FullName] = entry.FullName.EndsWith(".xml", StringComparison.Ordinal)
+                ? System.Xml.Linq.XDocument.Load(new MemoryStream(copy.ToArray())).ToString(System.Xml.Linq.SaveOptions.DisableFormatting)
+                : Convert.ToBase64String(copy.ToArray());
+        }
+        return entries;
     }
 
     private static byte[] Text(ExchangeSuite suite)

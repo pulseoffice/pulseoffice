@@ -2,9 +2,15 @@ namespace PulseOffice.Platform;
 
 public sealed record PortalFilter(string Name, IReadOnlyList<string> Patterns);
 
-public sealed record PortalOpenRequest(string ParentWindow, string Title, IReadOnlyList<PortalFilter> Filters, bool Multiple);
+public sealed record PortalOpenRequest(string ParentWindow, string Title, IReadOnlyList<PortalFilter> Filters, bool Multiple)
+{
+    public string? ReadOnlyChoiceLabel { get; init; }
+}
 
-public sealed record PortalOpenResult(IReadOnlyList<string> Paths, bool ReadOnly);
+public sealed record PortalOpenResult(IReadOnlyList<string> Paths, bool ReadOnly)
+{
+    public string? FilterName { get; init; }
+}
 
 public interface IPortalFileChooser
 {
@@ -22,6 +28,8 @@ public sealed class NoPortalFileChooser : IPortalFileChooser
 
 public sealed class PortalRequestNaming
 {
+    public const string ReadOnlyChoice = "pulseoffice-read-only";
+
     public string Token(Guid id) => "pulseoffice" + id.ToString("N");
 
     public string RequestPath(string uniqueName, string token)
@@ -37,12 +45,17 @@ public sealed class PortalRequestNaming
         return [.. filter.Extensions.Select(extension => "*." + extension.TrimStart('.'))];
     }
 
-    public PortalOpenResult? Answer(uint response, IReadOnlyList<string> uris, bool? writable)
+    public PortalOpenResult? Answer(uint response, IReadOnlyList<string> uris, bool? writable) =>
+        Answer(response, uris, writable, new Dictionary<string, string>(), null);
+
+    public PortalOpenResult? Answer(uint response, IReadOnlyList<string> uris, bool? writable, IReadOnlyDictionary<string, string> choices, string? filterName)
     {
         ArgumentNullException.ThrowIfNull(uris);
+        ArgumentNullException.ThrowIfNull(choices);
         if (response != 0) return null;
         var paths = uris.Select(uri => Uri.TryCreate(uri, UriKind.Absolute, out var parsed) && parsed.IsFile ? parsed.LocalPath : null)
             .OfType<string>().ToList();
-        return paths.Count == 0 ? null : new PortalOpenResult(paths, writable == false);
+        var chosenReadOnly = choices.TryGetValue(ReadOnlyChoice, out var chosen) && string.Equals(chosen, "true", StringComparison.OrdinalIgnoreCase);
+        return paths.Count == 0 ? null : new PortalOpenResult(paths, chosenReadOnly || writable == false) { FilterName = filterName };
     }
 }

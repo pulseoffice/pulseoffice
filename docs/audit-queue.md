@@ -8,6 +8,9 @@ a real Windows or macOS, Word, Excel or PowerPoint, another application opening 
 large enough for its own round (said in the item), unless the item says otherwise.
 
 ## Deck
+- Round 405 leftovers: an ODS embedded in PPTX/DOCX/XLSX as an OLE Package object, the new ProgIDs and the embedded ODF
+  sub-documents in ODP/ODT not yet opened in PowerPoint, Word and the reference suite (live check); the chart Design
+  section is reached from the format panel only (no ribbon gallery). (405)
 - Round 396 leftovers: dragging a section header to move the whole section (the commands move it up and down); the
   theme dialog offers no choice of theme effects (the scheme is in the model and crosses PPTX and ODP); layout master
   page names in ODP and layout names in PPTX are written with the standard English names, not localised (the format
@@ -1382,7 +1385,7 @@ preview at once.
 
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 4 since release 0.23.4 (rounds 399-402, 2026-12-24). Next release after 20.
+rule 2-quater): 8 since release 0.23.4 (rounds 399-406, 2026-12-24). Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
@@ -1538,3 +1541,24 @@ rule 2-quater): 4 since release 0.23.4 (rounds 399-402, 2026-12-24). Next releas
 - 402-7: check in real Excel, Word and PowerPoint that the `urn:pulseoffice:macros` custom XML part is kept on save.
 - Deck ODP reader: a plain SMIL transition pair that round 401 uses as a fallback (e.g. clockWipe clockwiseTwelve) is read as our kind (Ferris wheel) and written to PPTX as p14:ferris; match fallback pairs only when our pulsetransition:kind is present (fidelity regression from round 401, 2026-12-24).
 - Startup assembly check: the xUnit runner preloads System.Runtime.Numerics and others, so the in-process check ignores them; run the composition in a child process to catch early loads of those too (2026-12-24).
+
+## Not covered by rounds 403-406 (2026-12-24): give to the next cycle
+- Ledger: round 399 pivot re-checks, sort by colour/icon through both formats, sort dialog colour level after toggling headers, Group submenu, pivot commands outside a pivot.
+- Folio: section protection and hidden sections; line numbering dialog live; page number restart per section; round 395 re-checks (labels, merge preview, merge file sources, forms-only commands).
+- Deck: motion path editing live, embedded sound round trip, transition fallbacks, outgoing slide state during transitions; cell borders and fill on the ribbon; split cells through a round trip; linked-table paste from a saved Ledger file.
+- Cross-cutting: Python macros on sheet events and sandbox texts live; macros in DOCX and PPTX live; files locked by another process (Windows).
+
+## Left open by round 403 (2026-12-24)
+- 403-6: no remembered per-file "update links on open" choice (XLSX `workbookPr/@updateLinks`, an ODS setting of ours); the
+  notice with "Update values" appears on every open of a workbook with links.
+- 403-8: the name box cannot select a multi-area reference or a name defined as a union until Ledger has multi-area
+  selection (342-15).
+- 403-9: per-label rich text with `[CELLRANGE]` fields (Excel's per-point labels) is not read; label ranges and custom
+  error-bar ranges do not follow row and column insertion.
+- 403-10: combinations that mix scatter, pie, radar or 3D groups with other groups still read only the first family;
+  stacked or horizontal groups inside a combination are drawn as clustered columns (the files keep them).
+- 403-5: a table's look is still baked into cell formats when applied; rows added by growth copy cell formats instead of
+  being drawn from `DatabaseRange.StyleName` and `Banding`.
+- Ledger: the seven table design commands of round 403 sit in the menu under sheet/names; give them a proper Table place in the menu bar (2026-12-24).
+- EmbeddedObjectUpdateTests has a test over 5 s since round 405 (ODT embedded sub-document repacking): make it fast (2026-12-24).
+- ScrollBarAutomationNames.Attach registers global Avalonia class handlers that stay for the whole test process; tests that attach must use the same catalog as the others in the process (the round 389 test now uses Italian). Give tests a way to detach, or attach once per process in a fixture (2026-12-24).

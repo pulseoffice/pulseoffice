@@ -46,7 +46,7 @@ public sealed class DeckTableFormatTargetTests
             new DeckViewOptions(), _ => { }, (_, _) => false, (_, _, _) => false, () => null, () => null, () => null);
         var widths = new ColumnWidths();
         _target = new DeckTableFormatTarget(target, slide, "t1", new FormatEditRounds(), texts,
-            new DeckTableFormatServices(new DeckTableCellLayout(), new TableStructure(new TableSpans(), widths), widths));
+            new DeckTableFormatServices(new DeckTableCellLayout(), new TableStructure(new TableSpans(), widths), widths, new TableRowMeasure(new EstimatedTableTextExtent())));
     }
 
     private DataTableObject Table => (DataTableObject)((ObjectElement)_deck.Slides[0].Find("t1")!).Content;

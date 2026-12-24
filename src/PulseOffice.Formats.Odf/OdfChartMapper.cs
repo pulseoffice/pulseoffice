@@ -43,6 +43,12 @@ public sealed class OdfChartMapper
 
     public IReadOnlyList<(string Path, XDocument Content)> Objects => _objects;
 
+    public const string FrameStyleName = "grChart";
+
+    private readonly OdfChartFrameStyle _frameStyle = new();
+
+    public IReadOnlyList<XElement> Declarations => _objects.Count == 0 ? [] : [_frameStyle.Declaration(FrameStyleName)];
+
     public IReadOnlyDictionary<CellAddress, List<XElement>> BuildFrames(Worksheet sheet, Workbook workbook)
     {
         ArgumentNullException.ThrowIfNull(sheet);
@@ -77,6 +83,7 @@ public sealed class OdfChartMapper
 
     private XElement Frame(PlacedObject placed, ChartDefinition definition, string path, Worksheet sheet) =>
         new(Draw + "frame",
+            new XAttribute(Draw + "style-name", FrameStyleName),
             new XAttribute(Draw + "name", placed.Id),
             new XAttribute(Draw + "z-index", placed.ZOrder.ToString(System.Globalization.CultureInfo.InvariantCulture)),
             new OdfCellEnd(sheet.Name, _placement.End(sheet.Layout, placed), _units.Cm).Attributes(),

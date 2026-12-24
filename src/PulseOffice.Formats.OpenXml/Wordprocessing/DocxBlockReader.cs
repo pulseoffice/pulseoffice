@@ -92,7 +92,7 @@ public sealed class DocxBlockReader(IDirectFormatting formatting, DocxParagraphC
                 context.Document.Objects.Add(frames.Build(frameBlocks, first, context.Document.NextId("frame"), anchor.Id, context));
             waitingFrames.Clear();
         }
-        foreach (var element in elements)
+        foreach (var element in breaks.Split(elements))
         {
             if (framed.Count > 0 && (element is not W.Paragraph next || !frames.Frames(next, context) || frames.Key(next, context) != frames.Key(framed[0].Element, context)))
                 CloseFrame();

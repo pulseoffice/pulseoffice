@@ -34,6 +34,8 @@ public sealed record ChartSettings
 
     public IReadOnlyList<ChartSeriesFormat>? SeriesFormats { get; init; }
 
+    public IReadOnlyList<string?>? SeriesColors { get; init; }
+
     public int SeriesCount { get; init; }
 
     public ChartPieSplit PieSplit { get; init; } = ChartPieSplit.Automatic;
@@ -74,6 +76,7 @@ public sealed class ChartSettingsMapper : IChartSettingsMapper
             SeriesFormats = chart.SeriesFormats is { Count: > 0 } formats
                 ? Enumerable.Range(0, formats.Count).Select(chart.SeriesFormat).ToArray()
                 : null,
+            SeriesColors = chart.SeriesColors,
             PieSplit = chart.PieSplit,
             Statistical = chart.Statistical,
         };
@@ -84,9 +87,12 @@ public sealed class ChartSettingsMapper : IChartSettingsMapper
         ArgumentNullException.ThrowIfNull(chart);
         ArgumentNullException.ThrowIfNull(settings);
 
+        if (settings.SeriesInColumns != chart.SeriesInColumns && !chart.HasSeriesSources && !chart.IsPivotChart)
+            return Apply(Switched(chart), settings with { SeriesFormats = null, SeriesColors = null });
         var formatted = Formatted(chart, settings);
         return formatted with
         {
+            SeriesColors = settings.SeriesColors is { } colours ? (colours.All(string.IsNullOrEmpty) ? null : colours) : chart.SeriesColors,
             Type = settings.Type,
             ChartTitle = Clean(settings.Title),
             Legend = settings.Legend,
@@ -106,6 +112,23 @@ public sealed class ChartSettingsMapper : IChartSettingsMapper
             Statistical = settings.Statistical.IsAutomatic ? ChartStatisticalLayout.Automatic : settings.Statistical,
         };
     }
+
+    private ChartDefinition Switched(ChartDefinition chart) => chart with
+    {
+        SeriesInColumns = !chart.SeriesInColumns,
+        SeriesFormats = null,
+        SeriesColors = null,
+        SeriesNames = null,
+        InlineData = chart.InlineData is { } data ? Transposed(data) : null,
+    };
+
+    private ChartData Transposed(ChartData data) =>
+        new(data.Series.Select(series => series.Name).ToArray(),
+            data.Categories.Select((category, column) => new ChartSeries(category,
+                data.Series.Select(series => column < series.Values.Count ? series.Values[column] : double.NaN).ToArray())).ToArray())
+        {
+            Palette = data.Palette,
+        };
 
     private ChartAxisScale Normalized(ChartAxisScale scale) =>
         scale.IsAutomatic ? ChartAxisScale.Automatic : scale;

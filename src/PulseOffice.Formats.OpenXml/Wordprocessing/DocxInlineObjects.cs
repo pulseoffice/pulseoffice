@@ -57,6 +57,7 @@ public sealed class DocxOleCodec(DocxValues values) : DocxInlineObjectCodec
     private const string OleType = "application/vnd.openxmlformats-officedocument.oleObject";
     private const double LargestPoints = 31_680;
     private readonly PulseOffice.Formats.OpenXml.Embedding.OoxmlOleReplacement _replacement = new();
+    private readonly PulseOffice.Formats.OpenXml.Embedding.OoxmlOleIdentity _identity = new();
     private static readonly XNamespace V = "urn:schemas-microsoft-com:vml";
     private static readonly XNamespace O = "urn:schemas-microsoft-com:office:office";
     private static readonly XNamespace R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -67,8 +68,11 @@ public sealed class DocxOleCodec(DocxValues values) : DocxInlineObjectCodec
     public override OpenXmlElement Write(AnchoredObject item, DocxWriteContext context)
     {
         var package = (PackagedObject)((EmbeddedContent)item.Content).Value;
-        var data = context.Part.AddNewPart<EmbeddedObjectPart>(OleType, null);
-        using (var stream = data.GetStream(FileMode.Create)) stream.Write(package.Data.Span);
+        var written = _identity.Written(package);
+        OpenXmlPart data = written.PackageContentType is { } packageType
+            ? context.Part.AddNewPart<EmbeddedPackagePart>(packageType, null)
+            : context.Part.AddNewPart<EmbeddedObjectPart>(OleType, null);
+        using (var stream = data.GetStream(FileMode.Create)) stream.Write(written.Data);
         var image = context.AddImage(ImagePartType.Png);
         var png = _replacement.Picture(package);
         using (var stream = image.GetStream(FileMode.Create)) stream.Write(png, 0, png.Length);
@@ -87,7 +91,7 @@ public sealed class DocxOleCodec(DocxValues values) : DocxInlineObjectCodec
                 new XElement(V + "imagedata", new XAttribute(R + "id", context.Part.GetIdOfPart(image)), new XAttribute(O + "title", package.FileName))),
             new XElement(O + "OLEObject",
                 new XAttribute("Type", "Embed"),
-                new XAttribute("ProgID", package.MediaType),
+                new XAttribute("ProgID", written.ProgId),
                 new XAttribute("ShapeID", shapeId),
                 new XAttribute("DrawAspect", package.HasReplacement && !package.ShownAsIcon ? "Content" : "Icon"),
                 new XAttribute("ObjectID", "_" + values.Text(context.Drawings.Fresh() + 100000)),
@@ -109,15 +113,16 @@ public sealed class DocxOleCodec(DocxValues values) : DocxInlineObjectCodec
         var replacement = (string?)shape?.Element(V + "imagedata")?.Attribute(R + "id") is { } pictureId && context.Part.TryGetPartById(pictureId, out var picturePart)
             ? _replacement.Replacement(Bytes(picturePart))
             : null;
-        var mediaType = progId.Contains('/', StringComparison.Ordinal) ? progId : "application/octet-stream";
-        var name = (string?)shape?.Attribute("alt") ?? (string?)shape?.Element(V + "imagedata")?.Attribute(O + "title") ?? progId + ".bin";
+        var read = _identity.Read(progId, buffer.ToArray(), (string?)shape?.Attribute("alt") ?? (string?)shape?.Element(V + "imagedata")?.Attribute(O + "title"));
+        var mediaType = read.MediaType == progId && !progId.Contains('/', StringComparison.Ordinal) ? "application/octet-stream" : read.MediaType;
+        var name = read.FileName ?? progId + ".bin";
         var size = Size((string?)shape?.Attribute("style"));
         var packaged = new PackagedObject
         {
             Id = context.Document.NextId("obj"),
             FileName = name,
             MediaType = mediaType,
-            Data = buffer.ToArray(),
+            Data = read.Data,
             Replacement = replacement,
             ShownAsIcon = string.Equals((string?)ole.Attribute("DrawAspect"), "Icon", StringComparison.OrdinalIgnoreCase),
             Packaged = mediaType.StartsWith("video/", StringComparison.Ordinal) || mediaType.StartsWith("audio/", StringComparison.Ordinal)

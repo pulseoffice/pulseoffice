@@ -80,6 +80,14 @@ public sealed partial class DeckFacade
 
     public int InsertChart(double number, string path, string kind) => Inserted(number, insertions.InsertChart(path, kind));
 
+    public int InsertTable(double number, double rows, double columns) => Inserted(number, insertions.InsertTable(rows, columns));
+
+    public int AddTextBox(double number, string text, double leftCm, double topCm, double widthCm, double heightCm) =>
+        Inserted(number, insertions.AddTextBox(text, leftCm, topCm, widthCm, heightCm));
+
+    public int AddShape(double number, string kind, double leftCm, double topCm, double widthCm, double heightCm) =>
+        Inserted(number, insertions.AddShape(kind, leftCm, topCm, widthCm, heightCm));
+
     private bool Edit(Action<DeckTarget> edit)
     {
         Change(() => edit(Writable()));

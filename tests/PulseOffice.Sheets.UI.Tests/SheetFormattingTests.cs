@@ -325,7 +325,7 @@ public class SheetFormattingTests
             new PulseOffice.UI.Controls.Notifications.NotificationHistory(TimeProvider.System));
         var commands = new LedgerTableInsertCommands(context, new Engine.Operations.SheetRegions(), new Engine.Operations.SheetSnapshots(),
             new PulseOffice.UI.Controls.Tables.Insert.TableInsertPrompt(null!, new PulseOffice.Document.Tables.TableStylePresets(), null!, null!, texts),
-            new LedgerTableLooks(Formatting(context)), status, texts);
+            new LedgerTableDesign(context, new PulseOffice.Document.Tables.TableStylePresets(), new LedgerTableLooks(Formatting(context)), new Engine.Operations.TableTotals(), new Engine.Operations.WorkbookCheckpoints(new Engine.Operations.SheetSnapshots()), status, texts), status, texts);
         var insert = commands.GetCommands().Single();
         Assert.IsType<PulseOffice.UI.Commands.TableGridSpec>(insert.RibbonControl);
 

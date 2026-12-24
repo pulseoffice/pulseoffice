@@ -83,6 +83,8 @@ internal sealed class OoxmlDataLabels
         (DataLabelPlacement.BestFit, C.DataLabelPositionValues.BestFit),
     ];
 
+    private readonly OoxmlLabelRanges _ranges = new();
+
     public C.DataLabels Write(ChartDataLabelOptions options, OpenXmlCompositeElement series)
     {
         var labels = new C.DataLabels();
@@ -97,6 +99,7 @@ internal sealed class OoxmlDataLabels
             new C.ShowPercent { Val = options.ShowPercent },
             new C.ShowBubbleSize { Val = false });
         if (options.PartCount > 1) labels.AppendChild(new C.Separator(options.EffectiveSeparator));
+        if (options.ShowCellRange) labels.AppendChild(_ranges.Shown());
         return labels;
     }
 
@@ -110,7 +113,7 @@ internal sealed class OoxmlDataLabels
 
     public bool Shown(C.DataLabels? labels) =>
         labels is not null && (labels.GetFirstChild<C.ShowValue>()?.Val?.Value == true || labels.GetFirstChild<C.ShowCategoryName>()?.Val?.Value == true
-            || labels.GetFirstChild<C.ShowSeriesName>()?.Val?.Value == true || labels.GetFirstChild<C.ShowPercent>()?.Val?.Value == true);
+            || labels.GetFirstChild<C.ShowSeriesName>()?.Val?.Value == true || labels.GetFirstChild<C.ShowPercent>()?.Val?.Value == true || _ranges.Shows(labels));
 
     public ChartDataLabelOptions Read(C.DataLabels? labels)
     {

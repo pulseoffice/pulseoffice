@@ -13,6 +13,7 @@ public sealed class LedgerWorkbookLinkCommands(
     ITextCatalog texts,
     ISpreadsheetFormatRegistry formats,
     PulseOffice.Sheets.Engine.Operations.IExternalBookLinks links,
+    IWorkbookLinkRefresh refresh,
     PulseOffice.Sheets.Engine.Operations.IWorkbookCheckpoints checkpoints,
     PulseOffice.Shell.IDocumentWorkspace workspace,
     DataDialogs.LedgerDialogKit kit,
@@ -36,15 +37,22 @@ public sealed class LedgerWorkbookLinkCommands(
     private async Task EditAsync(CancellationToken ct)
     {
         if (Context.Workbook is not { } workbook) return;
+        var documentPath = workspace.Active?.Path;
+        if (documentPath is { Length: > 0 } && Path.GetDirectoryName(documentPath) is { Length: > 0 } folder
+            && links.Uses(workbook).Any(use => Path.IsPathRooted(use.Target) && string.Equals(Path.GetDirectoryName(Path.GetFullPath(use.Target)), Path.GetFullPath(folder), StringComparison.Ordinal)))
+            Checkpointed(checkpoints, texts["history.workbookLinks.source"], () => links.Localize(workbook, folder));
         var choice = await dialogs.ShowAsync<DataDialogs.WorkbookLinkChoice>(
-            new DataDialogs.WorkbookLinksView(kit, links.Uses(workbook), BrowseAsync),
+            new DataDialogs.WorkbookLinksView(kit, links.Uses(workbook), BrowseAsync, use => State(workbook, use, documentPath)),
             new DialogOptions { TitleKey = "command.ledger.data.workbookLinks.title" }, ct).ConfigureAwait(true);
         if (choice is null) return;
 
         switch (choice.Action)
         {
             case DataDialogs.WorkbookLinkAction.Update:
-                await UpdateAsync(workbook, choice.Target, ct).ConfigureAwait(true);
+                await UpdateAsync(workbook, [choice.Target], ct).ConfigureAwait(true);
+                break;
+            case DataDialogs.WorkbookLinkAction.UpdateAll:
+                await UpdateAsync(workbook, [.. links.Uses(workbook).Select(use => use.Target)], ct).ConfigureAwait(true);
                 break;
             case DataDialogs.WorkbookLinkAction.Break:
                 var broken = Checkpointed(checkpoints, texts["history.workbookLinks.break"], () => links.Break(workbook, choice.Target));
@@ -52,41 +60,36 @@ public sealed class LedgerWorkbookLinkCommands(
                 break;
             case DataDialogs.WorkbookLinkAction.ChangeSource:
                 Checkpointed(checkpoints, texts["history.workbookLinks.source"], () => links.ChangeSource(workbook, choice.Target, choice.Replacement!));
-                await UpdateAsync(workbook, choice.Replacement!, ct).ConfigureAwait(true);
+                await UpdateAsync(workbook, [choice.Replacement!], ct).ConfigureAwait(true);
                 break;
         }
         Context.RequestRefresh();
     }
 
-    private async Task UpdateAsync(Workbook workbook, string target, CancellationToken ct)
+    private string State(Workbook workbook, PulseOffice.Sheets.Engine.Operations.ExternalBookUse use, string? documentPath) =>
+        !refresh.Exists(use.Target, documentPath) ? texts["workbookLinks.state.missing"]
+        : workbook.ExternalBooks.Find(use.Target) is { } book && book.Sheets.Any(sheet => sheet.Cells.Count > 0) ? texts["workbookLinks.state.read"]
+        : texts["workbookLinks.state.unread"];
+
+    private async Task UpdateAsync(Workbook workbook, IReadOnlyList<string> targets, CancellationToken ct)
     {
-        var path = PathOf(target);
-        PulseOffice.Foundation.Diagnostics.OperationResult<Workbook>? read = null;
-        try
+        var path = workspace.Active?.Path;
+        var before = Context.Engine is not null ? checkpoints.Capture(workbook) : null;
+        var updated = new List<string>();
+        var failed = new List<string>();
+        foreach (var target in targets)
+            ((await refresh.RefreshAsync(workbook, target, path, ct).ConfigureAwait(true)) == WorkbookLinkState.Updated ? updated : failed).Add(target);
+        if (updated.Count > 0 && Context.Engine is { } engine && Context.History is { } history && before is not null && ReferenceEquals(Context.Workbook, workbook))
         {
-            read = await Task.Run(() =>
-            {
-                using var stream = File.OpenRead(path);
-                return formats.Read(path, stream);
-            }, ct).ConfigureAwait(true);
+            engine.RecalculateAll();
+            var after = checkpoints.Capture(workbook);
+            history.Push(new PulseOffice.Document.Commands.DelegateAction(texts["history.workbookLinks.update"],
+                redo: () => checkpoints.Restore(engine, workbook, after),
+                undo: () => checkpoints.Restore(engine, workbook, before)));
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
-        {
-            read = null;
-        }
-        if (read is not { Succeeded: true, Value: { } source })
-        {
-            status.Report(texts.Format("workbookLinks.unreadable", target), NotificationSeverity.Error);
-            return;
-        }
-        Checkpointed(checkpoints, texts["history.workbookLinks.update"], () =>
-        {
-            links.Update(workbook, target, source);
-            Context.Engine?.RecalculateAll();
-            return true;
-        });
         Context.RequestRefresh();
-        status.Report(texts.Format("workbookLinks.updated", target), NotificationSeverity.Success);
+        if (failed.Count > 0) status.Report(texts.Format("workbookLinks.unreadable", string.Join(", ", failed)), NotificationSeverity.Error);
+        if (updated.Count > 0) status.Report(texts.Format("workbookLinks.updated", string.Join(", ", updated)), NotificationSeverity.Success);
     }
 
     private async Task<string?> BrowseAsync(CancellationToken ct)
@@ -99,13 +102,5 @@ public sealed class LedgerWorkbookLinkCommands(
         if (chosen?.Path is not { Length: > 0 } path) return null;
         var folder = workspace.Active?.Path is { Length: > 0 } document ? Path.GetDirectoryName(document) : null;
         return folder is not null && string.Equals(Path.GetDirectoryName(path), folder, StringComparison.Ordinal) ? Path.GetFileName(path) : path;
-    }
-
-    private string PathOf(string target)
-    {
-        if (Uri.TryCreate(target, UriKind.Absolute, out var uri) && uri.IsFile) return uri.LocalPath;
-        if (Path.IsPathRooted(target)) return target;
-        var folder = workspace.Active?.Path is { Length: > 0 } document ? Path.GetDirectoryName(document) : null;
-        return folder is null ? Path.GetFullPath(target) : Path.GetFullPath(Path.Combine(folder, target));
     }
 }

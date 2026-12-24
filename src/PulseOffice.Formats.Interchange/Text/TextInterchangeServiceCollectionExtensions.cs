@@ -17,6 +17,7 @@ public static class TextInterchangeServiceCollectionExtensions
         services.TryAddSingleton<PulseOffice.Documents.Editing.IListThreads, PulseOffice.Documents.Editing.ListThreads>();
         services.TryAddSingleton<ImageHeader>();
         services.TryAddSingleton<ICodePages, CodePages>();
+        services.TryAddSingleton<ITextEncodingFit, TextEncodingFit>();
         services.TryAddSingleton<ITextEncodingDetector, TextEncodingDetector>();
         services.TryAddSingleton<IParagraphSemantics, ParagraphSemantics>();
         services.TryAddSingleton<IHtmlTokenizer, HtmlTokenizer>();
@@ -37,7 +38,7 @@ public static class TextInterchangeServiceCollectionExtensions
         services.TryAddSingleton<PulseOffice.Formats.Interchange.Text.Epub.IEpubPackageWriter, PulseOffice.Formats.Interchange.Text.Epub.EpubPackageWriter>();
         services.AddSingleton<ITextDocumentWriter, PulseOffice.Formats.Interchange.Text.Epub.EpubDocumentWriter>();
         services.AddSingleton<ITextDocumentReader, PlainTextReader>();
-        services.AddSingleton<ITextDocumentWriter>(provider => new PlainTextWriter(provider.GetRequiredService<IParagraphSemantics>()));
+        services.AddSingleton<ITextDocumentWriter>(provider => new PlainTextWriter(provider.GetRequiredService<IParagraphSemantics>(), provider.GetRequiredService<ITextEncodingFit>()));
         return services;
     }
 }

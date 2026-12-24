@@ -56,11 +56,17 @@ public sealed class FileTypeNames(ITextCatalog texts) : IFileTypeNames
 
 public sealed class LocalizedFileDialogService(IFileDialogService inner, IFileTypeNames names) : IFileDialogService
 {
-    public Task<ChosenFile?> OpenFileAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
-        inner.OpenFileAsync(title, Localized(filters), ct);
+    public async Task<ChosenFile?> OpenFileAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default)
+    {
+        var shown = Localized(filters);
+        return Original(await inner.OpenFileAsync(title, shown, ct).ConfigureAwait(true), filters, shown);
+    }
 
-    public Task<ChosenFile?> OpenFileInAsync(string title, IReadOnlyList<FileFilter> filters, string startFolder, CancellationToken ct = default) =>
-        inner.OpenFileInAsync(title, Localized(filters), startFolder, ct);
+    public async Task<ChosenFile?> OpenFileInAsync(string title, IReadOnlyList<FileFilter> filters, string startFolder, CancellationToken ct = default)
+    {
+        var shown = Localized(filters);
+        return Original(await inner.OpenFileInAsync(title, shown, startFolder, ct).ConfigureAwait(true), filters, shown);
+    }
 
     public Task<IReadOnlyList<ChosenFile>> OpenFilesAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
         inner.OpenFilesAsync(title, Localized(filters), ct);
@@ -72,4 +78,12 @@ public sealed class LocalizedFileDialogService(IFileDialogService inner, IFileTy
         inner.SaveFileAsync(request with { Filters = Localized(request.Filters) }, ct);
 
     private FileFilter[] Localized(IReadOnlyList<FileFilter> filters) => [.. filters.Select(names.Localize)];
+
+    private ChosenFile? Original(ChosenFile? chosen, IReadOnlyList<FileFilter> filters, FileFilter[] shown)
+    {
+        if (chosen?.Filter is not { } filter) return chosen;
+        var index = Array.FindIndex(shown, candidate => ReferenceEquals(candidate, filter));
+        if (index < 0) index = Array.FindIndex(shown, candidate => string.Equals(candidate.Name, filter.Name, StringComparison.Ordinal));
+        return chosen with { Filter = index >= 0 ? filters[index] : filter };
+    }
 }

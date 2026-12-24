@@ -779,6 +779,31 @@ public sealed class DeckFacadeContractTests
             Assert.Throws<PulseOffice.Scripting.ScriptPermissionException>(() => f.Facade.InsertMedia(2, path));
             Assert.Throws<ArgumentException>(() => f.Reading(() => f.Facade.InsertMedia(2, f.File("x.png", [1]))));
         },
+        ["InsertTable"] = f =>
+        {
+            var shape = f.Facade.InsertTable(2, 3, 4);
+            var table = (PulseOffice.Document.Embedding.DataTableObject)((ObjectElement)f.Deck.Slides[1].InZOrder().ElementAt(shape - 1)).Content;
+            Assert.Equal((2, 4), (table.Snapshot.Rows.Count, table.Snapshot.Columns.Count));
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Facade.InsertTable(2, 0, 4));
+            f.ReadOnly(() => f.Facade.InsertTable(2, 2, 2));
+        },
+        ["AddTextBox"] = f =>
+        {
+            var shape = f.Facade.AddTextBox(2, "uno\ndue", 1, 2, 8, 2);
+            var box = (TextElement)f.Deck.Slides[1].InZOrder().ElementAt(shape - 1);
+            Assert.Equal("uno\ndue", box.Text.PlainText);
+            Assert.Equal(PulseOffice.Foundation.Units.Twip.FromCentimeters(2), box.Bounds.Top);
+            Assert.Throws<ArgumentOutOfRangeException>(() => f.Facade.AddTextBox(2, "x", 1, 1, 0, 1));
+            f.ReadOnly(() => f.Facade.AddTextBox(2, "x", 1, 1, 1, 1));
+        },
+        ["AddShape"] = f =>
+        {
+            var shape = f.Facade.AddShape(2, "Ellipse", 1, 1, 4, 3);
+            var drawn = (PulseOffice.Drawing.Shapes.ShapeObject)((ObjectElement)f.Deck.Slides[1].InZOrder().ElementAt(shape - 1)).Content;
+            Assert.Equal(PulseOffice.Drawing.Shapes.ShapeKind.Ellipse, drawn.Shape);
+            Assert.Throws<ArgumentException>(() => f.Facade.AddShape(2, "Blob", 1, 1, 4, 3));
+            f.ReadOnly(() => f.Facade.AddShape(2, "Rectangle", 1, 1, 4, 3));
+        },
     };
 
     private static int Film(Fixture f)

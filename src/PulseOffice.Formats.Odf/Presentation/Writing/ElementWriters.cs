@@ -123,11 +123,17 @@ internal abstract class OdpObjectWriter<TContent>(OdfAltTextMapper altText) : Od
 internal sealed class ChartObjectWriter(OdfDeckChartMapper charts, OdfAltTextMapper altText)
     : OdpObjectWriter<PulseOffice.Charts.ChartDefinition>(altText)
 {
-    protected override XElement Build(ObjectElement element, PulseOffice.Charts.ChartDefinition chart, OdpWriteSession session) =>
-        charts.BuildFrame(element, session.AddDocument("Object",
+    private readonly OdfChartFrameStyle _frameStyle = new();
+
+    protected override XElement Build(ObjectElement element, PulseOffice.Charts.ChartDefinition chart, OdpWriteSession session)
+    {
+        var style = session.NextStyle("gr");
+        session.AddStyle(_frameStyle.Declaration(style));
+        return charts.BuildFrame(element, session.AddDocument("Object",
             charts.BuildDocument(chart, Themed(chart.InlineData ?? PulseOffice.Charts.ChartData.Empty, element, session),
                 new PulseOffice.Foundation.Units.DocumentSize(element.Bounds.Width, element.Bounds.Height), session.Culture),
-            "application/vnd.oasis.opendocument.chart"));
+            "application/vnd.oasis.opendocument.chart"), style);
+    }
 
     private PulseOffice.Charts.ChartData Themed(PulseOffice.Charts.ChartData data, ObjectElement element, OdpWriteSession session)
     {
@@ -321,8 +327,18 @@ internal sealed class OdpVectorFrame(OdfDeckShapeMapper shapes) : OdpXml
 internal sealed class PackagedObjectWriter(OdfDeckShapeMapper shapes, OdfUnits units, OdfAltTextMapper altText)
     : OdpObjectWriter<PackagedObject>(altText)
 {
+    private readonly OdfEmbeddedDocuments _documents = new();
+
     protected override XElement Build(ObjectElement element, PackagedObject packaged, OdpWriteSession session)
     {
+        if (_documents.Embeds(packaged) && _documents.Unpacked(packaged.Data) is { } parts)
+        {
+            var href = session.AddDocument("Object", parts.Content, parts.MediaType, parts.Files);
+            var replacementPath = packaged.Replacement is { Length: > 0 } shown
+                ? session.AddOwnMedia($"ObjectReplacements/{href[2..]}.png", shown.ToArray(), "image/png")
+                : null;
+            return shapes.BuildEmbeddedDocument(element, packaged, href, replacementPath);
+        }
         var path = session.AddOwnMedia($"Objects/{units.FileSafe(element.Id)}/{units.PackageFileName(packaged.FileName)}", packaged.Data.ToArray(), packaged.MediaType);
         var replacement = packaged.Replacement is { Length: > 0 } picture
             ? session.AddOwnMedia($"ObjectReplacements/{units.FileSafe(element.Id)}.png", picture.ToArray(), "image/png")

@@ -231,6 +231,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<StyleCatalog.IFolioStyleDialogs, StyleCatalog.FolioStyleDialogs>();
         services.AddSingleton<StyleCatalog.IFolioStyleActions, StyleCatalog.FolioStyleActions>();
         services.AddSingleton<StyleCatalog.FolioStylesSource>();
+        services.AddSingleton<IFolioTemplateStyles, FolioTemplateStyles>();
         services.AddSingleton<FolioStyleCommands>();
         services.AddSingleton<FolioSectionCommands>();
         services.AddSingleton<FolioReviewCommands>();

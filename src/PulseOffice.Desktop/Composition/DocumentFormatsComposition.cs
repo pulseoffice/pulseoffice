@@ -75,12 +75,14 @@ internal static class DocumentFormatsComposition
                     provider.GetRequiredService<PulseOffice.Foundation.Text.IDelimitedText>())));
         services.AddSingleton<ISpreadsheetWriter>(provider =>
             new PulseOffice.Formats.Interchange.CsvSpreadsheetWriter(
-                provider.GetRequiredService<PulseOffice.Foundation.Text.IDelimitedText>()));
+                provider.GetRequiredService<PulseOffice.Foundation.Text.IDelimitedText>(),
+                fit: provider.GetRequiredService<PulseOffice.Formats.Interchange.Text.Plain.ITextEncodingFit>()));
         services.AddSingleton<ISpreadsheetWriter>(provider =>
             new PulseOffice.Formats.Interchange.CsvSpreadsheetWriter(
                 provider.GetRequiredService<PulseOffice.Foundation.Text.IDelimitedText>(),
                 PulseOffice.Formats.Interchange.CsvOptions.Default with { Delimiter = PulseOffice.Foundation.Text.DelimitedFormat.Tab },
-                PulseOffice.Formats.Interchange.CsvFormats.Text));
+                PulseOffice.Formats.Interchange.CsvFormats.Text,
+                provider.GetRequiredService<PulseOffice.Formats.Interchange.Text.Plain.ITextEncodingFit>()));
         services.AddSingleton<ISpreadsheetFormatRegistry, SpreadsheetFormatRegistry>();
 
         services.AddSingleton<PulseOffice.UI.Controls.Services.IFileTypeNames, PulseOffice.UI.Controls.Services.FileTypeNames>();
@@ -117,7 +119,8 @@ internal static class DocumentFormatsComposition
                                 StartFolders(s.GetRequiredService<PulseOffice.Settings.IUserDataPaths>())),
                             s.GetRequiredService<IPortalFileChooser>(), new PortalRequestNaming(),
                             () => s.GetRequiredService<IShellWindowHost>().Focused as ShellWindow ?? s.GetRequiredService<ShellWindow>(),
-                            s.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PulseOffice.UI.Controls.Services.PortalFileDialogService>>()),
+                            s.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PulseOffice.UI.Controls.Services.PortalFileDialogService>>(),
+                            s.GetRequiredService<PulseOffice.Localization.ITextCatalog>()),
                         s.GetRequiredService<PulseOffice.UI.Controls.Services.IInterfaceLock>()),
                     s.GetRequiredService<ISaveTargetResolver>(),
                     s.GetRequiredService<ISaveTargetPrompt>(),

@@ -96,6 +96,8 @@ public sealed class TextDocument : IFormDocument, IFontDocument, IMacroDocument,
 
     public string? FileName { get; set; }
 
+    public TextFileEncoding? TextEncoding { get; set; }
+
     public bool IsMaster { get; set; }
 
     public PulseOffice.Documents.Protection.MarkProtection Marks { get; set; } = PulseOffice.Documents.Protection.MarkProtection.None;
@@ -138,6 +140,7 @@ public sealed class TextDocument : IFormDocument, IFontDocument, IMacroDocument,
             MergeSelection = MergeSelection,
             Fonts = Fonts,
             FileName = FileName,
+            TextEncoding = TextEncoding,
             IsMaster = IsMaster,
             Marks = Marks,
             LineNumbering = LineNumbering,

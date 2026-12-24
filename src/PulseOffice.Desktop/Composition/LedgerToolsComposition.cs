@@ -73,6 +73,8 @@ internal static class LedgerToolsComposition
         services.AddSingleton<PulseOffice.Sheets.UI.ExternalData.IExternalDataService, PulseOffice.Sheets.UI.ExternalData.ExternalDataService>();
         services.AddSingleton<PulseOffice.Sheets.UI.ExternalData.IExternalLinkSchedule, PulseOffice.Sheets.UI.ExternalData.ExternalLinkSchedule>();
         services.AddSingleton<PulseOffice.Sheets.UI.ExternalData.ExternalLinkAutoRefresh>();
+        services.AddSingleton<PulseOffice.Sheets.UI.IWorkbookLinkRefresh, PulseOffice.Sheets.UI.LedgerWorkbookLinkRefresh>();
+        services.AddSingleton<PulseOffice.Sheets.UI.LedgerWorkbookLinkWatcher>();
         services.AddSingleton<PulseOffice.Data.UI.ITabularSnapshots, PulseOffice.Data.UI.TabularSnapshots>();
         services.AddSingleton<PulseOffice.Data.UI.ITableCellTextStyles, PulseOffice.Data.UI.TableCellTextStyles>();
         services.AddSingleton<PulseOffice.Data.UI.ITableCellBox, PulseOffice.Data.UI.TableCellBox>();
@@ -86,6 +88,8 @@ internal static class LedgerToolsComposition
         services.AddSingleton<LedgerDatabaseRangeCommands>();
         services.AddSingleton<LedgerTableResizeCommands>();
         services.AddSingleton<LedgerTableInsertCommands>();
+        services.AddSingleton<LedgerTableDesignCommands>();
+        services.AddSingleton<ILedgerTableDesign, LedgerTableDesign>();
         services.AddSingleton<ILedgerTableLooks, LedgerTableLooks>();
         services.AddSingleton<LedgerObjectCommands>();
         services.AddSingleton<ILedgerPlaceNavigation, LedgerPlaceNavigation>();
@@ -164,6 +168,7 @@ internal static class LedgerToolsComposition
         services.AddSingleton<PulseOffice.Sheets.UI.INameLabelPrompt, PulseOffice.Sheets.UI.NameLabelPrompt>();
         services.AddSingleton<ITableRenaming, TableRenaming>();
         services.AddSingleton<ITableResize, TableResize>();
+        services.AddSingleton<ITableTotals, TableTotals>();
         services.AddSingleton<IDefinedNameRenaming, DefinedNameRenaming>();
         services.AddSingleton<PulseOffice.Document.Embedding.ITableStructure, PulseOffice.Document.Embedding.TableStructure>();
         services.AddSingleton<PulseOffice.Document.Embedding.ITableCellMerging, PulseOffice.Document.Embedding.TableCellMerging>();

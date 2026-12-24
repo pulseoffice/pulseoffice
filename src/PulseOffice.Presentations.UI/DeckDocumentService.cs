@@ -64,9 +64,17 @@ public sealed class DeckDocumentService(
             Status.Report(Texts["links.notLoaded"], NotificationSeverity.Info);
     }
 
-    protected override void Stamp(Presentation model, string fileName)
+    protected override Action Stamp(Presentation model, string fileName)
     {
+        var previousName = model.FileName;
+        var previousProperties = new PulseOffice.Document.Metadata.DocumentProperties();
+        previousProperties.CopyFrom(model.Properties);
         model.FileName = fileName;
         model.Properties.MarkSaved("PulseOffice", Identity.Name);
+        return () =>
+        {
+            model.Properties.CopyFrom(previousProperties);
+            model.FileName = previousName;
+        };
     }
 }

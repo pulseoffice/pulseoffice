@@ -68,7 +68,7 @@ public sealed class EpubDocumentWriter(IHtmlPageRenderer pages, IHtmlFidelity fi
             var images = new EpubImageSink();
             var page = pages.Render(document, HtmlFlavor.Strict, images);
             var properties = document.Properties;
-            var title = properties.Title is { Length: > 0 } named ? named : page.Headings.FirstOrDefault()?.Text ?? "Document";
+            var title = properties.Title is { Length: > 0 } named ? named : page.Headings.FirstOrDefault()?.Text ?? (Path.GetFileNameWithoutExtension(document.FileName) is { Length: > 0 } stem ? stem : "Document");
             var book = new EpubBook(
                 "urn:uuid:" + Guid.NewGuid().ToString("D", CultureInfo.InvariantCulture),
                 title,

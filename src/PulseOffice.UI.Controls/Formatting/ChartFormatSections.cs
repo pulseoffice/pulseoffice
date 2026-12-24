@@ -15,8 +15,11 @@ public sealed class ChartFormatSections(
     ChartRenderer? renderer = null,
     IChartPartFocus? focus = null,
     IChartTypeTiles? tiles = null,
-    IChartTypeTitles? typeTitles = null) : IFormatSectionProvider
+    IChartTypeTitles? typeTitles = null,
+    IChartLooks? looks = null) : IFormatSectionProvider
 {
+    private readonly IChartLooks _looks = looks ?? new ChartLooks();
+
     private static readonly LegendPosition[] LegendPositions =
     [
         LegendPosition.None, LegendPosition.Right, LegendPosition.Left, LegendPosition.Top, LegendPosition.Bottom,
@@ -36,6 +39,7 @@ public sealed class ChartFormatSections(
         if (target is not IChartFormatTarget { ChartSource: { } source } chartTarget || target.Content is not ChartDefinition) yield break;
         var binding = new ChartBinding(chartTarget, source, mapper);
         yield return new FormatSection(ChartPartFocus.TypeSection, () => TypeSection(binding));
+        yield return new FormatSection("chartDesign", () => DesignSection(binding));
         yield return new FormatSection("chartTitles", () => TitlesSection(binding));
         yield return new FormatSection("chartLegend", () => LegendSection(binding));
         yield return new FormatSection("chartAxes", () => AxesSection(binding));
@@ -206,7 +210,7 @@ public sealed class ChartFormatSections(
     {
         var fields = Fields(binding);
         var settings = binding.Settings;
-        var series = new ChartSeriesFormatEditor(fields, settings.SeriesFormats, binding.SeriesNames());
+        var series = new ChartSeriesFormatEditor(fields, settings.SeriesFormats, binding.SeriesNames(), settings.SeriesColors);
         var chart = binding.Chart?.Id;
         if (focus?.Series is { } pointed) series.Choose(pointed);
         else if (_shownSeries is { } kept && kept.Chart == chart) series.Choose(kept.Series);
@@ -215,7 +219,7 @@ public sealed class ChartFormatSections(
         series.Changed += (_, _) =>
         {
             _shownSeries = (chart, series.Shown);
-            binding.Change($"series.{series.Shown}", current => current with { SeriesFormats = series.Formats });
+            binding.Change($"series.{series.Shown}", current => current with { SeriesFormats = series.Formats, SeriesColors = series.Colours });
         };
         var split = new ChartPieSplitEditor(fields, settings.PieSplit) { IsEnabled = settings.Type is ChartType.PieOfPie or ChartType.BarOfPie };
         split.Changed += (_, _) => binding.Change("pieSplit", current => current with { PieSplit = split.Split });
@@ -223,6 +227,43 @@ public sealed class ChartFormatSections(
         stack.Children.Add(series);
         stack.Children.Add(Caption("chart.pieSplit"));
         stack.Children.Add(split);
+        return stack;
+    }
+
+    private Control DesignSection(ChartBinding binding)
+    {
+        var fields = Fields(binding);
+        var count = binding.SeriesNames().Count;
+        var ready = false;
+        ComboBox? scheme = null;
+        scheme = fields.Choice("chart.colourScheme", _looks.Schemes.Select(item => $"chart.colourScheme.{item.Key}"), () =>
+        {
+            if (!ready || scheme is not { SelectedIndex: >= 0 and var index } || index >= _looks.Schemes.Count) return;
+            binding.Change("colourScheme", current => _looks.Coloured(current, _looks.Schemes[index], count));
+        });
+        scheme.SelectedIndex = -1;
+        scheme.PlaceholderText = texts["chart.colourScheme.choose"];
+        ComboBox? style = null;
+        style = fields.Choice("chart.style", _looks.Styles.Select(item => $"chart.style.{item.Key}"), () =>
+        {
+            if (!ready || style is not { SelectedIndex: >= 0 and var index } || index >= _looks.Styles.Count) return;
+            binding.Change("style", current => _looks.Styled(current, _looks.Styles[index], count));
+        });
+        style.SelectedIndex = -1;
+        style.PlaceholderText = texts["chart.style.choose"];
+        var chart = binding.Chart;
+        var switcher = new Button
+        {
+            Content = texts["chart.switchRowColumn"],
+            IsEnabled = chart is { HasSeriesSources: false, IsPivotChart: false },
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+        };
+        switcher.Click += (_, _) => binding.Change("switchRowColumn", _looks.Switched);
+        ready = true;
+        var stack = Stack();
+        stack.Children.Add(fields.Field("chart.colourScheme", scheme));
+        stack.Children.Add(fields.Field("chart.style", style));
+        stack.Children.Add(switcher);
         return stack;
     }
 

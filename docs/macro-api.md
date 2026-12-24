@@ -1974,6 +1974,30 @@ The open presentation: slides, titles, text and notes. Slides are counted from 1
   - `path`: Absolute path of an audio or video file (mp3, wav, ogg, m4a, aac, flac, mp4, mov, m4v, webm, avi, mkv)
   - Example: `deck.InsertMedia(slide, path)`
 
+- `InsertTable(slide, rows, columns): number`: Inserts an empty table with the given rows and columns in a free area of the slide and returns its shape number.
+  - `slide`: The slide number, starting from 1.
+  - `rows`: How many rows or columns
+  - `columns`: How many rows or columns
+  - Example: `deck.InsertTable(slide, rows, columns)`
+
+- `AddTextBox(slide, text, leftCm, topCm, widthCm, heightCm): number`: Adds a text box with the given text at the given position and size in centimetres and returns its shape number.
+  - `slide`: The slide number, starting from 1.
+  - `text`: Text of the shape; lines separated by line breaks
+  - `leftCm`: A length in centimetres
+  - `topCm`: A length in centimetres
+  - `widthCm`: A length in centimetres
+  - `heightCm`: A length in centimetres
+  - Example: `deck.AddTextBox(slide, text, leftCm, topCm, widthCm, heightCm)`
+
+- `AddShape(slide, kind, leftCm, topCm, widthCm, heightCm): number`: Adds a drawn shape of the given type at the given position and size in centimetres and returns its shape number.
+  - `slide`: The slide number, starting from 1.
+  - `kind`: Shape type: Rectangle, Ellipse, Arrow, Star…
+  - `leftCm`: A length in centimetres
+  - `topCm`: A length in centimetres
+  - `widthCm`: A length in centimetres
+  - `heightCm`: A length in centimetres
+  - Example: `deck.AddShape(slide, kind, leftCm, topCm, widthCm, heightCm)`
+
 #### Diagnostic
 
 - `SlideInfo(slide): string` (reads): Returns JSON: name, layout, master, hidden state, section and counts of shapes, animations and comments.

@@ -40,6 +40,13 @@ public sealed class DataIcons() : DictionaryIconCatalog(Shapes)
         ("ledger.insert.table", "M4 5h16v14H4z M4 10h16 M4 15h16 M10 5v14 M15 5v14"),
         ("ledger.database.define", "M12 3c4 0 7 1.3 7 3s-3 3-7 3-7-1.3-7-3 3-3 7-3z M5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6 M9 13h6"),
         ("ledger.database.rename", "M4 5h16v14H4z M4 10h16 M10 5v14 M13 17l6-6 2 2-6 6h-2z"),
+        ("ledger.table.style", "M4 5h16v14H4z M4 9h16 M4 13h16 M4 17h16"),
+        ("ledger.table.totalsRow", "M4 5h16v14H4z M4 15h16 M7 17h4"),
+        ("ledger.table.bandedRows", "M4 5h16v14H4z M4 9h16v3H4z M4 15h16"),
+        ("ledger.table.bandedColumns", "M4 5h16v14H4z M8 5v14h3V5"),
+        ("ledger.table.firstColumn", "M4 5h16v14H4z M4 5h4v14H4z"),
+        ("ledger.table.lastColumn", "M4 5h16v14H4z M16 5h4v14h-4z"),
+        ("ledger.table.convertToRange", "M4 5h16v14H4z M4 10h16 M9 5v14 M14 14l6 6"),
         ("ledger.database.resize", "M4 5h11v11H4z M4 10h11 M9 5v11 M15 16l5 5 M20 16v5h-5"),
         ("ledger.database.refresh", "M20 11a8 8 0 1 0-2.3 5.7 M20 5v6h-6"),
     ];

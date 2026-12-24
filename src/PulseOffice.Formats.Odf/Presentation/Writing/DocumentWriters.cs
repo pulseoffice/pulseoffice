@@ -260,7 +260,11 @@ internal sealed class OdpPackageWriter
         package.WriteXml("meta.xml", new OdfMetaMapper().Build(session.Deck.Properties));
 
         foreach (var entry in session.Media) package.WriteBytes(entry.Path, entry.Data);
-        foreach (var document in session.Documents) package.WriteXml($"{document.Folder}/content.xml", document.Document);
+        foreach (var document in session.Documents)
+        {
+            package.WriteXml($"{document.Folder}/content.xml", document.Document);
+            foreach (var file in document.Files) package.WriteBytes($"{document.Folder}/{file.Path}", file.Data);
+        }
 
         var manifest = new List<(string, string)> { ("content.xml", "text/xml"), ("styles.xml", "text/xml"), ("meta.xml", "text/xml") };
         manifest.AddRange(session.Media.Select(entry => (entry.Path, entry.MediaType)));
@@ -268,6 +272,7 @@ internal sealed class OdpPackageWriter
         {
             manifest.Add(($"{document.Folder}/", document.MediaType));
             manifest.Add(($"{document.Folder}/content.xml", "text/xml"));
+            manifest.AddRange(document.Files.Select(file => ($"{document.Folder}/{file.Path}", file.MediaType)));
         }
         manifest.AddRange(new OdfFontFaceWriter().WriteAll(package, session.FontFiles, session.Deck.Fonts));
         manifest.AddRange(new OdfVersionMapper().Write(package, session.Deck.Versions, OdfPackage.MimeTypes.Presentation));

@@ -109,11 +109,23 @@ public sealed record ChartSeriesFormat
 
     public ChartPointFormats Points { get; init; } = ChartPointFormats.None;
 
+    public ChartLabelCells? LabelCells { get; init; }
+
     public ChartPointFormat Point(int index) => Points.At(index);
 
     public ChartSeriesFormat WithPoint(ChartPointFormat point) => this with { Points = Points.With(point) };
 
     public bool IsPlain => this == Plain;
+}
+
+public sealed record ChartLabelCells(string? Reference, IReadOnlyList<string> Texts)
+{
+    public string? At(int index) => index >= 0 && index < Texts.Count && Texts[index].Length > 0 ? Texts[index] : null;
+
+    public bool Equals(ChartLabelCells? other) =>
+        other is not null && string.Equals(Reference, other.Reference, StringComparison.Ordinal) && Texts.SequenceEqual(other.Texts);
+
+    public override int GetHashCode() => HashCode.Combine(Reference, Texts.Count);
 }
 
 public sealed record ChartPointFormat(int Index)
@@ -162,6 +174,8 @@ public sealed record ChartDataLabelOptions
 
     public bool ShowPercent { get; init; }
 
+    public bool ShowCellRange { get; init; }
+
     public string? NumberFormat { get; init; }
 
     public DataLabelPlacement Placement { get; init; }
@@ -172,7 +186,7 @@ public sealed record ChartDataLabelOptions
 
     public string EffectiveSeparator => Separator ?? DefaultSeparator;
 
-    public int PartCount => (ShowValue ? 1 : 0) + (ShowCategory ? 1 : 0) + (ShowSeriesName ? 1 : 0) + (ShowPercent ? 1 : 0);
+    public int PartCount => (ShowCellRange ? 1 : 0) + (ShowValue ? 1 : 0) + (ShowCategory ? 1 : 0) + (ShowSeriesName ? 1 : 0) + (ShowPercent ? 1 : 0);
 
     public bool IsValuesOnly => this == ValuesOnly;
 }

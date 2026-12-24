@@ -66,7 +66,8 @@ public sealed class OdtWriter : ITextDocumentWriter
             drawings,
             new OdtStylesWriter(new OdtTextGrid(measure), characters, paragraphCodec, frames, columns, measure, names, new OdtNumberFormats(), vocabulary, borders, new OdtWatermarks(measure, new OdfFontworkText(new OdfParagraphText())), changeWriter, new OdfListPictures(measure, new OdfImageTypes())),
             changeWriter,
-            new PulseOffice.Documents.Editing.StoryCatalog(new PulseOffice.Documents.Blocks.BlockTree()));
+            new PulseOffice.Documents.Editing.StoryCatalog(new PulseOffice.Documents.Blocks.BlockTree()),
+            new OdtPageColumnSections());
     }
 
     public TextDocumentFormat Format { get; }
@@ -180,13 +181,16 @@ internal sealed class OdtDocumentWriter(
     OdtDrawingWriter drawings,
     OdtStylesWriter styles,
     OdtChangeWriter changes,
-    PulseOffice.Documents.Editing.IStoryCatalog stories) : OdtXml
+    PulseOffice.Documents.Editing.IStoryCatalog stories,
+    OdtPageColumnSections pageColumns) : OdtXml
 {
     private static readonly XNamespace Config = "urn:oasis:names:tc:opendocument:xmlns:config:1.0";
 
     public void Write(OdfPackage package, TextDocument document, string mimeType)
     {
-        var session = new OdtWriteSession(document);
+        var projection = pageColumns.Project(document);
+        document = projection.Document;
+        var session = new OdtWriteSession(document) { PageColumnSections = projection.Sections };
         var text = new XElement(Office + "text");
         if (document.IsMaster || mimeType == OdtMimeTypes.TextMaster) text.Add(new XAttribute(Text + "global", "true"));
         text.Add(new XAttribute(Pt + "initial-page-style", document.InitialPageStyle));
@@ -275,6 +279,11 @@ internal sealed class OdtDocumentWriter(
             package.WriteXml($"{subdocument.Folder}/content.xml", subdocument.Document);
             manifest.Add(($"{subdocument.Folder}/", subdocument.MediaType));
             manifest.Add(($"{subdocument.Folder}/content.xml", "text/xml"));
+            foreach (var file in subdocument.Files)
+            {
+                package.WriteBytes($"{subdocument.Folder}/{file.Path}", file.Data);
+                manifest.Add(($"{subdocument.Folder}/{file.Path}", file.MediaType));
+            }
         }
         foreach (var file in fontFiles)
         {

@@ -6,23 +6,27 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.DataDialogs;
 
-public enum WorkbookLinkAction { Update, ChangeSource, Break }
+public enum WorkbookLinkAction { Update, UpdateAll, ChangeSource, Break }
 
 public sealed record WorkbookLinkChoice(WorkbookLinkAction Action, string Target, string? Replacement = null);
 
 public sealed class WorkbookLinksView : LedgerDialogView
 {
     private readonly IReadOnlyList<ExternalBookUse> _uses;
+    private readonly Func<ExternalBookUse, string>? _state;
     private WorkbookLinkChoice? _choice;
 
-    public WorkbookLinksView(LedgerDialogKit kit, IReadOnlyList<ExternalBookUse> uses, Func<CancellationToken, Task<string?>>? browse = null)
+    public WorkbookLinksView(LedgerDialogKit kit, IReadOnlyList<ExternalBookUse> uses, Func<CancellationToken, Task<string?>>? browse = null, Func<ExternalBookUse, string>? state = null)
         : base(kit, "workbookLinks.explanation")
     {
         _uses = uses ?? throw new ArgumentNullException(nameof(uses));
+        _state = state;
         List = new ListBox { MaxHeight = 200, ItemsSource = uses.Select(Describe).ToList(), SelectedIndex = uses.Count > 0 ? 0 : -1 };
         Source = new TextBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         ChangeButton = new Button { Content = kit["workbookLinks.changeSource"] };
         BreakButton = new Button { Content = kit["workbookLinks.break"] };
+        UpdateAllButton = new Button { Content = kit["workbookLinks.updateAll"], IsEnabled = uses.Count > 0 };
+        UpdateAllButton.Click += (_, _) => Complete(_choice = new WorkbookLinkChoice(WorkbookLinkAction.UpdateAll, string.Empty));
         BrowseButton = new Button { Content = kit["workbookLinks.browse"], IsVisible = browse is not null };
         BrowseButton.Click += async (_, _) =>
         {
@@ -35,6 +39,7 @@ public sealed class WorkbookLinksView : LedgerDialogView
 
         var links = Layout.AddSection(kit["workbookLinks.section.links"]);
         links.Add(null, uses.Count == 0 ? kit.Note(kit["workbookLinks.none"]) : List, DialogRowKind.Wide);
+        links.Add(null, UpdateAllButton, DialogRowKind.Indented);
         var source = Layout.AddSection(kit["workbookLinks.section.source"]);
         var origin = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         origin.Children.Add(Source);
@@ -59,6 +64,8 @@ public sealed class WorkbookLinksView : LedgerDialogView
 
     public Button BrowseButton { get; }
 
+    public Button UpdateAllButton { get; }
+
     private string? Selected => List.SelectedIndex is var index and >= 0 && index < _uses.Count ? _uses[index].Target : null;
 
     protected override object? Result() => _choice ?? (Selected is { } target ? new WorkbookLinkChoice(WorkbookLinkAction.Update, target) : null);
@@ -72,7 +79,8 @@ public sealed class WorkbookLinksView : LedgerDialogView
     }
 
     private string Describe(ExternalBookUse use) =>
-        Kit.Texts.Format("workbookLinks.item", use.Target, string.Join(", ", use.Sheets), use.Formulas);
+        Kit.Texts.Format("workbookLinks.item", use.Target, string.Join(", ", use.Sheets), use.Formulas)
+        + (_state is null ? string.Empty : " — " + _state(use));
 
     private void Refresh()
     {

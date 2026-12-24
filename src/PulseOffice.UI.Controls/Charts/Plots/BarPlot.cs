@@ -61,8 +61,11 @@ public sealed class BarPlot : ChartPlotBase
         var scale = Primary(frame, data, false);
         var secondary = Secondary(frame, data, false);
         var categories = Categories(frame, data);
-        var columns = Enumerable.Range(0, data.Series.Count).Where(series => !frame.Definition.IsLineSeries(series, data.Series.Count)).ToList();
+        var columns = Enumerable.Range(0, data.Series.Count).Where(series => IsColumnSeries(frame.Definition, series, data.Series.Count)).ToList();
         var lines = Enumerable.Range(0, data.Series.Count).Where(series => frame.Definition.IsLineSeries(series, data.Series.Count));
+
+        foreach (var series in Enumerable.Range(0, data.Series.Count).Where(series => frame.Definition.IsAreaSeries(series, data.Series.Count)))
+            DrawArea(frame, data, categories, series, ScaleOf(frame, series, scale, secondary), Baseline(frame, series, ScaleOf(frame, series, scale, secondary), secondary));
 
         var order = PrimaryFirst(frame, columns);
         for (var index = 0; index < categories.Count; index++)
@@ -96,6 +99,24 @@ public sealed class BarPlot : ChartPlotBase
             for (var at = 0; at < points.Count; at++)
                 _strokes.Marker(frame.Context, PointBrush(frame.Definition, data, series, plotted[at]), format, points[at], 3);
         }
+    }
+
+    private bool IsColumnSeries(ChartDefinition definition, int series, int count) =>
+        !definition.IsLineSeries(series, count) && !definition.IsAreaSeries(series, count);
+
+    private void DrawArea(ChartFrame frame, ChartData data, CategoryScale categories, int series, PlotScale scale, double baseline)
+    {
+        var plotted = Enumerable.Range(0, categories.Count).Where(index => IsPlotted(data.Series[series], index)).ToList();
+        if (plotted.Count == 0) return;
+        var geometry = new StreamGeometry();
+        using (var sink = geometry.Open())
+        {
+            sink.BeginFigure(new Point(categories.Centre(plotted[0]), baseline), true);
+            foreach (var index in plotted) sink.LineTo(new Point(categories.Centre(index), scale.Position(Value(data.Series[series], index))));
+            sink.LineTo(new Point(categories.Centre(plotted[^1]), baseline));
+            sink.EndFigure(true);
+        }
+        frame.Context.DrawGeometry(Brush(data, series), null, geometry);
     }
 
     public override IReadOnlyList<ChartLegendItem> Legend(ChartDefinition definition, ChartData data)
@@ -222,7 +243,7 @@ public sealed class BarPlot : ChartPlotBase
         var categories = Categories(frame, data, horizontal);
         var combination = frame.Definition.Type == ChartType.ColumnLine;
         var columns = Enumerable.Range(0, data.Series.Count)
-            .Where(series => !combination || !frame.Definition.IsLineSeries(series, data.Series.Count)).ToList();
+            .Where(series => !combination || IsColumnSeries(frame.Definition, series, data.Series.Count)).ToList();
 
         for (var index = 0; index < categories.Count; index++)
         {

@@ -31,8 +31,10 @@ public sealed class PlainTextReader(ITextEncodingDetector detector, IDirectForma
                 buffer.Write(chunk, 0, read);
             }
 
-            var text = detector.Decode(buffer.ToArray()).Text;
+            var detected = detector.Decode(buffer.ToArray());
+            var text = detected.Text;
             var document = factory.Create();
+            document.TextEncoding = new TextFileEncoding(detected.Encoding, detected.HadByteOrderMark);
             var assembler = new TextDocumentAssembler(document, direct);
             var start = 0;
             for (var i = 0; i <= text.Length; i++)
@@ -63,8 +65,10 @@ public sealed class PlainTextReader(ITextEncodingDetector detector, IDirectForma
     }
 }
 
-public sealed class PlainTextWriter(IParagraphSemantics semantics, string? lineEnding = null) : ITextDocumentWriter
+public sealed class PlainTextWriter(IParagraphSemantics semantics, ITextEncodingFit fit, string? lineEnding = null) : ITextDocumentWriter
 {
+    private readonly TextFileEncoding _utf8 = new(new UTF8Encoding(false), false);
+
     private readonly string _lineEnding = lineEnding ?? Environment.NewLine;
     private readonly ListNumbering _numbering = new();
 
@@ -79,6 +83,11 @@ public sealed class PlainTextWriter(IParagraphSemantics semantics, string? lineE
         };
         if (document.Objects.All.Count > 0 || document.Notes.All.Count > 0 || document.Comments.All.Count > 0 || document.Changes.All.Count > 0)
             losses.Add(Diagnostic.Warning("TXT002", "Images, objects, notes, comments and tracked changes are not written to plain text."));
+        var encoding = EncodingOf(document).Encoding;
+        var unwritable = fit.Unwritable(encoding, [Rendered(document)]);
+        if (unwritable > 0)
+            losses.Add(Diagnostic.Warning("TXT003", $"Characters that {encoding.EncodingName}, the encoding the file was read with, cannot hold are written as '?' ({unwritable} in all).")
+                .With(unwritable.ToString(System.Globalization.CultureInfo.InvariantCulture), encoding.EncodingName));
         return new FidelityReport(losses);
     }
 
@@ -88,7 +97,8 @@ public sealed class PlainTextWriter(IParagraphSemantics semantics, string? lineE
         ArgumentNullException.ThrowIfNull(stream);
         try
         {
-            using var writer = new StreamWriter(stream, new UTF8Encoding(false), leaveOpen: true) { NewLine = _lineEnding };
+            var encoding = EncodingOf(document);
+            using var writer = new StreamWriter(stream, fit.ForWriting(encoding.Encoding, encoding.Preamble), leaveOpen: true) { NewLine = _lineEnding };
             Blocks(writer, document.Styles, document.Body, new ListThreadCounters(document.Styles), document.Language);
             writer.Flush();
             return OperationResult<bool>.Ok(true);
@@ -99,7 +109,16 @@ public sealed class PlainTextWriter(IParagraphSemantics semantics, string? lineE
         }
     }
 
-    private void Blocks(StreamWriter writer, StyleSheet sheet, BlockContainer container, ListThreadCounters counters, string? language)
+    private TextFileEncoding EncodingOf(TextDocument document) => document.TextEncoding ?? _utf8;
+
+    private string Rendered(TextDocument document)
+    {
+        using var text = new StringWriter { NewLine = _lineEnding };
+        Blocks(text, document.Styles, document.Body, new ListThreadCounters(document.Styles), document.Language);
+        return text.ToString();
+    }
+
+    private void Blocks(TextWriter writer, StyleSheet sheet, BlockContainer container, ListThreadCounters counters, string? language)
     {
         foreach (var block in container.Blocks)
         {

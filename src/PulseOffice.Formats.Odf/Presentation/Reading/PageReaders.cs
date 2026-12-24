@@ -131,7 +131,20 @@ internal sealed class ImageReader(OdfDeckShapeMapper shapes, OdfAltTextMapper al
         FramesWith(page, Draw + "image").Where(frame => frame.Element(Draw + "plugin") is null && frame.Element(Draw + "object-ole") is null && frame.Element(OdfPackage.Namespaces.Table + "table") is null);
 
     protected override ObjectElement? ReadOne(XElement node, string id, OdpReadContext context) =>
-        shapes.ReadImage(node, id, context.ReadBytes, context.Styles.Drawings);
+        node.Element(Draw + "object") is not null && shapes.ReadEmbeddedDocument(node, id, context.ReadBytes, context.ReadXml) is { } embedded
+            ? embedded
+            : shapes.ReadImage(node, id, context.ReadBytes, context.Styles.Drawings);
+}
+
+internal sealed class EmbeddedDocumentReader(OdfDeckShapeMapper shapes, OdfAltTextMapper altText) : OdpObjectReader(altText)
+{
+    protected override string Kind => "ole";
+
+    protected override IEnumerable<XElement> Candidates(XElement page) =>
+        FramesWith(page, Draw + "object").Where(frame => frame.Element(Draw + "image") is null);
+
+    protected override ObjectElement? ReadOne(XElement node, string id, OdpReadContext context) =>
+        shapes.ReadEmbeddedDocument(node, id, context.ReadBytes, context.ReadXml);
 }
 
 internal sealed class OleReader(OdfDeckShapeMapper shapes, OdfAltTextMapper altText) : OdpObjectReader(altText)

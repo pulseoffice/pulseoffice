@@ -148,7 +148,8 @@ internal static class SharedControlsComposition
             new PulseOffice.Presentations.UI.ObjectFormatting.DeckTableFormatServices(
                 provider.GetRequiredService<PulseOffice.Presentations.UI.IDeckTableCellLayout>(),
                 new PulseOffice.Document.Embedding.TableStructure(new PulseOffice.Document.Tables.TableSpans(), new PulseOffice.Document.Tables.ColumnWidths()),
-                new PulseOffice.Document.Tables.ColumnWidths()),
+                new PulseOffice.Document.Tables.ColumnWidths(),
+                provider.GetRequiredService<PulseOffice.Document.Embedding.ITableRowMeasure>()),
             provider.GetRequiredService<PulseOffice.Presentations.UI.IDeckMediaStarts>()));
         services.AddSingleton(provider => new PulseOffice.Sheets.UI.ObjectFormatting.LedgerFormatSource(
             provider.GetRequiredService<PulseOffice.Sheets.UI.IActiveSheetContext>(),

@@ -25,6 +25,8 @@ public abstract class DocumentStyle(string name)
 
     public bool Hidden { get; set { field = value; Touch(); } }
 
+    public bool QuickStyle { get; set { field = value; Touch(); } }
+
     public abstract StyleFamily Family { get; }
 
     internal StyleStamp? Stamp { get; private set; }
@@ -42,6 +44,7 @@ public abstract class DocumentStyle(string name)
         copy.ParentName = ParentName;
         copy.DisplayName = DisplayName;
         copy.Hidden = Hidden;
+        copy.QuickStyle = QuickStyle;
         return copy;
     }
 }
@@ -186,9 +189,11 @@ public sealed class ListStyle(string name, IReadOnlyList<ListLevel> levels) : Do
 
     public IReadOnlyList<ListLevel> Levels { get; set { field = value; Touch(); } } = levels;
 
+    public bool NumberingStyle { get; set { field = value; Touch(); } }
+
     public ListLevel Level(int level) => Levels.Count == 0 ? new ListLevel(NumberFormat.Arabic) : Levels[Math.Clamp(level, 0, Levels.Count - 1)];
 
-    public override DocumentStyle CloneAs(string name) => CopyCommon(new ListStyle(name, Levels));
+    public override DocumentStyle CloneAs(string name) => CopyCommon(new ListStyle(name, Levels) { NumberingStyle = NumberingStyle });
 }
 
 public sealed class HeaderFooterContent

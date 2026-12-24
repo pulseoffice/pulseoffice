@@ -57,7 +57,7 @@ public sealed class ChartFormatPanelTests
     {
         var keys = Sections().Sections(new Target(Chart)).Select(section => section.Key).ToArray();
 
-        Assert.Equal(["chartType", "chartTitles", "chartLegend", "chartAxes", "chartSeries", "chartLabels", "chartData"], keys);
+        Assert.Equal(["chartType", "chartDesign", "chartTitles", "chartLegend", "chartAxes", "chartSeries", "chartLabels", "chartData"], keys);
     }
 
     [Fact]

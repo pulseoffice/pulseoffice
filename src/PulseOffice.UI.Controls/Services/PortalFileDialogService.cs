@@ -5,7 +5,8 @@ using PulseOffice.Platform;
 namespace PulseOffice.UI.Controls.Services;
 
 public sealed class PortalFileDialogService(
-    IFileDialogService inner, IPortalFileChooser portal, PortalRequestNaming naming, Func<TopLevel?> window, ILogger<PortalFileDialogService> log) : IFileDialogService
+    IFileDialogService inner, IPortalFileChooser portal, PortalRequestNaming naming, Func<TopLevel?> window, ILogger<PortalFileDialogService> log,
+    PulseOffice.Localization.ITextCatalog texts) : IFileDialogService
 {
     private bool _failed;
 
@@ -16,7 +17,10 @@ public sealed class PortalFileDialogService(
         try
         {
             answer = await portal.OpenFileAsync(new PortalOpenRequest(Parent(), title,
-                [.. filters.Select(filter => new PortalFilter(filter.Name, naming.Patterns(filter)))], Multiple: false), ct).ConfigureAwait(true);
+                [.. filters.Select(filter => new PortalFilter(filter.Name, naming.Patterns(filter)))], Multiple: false)
+            {
+                ReadOnlyChoiceLabel = texts["dialog.open.readOnlyChoice"],
+            }, ct).ConfigureAwait(true);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -30,6 +34,7 @@ public sealed class PortalFileDialogService(
             OpenRead = _ => Task.FromResult<Stream>(File.OpenRead(path)),
             OpenWrite = _ => Task.FromResult<Stream>(File.Create(path)),
             ReadOnlyRequested = answer.ReadOnly,
+            Filter = filters.FirstOrDefault(filter => string.Equals(filter.Name, answer.FilterName, StringComparison.Ordinal)),
         };
     }
 

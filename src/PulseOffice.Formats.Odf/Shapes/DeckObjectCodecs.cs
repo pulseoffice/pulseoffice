@@ -414,6 +414,51 @@ internal sealed class DeckOleCodec : DeckObjectCodec
             ]),
             replacementHref is null ? null : Embedded(Draw + "image", replacementHref, new XAttribute(Draw + "mime-type", "image/png")));
 
+    private readonly OdfEmbeddedDocuments _documents = new();
+
+    public XElement BuildEmbedded(ObjectElement element, PackagedObject package, string href, string? replacementHref) =>
+        Placed(Draw + "frame", element,
+            Embedded(Draw + "object", href, [new XAttribute(Draw + "name", package.FileName), .. IconAttributes(package)]),
+            replacementHref is null ? null : Embedded(Draw + "image", replacementHref, new XAttribute(Draw + "mime-type", "image/png")));
+
+    public ObjectElement? ReadEmbedded(XElement frame, string id, Func<string, byte[]?> readBytes, Func<string, XDocument?> readXml)
+    {
+        if (frame.Element(Draw + "object") is not { } embedded || (string?)embedded.Attribute(Xlink + "href") is not { Length: > 0 } href) return null;
+        var folder = Hrefs.Normalize(href).TrimEnd('/');
+        if (folder.Length == 0 || _documents.MediaTypeOf(folder, readXml) is not { } mediaType) return null;
+        if (_documents.Packed(folder, mediaType, readBytes, readXml) is not { } data) return null;
+        var bounds = Bounds(frame);
+        var replacement = (string?)frame.Element(Draw + "image")?.Attribute(Xlink + "href") is { Length: > 0 } picture
+            ? readBytes(Hrefs.Normalize(picture))
+            : null;
+        return new ObjectElement
+        {
+            Id = id,
+            Bounds = bounds,
+            Content = new PackagedObject
+            {
+                Id = id,
+                Packaged = PackagedObjectKind.File,
+                Replacement = replacement is { Length: > 0 } && IsPng(replacement) ? replacement : null,
+                ShownAsIcon = (string?)embedded.Attribute(Media + "shown-as-icon") == "true",
+                FileName = (string?)embedded.Attribute(Draw + "name") is { Length: > 0 } name ? name : folder + Extension(mediaType),
+                MediaType = mediaType,
+                Data = data,
+                NaturalSize = new DocumentSize(bounds.Width, bounds.Height),
+            },
+        };
+    }
+
+    private bool IsPng(byte[] data) => data.Length > 8 && data[0] == 0x89 && data[1] == (byte)'P' && data[2] == (byte)'N' && data[3] == (byte)'G';
+
+    private string Extension(string mediaType) => mediaType switch
+    {
+        OdfPackage.MimeTypes.Spreadsheet => ".ods",
+        OdfPackage.MimeTypes.Text => ".odt",
+        OdfPackage.MimeTypes.Presentation => ".odp",
+        _ => ".odg",
+    };
+
     private static object[] IconAttributes(PackagedObject package) =>
         package.ShownAsIcon ? [new XAttribute(XNamespace.Xmlns + "pulsemedia", Media.NamespaceName), new XAttribute(Media + "shown-as-icon", "true")] : [];
 

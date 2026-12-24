@@ -32,9 +32,12 @@ public sealed class DocumentMacroGateTests
     {
         public int Asked { get; private set; }
 
-        public Task<bool> AskAsync(string macroName, SignatureStatus signature, CancellationToken ct)
+        public MacroRunOrigin? Origin { get; private set; }
+
+        public Task<bool> AskAsync(string macroName, SignatureStatus signature, MacroRunOrigin origin, CancellationToken ct)
         {
             Asked++;
+            Origin = origin;
             return Task.FromResult(answer);
         }
     }
@@ -134,5 +137,15 @@ public sealed class DocumentMacroGateTests
         var request = new CertificateRequest("CN=Macro author", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         var start = from ?? DateTimeOffset.Now.AddDays(-1);
         return request.CreateSelfSigned(start, start.AddYears(1));
+    }
+
+    [Fact]
+    public async Task Round406_a_macro_the_user_chose_is_asked_about_as_chosen_not_as_requested_by_the_document()
+    {
+        var (gate, prompt) = Gate("high", answer: true);
+
+        Assert.True(await gate.AllowAsync(new Document(), "Main", MacroRunOrigin.User, TestContext.Current.CancellationToken));
+        Assert.Equal(MacroRunOrigin.User, prompt.Origin);
+        Assert.NotEqual(_texts.Format("macro.consent.question", "Main"), _texts.Format("macro.consent.questionChosen", "Main"));
     }
 }

@@ -38,7 +38,8 @@ public sealed class DeckExchange(
     PulseOffice.UI.Controls.Objects.IRangePictures rangePictures,
     IRangeDigests digests,
     PulseOffice.Drawing.Assets.IImageExtents extents,
-    PulseOffice.Data.UI.ITableWordFit wordFit) : IExchangeParticipant
+    PulseOffice.Data.UI.ITableWordFit wordFit,
+    ITableScaling scaling) : IExchangeParticipant
 {
     private const int PasteOffset = 200;
     private const double FreeFontSize = 18;
@@ -135,10 +136,10 @@ public sealed class DeckExchange(
                 return PlaceForeign(target, slide, Elements(target.Deck, slide, content.Objects, aim));
             case ExchangePasteMode.Table when (package.Content as CellRangeContent ?? htmlTables.Grid(package)) is { } grid:
                 var table = wordFit.Widen(grids.Table(grid, target.Deck.NextId()), System.Globalization.CultureInfo.CurrentCulture);
-                return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(table, table.NaturalSize)], aim), 0, 0, []);
+                return PlaceTable(target, slide, table, aim);
             case ExchangePasteMode.LinkedTable when package.Content is CellRangeContent { Source: { } link } linkedGrid:
                 var linked = wordFit.Widen(grids.Table(linkedGrid, target.Deck.NextId()), System.Globalization.CultureInfo.CurrentCulture) with { RangeLink = link with { Digest = digests.Of(linkedGrid) } };
-                return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(linked, linked.NaturalSize)], aim), 0, 0, []);
+                return PlaceTable(target, slide, linked, aim);
             case ExchangePasteMode.LinkedPicture when package.Content is CellRangeContent { Source: { } origin }:
                 if (rangePictures.Take(package) is not { } drawn
                     || rangePictures.Create(target.Deck.NextId(), drawn, origin with { Digest = digests.Of(drawn) }) is not { } shown) return false;
@@ -191,6 +192,27 @@ public sealed class DeckExchange(
             new Twip(Math.Clamp(aim.Y.Value - extent.Height.Value / 2, 0, Math.Max(0, slide.Height.Value - extent.Height.Value))),
             extent.Width, extent.Height);
 
+    private bool PlaceTable(DeckTarget target, Slide slide, DataTableObject table, DocumentPoint? aim)
+    {
+        var size = new DocumentSize(target.Deck.Size.Width, target.Deck.Size.Height);
+        if (aim is not null || slots.For(slide, size, table.NaturalSize).Placeholder is not { } placeholder)
+            return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(table, table.NaturalSize)], aim), 0, 0, []);
+        var box = placeholder.Bounds;
+        var natural = TableMetrics.TotalHeight(table) * 20;
+        var room = Math.Max(1, size.Height.Value - box.Top.Value);
+        var fitted = natural > room ? scaling.Scaled(table, room / natural) : table;
+        var taking = new ObjectElement
+        {
+            Id = fitted.Id,
+            Content = fitted,
+            Bounds = new DocumentRect(box.Left, box.Top, box.Width, new Twip((int)Math.Round(TableMetrics.TotalHeight(fitted) * 20))),
+            ZOrder = placeholder.ZOrder,
+        };
+        target.Actions.ReplaceElementsWith(slide, [placeholder.Id], taking, PasteLabel);
+        target.Select([taking]);
+        return true;
+    }
+
     private List<SlideElement> Elements(Presentation deck, Slide slide, IReadOnlyList<ExchangedObject> objects, DocumentPoint? aim = null)
     {
         var size = deck.Size;
@@ -212,7 +234,7 @@ public sealed class DeckExchange(
             return (SlideElement)new ObjectElement
             {
                 Id = item.Object.Id,
-                Content = item.Object,
+                Content = scale < 1 && item.Object is DataTableObject table ? scaling.Scaled(table, scale) : item.Object,
                 Bounds = new DocumentRect(new Twip(first.Value.Left.Value + shift), new Twip(first.Value.Top.Value + shift), new Twip((int)(width * scale)), new Twip((int)(height * scale))),
             };
         })];

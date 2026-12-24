@@ -85,24 +85,29 @@ internal sealed class XlsxExternalLinks(PulseOffice.Sheets.Engine.Operations.IEx
     {
         if (plan.Books.Count == 0) return;
         var references = new ExternalReferences();
+        var uses = links.Uses(workbook);
         foreach (var target in plan.Books)
         {
             var part = workbookPart.AddNewPart<ExternalWorkbookPart>();
             var relationship = part.AddExternalRelationship(LinkPathType, new Uri(target, UriKind.RelativeOrAbsolute));
             var model = workbook.ExternalBooks.Find(target);
             var sheets = model?.Sheets ?? [];
+            var names = sheets.Select(sheet => sheet.Name)
+                .Concat(uses.Where(use => use.Target == target).SelectMany(use => use.Sheets))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             var dataSet = new SheetDataSet();
-            for (var index = 0; index < sheets.Count; index++)
+            for (var index = 0; index < names.Count; index++)
             {
                 var data = new ExternalSheetData { SheetId = (uint)index };
-                foreach (var row in sheets[index].Cells.OrderBy(pair => pair.Key.Row).ThenBy(pair => pair.Key.Column).GroupBy(pair => pair.Key.Row))
-                    data.AppendChild(new ExternalRow(row.Select(pair => Cell(pair.Key, pair.Value))) { RowIndex = (uint)row.Key + 1 });
+                if (model?.Find(names[index]) is { } cached)
+                    foreach (var row in cached.Cells.OrderBy(pair => pair.Key.Row).ThenBy(pair => pair.Key.Column).GroupBy(pair => pair.Key.Row))
+                        data.AppendChild(new ExternalRow(row.Select(pair => Cell(pair.Key, pair.Value))) { RowIndex = (uint)row.Key + 1 });
                 dataSet.AppendChild(data);
             }
             var book = new ExternalBook { Id = relationship.Id };
-            if (sheets.Count > 0)
+            if (names.Count > 0)
             {
-                book.AppendChild(new SheetNames(sheets.Select(sheet => new SheetName { Val = sheet.Name })));
+                book.AppendChild(new SheetNames(names.Select(name => new SheetName { Val = name })));
                 book.AppendChild(dataSet);
             }
             part.ExternalLink = new ExternalLink(book);

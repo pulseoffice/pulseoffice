@@ -60,7 +60,9 @@ public sealed class XdgPortalFileChooser(PortalRequestNaming naming, string? bus
                 var results = reader.ReadDictionaryOfStringToVariantValue();
                 IReadOnlyList<string> uris = results.TryGetValue("uris", out var found) ? found.GetArray<string>() : [];
                 bool? writable = results.TryGetValue("writable", out var flag) ? flag.GetBool() : null;
-                return naming.Answer(response, uris, writable);
+                var choices = results.TryGetValue("choices", out var picked) ? Choices(picked) : new Dictionary<string, string>();
+                var filter = results.TryGetValue("current_filter", out var current) && current.Count > 0 ? current.GetItem(0).GetString() : null;
+                return naming.Answer(response, uris, writable, choices, filter);
             },
             notification => Settle(answered, notification),
             false, ObserverFlags.EmitOnReaderFailed | ObserverFlags.EmitOnConnectionClosed, null).ConfigureAwait(false);
@@ -87,6 +89,17 @@ public sealed class XdgPortalFileChooser(PortalRequestNaming naming, string? bus
         using var cancelled = ct.Register(() => answered.TrySetCanceled(ct));
         await connection.CallMethodAsync(Call(connection, request, token), (message, _) => message.GetBodyReader().ReadObjectPath().ToString(), null).ConfigureAwait(false);
         return await answered.Task.ConfigureAwait(false);
+    }
+
+    private static Dictionary<string, string> Choices(VariantValue picked)
+    {
+        var choices = new Dictionary<string, string>(StringComparer.Ordinal);
+        for (var index = 0; index < picked.Count; index++)
+        {
+            var pair = picked.GetItem(index);
+            if (pair.Count >= 2) choices[pair.GetItem(0).GetString()] = pair.GetItem(1).GetString();
+        }
+        return choices;
     }
 
     private static void Settle(TaskCompletionSource<PortalOpenResult?> answered, Notification<PortalOpenResult?> notification)
@@ -129,6 +142,20 @@ public sealed class XdgPortalFileChooser(PortalRequestNaming naming, string? bus
                 writer.WriteArrayEnd(patterns);
             }
             writer.WriteArrayEnd(filters);
+        }
+        if (request.ReadOnlyChoiceLabel is { Length: > 0 } label)
+        {
+            writer.WriteDictionaryEntryStart();
+            writer.WriteString("choices");
+            writer.WriteSignature("a(ssa(ss)s)");
+            var choices = writer.WriteArrayStart(DBusType.Struct);
+            writer.WriteStructureStart();
+            writer.WriteString(PortalRequestNaming.ReadOnlyChoice);
+            writer.WriteString(label);
+            var values = writer.WriteArrayStart(DBusType.Struct);
+            writer.WriteArrayEnd(values);
+            writer.WriteString("false");
+            writer.WriteArrayEnd(choices);
         }
         writer.WriteDictionaryEnd(options);
         return writer.CreateMessage();

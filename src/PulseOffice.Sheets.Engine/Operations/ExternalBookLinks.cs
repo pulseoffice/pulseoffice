@@ -15,6 +15,8 @@ public interface IExternalBookLinks
     int Break(Workbook workbook, string target);
 
     int ChangeSource(Workbook workbook, string target, string replacement);
+
+    int Localize(Workbook workbook, string documentFolder);
 }
 
 public sealed class ExternalBookLinks : IExternalBookLinks
@@ -86,7 +88,26 @@ public sealed class ExternalBookLinks : IExternalBookLinks
                 if (retarget.Rewrite(cell.Formula!) is { } rewritten) sheet[address] = cell with { Formula = rewritten };
                 count++;
             }
-        if (workbook.ExternalBooks.Find(target) is { } book) book.Target = replacement;
+        if (workbook.ExternalBooks.Find(target) is { } book)
+        {
+            if (workbook.ExternalBooks.Find(replacement) is null) book.Target = replacement;
+            else workbook.ExternalBooks.Remove(book);
+        }
+        return count;
+    }
+
+    public int Localize(Workbook workbook, string documentFolder)
+    {
+        ArgumentNullException.ThrowIfNull(workbook);
+        ArgumentException.ThrowIfNullOrWhiteSpace(documentFolder);
+        var folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(documentFolder));
+        var count = 0;
+        foreach (var use in Uses(workbook).Where(use => Path.IsPathRooted(use.Target)))
+        {
+            var full = Path.GetFullPath(use.Target);
+            if (!string.Equals(Path.GetDirectoryName(full), folder, StringComparison.Ordinal)) continue;
+            count += ChangeSource(workbook, use.Target, Path.GetFileName(full));
+        }
         return count;
     }
 

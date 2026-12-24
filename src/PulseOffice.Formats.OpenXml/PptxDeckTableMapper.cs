@@ -95,7 +95,7 @@ public sealed class PptxDeckTableMapper
             var number = rowIndex < 0 ? null : index.Number(rowIndex, c, value);
             var text = number?.Shown ?? value?.ToString() ?? string.Empty;
             var format = index.Format(rowIndex, c);
-            var cell = Cell(text, index.Text(rowIndex, c, text), format?.VerticalAlign ?? CellVerticalAlign.Top, table.Style.OwnLook ? format?.Look ?? TableCellLook.Plain : null);
+            var cell = Cell(text, index.Text(rowIndex, c, text), format?.VerticalAlign ?? CellVerticalAlign.Top, table.Style.FontSize, table.Style.OwnLook ? format?.Look ?? TableCellLook.Plain : null);
             if (format is { HasLayout: true }) Laid(cell.TableCellProperties!, format);
             if (rowIndex >= 0) Valued(cell, value, number);
 
@@ -116,7 +116,7 @@ public sealed class PptxDeckTableMapper
         return row;
     }
 
-    private D.TableCell Cell(string text, TableCellText? rich, CellVerticalAlign valign, TableCellLook? look)
+    private D.TableCell Cell(string text, TableCellText? rich, CellVerticalAlign valign, double size, TableCellLook? look)
     {
         var properties = new D.TableCellProperties();
         if (valign == CellVerticalAlign.Center) properties.Anchor = D.TextAnchoringTypeValues.Center;
@@ -148,14 +148,14 @@ public sealed class PptxDeckTableMapper
                         _ => D.TextAlignmentTypeValues.Left,
                     },
                 });
-            if (line.Text.Length == 0) paragraph.Append(new D.EndParagraphRunProperties());
+            if (line.Text.Length == 0) paragraph.Append(new D.EndParagraphRunProperties { FontSize = Hundredths(look?.FontSize ?? size) });
             foreach (var run in line.Runs.Where(run => run.Text.Length > 0))
             {
                 var pieces = run.Text.Split('\n');
                 for (var i = 0; i < pieces.Length; i++)
                 {
-                    if (i > 0) paragraph.Append(new D.Break(RunProperties(look, run)));
-                    if (pieces[i].Length > 0) paragraph.Append(new D.Run(RunProperties(look, run), new D.Text(pieces[i])));
+                    if (i > 0) paragraph.Append(new D.Break(RunProperties(look, run, size)));
+                    if (pieces[i].Length > 0) paragraph.Append(new D.Run(RunProperties(look, run, size), new D.Text(pieces[i])));
                 }
             }
             body.Append(paragraph);
@@ -163,11 +163,10 @@ public sealed class PptxDeckTableMapper
         return new D.TableCell(body, properties);
     }
 
-    private D.RunProperties RunProperties(TableCellLook? look, TableTextRun run)
+    private D.RunProperties RunProperties(TableCellLook? look, TableTextRun run, double size)
     {
-        if (look is not null) return RunProperties(run.Over(look));
-        var properties = new D.RunProperties();
-        if (run.FontSize is { } size) properties.FontSize = (int)Math.Round(size * 100);
+        if (look is not null) return RunProperties(run.Over(look), size);
+        var properties = new D.RunProperties { FontSize = Hundredths(run.FontSize ?? size) };
         if (run.Bold is { } bold) properties.Bold = bold;
         if (run.Italic is { } italic) properties.Italic = italic;
         if (run.Underline is { } underline) properties.Underline = underline ? D.TextUnderlineValues.Single : D.TextUnderlineValues.None;
@@ -202,11 +201,13 @@ public sealed class PptxDeckTableMapper
     private double Points(double? emus, double fallback) =>
         emus is { } value && value >= 0 ? Math.Min(value / (double)PulseOffice.Foundation.Units.Emu.PerPoint, MostMarginPoints) : fallback;
 
-    private D.RunProperties RunProperties(TableCellLook? look)
+    private int Hundredths(double points) => (int)Math.Round(points * 100);
+
+    private D.RunProperties RunProperties(TableCellLook? look, double size)
     {
-        var run = new D.RunProperties();
+        var run = new D.RunProperties { FontSize = Hundredths(size) };
         if (look is null) return run;
-        if (look.FontSize is { } size) run.FontSize = (int)Math.Round(size * 100);
+        if (look.FontSize is { } own) run.FontSize = Hundredths(own);
         run.Bold = look.Bold;
         if (look.Italic) run.Italic = true;
         if (look.Underline) run.Underline = D.TextUnderlineValues.Single;
@@ -305,6 +306,7 @@ public sealed class PptxDeckTableMapper
             })
             .ToList();
 
+        var baseSize = BaseFontSize(tbl);
         var merges = new List<TableMerge>();
         var cellFormats = new List<TableCellFormat>();
         var cellTexts = new List<TableCellText>();
@@ -317,7 +319,7 @@ public sealed class PptxDeckTableMapper
             for (var c = 0; c < cellElements.Count; c++)
             {
                 if (cellElements[c].HorizontalMerge?.Value == true || cellElements[c].VerticalMerge?.Value == true) continue;
-                if (RichText(cellElements[c], r, c) is { } rich) cellTexts.Add(rich);
+                if (RichText(cellElements[c], r, c, baseSize) is { } rich) cellTexts.Add(rich);
                 if (r >= 0 && NumberOf(cellElements[c], r, c) is { } number) numbers.Add(number);
                 var colSpan = Math.Clamp(cellElements[c].GridSpan?.Value ?? 1, 1, cellElements.Count - c);
                 var rowSpan = Math.Clamp(cellElements[c].RowSpan?.Value ?? 1, 1, rows.Count - displayed);
@@ -363,6 +365,7 @@ public sealed class PptxDeckTableMapper
             {
                 HeaderRow = firstRow,
                 BandedRows = bandRow,
+                FontSize = baseSize,
                 BandedColumns = tbl.TableProperties?.BandColumn?.Value ?? false,
                 FirstColumn = tbl.TableProperties?.FirstColumn?.Value ?? false,
                 LastColumn = tbl.TableProperties?.LastColumn?.Value ?? false,
@@ -427,13 +430,13 @@ public sealed class PptxDeckTableMapper
             _ => string.Empty,
         }))) ?? []);
 
-    private TableCellText? RichText(D.TableCell cell, int row, int column)
+    private TableCellText? RichText(D.TableCell cell, int row, int column, double baseSize)
     {
         var paragraphs = cell.TextBody?.Elements<D.Paragraph>().Select(paragraph => new TableCellParagraph([.. Merged(paragraph.ChildElements.Select(child => child switch
         {
-            D.Run run => RunOf(run.Text?.Text ?? string.Empty, run.RunProperties),
-            D.Field field => RunOf(field.Text?.Text ?? string.Empty, field.RunProperties),
-            D.Break line => RunOf("\n", line.RunProperties),
+            D.Run run => RunOf(run.Text?.Text ?? string.Empty, run.RunProperties, baseSize),
+            D.Field field => RunOf(field.Text?.Text ?? string.Empty, field.RunProperties, baseSize),
+            D.Break line => RunOf("\n", line.RunProperties, baseSize),
             _ => null,
         }).OfType<TableTextRun>())])
         {
@@ -476,9 +479,19 @@ public sealed class PptxDeckTableMapper
 
     private const double LargestFontSize = 4000;
 
-    private TableTextRun RunOf(string text, OpenXmlElement? properties)
+    private const double PresentationTableFontSize = 18;
+
+    private double SizeOf(OpenXmlElement? properties) =>
+        (properties as D.TextCharacterPropertiesType)?.FontSize?.Value is { } size && size > 0 && size / 100.0 <= LargestFontSize ? size / 100.0 : PresentationTableFontSize;
+
+    private double BaseFontSize(D.Table tbl) =>
+        tbl.Descendants<D.Run>().Select(run => SizeOf(run.RunProperties))
+            .GroupBy(size => size).OrderByDescending(group => group.Count()).ThenBy(group => group.Key).Select(group => group.Key)
+            .DefaultIfEmpty(tbl.Descendants<D.EndParagraphRunProperties>().Select(SizeOf).FirstOrDefault(PresentationTableFontSize)).First();
+
+    private TableTextRun RunOf(string text, OpenXmlElement? properties, double baseSize)
     {
-        if (properties is not D.TextCharacterPropertiesType format) return new TableTextRun(text);
+        if (properties is not D.TextCharacterPropertiesType format) return new TableTextRun(text) { FontSize = PresentationTableFontSize != baseSize ? PresentationTableFontSize : null };
         var underline = format.Underline?.Value;
         var strike = format.Strike?.Value;
         return new TableTextRun(text)
@@ -487,7 +500,7 @@ public sealed class PptxDeckTableMapper
             Italic = format.Italic?.Value,
             Underline = underline is null ? null : underline != D.TextUnderlineValues.None,
             Strikethrough = strike is null ? null : strike != D.TextStrikeValues.NoStrike,
-            FontSize = format.FontSize?.Value is { } size && size > 0 && size / 100.0 <= LargestFontSize ? size / 100.0 : null,
+            FontSize = SizeOf(format) is var size && size != baseSize ? size : null,
             TextHex = format.GetFirstChild<D.SolidFill>()?.RgbColorModelHex?.Val?.Value is { Length: 6 } hex ? "#" + hex.ToUpperInvariant() : null,
             FontFamily = format.GetFirstChild<D.LatinFont>()?.Typeface?.Value is { Length: > 0 and <= 256 } family && !family.StartsWith('+') ? family : null,
         };

@@ -63,7 +63,7 @@ public sealed class DocumentMacroLauncher(
             return;
         }
 
-        var result = await runner.RunAsync(new DocumentMacroCall(target.Holder, target.Library, name, target.Module, target.Globals), ct).ConfigureAwait(true);
+        var result = await runner.RunAsync(new DocumentMacroCall(target.Holder, target.Library, name, target.Module, target.Globals, PulseOffice.UI.Controls.Macros.MacroRunOrigin.User), ct).ConfigureAwait(true);
         notices.Report(name, result);
     }
 }

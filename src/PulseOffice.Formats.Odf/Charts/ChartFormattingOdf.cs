@@ -170,6 +170,7 @@ internal sealed class OdfChartSeriesFormats : OdfChartXml
         });
         if (options.ShowCategory) yield return new XAttribute(Chart + "data-label-text", "true");
         if (options.ShowSeriesName) yield return new XAttribute(Chart + "data-label-series", "true");
+        if (options.ShowCellRange) yield return new XAttribute(PulseChart + "data-label-cells", "true");
         if (options.Placement != DataLabelPlacement.Automatic)
             yield return new XAttribute(Chart + "label-position", _placements.First(pair => pair.Placement == options.Placement).Name);
         if (options.NumberFormat is { Length: > 0 }) yield return new XAttribute(Chart + "link-data-style-to-source", "false");
@@ -237,6 +238,10 @@ internal sealed class OdfChartSeriesFormats : OdfChartXml
         if (format.ErrorBars is { } bars) yield return Indicator(seriesStyle + "-error", "y", bars, styles);
         if (format.XErrorBars is { } across) yield return Indicator(seriesStyle + "-error-x", "x", across, styles);
         foreach (var point in _points.Write(seriesStyle, format.Points, styles)) yield return point;
+        if (format.LabelCells is { } cells)
+            yield return new XElement(PulseChart + "label-cells",
+                cells.Reference is { Length: > 0 } reference ? new XAttribute(PulseChart + "range", reference) : null,
+                cells.Texts.Select(text => new XElement(PulseChart + "label", new XAttribute(PulseChart + "text", text))));
     }
 
     private const string TrendWidth = "1.5pt";
@@ -315,6 +320,7 @@ internal sealed class OdfChartSeriesFormats : OdfChartXml
             ShowPercent = number is "percentage" or "value-and-percentage",
             ShowCategory = (string?)properties.Attribute(Chart + "data-label-text") == "true",
             ShowSeriesName = (string?)properties.Attribute(Chart + "data-label-series") == "true" || (string?)properties.Attribute(Loext + "data-label-series") == "true",
+            ShowCellRange = (string?)properties.Attribute(PulseChart + "data-label-cells") == "true",
             Placement = position is null ? DataLabelPlacement.Automatic
                 : _placements.Where(pair => pair.Name == position).Select(pair => pair.Placement).DefaultIfEmpty(DataLabelPlacement.Automatic).First(),
             NumberFormat = (string?)properties.Attribute(Chart + "link-data-style-to-source") == "false"
@@ -329,7 +335,8 @@ internal sealed class OdfChartSeriesFormats : OdfChartXml
         && (((string?)properties.Attribute(Chart + "data-label-number") ?? "none") != "none"
             || (string?)properties.Attribute(Chart + "data-label-text") == "true"
             || (string?)properties.Attribute(Chart + "data-label-series") == "true"
-            || (string?)properties.Attribute(Loext + "data-label-series") == "true");
+            || (string?)properties.Attribute(Loext + "data-label-series") == "true"
+            || (string?)properties.Attribute(PulseChart + "data-label-cells") == "true");
 
     public ChartSeriesFormat Read(XElement series, XElement? style, Func<string?, XElement?> named)
     {
@@ -362,6 +369,10 @@ internal sealed class OdfChartSeriesFormats : OdfChartXml
                 ? Errors(named((string?)across.Attribute(Chart + "style-name"))?.Element(Style + "chart-properties"))
                 : null,
             Points = _points.Read(series, named),
+            LabelCells = series.Element(PulseChart + "label-cells") is { } cells
+                ? new ChartLabelCells((string?)cells.Attribute(PulseChart + "range") is { Length: > 0 } range ? range : null,
+                    [.. cells.Elements(PulseChart + "label").Take(100_000).Select(label => (string?)label.Attribute(PulseChart + "text") ?? string.Empty)])
+                : null,
         };
         return format.IsPlain ? ChartSeriesFormat.Plain : format;
     }

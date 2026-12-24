@@ -118,6 +118,7 @@ internal sealed class OdfDatabaseRangeMapper
     private readonly OdfSortCodec _sorts = new();
     private readonly OdfRelativePeriodCodec _periods = new();
     private readonly OdfAverageFilterCodec _averageCodec = new();
+    private readonly OdfTableProperties _tableProperties = new();
     private readonly FilterColumnAverage _averages = new();
 
     public XElement? Build(Workbook workbook)
@@ -132,6 +133,7 @@ internal sealed class OdfDatabaseRangeMapper
             if (range.SheetIndex < 0 || range.SheetIndex >= workbook.Sheets.Count) continue;
             var element = Range(workbook, range.SheetIndex, range.Name, range.Range, range.HasHeader, range.ShowsFilterButtons, range.Filters, range.RangeFilter, range.Sort);
             if (range.HasTotalsRow) element.Add(new XAttribute(Namespaces.Calcext + "contains-footer", "true"));
+            _tableProperties.Write(element, range);
             container.Add(element);
         }
 
@@ -262,6 +264,7 @@ internal sealed class OdfDatabaseRangeMapper
                 Name = name, SheetIndex = sheetIndex, Range = range, HasHeader = header, HasTotalsRow = footer,
                 Sort = _sorts.Read(element.Element(Namespaces.Table + "sort"), range),
             };
+            defined = _tableProperties.Read(element, defined);
             if (buttons && claimedSheets.Add(sheetIndex))
                 ClaimSheetFilter(workbook, workbook.Sheets[sheetIndex], element, range, header, buttons);
             else if (Stored(workbook, element, range) is { } stored)

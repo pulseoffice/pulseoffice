@@ -39,18 +39,24 @@ public sealed class MacroTrustPolicy : IMacroTrustPolicy
     }
 }
 
+public enum MacroRunOrigin
+{
+    Document,
+    User,
+}
+
 public interface IMacroConsentPrompt
 {
-    Task<bool> AskAsync(string macroName, SignatureStatus signature, CancellationToken ct);
+    Task<bool> AskAsync(string macroName, SignatureStatus signature, MacroRunOrigin origin, CancellationToken ct);
 }
 
 public sealed class MacroConsentPrompt(IDialogService dialogs, ITextCatalog texts) : IMacroConsentPrompt
 {
-    public async Task<bool> AskAsync(string macroName, SignatureStatus signature, CancellationToken ct)
+    public async Task<bool> AskAsync(string macroName, SignatureStatus signature, MacroRunOrigin origin, CancellationToken ct)
     {
         var answer = await dialogs.ShowAsync<object>(
             new ChoicePromptView(
-                texts.Format("macro.consent.question", macroName),
+                texts.Format(origin == MacroRunOrigin.User ? "macro.consent.questionChosen" : "macro.consent.question", macroName),
                 texts[signature == SignatureStatus.Unknown ? "macro.consent.unsigned" : "macro.consent.untrusted"],
                 [
                     new PromptChoice(texts["macro.consent.run"], true),
@@ -66,7 +72,10 @@ public sealed class MacroConsentPrompt(IDialogService dialogs, ITextCatalog text
 
 public interface IDocumentMacroGate
 {
-    Task<bool> AllowAsync(IMacroSignatureHolder document, string macroName, CancellationToken ct = default);
+    Task<bool> AllowAsync(IMacroSignatureHolder document, string macroName, MacroRunOrigin origin, CancellationToken ct = default);
+
+    Task<bool> AllowAsync(IMacroSignatureHolder document, string macroName, CancellationToken ct = default) =>
+        AllowAsync(document, macroName, MacroRunOrigin.Document, ct);
 }
 
 public sealed class DocumentMacroGate(
@@ -79,7 +88,10 @@ public sealed class DocumentMacroGate(
 {
     private readonly ConditionalWeakTable<IMacroSignatureHolder, Consent> _consents = [];
 
-    public async Task<bool> AllowAsync(IMacroSignatureHolder document, string macroName, CancellationToken ct = default)
+    public Task<bool> AllowAsync(IMacroSignatureHolder document, string macroName, CancellationToken ct = default) =>
+        AllowAsync(document, macroName, MacroRunOrigin.Document, ct);
+
+    public async Task<bool> AllowAsync(IMacroSignatureHolder document, string macroName, MacroRunOrigin origin, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrEmpty(macroName);
@@ -101,7 +113,7 @@ public sealed class DocumentMacroGate(
         if (consent.Refused || (!perDocument && consent.RefusedMacros.Contains(macroName))) return false;
         if (perDocument ? consent.Document : consent.Macros.Contains(macroName)) return true;
 
-        var allowed = await prompt.AskAsync(macroName, signature, ct).ConfigureAwait(true);
+        var allowed = await prompt.AskAsync(macroName, signature, origin, ct).ConfigureAwait(true);
         if (perDocument)
         {
             consent.Document = allowed;

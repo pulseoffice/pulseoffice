@@ -6,7 +6,7 @@ using PulseOffice.UI.Controls.Formatting;
 
 namespace PulseOffice.Presentations.UI.ObjectFormatting;
 
-public sealed record DeckTableFormatServices(IDeckTableCellLayout CellLayout, ITableStructure Structure, IColumnWidths Widths);
+public sealed record DeckTableFormatServices(IDeckTableCellLayout CellLayout, ITableStructure Structure, IColumnWidths Widths, ITableRowMeasure Rows);
 
 public sealed class DeckTableFormatTarget(DeckTarget target, Slide slide, string id, IFormatEditRounds rounds, ITextCatalog texts, DeckTableFormatServices services)
     : DeckObjectFormatTarget(target, slide, id, rounds, texts), ITableFormatTarget
@@ -68,6 +68,13 @@ public sealed class DeckTableFormatTarget(DeckTarget target, Slide slide, string
             changed = services.CellLayout.Apply(changed, Cells,
                 new DeckCellLayout(new TableCellMargins(chosen.Left, chosen.Right, chosen.Top, chosen.Bottom), chosenDirection));
         }
+            var fitted = services.Rows.Heights(changed, bounds.Width.Value / 20.0, 0);
+            var grown = Enumerable.Range(0, Displayed(changed)).Select(index => Math.Max(TableMetrics.RowHeight(changed, index), index < fitted.Count ? fitted[index] : 0)).ToArray();
+            if (!grown.SequenceEqual(Enumerable.Range(0, Displayed(changed)).Select(index => TableMetrics.RowHeight(changed, index))))
+            {
+                changed = changed with { Layout = changed.Layout with { RowHeights = grown } };
+                bounds = bounds with { Height = new Twip((int)Math.Round(TableMetrics.TotalHeight(changed) * 20)) };
+            }
         if (ReferenceEquals(changed, table)) return;
         Replace(field, element with { Content = changed, Bounds = bounds }, "deck.action.editTable");
     }

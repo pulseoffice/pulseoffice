@@ -20,6 +20,7 @@ public sealed class FolioStyleCommands(
     IFolioForms forms,
     IFileDialogService files,
     ITextDocumentFormatRegistry formats,
+    IFolioTemplateStyles templates,
     ITextCatalog texts) : FolioCommandSet(context)
 {
     public const string PanelKey = "styles";
@@ -109,18 +110,14 @@ public sealed class FolioStyleCommands(
             ], ct, 420).ConfigureAwait(true);
         if (values is null) return;
         await using var stream = await chosen.OpenRead(ct).ConfigureAwait(true);
-        var copy = new MemoryStream();
-        await stream.CopyToAsync(copy, ct).ConfigureAwait(true);
-        copy.Position = 0;
-        var read = formats.Read(chosen.Path, copy);
-        if (read.Value is not { } template) return;
+        if (await templates.ReadAsync(chosen.Path, stream, ct).ConfigureAwait(true) is not { } template || Editor != editor) return;
         var categories = (values.Flag("text") ? StyleCategories.Text : StyleCategories.None)
             | (values.Flag("lists") ? StyleCategories.Lists : StyleCategories.None)
             | (values.Flag("pages") ? StyleCategories.Pages : StyleCategories.None)
             | (values.Flag("frames") ? StyleCategories.Frames : StyleCategories.None)
             | (values.Flag("tables") ? StyleCategories.Tables : StyleCategories.None);
         if (categories == StyleCategories.None) return;
-        editor.Change(() => styles.Load(editor.Document, editor.History, template.Styles, values.Flag("overwrite"), categories));
+        editor.Change(() => styles.Load(editor.Document, editor.History, template, values.Flag("overwrite"), categories));
     }
 
     private async Task ExportAsync(CancellationToken ct)

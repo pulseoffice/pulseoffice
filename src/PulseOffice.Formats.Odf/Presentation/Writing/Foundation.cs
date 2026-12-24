@@ -11,7 +11,10 @@ internal abstract class OdpXml : OdfXml;
 
 internal sealed record PackageEntry(string Path, byte[] Data, string MediaType);
 
-internal sealed record SubDocument(string Folder, XDocument Document, string MediaType);
+internal sealed record SubDocument(string Folder, XDocument Document, string MediaType)
+{
+    public IReadOnlyList<EmbeddedDocumentFile> Files { get; init; } = [];
+}
 
 internal sealed class OdpWriteSession(PulseOffice.Presentations.Presentation deck, VectorFallback vectors, System.Globalization.CultureInfo culture) : OdpXml, IOdfStyleSink
 {
@@ -73,11 +76,13 @@ internal sealed class OdpWriteSession(PulseOffice.Presentations.Presentation dec
         return candidate;
     }
 
-    public string AddDocument(string kind, XDocument document, string mediaType)
+    public string AddDocument(string kind, XDocument document, string mediaType) => AddDocument(kind, document, mediaType, []);
+
+    public string AddDocument(string kind, XDocument document, string mediaType, IReadOnlyList<EmbeddedDocumentFile> files)
     {
         var number = _documentCounters[kind] = _documentCounters.GetValueOrDefault(kind) + 1;
         var folder = $"{kind} {number}";
-        _documents.Add(new SubDocument(folder, document, mediaType));
+        _documents.Add(new SubDocument(folder, document, mediaType) { Files = files });
         return $"./{folder}";
     }
 

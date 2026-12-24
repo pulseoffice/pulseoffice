@@ -28,18 +28,43 @@ public sealed class Round345PortalChooserTests
         Assert.Equal(expected, answer?.Paths.Single());
     }
 
-    private sealed class FakeChooser(uint code) : IPathMethodHandler
+    [Fact]
+    public async Task Round406_our_read_only_choice_is_sent_and_read_back_with_the_chosen_filter()
+    {
+        await using var bus = await PrivateBus.StartAsync();
+        using var portal = new DBusConnection(bus.Address);
+        await portal.ConnectAsync();
+        var fake = new FakeChooser(0, tickReadOnly: true);
+        portal.AddMethodHandler(fake);
+        await portal.RequestNameAsync("org.freedesktop.portal.Desktop");
+
+        var chooser = new XdgPortalFileChooser(new PortalRequestNaming(), bus.Address);
+        var answer = await chooser.OpenFileAsync(new PortalOpenRequest(string.Empty, "Open",
+            [new PortalFilter("Presentations", ["*.pptx"])], Multiple: false) { ReadOnlyChoiceLabel = "Read-only" }, TestContext.Current.CancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.True(fake.ReadOnlyChoiceOffered);
+        Assert.True(answer!.ReadOnly);
+        Assert.Equal("Presentations", answer.FilterName);
+    }
+
+    private sealed class FakeChooser(uint code, bool tickReadOnly = false) : IPathMethodHandler
     {
         public string Path => "/org/freedesktop/portal/desktop";
 
         public bool HandlesChildPaths => false;
+
+        public bool ReadOnlyChoiceOffered { get; private set; }
 
         public ValueTask HandleMethodAsync(MethodContext context)
         {
             var reader = context.Request.GetBodyReader();
             reader.ReadString();
             reader.ReadString();
-            var token = reader.ReadDictionaryOfStringToVariantValue()["handle_token"].GetString();
+            var options = reader.ReadDictionaryOfStringToVariantValue();
+            var token = options["handle_token"].GetString();
+            ReadOnlyChoiceOffered = options.TryGetValue("choices", out var offered) && offered.Count == 1
+                && offered.GetItem(0).GetItem(0).GetString() == PortalRequestNaming.ReadOnlyChoice;
             var sender = context.Request.SenderAsString!;
             var handle = new PortalRequestNaming().RequestPath(sender, token);
             using (var reply = context.CreateReplyWriter("o"))
@@ -60,7 +85,14 @@ public sealed class Round345PortalChooserTests
             signal.WriteDictionaryEntryStart();
             signal.WriteString("choices");
             signal.WriteSignature("a(ss)");
-            signal.WriteArrayEnd(signal.WriteArrayStart(DBusType.Struct));
+            var choices = signal.WriteArrayStart(DBusType.Struct);
+            if (tickReadOnly)
+            {
+                signal.WriteStructureStart();
+                signal.WriteString(PortalRequestNaming.ReadOnlyChoice);
+                signal.WriteString("true");
+            }
+            signal.WriteArrayEnd(choices);
             signal.WriteDictionaryEntryStart();
             signal.WriteString("current_filter");
             signal.WriteSignature("(sa(us))");

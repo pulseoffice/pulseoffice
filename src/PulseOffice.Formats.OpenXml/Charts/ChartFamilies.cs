@@ -19,6 +19,8 @@ internal readonly record struct ChartGrouping(bool Stacked, bool Percent)
 internal sealed record ChartFamilyRead(ChartType Type, IReadOnlyList<OpenXmlCompositeElement> Series)
 {
     public bool ThreeDimensional { get; init; }
+
+    public IReadOnlyList<ChartType>? SeriesTypes { get; init; }
 }
 
 internal abstract class ChartFamily
@@ -59,6 +61,8 @@ internal abstract class ChartFamily
     public virtual void Close(OpenXmlCompositeElement chart, ChartType type, bool threeDimensional) { }
 
     public abstract ChartFamilyRead? Read(C.PlotArea plot);
+
+    public virtual ChartType? GroupType(OpenXmlCompositeElement group) => null;
 
     protected void InsertAfterProperties(OpenXmlCompositeElement series, OpenXmlElement element)
     {
@@ -104,6 +108,8 @@ internal sealed class BarFamily : ChartFamily
         return new ChartFamilyRead(TypeOf(bar), [.. bar.Elements<C.BarChartSeries>()]) { ThreeDimensional = threeDimensional };
     }
 
+    public override ChartType? GroupType(OpenXmlCompositeElement group) => group is C.BarChart ? TypeOf(group) : null;
+
     private ChartType TypeOf(OpenXmlCompositeElement bar)
     {
         var horizontal = bar.GetFirstChild<C.BarDirection>()?.Val?.Value == C.BarDirectionValues.Bar;
@@ -142,14 +148,19 @@ internal sealed class LineFamily : ChartFamily
             threeDimensional = true;
         }
         if (line is null) return null;
+        return new ChartFamilyRead(TypeOf(line), [.. line.Elements<C.LineChartSeries>()]) { ThreeDimensional = threeDimensional };
+    }
 
+    public override ChartType? GroupType(OpenXmlCompositeElement group) => group is C.LineChart ? TypeOf(group) : null;
+
+    private ChartType TypeOf(OpenXmlCompositeElement line)
+    {
         var grouping = line.GetFirstChild<C.Grouping>()?.Val?.Value;
         var smooth = line.Elements<C.LineChartSeries>().Any(s => s.GetFirstChild<C.Smooth>()?.Val?.Value == true);
-        var type = grouping == C.GroupingValues.Stacked ? ChartType.StackedLine
+        return grouping == C.GroupingValues.Stacked ? ChartType.StackedLine
             : grouping == C.GroupingValues.PercentStacked ? ChartType.PercentStackedLine
             : smooth ? ChartType.SmoothLine
             : ChartType.Line;
-        return new ChartFamilyRead(type, [.. line.Elements<C.LineChartSeries>()]) { ThreeDimensional = threeDimensional };
     }
 }
 
@@ -179,12 +190,17 @@ internal sealed class AreaFamily : ChartFamily
             threeDimensional = true;
         }
         if (area is null) return null;
+        return new ChartFamilyRead(TypeOf(area), [.. area.Elements<C.AreaChartSeries>()]) { ThreeDimensional = threeDimensional };
+    }
 
+    public override ChartType? GroupType(OpenXmlCompositeElement group) => group is C.AreaChart ? TypeOf(group) : null;
+
+    private ChartType TypeOf(OpenXmlCompositeElement area)
+    {
         var grouping = area.GetFirstChild<C.Grouping>()?.Val?.Value;
-        var type = grouping == C.GroupingValues.Stacked ? ChartType.StackedArea
+        return grouping == C.GroupingValues.Stacked ? ChartType.StackedArea
             : grouping == C.GroupingValues.PercentStacked ? ChartType.PercentStackedArea
             : ChartType.Area;
-        return new ChartFamilyRead(type, [.. area.Elements<C.AreaChartSeries>()]) { ThreeDimensional = threeDimensional };
     }
 }
 
@@ -472,7 +488,7 @@ internal sealed class RadarFamily : ChartFamily
             : null;
 }
 
-internal sealed class ColumnLineFamily : ChartFamily
+internal sealed class CombinationFamily(IReadOnlyList<ChartFamily> groups) : ChartFamily
 {
     public override bool Writes(ChartType type) => false;
 
@@ -482,11 +498,17 @@ internal sealed class ColumnLineFamily : ChartFamily
 
     public override ChartFamilyRead? Read(C.PlotArea plot)
     {
-        if (plot.GetFirstChild<C.BarChart>() is not { } bar || plot.GetFirstChild<C.LineChart>() is not { } line) return null;
-        if (bar.GetFirstChild<C.BarDirection>()?.Val?.Value == C.BarDirectionValues.Bar) return null;
-        if (bar.GetFirstChild<C.BarGrouping>()?.Val?.Value is { } grouping && grouping != C.BarGroupingValues.Clustered) return null;
-
-        return new ChartFamilyRead(ChartType.ColumnLine, [.. bar.Elements<C.BarChartSeries>(), .. line.Elements<C.LineChartSeries>()]);
+        var typed = plot.ChildElements.OfType<OpenXmlCompositeElement>()
+            .Select(group => (Group: group, Type: groups.Select(family => family.GroupType(group)).FirstOrDefault(type => type is not null)))
+            .Where(pair => pair.Type is not null)
+            .ToList();
+        if (typed.Select(pair => pair.Type).Distinct().Count() < 2) return null;
+        if (plot.ChildElements.OfType<OpenXmlCompositeElement>().Any(group => group.LocalName.EndsWith("Chart", StringComparison.Ordinal) && typed.All(pair => pair.Group != group))) return null;
+        var series = typed
+            .SelectMany(pair => pair.Group.ChildElements.OfType<OpenXmlCompositeElement>().Where(child => child.LocalName == "ser").Select(child => (Series: child, Type: pair.Type!.Value)))
+            .OrderBy(pair => pair.Series.GetFirstChild<C.Order>()?.Val?.Value ?? uint.MaxValue)
+            .ToList();
+        return new ChartFamilyRead(ChartType.ColumnLine, [.. series.Select(pair => pair.Series)]) { SeriesTypes = [.. series.Select(pair => pair.Type)] };
     }
 }
 
@@ -506,11 +528,17 @@ internal sealed class SurfaceFamily : ChartFamily
 
 internal sealed class ChartFamilies
 {
-    private readonly IReadOnlyList<ChartFamily> _families =
-    [
-        new ColumnLineFamily(), new PieFamily(), new OfPieFamily(), new DoughnutFamily(), new ScatterFamily(), new BubbleFamily(), new StockFamily(), new RadarFamily(),
-        new LineFamily(), new AreaFamily(), new BarFamily(), new SurfaceFamily(),
-    ];
+    private readonly IReadOnlyList<ChartFamily> _families;
+
+    public ChartFamilies()
+    {
+        ChartFamily line = new LineFamily(), area = new AreaFamily(), bar = new BarFamily();
+        _families =
+        [
+            new CombinationFamily([bar, line, area]), new PieFamily(), new OfPieFamily(), new DoughnutFamily(), new ScatterFamily(), new BubbleFamily(), new StockFamily(), new RadarFamily(),
+            line, area, bar, new SurfaceFamily(),
+        ];
+    }
 
     public ChartFamily For(ChartType type) => _families.First(family => family.Writes(type));
 

@@ -10,7 +10,8 @@ public sealed record DocumentMacroCall(
     IMacroLibrary Library,
     string Name,
     ModuleKind Module,
-    IReadOnlyDictionary<string, object> Globals);
+    IReadOnlyDictionary<string, object> Globals,
+    PulseOffice.UI.Controls.Macros.MacroRunOrigin Origin = PulseOffice.UI.Controls.Macros.MacroRunOrigin.Document);
 
 public interface IDocumentMacroRunner
 {
@@ -34,7 +35,7 @@ public sealed class DocumentMacroRunner(
             return null;
         }
 
-        if (!await gate.AllowAsync(call.Holder, macro.Name, ct).ConfigureAwait(true)) return null;
+        if (!await gate.AllowAsync(call.Holder, macro.Name, call.Origin, ct).ConfigureAwait(true)) return null;
 
         var language = macro.Language == MacroLanguage.Python ? ScriptLanguage.Python : ScriptLanguage.JavaScript;
         if (engines.FirstOrDefault(candidate => candidate.Language == language) is not { } engine)

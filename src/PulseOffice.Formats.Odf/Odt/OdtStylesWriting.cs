@@ -263,6 +263,7 @@ internal sealed class OdtStylesWriter(
             next is null ? null : new XAttribute(Style + "next-style-name", names.Encode(next)),
             style.DisplayName is { } display ? new XAttribute(Pt + "display-name", display) : null,
             style.Hidden ? new XAttribute(Pt + "hidden", "true") : null,
+            style.QuickStyle ? new XAttribute(Pt + "quick-style", "true") : null,
             content);
     }
 
@@ -274,7 +275,8 @@ internal sealed class OdtStylesWriter(
             encoded != style.Name ? new XAttribute(Style + "display-name", style.Name) : null,
             style.DisplayName is { } display ? new XAttribute(Pt + "display-name", display) : null,
             style.ParentName is { } parent ? new XAttribute(Pt + "parent-name", parent) : null,
-            style.Hidden ? new XAttribute(Pt + "hidden", "true") : null);
+            style.Hidden ? new XAttribute(Pt + "hidden", "true") : null,
+            style.NumberingStyle ? new XAttribute(Pt + "numbering-style", "true") : null);
 
         for (var index = 0; index < style.Levels.Count; index++)
             element.Add(style.Levels[index].Picture is { } picture ? Pictured(style.Levels[index], picture, index + 1, session) : Level(style.Levels[index], index + 1));

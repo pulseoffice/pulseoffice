@@ -8,6 +8,8 @@ public interface ITableSizing
     string Key { get; }
 
     TableLayout Apply(DataTableObject table);
+
+    TableLayout Apply(DataTableObject table, double width);
 }
 
 public abstract class TableSizing : ITableSizing
@@ -20,6 +22,8 @@ public abstract class TableSizing : ITableSizing
     public abstract string Key { get; }
 
     public abstract TableLayout Apply(DataTableObject table);
+
+    public virtual TableLayout Apply(DataTableObject table, double width) => Apply(table);
 
     protected int DisplayedRows(DataTableObject table) =>
         table.Snapshot.Rows.Count + (table.Style.HeaderRow ? 1 : 0);
@@ -87,36 +91,46 @@ public sealed class DistributedColumnSizing : TableSizing
 
 public abstract class RowSizing : TableSizing
 {
-    public override TableLayout Apply(DataTableObject table)
+    public override TableLayout Apply(DataTableObject table) => Apply(table, double.PositiveInfinity);
+
+    public override TableLayout Apply(DataTableObject table, double width)
     {
         var rows = DisplayedRows(table);
-        return table.Layout with { RowHeights = [.. Heights(table, rows)] };
+        return table.Layout with { RowHeights = [.. Heights(table, rows, width)] };
     }
 
-    protected abstract IEnumerable<double> Heights(DataTableObject table, int rows);
+    protected abstract IEnumerable<double> Heights(DataTableObject table, int rows, double width);
 }
 
-public sealed class OptimalRowSizing : RowSizing
+public sealed class OptimalRowSizing(ITableRowMeasure measure) : RowSizing
 {
+    public OptimalRowSizing() : this(new TableRowMeasure(new EstimatedTableTextExtent()))
+    {
+    }
+
     public override string Key => "optimalRowHeight";
 
-    protected override IEnumerable<double> Heights(DataTableObject table, int rows) =>
-        Enumerable.Repeat(table.Style.FontSize * StandardRowFactor, rows);
+    protected override IEnumerable<double> Heights(DataTableObject table, int rows, double width) =>
+        measure.Heights(table, width, StandardRowFactor);
 }
 
-public sealed class MinimalRowSizing : RowSizing
+public sealed class MinimalRowSizing(ITableRowMeasure measure) : RowSizing
 {
+    public MinimalRowSizing() : this(new TableRowMeasure(new EstimatedTableTextExtent()))
+    {
+    }
+
     public override string Key => "minimalRowHeight";
 
-    protected override IEnumerable<double> Heights(DataTableObject table, int rows) =>
-        Enumerable.Repeat(table.Style.FontSize * MinimalRowFactor, rows);
+    protected override IEnumerable<double> Heights(DataTableObject table, int rows, double width) =>
+        measure.Heights(table, width, MinimalRowFactor);
 }
 
 public sealed class DistributedRowSizing : RowSizing
 {
     public override string Key => "distributeRows";
 
-    protected override IEnumerable<double> Heights(DataTableObject table, int rows)
+    protected override IEnumerable<double> Heights(DataTableObject table, int rows, double width)
     {
         var standard = table.Style.FontSize * StandardRowFactor;
         var current = Enumerable.Range(0, rows).Select(r => table.Layout.RowHeight(r) ?? standard).ToList();

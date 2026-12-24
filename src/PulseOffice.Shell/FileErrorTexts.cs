@@ -17,6 +17,9 @@ public enum FileFailureKind
     NotFound,
     DiskFull,
     WriteProtected,
+    PathTooLong,
+    ReadOnlyVolume,
+    InvalidName,
 }
 
 public interface IFileFailureClassifier
@@ -31,12 +34,20 @@ public sealed class FileFailureClassifier : IFileFailureClassifier
     private const int WindowsDiskFull = 112;
     private const int WindowsHandleDiskFull = 39;
     private const int PosixNoSpace = 28;
+    private const int PosixReadOnlyFileSystem = 30;
+    private const int WindowsWriteProtect = 19;
+    private const int WindowsNameTooLong = 206;
+    private const int WindowsInvalidName = 123;
 
     public FileFailureKind Classify(Exception exception) => exception switch
     {
         PulseOffice.Platform.WriteProtectedFileException => FileFailureKind.WriteProtected,
         UnauthorizedAccessException => FileFailureKind.AccessDenied,
+        PathTooLongException => FileFailureKind.PathTooLong,
         FileNotFoundException or DirectoryNotFoundException => FileFailureKind.NotFound,
+        IOException io when ErrorCode(io) is WindowsNameTooLong => FileFailureKind.PathTooLong,
+        IOException io when ErrorCode(io) is WindowsInvalidName => FileFailureKind.InvalidName,
+        IOException io when ErrorCode(io) is WindowsWriteProtect || io.HResult == PosixReadOnlyFileSystem => FileFailureKind.ReadOnlyVolume,
         IOException io when ErrorCode(io) is SharingViolation or LockViolation => FileFailureKind.InUse,
         IOException io when ErrorCode(io) is WindowsDiskFull or WindowsHandleDiskFull || io.HResult == PosixNoSpace => FileFailureKind.DiskFull,
         _ => FileFailureKind.Other,
@@ -70,6 +81,9 @@ public sealed class FileErrorTexts(IFileFailureClassifier classifier, ITextCatal
             FileFailureKind.WriteProtected => texts.Format("file.error.save.protected", name),
             FileFailureKind.NotFound => texts.Format($"file.error.{verb}.notFound", name, folder),
             FileFailureKind.DiskFull => texts.Format("file.error.save.diskFull", name, folder),
+            FileFailureKind.PathTooLong => texts.Format($"file.error.{verb}.tooLong", name),
+            FileFailureKind.InvalidName => texts.Format($"file.error.{verb}.invalidName", name),
+            FileFailureKind.ReadOnlyVolume => texts.Format("file.error.save.readOnlyVolume", name, folder),
             _ => texts.Format($"status.{verb}.failed", exception.Message),
         };
     }

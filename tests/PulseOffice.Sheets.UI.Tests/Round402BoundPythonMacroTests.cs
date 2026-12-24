@@ -13,7 +13,7 @@ public sealed class Round402BoundPythonMacroTests
 {
     private sealed class Allowing : IDocumentMacroGate
     {
-        public Task<bool> AllowAsync(IMacroSignatureHolder document, string macroName, CancellationToken ct = default) => Task.FromResult(true);
+        public Task<bool> AllowAsync(IMacroSignatureHolder document, string macroName, PulseOffice.UI.Controls.Macros.MacroRunOrigin origin, CancellationToken ct = default) => Task.FromResult(true);
     }
 
     private sealed class Unchanged : IMacroPermissionPolicy

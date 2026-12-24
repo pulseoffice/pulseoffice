@@ -10,7 +10,7 @@ internal sealed class ChartSeriesShift(StructureChange change)
     public ChartDefinition Apply(ChartDefinition before, ChartDefinition after)
     {
         if (before.HasSeriesSources || before.IsPivotChart) return after;
-        if (before.SeriesNames is null && before.SeriesColors is null && before.SeriesFormats is null && before.LineSeriesIndices is null) return after;
+        if (before.SeriesNames is null && before.SeriesColors is null && before.SeriesFormats is null && before.LineSeriesIndices is null && before.SeriesTypes is null) return after;
         if (!CellRange.TryParseA1(before.SourceRange, out var compact) || !_offsets.Affects(before.SourceSheet, compact)) return after;
         if ((_offsets.Axis == StructureAxis.Columns) != before.SeriesInColumns) return after;
         var skip = before.SeriesInColumns ? before.FirstColumnIsCategory : before.FirstRowIsHeader;
@@ -23,6 +23,7 @@ internal sealed class ChartSeriesShift(StructureChange change)
             SeriesNames = Shifted(before.SeriesNames, Map, string.Empty),
             SeriesColors = Shifted(before.SeriesColors, Map, null),
             SeriesFormats = Shifted(before.SeriesFormats, Map, null),
+            SeriesTypes = Shifted(before.SeriesTypes, Map, ChartType.Column),
             LineSeriesIndices = before.LineSeriesIndices is { } lines
                 ? [.. lines.Select(Map).OfType<int>().Order()]
                 : null,

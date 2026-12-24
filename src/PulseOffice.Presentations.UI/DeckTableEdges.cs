@@ -60,7 +60,7 @@ internal sealed class DeckTableEdges(DeckViewState state, ITableStructure struct
             });
         }
         var rows = new List<TableEdgeLine>();
-        for (var index = 0; index < heights.Count && total > 0; index++)
+        for (var index = 0; index < heights.Count - 1 && total > 0; index++)
         {
             var border = index + first;
             rows.Add(new TableEdgeLine(index, tops[index + 1], tops[index + 1] - tops[index])

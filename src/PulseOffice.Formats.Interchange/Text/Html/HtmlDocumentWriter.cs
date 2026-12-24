@@ -193,7 +193,7 @@ internal sealed class HtmlWriteSession(TextDocument document, IParagraphSemantic
 
         if (document.Styles.Page.Find(document.InitialPageStyle) is { Footer.Enabled: true } footed) Region("footer", footed.Footer.Default, body);
 
-        var title = document.Properties.Title is { Length: > 0 } named ? named : _headings.FirstOrDefault(heading => heading.Text.Length > 0)?.Text ?? "Document";
+        var title = document.Properties.Title is { Length: > 0 } named ? named : _headings.FirstOrDefault(heading => heading.Text.Length > 0)?.Text ?? (Path.GetFileNameWithoutExtension(document.FileName) is { Length: > 0 } stem ? stem : "Document");
         if (flavor.Xhtml) _html.Append("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");
         _html.Append("<!DOCTYPE html>\n<html");
         if (flavor.Xhtml) _html.Append(" xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\"");

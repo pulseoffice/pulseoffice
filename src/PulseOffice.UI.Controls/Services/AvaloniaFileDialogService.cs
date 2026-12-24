@@ -24,7 +24,7 @@ public sealed class AvaloniaFileDialogService(Func<TopLevel?> topLevel, IHostSys
         var provider = Provider();
         if (provider is null) return null;
 
-        var files = await provider.OpenFilePickerAsync(new FilePickerOpenOptions
+        var result = await provider.OpenFilePickerWithResultAsync(new FilePickerOpenOptions
         {
             Title = title,
             AllowMultiple = false,
@@ -32,7 +32,8 @@ public sealed class AvaloniaFileDialogService(Func<TopLevel?> topLevel, IHostSys
             FileTypeFilter = [.. filters.Select(ToFileType)],
         }).ConfigureAwait(true);
 
-        return files.Count == 0 ? null : Remembered(Wrap(files[0]));
+        return result.Files.Count == 0 ? null
+            : Remembered(Wrap(result.Files[0])) with { Filter = filters.FirstOrDefault(filter => filter.Name == result.SelectedFileType?.Name) };
     }
 
     public async Task<IReadOnlyList<ChosenFile>> OpenFilesAsync(

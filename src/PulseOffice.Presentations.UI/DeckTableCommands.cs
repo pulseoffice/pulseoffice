@@ -78,7 +78,7 @@ public sealed class DeckTableCommands(
 
     private ObjectElement Resized(ObjectElement element, DataTableObject table, ITableSizing sizing)
     {
-        var sized = table with { Layout = sizing.Apply(table) };
+        var sized = table with { Layout = sizing.Apply(table, element.Bounds.Width.Value / 20.0) };
         if (sized.Layout.RowHeights.SequenceEqual(table.Layout.RowHeights)) return element with { Content = sized };
 
         var height = new PulseOffice.Foundation.Units.Twip((int)Math.Round(TableMetrics.TotalHeight(sized) * 20));

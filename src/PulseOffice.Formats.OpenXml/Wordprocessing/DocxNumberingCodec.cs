@@ -82,7 +82,7 @@ public sealed class DocxNumberingCodec(DocxValues values, DocxPictureBullets pic
         [NumberFormat.Hiragana] = "あ, い, う, ...",
     };
 
-    public W.Numbering Write(NumberingDefinitionsPart part, IReadOnlyList<ListStyle> lists, ListStyle outline, DocxListMap map, Func<int, string?> outlineStyle)
+    public W.Numbering Write(NumberingDefinitionsPart part, IReadOnlyList<ListStyle> lists, ListStyle outline, DocxListMap map, Func<int, string?> outlineStyle, Func<ListStyle, string?> styleLink)
     {
         IReadOnlyList<ListStyle> all = outline.Levels.Any(level => level.Format != NumberFormat.None) ? [.. lists, outline] : lists;
         var numbering = new W.Numbering();
@@ -90,6 +90,7 @@ public sealed class DocxNumberingCodec(DocxValues values, DocxPictureBullets pic
         {
             var abstractNum = new W.AbstractNum { AbstractNumberId = index };
             abstractNum.Append(new W.AbstractNumDefinitionName { Val = all[index].Name });
+            if (styleLink(all[index]) is { } linkedStyle) abstractNum.Append(new W.StyleLink { Val = linkedStyle });
             for (var level = 0; level < Math.Min(WordLevels, all[index].Levels.Count); level++)
             {
                 var element = Level(all[index].Levels[level], level);
@@ -120,7 +121,7 @@ public sealed class DocxNumberingCodec(DocxValues values, DocxPictureBullets pic
             { NumberID = restart.Id });
     }
 
-    public IEnumerable<ListStyle> Read(W.Numbering? numbering, DocxListMap map)
+    public IEnumerable<ListStyle> Read(W.Numbering? numbering, DocxListMap map, Func<string, string?> styleName)
     {
         if (numbering is null) yield break;
         var abstracts = numbering.Elements<W.AbstractNum>()
@@ -132,6 +133,13 @@ public sealed class DocxNumberingCodec(DocxValues values, DocxPictureBullets pic
         {
             if (instance.NumberID?.Value is not { } id || instance.AbstractNumId?.Val?.Value is not { } abstractId) continue;
             if (!abstracts.TryGetValue(abstractId, out var definition)) continue;
+            if (definition.GetFirstChild<W.NumberingStyleLink>()?.Val?.Value is { } pointer
+                && abstracts.Values.FirstOrDefault(candidate => candidate.GetFirstChild<W.StyleLink>()?.Val?.Value == pointer) is { AbstractNumberId.Value: { } target } linked)
+            {
+                definition = linked;
+                abstractId = target;
+            }
+            var linkedName = definition.GetFirstChild<W.StyleLink>()?.Val?.Value is { } link && styleName(link) is { Length: > 0 } named && map.IdOf(named) is null ? named : null;
             var overrides = instance.Elements<W.LevelOverride>().ToList();
             if (seen.TryGetValue(abstractId, out var shared) && overrides.All(over => over.Level is null) && overrides.Count <= 1)
             {
@@ -141,9 +149,9 @@ public sealed class DocxNumberingCodec(DocxValues values, DocxPictureBullets pic
                 map.Thread(id, restarted is null ? AbstractThread + values.Text(abstractId) : InstanceThread + values.Text(id));
                 continue;
             }
-            var name = definition.GetFirstChild<W.AbstractNumDefinitionName>()?.Val?.Value is { Length: > 0 } stored && map.IdOf(stored) is null
+            var name = linkedName ?? (definition.GetFirstChild<W.AbstractNumDefinitionName>()?.Val?.Value is { Length: > 0 } stored && map.IdOf(stored) is null
                 ? stored
-                : "WWNum" + values.Text(id);
+                : "WWNum" + values.Text(id));
             var levels = Enumerable.Range(0, ListStyle.LevelCount).Select(level => Undefined).ToArray();
             foreach (var level in definition.Elements<W.Level>())
             {
@@ -162,7 +170,7 @@ public sealed class DocxNumberingCodec(DocxValues values, DocxPictureBullets pic
             map.Bind(name, id);
             map.Thread(id, AbstractThread + values.Text(abstractId));
             seen.TryAdd(abstractId, name);
-            yield return new ListStyle(name, levels);
+            yield return new ListStyle(name, levels) { NumberingStyle = linkedName is not null };
         }
     }
 

@@ -368,7 +368,8 @@ public sealed class DocxWriter : ITextDocumentWriter
                 var numbering = main.AddNewPart<NumberingDefinitionsPart>();
                 _styles.Bind(document.Styles, context.Styles);
                 numbering.Numbering = _numbering.Write(numbering, document.Styles.List.All, document.Styles.Outline, context.Lists,
-                    level => context.Styles.IdOf(StyleFamily.Paragraph, document.Styles.Paragraph.All.FirstOrDefault(style => style.OutlineLevel == level && style.ListStyleName is null)?.Name));
+                    level => context.Styles.IdOf(StyleFamily.Paragraph, document.Styles.Paragraph.All.FirstOrDefault(style => style.OutlineLevel == level && style.ListStyleName is null)?.Name),
+                    list => list.NumberingStyle ? context.Styles.IdOf(StyleFamily.List, list.Name) : null);
                 main.AddNewPart<StyleDefinitionsPart>().Styles = _styles.Write(document.Styles, context.Styles, context.Lists);
                 _annotations.WriteComments(main, context);
                 var body = new W.Body();

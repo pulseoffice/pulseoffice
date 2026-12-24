@@ -165,7 +165,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
             writer.WriteAttributeString("version", Namespaces.Office.NamespaceName, "1.3");
             Emit(writer, FontDeclarations());
             Emit(writer, new XElement(Namespaces.Office + "automatic-styles",
-                _styles.Declarations, _layout.Declarations, _tableStyles.Declarations, Shapes.Declarations, _images.Declarations,
+                _styles.Declarations, _layout.Declarations, _tableStyles.Declarations, Shapes.Declarations, _images.Declarations, _charts.Declarations,
                 _styleMapCells.Declarations(_styles.Declarations)));
 
             using (var reader = XmlReader.Create(body, new XmlReaderSettings { CloseInput = false }))

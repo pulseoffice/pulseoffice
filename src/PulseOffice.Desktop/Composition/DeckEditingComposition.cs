@@ -222,6 +222,9 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Presentations.UI.IVideoSlideDuration, PulseOffice.Presentations.UI.VideoSlideDuration>();
         services.AddSingleton<PulseOffice.Presentations.UI.ISlideVideoTimeline, PulseOffice.Presentations.UI.SlideVideoTimeline>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckExportCommands>();
+        services.AddSingleton<PulseOffice.Document.Embedding.ITableTextExtent, PulseOffice.Presentations.UI.DeckTableTextExtent>();
+        services.AddSingleton<PulseOffice.Document.Embedding.ITableRowMeasure, PulseOffice.Document.Embedding.TableRowMeasure>();
+        services.AddSingleton<PulseOffice.Document.Embedding.ITableScaling, PulseOffice.Document.Embedding.TableScaling>();
         services.AddSingleton<PulseOffice.Document.Embedding.ITableSizing, PulseOffice.Document.Embedding.OptimalRowSizing>();
         services.AddSingleton<PulseOffice.Document.Embedding.ITableSizing, PulseOffice.Document.Embedding.MinimalRowSizing>();
         services.AddSingleton<PulseOffice.Document.Embedding.ITableSizing, PulseOffice.Document.Embedding.DistributedRowSizing>();

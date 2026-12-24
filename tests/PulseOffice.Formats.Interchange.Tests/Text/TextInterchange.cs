@@ -30,7 +30,7 @@ internal sealed class TextInterchange
         var header = new ImageHeader();
         Factory = factory;
         PlainReader = new PlainTextReader(detector, direct, factory);
-        PlainWriter = new PlainTextWriter(semantics, "\n");
+        PlainWriter = new PlainTextWriter(semantics, new TextEncodingFit(), "\n");
         var tree = new BlockTree();
         var threads = new PulseOffice.Documents.Editing.ListThreads(new PulseOffice.Documents.Editing.StoryCatalog(tree), tree, resolver);
         HtmlReader = new HtmlDocumentReader(new HtmlTokenizer(), new CssDeclarations(), new HtmlCellBorders(new CssDeclarations()), detector, codePages, direct, factory, header, threads);

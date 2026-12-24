@@ -59,9 +59,17 @@ public sealed class FolioDocumentService(
         return title => documents.CreateFrom(prepared, title);
     }
 
-    protected override void Stamp(TextDocument model, string fileName)
+    protected override Action Stamp(TextDocument model, string fileName)
     {
+        var previousName = model.FileName;
+        var previousProperties = new PulseOffice.Document.Metadata.DocumentProperties();
+        previousProperties.CopyFrom(model.Properties);
         fileNames.Name(model, fileName);
         model.Properties.MarkSaved("PulseOffice", Identity.Name);
+        return () =>
+        {
+            model.Properties.CopyFrom(previousProperties);
+            if (!string.Equals(model.FileName, previousName, StringComparison.Ordinal)) fileNames.Name(model, previousName);
+        };
     }
 }

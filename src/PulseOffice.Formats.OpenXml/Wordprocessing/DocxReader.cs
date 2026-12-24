@@ -142,13 +142,13 @@ public sealed class DocxReader : ITextDocumentReader
             var document = new TextDocument(_defaults.Create());
             document.MacroSignature = new OoxmlMacroPart().Read(main, document.Macros);
             var context = new DocxReadContext(document, main);
-            foreach (var list in _numbering.Read(main.NumberingDefinitionsPart?.Numbering, context.Lists)) document.Styles.List.Replace(list);
+            var styles = main.StyleDefinitionsPart?.Styles;
+            _styles.Adopt(styles, document.Styles, context.Styles);
+            foreach (var list in _numbering.Read(main.NumberingDefinitionsPart?.Numbering, context.Lists, context.Styles.NameOf)) document.Styles.List.Replace(list);
             if (_numbering.LosesPictures(main.NumberingDefinitionsPart?.Numbering)) context.Losses.Add("DOCX173");
             if (_numbering.LosesFormats(main.NumberingDefinitionsPart?.Numbering)) context.Losses.Add("DOCX244");
             if (_unknownPresets.Present(main.Document) || main.HeaderParts.Any(part => _unknownPresets.Present(part.Header)) || main.FooterParts.Any(part => _unknownPresets.Present(part.Footer)))
                 context.Losses.Add("DOCX183");
-            var styles = main.StyleDefinitionsPart?.Styles;
-            _styles.Adopt(styles, document.Styles, context.Styles);
             _styles.ReadStyles(styles, document.Styles, context.Styles, context.Lists);
             var referenced = _references.Targets(main).ToHashSet(StringComparer.Ordinal);
             context.ReferencedBookmarks.UnionWith(referenced);

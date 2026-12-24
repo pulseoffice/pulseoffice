@@ -243,7 +243,7 @@ public sealed class FolioScene
 
 public sealed class ConsentingMacroGate : PulseOffice.UI.Controls.Macros.IDocumentMacroGate
 {
-    public Task<bool> AllowAsync(PulseOffice.Security.IMacroSignatureHolder document, string macroName, CancellationToken ct = default) => Task.FromResult(true);
+    public Task<bool> AllowAsync(PulseOffice.Security.IMacroSignatureHolder document, string macroName, PulseOffice.UI.Controls.Macros.MacroRunOrigin origin, CancellationToken ct = default) => Task.FromResult(true);
 }
 
 public sealed class NoThemeGallery : PulseOffice.UI.Controls.Themes.IThemePaletteGallery

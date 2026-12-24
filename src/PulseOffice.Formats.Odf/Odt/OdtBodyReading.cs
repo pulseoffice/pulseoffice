@@ -138,6 +138,12 @@ internal sealed class OdtBlockReader(OdtParagraphReader paragraphs, OdtTableRead
             linked.RangeLink = link;
             blocks.Add(linked);
         }
+        else if (name == Text + "section" && list is null && (string?)element.Attribute(Pt + "page-columns") is { Length: > 0 } pageStyle
+            && context.Document.Styles.Page.Find(pageStyle) is { } page)
+        {
+            page.Columns = sections.PageColumns(element, context);
+            foreach (var child in element.Elements()) Read(child, context, null, blocks);
+        }
         else if (name == Text + "section")
         {
             blocks.Add(sections.Read(element, context, this));

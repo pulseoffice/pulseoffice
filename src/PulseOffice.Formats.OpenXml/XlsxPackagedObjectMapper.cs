@@ -21,7 +21,7 @@ public sealed class XlsxPackagedObjectMapper(ISheetPlacement placement)
     private readonly XlsxCellAnchors _cellAnchors = new();
     private readonly XlsxVmlAnchor _vmlAnchors = new(new SheetPlacement());
     private readonly VmlStyle _styles = new();
-    private readonly OoxmlEmbeddedPackageTypes _packages = new();
+    private readonly PulseOffice.Formats.OpenXml.Embedding.OoxmlOleIdentity _identity = new();
     private readonly Embedding.OoxmlOleReplacement _replacement = new();
 
     public XlsxPackagedObjectMapper() : this(new SheetPlacement()) { }
@@ -82,10 +82,11 @@ public sealed class XlsxPackagedObjectMapper(ISheetPlacement placement)
         var objects = new OleObjects();
         foreach (var package in drawn)
         {
-            OpenXmlPart data = _packages.ContentType(package.Package) is { } packageType
+            var written = _identity.Written(package.Package);
+            OpenXmlPart data = written.PackageContentType is { } packageType
                 ? part.AddEmbeddedPackagePart(packageType)
                 : part.AddNewPart<EmbeddedObjectPart>(OleType, null);
-            using (var stream = data.GetStream(FileMode.Create)) stream.Write(package.Package.Data.Span);
+            using (var stream = data.GetStream(FileMode.Create)) stream.Write(written.Data);
             var image = part.AddImagePart(ImagePartType.Png);
             Fill(image, _replacement.Picture(package.Package));
             objects.AppendChild(Choice(Object(part.GetIdOfPart(data), part.GetIdOfPart(image), sheet, package)));
@@ -108,18 +109,19 @@ public sealed class XlsxPackagedObjectMapper(ISheetPlacement placement)
             var properties = ole.EmbeddedObjectProperties!;
             if (properties.ObjectAnchor is not { } anchor) continue;
 
-            var mediaType = ole.ProgId?.Value is { Length: > 0 } progId ? progId : "application/octet-stream";
+            var read = _identity.Read(ole.ProgId?.Value, Bytes(data), properties.AltText?.Value);
+            var mediaType = read.MediaType;
             var replacement = properties.Id?.Value is { } pictureId && part.TryGetPartById(pictureId, out var picture)
                 ? _replacement.Replacement(Bytes(picture))
                 : null;
-            var name = properties.AltText?.Value is { Length: > 0 } alt ? alt : mediaType;
+            var name = read.FileName is { Length: > 0 } alt ? alt : mediaType;
             var objectId = Unique(used, "ole" + (ole.ShapeId?.Value ?? 0).ToString(CultureInfo.InvariantCulture));
             var package = new PackagedObject
             {
                 Id = objectId,
                 FileName = name,
                 MediaType = mediaType,
-                Data = Bytes(data),
+                Data = read.Data,
                 Replacement = replacement,
                 ShownAsIcon = ole.DataOrViewAspect?.Value == DataViewAspectValues.DataViewAspectIcon,
                 Packaged = mediaType.StartsWith("video/", StringComparison.Ordinal) || mediaType.StartsWith("audio/", StringComparison.Ordinal)
@@ -158,7 +160,7 @@ public sealed class XlsxPackagedObjectMapper(ISheetPlacement placement)
                 Id = imageId,
             })
         {
-            ProgId = package.Package.MediaType,
+            ProgId = _identity.Written(package.Package).ProgId,
             DataOrViewAspect = package.Package.HasReplacement && !package.Package.ShownAsIcon ? null : DataViewAspectValues.DataViewAspectIcon,
             ShapeId = (uint)package.ShapeNumber,
             Id = dataId,

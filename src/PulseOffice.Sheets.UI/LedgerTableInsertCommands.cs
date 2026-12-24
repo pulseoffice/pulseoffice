@@ -16,7 +16,7 @@ public sealed class LedgerTableInsertCommands(
     ISheetRegions regions,
     ISheetSnapshots snapshots,
     ITableInsertPrompt prompt,
-    ILedgerTableLooks looks,
+    ILedgerTableDesign design,
     IStatusBarService status,
     ITextCatalog texts) : LedgerCommandSet(context)
 {
@@ -67,12 +67,13 @@ public sealed class LedgerTableInsertCommands(
         {
             Context.SelectRange(range);
             if (choice.HeaderRow) Headings(engine, sheet, sheetIndex, range, title);
-            looks.ApplyToSelection(title, choice.Look, choice.HeaderRow, choice.Banding);
             var definition = new DatabaseRange { Name = name, SheetIndex = sheetIndex, Range = range, HasHeader = choice.HeaderRow };
             workbook.DatabaseRanges.Define(definition);
             Context.History?.Push(new DelegateAction(title,
                 redo: () => workbook.DatabaseRanges.Define(definition),
                 undo: () => workbook.DatabaseRanges.Remove(name)));
+            design.Apply(definition, choice.Look.Key, choice.Banding, title);
+            range = workbook.DatabaseRanges.Find(name)?.Range ?? range;
         }
 
         Context.RequestRefresh();

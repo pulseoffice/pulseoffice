@@ -167,6 +167,7 @@ internal sealed class LedgerCellWriter(
         RecordWrite(target, previous, workbook.Sheets[target.SheetIndex][target.Address]);
         NoteEntry(target, workbook.Sheets[target.SheetIndex][target.Address], previousFormat);
         if (content.HasFormula || !content.Value.IsEmpty) GrowTable(target);
+        if (content.HasFormula) CalculateColumn(target);
         grid.Refresh();
 
         var value = engine.GetValue(target);
@@ -183,6 +184,20 @@ internal sealed class LedgerCellWriter(
         var after = Checkpoints.Capture(workbook, [sheet]);
         history.Push(new PulseOffice.Document.Commands.DelegateAction(
             texts.Format("history.table.autoExpand", table.Name),
+            redo: () => Checkpoints.Restore(owner, workbook, after),
+            undo: () => Checkpoints.Restore(owner, workbook, before)));
+    }
+
+    private void CalculateColumn(SheetCell target)
+    {
+        if (Tables.CalculatedBy(workbook, target.SheetIndex, target.Address) is not { } calculated) return;
+        var owner = engine;
+        var sheet = workbook.Sheets[target.SheetIndex];
+        var before = Checkpoints.Capture(workbook, [sheet]);
+        Tables.FillCalculatedColumn(owner, calculated, target.Address.Column - calculated.Range.Start.Column);
+        var after = Checkpoints.Capture(workbook, [sheet]);
+        history.Push(new PulseOffice.Document.Commands.DelegateAction(
+            texts.Format("history.table.calculatedColumn", calculated.Name),
             redo: () => Checkpoints.Restore(owner, workbook, after),
             undo: () => Checkpoints.Restore(owner, workbook, before)));
     }

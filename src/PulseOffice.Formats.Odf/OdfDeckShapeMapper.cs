@@ -76,6 +76,12 @@ public sealed class OdfDeckShapeMapper
 
     public ObjectElement? ReadOle(XElement frame, string id, Func<string, byte[]?> readBytes) => _ole.Read(frame, id, readBytes);
 
+    public XElement BuildEmbeddedDocument(ObjectElement element, PackagedObject package, string href, string? replacementHref) =>
+        _ole.BuildEmbedded(element, package, href, replacementHref);
+
+    public ObjectElement? ReadEmbeddedDocument(XElement frame, string id, Func<string, byte[]?> readBytes, Func<string, XDocument?> readXml) =>
+        _ole.ReadEmbedded(frame, id, readBytes, readXml);
+
     public XElement BuildTable(ObjectElement element, DataTableObject table, XElement autostyles) => _tables.Build(element, table, autostyles);
 
     internal XElement BuildTable(ObjectElement element, DataTableObject table, XElement autostyles, OdfTableTemplateSink templates) =>

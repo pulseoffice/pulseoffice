@@ -522,6 +522,7 @@ public static class PulseMenuLayout
         ("ledger.fill.red", "format/cells/fill"),
         ("ledger.fill.", "sheet/fill"),
         ("ledger.database.", "sheet/names"),
+        ("ledger.table.", "sheet/names"),
         ("ledger.name.", "sheet/names"),
         ("ledger.print.setRange", "sheet/print/area"),
         ("ledger.print.addRange", "sheet/print/area"),

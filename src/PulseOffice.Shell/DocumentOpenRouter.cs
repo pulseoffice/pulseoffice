@@ -66,12 +66,15 @@ public sealed class DocumentOpenRouter(
         await RouteAsync(path, ct).ConfigureAwait(true);
     }
 
-    public async Task EditAsync(string path, CancellationToken ct = default)
+    public Task EditAsync(string path, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
-        if (AlreadyOpen(path)) return;
+        return EditWithAsync(_openers.FirstOrDefault(o => o.Handles(path)), path, ct);
+    }
 
-        var opener = _openers.FirstOrDefault(o => o.Handles(path));
+    private async Task EditWithAsync(IWorkspaceOpener? opener, string path, CancellationToken ct)
+    {
+        if (AlreadyOpen(path)) return;
         if (opener is null) return;
 
         var full = _canonical.Of(path);
@@ -93,40 +96,44 @@ public sealed class DocumentOpenRouter(
         }
     }
 
-    private async Task RouteAsync(string path, CancellationToken ct)
+    private async Task RouteAsync(string path, CancellationToken ct, IWorkspaceOpener? chosen = null)
     {
         if (templates.IsTemplate(path))
         {
-            await OpenAsNewAsync(path, ct).ConfigureAwait(true);
+            if (chosen is not null && chosen.Handles(path)) await chosen.OpenAsNewAsync(path, ct).ConfigureAwait(true);
+            else await OpenAsNewAsync(path, ct).ConfigureAwait(true);
             return;
         }
 
-        await EditAsync(path, ct).ConfigureAwait(true);
+        await EditWithAsync(chosen is not null && chosen.Handles(path) ? chosen : _openers.FirstOrDefault(o => o.Handles(path)), path, ct).ConfigureAwait(true);
     }
 
     public async Task OpenDialogAsync(CancellationToken ct = default)
     {
-        var filters = DialogFilters();
+        var (filters, owners) = DialogFilters();
 
         var file = await dialogs.OpenFileAsync(texts["dialog.open.title"], filters, ct).ConfigureAwait(true);
         if (file is null) return;
 
         var path = file.Path;
+        var alreadyOpen = FindOpen(path) is not null;
+        var chosen = file.Filter is { } filter ? owners.FirstOrDefault(owner => ReferenceEquals(owner.Filter, filter)).Opener : null;
 
         await using (file.ConfigureAwait(true))
-            await RouteAsync(path, ct).ConfigureAwait(true);
-        if (file.ReadOnlyRequested && FindOpen(path) is { } opened) opened.IsReadOnly = true;
+            await RouteAsync(path, ct, chosen).ConfigureAwait(true);
+        if (file.ReadOnlyRequested && !alreadyOpen && FindOpen(path) is { } opened) opened.IsReadOnly = true;
     }
 
-    private List<FileFilter> DialogFilters()
+    private (List<FileFilter> Filters, List<(FileFilter Filter, IWorkspaceOpener Opener)> Owners) DialogFilters()
     {
         var current = workspace.Active?.Module;
         var ordered = _openers.OrderBy(opener => opener.Module == current ? 0 : 1).ThenBy(opener => DialogRank(opener.Module)).ToList();
-        var moduleFilters = ordered.SelectMany(o => o.ReadableFilters).ToList();
+        var owners = ordered.SelectMany(opener => opener.ReadableFilters.Select(filter => (Filter: filter, Opener: opener))).ToList();
+        var moduleFilters = owners.Select(owner => owner.Filter).ToList();
         var allExtensions = moduleFilters.SelectMany(f => f.Extensions).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        if (allExtensions.Count == 0) return moduleFilters;
+        if (allExtensions.Count == 0) return (moduleFilters, owners);
         var all = new FileFilter(texts["dialog.open.allSupported"], allExtensions);
-        return [all, .. moduleFilters];
+        return ([all, .. moduleFilters], owners);
     }
 
     private static int DialogRank(ModuleKind module) => module switch

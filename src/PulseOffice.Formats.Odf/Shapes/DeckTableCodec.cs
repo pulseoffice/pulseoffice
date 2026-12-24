@@ -34,6 +34,8 @@ internal sealed class DeckTableCodec(IOdfParagraphText paragraphs) : DeckObjectC
 
     private readonly OdfRangeLinkCodec _rangeLinks = new();
 
+    private readonly OdfTableFontSize _sizes = new();
+
     private static readonly XNamespace Office = OdfPackage.Namespaces.Office;
 
     private static readonly XNamespace PulseTable = "urn:pulseoffice:table";
@@ -111,6 +113,8 @@ internal sealed class DeckTableCodec(IOdfParagraphText paragraphs) : DeckObjectC
         for (var row = 0; row < snapshot.Rows.Count; row++)
             body.Add(Sized(BodyRow(snapshot.Rows[row], row, columns, table, index, prefix, automaticStyles),
                 table, prefix, displayed++, automaticStyles));
+
+        _sizes.Write(body, table.Style.FontSize, $"{prefix}_fs", automaticStyles);
 
         var frameStyle = $"{prefix}_g";
         automaticStyles.Add(new XElement(Style + "style",
@@ -206,6 +210,7 @@ internal sealed class DeckTableCodec(IOdfParagraphText paragraphs) : DeckObjectC
                 Style = new DataTableStyle
                 {
                     HeaderRow = header,
+                    FontSize = _sizes.Read(tableElement, styles.TextStyles),
                     BandedRows = TemplateFlag(settings, tableElement, "use-banding-rows-styles"),
                     BandedColumns = TemplateFlag(settings, tableElement, "use-banding-columns-styles"),
                     FirstColumn = TemplateFlag(settings, tableElement, "use-first-column-styles"),

@@ -16,6 +16,11 @@ public sealed record ChartData(IReadOnlyList<string> Categories, IReadOnlyList<C
 
     public bool OrdinalCategories { get; init; }
 
+    public IReadOnlyList<IReadOnlyList<string>?>? LabelTexts { get; init; }
+
+    public IReadOnlyList<string>? LabelTextsOf(int series) =>
+        LabelTexts is { } texts && series >= 0 && series < texts.Count ? texts[series] : null;
+
     public IReadOnlyList<double>? XValues { get; init; }
 
     public IReadOnlyList<IReadOnlyList<string>>? CategoryLevels { get; init; }
@@ -135,6 +140,13 @@ public sealed record ChartDefinition : EmbeddedObject
     public ChartSeriesFormat SeriesFormat(int series) =>
         SeriesFormats is { } formats && series >= 0 && series < formats.Count && formats[series] is { } format ? format : ChartSeriesFormat.Plain;
 
+    public ChartSeriesFormat SeriesFormat(int series, ChartData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        var format = SeriesFormat(series);
+        return format.LabelCells is { } cells && data.LabelTextsOf(series) is { } texts ? format with { LabelCells = cells with { Texts = texts } } : format;
+    }
+
     public bool HasSecondaryAxis => SeriesFormats?.Any(format => format?.SecondaryAxis == true) == true;
 
     public ChartDefinition WithSeriesFormat(int series, ChartSeriesFormat format)
@@ -164,8 +176,21 @@ public sealed record ChartDefinition : EmbeddedObject
 
     public IReadOnlyList<int>? LineSeriesIndices { get; init; }
 
+    public IReadOnlyList<ChartType>? SeriesTypes { get; init; }
+
+    public ChartType SeriesType(int series, int seriesCount) =>
+        Type != ChartType.ColumnLine ? Type
+        : SeriesTypes is { Count: > 0 } types ? series >= 0 && series < types.Count ? types[series] : ChartType.Column
+        : DefaultCombinationLine(series, seriesCount) ? ChartType.Line : ChartType.Column;
+
+    public bool IsAreaSeries(int series, int seriesCount) =>
+        Type == ChartType.ColumnLine && SeriesType(series, seriesCount) is ChartType.Area or ChartType.StackedArea or ChartType.PercentStackedArea;
+
     public bool IsLineSeries(int series, int seriesCount) =>
-        Type == ChartType.ColumnLine && (LineSeriesIndices is { Count: > 0 } lines && lines.Any(index => index < seriesCount) && lines.Count(index => index < seriesCount) < seriesCount
+        Type == ChartType.ColumnLine && SeriesType(series, seriesCount) is ChartType.Line or ChartType.SmoothLine or ChartType.SteppedLine or ChartType.StackedLine or ChartType.PercentStackedLine;
+
+    private bool DefaultCombinationLine(int series, int seriesCount) =>
+        (LineSeriesIndices is { Count: > 0 } lines && lines.Any(index => index < seriesCount) && lines.Count(index => index < seriesCount) < seriesCount
             ? lines.Contains(series)
             : series >= seriesCount - Math.Clamp(LineSeriesCount, 1, Math.Max(seriesCount - 1, 1)));
 

@@ -154,6 +154,7 @@ internal sealed class ChartSpaceBuilder(ChartFamilies families, bool themedSerie
     private readonly OoxmlDataLabels _labels = new();
     private readonly OoxmlPieSplits _pieSplits = new();
     private readonly OoxmlSeriesFormats _formats = new();
+    private readonly OoxmlLabelRanges _labelRanges = new();
 
     public C.ChartSpace Build(ChartDefinition definition, ChartData data, ISeriesSource source)
     {
@@ -185,7 +186,8 @@ internal sealed class ChartSpaceBuilder(ChartFamilies families, bool themedSerie
                 if (definition.ShowDataLabels) series.AppendChild(_labels.Write(definition.DataLabels, series));
                 series.Append(family.Data(source, data, bundle));
                 family.Finish(series, definition with { Type = type });
-                _formats.Apply(series, definition.SeriesFormat(index));
+                _formats.Apply(series, definition.SeriesFormat(index, data));
+                _labelRanges.Write(series, definition.SeriesFormat(index, data).LabelCells);
                 chart.AppendChild(series);
             }
 
@@ -228,11 +230,7 @@ internal sealed class ChartSpaceBuilder(ChartFamilies families, bool themedSerie
         var all = Enumerable.Range(0, count).ToList();
         IReadOnlyList<(ChartType Type, IReadOnlyList<int> Series)> groups = definition.Type != ChartType.ColumnLine
             ? [(definition.Type, all)]
-            :
-            [
-                (ChartType.Column, [.. all.Where(index => !definition.IsLineSeries(index, count))]),
-                (ChartType.Line, [.. all.Where(index => definition.IsLineSeries(index, count))]),
-            ];
+            : [.. all.GroupBy(index => Combinable(definition.SeriesType(index, count))).OrderBy(group => Layer(group.Key)).Select(group => (group.Key, (IReadOnlyList<int>)[.. group]))];
 
         foreach (var (type, members) in groups)
         {
@@ -248,6 +246,11 @@ internal sealed class ChartSpaceBuilder(ChartFamilies families, bool themedSerie
             if (secondary.Count > 0) yield return (type, secondary, true);
         }
     }
+
+    private ChartType Combinable(ChartType type) =>
+        type is ChartType.SteppedLine or ChartType.ColumnLine || !families.IsNative(type) || families.For(type) is not (BarFamily or LineFamily or AreaFamily) ? (type == ChartType.SteppedLine ? ChartType.Line : ChartType.Column) : type;
+
+    private int Layer(ChartType type) => families.For(type) switch { AreaFamily => 0, BarFamily => 1, _ => 2 };
 
     private IEnumerable<OpenXmlElement> Axes(ChartDefinition definition, bool valueCategories, bool secondary)
     {
@@ -317,6 +320,8 @@ internal sealed record ChartSpaceContent(
 
     public int LineSeriesCount { get; init; } = 1;
 
+    public IReadOnlyList<ChartType>? SeriesTypes { get; init; }
+
     public IReadOnlyList<string>? SeriesNames { get; init; }
 
     public IReadOnlyList<string?>? SeriesColors { get; init; }
@@ -342,6 +347,7 @@ internal sealed record ChartSpaceContent(
     public ChartDefinition Decorate(ChartDefinition definition) => definition with
     {
         LineSeriesCount = LineSeriesCount,
+        SeriesTypes = SeriesTypes,
         ChartTitle = Title,
         Legend = Legend,
         CategoryAxisTitle = CategoryAxisTitle,
@@ -516,7 +522,7 @@ internal sealed class ChartSpaceReader(ChartFamilies families, PulseOffice.Forma
             ? read with { Type = declared }
             : read;
         var threeDimensional = found.ThreeDimensional;
-        found = found with { Series = Gathered(plot, found.Series) };
+        if (found.SeriesTypes is null) found = found with { Series = Gathered(plot, found.Series) };
         var primaryAxes = PrimaryAxes(plot);
 
         var legend = space.Descendants<C.Legend>().Any()
@@ -536,10 +542,11 @@ internal sealed class ChartSpaceReader(ChartFamilies families, PulseOffice.Forma
                 .FirstOrDefault();
         var labelOwner = found.Series.Select(series => series.GetFirstChild<C.DataLabels>()).FirstOrDefault(labels => labels is not null)
             ?? (found.Series.FirstOrDefault()?.Parent as OpenXmlCompositeElement)?.GetFirstChild<C.DataLabels>();
-        var formats = _slots.Of(found.Series).Select(series => series is null ? null : _formats.Read(series, IsSecondary(series, primaryAxes))).ToList();
+        var formats = _slots.Of(found.Series).Select(series => series is null ? null : Labelled(_formats.Read(series, IsSecondary(series, primaryAxes)), series)).ToList();
         return new ChartSpaceContent(found.Type, found.Series, title, legend)
         {
             ThreeDimensional = threeDimensional,
+            SeriesTypes = found.SeriesTypes,
             LineSeriesCount = found.Type == ChartType.ColumnLine ? Math.Max(1, plot.Elements<C.LineChart>().Sum(line => line.Elements<C.LineChartSeries>().Count())) : 1,
             CategoryAxisTitle = TextOf(plot.GetFirstChild<C.CategoryAxis>()?.GetFirstChild<C.Title>() ?? plot.GetFirstChild<C.DateAxis>()?.GetFirstChild<C.Title>()
                 ?? (found.Type is ChartType.Scatter or ChartType.ScatterWithLines or ChartType.Bubble ? plot.Elements<C.ValueAxis>().FirstOrDefault()?.GetFirstChild<C.Title>() : null)),
@@ -549,7 +556,7 @@ internal sealed class ChartSpaceReader(ChartFamilies families, PulseOffice.Forma
             SeriesColors = _colours.Explicit(_slots.Of(found.Series)),
             ShowDataLabels = found.Series.Append(found.Series.FirstOrDefault()?.Parent as OpenXmlCompositeElement)
                 .Any(owner => _labels.Shown(owner?.GetFirstChild<C.DataLabels>())),
-            DataLabels = _labels.Read(labelOwner),
+            DataLabels = _labelRanges.Shows(labelOwner) ? _labels.Read(labelOwner) with { ShowCellRange = true } : _labels.Read(labelOwner),
             CategoryAxis = _scales.Read(categoryAxis, plot),
             ValueAxis = _scales.Read(valueAxis, plot),
             SecondaryValueAxis = _scales.Read(secondaryValue, plot),
@@ -559,6 +566,11 @@ internal sealed class ChartSpaceReader(ChartFamilies families, PulseOffice.Forma
             StyleId = space.GetFirstChild<C.Style>()?.Val?.Value is { } style and >= 1 and <= 48 ? (int?)style : null,
         };
     }
+
+    private readonly OoxmlLabelRanges _labelRanges = new();
+
+    private ChartSeriesFormat Labelled(ChartSeriesFormat format, OpenXmlCompositeElement series) =>
+        _labelRanges.Read(series) is { } cells ? format with { LabelCells = cells } : format;
 
     private IReadOnlyList<OpenXmlCompositeElement> Gathered(C.PlotArea plot, IReadOnlyList<OpenXmlCompositeElement> series)
     {
@@ -572,10 +584,18 @@ internal sealed class ChartSpaceReader(ChartFamilies families, PulseOffice.Forma
             .ThenBy(element => element.GetFirstChild<C.Index>()?.Val?.Value ?? uint.MaxValue)];
     }
 
-    private IReadOnlyList<uint> PrimaryAxes(C.PlotArea plot) =>
-        plot.ChildElements.OfType<OpenXmlCompositeElement>()
+    private IReadOnlyList<uint> PrimaryAxes(C.PlotArea plot)
+    {
+        var groups = plot.ChildElements.OfType<OpenXmlCompositeElement>()
             .Select(group => group.Elements<C.AxisId>().Select(id => id.Val?.Value ?? 0).ToList())
-            .FirstOrDefault(ids => ids.Count > 0) ?? new List<uint>();
+            .Where(ids => ids.Count > 0)
+            .ToList();
+        return groups.FirstOrDefault(ids => !CrossesAtMaximum(plot, ids)) ?? groups.FirstOrDefault() ?? new List<uint>();
+    }
+
+    private bool CrossesAtMaximum(C.PlotArea plot, IReadOnlyList<uint> ids) =>
+        plot.Elements<C.ValueAxis>().Any(axis => ids.Contains(axis.GetFirstChild<C.AxisId>()?.Val?.Value ?? 0)
+            && axis.GetFirstChild<C.Crosses>()?.Val?.Value == C.CrossesValues.Maximum);
 
     private HashSet<uint> SecondaryAxes(C.PlotArea plot, IReadOnlyList<uint> primary) =>
         [.. plot.ChildElements.OfType<OpenXmlCompositeElement>()

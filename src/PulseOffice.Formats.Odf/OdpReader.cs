@@ -55,6 +55,7 @@ public sealed class OdpReader : IPresentationReader
                 new SceneReader(shapes, altText),
                 new ImageReader(shapes, altText),
                 new OleReader(shapes, altText),
+                new EmbeddedDocumentReader(shapes, altText),
                 new FormulaReader(shapes, altText),
                 new ChartReader(new OdfDeckChartMapper(), altText),
                 new TableReader(shapes, altText),

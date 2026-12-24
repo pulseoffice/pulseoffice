@@ -25,6 +25,7 @@ internal sealed class OdtObjectWriter(OdtMeasure measure, OdtFrameCodec frames, 
     private readonly OdfImageTone _tones = new();
     private readonly OdfAspectLockMapper _aspectLocks = new();
     private readonly OdfRangeLinkCodec _rangeLinks = new();
+    private readonly OdfEmbeddedDocuments _documents = new();
 
     private XElement? SignatureFallback(AnchoredObject item, OdtWriteSession session)
     {
@@ -206,6 +207,15 @@ internal sealed class OdtObjectWriter(OdtMeasure measure, OdtFrameCodec frames, 
                     new XAttribute(Xlink + "actuate", "onLoad"),
                     new XAttribute(Draw + "mime-type", OdfSignatureLineCodec.MediaType),
                     new XAttribute(Pt + "object-id", line.Id));
+            case EmbeddedContent { Value: PackagedObject embedded } when _documents.Embeds(embedded) && _documents.Unpacked(embedded.Data) is { } parts:
+                return new XElement(Draw + "object",
+                    new XAttribute(Xlink + "href", session.Drawing.Deck.AddDocument("Object", parts.Content, parts.MediaType, parts.Files)),
+                    new XAttribute(Xlink + "type", "simple"),
+                    new XAttribute(Xlink + "show", "embed"),
+                    new XAttribute(Xlink + "actuate", "onLoad"),
+                    new XAttribute(Pt + "object-id", embedded.Id),
+                    new XAttribute(Pt + "file-name", embedded.FileName),
+                    embedded.ShownAsIcon ? new XAttribute(Pt + "shown-as-icon", "true") : null);
             case EmbeddedContent { Value: PackagedObject packaged }:
                 var path = $"Objects/{Safe(item.Id)}/{packaged.FileName}";
                 session.AddMedia(path, packaged.Data.ToArray(), packaged.MediaType);

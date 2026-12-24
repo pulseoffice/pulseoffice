@@ -251,6 +251,9 @@ public sealed class DeckScriptApi : IScriptApiSection
             new("InsertImage", "number", "InsertImage(slide, path)", ["slide:slideNumber", "path:imagePath"], ReadsFiles: true),
             new("InsertChart", "number", "InsertChart(slide, path, kind)", ["slide:slideNumber", "path:chartDataPath", "kind:chartKind"], ReadsFiles: true),
             new("InsertMedia", "number", "InsertMedia(slide, path)", ["slide:slideNumber", "path:mediaPath"], ReadsFiles: true),
+            new("InsertTable", "number", "InsertTable(slide, rows, columns)", ["slide:slideNumber", "rows:count", "columns:count"]),
+            new("AddTextBox", "number", "AddTextBox(slide, text, leftCm, topCm, widthCm, heightCm)", ["slide:slideNumber", "text:shapeText", "leftCm:centimetres", "topCm:centimetres", "widthCm:centimetres", "heightCm:centimetres"]),
+            new("AddShape", "number", "AddShape(slide, kind, leftCm, topCm, widthCm, heightCm)", ["slide:slideNumber", "kind:shapeKind", "leftCm:centimetres", "topCm:centimetres", "widthCm:centimetres", "heightCm:centimetres"]),
         ]),
     ];
 }

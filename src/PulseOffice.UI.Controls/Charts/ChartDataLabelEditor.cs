@@ -19,6 +19,7 @@ public sealed class ChartDataLabelEditor : UserControl
     private readonly CheckBox _percent;
     private readonly CheckBox _category;
     private readonly CheckBox _seriesName;
+    private readonly CheckBox _cells;
     private readonly ComboBox _placement;
     private readonly TextBox _numberFormat;
     private readonly StackPanel _details;
@@ -33,10 +34,11 @@ public sealed class ChartDataLabelEditor : UserControl
         _percent = fields.Check("chart.labels.percent", Edited);
         _category = fields.Check("chart.labels.category", Edited);
         _seriesName = fields.Check("chart.labels.seriesName", Edited);
+        _cells = fields.Check("chart.labels.cells", Edited);
         _placement = fields.Choice("chart.labels.placement", Placements.Select(placement => $"chart.labels.placement.{fields.Lower(placement.ToString())}"), Edited);
         _numberFormat = fields.Text("chart.numberFormat", "chart.numberFormat.source", Edited);
 
-        Parts = new WrapPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { _value, _percent, _category, _seriesName } }
+        Parts = new WrapPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { _value, _percent, _category, _seriesName, _cells } }
             .Sized(WrapPanel.ItemSpacingProperty, m => m.SpacingMedium)
             .Sized(WrapPanel.LineSpacingProperty, m => m.SpacingSmall);
         _details = new StackPanel
@@ -55,6 +57,7 @@ public sealed class ChartDataLabelEditor : UserControl
         _percent.IsChecked = _original.ShowPercent;
         _category.IsChecked = _original.ShowCategory;
         _seriesName.IsChecked = _original.ShowSeriesName;
+        _cells.IsChecked = _original.ShowCellRange;
         _placement.SelectedIndex = Math.Max(0, Array.IndexOf(Placements, _original.Placement));
         _numberFormat.Text = _fields.ShownCode(_original.NumberFormat);
         _details.IsEnabled = shown;
@@ -77,6 +80,7 @@ public sealed class ChartDataLabelEditor : UserControl
                 ShowPercent = _percent.IsChecked == true,
                 ShowCategory = _category.IsChecked == true,
                 ShowSeriesName = _seriesName.IsChecked == true,
+                ShowCellRange = _cells.IsChecked == true,
                 Placement = _placement.SelectedIndex >= 0 && _placement.SelectedIndex < Placements.Length ? Placements[_placement.SelectedIndex] : DataLabelPlacement.Automatic,
                 NumberFormat = _fields.CanonicalCode(_numberFormat),
             };

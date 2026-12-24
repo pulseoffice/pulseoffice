@@ -99,6 +99,7 @@ public sealed class DocxStylesCodec(DocxCharacterCodec characters, DocxParagraph
         foreach (var style in sheet.Paragraph.All) map.Bind(StyleFamily.Paragraph, style.Name);
         foreach (var style in sheet.Character.All) map.Bind(StyleFamily.Character, style.Name);
         foreach (var style in sheet.Table.All) map.Bind(StyleFamily.Table, style.Name);
+        foreach (var style in sheet.List.All.Where(list => list.NumberingStyle)) map.Bind(StyleFamily.List, style.Name);
     }
 
     public W.Styles Write(StyleSheet sheet, DocxStyleMap map, DocxListMap lists)
@@ -131,6 +132,13 @@ public sealed class DocxStylesCodec(DocxCharacterCodec characters, DocxParagraph
         {
             var element = Header(style, W.StyleValues.Table, StyleFamily.Table, map, null, null);
             tables.Write(element, style.Table);
+            styles.Append(element);
+        }
+
+        foreach (var style in sheet.List.All.Where(list => list.NumberingStyle && lists.IdOf(list.Name) is not null))
+        {
+            var element = Header(style, W.StyleValues.Numbering, StyleFamily.List, map, null, null);
+            element.Append(new W.StyleParagraphProperties(new W.NumberingProperties(new W.NumberingId { Val = lists.IdOf(style.Name)!.Value })));
             styles.Append(element);
         }
 
@@ -185,6 +193,7 @@ public sealed class DocxStylesCodec(DocxCharacterCodec characters, DocxParagraph
                         ListLevel = extras.ListId is not null && extras.ListLevel > 0 && !Outline(sheet, extras, lists) ? extras.ListLevel + 1 : null,
                         DisplayName = element.Aliases?.Val?.Value,
                         Hidden = Hidden(element),
+                        QuickStyle = Quick(element),
                         LinkedStyleName = Linked(element, map, StyleFamily.Character),
                     };
                     sheet.Paragraph.Replace(paragraph);
@@ -196,6 +205,7 @@ public sealed class DocxStylesCodec(DocxCharacterCodec characters, DocxParagraph
                         Character = characters.Read(element.StyleRunProperties),
                         DisplayName = element.Aliases?.Val?.Value,
                         Hidden = Hidden(element),
+                        QuickStyle = Quick(element),
                         LinkedStyleName = Linked(element, map, StyleFamily.Paragraph),
                     });
                     break;
@@ -223,7 +233,7 @@ public sealed class DocxStylesCodec(DocxCharacterCodec characters, DocxParagraph
         if (linked is not null) element.Append(new W.LinkedStyle { Val = linked });
         if (builtIn is not null) element.Append(new W.UIPriority { Val = builtIn.UiPriority });
         if (style.Hidden) element.Append(new W.SemiHidden());
-        if (builtIn is { PrimaryFormat: true } && !style.Hidden) element.Append(new W.PrimaryStyle());
+        if ((builtIn is { PrimaryFormat: true } || style.QuickStyle) && !style.Hidden) element.Append(new W.PrimaryStyle());
         return element;
     }
 
@@ -233,6 +243,8 @@ public sealed class DocxStylesCodec(DocxCharacterCodec characters, DocxParagraph
     private bool DefaultFont(W.Style style) =>
         style.Type?.Value == W.StyleValues.Character && style.Default?.Value == true
         && (style.StyleRunProperties is null || !style.StyleRunProperties.HasChildren);
+
+    private bool Quick(W.Style style) => style.PrimaryStyle is { } quick && quick.Val?.Value != W.OnOffOnlyValues.Off;
 
     private bool Hidden(W.Style style) => style.SemiHidden is { } hidden && hidden.Val?.Value != W.OnOffOnlyValues.Off;
 

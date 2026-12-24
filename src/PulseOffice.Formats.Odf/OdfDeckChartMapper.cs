@@ -28,8 +28,9 @@ public sealed class OdfDeckChartMapper
         _reader = new InlineChartDocumentReader(vocabulary, new PulseOffice.Formats.Odf.TextCodecs.OdfParagraphText());
     }
 
-    public XElement BuildFrame(ObjectElement element, string href) =>
+    public XElement BuildFrame(ObjectElement element, string href, string? styleName = null) =>
         new(Draw + "frame",
+            styleName is null ? null : new XAttribute(Draw + "style-name", styleName),
             new XAttribute(Xml + "id", element.Id),
             new XAttribute(Draw + "id", element.Id),
             _units.Bounds(element.Bounds, Svg),

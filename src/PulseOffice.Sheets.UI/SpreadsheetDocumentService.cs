@@ -123,8 +123,13 @@ public sealed class SpreadsheetDocumentService(
         return name => documents.CreateFrom(prepared, name);
     }
 
-    protected override void Stamp(Workbook model, string fileName) =>
+    protected override Action Stamp(Workbook model, string fileName)
+    {
+        var previousProperties = new PulseOffice.Document.Metadata.DocumentProperties();
+        previousProperties.CopyFrom(model.Properties);
         model.Properties.MarkSaved("PulseOffice", Identity.Name);
+        return () => model.Properties.CopyFrom(previousProperties);
+    }
 }
 
 public sealed class TextFileSheetName

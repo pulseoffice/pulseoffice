@@ -40,6 +40,8 @@ internal sealed class OdtWriteSession(TextDocument document)
 
     public TextDocument Document { get; } = document;
 
+    public IReadOnlyDictionary<string, string> PageColumnSections { get; init; } = new Dictionary<string, string>();
+
     public Dictionary<PulseOffice.Documents.Blocks.CellNumberFormat, string> DataStyles { get; } = [];
 
     public Dictionary<(string Picture, bool Time), string?> FieldDataStyles { get; } = [];

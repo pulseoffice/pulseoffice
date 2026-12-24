@@ -71,9 +71,35 @@ public sealed class ChartDataExtractor(IChartSeriesNames names, IChartCellText c
     {
         ArgumentNullException.ThrowIfNull(workbook);
         ArgumentNullException.ThrowIfNull(definition);
-        if (_themes.Of(workbook) is not { IsNeutral: false } theme) return Read(workbook, definition, visibleOnly, palette);
+        if (_themes.Of(workbook) is not { IsNeutral: false } theme) return Labelled(workbook, definition, Read(workbook, definition, visibleOnly, palette));
         var colours = new ChartColourSet(theme.Accents);
-        return Read(workbook, definition, visibleOnly, colours) with { Palette = colours };
+        return Labelled(workbook, definition, Read(workbook, definition, visibleOnly, colours) with { Palette = colours });
+    }
+
+    private readonly ChartSourceReferences _labelReferences = new();
+
+    private ChartData Labelled(Workbook workbook, ChartDefinition definition, ChartData data)
+    {
+        if (definition.SeriesFormats is not { } formats || !formats.Any(format => format?.LabelCells?.Reference is not null)) return data;
+        return data with
+        {
+            LabelTexts = [.. formats.Select(format => format?.LabelCells?.Reference is { } reference && _labelReferences.Read(reference) is { } area
+                && workbook.FindSheet(area.Sheet) is { } sheet
+                    ? (IReadOnlyList<string>?)[.. Cells(area.Range).Select(address => cells.Text(workbook, sheet[address]))]
+                    : null)],
+        };
+    }
+
+    private IEnumerable<CellAddress> Cells(CellRange range)
+    {
+        const int MostLabels = 100_000;
+        var count = 0;
+        for (var row = range.Start.Row; row <= range.End.Row; row++)
+            for (var column = range.Start.Column; column <= range.End.Column; column++)
+            {
+                if (++count > MostLabels) yield break;
+                yield return new CellAddress(row, column);
+            }
     }
 
     private ChartData Read(Workbook workbook, ChartDefinition definition, bool visibleOnly, IChartPalette palette)

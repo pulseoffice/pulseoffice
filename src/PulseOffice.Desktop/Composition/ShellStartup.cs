@@ -47,6 +47,7 @@ public sealed class ShellStartup(IServiceProvider services)
         _services.GetRequiredService<PulseOffice.UI.Controls.Fonts.IMissingFontSubstitution>().Apply();
         _ = _services.GetRequiredService<DocumentFontRegistrar>();
         _services.GetRequiredService<PulseOffice.Sheets.UI.ExternalData.ExternalLinkAutoRefresh>().Start();
+        _services.GetRequiredService<PulseOffice.Sheets.UI.LedgerWorkbookLinkWatcher>().Start();
         _ = _services.GetRequiredService<PulseOffice.UI.Controls.Fonts.IFontActivation>().WarmUpAsync();
 
         var logger = _services.GetRequiredService<ILoggerFactory>().CreateLogger<ShellStartup>();

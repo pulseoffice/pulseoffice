@@ -330,7 +330,7 @@ public class OdsConditionalAndChartTests
 
         var chart = Assert.IsType<ChartDefinition>(Assert.Single(RoundTrip(workbook).Sheets[0].Objects).Content);
         Assert.Equal(ChartType.ColumnLine, chart.Type);
-        Assert.Equal(2, chart.LineSeriesCount);
+        Assert.Equal([false, true, true], Enumerable.Range(0, 3).Select(series => chart.IsLineSeries(series, 3)));
         Assert.Equal("A1:D5", chart.SourceRange);
     }
 }

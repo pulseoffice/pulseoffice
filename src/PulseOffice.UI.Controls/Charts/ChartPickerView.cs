@@ -96,7 +96,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         _requirements = services.Requirements ?? new ChartSeriesRequirements();
         _axes = new ChartAxisScaleEditor(_fields, request.Settings.CategoryAxisScale, request.Settings.ValueAxisScale, request.Settings.SecondaryValueAxisScale);
         _axes.Changed += (_, _) => Refresh();
-        _seriesFormats = new ChartSeriesFormatEditor(_fields, request.Settings.SeriesFormats, SeriesNames());
+        _seriesFormats = new ChartSeriesFormatEditor(_fields, request.Settings.SeriesFormats, SeriesNames(), request.Settings.SeriesColors);
         _seriesFormats.Changed += (_, _) => Refresh();
         _dataLabels = new ChartDataLabelEditor(_fields, request.Settings.ShowDataLabels, request.Settings.DataLabels);
         _dataLabels.Changed += (_, _) => Refresh();
@@ -381,6 +381,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         CategoryAxisScale = _axes.Scale(ChartAxisRole.Category),
         SecondaryValueAxisScale = _axes.Scale(ChartAxisRole.SecondaryValue),
         SeriesFormats = _seriesFormats.Formats,
+        SeriesColors = _seriesFormats.Colours,
         SeriesCount = _data.Series.Count,
         PieSplit = _pieSplit.Split,
     };

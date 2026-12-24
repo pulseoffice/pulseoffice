@@ -47,7 +47,7 @@ public sealed class LedgerNameSource(
         var entered = name.Trim();
         if (!rules.IsValid(entered))
         {
-            status.Report(texts.Format("names.invalid", entered), NotificationSeverity.Error);
+            status.Report(texts.Format("names.box.invalid", entered), NotificationSeverity.Error);
             return false;
         }
         if (workbook.FindName(entered) is not null) return false;

@@ -104,6 +104,7 @@ internal sealed class XlsxTableWriter(XlsxAutoFilterCodec filters, XlsxFormulaSy
 {
     private readonly XlsxRangeFilters _rangeFilters = new();
     private readonly XlsxSortStateCodec _sorts = new();
+    private readonly XlsxTableStyleNames _styleNames = new();
 
     public void Write(WorksheetPart part, Sheet sheet, XlsxWriteContext context)
     {
@@ -147,13 +148,22 @@ internal sealed class XlsxTableWriter(XlsxAutoFilterCodec filters, XlsxFormulaSy
         for (var index = 0; index < planned.Columns.Count; index++)
             columns.AppendChild(Column(sheet, range, index, planned.Columns[index]));
         table.AppendChild(columns);
-        table.AppendChild(new TableStyleInfo { ShowFirstColumn = false, ShowLastColumn = false, ShowRowStripes = false, ShowColumnStripes = false });
+        var banding = range.Banding;
+        var style = table.AppendChild(new TableStyleInfo
+        {
+            ShowFirstColumn = banding?.FirstColumn ?? false,
+            ShowLastColumn = banding?.LastColumn ?? false,
+            ShowRowStripes = banding?.BandedRows ?? false,
+            ShowColumnStripes = banding?.BandedColumns ?? false,
+        });
+        if (_styleNames.Excel(range.StyleName) is { Length: > 0 } styleName) style.Name = styleName;
         return table;
     }
 
     private TableColumn Column(Sheet sheet, DatabaseRange range, int index, string name)
     {
         var column = new TableColumn { Id = (uint)index + 1, Name = name };
+        if (range.CalculatedFormula(index) is { } calculated) column.CalculatedColumnFormula = new CalculatedColumnFormula(formulas.ToOpenXml(calculated));
         if (!range.HasTotalsRow) return column;
         var total = sheet[new CellAddress(range.Range.End.Row, range.Range.Start.Column + index)];
         if (total.HasFormula)

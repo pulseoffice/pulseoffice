@@ -89,6 +89,7 @@ public sealed class ChartEditorFields(ITextCatalog texts, CultureInfo culture, I
     {
         var box = new CheckBox { Content = _fitted.Words(Texts[key]) };
         box.IsCheckedChanged += (_, _) => changed();
+        Avalonia.Automation.AutomationProperties.SetName(box, Texts[key]);
         return box;
     }
 

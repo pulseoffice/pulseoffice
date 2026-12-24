@@ -90,7 +90,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
 
     protected abstract OpenDocument CreateDocument(TModel model, string name);
 
-    protected abstract void Stamp(TModel model, string fileName);
+    protected abstract Action Stamp(TModel model, string fileName);
 
     protected virtual void Opened(TModel model, string path)
     {
@@ -412,7 +412,23 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         IModuleWriter<TModel> writer, TModel model, Func<MemoryStream, Task> commit,
         OpenDocument document, string path, string fileName, CancellationToken ct, bool adopt = true)
     {
-        Stamp(model, fileName);
+        var unstamp = Stamp(model, fileName);
+        var kept = false;
+        try
+        {
+            kept = await WriteStampedAsync(writer, model, commit, document, path, fileName, ct, adopt).ConfigureAwait(true);
+            return kept;
+        }
+        finally
+        {
+            if (!kept || !adopt) unstamp();
+        }
+    }
+
+    private async Task<bool> WriteStampedAsync(
+        IModuleWriter<TModel> writer, TModel model, Func<MemoryStream, Task> commit,
+        OpenDocument document, string path, string fileName, CancellationToken ct, bool adopt)
+    {
         var point = document.CapturePoint();
         var fonts = await context.FontEmbedder.PrepareAsync(model).ConfigureAwait(true);
         using var buffer = new MemoryStream();

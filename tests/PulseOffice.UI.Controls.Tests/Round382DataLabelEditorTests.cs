@@ -13,7 +13,7 @@ public sealed class Round382DataLabelEditorTests
     {
         var editor = new ChartDataLabelEditor(new ChartEditorFields(new TextCatalog(UiLanguage.Italian), System.Globalization.CultureInfo.InvariantCulture), true, ChartDataLabelOptions.ValuesOnly);
 
-        Assert.Equal(4, editor.Parts.Children.OfType<CheckBox>().Count());
+        Assert.Equal(5, editor.Parts.Children.OfType<CheckBox>().Count());
         return Task.CompletedTask;
     }, CancellationToken.None);
 }

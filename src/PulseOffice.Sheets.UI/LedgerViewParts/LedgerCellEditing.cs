@@ -117,7 +117,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         };
         FormulaBox.GotFocus += (_, _) => TakeOverEditor();
         NameBox.KeyDown += OnNameBoxKeyDown;
-        _ = new PulseOffice.UI.Controls.Text.WholeTextOnClick(NameBox);
+        _nameBoxClicks = new PulseOffice.UI.Controls.Text.WholeTextOnClick(NameBox);
     }
 
     public event EventHandler? SelectionStale;
@@ -125,6 +125,8 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     public event EventHandler<int>? SheetRequested;
 
     public TextBox NameBox { get; }
+
+    private readonly PulseOffice.UI.Controls.Text.WholeTextOnClick _nameBoxClicks;
 
     public TextBox FormulaBox { get; }
 
@@ -726,6 +728,11 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         {
             if (NameDefinition?.Define(typed) == true) _grid.Focus();
             SelectionStale?.Invoke(this, EventArgs.Empty);
+            if (NameBox.IsFocused)
+            {
+                NameBox.SelectAll();
+                _nameBoxClicks.Rearm();
+            }
         }
 
         e.Handled = true;

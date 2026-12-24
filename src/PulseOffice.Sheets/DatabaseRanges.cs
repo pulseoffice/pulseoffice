@@ -21,6 +21,23 @@ public sealed record DatabaseRange
 
     public string? StyleName { get; init; }
 
+    public PulseOffice.Document.Tables.TableBanding? Banding { get; init; }
+
+    public IReadOnlyList<TableCalculatedColumn> CalculatedColumns { get; init; } = [];
+
+    public string? CalculatedFormula(int columnOffset) =>
+        CalculatedColumns.FirstOrDefault(column => column.ColumnOffset == columnOffset)?.Formula;
+
+    public DatabaseRange WithCalculated(int columnOffset, string? formula) => this with
+    {
+        CalculatedColumns = [.. CalculatedColumns.Where(column => column.ColumnOffset != columnOffset),
+            .. formula is { Length: > 0 } ? new[] { new TableCalculatedColumn(columnOffset, formula) } : []],
+    };
+
+    public int FirstBodyRow => Range.Start.Row + (HasHeader ? 1 : 0);
+
+    public int LastBodyRow => Range.End.Row - (HasTotalsRow ? 1 : 0);
+
     public string? QueryBindingId { get; init; }
 
     public bool ShowsFilterButtons { get; init; }
@@ -31,6 +48,8 @@ public sealed record DatabaseRange
 
     public SortSettings? Sort { get; init; }
 }
+
+public sealed record TableCalculatedColumn(int ColumnOffset, string Formula);
 
 public sealed class DatabaseRangeCollection
 {

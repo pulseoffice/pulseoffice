@@ -302,6 +302,9 @@ internal sealed class OdtSectionReader(OdtColumnsCodec columns, OdtIndexCodec in
     private Block? Leading(BlockContainer content) =>
         content.Blocks.FirstOrDefault() is SectionBlock nested ? Leading(nested.Content) : content.Blocks.FirstOrDefault();
 
+    public SectionColumns PageColumns(XElement element, OdtReadContext context) =>
+        columns.Read(context.Automatic.Find("section", (string?)element.Attribute(Text + "style-name"))?.Element(Style + "section-properties")) with { BalancedBeforeSection = true };
+
     public SectionBlock Read(XElement element, OdtReadContext context, OdtBlockReader blocks)
     {
         var id = context.Id(element, "sec");

@@ -6,14 +6,14 @@ namespace PulseOffice.Documents.Fields;
 
 public interface IFileNameFields
 {
-    void Name(TextDocument document, string fileName);
+    void Name(TextDocument document, string? fileName);
 }
 
 public sealed class FileNameFields(IFieldUpdater fields) : IFileNameFields
 {
     private readonly IReadOnlySet<TextFieldKind> _kinds = new HashSet<TextFieldKind> { TextFieldKind.FileName };
 
-    public void Name(TextDocument document, string fileName)
+    public void Name(TextDocument document, string? fileName)
     {
         document.FileName = fileName;
         if (!fields.Present(document, _kinds)) return;

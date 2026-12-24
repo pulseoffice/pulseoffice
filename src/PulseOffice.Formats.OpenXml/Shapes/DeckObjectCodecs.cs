@@ -479,14 +479,15 @@ internal sealed class DeckOleObjectCodec : DeckDrawingCodec
 {
     private const string OleUri = "http://schemas.openxmlformats.org/presentationml/2006/ole";
     private readonly PulseOffice.Formats.OpenXml.Embedding.OoxmlOleReplacement _replacement = new();
-    private readonly OoxmlEmbeddedPackageTypes _packages = new();
+    private readonly PulseOffice.Formats.OpenXml.Embedding.OoxmlOleIdentity _identity = new();
 
     public P.GraphicFrame Build(ObjectElement element, PackagedObject package, uint id, SlidePart part)
     {
-        OpenXmlPart oleData = _packages.ContentType(package) is { } packageType
+        var written = _identity.Written(package);
+        OpenXmlPart oleData = written.PackageContentType is { } packageType
             ? part.AddEmbeddedPackagePart(packageType)
             : part.AddNewPart<EmbeddedObjectPart>("application/vnd.openxmlformats-officedocument.oleObject", null);
-        using (var stream = oleData.GetStream(FileMode.Create)) stream.Write(package.Data.Span);
+        using (var stream = oleData.GetStream(FileMode.Create)) stream.Write(written.Data);
 
         var fallback = part.AddImagePart(ImagePartType.Png);
         var png = _replacement.Picture(package);
@@ -503,7 +504,7 @@ internal sealed class DeckOleObjectCodec : DeckDrawingCodec
         var oleObject = new P.OleObject(new P.OleObjectEmbed(), picture)
         {
             Name = package.FileName,
-            ProgId = package.MediaType,
+            ProgId = written.ProgId,
             ShowAsIcon = package.ShownAsIcon ? true : null,
             Id = part.GetIdOfPart(oleData),
             ImageWidth = (int)(element.Bounds.Width.Value / 1.44),
@@ -524,7 +525,8 @@ internal sealed class DeckOleObjectCodec : DeckDrawingCodec
         if (frame.Graphic?.GraphicData?.Descendants<P.OleObject>().FirstOrDefault(candidate => candidate.Id?.Value is { Length: > 0 }) is not { } ole) return null;
         if (ole.Id?.Value is not { } embed || !part.TryGetPartById(embed, out var oleData) || oleData is not (EmbeddedObjectPart or EmbeddedPackagePart)) return null;
 
-        var mediaType = ole.ProgId?.Value ?? "application/octet-stream";
+        var read = _identity.Read(ole.ProgId?.Value, ReadAll(oleData), ole.Name?.Value);
+        var mediaType = read.MediaType;
         var bounds = Bounds(frame.Transform?.Offset, frame.Transform?.Extents);
         var replacement = ole.Descendants<D.Blip>().FirstOrDefault()?.Embed?.Value is { } blip && part.TryGetPartById(blip, out var picture) && picture is ImagePart image
             ? _replacement.Replacement(ReadAll(image))
@@ -540,9 +542,9 @@ internal sealed class DeckOleObjectCodec : DeckDrawingCodec
                 Packaged = KindOf(mediaType),
                 Replacement = replacement,
                 ShownAsIcon = ole.ShowAsIcon?.Value ?? false,
-                FileName = ole.Name?.Value ?? id,
+                FileName = read.FileName ?? id,
                 MediaType = mediaType,
-                Data = ReadAll(oleData),
+                Data = read.Data,
                 NaturalSize = new DocumentSize(bounds.Width, bounds.Height),
             },
         };

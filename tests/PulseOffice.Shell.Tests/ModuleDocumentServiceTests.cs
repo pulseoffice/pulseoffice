@@ -48,6 +48,10 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         public int WritingThread { get; set; }
 
         public IReadOnlyList<Diagnostic> Losses { get; set; } = [];
+
+        public string? StampedName { get; set; }
+
+        public string? WrittenName { get; set; }
     }
 
     private sealed class Recents : IRecentDocuments
@@ -210,6 +214,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         {
             model.LockedWhileWriting = model.Watched?.IsLocked == true;
             model.WritingThread = Environment.CurrentManagedThreadId;
+            model.WrittenName = model.StampedName;
             stream.Write(Encoding.UTF8.GetBytes(model.Text));
             return OperationResult<bool>.Ok(true);
         }
@@ -222,7 +227,12 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         protected override OpenDocument CreateDocument(Probe model, string name) =>
             new(ModuleKind.Sheets, name, new Avalonia.Controls.Panel(), new PulseOffice.Document.Commands.UndoStack()) { Model = model };
 
-        protected override void Stamp(Probe model, string fileName) { }
+        protected override Action Stamp(Probe model, string fileName)
+        {
+            var previous = model.StampedName;
+            model.StampedName = fileName;
+            return () => model.StampedName = previous;
+        }
 
         protected override void Opened(Probe model, string path) => model.OpenedFrom = path;
 
@@ -756,5 +766,21 @@ public sealed class ModuleDocumentServiceTests : IDisposable
 
         Assert.False(await Service().SaveToAsync(document, other.Path!, TestContext.Current.CancellationToken));
         Assert.Equal("vecchio", await File.ReadAllTextAsync(other.Path!, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Round406_save_a_copy_writes_the_copy_name_and_leaves_the_open_document_named_as_before()
+    {
+        var original = Path.Combine(_folder, "originale.ods");
+        _dialogs.Target = Path.Combine(_folder, "copia.ods");
+        var document = Untitled("originale");
+        document.RestoreLocation(original);
+        var model = (Probe)document.Model!;
+        model.StampedName = "originale.ods";
+
+        Assert.True(await Service().SaveCopyAsync(document, TestContext.Current.CancellationToken));
+
+        Assert.Equal("copia.ods", model.WrittenName);
+        Assert.Equal("originale.ods", model.StampedName);
     }
 }

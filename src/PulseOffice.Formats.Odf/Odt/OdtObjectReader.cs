@@ -18,6 +18,8 @@ using TableCell = PulseOffice.Documents.Blocks.TableCell;
 
 internal sealed class OdtObjectReader(OdtMeasure measure, OdtFrameCodec frames, OdfImageTypes images, OdfImageMapCodec imageMaps, OdtDrawingReader drawings, OdtContours contours, OdfSignatureLineCodec signatures, PulseOffice.Drawing.Assets.ImageHeader header) : OdtXml
 {
+    private readonly OdfEmbeddedDocuments _documents = new();
+
     private readonly OdfRangeLinkCodec _rangeLinks = new();
 
     private readonly OdfImageClip _clip = new(measure);
@@ -179,6 +181,24 @@ internal sealed class OdtObjectReader(OdtMeasure measure, OdtFrameCodec frames, 
                 Replacement = (string?)frame.Element(Draw + "image")?.Attribute(Xlink + "href") is { Length: > 0 } picture ? context.ReadBytes(picture.TrimStart('.', '/')) : null,
                 Packaged = (string?)ole.Attribute(Pt + "packaged") == "media" ? PackagedObjectKind.Media : PackagedObjectKind.File,
                 ShownAsIcon = (string?)ole.Attribute(Pt + "shown-as-icon") == "true",
+                Title = title,
+                Description = description,
+            });
+        }
+
+        if (frame.Element(Draw + "object") is { } embedded && (string?)embedded.Attribute(Xlink + "href") is { Length: > 0 } folderHref
+            && folderHref.TrimStart('.', '/').TrimEnd('/') is { Length: > 0 } folder
+            && _documents.MediaTypeOf(folder, context.ReadXml) is { } documentType
+            && _documents.Packed(folder, documentType, context.ReadBytes, context.ReadXml) is { } packed)
+        {
+            return new EmbeddedContent(new PackagedObject
+            {
+                Id = (string?)embedded.Attribute(Pt + "object-id") ?? context.Document.NextId("ole"),
+                FileName = (string?)embedded.Attribute(Pt + "file-name") ?? (string?)embedded.Attribute(Draw + "name") ?? folder,
+                MediaType = documentType,
+                Data = packed,
+                Replacement = (string?)frame.Element(Draw + "image")?.Attribute(Xlink + "href") is { Length: > 0 } shown ? context.ReadBytes(shown.TrimStart('.', '/')) : null,
+                ShownAsIcon = (string?)embedded.Attribute(Pt + "shown-as-icon") == "true",
                 Title = title,
                 Description = description,
             });

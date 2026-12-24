@@ -406,6 +406,13 @@ public static class PulseRibbonLayout
         ("ledger.database.define", "insert/tables"),
         ("ledger.database.rename", "table/table"),
         ("ledger.database.resize", "table/table"),
+        ("ledger.table.style", "table/table"),
+        ("ledger.table.totalsRow", "table/table"),
+        ("ledger.table.bandedRows", "table/table"),
+        ("ledger.table.bandedColumns", "table/table"),
+        ("ledger.table.firstColumn", "table/table"),
+        ("ledger.table.lastColumn", "table/table"),
+        ("ledger.table.convertToRange", "table/table"),
         ("ledger.data.form", "insert/tables"),
 
         ("ledger.chart.gallery", "insert/charts"),
