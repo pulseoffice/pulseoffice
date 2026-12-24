@@ -14,15 +14,16 @@ public sealed class LedgerWorkbookLinkWatcher(
     IWorkbookLinkRefresh refresh,
     IActiveSheetContext context,
     IStatusBarService status,
-    ITextCatalog texts) : IDisposable
+    ITextCatalog texts,
+    PulseOffice.Platform.IHostSystem host) : IDisposable
 {
-    private sealed class Watched
+    private sealed class Watched(StringComparer paths)
     {
         public bool Consented { get; set; }
 
         public bool Pending { get; set; }
 
-        public HashSet<string> Tried { get; } = new(StringComparer.Ordinal);
+        public HashSet<string> Tried { get; } = new(paths);
     }
 
     private readonly ConditionalWeakTable<OpenDocument, Watched> _watched = [];
@@ -39,7 +40,7 @@ public sealed class LedgerWorkbookLinkWatcher(
     {
         if (document.Model is not Workbook workbook || _watched.TryGetValue(document, out _)) return;
         var uses = links.Uses(workbook);
-        var watched = new Watched { Consented = uses.Count == 0 };
+        var watched = new Watched(StringComparer.FromComparison(host.PathComparison)) { Consented = uses.Count == 0 };
         foreach (var use in uses) watched.Tried.Add(use.Target);
         _watched.Add(document, watched);
         document.History.Changed += (_, _) => Schedule(document, watched);
@@ -76,7 +77,7 @@ public sealed class LedgerWorkbookLinkWatcher(
             if (!_watched.TryGetValue(document, out var watched) || !watched.Consented) continue;
             var workbook = (Workbook)document.Model!;
             var targets = links.Uses(workbook).Select(use => use.Target)
-                .Where(target => string.Equals(refresh.PathOf(target, document.Path), full, StringComparison.Ordinal)).ToList();
+                .Where(target => string.Equals(refresh.PathOf(target, document.Path), full, host.PathComparison)).ToList();
             if (targets.Count > 0) _ = RefreshAsync(document, targets, false);
         }
     }
@@ -85,7 +86,7 @@ public sealed class LedgerWorkbookLinkWatcher(
     {
         if (document.Model is not Workbook workbook || document.IsReadOnly) return;
         if (document.Path is { Length: > 0 } path && Path.GetDirectoryName(path) is { Length: > 0 } folder && links.Localize(workbook, folder) > 0)
-            targets = [.. targets.Select(target => Path.IsPathRooted(target) && string.Equals(Path.GetDirectoryName(Path.GetFullPath(target)), Path.GetFullPath(folder), StringComparison.Ordinal) ? Path.GetFileName(target) : target).Distinct()];
+            targets = [.. targets.Select(target => Path.IsPathRooted(target) && string.Equals(Path.GetDirectoryName(Path.GetFullPath(target)), Path.GetFullPath(folder), host.PathComparison) ? Path.GetFileName(target) : target).Distinct(StringComparer.FromComparison(host.PathComparison))];
         var updated = new List<string>();
         var failed = new List<string>();
         foreach (var target in targets)

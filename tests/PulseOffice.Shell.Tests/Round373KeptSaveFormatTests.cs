@@ -17,10 +17,10 @@ public sealed class Round373KeptSaveFormatTests
     {
         var kept = new KeptSaveFormats(new DocumentWorkspace());
         var prompt = new SaveFormatPrompt(null!, DispatchProxy.Create<ISettingsService, AskingSettings>(),
-            new DocumentFormatFamily(new FixedDefaultSaveFormat(false)), null!, new UnattendedOpening(), new FixedDefaultSaveFormat(false), kept);
+            new DocumentFormatFamily(new FixedDefaultSaveFormat(false)), null!, null!, new UnattendedOpening(), new FixedDefaultSaveFormat(false), kept);
         kept.Keep("/x/deck.pptx");
 
-        Assert.Equal(SaveFormatChoice.KeepCurrent, await prompt.AskAsync("/x/deck.pptx", TestContext.Current.CancellationToken));
+        Assert.Equal(SaveFormatChoice.KeepCurrent, await prompt.AskAsync("/x/deck.pptx", new PulseOffice.Formats.FidelityReport([]), TestContext.Current.CancellationToken));
         Assert.False(kept.Kept("/x/other.pptx"));
     }
 }

@@ -527,10 +527,11 @@ internal sealed class OdtChangeReader(OdtCommentReader comments, PulseOffice.For
             var author = (string?)info?.Element(Dc + "creator") ?? string.Empty;
             var date = comments.Date((string?)info?.Element(Dc + "date"));
             var note = info?.Elements(Text + "p").Select(paragraphs.Line).ToList() is { Count: > 0 } lines ? string.Join("\n", lines) : null;
+            var move = (string?)body.Attribute(Pt + "move-id") ?? ((string?)info?.Element(Loext + "move-id") is { Length: > 0 } shared ? "move-odf-" + shared.Trim() : null);
 
             TrackedChange? change = body.Name.LocalName switch
             {
-                "insertion" => new Insertion(id, author, date) { MoveId = (string?)body.Attribute(Pt + "move-id") },
+                "insertion" => new Insertion(id, author, date) { MoveId = move },
                 "deletion" => new Deletion(id, author, date, new BlockContainer(body.Elements().Where(child => child.Name != Office + "change-info")
                     .SelectMany(child =>
                     {
@@ -538,11 +539,12 @@ internal sealed class OdtChangeReader(OdtCommentReader comments, PulseOffice.For
                         blocks.Read(child, context, null, list);
                         return list;
                     })))
-                { WithinInsertion = (string?)body.Attribute(Pt + "within-insertion"), MoveId = (string?)body.Attribute(Pt + "move-id") },
+                { WithinInsertion = (string?)body.Attribute(Pt + "within-insertion"), MoveId = move },
                 "format-change" when (string?)body.Attribute(Pt + "kind") == "paragraph" => Previous(body, context, blocks) is { } layout
                     ? new ParagraphFormatChange(id, author, date, layout)
                     : new ParagraphFormatChange(id, author, date, new PulseOffice.Text.Rich.TextParagraph(string.Empty)) { PreviousKnown = false },
                 "format-change" => new FormatChange(id, author, date, Previous(body, context, blocks)?.EffectiveRuns() ?? []),
+                "UnknownChange" => new ParagraphFormatChange(id, author, date, new PulseOffice.Text.Rich.TextParagraph(string.Empty)) { PreviousKnown = false },
                 _ => null,
             };
             if (change is null) continue;

@@ -169,7 +169,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
 
         if (document.Model is not TModel model) return;
 
-        switch (await context.FormatPrompt.AskAsync(document.Path, ct).ConfigureAwait(true))
+        switch (await context.FormatPrompt.AskAsync(document.Path, writer.CheckFidelity(model), ct).ConfigureAwait(true))
         {
             case SaveFormatChoice.Cancel:
                 return;
@@ -471,6 +471,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
             var moved = !string.Equals(document.Path, path, StringComparison.Ordinal);
             document.MarkSaved(path, fileName, point);
             if (moved) document.IsReadOnly = false;
+            if (fidelity.Losses.Any(loss => loss.DestroysContent)) document.MarkModified();
         }
         context.Recent.Remember(path, fileName);
         if (!protectedAsAsked)

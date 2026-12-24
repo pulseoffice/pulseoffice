@@ -174,6 +174,9 @@ public sealed class DeckActions
     public void ReplaceElementsWith(Slide slide, IReadOnlyList<string> removed, SlideElement added, string labelKey) =>
         _elements.ReplaceElementsWith(slide, removed, added, labelKey);
 
+    public void ReplaceElementsWith(Slide slide, IReadOnlyList<string> removed, IReadOnlyList<SlideElement> added, string labelKey) =>
+        _elements.ReplaceElementsWith(slide, removed, added, labelKey);
+
     public void SetNotesMaster(NotesMaster master) =>
         _design.SetNotesMaster(master);
 
@@ -354,8 +357,8 @@ public sealed class DeckActions
     public void EditComment(Slide slide, SlideComment before, string text) =>
         _text.EditComment(slide, before, text);
 
-    public void ResolveComments(Slide slide, IReadOnlyList<SlideComment> thread, bool resolved) =>
-        _text.ResolveComments(slide, thread, resolved);
+    public void ResolveComments(IReadOnlyList<(Slide Slide, SlideComment Comment)> threads, bool resolved) =>
+        _text.ResolveComments(threads, resolved);
 
     public void RemoveComments(IReadOnlyList<(Slide Slide, SlideComment Comment)> comments) =>
         _text.RemoveComments(comments);

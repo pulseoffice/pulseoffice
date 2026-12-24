@@ -148,7 +148,7 @@ public sealed class DocumentComparison(
         var same = new List<WordSame>();
         var oldAt = 0;
         var newAt = 0;
-        foreach (var step in diff.Compare(old, fresh, StringComparer.Ordinal))
+        foreach (var step in diff.Compare(old, fresh, StringComparer.Ordinal, tokens.Weight))
         {
             switch (step.Operation)
             {
@@ -172,7 +172,7 @@ public sealed class DocumentComparison(
     {
         var old = tokens.Split(before);
         var fresh = tokens.Split(after);
-        var steps = diff.Compare(old, fresh, StringComparer.Ordinal);
+        var steps = diff.Compare(old, fresh, StringComparer.Ordinal, tokens.Weight);
         var edits = new List<WordEdit>();
         var oldAt = 0;
         var newAt = 0;

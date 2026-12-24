@@ -20968,3 +20968,136 @@ The join run of rounds 403-406 failed 19 tests. Causes and fixes:
 - Texts: `table.converted` used the Italian quotes in every language; `workbookLinks.onOpen` had no singular.
 - Menu plan: round 403's `ledger.table.*` commands had no menu rule; they sit under "sheet/names" with the other table
   commands.
+
+## Round 407 (2026-12-24): Ledger formulas, calculation settings and tables (fixes)
+
+- 407-1: ODS formulas carrying `_xlfn.`/`_xlfn._xlws.`/`_xlws.` prefixes (written by the reference suite for functions it
+  does not know, lower case) are read as our functions; `_xlfn.single(x)` becomes the `@` operator. The `@` rewrite moved
+  from the OOXML project to `PulseOffice.Formats/SingleValueOperatorSyntax` and serves both dialects; ODS now writes `@`
+  as `_xlfn.SINGLE(...)` and LAMBDA, MAP, BYROW, BYCOL, SCAN, REDUCE, MAKEARRAY, ISOMITTED as `_xlfn.<name>`, as the
+  reference suite does (the older `COM.MICROSOFT.` names are still read).
+- 407-2: calculation mode is workbook state: `CalculationSettings.ManualCalculation` and `CalculatesBeforeSave`; XLSX
+  `calcPr/@calcMode` and `@calcOnSave`, ODS `AutoCalculate` in `ooo:configuration-settings` (plus our own
+  `PulseOfficeCalculateBeforeSave` item). `CalculationEngine.CalculatesAutomatically` combines the workbook mode with the
+  engine's temporary suspension. "Automatic calculation" is an undoable step that marks the document modified.
+  Limits: opening a manual workbook still recalculates once while it is prepared, and "calculate before save" is kept and
+  written but not acted on at save time.
+- 407-3: "Precision as shown" (`CalculationSettings.PrecisionAsShown`, command `ledger.calc.precisionAsShown`): formulas
+  read referenced numbers rounded to the decimals of their number format (`DisplayedPrecision`, percent and thousands
+  scaling included); XLSX `calcPr/@fullPrecision="0"`, ODS `table:precision-as-shown`.
+- 407-4/407-10: `TableTotalFunctions` (shared, Sheets) recognises `SUBTOTAL(101..110, column body)` in A1 or structured
+  form; XLSX writes the built-in `totalsRowFunction` without a custom formula and reads it back. `DatabaseRange.HiddenTotals`
+  keeps the totals while the row is off (function, formula or label per column), so turning it on again restores them;
+  XLSX writes them on the columns with `totalsRowShown="0"`, ODS in our `pulse:hidden-total` elements.
+- 407-5: a formula that reads a workbook whose cache is not loaded yet no longer reports a false error after Enter
+  (`IExternalBookLinks.AwaitsSource`); the link watcher's refresh reports real failures.
+- 407-6: workbook-link paths compare through `IHostSystem.PathComparison` in the watcher and in the refresh service.
+- 407-7: legacy implicit-intersection formulas show `@` where an operator or the cell result intersects a range
+  (`ImplicitIntersectionText`); re-entering the shown text unchanged keeps the cell as it was.
+- 407-8: typing, filling, pasting or moving into part of a classic array, and macro writes to one, are refused through the
+  shared `IArrayFormulaParts`.
+- 407-9: Ctrl+Shift+Enter (Cmd+Shift+Enter) in the cell editor or formula bar enters one classic array formula over the
+  selection, or over the array the active cell belongs to, in one undo step.
+- 407-11: series and point colours show "Automatic" when empty (`ColorFieldControl` caption key).
+- 407-12: horizontal error bars are offered only for scatter and bubble charts, as full-width fields.
+- 407-13: formula text results are written as `t="str"` inline strings (ECMA-376 Part 1, 18.18.11), not shared strings.
+- Tests (written, run at the join): `Round407LedgerFileTests`, `Round407EngineTests`, `Round407CellEntryTests`,
+  `Round407ChartSeriesPanelTests`.
+## Round 408 (2026-12-24) — Folio track changes and comments, fixes
+
+- 408-1: resolving from the review panel takes the whole selection (`IReviewSource.ToggleResolved(ids)`); Folio, Ledger
+  and Deck reduce it to thread roots, choose one state (resolve unless all are resolved) and apply it in one undo step.
+  `Comments.RootOf` is shared by anchors and editing. Before, a parent and its reply selected together toggled twice.
+- 408-2: word-level compare weights tokens (`ITextTokens.Weight`: whitespace 1, other tokens twice their length) through
+  a weighted `ISequenceDiff.Compare`, so a kept word wins over a kept space.
+- 408-3: the DOCX reader carries an inserted paragraph mark to the next paragraph only when that paragraph follows in the
+  same story (`DocxParagraphMarkChanges.FlowsIntoParagraph`); end-of-cell marks, marks before a table and story ends
+  close inside their paragraph, so no insertion crosses cells, rows or stories and the ODT regions stay in one cell.
+- 408-4: ODT moves are also written and read as `loext:move-id` inside `office:change-info`, numbered per pair, the form
+  the reference suite uses (`pt:move-id` kept for our older files); `text:UnknownChange` is read as a paragraph format
+  change with unknown previous attributes instead of being dropped.
+- 408-5: the recording-protection dialog takes its state from `IEditGuard.ForcesRecording`, so a DOCX tracked-changes
+  lock read as document protection shows as protected, needs its password, and is cleared by that dialog; the message
+  reports the resulting state.
+- 408-6: the review panel says "No changes/comments match the filters" when filters hide every item (five languages).
+## Round 409 (2026-12-24)
+Deck shapes and drawing in depth. Fixes:
+- One look for shapes with text: `TextBackdrop` holds a whole `ShapeStyle` instead of shape, fill and line, read from the
+  shape's attached `spPr` chain (so picture fills resolve their image) and written back in PPTX and ODP; the ODP writer
+  copies only paint attributes, so the frame keeps its own text anchoring. Text elements carry name, title and description
+  in both formats. `DeckTextFormatTarget` gives text boxes and placeholders the fill, line and effects sections, alt text
+  and the name command; the ribbon colour and quick-style commands reach them too.
+- Effects: `ShapeStyle.InnerShadow`, `ShapeStyle.Reflection`, shadow scale, skew, alignment and preset (`prstShdw`). PPTX
+  maps them natively; ODF 1.3 has no inner shadow, reflection or perspective shadow and the reference suite stores none of
+  them, so ODP carries them as `urn:pulseoffice:shape` attributes on the graphic style. `ShapeRenderer` draws inner shadows
+  and reflections; the effects panel offers both.
+- Fills: all 48 DrawingML pattern presets (`DrawingPatternPresets`: kind, angle, spacing) with the native id kept in
+  `ShapeHatch.Preset`; per-stop gradient opacity (native `draw:opacity` gradient in ODP plus per-stop opacity) and
+  `lin/@scaled`; picture fill crop, tile scale, offset, alignment and flip (`ShapeBitmap`).
+- Pictures: `RasterImageObject.Clip` and `Frame` (crop to shape, outline, effects) in every format through
+  `DrawingPictureFrames` and `OdfPictureFrames`; drawn through the shape renderer with a picture fill.
+- Groups: `SlideGroup.Effects` in PPTX (`grpSpPr/effectLst`) and ODP (encoded attributes on `draw:g`); not drawn yet.
+- PPTX defaults: missing anchor, alignment, insets and run colour follow ECMA-376; a missing typeface takes the theme font;
+  our automatic text colour is marked in the run's extension list.
+- Names: Deck class markers live in a `cNvPr` extension; `cNvPr/@name` is the real or a readable name. ODP fill, hatch,
+  image, dash and transparency definitions have neutral names and are shared by value.
+- Merge Shapes: `IShapeBooleans` (Drawing) implemented with Skia path operations in Formats.Rasterizing, `IShapeMerging`
+  (Drawing) for shapes and freeforms, `ISheetShapeMerging` (Sheets) and `IObjectMerging` (Documents); five commands per
+  module (`*.object.merge.union|combine|fragment|intersect|subtract`), one undo step, the first selected shape's style.
+Tests (written, not run): Round409TextBoxLookTests, Round409FillTests, Round409EffectTests, Round409NameTests,
+Round409MergeShapesTests (Formats.OpenXml.Tests), Round409TextBoxFormattingTests (Presentations.UI.Tests).
+## Round 410 fixes (2026-12-24)
+Cross-cutting fixes of audit round 410 (findings 410-1 to 410-12).
+- Attach-style namers (`ScrollBarAutomationNames`, `StepButtonAutomationNames`, `ContentAutomationNames`) and
+  `ContextMenuKeyRouting` return an `IDisposable` (`ClassHandlerSubscription`, UI.Controls) that removes their
+  process-wide class handlers; tests dispose it, the app keeps attaching once.
+- Startup assembly check: `tests/PulseOffice.Startup.Tests` has its own entry point (`XunitAutoGeneratedEntryPoint` off);
+  `--compose-probe` composes the app headless in a child process (`dotnet exec`) and prints the loaded assemblies, so
+  assemblies preloaded by the xUnit runner can no longer hide an early load.
+- `EmbeddedObjectUpdateTests`: the slow sheet test is split into a Folio leg and a Deck/Ledger leg, two rows instead of seven.
+- Grids carry the sheet default font (`CellRangeContent.DefaultFontFamily`/`DefaultFontSizePoints`, applied by `At()`
+  to non-empty cells), so a Ledger range pasted into Folio or as a formatted Deck table looks as it does on the system clipboard.
+- Formatted text with tables: shared `IExchangeTextReader` (Shell) splits HTML/RTF into paragraph and table pieces
+  (`IHtmlTableReader.Tables`, `IHtmlTableGrids.Grids`). Deck and Ledger choose Table/Cells first only when the content is
+  just a table; otherwise formatted text is the default and keeps every paragraph and table (Deck places text boxes
+  and tables in one step; Ledger writes rows of cells). Ledger gained the FormattedText mode: each paragraph becomes a
+  cell with its uniform character format, which also covers pasting a formatted paragraph into a cell.
+- Objects pasted into Folio are scaled proportionally to the text column (`IObjectFragments.Wrap(document, paragraph, …)`
+  over `IPageTextWidth`).
+- Deck text frames copied out (`DeckPortableTextBox`) resolve theme fonts and colours, keep every run through
+  `IShapeRichText.FromRich` and keep the frame's vertical anchor.
+- Open dialog: `.odm` and `.sxg` belong to the ODT filter family, so the filter is localized with its extensions.
+- Linux portal read-only box: researched again; the GTK and GNOME backends always add their own box for OpenFile and the
+  frontend passes neither its value nor a read-only document to unsandboxed apps, so it can be neither hidden nor
+  read. Our own box now says in five languages that the system box is not passed on.
+- Destructive losses before saving: `Diagnostic.DestroysContent` marks losses that replace text (TXT003, CSV007);
+  `ISaveFormatPrompt.AskAsync` receives the format's `FidelityReport` and lists them, also when the format is always kept
+  or was kept for the path; after such a save the document stays modified. The messages carry the encoding's web name,
+  shown through localized `encoding.*` texts by `DiagnosticTexts`.
+
+## Join of rounds 407-410: test failures fixed (2026-12-24)
+The join run failed 37 tests. Causes and fixes:
+- ODF fill, hatch, gradient, dash and transparency definitions (round 409's shared neutral names) were not written at
+  all: `GraphicDefinitions.Share` added the name attributes with `AddFirst`, which accepts only nodes, so every shape,
+  frame, background and paragraph area with such a fill failed to save in ODP, ODS and ODT. The name attributes are now
+  put first with `ReplaceAttributes`. This alone fixed the Deck, ODS, ODP, ODT fill and background round trips.
+- Gradient "scaled" (round 409) crossed PPTX only; ODF now carries it as our `scaled="false"` on the gradient definition.
+- PPTX writing failed on unknown tile alignment, shadow alignment or preset tokens (an enum exception made the whole
+  save fail); only the DrawingML tokens are written now, others fall back to the default.
+- `ShapeGradient` got value equality (its stops are a list), so `ImageObject.IsFramed` no longer turned true after any
+  copy of the default frame (native exchange form was not stable).
+- Deck text boxes copied as objects lost bold, italic, underline and alignment (dropped by the cross-module paste block)
+  and ignored the backdrop's full look (round 409); both restored in `DeckPortableTextBox`.
+- Array formulas over a plain range filled every cell with the first value: `SpillArea` now turns a range result into an
+  array for declared array areas too. A no-op edit of a legacy implicit-intersection formula no longer rewrites the
+  cell (the rewrite dropped the flag and spilled).
+- Save-format prompt: `diagnostics.Describe` as a method group threw when no diagnostic texts were given; now a lambda.
+- Merge Shapes commands got icons in the three modules and the `merge-shapes` step a history name; the XLSX totals-row
+  helper takes its `ITableTotalFunctions` by constructor.
+- Tests changed on purpose: the hard-coded colour allowance of `ShapeBrushes` and `ShapeRenderer` grows by one each
+  (per-stop opacity and shadow colours are document colours); DrawingML has 54 pattern presets, not 48; the PPTX
+  visible-name test finds the shape by element, since shapes now carry real names; the ODP anchoring test checks only
+  graphic styles (layout title presentation styles are legitimately middle); the shape-style property audit gets valid
+  probe values for the round 409 properties (crops, tile alignment and flip, shadow alignment and preset, reflection
+  opacities, hatch preset) and ignores the perspective fields of the inner shadow, which DrawingML's inner shadow does
+  not have.

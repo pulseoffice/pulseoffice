@@ -8,6 +8,8 @@ internal sealed class OdpSlideGroupWriter(ISlideGroupDecomposition decomposition
 {
     private static readonly XNamespace Draw = OdfPackage.Namespaces.Draw;
 
+    private readonly OdpGroupEffects _effects = new();
+
     private readonly XName _rotation = XNamespace.Get("urn:pulseoffice:presentation-group") + "rotation";
 
     protected override IReadOnlyList<XElement> InDocumentOrder(IReadOnlyList<XElement> members)
@@ -24,6 +26,7 @@ internal sealed class OdpSlideGroupWriter(ISlideGroupDecomposition decomposition
         if (group.Name is { Length: > 0 } name) shape.SetAttributeValue(Draw + "name", name);
         if (Math.Abs(group.RotationDegrees) > 1e-9)
             shape.SetAttributeValue(_rotation, group.RotationDegrees.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
+        if (group.Effects is { } effects) _effects.Write(shape, effects);
         members[0].AddBeforeSelf(shape);
         foreach (var member in members)
         {

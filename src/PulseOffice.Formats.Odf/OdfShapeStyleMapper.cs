@@ -19,7 +19,7 @@ public sealed class OdfShapeStyleMapper
         _text = new ShapeTextPropertiesBuilder(_measure);
         _writers =
         [
-            _fill, new LinePropertyWriter(new ArrowMarkers()), new ShadowPropertyWriter(),
+            _fill, new LinePropertyWriter(new ArrowMarkers()), new ShadowPropertyWriter(), new InnerShadowPropertyWriter(), new ReflectionPropertyWriter(),
             new GlowPropertyWriter(), new SoftEdgePropertyWriter(), new BevelPropertyWriter(), new TextAreaPropertyWriter(),
         ];
     }

@@ -12,7 +12,11 @@ public sealed record Diagnostic(Severity Severity, string Code, string Message, 
 
     public string MessageKey => "diagnostic." + Code.ToLowerInvariant();
 
+    public bool DestroysContent { get; init; }
+
     public Diagnostic With(params object?[] arguments) => this with { Arguments = arguments };
+
+    public Diagnostic Destructive() => this with { DestroysContent = true };
 
     public override string ToString() => Location is null ? $"[{Code}] {Message}" : $"[{Code}] {Message} ({Location})";
 }

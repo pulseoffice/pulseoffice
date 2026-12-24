@@ -99,12 +99,14 @@ public sealed class DocxPictureCodec(OoxmlImageTypes types, ImageHeader header, 
         if (image.Crop != default)
             fill.Append(new A.SourceRectangle { Left = Percent(image.Crop.Left), Top = Percent(image.Crop.Top), Right = Percent(image.Crop.Right), Bottom = Percent(image.Crop.Bottom) });
         fill.Append(new A.Stretch(new A.FillRectangle()));
+        var properties = new PIC.ShapeProperties(Transform(item), new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle });
+        _frames.Write(properties, image);
         return new PIC.Picture(
             new PIC.NonVisualPictureProperties(
                 new PIC.NonVisualDrawingProperties { Id = 0U, Name = item.Name ?? string.Empty },
                 new PIC.NonVisualPictureDrawingProperties(new A.PictureLocks { NoChangeAspect = image.LocksAspectRatio })),
             fill,
-            new PIC.ShapeProperties(Transform(item), new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle }));
+            properties);
     }
 
     private A.Blip Blip(RasterImageObject image, DocxWriteContext context)
@@ -147,6 +149,8 @@ public sealed class DocxPictureCodec(OoxmlImageTypes types, ImageHeader header, 
             new PIC.BlipFill(_svgBlips.Blip(context.Part, svg, vectors.Png(svg, item.Size)), new A.Stretch(new A.FillRectangle())),
             new PIC.ShapeProperties(transform, new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle }));
     }
+
+    private readonly DrawingPictureFrames _frames = new();
 
     public override bool Reads(OpenXmlElement root) => root is PIC.Picture;
 
@@ -193,6 +197,7 @@ public sealed class DocxPictureCodec(OoxmlImageTypes types, ImageHeader header, 
             Tone = _tones.Read(blip),
             Crop = crop,
         };
+        image = _frames.Read(image, picture.ShapeProperties);
         return new DocxGraphic(new EmbeddedContent(_aspect.Apply(image, picture)), picture.NonVisualPictureProperties?.NonVisualDrawingProperties?.Name?.Value is { Length: > 0 } pictureName ? pictureName : null, null,
             Rotation(picture.ShapeProperties?.Transform2D))
         {

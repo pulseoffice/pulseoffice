@@ -24,6 +24,7 @@ public static class PulseContextualTabs
         ("deck.object.flip*", "object/rotate"),
         ("deck.object.group", "object/arrange/group"),
         ("deck.object.ungroup", "object/arrange/group"),
+        ("deck.object.merge.*", "object/arrange/merge"),
         ("deck.image.crop", "picture/adjust"),
         ("deck.image.replace", "picture/adjust"),
         ("deck.image.color", "picture/adjust"),

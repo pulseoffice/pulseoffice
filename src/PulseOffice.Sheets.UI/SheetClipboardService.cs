@@ -49,7 +49,7 @@ public sealed class SheetClipboardService(
     }
 
     private bool PastesCells(ExchangePackage package, ExchangePasteMode mode) =>
-        mode == ExchangePasteMode.Cells || mode == ExchangePasteMode.Native && package.NativeFrom<LedgerCellsNative>(ModuleKind.Sheets) is not null;
+        mode is ExchangePasteMode.Cells or ExchangePasteMode.FormattedText || mode == ExchangePasteMode.Native && package.NativeFrom<LedgerCellsNative>(ModuleKind.Sheets) is not null;
 
     private static readonly (string Key, PasteRequest Request)[] Choices =
     [

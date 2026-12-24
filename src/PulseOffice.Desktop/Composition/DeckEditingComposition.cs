@@ -126,6 +126,7 @@ internal static class DeckEditingComposition
         services.TryAddSingleton<PulseOffice.UI.Embedding.IContentPainter, PulseOffice.UI.Embedding.StandardContentPainters>();
         services.TryAddSingleton<PulseOffice.UI.Embedding.ISheetObjectFactory, PulseOffice.UI.Embedding.SheetObjectFactory>();
         services.AddSingleton<PulseOffice.Presentations.UI.Exchange.IDeckSelectionPackages, PulseOffice.Presentations.UI.Exchange.DeckSelectionPackages>();
+        services.TryAddSingleton<PulseOffice.Drawing.Shapes.IShapeRichText>(_ => new PulseOffice.Drawing.Shapes.ShapeRichText());
         services.AddSingleton<PulseOffice.Presentations.UI.Exchange.IDeckPortableTextBox, PulseOffice.Presentations.UI.Exchange.DeckPortableTextBox>();
         services.AddSingleton<PulseOffice.Presentations.UI.Rendering.IDeckSelectionPicture>(s => new PulseOffice.Presentations.UI.Rendering.DeckSelectionPicture(
             new PulseOffice.Presentations.UI.SlideRenderer(s.GetRequiredService<PulseOffice.UI.Controls.Shapes.IDrawingObjectRenderer>(), s.GetRequiredService<PulseOffice.Localization.ITextCatalog>(), s.GetRequiredService<PulseOffice.UI.Controls.Shapes.IShapeBrushes>())));
@@ -181,6 +182,7 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.UI.Controls.Shapes.Fontwork.IFontworkLooks, PulseOffice.UI.Controls.Shapes.Fontwork.FontworkLooks>();
         services.AddSingleton<PulseOffice.UI.Controls.Shapes.IFontworkPrompt, PulseOffice.UI.Controls.Shapes.FontworkPrompt>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckArrangeCommands>();
+        services.AddSingleton<PulseOffice.Presentations.UI.DeckMergeCommands>();
         services.AddSingleton<PulseOffice.Presentations.IDeckFontReplacement, PulseOffice.Presentations.DeckFontReplacement>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckReplaceFontsCommands>();
         services.AddSingleton<PulseOffice.Presentations.IActionButtonActions, PulseOffice.Presentations.ActionButtonActions>();
@@ -255,6 +257,7 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Shell.IDragPictureOverlay, PulseOffice.Shell.DragPictureOverlay>();
         services.AddSingleton<PulseOffice.Shell.IExchangeDragDrop, PulseOffice.Shell.ExchangeDragDrop>();
         services.AddSingleton<PulseOffice.Shell.IHtmlTableGrids, PulseOffice.Shell.HtmlTableGrids>();
+        services.AddSingleton<PulseOffice.Shell.IExchangeTextReader, PulseOffice.Shell.ExchangeTextReader>();
 
         return services;
     }

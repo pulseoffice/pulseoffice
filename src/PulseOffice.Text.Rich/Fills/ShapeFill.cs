@@ -27,7 +27,7 @@ public enum HatchKind
     Double,
     Triple,
 }
-public readonly record struct GradientStop(string ColorHex, double Position);
+public readonly record struct GradientStop(string ColorHex, double Position, double Opacity = 1);
 
 public sealed record ShapeGradient
 {
@@ -44,9 +44,19 @@ public sealed record ShapeGradient
 
     public double Border { get; init; }
 
+    public bool Scaled { get; init; } = true;
+
+    public bool HasStopOpacity => Stops.Any(stop => stop.Opacity < 0.9995);
+
     public string StartHex => Stops.Count > 0 ? Stops[0].ColorHex : "#FFFFFF";
 
     public string EndHex => Stops.Count > 0 ? Stops[^1].ColorHex : "#000000";
+
+    public bool Equals(ShapeGradient? other) =>
+        other is not null && Kind == other.Kind && AngleDegrees.Equals(other.AngleDegrees) && Stops.SequenceEqual(other.Stops)
+        && CentreX.Equals(other.CentreX) && CentreY.Equals(other.CentreY) && Border.Equals(other.Border) && Scaled == other.Scaled;
+
+    public override int GetHashCode() => HashCode.Combine(Kind, AngleDegrees, Stops.Count, CentreX, CentreY, Border, Scaled);
 
     public static readonly ShapeGradient Default = new();
 }
@@ -62,6 +72,8 @@ public sealed record ShapeHatch
     public Twip Distance { get; init; } = Twip.FromPoints(4);
 
     public string? BackgroundHex { get; init; }
+
+    public string? Preset { get; init; }
 
     public static readonly ShapeHatch Default = new();
 }
@@ -84,9 +96,38 @@ public sealed record ShapeBitmap
 
     public bool HasChosenTileSize => TileWidth.Value > 0 || TileHeight.Value > 0 || TileWidthRatio > 0 || TileHeightRatio > 0;
 
+    public double CropLeft { get; init; }
+
+    public double CropTop { get; init; }
+
+    public double CropRight { get; init; }
+
+    public double CropBottom { get; init; }
+
+    public bool IsCropped => CropLeft != 0 || CropTop != 0 || CropRight != 0 || CropBottom != 0;
+
+    public double TileScaleX { get; init; } = 1;
+
+    public double TileScaleY { get; init; } = 1;
+
+    public Twip TileOffsetX { get; init; }
+
+    public Twip TileOffsetY { get; init; }
+
+    public string? TileAlignment { get; init; }
+
+    public string? TileFlip { get; init; }
+
+    public bool HasTilePlacement =>
+        Math.Abs(TileScaleX - 1) > 1e-6 || Math.Abs(TileScaleY - 1) > 1e-6 || TileOffsetX.Value != 0 || TileOffsetY.Value != 0
+        || TileAlignment is { Length: > 0 } and not "tl" || TileFlip is { Length: > 0 } and not "none";
+
     public bool Equals(ShapeBitmap? other) =>
         other is not null && MediaType == other.MediaType && Tiled == other.Tiled && TileWidth == other.TileWidth && TileHeight == other.TileHeight
         && TileWidthRatio.Equals(other.TileWidthRatio) && TileHeightRatio.Equals(other.TileHeightRatio)
+        && CropLeft.Equals(other.CropLeft) && CropTop.Equals(other.CropTop) && CropRight.Equals(other.CropRight) && CropBottom.Equals(other.CropBottom)
+        && TileScaleX.Equals(other.TileScaleX) && TileScaleY.Equals(other.TileScaleY) && TileOffsetX == other.TileOffsetX && TileOffsetY == other.TileOffsetY
+        && TileAlignment == other.TileAlignment && TileFlip == other.TileFlip
         && Data.AsSpan().SequenceEqual(other.Data);
 
     public override int GetHashCode() => HashCode.Combine(MediaType, Tiled, TileWidth, TileHeight, Data.Length);

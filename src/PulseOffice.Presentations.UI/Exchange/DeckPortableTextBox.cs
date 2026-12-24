@@ -1,6 +1,5 @@
-using PulseOffice.Foundation.Colors;
-using System.Globalization;
 using PulseOffice.Drawing.Shapes;
+using PulseOffice.Foundation.Colors;
 using PulseOffice.Foundation.Units;
 using PulseOffice.Text.Rich;
 
@@ -8,46 +7,62 @@ namespace PulseOffice.Presentations.UI.Exchange;
 
 public interface IDeckPortableTextBox
 {
-    ShapeObject? Portable(TextElement element);
+    ShapeObject? Portable(TextElement element, ITextTheme theme);
 }
 
-public sealed class DeckPortableTextBox : IDeckPortableTextBox
+public sealed class DeckPortableTextBox(IShapeRichText richText) : IDeckPortableTextBox
 {
-    private const string DefaultFamily = "Helvetica";
-    private const string DefaultInk = "#000000";
-
-    public ShapeObject? Portable(TextElement element)
+    public ShapeObject? Portable(TextElement element, ITextTheme theme)
     {
         ArgumentNullException.ThrowIfNull(element);
+        ArgumentNullException.ThrowIfNull(theme);
         if (element.Text.IsEmpty) return null;
-        var first = element.Text.Paragraphs.FirstOrDefault(paragraph => paragraph.Text.Length > 0) ?? element.Text.Paragraphs[0];
+        var resolved = new RichText(element.Text.Role, [.. element.Text.Paragraphs.Select(paragraph => Resolved(paragraph, theme))]);
+        var first = resolved.Paragraphs.FirstOrDefault(paragraph => paragraph.Text.Length > 0) ?? resolved.Paragraphs[0];
         var run = first.Runs.FirstOrDefault(item => item.Text.Length > 0);
         var backdrop = element.Backdrop;
-        return new ShapeObject
+        var shape = new ShapeObject
         {
             Id = element.Id,
             Shape = backdrop?.Shape ?? ShapeKind.Rectangle,
-            Text = element.Text.PlainText,
             NaturalSize = new DocumentSize(element.Bounds.Width, element.Bounds.Height),
-            Style = ShapeStyle.Default with
+            Style = (backdrop?.Style ?? ShapeStyle.Default with { Fill = ShapeFill.None, Line = ShapeLine.None }) with
             {
-                Fill = backdrop?.Fill ?? ShapeFill.None,
-                Line = backdrop?.Line ?? ShapeLine.None,
                 Text = ShapeTextStyle.Default with
                 {
-                    Family = run?.Font ?? DefaultFamily,
+                    Family = run?.Font ?? Family(first.MajorFont, theme),
                     Size = run?.FontSize ?? first.FontSize,
                     Bold = run?.Bold ?? first.Bold,
                     Italic = run?.Italic ?? first.Italic,
                     Underline = run?.Underline ?? first.Underline,
-                    ColorHex = (run?.Color ?? first.Color) is { } ink ? Hex(ink) : DefaultInk,
+                    ColorHex = Hex(run?.Color ?? theme.Resolve(ColorRole.Text)),
                     Horizontal = Horizontal(first.Align),
-                    Vertical = TextVerticalPlacement.Top,
+                    Vertical = Vertical(element.Text.Frame.Anchor),
                     Inset = Twip.FromPoints(4),
                 },
             },
         };
+        return richText.FromRich(shape, resolved);
     }
+
+    private TextParagraph Resolved(TextParagraph paragraph, ITextTheme theme)
+    {
+        var family = Family(paragraph.MajorFont, theme);
+        var colour = paragraph.Color ?? (paragraph.ColorRole is { } role ? theme.Resolve(role) : theme.Resolve(ColorRole.Text));
+        var runs = paragraph.Runs.Count > 0 ? paragraph.Runs : [new TextRun(paragraph.Text)];
+        return paragraph.WithRuns([.. runs.Select(run => run with
+        {
+            Font = run.Font ?? (run.ThemeFont is { } slot ? Family(slot.Major, theme) : run.MajorFont ? theme.MajorFont : family),
+            FontSize = run.FontSize ?? paragraph.FontSize,
+            Bold = run.Bold || paragraph.Bold,
+            Italic = run.Italic || paragraph.Italic,
+            Underline = run.Underline || paragraph.Underline,
+            Strikethrough = run.Strikethrough || paragraph.Strikethrough,
+            Color = run.Color ?? (run.ColorRole is { } own ? theme.Resolve(own) : colour),
+        })]);
+    }
+
+    private string Family(bool major, ITextTheme theme) => major ? theme.MajorFont : theme.MinorFont;
 
     private string Hex(uint argb) => new ArgbColor(argb).ToHashedHex();
 
@@ -57,5 +72,12 @@ public sealed class DeckPortableTextBox : IDeckPortableTextBox
         TextAlign.Right => TextHorizontalPlacement.Right,
         TextAlign.Justify => TextHorizontalPlacement.Justify,
         _ => TextHorizontalPlacement.Left,
+    };
+
+    private TextVerticalPlacement Vertical(TextAnchor anchor) => anchor switch
+    {
+        TextAnchor.Middle => TextVerticalPlacement.Middle,
+        TextAnchor.Bottom => TextVerticalPlacement.Bottom,
+        _ => TextVerticalPlacement.Top,
     };
 }

@@ -6,6 +6,7 @@ public sealed class OdfFormulaSyntax : FormulaDialect
 {
     private readonly OdfFunctionNames _functions = new();
     private readonly OdfBookUris _uris = new();
+    private readonly SingleValueOperatorSyntax _single = new();
 
     protected override FunctionNameTable? Functions => _functions;
 
@@ -60,6 +61,8 @@ public sealed class OdfFormulaSyntax : FormulaDialect
     public string ToInternalExpression(string odfExpression) =>
         ToInternal(OdfPrefix + odfExpression)?.TrimStart('=') ?? string.Empty;
 
+    protected override string Prepare(string formula) => _single.Export(formula);
+
     protected override string Export(string segment) => ExportedSpill.Replace(ExportExternal(segment), match =>
         $"_xlfn.ANCHORARRAY({match.Groups["reference"].Value})");
 
@@ -90,7 +93,7 @@ public sealed class OdfFormulaSyntax : FormulaDialect
         return reference + "]";
     });
 
-    protected override string Import(string segment) => OdfWhole.Replace(ImportCells(DeletedReference.Replace(OdfSpill.Replace(ImportExternal(segment), match => match.Groups["reference"].Value + "#"), "#REF!")), match =>
+    protected override string Import(string segment) => OdfWhole.Replace(ImportCells(DeletedReference.Replace(OdfSpill.Replace(ImportExternal(_single.Import(segment)), match => match.Groups["reference"].Value + "#"), "#REF!")), match =>
     {
         if (!SameKind(match.Groups["start"].Value, match.Groups["end"].Value)) return match.Value;
         var sheet = Unquote(match.Groups["sheet"].Value.TrimStart('$'));

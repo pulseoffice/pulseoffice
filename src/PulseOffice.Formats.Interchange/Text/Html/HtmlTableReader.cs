@@ -54,6 +54,8 @@ public sealed record HtmlTable(IReadOnlyList<IReadOnlyList<HtmlTableCell?>> Rows
 public interface IHtmlTableReader
 {
     HtmlTable? FirstTable(string html);
+
+    IReadOnlyList<HtmlTable> Tables(string html);
 }
 
 public sealed class HtmlTableReader(IHtmlTokenizer tokenizer, ICssDeclarations css, IHtmlCellBorders borders) : IHtmlTableReader
@@ -61,9 +63,14 @@ public sealed class HtmlTableReader(IHtmlTokenizer tokenizer, ICssDeclarations c
     public const long MaximumCells = 1_000_000;
     private const int MaximumInlineDepth = 256;
 
-    public HtmlTable? FirstTable(string html)
+    public HtmlTable? FirstTable(string html) => Read(html, 1).FirstOrDefault();
+
+    public IReadOnlyList<HtmlTable> Tables(string html) => Read(html, int.MaxValue);
+
+    private List<HtmlTable> Read(string html, int wanted)
     {
-        if (string.IsNullOrWhiteSpace(html)) return null;
+        var found = new List<HtmlTable>();
+        if (string.IsNullOrWhiteSpace(html)) return found;
 
         var builder = new TableBuilder(css, borders);
         var depth = 0;
@@ -79,11 +86,19 @@ public sealed class HtmlTableReader(IHtmlTokenizer tokenizer, ICssDeclarations c
                 case HtmlEndTag { Name: var name } when Is(name, "table"):
                     if (depth == 0) break;
                     depth--;
-                    if (depth == 0) return builder.Build();
+                    if (depth == 0)
+                    {
+                        if (Add(found, builder.Build(), wanted)) return found;
+                        builder = new TableBuilder(css, borders);
+                    }
                     builder.CloseNested();
                     break;
                 case HtmlStartTag start when depth == 1:
-                    if (builder.Full) return builder.Build();
+                    if (builder.Full)
+                    {
+                        Add(found, builder.Build(), wanted);
+                        return found;
+                    }
                     builder.Start(start);
                     break;
                 case HtmlEndTag end when depth == 1:
@@ -98,7 +113,14 @@ public sealed class HtmlTableReader(IHtmlTokenizer tokenizer, ICssDeclarations c
             }
         }
 
-        return depth > 0 ? builder.Build() : null;
+        if (depth > 0) Add(found, builder.Build(), wanted);
+        return found;
+    }
+
+    private static bool Add(List<HtmlTable> found, HtmlTable? table, int wanted)
+    {
+        if (table is not null) found.Add(table);
+        return found.Count >= wanted;
     }
 
     private static bool Is(string name, string expected) => string.Equals(name, expected, StringComparison.OrdinalIgnoreCase);

@@ -48,6 +48,8 @@ public sealed class SheetRangeCapture(ICellPresenter presenter, ISpreadsheetForm
             RowCount = range.RowCount,
             ColumnCount = range.ColumnCount,
             Rows = rows,
+            DefaultFontFamily = Styling.CellFont.Default.Family,
+            DefaultFontSizePoints = Styling.CellFont.Default.Size,
             ColumnWidthsPoints = [.. Enumerable.Range(range.Start.Column, range.ColumnCount).Select(column => sheet.Layout.ColumnWidth(column).Value / 20.0)],
             Merges = [.. sheet.Merges.All
                 .Where(region => range.Contains(region.Start) && range.Contains(region.End))

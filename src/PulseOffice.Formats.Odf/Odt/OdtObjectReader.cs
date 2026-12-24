@@ -24,6 +24,7 @@ internal sealed class OdtObjectReader(OdtMeasure measure, OdtFrameCodec frames, 
 
     private readonly OdfImageClip _clip = new(measure);
     private readonly OdfImageTone _tones = new();
+    private readonly OdfPictureFrames _frames = new();
     private readonly OdfAspectLockMapper _aspectLocks = new();
 
     public bool Handles(XElement element) => element.Name == Draw + "frame" || element.Name == Draw + "a" || drawings.Handles(element);
@@ -106,7 +107,7 @@ internal sealed class OdtObjectReader(OdtMeasure measure, OdtFrameCodec frames, 
                 Crop = _clip.Read((string?)graphic?.Attribute(Fo + "clip"), picture, size),
                 Tone = _tones.Read(graphic),
                 Map = imageMaps.Read(frame, size),
-            });
+            } is var read && graphic?.Attribute(Draw + "stroke") is not null ? _frames.Read(read, graphic) : read);
         if (content is null) return null;
         if (content is EmbeddedContent locking) content = locking.With(_aspectLocks.Read(locking.Value, frame));
         if (content is TextBoxContent box) box.Look = frames.ReadLook(graphic);

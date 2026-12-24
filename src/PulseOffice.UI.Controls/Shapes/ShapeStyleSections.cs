@@ -161,6 +161,38 @@ public sealed class ShapeStyleSections(
                 Glow = style.Glow with { Radius = Twip.FromPoints(value) },
             })));
 
+        panel.Children.Add(Check("shape.innerShadow", Current.Style.InnerShadow.Enabled,
+            value => Style(style => style with { InnerShadow = style.InnerShadow with { Enabled = value } })));
+
+        panel.Children.Add(Label("shape.innerShadow.colour"));
+
+        panel.Children.Add(Colour("shape.innerShadow.colour", Current.Style.InnerShadow.ColorHex, Current.Style.InnerShadow.Opacity,
+            (colour, opacity) => Style(style => style with
+            {
+                InnerShadow = style.InnerShadow with { ColorHex = colour, Opacity = opacity },
+            })));
+
+        panel.Children.Add(Number("shape.innerShadow.blur", Current.Style.InnerShadow.Blur.ToPoints(), 0, 60,
+            value => Style(style => style with
+            {
+                InnerShadow = style.InnerShadow with { Blur = Twip.FromPoints(value) },
+            })));
+
+        panel.Children.Add(Check("shape.reflection", Current.Style.Reflection.Enabled,
+            value => Style(style => style with { Reflection = style.Reflection with { Enabled = value } })));
+
+        panel.Children.Add(Number("shape.reflection.size", Current.Style.Reflection.EndPosition * 100, 1, 100,
+            value => Style(style => style with
+            {
+                Reflection = style.Reflection with { EndPosition = value / 100 },
+            })));
+
+        panel.Children.Add(Number("shape.reflection.distance", Current.Style.Reflection.Distance.ToPoints(), 0, 100,
+            value => Style(style => style with
+            {
+                Reflection = style.Reflection with { Distance = Twip.FromPoints(value) },
+            })));
+
         panel.Children.Add(Number("shape.softEdge", Current.Style.SoftEdge.ToPoints(), 0, 40,
             value => Style(style => style with { SoftEdge = Twip.FromPoints(value) })));
 

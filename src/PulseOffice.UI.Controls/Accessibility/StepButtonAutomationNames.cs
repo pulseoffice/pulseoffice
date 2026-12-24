@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Services;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -8,20 +9,20 @@ namespace PulseOffice.UI.Controls.Accessibility;
 
 public interface IStepButtonAutomationNames
 {
-    void Attach();
+    IDisposable Attach();
 
     void Name(Button button);
 }
 
 public sealed class StepButtonAutomationNames(ITextCatalog texts) : IStepButtonAutomationNames
 {
-    private bool _attached;
+    private ClassHandlerSubscription? _subscription;
 
-    public void Attach()
+    public IDisposable Attach()
     {
-        if (_attached) return;
-        _attached = true;
-        Control.LoadedEvent.AddClassHandler<Button>((button, _) => Name(button), RoutingStrategies.Direct);
+        if (_subscription is { IsActive: true }) return _subscription;
+        return _subscription = new ClassHandlerSubscription(() => _subscription = null,
+            Control.LoadedEvent.AddClassHandler<Button>((button, _) => Name(button), RoutingStrategies.Direct));
     }
 
     public void Name(Button button)

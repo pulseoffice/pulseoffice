@@ -195,6 +195,10 @@ public sealed record CellRangeContent : ExchangeContent
 
     public SheetRangeLink? Source { get; init; }
 
+    public string? DefaultFontFamily { get; init; }
+
+    public double? DefaultFontSizePoints { get; init; }
+
     public bool[] CoveredCells()
     {
         var covered = new bool[(long)RowCount * ColumnCount];
@@ -206,7 +210,12 @@ public sealed record CellRangeContent : ExchangeContent
     }
 
     public ExchangeCell At(int row, int column) =>
-        row < Rows.Count && column < Rows[row].Count ? Rows[row][column] : ExchangeCell.Empty;
+        row < Rows.Count && column < Rows[row].Count ? WithDefaults(Rows[row][column]) : ExchangeCell.Empty;
+
+    private ExchangeCell WithDefaults(ExchangeCell cell) =>
+        cell.Kind == ExchangeCellKind.Empty || (DefaultFontFamily is null && DefaultFontSizePoints is null)
+            ? cell
+            : cell with { FontFamily = cell.FontFamily ?? DefaultFontFamily, FontSizePoints = cell.FontSizePoints ?? DefaultFontSizePoints };
 
     public override T Accept<T>(IExchangeContentVisitor<T> visitor) => visitor.VisitCells(this);
 }

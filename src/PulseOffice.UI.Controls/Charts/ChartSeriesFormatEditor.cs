@@ -65,6 +65,7 @@ public sealed class ChartSeriesFormatEditor : UserControl
     private readonly Control _trendlineOptions;
     private readonly Control _errorOptions;
     private readonly Control _customRanges;
+    private readonly Control _horizontalErrors;
     private readonly TextBox _point;
     private readonly ColorFieldControl _pointColour;
     private readonly TextBox _explosion;
@@ -76,7 +77,7 @@ public sealed class ChartSeriesFormatEditor : UserControl
         _fields = fields ?? throw new ArgumentNullException(nameof(fields));
         _formats = new List<ChartSeriesFormat>(formats ?? Array.Empty<ChartSeriesFormat>());
         _colours = new List<string?>(colours ?? Array.Empty<string?>());
-        _colour = new ColorFieldControl(string.Empty, true, fields.Texts);
+        _colour = new ColorFieldControl(string.Empty, true, fields.Texts, emptyKey: "colour.automatic");
         _colour.Changed += (_, _) => ColourEdited();
         Avalonia.Automation.AutomationProperties.SetName(_colour, fields.Texts["chart.series.colour"]);
         _series = new ComboBox { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, ItemTemplate = fields.Trimmed };
@@ -129,9 +130,13 @@ public sealed class ChartSeriesFormatEditor : UserControl
                 _customRanges,
             },
         }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        _horizontalErrors = new StackPanel
+        {
+            Children = { fields.Field("chart.errorBars.x", _xErrorBars), fields.Field("chart.errorBars.x.amount", _xErrorAmount) },
+        }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         _point = fields.Number("chart.point.number", PointChosen);
         _point.PlaceholderText = fields.Texts["chart.point.none"];
-        _pointColour = new ColorFieldControl(string.Empty, true, fields.Texts);
+        _pointColour = new ColorFieldControl(string.Empty, true, fields.Texts, emptyKey: "colour.automatic");
         _pointColour.Changed += (_, _) => PointEdited();
         Avalonia.Automation.AutomationProperties.SetName(_pointColour, fields.Texts["chart.point.colour"]);
         _explosion = fields.Number("chart.point.explosion", PointEdited);
@@ -149,7 +154,7 @@ public sealed class ChartSeriesFormatEditor : UserControl
                 _trendlineOptions,
                 fields.Field("chart.errorBars", _errorBars),
                 _errorOptions,
-                fields.Pair(fields.Field("chart.errorBars.x", _xErrorBars), fields.Field("chart.errorBars.x.amount", _xErrorAmount)),
+                _horizontalErrors,
                 fields.Field("chart.labels.cellRange", _labelCells),
                 fields.Field("chart.point.number", _point),
                 fields.Pair(fields.Field("chart.point.colour", _pointColour), fields.Field("chart.point.explosion", _explosion)),
@@ -168,6 +173,11 @@ public sealed class ChartSeriesFormatEditor : UserControl
     public IReadOnlyList<string?> Colours => _colours;
 
     public int Shown => _shown;
+
+    public bool OffersHorizontalErrorBars => _horizontalErrors.IsVisible;
+
+    public void ShowFor(ChartType type) =>
+        _horizontalErrors.IsVisible = type is ChartType.Scatter or ChartType.ScatterWithLines or ChartType.Bubble;
 
     public void Choose(int series) => _series.SelectedIndex = series;
 

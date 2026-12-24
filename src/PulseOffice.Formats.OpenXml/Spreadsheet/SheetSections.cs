@@ -71,6 +71,10 @@ internal sealed class XlsxCellCodec
                 cell.DataType = CellValues.Boolean;
                 cell.CellValue = new XlsxCellValue(value.AsBoolean() ? "1" : "0");
                 break;
+            case ValueKind.Text when cell.CellFormula is not null:
+                cell.DataType = CellValues.String;
+                cell.CellValue = new XlsxCellValue(_escape.Encode(value.AsText()));
+                break;
             case ValueKind.Text:
                 cell.DataType = CellValues.SharedString;
                 cell.CellValue = new XlsxCellValue(strings.Intern(value.AsText()).ToString(CultureInfo.InvariantCulture));
@@ -96,7 +100,7 @@ internal sealed class XlsxCellCodec
             return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var index) && index >= 0 && index < strings.Count
                 ? CellValue.Text(strings[index])
                 : CellValue.Empty;
-        if (type == CellValues.String) return CellValue.Text(text);
+        if (type == CellValues.String) return CellValue.Text(_escape.Decode(text));
         if (type == CellValues.Boolean) return CellValue.Boolean(text == "1");
         if (type == CellValues.Error) return CellValue.FromError(_errors.Value(text));
 

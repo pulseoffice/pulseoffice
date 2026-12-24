@@ -8,7 +8,7 @@ namespace PulseOffice.Sheets.Engine.Tests;
 public class Round403TableTests(EngineFixture fixture) : IClassFixture<EngineFixture>
 {
     private readonly TableResize _tables = new();
-    private readonly TableTotals _totals = new();
+    private readonly TableTotals _totals = new(new TableTotalFunctions());
 
     private (Recalculation.CalculationEngine Engine, Workbook Workbook, Worksheet Sheet) Table()
     {

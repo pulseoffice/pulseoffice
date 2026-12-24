@@ -18,16 +18,26 @@ internal sealed class OdfTextBackdrops(OdfShapeStyleReader styles)
         var graphic = style.Element(Style + "graphic-properties");
         var filled = (string?)graphic?.Attribute(Draw + "fill") is { } fill && fill != "none";
         var stroked = (string?)graphic?.Attribute(Draw + "stroke") is { } stroke && stroke != "none";
-        if (!filled && !stroked) return null;
         var read = styles.Read(style, definitions);
-        return new TextBackdrop(ShapeKind.Rectangle, filled ? read.Fill : ShapeFill.None, stroked ? read.Line : read.Line with { Dash = ShapeStrokeStyle.None });
+        var effected = read.Shadow.Enabled || read.Glow.Enabled || read.SoftEdge.Value > 0 || read.Bevel.Enabled || read.Extrusion.Enabled;
+        if (!filled && !stroked && !effected) return null;
+        return new TextBackdrop(ShapeKind.Rectangle, read with
+        {
+            Fill = filled ? read.Fill : ShapeFill.None,
+            Line = stroked ? read.Line : read.Line with { Dash = ShapeStrokeStyle.None },
+            Text = ShapeTextStyle.Default,
+        });
     }
 
     public void Write(XElement graphic, TextBackdrop backdrop, string name, OdfShapeStyleMapper mapper)
     {
-        var built = mapper.Build(name, ShapeStyle.Default with { Fill = backdrop.Fill, Line = backdrop.Line }).Element(Style + "graphic-properties");
+        var built = mapper.Build(name, backdrop.Style).Element(Style + "graphic-properties");
         foreach (var attribute in built?.Attributes() ?? [])
-            if (attribute.Name.Namespace == Draw || attribute.Name.Namespace == OdfPackage.Namespaces.Svg || attribute.Name.LocalName == "repeat")
+            if (Paints(attribute.Name) && (graphic.Attribute(attribute.Name) is null || attribute.Name == Draw + "fill" || attribute.Name == Draw + "stroke"))
                 graphic.SetAttributeValue(attribute.Name, attribute.Value);
     }
+
+    private bool Paints(XName name) =>
+        !name.LocalName.StartsWith("textarea-", StringComparison.Ordinal) && !name.LocalName.StartsWith("auto-grow", StringComparison.Ordinal)
+        && name.Namespace != OdfPackage.Namespaces.Fo && name.LocalName is not "wrap-option" and not "fit-to-size" and not "shrink-to-fit" and not "writing-mode";
 }

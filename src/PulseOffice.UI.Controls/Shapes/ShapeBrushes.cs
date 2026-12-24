@@ -87,21 +87,57 @@ public sealed class ShapeBrushes(PulseOffice.UI.Controls.Objects.IBitmapPixels p
     {
         var source = _pictures.GetValue(bitmap.Data, pixels.Decode);
         if (source is null) return null;
-        if (!bitmap.Tiled) return new ImageBrush(source) { Stretch = Stretch.Fill, Opacity = opacity };
+        var shown = bitmap.IsCropped
+            ? new RelativeRect(bitmap.CropLeft, bitmap.CropTop, Math.Max(0.001, 1 - bitmap.CropLeft - bitmap.CropRight), Math.Max(0.001, 1 - bitmap.CropTop - bitmap.CropBottom), RelativeUnit.Relative)
+            : RelativeRect.Fill;
+        if (!bitmap.Tiled) return new ImageBrush(source) { Stretch = Stretch.Fill, Opacity = opacity, SourceRect = shown };
 
         var natural = _header.NaturalTwips(bitmap.Data);
         var width = bitmap.TileWidthRatio > 0 ? bitmap.TileWidthRatio * bounds.Width
             : bitmap.TileWidth.Value > 0 ? bitmap.TileWidth.ToPoints() : natural is { } size ? size.Width / ((double)PulseOffice.Foundation.Units.Twip.PerPoint) : source.Size.Width;
         var height = bitmap.TileHeightRatio > 0 ? bitmap.TileHeightRatio * bounds.Height
             : bitmap.TileHeight.Value > 0 ? bitmap.TileHeight.ToPoints() : natural is { } tall ? tall.Height / ((double)PulseOffice.Foundation.Units.Twip.PerPoint) : source.Size.Height;
+        if (!bitmap.HasChosenTileSize)
+        {
+            width *= bitmap.TileScaleX;
+            height *= bitmap.TileScaleY;
+        }
+        var (originX, originY) = Origin(bitmap.TileAlignment, bounds, width, height);
         return new ImageBrush(source)
         {
             Stretch = Stretch.Fill,
-            TileMode = TileMode.Tile,
-            DestinationRect = new RelativeRect(0, 0, Math.Max(1, width), Math.Max(1, height), RelativeUnit.Absolute),
+            TileMode = bitmap.TileFlip switch
+            {
+                "x" => TileMode.FlipX,
+                "y" => TileMode.FlipY,
+                "xy" => TileMode.FlipXY,
+                _ => TileMode.Tile,
+            },
+            SourceRect = shown,
+            DestinationRect = new RelativeRect(originX + bitmap.TileOffsetX.ToPoints(), originY + bitmap.TileOffsetY.ToPoints(), Math.Max(1, Math.Abs(width)), Math.Max(1, Math.Abs(height)), RelativeUnit.Absolute),
             Opacity = opacity,
         };
     }
+
+    private (double X, double Y) Origin(string? alignment, Rect bounds, double width, double height)
+    {
+        var x = alignment switch
+        {
+            "t" or "ctr" or "b" => (bounds.Width - width) / 2,
+            "tr" or "r" or "br" => bounds.Width - width,
+            _ => 0,
+        };
+        var y = alignment switch
+        {
+            "l" or "ctr" or "r" => (bounds.Height - height) / 2,
+            "bl" or "b" or "br" => bounds.Height - height,
+            _ => 0,
+        };
+        return (x, y);
+    }
+
+    private Color Faded(Color colour, double opacity) =>
+        opacity >= 0.9995 ? colour : Color.FromArgb((byte)Math.Round(colour.A * Math.Clamp(opacity, 0, 1)), colour.R, colour.G, colour.B);
 
     private IBrush Gradient(ShapeGradient gradient, double opacity)
     {
@@ -109,7 +145,7 @@ public sealed class ShapeBrushes(PulseOffice.UI.Controls.Objects.IBitmapPixels p
 
         foreach (var stop in Spread(gradient))
             stops.Add(new Avalonia.Media.GradientStop(
-                Colour(stop.ColorHex, Colors.SteelBlue), Math.Clamp(stop.Position, 0, 1)));
+                Faded(Colour(stop.ColorHex, Colors.SteelBlue), stop.Opacity), Math.Clamp(stop.Position, 0, 1)));
 
         if (gradient.Kind is GradientKind.Radial or GradientKind.Elliptical)
             return new RadialGradientBrush

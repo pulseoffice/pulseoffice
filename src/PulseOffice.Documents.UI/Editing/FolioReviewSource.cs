@@ -243,10 +243,13 @@ public sealed class FolioReviewSource : IReviewSource
         editor.Change(() => _comments.Edit(editor.Document, editor.History, id, text));
     }
 
-    public void ToggleResolved(string id)
+    public void ToggleResolved(IReadOnlyList<string> ids)
     {
-        if (Editor is not { } editor || editor.ReadOnly() || !_guard.CanComment(editor.Document) || editor.Document.Comments.Find(id) is not { } comment) return;
-        editor.Change(() => _comments.Resolve(editor.Document, editor.History, id, !comment.Resolved));
+        if (Editor is not { } editor || editor.ReadOnly() || !_guard.CanComment(editor.Document)) return;
+        var threads = ids.Select(id => editor.Document.Comments.Find(id)).OfType<Comment>().ToList();
+        if (threads.Count == 0) return;
+        var resolved = !threads.All(comment => comment.Resolved);
+        editor.Change(() => _comments.Resolve(editor.Document, editor.History, [.. threads.Select(comment => comment.Id)], resolved));
     }
 
     public void Delete(IReadOnlyList<string> ids)

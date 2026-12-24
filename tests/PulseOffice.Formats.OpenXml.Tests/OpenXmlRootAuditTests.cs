@@ -165,13 +165,13 @@ public sealed class OpenXmlRootAuditTests
     public void A_long_run_of_implicit_intersection_operators_is_exported_without_deep_recursion()
     {
         string? exported = null;
-        var thread = new Thread(() => exported = new XlsxSingleValueSyntax().Export(new string('@', 20_000) + "A1"), 256 * 1024);
+        var thread = new Thread(() => exported = new SingleValueOperatorSyntax().Export(new string('@', 20_000) + "A1"), 256 * 1024);
         thread.Start();
         thread.Join();
 
         Assert.Equal("_xlfn.SINGLE(A1)", exported);
 
-        var nested = new Thread(() => exported = new XlsxSingleValueSyntax().Export(string.Concat(Enumerable.Repeat("@(", 20_000)) + "A1" + new string(')', 20_000)), 256 * 1024);
+        var nested = new Thread(() => exported = new SingleValueOperatorSyntax().Export(string.Concat(Enumerable.Repeat("@(", 20_000)) + "A1" + new string(')', 20_000)), 256 * 1024);
         nested.Start();
         nested.Join();
 

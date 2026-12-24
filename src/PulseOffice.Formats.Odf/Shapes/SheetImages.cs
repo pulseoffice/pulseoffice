@@ -69,6 +69,7 @@ internal sealed class OdfImageMirrors
     private readonly List<XElement> _styles = [];
     private readonly Dictionary<string, string> _names = new(StringComparer.Ordinal);
     private readonly OdfImageTone _tones = new();
+    private readonly OdfPictureFrames _frames = new();
     private readonly OdfImageClip _clip = new(new PulseOffice.Formats.Odf.Odt.OdtMeasure());
 
     public IReadOnlyList<XElement> Declarations => _styles;
@@ -80,6 +81,7 @@ internal sealed class OdfImageMirrors
         if (raster.Filter == ImageFilter.Grayscale) properties.SetAttributeValue(Namespaces.Draw + "color-mode", "greyscale");
         _tones.Write(properties, raster.Tone);
         if (raster.Crop != default) properties.SetAttributeValue(Namespaces.Fo + "clip", _clip.Write(raster, frame));
+        _frames.Write(properties, raster);
         if (!properties.HasAttributes) return null;
 
         var token = properties.ToString(SaveOptions.DisableFormatting);
@@ -102,7 +104,7 @@ internal sealed class OdfImageMirrors
             Filter = (string?)graphic.Attribute(Namespaces.Draw + "color-mode") == "greyscale" ? ImageFilter.Grayscale : raster.Filter,
             Tone = _tones.Read(graphic),
             Crop = _clip.Read((string?)graphic.Attribute(Namespaces.Fo + "clip"), raster, size),
-        };
+        } is var read && graphic.Attribute(Namespaces.Draw + "stroke") is not null ? _frames.Read(read, graphic) : read;
     }
 
     private XElement? Properties(XElement frame, XDocument? content)

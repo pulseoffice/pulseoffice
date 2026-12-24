@@ -107,7 +107,7 @@ public sealed class XlsxImageMapper(VectorFallback vectors)
 
         var bytes = Bytes(image);
         var pixels = _header.Size(bytes);
-        return new RasterImageObject
+        return _frames.Read(new RasterImageObject
         {
             Id = name,
             Data = bytes,
@@ -116,13 +116,14 @@ public sealed class XlsxImageMapper(VectorFallback vectors)
             PixelHeight = pixels?.Height ?? 0,
             Duotone = _duotones.Read(blip),
             Tone = _tones.Read(blip),
-        };
+        }, picture.ShapeProperties);
     }
 
     private string? SvgOf(DrawingsPart drawings, A.Blip blip) =>
         _svgBlips.Svg(blip, drawings) is { } svg ? System.Text.Encoding.UTF8.GetString(svg) : null;
 
     private readonly DrawingML.OoxmlSvgBlip _svgBlips = new();
+    private readonly DrawingPictureFrames _frames = new();
 
     private OpenXmlPart? Part(DrawingsPart drawings, string id)
     {
@@ -173,6 +174,12 @@ public sealed class XlsxImageMapper(VectorFallback vectors)
 
         var anchor = _anchors.Create(layout, placed);
 
+        var properties = new Xdr.ShapeProperties(
+            new A.Transform2D(
+                new A.Offset { X = 0, Y = 0 },
+                new A.Extents { Cx = width, Cy = height }),
+            new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle });
+        if (placed.Content is RasterImageObject framed) _frames.Write(properties, framed);
         anchor.AppendChild(new Xdr.Picture(
             new Xdr.NonVisualPictureProperties(
                 new Xdr.NonVisualDrawingProperties { Id = id, Name = placed.Id },
@@ -180,11 +187,7 @@ public sealed class XlsxImageMapper(VectorFallback vectors)
             new Xdr.BlipFill(
                 blip,
                 new A.Stretch(new A.FillRectangle())),
-            new Xdr.ShapeProperties(
-                new A.Transform2D(
-                    new A.Offset { X = 0, Y = 0 },
-                    new A.Extents { Cx = width, Cy = height }),
-                new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle })));
+            properties));
 
         anchor.AppendChild(new Xdr.ClientData());
 

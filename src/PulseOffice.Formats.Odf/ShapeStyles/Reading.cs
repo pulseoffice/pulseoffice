@@ -78,8 +78,25 @@ internal sealed class FillPropertyReader : GraphicPropertyReader
             TileHeight = Ratio(context.Get(Namespaces.Draw + "fill-image-height")) is null ? context.Measure.ParseLength(context.Get(Namespaces.Draw + "fill-image-height"), Foundation.Units.Twip.Zero) : Foundation.Units.Twip.Zero,
             TileWidthRatio = Ratio(context.Get(Namespaces.Draw + "fill-image-width")) ?? 0,
             TileHeightRatio = Ratio(context.Get(Namespaces.Draw + "fill-image-height")) ?? 0,
+            CropLeft = Fraction(context, "fill-image-crop-left"),
+            CropTop = Fraction(context, "fill-image-crop-top"),
+            CropRight = Fraction(context, "fill-image-crop-right"),
+            CropBottom = Fraction(context, "fill-image-crop-bottom"),
+            TileScaleX = context.Get(context.Vocabulary.PulseShape + "fill-image-scale-x") is { } sx ? context.Measure.ParseNumber(sx, 1) : 1,
+            TileScaleY = context.Get(context.Vocabulary.PulseShape + "fill-image-scale-y") is { } sy ? context.Measure.ParseNumber(sy, 1) : 1,
+            TileOffsetX = context.Measure.ParseLength(context.Get(context.Vocabulary.PulseShape + "fill-image-offset-x"), Foundation.Units.Twip.Zero),
+            TileOffsetY = context.Measure.ParseLength(context.Get(context.Vocabulary.PulseShape + "fill-image-offset-y"), Foundation.Units.Twip.Zero),
+            TileAlignment = _referencePoints.FirstOrDefault(pair => pair.Odf == context.Get(Namespaces.Draw + "fill-image-ref-point")).Token,
+            TileFlip = context.Get(context.Vocabulary.PulseShape + "fill-image-flip"),
         };
     }
+
+    private double Fraction(GraphicReadContext context, string name) => Math.Clamp(context.Measure.ParseNumber(context.Get(context.Vocabulary.PulseShape + name), 0), -10, 1);
+
+    private readonly (string Token, string Odf)[] _referencePoints =
+    [
+        ("tl", "top-left"), ("t", "top"), ("tr", "top-right"), ("l", "left"), ("ctr", "center"), ("r", "right"), ("bl", "bottom-left"), ("b", "bottom"), ("br", "bottom-right"),
+    ];
 
     private ShapeGradient Gradient(GraphicReadContext context, XElement element)
     {
@@ -92,13 +109,23 @@ internal sealed class FillPropertyReader : GraphicPropertyReader
             AngleDegrees = context.Vocabulary.GradientAngles.FromOdf(context.Vocabulary.GradientAngles.Parse(Attr("angle"))),
             Stops = element.Elements(Namespaces.Loext + "gradient-stop").Select(stop => new GradientStop(
                     (string?)stop.Attribute(Namespaces.Loext + "color-value") ?? "#000000",
-                    Math.Clamp(measure.ParseNumber((string?)stop.Attribute(Namespaces.Svg + "offset"), 0), 0, 1))).ToList() is { Count: > 2 } stops
+                    Math.Clamp(measure.ParseNumber((string?)stop.Attribute(Namespaces.Svg + "offset"), 0), 0, 1),
+                    measure.ParseFraction((string?)stop.Attribute(context.Vocabulary.PulseShape + "opacity"), 1))).ToList() is { Count: >= 2 } stops
                 ? stops
-                : [new(Attr("start-color") ?? "#FFFFFF", 0), new(Attr("end-color") ?? "#000000", 1)],
+                : Faded(context, [new(Attr("start-color") ?? "#FFFFFF", 0), new(Attr("end-color") ?? "#000000", 1)]),
             Border = measure.ParseFraction(Attr("border"), 0),
             CentreX = measure.ParseFraction(Attr("cx"), 0.5),
             CentreY = measure.ParseFraction(Attr("cy"), 0.5),
+            Scaled = (string?)element.Attribute(context.Vocabulary.PulseShape + "scaled") != "false",
         };
+    }
+
+    private IReadOnlyList<GradientStop> Faded(GraphicReadContext context, IReadOnlyList<GradientStop> stops)
+    {
+        if (context.Defined(Namespaces.Draw + "opacity-name") is not { } opacity) return stops;
+        var start = context.Measure.ParseFraction((string?)opacity.Attribute(Namespaces.Draw + "start"), 1);
+        var end = context.Measure.ParseFraction((string?)opacity.Attribute(Namespaces.Draw + "end"), 1);
+        return [stops[0] with { Opacity = start }, stops[^1] with { Opacity = end }];
     }
 
     private ShapeHatch Hatch(GraphicReadContext context, XElement element)
@@ -112,6 +139,7 @@ internal sealed class FillPropertyReader : GraphicPropertyReader
             ColorHex = Attr("color") ?? ShapeHatch.Default.ColorHex,
             Distance = measure.ParseLength(Attr("distance"), ShapeHatch.Default.Distance),
             AngleDegrees = measure.ParseNumber(Attr("rotation"), 450) % 3600 / 10,
+            Preset = (string?)element.Attribute(context.Vocabulary.PulseShape + "preset"),
         };
     }
 }
@@ -189,6 +217,63 @@ internal sealed class ShadowPropertyReader : GraphicPropertyReader
                 ColorHex = context.Get(Namespaces.Draw + "shadow-color") ?? fallback.ColorHex,
                 Opacity = measure.ParseFraction(context.Get(Namespaces.Draw + "shadow-opacity"), fallback.Opacity),
                 Blur = measure.ParseLength(context.Get(Namespaces.Loext + "shadow-blur"), fallback.Blur),
+                ScaleX = Number(context, "shadow-scale-x", 1),
+                ScaleY = Number(context, "shadow-scale-y", 1),
+                SkewX = Number(context, "shadow-skew-x", 0),
+                SkewY = Number(context, "shadow-skew-y", 0),
+                Alignment = context.Get(context.Vocabulary.PulseShape + "shadow-alignment"),
+                Preset = context.Get(context.Vocabulary.PulseShape + "shadow-preset"),
+            },
+        };
+    }
+
+    private double Number(GraphicReadContext context, string name, double fallback) =>
+        double.TryParse(context.Get(context.Vocabulary.PulseShape + name), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var value) && double.IsFinite(value)
+            ? value
+            : fallback;
+}
+
+internal sealed class InnerShadowPropertyReader : GraphicPropertyReader
+{
+    public override ShapeStyle Read(GraphicReadContext context, ShapeStyle style)
+    {
+        var pulse = context.Vocabulary.PulseShape;
+        if (context.Get(pulse + "inner-shadow-color") is not { } colour) return style;
+        var measure = context.Measure;
+        var fallback = ShapeShadow.InnerDefault;
+        return style with
+        {
+            InnerShadow = fallback with
+            {
+                Enabled = true,
+                ColorHex = colour,
+                Opacity = measure.ParseFraction(context.Get(pulse + "inner-shadow-opacity"), fallback.Opacity),
+                OffsetX = measure.ParseLength(context.Get(pulse + "inner-shadow-offset-x"), fallback.OffsetX),
+                OffsetY = measure.ParseLength(context.Get(pulse + "inner-shadow-offset-y"), fallback.OffsetY),
+                Blur = measure.ParseLength(context.Get(pulse + "inner-shadow-blur"), fallback.Blur),
+            },
+        };
+    }
+}
+
+internal sealed class ReflectionPropertyReader : GraphicPropertyReader
+{
+    public override ShapeStyle Read(GraphicReadContext context, ShapeStyle style)
+    {
+        var pulse = context.Vocabulary.PulseShape;
+        if (context.Get(pulse + "reflection-start-opacity") is not { } start) return style;
+        var measure = context.Measure;
+        var fallback = ShapeReflection.Default;
+        return style with
+        {
+            Reflection = fallback with
+            {
+                Enabled = true,
+                StartOpacity = measure.ParseFraction(start, fallback.StartOpacity),
+                EndOpacity = measure.ParseFraction(context.Get(pulse + "reflection-end-opacity"), fallback.EndOpacity),
+                EndPosition = measure.ParseFraction(context.Get(pulse + "reflection-end-position"), fallback.EndPosition),
+                Distance = measure.ParseLength(context.Get(pulse + "reflection-distance"), fallback.Distance),
+                Blur = measure.ParseLength(context.Get(pulse + "reflection-blur"), fallback.Blur),
             },
         };
     }
@@ -301,7 +386,7 @@ public sealed class OdfShapeStyleReader
         var markers = new ArrowMarkers();
         _readers =
         [
-            _fill, new LinePropertyReader(markers), new ShadowPropertyReader(),
+            _fill, new LinePropertyReader(markers), new ShadowPropertyReader(), new InnerShadowPropertyReader(), new ReflectionPropertyReader(),
             new GlowPropertyReader(), new BevelPropertyReader(), new SoftEdgePropertyReader(), new TextPropertyReader(),
         ];
     }

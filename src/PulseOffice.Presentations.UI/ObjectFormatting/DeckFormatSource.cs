@@ -19,6 +19,7 @@ public sealed class DeckFormatSource(
                 {
                     Charts = charts is not null && cultures is not null ? charts.Source(cultures.For(target.Deck.TextLanguage)) : null,
                 },
+                TextElement => new DeckTextFormatTarget(target, slide, element.Id, rounds, texts),
                 MediaElement => new DeckMediaFormatTarget(target, slide, element.Id, rounds, texts, mediaStarts),
                 _ => new DeckFormatTarget(target, slide, element.Id, rounds, texts),
             }
@@ -45,9 +46,9 @@ public class DeckFormatTarget(DeckTarget target, Slide slide, string id, IFormat
 
     public virtual object State => slide.Find(id) ?? (object)id;
 
-    public EmbeddedObject? Content => slide.Find(id) is ObjectElement placed ? placed.Content : null;
+    public virtual EmbeddedObject? Content => slide.Find(id) is ObjectElement placed ? placed.Content : null;
 
-    public void ChangeContent(string field, Func<EmbeddedObject, EmbeddedObject> change)
+    public virtual void ChangeContent(string field, Func<EmbeddedObject, EmbeddedObject> change)
     {
         if (slide.Find(id) is not ObjectElement placed) return;
         var label = placed.Content is PulseOffice.Charts.ChartDefinition ? "deck.action.chartEdit" : "deck.action.shapeStyle";

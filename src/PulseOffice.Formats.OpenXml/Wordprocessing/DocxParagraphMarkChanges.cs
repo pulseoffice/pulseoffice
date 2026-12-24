@@ -13,6 +13,28 @@ public sealed class DocxParagraphMarkChanges
             ? (W.TrackChangeType?)mark.GetFirstChild<W.Deleted>() ?? mark.GetFirstChild<W.MoveFrom>()
             : null;
 
+    public bool FlowsIntoParagraph(W.Paragraph paragraph)
+    {
+        OpenXmlElement current = paragraph;
+        while (true)
+        {
+            var next = current.NextSibling();
+            while (next is not null && !IsBlock(next)) next = next.NextSibling();
+            if (next is not null) return FirstBlock(next) is W.Paragraph;
+            if (current.Parent is not { } parent || parent is not (W.SdtContentBlock or W.SdtBlock or W.CustomXmlBlock)) return false;
+            current = parent;
+        }
+    }
+
+    private static bool IsBlock(OpenXmlElement element) => element is W.Paragraph or W.Table or W.SdtBlock or W.CustomXmlBlock or W.AltChunk;
+
+    private static OpenXmlElement? FirstBlock(OpenXmlElement element) => element switch
+    {
+        W.SdtBlock sdt => sdt.SdtContentBlock?.ChildElements.FirstOrDefault(IsBlock) is { } inner ? FirstBlock(inner) : null,
+        W.CustomXmlBlock custom => custom.ChildElements.FirstOrDefault(IsBlock) is { } inner ? FirstBlock(inner) : null,
+        _ => element,
+    };
+
     public W.TrackChangeType? Insertion(W.Paragraph paragraph) =>
         paragraph.ParagraphProperties?.ParagraphMarkRunProperties is { } mark
             ? (W.TrackChangeType?)mark.GetFirstChild<W.Inserted>() ?? mark.GetFirstChild<W.MoveTo>()

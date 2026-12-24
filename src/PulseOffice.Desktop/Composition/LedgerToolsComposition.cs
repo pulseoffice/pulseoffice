@@ -168,6 +168,7 @@ internal static class LedgerToolsComposition
         services.AddSingleton<PulseOffice.Sheets.UI.INameLabelPrompt, PulseOffice.Sheets.UI.NameLabelPrompt>();
         services.AddSingleton<ITableRenaming, TableRenaming>();
         services.AddSingleton<ITableResize, TableResize>();
+        services.AddSingleton<ITableTotalFunctions, TableTotalFunctions>();
         services.AddSingleton<ITableTotals, TableTotals>();
         services.AddSingleton<IDefinedNameRenaming, DefinedNameRenaming>();
         services.AddSingleton<PulseOffice.Document.Embedding.ITableStructure, PulseOffice.Document.Embedding.TableStructure>();

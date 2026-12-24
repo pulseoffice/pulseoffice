@@ -51,4 +51,10 @@ public sealed record CalculationSettings
     public bool WholeCellCriteria { get; init; } = true;
 
     public bool BooleansAreNumbersInArrays { get; init; } = true;
+
+    public bool ManualCalculation { get; init; }
+
+    public bool CalculatesBeforeSave { get; init; } = true;
+
+    public bool PrecisionAsShown { get; init; }
 }

@@ -143,7 +143,9 @@ internal sealed class ShapeClassifier
         return shape.ShapeStyle?.FillReference?.Index?.Value is > 0;
     }
 
-    public string? Name(P.Shape shape) => shape.NonVisualShapeProperties?.NonVisualDrawingProperties?.Name?.Value;
+    public string? Name(P.Shape shape) => shape.NonVisualShapeProperties?.NonVisualDrawingProperties is { } drawing ? _names.Marker(drawing) : null;
+
+    private readonly OoxmlObjectNameMapper _names = new();
 
     public bool IsChrome(P.Shape shape) =>
         shape.NonVisualShapeProperties?.ApplicationNonVisualDrawingProperties?.GetFirstChild<P.PlaceholderShape>()?.Type?.Value is { } type

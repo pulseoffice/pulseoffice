@@ -20,6 +20,12 @@ public sealed class OdfTableProperties
             element.Add(new XElement(Pulse + "calculated-column",
                 new XAttribute(Pulse + "column", column.ColumnOffset.ToString(CultureInfo.InvariantCulture)),
                 new XAttribute(Pulse + "formula", column.Formula)));
+        foreach (var total in range.HiddenTotals.OrderBy(total => total.ColumnOffset))
+            element.Add(new XElement(Pulse + "hidden-total",
+                new XAttribute(Pulse + "column", total.ColumnOffset.ToString(CultureInfo.InvariantCulture)),
+                total.Subtotal is { } code ? new XAttribute(Pulse + "subtotal", code.ToString(CultureInfo.InvariantCulture)) : null,
+                total.Formula is { Length: > 0 } formula ? new XAttribute(Pulse + "formula", formula) : null,
+                total.Label is { Length: > 0 } label ? new XAttribute(Pulse + "label", label) : null));
     }
 
     public DatabaseRange Read(XElement element, DatabaseRange range)
@@ -43,7 +49,18 @@ public sealed class OdfTableProperties
                     Formula: (string?)column.Attribute(Pulse + "formula")))
                 .Where(column => column.Offset >= 0 && column.Offset < range.Range.ColumnCount && column.Formula is { Length: > 0 })
                 .Select(column => new TableCalculatedColumn(column.Offset, column.Formula!))],
+            HiddenTotals = range.HasTotalsRow ? [] : [.. element.Elements(Pulse + "hidden-total").Select(total => Total(total, range)).OfType<TableTotal>()],
         };
+    }
+
+    private TableTotal? Total(XElement element, DatabaseRange range)
+    {
+        if (!int.TryParse((string?)element.Attribute(Pulse + "column"), NumberStyles.None, CultureInfo.InvariantCulture, out var offset)
+            || offset >= range.Range.ColumnCount) return null;
+        var code = int.TryParse((string?)element.Attribute(Pulse + "subtotal"), NumberStyles.None, CultureInfo.InvariantCulture, out var subtotal) ? subtotal : (int?)null;
+        var formula = (string?)element.Attribute(Pulse + "formula");
+        var label = (string?)element.Attribute(Pulse + "label");
+        return code is null && string.IsNullOrEmpty(formula) && string.IsNullOrEmpty(label) ? null : new TableTotal(offset, code, formula, label);
     }
 
     private IEnumerable<string> Options(TableBanding banding)

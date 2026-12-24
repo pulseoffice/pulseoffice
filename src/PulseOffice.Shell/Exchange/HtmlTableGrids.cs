@@ -10,6 +10,8 @@ namespace PulseOffice.Shell;
 public interface IHtmlTableGrids
 {
     CellRangeContent? Grid(ExchangePackage package);
+
+    IReadOnlyList<CellRangeContent> Grids(ExchangePackage package);
 }
 
 public sealed class HtmlTableGrids(IHtmlTableReader tables, ISpreadsheetLocale locale) : IHtmlTableGrids
@@ -18,7 +20,19 @@ public sealed class HtmlTableGrids(IHtmlTableReader tables, ISpreadsheetLocale l
     {
         ArgumentNullException.ThrowIfNull(package);
         if (package.Content is not null || package.TextOf(ExchangeFlavor.Html) is not { } html) return null;
-        if (tables.FirstTable(html) is not { Rows.Count: > 0 } table || table.ColumnCount == 0) return null;
+        return tables.FirstTable(html) is { } table ? Grid(table) : null;
+    }
+
+    public IReadOnlyList<CellRangeContent> Grids(ExchangePackage package)
+    {
+        ArgumentNullException.ThrowIfNull(package);
+        if (package.Content is not null || package.TextOf(ExchangeFlavor.Html) is not { } html) return [];
+        return [.. tables.Tables(html).Select(Grid).OfType<CellRangeContent>()];
+    }
+
+    private CellRangeContent? Grid(HtmlTable table)
+    {
+        if (table is not { Rows.Count: > 0 } || table.ColumnCount == 0) return null;
         var columns = table.ColumnCount;
         var shift = table.Caption is { Length: > 0 } ? 1 : 0;
         var rows = new List<IReadOnlyList<ExchangeCell>>(table.Rows.Count + shift);

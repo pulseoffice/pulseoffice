@@ -137,7 +137,40 @@ public sealed record ShapeShadow
 
     public Twip Blur { get; init; } = Twip.FromPoints(4);
 
+    public double ScaleX { get; init; } = 1;
+
+    public double ScaleY { get; init; } = 1;
+
+    public double SkewX { get; init; }
+
+    public double SkewY { get; init; }
+
+    public string? Alignment { get; init; }
+
+    public string? Preset { get; init; }
+
+    public bool IsPerspective => Math.Abs(ScaleX - 1) > 1e-6 || Math.Abs(ScaleY - 1) > 1e-6 || Math.Abs(SkewX) > 1e-6 || Math.Abs(SkewY) > 1e-6;
+
     public static readonly ShapeShadow Default = new();
+
+    public static readonly ShapeShadow InnerDefault = new() { Opacity = 0.5, Blur = Twip.FromPoints(5), OffsetX = Twip.FromPoints(2.1), OffsetY = Twip.FromPoints(2.1) };
+}
+
+public sealed record ShapeReflection
+{
+    public bool Enabled { get; init; }
+
+    public double StartOpacity { get; init; } = 0.5;
+
+    public double EndOpacity { get; init; }
+
+    public double EndPosition { get; init; } = 0.55;
+
+    public Twip Distance { get; init; }
+
+    public Twip Blur { get; init; } = Twip.FromPoints(0.5);
+
+    public static readonly ShapeReflection Default = new();
 }
 
 public sealed record ShapeGlow
@@ -226,6 +259,10 @@ public sealed record ShapeStyle
     public ShapeShadow Shadow { get; init; } = ShapeShadow.Default;
 
     public ShapeGlow Glow { get; init; } = ShapeGlow.Default;
+
+    public ShapeShadow InnerShadow { get; init; } = ShapeShadow.InnerDefault;
+
+    public ShapeReflection Reflection { get; init; } = ShapeReflection.Default;
 
     public ShapeBevel Bevel { get; init; } = ShapeBevel.Default;
 

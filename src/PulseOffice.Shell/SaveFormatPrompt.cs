@@ -1,3 +1,4 @@
+using PulseOffice.Formats;
 using PulseOffice.Localization;
 using PulseOffice.Settings;
 using PulseOffice.UI.Controls;
@@ -14,7 +15,7 @@ public enum SaveFormatChoice
 
 public interface ISaveFormatPrompt
 {
-    Task<SaveFormatChoice> AskAsync(string path, CancellationToken ct = default);
+    Task<SaveFormatChoice> AskAsync(string path, FidelityReport fidelity, CancellationToken ct = default);
 }
 
 public interface IKeptSaveFormats
@@ -47,6 +48,7 @@ public sealed class SaveFormatPrompt(
     ISettingsService settings,
     IDocumentFormatFamily families,
     ITextCatalog texts,
+    IDiagnosticTexts diagnostics,
     IUnattendedOpening unattended,
     IDefaultSaveFormat defaultFormat,
     IKeptSaveFormats kept) : ISaveFormatPrompt
@@ -54,21 +56,28 @@ public sealed class SaveFormatPrompt(
     private const string OpenDocumentFamily = "ODF";
     private const string KeepAlways = "always";
 
-    public async Task<SaveFormatChoice> AskAsync(string path, CancellationToken ct = default)
+    public async Task<SaveFormatChoice> AskAsync(string path, FidelityReport fidelity, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentNullException.ThrowIfNull(fidelity);
 
         if (unattended.IsActive) return SaveFormatChoice.KeepCurrent;
         if (families.Of(path) == OpenDocumentFamily) return SaveFormatChoice.KeepCurrent;
-        if (defaultFormat.PrefersOfficeOpenXml) return SaveFormatChoice.KeepCurrent;
-        if (!settings.Get<bool>(ShellSettingKeys.AskFormatOnSave)) return SaveFormatChoice.KeepCurrent;
-        if (kept.Kept(path)) return SaveFormatChoice.KeepCurrent;
+        var destroyed = fidelity.Losses.Where(loss => loss.DestroysContent).Select(loss => diagnostics.Describe(loss)).Distinct(StringComparer.Ordinal).ToList();
+        if (destroyed.Count == 0)
+        {
+            if (defaultFormat.PrefersOfficeOpenXml) return SaveFormatChoice.KeepCurrent;
+            if (!settings.Get<bool>(ShellSettingKeys.AskFormatOnSave)) return SaveFormatChoice.KeepCurrent;
+            if (kept.Kept(path)) return SaveFormatChoice.KeepCurrent;
+        }
 
         var format = Path.GetExtension(path).TrimStart('.').ToUpperInvariant();
 
         var view = new ChoicePromptView(
             texts.Format("save.format.question", Path.GetFileName(path), format),
-            texts["save.format.explanation"],
+            destroyed.Count == 0
+                ? texts["save.format.explanation"]
+                : texts["save.format.destructive"] + Environment.NewLine + string.Join(Environment.NewLine, destroyed.Select(text => "• " + text)),
             [
                 new PromptChoice(texts.Format("save.format.keep", format), SaveFormatChoice.KeepCurrent, IsDefault: true),
                 new PromptChoice(texts["save.format.native"], SaveFormatChoice.UseNative),

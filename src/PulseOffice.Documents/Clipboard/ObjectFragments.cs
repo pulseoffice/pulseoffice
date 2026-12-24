@@ -13,9 +13,11 @@ public interface IObjectFragments
     DocumentFragment? Of(TextDocument document, string objectId);
 
     DocumentFragment Wrap(IReadOnlyList<(EmbeddedObject Content, DocumentSize Size)> objects);
+
+    DocumentFragment Wrap(TextDocument document, string paragraphId, IReadOnlyList<(EmbeddedObject Content, DocumentSize Size)> objects);
 }
 
-public sealed class ObjectFragments : IObjectFragments
+public sealed class ObjectFragments(Editing.IPageTextWidth pages) : IObjectFragments
 {
     private const string ParagraphId = "object-fragment";
 
@@ -43,5 +45,20 @@ public sealed class ObjectFragments : IObjectFragments
             Marks = [.. anchored.Select(item => (InlineMark)new ObjectMark(0, item.Id))],
         };
         return new DocumentFragment(new BlockContainer([paragraph]), new StyleSheet(), [], [], anchored);
+    }
+
+    public DocumentFragment Wrap(TextDocument document, string paragraphId, IReadOnlyList<(EmbeddedObject Content, DocumentSize Size)> objects)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(objects);
+        var column = Math.Max(1, pages.At(document, paragraphId));
+        return Wrap([.. objects.Select(item => (item.Content, Fitted(item.Size.IsEmpty ? item.Content.NaturalSize : item.Size, column)))]);
+    }
+
+    private DocumentSize Fitted(DocumentSize size, int column)
+    {
+        if (size.Width.Value <= column || size.Width.Value <= 0) return size;
+        var scale = (double)column / size.Width.Value;
+        return new DocumentSize(new Twip(column), new Twip(Math.Max(1, (int)Math.Round(size.Height.Value * scale))));
     }
 }

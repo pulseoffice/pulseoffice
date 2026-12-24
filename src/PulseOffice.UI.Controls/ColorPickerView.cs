@@ -41,7 +41,7 @@ public sealed class ColorPickerView : UserControl
     private bool _syncing;
 
     public ColorPickerView(
-        string? colour, double opacity, ITextCatalog texts, bool allowNone = false, bool showOpacity = false)
+        string? colour, double opacity, ITextCatalog texts, bool allowNone = false, bool showOpacity = false, string clearKey = "colour.none")
     {
         ArgumentNullException.ThrowIfNull(texts);
 
@@ -80,7 +80,7 @@ public sealed class ColorPickerView : UserControl
         {
             var none = new Button
             {
-                Content = texts["colour.none"],
+                Content = texts[clearKey],
             }
                 .Sized(Button.FontSizeProperty, m => m.FontSize)
                 .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 2));

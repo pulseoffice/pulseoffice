@@ -16,6 +16,31 @@ internal sealed class GraphicDefinitions
 
     public bool Has(XName kind, string name) =>
         _items.Any(item => item.Name == kind && (string?)item.Attribute(Namespaces.Draw + "name") == name);
+
+    public string Share(XName kind, string label, params object?[] content)
+    {
+        var candidate = new XElement(kind, content);
+        if (_items.FirstOrDefault(item => item.Name == kind && Same(item, candidate)) is { } found)
+            return (string)found.Attribute(Namespaces.Draw + "name")!;
+
+        var number = _items.Count(item => item.Name == kind) + 1;
+        while (Has(kind, $"{label}_20_{number}")) number++;
+        var name = $"{label}_20_{number}";
+        candidate.ReplaceAttributes(new object[] { new XAttribute(Namespaces.Draw + "name", name), new XAttribute(Namespaces.Draw + "display-name", $"{label} {number}") }.Concat(candidate.Attributes().ToList()));
+        _items.Add(candidate);
+        return name;
+    }
+
+    private bool Same(XElement existing, XElement candidate)
+    {
+        var stripped = new XElement(existing);
+        stripped.Attribute(Namespaces.Draw + "name")?.Remove();
+        stripped.Attribute(Namespaces.Draw + "display-name")?.Remove();
+        return XNode.DeepEquals(Normal(stripped), Normal(candidate));
+    }
+
+    private XElement Normal(XElement element) =>
+        new(element.Name, element.Attributes().OrderBy(attribute => attribute.Name.ToString(), StringComparer.Ordinal), element.Elements().Select(Normal), element.HasElements ? null : element.Value);
 }
 
 internal sealed record GraphicWriteContext(
@@ -48,26 +73,42 @@ internal sealed class FillPropertyWriter : GraphicPropertyWriter
         if (fill.Kind is ShapeFillKind.Bitmap && fill.Bitmap is { } bitmap) Bitmap(context, bitmap);
     }
 
+    private readonly (string Token, string Odf)[] _referencePoints =
+    [
+        ("tl", "top-left"), ("t", "top"), ("tr", "top-right"), ("l", "left"), ("ctr", "center"), ("r", "right"), ("bl", "bottom-left"), ("b", "bottom"), ("br", "bottom-right"),
+    ];
+
     private void Bitmap(GraphicWriteContext context, ShapeBitmap bitmap)
     {
-        var name = $"{context.Name}-immagine";
+        var name = context.Definitions.Share(Namespaces.Draw + "fill-image", "Image", new XElement(Namespaces.Office + "binary-data", Convert.ToBase64String(bitmap.Data)));
         context.Set(Namespaces.Draw + "fill-image-name", name);
         context.Set(Namespaces.Style + "repeat", bitmap.Tiled ? "repeat" : "stretch");
         if (bitmap.Tiled && bitmap.TileWidthRatio > 0) context.Set(Namespaces.Draw + "fill-image-width", context.Measure.Number(bitmap.TileWidthRatio * 100) + "%");
         else if (bitmap.Tiled && bitmap.TileWidth.Value > 0) context.Set(Namespaces.Draw + "fill-image-width", context.Measure.Length(bitmap.TileWidth));
         if (bitmap.Tiled && bitmap.TileHeightRatio > 0) context.Set(Namespaces.Draw + "fill-image-height", context.Measure.Number(bitmap.TileHeightRatio * 100) + "%");
         else if (bitmap.Tiled && bitmap.TileHeight.Value > 0) context.Set(Namespaces.Draw + "fill-image-height", context.Measure.Length(bitmap.TileHeight));
-        if (!context.Definitions.Has(Namespaces.Draw + "fill-image", name))
-            context.Definitions.Add(context.Definition(Namespaces.Draw + "fill-image", name,
-                new XElement(Namespaces.Office + "binary-data", Convert.ToBase64String(bitmap.Data))));
+        var pulse = context.Vocabulary.PulseShape;
+        var measure = context.Measure;
+        if (bitmap.IsCropped)
+        {
+            context.Set(pulse + "fill-image-crop-left", measure.Number(bitmap.CropLeft));
+            context.Set(pulse + "fill-image-crop-top", measure.Number(bitmap.CropTop));
+            context.Set(pulse + "fill-image-crop-right", measure.Number(bitmap.CropRight));
+            context.Set(pulse + "fill-image-crop-bottom", measure.Number(bitmap.CropBottom));
+        }
+        if (!bitmap.Tiled || !bitmap.HasTilePlacement) return;
+        if (_referencePoints.FirstOrDefault(pair => pair.Token == bitmap.TileAlignment).Odf is { } point) context.Set(Namespaces.Draw + "fill-image-ref-point", point);
+        if (Math.Abs(bitmap.TileScaleX - 1) > 1e-6) context.Set(pulse + "fill-image-scale-x", measure.Number(bitmap.TileScaleX));
+        if (Math.Abs(bitmap.TileScaleY - 1) > 1e-6) context.Set(pulse + "fill-image-scale-y", measure.Number(bitmap.TileScaleY));
+        if (bitmap.TileOffsetX.Value != 0) context.Set(pulse + "fill-image-offset-x", measure.Length(bitmap.TileOffsetX));
+        if (bitmap.TileOffsetY.Value != 0) context.Set(pulse + "fill-image-offset-y", measure.Length(bitmap.TileOffsetY));
+        if (bitmap.TileFlip is "x" or "y" or "xy") context.Set(pulse + "fill-image-flip", bitmap.TileFlip);
     }
 
     private void Gradient(GraphicWriteContext context, ShapeGradient gradient)
     {
         var measure = context.Measure;
-        var name = $"{context.Name}-gradiente";
-
-        context.Definitions.Add(context.Definition(Namespaces.Draw + "gradient", name,
+        var name = context.Definitions.Share(Namespaces.Draw + "gradient", "Gradient",
             new XAttribute(Namespaces.Draw + "style", context.Vocabulary.Gradients.Token(gradient.Kind)),
             new XAttribute(Namespaces.Draw + "start-color", measure.Colour(gradient.StartHex)),
             new XAttribute(Namespaces.Draw + "end-color", measure.Colour(gradient.EndHex)),
@@ -77,10 +118,19 @@ internal sealed class FillPropertyWriter : GraphicPropertyWriter
             new XAttribute(Namespaces.Draw + "border", measure.Percent(gradient.Border)),
             new XAttribute(Namespaces.Draw + "cx", measure.Percent(gradient.CentreX)),
             new XAttribute(Namespaces.Draw + "cy", measure.Percent(gradient.CentreY)),
-            gradient.Stops.Count > 2 ? gradient.Stops.Select(stop => new XElement(Namespaces.Loext + "gradient-stop",
+            gradient.Scaled ? null : new XAttribute(context.Vocabulary.PulseShape + "scaled", "false"),
+            gradient.Stops.Count > 2 || gradient.HasStopOpacity ? gradient.Stops.Select(stop => new XElement(Namespaces.Loext + "gradient-stop",
                 new XAttribute(Namespaces.Svg + "offset", measure.Number(stop.Position)),
                 new XAttribute(Namespaces.Loext + "color-type", "rgb"),
-                new XAttribute(Namespaces.Loext + "color-value", measure.Colour(stop.ColorHex)))) : Enumerable.Empty<XElement>()));
+                new XAttribute(Namespaces.Loext + "color-value", measure.Colour(stop.ColorHex)),
+                stop.Opacity < 0.9995 ? new XAttribute(context.Vocabulary.PulseShape + "opacity", measure.Percent(stop.Opacity)) : null)) : Enumerable.Empty<XElement>());
+
+        if (gradient.HasStopOpacity)
+            context.Set(Namespaces.Draw + "opacity-name", context.Definitions.Share(Namespaces.Draw + "opacity", "Transparency",
+                new XAttribute(Namespaces.Draw + "style", "linear"),
+                new XAttribute(Namespaces.Draw + "start", measure.Percent(gradient.Stops[0].Opacity)),
+                new XAttribute(Namespaces.Draw + "end", measure.Percent(gradient.Stops[^1].Opacity)),
+                new XAttribute(Namespaces.Draw + "angle", context.Vocabulary.GradientAngles.Format(context.Vocabulary.GradientAngles.ToOdf(gradient.AngleDegrees)))));
 
         context.Set(Namespaces.Draw + "fill-gradient-name", name);
     }
@@ -88,14 +138,13 @@ internal sealed class FillPropertyWriter : GraphicPropertyWriter
     private void Hatch(GraphicWriteContext context, ShapeHatch hatch)
     {
         var measure = context.Measure;
-        var name = $"{context.Name}-tratteggio";
-
-        context.Definitions.Add(context.Definition(Namespaces.Draw + "hatch", name,
+        var name = context.Definitions.Share(Namespaces.Draw + "hatch", "Hatch",
             new XAttribute(Namespaces.Draw + "style", context.Vocabulary.Hatches.Token(hatch.Kind)),
             new XAttribute(Namespaces.Draw + "color", measure.Colour(hatch.ColorHex)),
             new XAttribute(Namespaces.Draw + "distance", measure.Length(hatch.Distance)),
             new XAttribute(Namespaces.Draw + "rotation",
-                ((int)Math.Round(hatch.AngleDegrees * 10)).ToString(CultureInfo.InvariantCulture))));
+                ((int)Math.Round(hatch.AngleDegrees * 10)).ToString(CultureInfo.InvariantCulture)),
+            hatch.Preset is { Length: > 0 } preset ? new XAttribute(context.Vocabulary.PulseShape + "preset", preset) : null);
 
         context.Set(Namespaces.Draw + "fill-hatch-name", name);
 
@@ -135,8 +184,7 @@ internal sealed class LinePropertyWriter(ArrowMarkers markers) : GraphicProperty
 
     private void Dash(GraphicWriteContext context, ShapeDashPattern pattern)
     {
-        var name = $"{context.Name}-tratto";
-        context.Definitions.Add(context.Definition(Namespaces.Draw + "stroke-dash", name, _dashes.Attributes(pattern, context.Measure)));
+        var name = context.Definitions.Share(Namespaces.Draw + "stroke-dash", "Dash", _dashes.Attributes(pattern, context.Measure));
         context.Set(Namespaces.Draw + "stroke-dash", name);
     }
 
@@ -171,6 +219,48 @@ internal sealed class ShadowPropertyWriter : GraphicPropertyWriter
         context.Set(Namespaces.Draw + "shadow-color", measure.Colour(shadow.ColorHex));
         context.Set(Namespaces.Draw + "shadow-opacity", measure.Percent(shadow.Opacity));
         context.Set(Namespaces.Loext + "shadow-blur", measure.Length(shadow.Blur));
+        var pulse = context.Vocabulary.PulseShape;
+        if (shadow.IsPerspective)
+        {
+            context.Set(pulse + "shadow-scale-x", measure.Number(shadow.ScaleX));
+            context.Set(pulse + "shadow-scale-y", measure.Number(shadow.ScaleY));
+            context.Set(pulse + "shadow-skew-x", measure.Number(shadow.SkewX));
+            context.Set(pulse + "shadow-skew-y", measure.Number(shadow.SkewY));
+        }
+        if (shadow.Alignment is { Length: > 0 } alignment) context.Set(pulse + "shadow-alignment", alignment);
+        if (shadow.Preset is { Length: > 0 } preset) context.Set(pulse + "shadow-preset", preset);
+    }
+}
+
+internal sealed class InnerShadowPropertyWriter : GraphicPropertyWriter
+{
+    public override void Write(GraphicWriteContext context, ShapeStyle style)
+    {
+        var shadow = style.InnerShadow;
+        if (!shadow.Enabled) return;
+        var measure = context.Measure;
+        var pulse = context.Vocabulary.PulseShape;
+        context.Set(pulse + "inner-shadow-color", measure.Colour(shadow.ColorHex));
+        context.Set(pulse + "inner-shadow-opacity", measure.Percent(shadow.Opacity));
+        context.Set(pulse + "inner-shadow-offset-x", measure.Length(shadow.OffsetX));
+        context.Set(pulse + "inner-shadow-offset-y", measure.Length(shadow.OffsetY));
+        context.Set(pulse + "inner-shadow-blur", measure.Length(shadow.Blur));
+    }
+}
+
+internal sealed class ReflectionPropertyWriter : GraphicPropertyWriter
+{
+    public override void Write(GraphicWriteContext context, ShapeStyle style)
+    {
+        var reflection = style.Reflection;
+        if (!reflection.Enabled) return;
+        var measure = context.Measure;
+        var pulse = context.Vocabulary.PulseShape;
+        context.Set(pulse + "reflection-start-opacity", measure.Percent(reflection.StartOpacity));
+        context.Set(pulse + "reflection-end-opacity", measure.Percent(reflection.EndOpacity));
+        context.Set(pulse + "reflection-end-position", measure.Percent(reflection.EndPosition));
+        context.Set(pulse + "reflection-distance", measure.Length(reflection.Distance));
+        context.Set(pulse + "reflection-blur", measure.Length(reflection.Blur));
     }
 }
 

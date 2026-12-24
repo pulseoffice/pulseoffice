@@ -368,6 +368,7 @@ internal sealed class DeckPictureCodec(OoxmlImageTypes types, DrawingML.DrawingD
 
     private readonly ExternalRelationshipIndex _externals = new();
     private readonly DrawingML.DrawingImageTone _tones = new();
+    private readonly DrawingPictureFrames _frames = new();
 
     public override bool Builds(EmbeddedObject content) => content is RasterImageObject;
 
@@ -397,13 +398,15 @@ internal sealed class DeckPictureCodec(OoxmlImageTypes types, DrawingML.DrawingD
             fill.Append(new D.SourceRectangle { Left = Percent(image.Crop.Left), Top = Percent(image.Crop.Top), Right = Percent(image.Crop.Right), Bottom = Percent(image.Crop.Bottom) });
         fill.Append(new D.Stretch(new D.FillRectangle()));
 
+        var properties = new P.ShapeProperties(Transform(element), new D.PresetGeometry(new D.AdjustValueList()) { Preset = D.ShapeTypeValues.Rectangle });
+        _frames.Write(properties, image);
         return new P.Picture(
             new P.NonVisualPictureProperties(
-                new P.NonVisualDrawingProperties { Id = id, Name = "Picture" },
+                new P.NonVisualDrawingProperties { Id = id, Name = "Picture " + id },
                 new P.NonVisualPictureDrawingProperties(new D.PictureLocks { NoChangeAspect = image.LocksAspectRatio }),
                 new P.ApplicationNonVisualDrawingProperties()),
             fill,
-            new P.ShapeProperties(Transform(element), new D.PresetGeometry { Preset = D.ShapeTypeValues.Rectangle }));
+            properties);
     }
 
     public ObjectElement? Read(P.Picture picture, SlidePart part, string id)
@@ -437,7 +440,7 @@ internal sealed class DeckPictureCodec(OoxmlImageTypes types, DrawingML.DrawingD
         {
             Id = id,
             Bounds = bounds,
-            Content = new RasterImageObject
+            Content = _frames.Read(new RasterImageObject
             {
                 Id = id,
                 Data = data,
@@ -448,7 +451,7 @@ internal sealed class DeckPictureCodec(OoxmlImageTypes types, DrawingML.DrawingD
                 Duotone = duotones.Read(blip),
                 Tone = _tones.Read(blip),
                 Crop = crop,
-            },
+            }, picture.ShapeProperties),
         };
     }
 

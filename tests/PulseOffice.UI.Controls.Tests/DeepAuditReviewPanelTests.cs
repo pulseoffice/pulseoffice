@@ -106,7 +106,7 @@ public sealed class DeepAuditReviewPanelTests
         {
         }
 
-        public void ToggleResolved(string id)
+        public void ToggleResolved(IReadOnlyList<string> ids)
         {
         }
 

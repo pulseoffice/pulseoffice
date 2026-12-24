@@ -693,7 +693,9 @@ native macOS menu, modal service, settings schema.
    agents in parallel only look for errors, problems and other defects**, one area each, and write them down (severity,
    steps, cause where found, file and line); they change no code, run no tests and no builds. When all four have
    reported, **four fixing agents in parallel** fix everything found (minor and cosmetic included), each on its own
-   worktree, writing fast tests without running them. Only then the coordinator joins the branches and does all the rest
+   worktree; before reporting, each re-reads its whole diff, checks the callers and verifies unfamiliar APIs, and runs
+   with `--classes` the existing tests of what it touched plus its new ones (user rule, 2026-12-24, after a round broke
+   every ODF save with a fill). Only then the coordinator joins the branches and does all the rest
    once: visual checks, one test run of what changed across all areas (`tools/run-tests.py --changed <commit before the
    merges>`), fixes of what fails, squash onto `main`. Finding first and fixing together finds more and lets one test
    run cover the changes of every area instead of one run per small batch. The cycle repeats while the audits still

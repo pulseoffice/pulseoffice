@@ -48,7 +48,7 @@ public sealed class VersionTextDiff(ISequenceDiff diff, ITextTokens tokens) : IV
         var old = tokens.Split(before);
         var current = tokens.Split(after);
         var runs = new List<VersionRun>();
-        foreach (var step in diff.Compare(old, current, StringComparer.Ordinal))
+        foreach (var step in diff.Compare(old, current, StringComparer.Ordinal, tokens.Weight))
         {
             var (text, kind) = step.Operation switch
             {

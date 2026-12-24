@@ -17,6 +17,8 @@ public interface IExternalBookLinks
     int ChangeSource(Workbook workbook, string target, string replacement);
 
     int Localize(Workbook workbook, string documentFolder);
+
+    bool AwaitsSource(Workbook workbook, string formula);
 }
 
 public sealed class ExternalBookLinks : IExternalBookLinks
@@ -109,6 +111,13 @@ public sealed class ExternalBookLinks : IExternalBookLinks
             count += ChangeSource(workbook, use.Target, Path.GetFileName(full));
         }
         return count;
+    }
+
+    public bool AwaitsSource(Workbook workbook, string formula)
+    {
+        ArgumentNullException.ThrowIfNull(workbook);
+        ArgumentNullException.ThrowIfNull(formula);
+        return References(formula).Any(pair => workbook.ExternalBooks.Find(pair.Book)?.Find(pair.Sheet) is not { Cells.Count: > 0 });
     }
 
     private bool Refers(string? formula, string target) =>

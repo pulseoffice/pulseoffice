@@ -111,7 +111,7 @@ public sealed class ReviewPanelCostTests
         {
         }
 
-        public void ToggleResolved(string id)
+        public void ToggleResolved(IReadOnlyList<string> ids)
         {
         }
 

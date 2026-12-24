@@ -49,6 +49,14 @@ internal sealed class TextFrameWriter(
             frame.Add(Box(element, session));
         }
 
+        if (element.Name is { Length: > 0 } name) frame.SetAttributeValue(Draw + "name", name);
+        XElement?[] labels =
+        [
+            element.Title is { Length: > 0 } title ? new XElement(Svg + "title", title) : null,
+            element.Description is { Length: > 0 } description ? new XElement(Svg + "desc", description) : null,
+        ];
+        if (shape) frame.AddFirst(labels);
+        else frame.Add(labels);
         interactions.Attach(frame, slide, element.Id, session);
         return frame;
     }
@@ -259,6 +267,8 @@ internal sealed class ConnectorObjectWriter(OdfDeckShapeMapper shapes, OdfAltTex
 internal sealed class ImageObjectWriter(OdfDeckShapeMapper shapes, OdfUnits units, OdfAltTextMapper altText, OdfImageClip clip)
     : OdpObjectWriter<PulseOffice.Drawing.Assets.RasterImageObject>(altText)
 {
+    private readonly OdfPictureFrames _frames = new();
+
     protected override XElement Build(ObjectElement element, PulseOffice.Drawing.Assets.RasterImageObject image, OdpWriteSession session)
     {
         if (image.LinkPath is { Length: > 0 } linked)
@@ -271,14 +281,15 @@ internal sealed class ImageObjectWriter(OdfDeckShapeMapper shapes, OdfUnits unit
     private string? GraphicStyle(ObjectElement element, PulseOffice.Drawing.Assets.RasterImageObject image, OdpWriteSession session)
     {
         var grayscale = image.Filter == PulseOffice.Drawing.Assets.ImageFilter.Grayscale;
-        if (!grayscale && image.Crop == default && image.Tone.IsNeutral) return null;
+        if (!grayscale && image.Crop == default && image.Tone.IsNeutral && !image.IsFramed) return null;
 
+        var name = session.NextStyle("gr");
         var properties = new XElement(Style + "graphic-properties");
+        if (image.IsFramed) _frames.Write(properties, image, name, session.ShapeStyles);
         if (grayscale) properties.Add(new XAttribute(Draw + "color-mode", "greyscale"));
         if (image.Crop != default) properties.Add(new XAttribute(Fo + "clip", clip.Write(image, new PulseOffice.Foundation.Units.DocumentSize(element.Bounds.Width, element.Bounds.Height))));
         new OdfImageTone().Write(properties, image.Tone);
 
-        var name = session.NextStyle("gr");
         session.AddStyle(new XElement(Style + "style",
             new XAttribute(Style + "name", name),
             new XAttribute(Style + "family", "graphic"),

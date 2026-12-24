@@ -125,6 +125,7 @@ public sealed class OdsReader
         new OdsViewSettingsMapper().Read(package.ReadXml("settings.xml"), workbook);
         if (content.Root?.Element(Namespaces.Office + "body")?.Element(Namespaces.Office + "spreadsheet") is { } body)
             workbook.Calculation = new OdfCalculationSettingsMapper().Read(body);
+        workbook.Calculation = new OdfCalculationSettingsMapper().WithConfiguration(workbook.Calculation, package.ReadXml("settings.xml"));
         new OdfMetaMapper().Read(package.ReadXml("meta.xml"), workbook.Properties);
         workbook.Fonts = new OdfFontFaceReader().Read(package, content, package.ReadXml("styles.xml"));
         new OdsDefaultCellStyle().Read(package.ReadXml("styles.xml"), workbook);

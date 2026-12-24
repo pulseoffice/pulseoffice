@@ -47,7 +47,7 @@ internal abstract class GradientFillBuilder(DrawingColours colours) : FillBuilde
     {
         var stops = new A.GradientStopList();
         foreach (var stop in fill.Gradient.Stops.OrderBy(stop => stop.Position))
-            stops.AppendChild(new A.GradientStop(Colours.Of(stop.ColorHex, fill.Opacity))
+            stops.AppendChild(new A.GradientStop(Colours.Of(stop.ColorHex, fill.Opacity * stop.Opacity))
             {
                 Position = (int)Math.Round(Math.Clamp(stop.Position, 0, 1) * 100000),
             });
@@ -66,7 +66,7 @@ internal sealed class LinearGradientBuilder(DrawingColours colours) : GradientFi
         fill.Kind is ShapeFillKind.Gradient && fill.Gradient.Kind is GradientKind.Linear or GradientKind.Axial;
 
     protected override OpenXmlElement Shade(ShapeGradient gradient) =>
-        new A.LinearGradientFill { Angle = Colours.Angle(gradient.AngleDegrees), Scaled = true };
+        new A.LinearGradientFill { Angle = Colours.Angle(gradient.AngleDegrees), Scaled = gradient.Scaled };
 }
 
 internal sealed class PathGradientBuilder(DrawingColours colours) : GradientFillBuilder(colours)
@@ -88,6 +88,10 @@ internal sealed class PathGradientBuilder(DrawingColours colours) : GradientFill
 
 internal sealed class BitmapFillBuilder(DrawingColours colours, OoxmlPendingImages pending) : FillBuilder(colours)
 {
+    private readonly HashSet<string> _alignments = ["tl", "t", "tr", "l", "ctr", "r", "bl", "b", "br"];
+
+    private int Share(double value) => (int)Math.Round(value * 100000);
+
     public override bool Builds(ShapeFill fill) => fill.Kind is ShapeFillKind.Bitmap && fill.Bitmap is not null;
 
     public override OpenXmlElement Build(ShapeFill fill)
@@ -96,8 +100,24 @@ internal sealed class BitmapFillBuilder(DrawingColours colours, OoxmlPendingImag
         var blip = pending.Blip(bitmap.Data);
         if (fill.Opacity < 1) blip.PrependChild(new A.AlphaModulationFixed { Amount = (int)Math.Round(Math.Clamp(fill.Opacity, 0, 1) * 100000) });
         var result = new A.BlipFill(blip) { RotateWithShape = true };
+        if (bitmap.IsCropped)
+            result.AppendChild(new A.SourceRectangle
+            {
+                Left = Share(bitmap.CropLeft),
+                Top = Share(bitmap.CropTop),
+                Right = Share(bitmap.CropRight),
+                Bottom = Share(bitmap.CropBottom),
+            });
         result.AppendChild<OpenXmlElement>(bitmap.Tiled
-            ? new A.Tile { HorizontalOffset = 0, VerticalOffset = 0, HorizontalRatio = 100000, VerticalRatio = 100000, Flip = A.TileFlipValues.None, Alignment = A.RectangleAlignmentValues.TopLeft }
+            ? new A.Tile
+            {
+                HorizontalOffset = Emu.FromTwips(bitmap.TileOffsetX).Value,
+                VerticalOffset = Emu.FromTwips(bitmap.TileOffsetY).Value,
+                HorizontalRatio = Share(bitmap.TileScaleX),
+                VerticalRatio = Share(bitmap.TileScaleY),
+                Flip = new A.TileFlipValues(bitmap.TileFlip is "x" or "y" or "xy" ? bitmap.TileFlip : "none"),
+                Alignment = new A.RectangleAlignmentValues(bitmap.TileAlignment is { } alignment && _alignments.Contains(alignment) ? alignment : "tl"),
+            }
             : new A.Stretch(new A.FillRectangle()));
         return result;
     }
@@ -112,7 +132,7 @@ internal sealed class PatternFillBuilder(DrawingColours colours, DrawingVocabula
             new A.ForegroundColor(Colours.Of(fill.Hatch.ColorHex, fill.Opacity)),
             new A.BackgroundColor(Colours.Of(fill.Hatch.BackgroundHex ?? "#FFFFFF", fill.Hatch.BackgroundHex is null ? 0 : fill.Opacity)))
         {
-            Preset = new A.PresetPatternValues(vocabulary.Hatches.Token(fill.Hatch.Kind)),
+            Preset = new A.PresetPatternValues(vocabulary.Patterns.Token(fill.Hatch)),
         };
 }
 
@@ -132,19 +152,86 @@ internal sealed class GlowEffectBuilder(DrawingColours colours) : EffectBuilder(
 
 internal sealed class ShadowEffectBuilder(DrawingColours colours) : EffectBuilder(colours)
 {
+    private readonly HashSet<string> _alignments = ["tl", "t", "tr", "l", "ctr", "r", "bl", "b", "br"];
+    private readonly HashSet<string> _presets = [.. Enumerable.Range(1, 20).Select(number => $"shdw{number}")];
+
     public override OpenXmlElement? Build(ShapeStyle style)
     {
         var shadow = style.Shadow;
         if (!shadow.Enabled) return null;
 
-        var distance = Math.Sqrt(Math.Pow(shadow.OffsetX.Value, 2) + Math.Pow(shadow.OffsetY.Value, 2));
-        var direction = Math.Atan2(shadow.OffsetY.Value, shadow.OffsetX.Value) * 180 / Math.PI;
+        var (distance, direction) = Polar(shadow);
+        if (shadow.Preset is { } preset && _presets.Contains(preset))
+            return new A.PresetShadow(Colours.Of(shadow.ColorHex, shadow.Opacity))
+            {
+                Preset = new A.PresetShadowValues(preset),
+                Distance = distance,
+                Direction = direction,
+            };
 
-        return new A.OuterShadow(Colours.Of(shadow.ColorHex, shadow.Opacity))
+        var outer = new A.OuterShadow(Colours.Of(shadow.ColorHex, shadow.Opacity))
         {
             BlurRadius = Emu.FromTwips(shadow.Blur).Value,
-            Distance = Emu.FromTwips(new Twip((int)Math.Round(distance))).Value,
-            Direction = Colours.Angle(direction),
+            Distance = distance,
+            Direction = direction,
+            RotateWithShape = false,
+        };
+        if (shadow.IsPerspective)
+        {
+            outer.HorizontalRatio = (int)Math.Round(shadow.ScaleX * 100000);
+            outer.VerticalRatio = (int)Math.Round(shadow.ScaleY * 100000);
+            outer.HorizontalSkew = Skew(shadow.SkewX);
+            outer.VerticalSkew = Skew(shadow.SkewY);
+        }
+        if (shadow.Alignment is { } alignment && _alignments.Contains(alignment)) outer.Alignment = new A.RectangleAlignmentValues(alignment);
+        return outer;
+    }
+
+    private int Skew(double degrees) => (int)Math.Round(Math.Clamp(degrees, -89.99, 89.99) * 60000);
+
+    public (long Distance, int Direction) Polar(ShapeShadow shadow)
+    {
+        var distance = Math.Sqrt(Math.Pow(shadow.OffsetX.Value, 2) + Math.Pow(shadow.OffsetY.Value, 2));
+        var direction = Math.Atan2(shadow.OffsetY.Value, shadow.OffsetX.Value) * 180 / Math.PI;
+        return (Emu.FromTwips(new Twip((int)Math.Round(distance))).Value, Colours.Angle(direction));
+    }
+}
+
+internal sealed class InnerShadowEffectBuilder(DrawingColours colours) : EffectBuilder(colours)
+{
+    private readonly ShadowEffectBuilder _outer = new(colours);
+
+    public override OpenXmlElement? Build(ShapeStyle style)
+    {
+        var shadow = style.InnerShadow;
+        if (!shadow.Enabled) return null;
+        var (distance, direction) = _outer.Polar(shadow);
+        return new A.InnerShadow(Colours.Of(shadow.ColorHex, shadow.Opacity))
+        {
+            BlurRadius = Emu.FromTwips(shadow.Blur).Value,
+            Distance = distance,
+            Direction = direction,
+        };
+    }
+}
+
+internal sealed class ReflectionEffectBuilder(DrawingColours colours) : EffectBuilder(colours)
+{
+    public override OpenXmlElement? Build(ShapeStyle style)
+    {
+        var reflection = style.Reflection;
+        if (!reflection.Enabled) return null;
+        return new A.Reflection
+        {
+            BlurRadius = Emu.FromTwips(reflection.Blur).Value,
+            StartOpacity = (int)Math.Round(Math.Clamp(reflection.StartOpacity, 0, 1) * 100000),
+            StartPosition = 0,
+            EndAlpha = (int)Math.Round(Math.Clamp(reflection.EndOpacity, 0, 1) * 100000),
+            EndPosition = (int)Math.Round(Math.Clamp(reflection.EndPosition, 0, 1) * 100000),
+            Distance = Emu.FromTwips(reflection.Distance).Value,
+            Direction = 5400000,
+            VerticalRatio = -100000,
+            Alignment = A.RectangleAlignmentValues.BottomLeft,
             RotateWithShape = false,
         };
     }

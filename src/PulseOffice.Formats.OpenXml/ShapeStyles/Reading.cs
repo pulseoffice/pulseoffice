@@ -11,6 +11,18 @@ internal sealed class DrawingColourReader
         colour?.Val?.Value is { Length: 6 } value ? "#" + value.ToUpperInvariant() : null;
 
     public double Alpha(A.Alpha? alpha) => alpha?.Val?.Value is { } value ? Math.Clamp(value / 100000.0, 0, 1) : 1;
+
+    public OpenXmlElement? Colour(OpenXmlElement container) =>
+        container.ChildElements.FirstOrDefault(child => child is A.RgbColorModelHex or A.SystemColor);
+
+    public string? HexOf(OpenXmlElement? colour) => colour switch
+    {
+        A.RgbColorModelHex rgb => Hex(rgb),
+        A.SystemColor { LastColor.Value: { Length: 6 } last } => "#" + last.ToUpperInvariant(),
+        _ => null,
+    };
+
+    public double AlphaOf(OpenXmlElement? colour) => Alpha(colour?.GetFirstChild<A.Alpha>());
 }
 
 internal sealed record DrawingReadContext(
@@ -42,20 +54,24 @@ internal sealed class GradientFillReader : FillKindReader
         if (properties.GetFirstChild<A.GradientFill>() is not { } gradient) return null;
 
         var colours = context.Colours;
-        var stops = gradient.Descendants<A.GradientStop>()
-            .Select(stop => new GradientStop(colours.Hex(stop.GetFirstChild<A.RgbColorModelHex>()) ?? "#FFFFFF", (stop.Position?.Value ?? 0) / 100000.0))
+        var read = gradient.Descendants<A.GradientStop>()
+            .Select(stop => (Stop: stop, Colour: colours.Colour(stop)))
+            .Select(pair => new GradientStop(colours.HexOf(pair.Colour) ?? "#FFFFFF", (pair.Stop.Position?.Value ?? 0) / 100000.0, colours.AlphaOf(pair.Colour)))
             .ToList();
+        var shared = read.Count > 0 && read.All(stop => Math.Abs(stop.Opacity - read[0].Opacity) < 0.0005) ? read[0].Opacity : 1;
+        var stops = read.Select(stop => stop with { Opacity = shared < 1 ? 1 : stop.Opacity }).ToList();
         var linear = gradient.GetFirstChild<A.LinearGradientFill>();
         var path = gradient.GetFirstChild<A.PathGradientFill>();
 
         return ShapeFill.Default with
         {
             Kind = ShapeFillKind.Gradient,
-            Opacity = colours.Alpha(gradient.Descendants<A.Alpha>().FirstOrDefault()),
+            Opacity = shared,
             Gradient = ShapeGradient.Default with
             {
                 Kind = path is null ? GradientKind.Linear : path.Path?.InnerText == "rect" ? GradientKind.Rectangular : GradientKind.Radial,
                 AngleDegrees = (linear?.Angle?.Value ?? 5400000) / 60000.0,
+                Scaled = linear?.Scaled?.Value ?? true,
                 Stops = stops.Count >= 2 ? stops : ShapeGradient.Default.Stops,
                 CentreX = (path?.FillToRectangle?.Left?.Value ?? 50000) / 100000.0,
                 CentreY = (path?.FillToRectangle?.Top?.Value ?? 50000) / 100000.0,
@@ -73,9 +89,8 @@ internal sealed class PatternFillReader : FillKindReader
         return ShapeFill.Default with
         {
             Kind = ShapeFillKind.Hatch,
-            Hatch = ShapeHatch.Default with
+            Hatch = context.Vocabulary.Patterns.Read(pattern.Preset?.InnerText, ShapeHatch.Default) with
             {
-                Kind = context.Vocabulary.Hatches.Value(pattern.Preset?.InnerText),
                 ColorHex = context.Colours.Hex(pattern.ForegroundColor?.GetFirstChild<A.RgbColorModelHex>()) ?? ShapeHatch.Default.ColorHex,
                 BackgroundHex = pattern.BackgroundColor?.GetFirstChild<A.RgbColorModelHex>() is { } background && context.Colours.Alpha(background.GetFirstChild<A.Alpha>()) > 0
                     ? context.Colours.Hex(background)
@@ -95,6 +110,8 @@ internal sealed class BitmapFillReader(OoxmlPendingImages pending) : FillKindRea
         if ((pending.Data(blip) ?? Embedded(properties, blip.Embed?.Value)) is not { Length: > 0 } data) return null;
 
         var tile = fill.GetFirstChild<A.Tile>();
+        var crop = fill.GetFirstChild<A.SourceRectangle>();
+        double Share(Int32Value? value) => (value?.Value ?? 0) / 100000.0;
         return ShapeFill.Default with
         {
             Kind = ShapeFillKind.Bitmap,
@@ -104,6 +121,16 @@ internal sealed class BitmapFillReader(OoxmlPendingImages pending) : FillKindRea
                 Data = data,
                 MediaType = _header.MediaType(data) ?? "image/png",
                 Tiled = tile is not null || fill.GetFirstChild<A.Stretch>() is null,
+                CropLeft = Share(crop?.Left),
+                CropTop = Share(crop?.Top),
+                CropRight = Share(crop?.Right),
+                CropBottom = Share(crop?.Bottom),
+                TileScaleX = tile?.HorizontalRatio?.Value is { } sx ? sx / 100000.0 : 1,
+                TileScaleY = tile?.VerticalRatio?.Value is { } sy ? sy / 100000.0 : 1,
+                TileOffsetX = new Emu(tile?.HorizontalOffset?.Value ?? 0).ToTwips(),
+                TileOffsetY = new Emu(tile?.VerticalOffset?.Value ?? 0).ToTwips(),
+                TileAlignment = tile?.Alignment?.InnerText,
+                TileFlip = tile?.Flip?.InnerText,
             },
         };
     }
@@ -192,29 +219,84 @@ internal sealed class LinePartReader : DrawingPartReader
     }
 }
 
-internal sealed class ShadowPartReader : DrawingPartReader
+internal sealed class ShadowGeometryReader
 {
-    public override ShapeStyle Read(DrawingReadContext context, ShapeStyle style)
+    public ShapeShadow Read(OpenXmlCompositeElement effect, DrawingColourReader colours, ShapeShadow fallback, long? distanceValue, int? directionValue, long? blur)
     {
-        if (context.Effects?.GetFirstChild<A.OuterShadow>() is not { } shadow) return style;
-
-        var distance = shadow.Distance?.Value ?? 0;
-        var direction = (shadow.Direction?.Value ?? 0) / 60000.0 * Math.PI / 180;
-        var colour = shadow.GetFirstChild<A.RgbColorModelHex>();
-
-        return style with
+        var distance = distanceValue ?? 0;
+        var direction = (directionValue ?? 0) / 60000.0 * Math.PI / 180;
+        var colour = colours.Colour(effect);
+        return fallback with
         {
-            Shadow = ShapeShadow.Default with
-            {
-                Enabled = true,
-                ColorHex = context.Colours.Hex(colour) ?? ShapeShadow.Default.ColorHex,
-                Opacity = context.Colours.Alpha(colour?.GetFirstChild<A.Alpha>()),
-                Blur = new Emu(shadow.BlurRadius?.Value ?? 0).ToTwips(),
-                OffsetX = new Emu((long)Math.Round(distance * Math.Cos(direction))).ToTwips(),
-                OffsetY = new Emu((long)Math.Round(distance * Math.Sin(direction))).ToTwips(),
-            },
+            Enabled = true,
+            ColorHex = colours.HexOf(colour) ?? fallback.ColorHex,
+            Opacity = colours.AlphaOf(colour),
+            Blur = new Emu(blur ?? 0).ToTwips(),
+            OffsetX = new Emu((long)Math.Round(distance * Math.Cos(direction))).ToTwips(),
+            OffsetY = new Emu((long)Math.Round(distance * Math.Sin(direction))).ToTwips(),
         };
     }
+}
+
+internal sealed class ShadowPartReader : DrawingPartReader
+{
+    private readonly ShadowGeometryReader _geometry = new();
+
+    public override ShapeStyle Read(DrawingReadContext context, ShapeStyle style)
+    {
+        if (context.Effects?.GetFirstChild<A.OuterShadow>() is { } shadow)
+            return style with
+            {
+                Shadow = _geometry.Read(shadow, context.Colours, ShapeShadow.Default, shadow.Distance?.Value, shadow.Direction?.Value, shadow.BlurRadius?.Value) with
+                {
+                    ScaleX = (shadow.HorizontalRatio?.Value ?? 100000) / 100000.0,
+                    ScaleY = (shadow.VerticalRatio?.Value ?? 100000) / 100000.0,
+                    SkewX = (shadow.HorizontalSkew?.Value ?? 0) / 60000.0,
+                    SkewY = (shadow.VerticalSkew?.Value ?? 0) / 60000.0,
+                    Alignment = shadow.Alignment?.InnerText,
+                },
+            };
+
+        if (context.Effects?.GetFirstChild<A.PresetShadow>() is { } preset)
+            return style with
+            {
+                Shadow = _geometry.Read(preset, context.Colours, ShapeShadow.Default, preset.Distance?.Value, preset.Direction?.Value, null) with
+                {
+                    Preset = preset.Preset?.InnerText,
+                },
+            };
+
+        return style;
+    }
+}
+
+internal sealed class InnerShadowPartReader : DrawingPartReader
+{
+    private readonly ShadowGeometryReader _geometry = new();
+
+    public override ShapeStyle Read(DrawingReadContext context, ShapeStyle style) =>
+        context.Effects?.GetFirstChild<A.InnerShadow>() is { } shadow
+            ? style with { InnerShadow = _geometry.Read(shadow, context.Colours, ShapeShadow.InnerDefault, shadow.Distance?.Value, shadow.Direction?.Value, shadow.BlurRadius?.Value) }
+            : style;
+}
+
+internal sealed class ReflectionPartReader : DrawingPartReader
+{
+    public override ShapeStyle Read(DrawingReadContext context, ShapeStyle style) =>
+        context.Effects?.GetFirstChild<A.Reflection>() is { } reflection
+            ? style with
+            {
+                Reflection = new ShapeReflection
+                {
+                    Enabled = true,
+                    StartOpacity = (reflection.StartOpacity?.Value ?? 100000) / 100000.0,
+                    EndOpacity = (reflection.EndAlpha?.Value ?? 0) / 100000.0,
+                    EndPosition = (reflection.EndPosition?.Value ?? 100000) / 100000.0,
+                    Distance = new Emu(reflection.Distance?.Value ?? 0).ToTwips(),
+                    Blur = new Emu(reflection.BlurRadius?.Value ?? 0).ToTwips(),
+                },
+            }
+            : style;
 }
 
 internal sealed class GlowPartReader : DrawingPartReader
@@ -223,15 +305,15 @@ internal sealed class GlowPartReader : DrawingPartReader
     {
         if (context.Effects?.GetFirstChild<A.Glow>() is not { } glow) return style;
 
-        var colour = glow.GetFirstChild<A.RgbColorModelHex>();
+        var colour = context.Colours.Colour(glow);
         return style with
         {
             Glow = ShapeGlow.Default with
             {
                 Enabled = true,
                 Radius = new Emu(glow.Radius?.Value ?? 0).ToTwips(),
-                ColorHex = context.Colours.Hex(colour) ?? ShapeGlow.Default.ColorHex,
-                Opacity = context.Colours.Alpha(colour?.GetFirstChild<A.Alpha>()),
+                ColorHex = context.Colours.HexOf(colour) ?? ShapeGlow.Default.ColorHex,
+                Opacity = context.Colours.AlphaOf(colour),
             },
         };
     }
@@ -268,7 +350,12 @@ internal sealed class ExtrusionPartReader : DrawingPartReader
 
 internal sealed class TextPartReader : DrawingPartReader
 {
+    private const long DefaultInset = 91440;
+    private const string DefaultInk = "#000000";
+
     private readonly DrawingML.DrawingTextLayouts _layouts = new();
+    private readonly DrawingThemeFonts _fonts = new();
+    private readonly AutomaticInkMarker _automatic = new();
 
     public override ShapeStyle Read(DrawingReadContext context, ShapeStyle style)
     {
@@ -278,26 +365,32 @@ internal sealed class TextPartReader : DrawingPartReader
         var paragraph = body.GetFirstChild<A.Paragraph>();
         var run = paragraph?.GetFirstChild<A.Run>()?.GetFirstChild<A.RunProperties>();
         var fallback = ShapeTextStyle.Default;
+        var reference = context.Properties.Parent?.ChildElements.FirstOrDefault(child => child.LocalName == "style")?.ChildElements.FirstOrDefault(child => child.LocalName == "fontRef");
+        var styled = context.Properties.Parent?.ChildElements.Any(child => child.LocalName == "style") == true;
+        var referenced = reference is null ? null : context.Colours.HexOf(context.Colours.Colour(reference));
+        var typeface = run?.GetFirstChild<A.LatinFont>()?.Typeface?.Value;
 
         return style with
         {
             Text = fallback with
             {
-                Family = run?.GetFirstChild<A.LatinFont>()?.Typeface?.Value ?? fallback.Family,
+                Family = _fonts.Resolve(typeface, context.Properties, reference) ?? fallback.Family,
                 Size = (run?.FontSize?.Value ?? 1100) / 100.0,
                 Bold = run?.Bold?.Value ?? false,
                 Italic = run?.Italic?.Value ?? false,
                 Underline = run?.Underline?.InnerText is not null and not "none",
                 Language = run?.Language?.Value is { Length: > 0 } language ? language : null,
-                ColorHex = context.Colours.Hex(run?.GetFirstChild<A.SolidFill>()?.GetFirstChild<A.RgbColorModelHex>()) ?? fallback.ColorHex,
-                AutomaticColor = run?.GetFirstChild<A.SolidFill>() is null,
+                ColorHex = context.Colours.Hex(run?.GetFirstChild<A.SolidFill>()?.GetFirstChild<A.RgbColorModelHex>()) ?? referenced ?? (styled || _automatic.Carries(run) ? fallback.ColorHex : DefaultInk),
+                AutomaticColor = run?.GetFirstChild<A.SolidFill>() is null && (_automatic.Carries(run) || referenced is null && styled),
                 Wrap = properties?.Wrap?.InnerText != "none",
-                Inset = new Emu(properties?.LeftInset?.Value ?? 0).ToTwips(),
+                Inset = new Emu(properties?.LeftInset?.Value ?? DefaultInset).ToTwips(),
                 Autofit = Autofit(properties),
                 RotationDegrees = (properties?.Rotation?.Value ?? 0) / 60000.0,
                 Layout = _layouts.Read(properties) ?? fallback.Layout,
-                Vertical = context.Vocabulary.Anchors.Value(properties?.Anchor?.InnerText),
-                Horizontal = context.Vocabulary.Alignments.Value(paragraph?.GetFirstChild<A.ParagraphProperties>()?.Alignment?.InnerText),
+                Vertical = properties?.Anchor?.InnerText is { } anchor ? context.Vocabulary.Anchors.Value(anchor) : TextVerticalPlacement.Top,
+                Horizontal = paragraph?.GetFirstChild<A.ParagraphProperties>()?.Alignment?.InnerText is { } alignment
+                    ? context.Vocabulary.Alignments.Value(alignment)
+                    : TextHorizontalPlacement.Left,
             },
         };
     }
@@ -316,7 +409,7 @@ internal sealed class DrawingStyleReader(DrawingVocabulary vocabulary)
     private readonly DrawingColourReader _colours = new();
     private readonly IReadOnlyList<DrawingPartReader> _parts =
     [
-        new FillPartReader(), new LinePartReader(), new ShadowPartReader(), new GlowPartReader(),
+        new FillPartReader(), new LinePartReader(), new ShadowPartReader(), new InnerShadowPartReader(), new ReflectionPartReader(), new GlowPartReader(),
         new BevelPartReader(), new ExtrusionPartReader(), new SoftEdgePartReader(), new TextPartReader(),
     ];
 

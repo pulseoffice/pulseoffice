@@ -213,15 +213,19 @@ public sealed class XlsxWriter
         context.ExternalLinks.Write(workbookPart, workbook, context.ExternalPlan, sheets);
         DocumentFormat.OpenXml.OpenXmlElement last = workbookPart.Workbook.GetFirstChild<ExternalReferences>() ?? (DocumentFormat.OpenXml.OpenXmlElement)sheets;
         if (definedNames.Count > 0) last = workbookPart.Workbook.InsertAfter(new DefinedNames(definedNames), last);
-        if (workbook.Calculation.Iterative
-            || workbook.Calculation.MaxIterations != PulseOffice.Sheets.CalculationSettings.DefaultMaxIterations
-            || workbook.Calculation.MaxChange != PulseOffice.Sheets.CalculationSettings.DefaultMaxChange)
+        var calculation = workbook.Calculation;
+        if (calculation.Iterative || calculation.ManualCalculation || !calculation.CalculatesBeforeSave || calculation.PrecisionAsShown
+            || calculation.MaxIterations != PulseOffice.Sheets.CalculationSettings.DefaultMaxIterations
+            || calculation.MaxChange != PulseOffice.Sheets.CalculationSettings.DefaultMaxChange)
             workbookPart.Workbook.InsertAfter(new CalculationProperties
             {
                 CalculationId = 191029,
-                Iterate = workbook.Calculation.Iterative,
-                IterateCount = (uint)workbook.Calculation.MaxIterations,
-                IterateDelta = workbook.Calculation.MaxChange,
+                CalculationMode = calculation.ManualCalculation ? CalculateModeValues.Manual : null,
+                FullPrecision = calculation.PrecisionAsShown ? false : null,
+                CalculationOnSave = calculation.CalculatesBeforeSave ? null : false,
+                Iterate = calculation.Iterative,
+                IterateCount = (uint)calculation.MaxIterations,
+                IterateDelta = calculation.MaxChange,
             }, last);
 
         _formulas.Write(workbookPart, workbook);

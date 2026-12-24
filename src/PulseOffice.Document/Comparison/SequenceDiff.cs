@@ -14,13 +14,18 @@ public sealed record DiffStep(DiffOperation Operation, int OldIndex, int NewInde
 public interface ISequenceDiff
 {
     IReadOnlyList<DiffStep> Compare<T>(IReadOnlyList<T> before, IReadOnlyList<T> after, IEqualityComparer<T> equality);
+
+    IReadOnlyList<DiffStep> Compare<T>(IReadOnlyList<T> before, IReadOnlyList<T> after, IEqualityComparer<T> equality, Func<T, int> weight);
 }
 
 public sealed class SequenceDiff : ISequenceDiff
 {
     private const long CellLimit = 16_000_000;
 
-    public IReadOnlyList<DiffStep> Compare<T>(IReadOnlyList<T> before, IReadOnlyList<T> after, IEqualityComparer<T> equality)
+    public IReadOnlyList<DiffStep> Compare<T>(IReadOnlyList<T> before, IReadOnlyList<T> after, IEqualityComparer<T> equality) =>
+        Compare(before, after, equality, _ => 1);
+
+    public IReadOnlyList<DiffStep> Compare<T>(IReadOnlyList<T> before, IReadOnlyList<T> after, IEqualityComparer<T> equality, Func<T, int> weight)
     {
         var steps = new List<DiffStep>();
         var head = 0;
@@ -36,20 +41,20 @@ public sealed class SequenceDiff : ISequenceDiff
         }
         else
         {
-            Middle(before, after, equality, head, oldCount, newCount, steps);
+            Middle(before, after, equality, weight, head, oldCount, newCount, steps);
         }
         for (var k = 0; k < tail; k++) steps.Add(new DiffStep(DiffOperation.Equal, before.Count - tail + k, after.Count - tail + k));
         return steps;
     }
 
-    private void Middle<T>(IReadOnlyList<T> before, IReadOnlyList<T> after, IEqualityComparer<T> equality, int head, int oldCount, int newCount, List<DiffStep> steps)
+    private void Middle<T>(IReadOnlyList<T> before, IReadOnlyList<T> after, IEqualityComparer<T> equality, Func<T, int> weight, int head, int oldCount, int newCount, List<DiffStep> steps)
     {
         var lengths = new int[oldCount + 1, newCount + 1];
         for (var i = oldCount - 1; i >= 0; i--)
         {
             for (var j = newCount - 1; j >= 0; j--)
             {
-                lengths[i, j] = equality.Equals(before[head + i], after[head + j]) ? lengths[i + 1, j + 1] + 1 : Math.Max(lengths[i + 1, j], lengths[i, j + 1]);
+                lengths[i, j] = equality.Equals(before[head + i], after[head + j]) ? lengths[i + 1, j + 1] + weight(before[head + i]) : Math.Max(lengths[i + 1, j], lengths[i, j + 1]);
             }
         }
         var x = 0;
@@ -75,11 +80,15 @@ public sealed class SequenceDiff : ISequenceDiff
 public interface ITextTokens
 {
     IReadOnlyList<string> Split(string text);
+
+    int Weight(string token);
 }
 
 public sealed partial class WordTokens : ITextTokens
 {
     public IReadOnlyList<string> Split(string text) => [.. Token().Matches(text).Select(match => match.Value)];
+
+    public int Weight(string token) => string.IsNullOrWhiteSpace(token) ? 1 : 2 * token.Length;
 
     [GeneratedRegex(@"\w+|\s+|[^\w\s]", RegexOptions.CultureInvariant)]
     private partial Regex Token();

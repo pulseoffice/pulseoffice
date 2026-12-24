@@ -29,6 +29,7 @@ public sealed class ScriptFacadeTests
         .AddSingleton<IScriptSheetEdits, ScriptSheetEdits>()
         .AddSingleton<IScriptReferences, ScriptReferences>()
         .AddSingleton<IScriptColors, ScriptColors>()
+                .AddSingleton<PulseOffice.Sheets.IArrayFormulaParts, PulseOffice.Sheets.ArrayFormulaParts>()
                 .AddSingleton<IScriptProtection, ScriptProtection>()
                 .AddSingleton<PulseOffice.Sheets.Engine.Operations.IValidationPlacement, PulseOffice.Sheets.Engine.Operations.ValidationPlacement>()
                 .AddSingleton<ISheetEditGuard, SheetEditGuard>()

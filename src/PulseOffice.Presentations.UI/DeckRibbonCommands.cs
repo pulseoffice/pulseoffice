@@ -201,15 +201,32 @@ public sealed class DeckRibbonCommands(
             EnabledWhen = _ => Styleable().Count > 0,
         };
 
-    private IReadOnlyList<ObjectElement> Styleable() =>
+    private IReadOnlyList<SlideElement> Styleable() =>
         Context.Target is { } t
-            ? [.. t.SelectedMany().OfType<ObjectElement>().Where(element => styling.Editable(element.Content) is not null)]
+            ? [.. t.SelectedMany().Where(element => element is TextElement || element is ObjectElement placed && styling.Editable(placed.Content) is not null)]
             : [];
+
+    private ShapeStyle? StyleOf(SlideElement element) => element switch
+    {
+        ObjectElement placed => styling.Editable(placed.Content)?.Style,
+        TextElement text => text.Backdrop?.Style ?? ShapeStyle.Default with { Fill = ShapeFill.None, Line = ShapeLine.None },
+        _ => null,
+    };
+
+    private SlideElement? Restyled(SlideElement element, Func<ShapeStyle, ShapeStyle> change) => element switch
+    {
+        ObjectElement placed => styling.Restyle(placed.Content, change) is { } content ? placed with { Content = content } : null,
+        TextElement text => text with
+        {
+            Backdrop = new TextBackdrop(text.Backdrop?.Shape ?? ShapeKind.Rectangle, change(StyleOf(text)!) with { Text = ShapeTextStyle.Default }) { Outline = text.Backdrop?.Outline },
+        },
+        _ => null,
+    };
 
     private ShapeColourTarget ColourTarget() => new(SelectedStyle, Restyle, Palette);
 
     private ShapeStyle? SelectedStyle() =>
-        Styleable().FirstOrDefault() is { } element ? styling.Editable(element.Content)?.Style : null;
+        Styleable().FirstOrDefault() is { } element ? StyleOf(element) : null;
 
     private RibbonPalette HighlightPalette() => new([],
     [
@@ -222,7 +239,7 @@ public sealed class DeckRibbonCommands(
         if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
 
         var updated = Styleable()
-            .Select(element => styling.Restyle(element.Content, change) is { } content ? element with { Content = content } : null)
+            .Select(element => Restyled(element, change))
             .OfType<SlideElement>()
             .ToList();
 

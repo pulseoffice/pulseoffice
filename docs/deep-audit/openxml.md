@@ -341,7 +341,7 @@ Test: `OpenXmlWorkbookPartsAuditTests` (both fail without the fix).
 | XlsxDrawingMapper.cs | 105/105 | clean |
 | XlsxScenarioMapper.cs | 100/100 | minor, not fixed: `NumberStyles.Any` accepts thousands separators and currency symbols in scenario values |
 | XlsxVectorMapper.cs | 104/104 | clean |
-| XlsxSingleValueSyntax.cs | 112/112 | declared risk, not fixed: `Export` recurses once for every nested `@(`; thousands of levels in a single formula could exhaust the stack on save (the formula parser, outside the area, should already limit its depth) |
+| SingleValueOperatorSyntax.cs | 112/112 | declared risk, not fixed: `Export` recurses once for every nested `@(`; thousands of levels in a single formula could exhaust the stack on save (the formula parser, outside the area, should already limit its depth) |
 
 Test: `OpenXmlWorkbookPartsAuditTests.A_comment_author_index…` (fails without the fix).
 
@@ -376,7 +376,7 @@ CellStyles 2, Tables 1, Embedding 1 (51 files, 6,135 lines) and 20 files at the 
 - Minor (6 fixed, 6 declared): non-finite thresholds, Deck rotation and size, culture in the anchor `TryParse`s,
   table headers; not fixed: colours of `SheetShapes`/`OoxmlVectorPaths`, media volume,
   `NumberStyles.Any` in scenarios, `Qualified` of structured references, `id + 1000` of OLE frames,
-  negative `sibSp`, recursion of `XlsxSingleValueSyntax.Export`.
+  negative `sibSp`, recursion of `SingleValueOperatorSyntax.Export`.
 
 **Still to be read** (18 files at the root, about 5,600 lines): `PptxAnimationBehaviourCodec.cs`,
 `PptxAnimationMapper.cs`, `PptxCommentMapper.cs`, `PptxDeckTableMapper.cs`, `PptxInteractionMapper.cs`,
@@ -425,7 +425,7 @@ Test: `OpenXmlRootAuditTests` (four new cases, fail without the fix).
 - Non-hexadecimal colours of `Shapes/SheetShapes.cs` (connectors) and `OoxmlVectorPaths.cs`: now they go through `DrawingColours.Of`, which writes `000000` instead of an invalid `srgbClr` (test on the vector).
 - `XlsxScenarioMapper.cs`: `NumberStyles.Any` read `1,234` as 1234 and `$5` as 5; now `NumberStyles.Float`, the rest stays text (test).
 - `Diagrams/DiagramAlgorithms.cs`: a negative `sibSp` overlapped the children; now limited to zero.
-- `XlsxSingleValueSyntax.Export`: a sequence of `@` or nested `@(` recursed once per character and closed the process with a stack overflow (verified: 20,000 `@` kill the test host); now consecutive `@` merge into one (`@@x` ≡ `@x`) and nesting beyond 64 levels stays as it is (test on a thread with a 256 KB stack).
+- `SingleValueOperatorSyntax.Export`: a sequence of `@` or nested `@(` recursed once per character and closed the process with a stack overflow (verified: 20,000 `@` kill the test host); now consecutive `@` merge into one (`@@x` ≡ `@x`) and nesting beyond 64 levels stays as it is (test on a thread with a 256 KB stack).
 
 Still not fixed (minor): media volume, `Qualified` of structured references, `id + 1000` of OLE frames, and the
 minor ones declared in this batch (conversions to `int` without a cap in animations, controls, shapes; `advTm` with the current

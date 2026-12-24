@@ -1,12 +1,6 @@
 using Avalonia;
 using Avalonia.Headless;
-using Avalonia.Threading;
-using Microsoft.Extensions.Logging.Abstractions;
 using PulseOffice.Desktop;
-using PulseOffice.Desktop.Composition;
-using PulseOffice.Testing;
-using PulseOffice.UI.Controls.Fonts;
-using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace PulseOffice.Startup.Tests;
@@ -58,21 +52,7 @@ public sealed class Round397StartupAssembliesTests
     [Fact]
     public async Task Composition_up_to_the_first_frame_loads_only_what_the_first_window_needs()
     {
-        var runner = AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetName().Name ?? string.Empty).ToHashSet(StringComparer.Ordinal);
-        var session = UiThreadSession.StartNew(typeof(HeadlessStartupApp));
-        var loaded = await session.Dispatch(() =>
-        {
-            var provider = ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable())
-                .BuildServiceProvider(ServiceConfiguration.StartupProviderOptions);
-            var startup = new ShellStartup(provider);
-            var (_, window) = startup.ComposeHeadless();
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
-            var names = AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetName().Name ?? string.Empty).ToHashSet(StringComparer.Ordinal);
-            startup.Surfaces.Stop();
-            window.Close();
-            return names;
-        }, TestContext.Current.CancellationToken);
+        var loaded = await new StartupCompositionProbe().RunInChildProcessAsync(TestContext.Current.CancellationToken);
 
         PulseOffice.Platform.IHostSystem platform = new PulseOffice.Platform.RuntimeHostSystem();
         var foreign = new List<string>();
@@ -80,7 +60,7 @@ public sealed class Round397StartupAssembliesTests
         if (!platform.IsWindows) foreign.Add("PulseOffice.Platform.Windows");
         if (!platform.IsLinux) foreign.Add("PulseOffice.Platform.Linux");
 
-        var early = Deferred.Concat(foreign).Where(name => loaded.Contains(name) && !runner.Contains(name)).ToList();
+        var early = Deferred.Concat(foreign).Where(name => loaded.Contains(name)).ToList();
         Assert.Empty(early);
         var unexpected = loaded.Where(name => name.StartsWith("PulseOffice", StringComparison.Ordinal)).Except(AllowedOwn).Order(StringComparer.Ordinal).ToList();
         Assert.Empty(unexpected);

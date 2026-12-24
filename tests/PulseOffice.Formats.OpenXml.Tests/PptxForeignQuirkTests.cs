@@ -51,7 +51,7 @@ public sealed class PptxForeignQuirkTests
             Content = new ShapeObject { Id = "s1", Shape = ShapeKind.Ellipse },
         }), document =>
         {
-            var properties = document.PresentationPart!.SlideParts.First().Slide!.Descendants<P.NonVisualDrawingProperties>().First(p => p.Name?.Value == "DeckShape");
+            var properties = document.PresentationPart!.SlideParts.First().Slide!.Descendants<P.Shape>().First().NonVisualShapeProperties!.NonVisualDrawingProperties!;
             properties.Name = "Logo";
         });
 

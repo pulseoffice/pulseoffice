@@ -6,20 +6,20 @@ namespace PulseOffice.UI.Controls.Services;
 
 public interface IContextMenuKeyRouting
 {
-    void Attach();
+    IDisposable Attach();
 
     bool Route(KeyEventArgs e);
 }
 
 public sealed class ContextMenuKeyRouting(IContextMenuKey keys) : IContextMenuKeyRouting
 {
-    private bool _attached;
+    private ClassHandlerSubscription? _subscription;
 
-    public void Attach()
+    public IDisposable Attach()
     {
-        if (_attached) return;
-        _attached = true;
-        InputElement.KeyDownEvent.AddClassHandler<TopLevel>((_, e) => Route(e), RoutingStrategies.Bubble);
+        if (_subscription is { IsActive: true }) return _subscription;
+        return _subscription = new ClassHandlerSubscription(() => _subscription = null,
+            InputElement.KeyDownEvent.AddClassHandler<TopLevel>((_, e) => Route(e), RoutingStrategies.Bubble));
     }
 
     public bool Route(KeyEventArgs e)

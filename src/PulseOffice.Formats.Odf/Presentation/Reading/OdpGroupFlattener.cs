@@ -3,7 +3,10 @@ using PulseOffice.Formats.Packaging;
 
 namespace PulseOffice.Formats.Odf;
 
-internal sealed record OdpGroupShape(string Key, string? Name, IReadOnlyList<string> Children, double RotationDegrees = 0);
+internal sealed record OdpGroupShape(string Key, string? Name, IReadOnlyList<string> Children, double RotationDegrees = 0)
+{
+    public PulseOffice.Drawing.Shapes.ShapeStyle? Effects { get; init; }
+}
 
 internal sealed class OdpGroupMembers(IReadOnlyDictionary<string, IReadOnlyList<string>> members, IReadOnlyList<OdpGroupShape> shapes)
 {
@@ -21,6 +24,7 @@ internal sealed class OdpGroupFlattener
     private readonly XName _name = OdfPackage.Namespaces.Draw + "name";
     private readonly XName _xmlId = OdfPackage.Namespaces.Xml + "id";
     private readonly XName _drawId = OdfPackage.Namespaces.Draw + "id";
+    private readonly OdpGroupEffects _effects = new();
     private readonly XName _rotation = XNamespace.Get("urn:pulseoffice:presentation-group") + "rotation";
 
     public XElement Flatten(XElement page)
@@ -80,7 +84,7 @@ internal sealed class OdpGroupFlattener
         }
         if (groupId is not null) members[groupId] = leaves;
         var rotation = double.TryParse((string?)group.Attribute(_rotation), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var degrees) && double.IsFinite(degrees) ? degrees : 0;
-        shapes.Add(new OdpGroupShape(key, (string?)group.Attribute(_name), direct, rotation));
+        shapes.Add(new OdpGroupShape(key, (string?)group.Attribute(_name), direct, rotation) { Effects = _effects.Read(group) });
         return (key, leaves);
     }
 

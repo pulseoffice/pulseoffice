@@ -114,6 +114,8 @@ internal static class LedgerDataComposition
         services.AddSingleton<ISheetMerge, SheetMerge>();
         services.AddSingleton<LedgerMergeCommands>();
         services.AddSingleton<LedgerImageCommands>();
+        services.AddSingleton<PulseOffice.Sheets.ISheetShapeMerging, PulseOffice.Sheets.SheetShapeMerging>();
+        services.AddSingleton<LedgerShapeMergeCommands>();
         services.AddSingleton<LedgerFillCommands>();
         services.AddSingleton<LedgerPasteCommands>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Dialogs.IHelpTextSplitter, PulseOffice.UI.Controls.Dialogs.HelpTextSplitter>();

@@ -92,13 +92,13 @@ internal sealed class SpillArea(Workbook workbook, Dictionary<SheetCell, CellVal
         var sheet = SheetAt(cell.SheetIndex);
         var declared = sheet?[cell.Address].ArrayFormulaRange;
 
-        if (declared is { } area)
-            return FillDeclaredArea(cell, area, result, context, spilled);
-
-        if (!context.ImplicitIntersection && result is RangeValue { Range.IsSingleCell: false } range)
+        if ((declared is not null || !context.ImplicitIntersection) && result is RangeValue { Range.IsSingleCell: false } range)
             result = new ArrayValue([.. Enumerable.Range(0, range.Range.RowCount).Select(row =>
                 (IReadOnlyList<CellValue>)[.. Enumerable.Range(0, range.Range.ColumnCount).Select(column =>
                     context.GetCellValue(range.SheetName, range.Range.Start.Offset(row, column)))])]);
+
+        if (declared is { } area)
+            return FillDeclaredArea(cell, area, result, context, spilled);
 
         if (context.ImplicitIntersection || result is not ArrayValue array || (array.RowCount <= 1 && array.ColumnCount <= 1))
         {

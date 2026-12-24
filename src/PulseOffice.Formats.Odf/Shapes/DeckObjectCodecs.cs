@@ -267,6 +267,8 @@ internal sealed class DeckShapeCodec(IShapePresets presets, OdfShapeStyleReader 
 
 internal sealed class DeckImageCodec(OdfImageTypes types, VectorFallback vectors, OdfImageClip clip) : DeckObjectCodec
 {
+    private readonly OdfPictureFrames _frames = new();
+
     public DeckImageCodec(OdfImageTypes types) : this(types, new VectorFallback(), new OdfImageClip(new PulseOffice.Formats.Odf.Odt.OdtMeasure()))
     {
     }
@@ -323,6 +325,7 @@ internal sealed class DeckImageCodec(OdfImageTypes types, VectorFallback vectors
         var filter = ImageFilter.None;
         var tone = ImageTone.Neutral;
         string? clipped = null;
+        XElement? framing = null;
 
         var styleName = (string?)frame.Attribute(Draw + "style-name");
         if (styleName is not null && definitions is not null && definitions.TryGetValue(styleName, out var style)
@@ -331,6 +334,7 @@ internal sealed class DeckImageCodec(OdfImageTypes types, VectorFallback vectors
             if ((string?)graphic.Attribute(Draw + "color-mode") == "greyscale") filter = ImageFilter.Grayscale;
             tone = new OdfImageTone().Read(graphic);
             clipped = (string?)graphic.Attribute(OdfPackage.Namespaces.Fo + "clip");
+            framing = style;
         }
 
         var frameSize = new DocumentSize(bounds.Width, bounds.Height);
@@ -350,7 +354,7 @@ internal sealed class DeckImageCodec(OdfImageTypes types, VectorFallback vectors
                 Tone = tone,
                 Crop = clip.Read(clipped, unclipped, frameSize),
                 Map = new OdfImageMapCodec().Read(frame, new DocumentSize(bounds.Width, bounds.Height)),
-            },
+            } is var read && framing is not null ? _frames.Read(read, framing, definitions!) : read,
         };
     }
 

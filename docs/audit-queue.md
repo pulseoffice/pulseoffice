@@ -20,7 +20,12 @@ large enough for its own round (said in the item), unless the item says otherwis
 - Agent table description now counts the header row of Deck tables (rows, cells, merges, SetTableCell row 1 is the
   header); other agent clients that relied on the old data-only numbering were not reviewed.
 - PPTX: a filled rectangle autoshape with text and a `p:style` (no `txBox`) is read as a shape; a filled rectangle
-  with text and no style is still read as a text box with a backdrop.
+  with text and no style is read as a text box whose backdrop keeps the whole look (fill, line, effects, name) since
+  round 409.
+- Round 409 leftovers: a group's own effects cross PPTX and ODP but are not drawn on screen, in print or in PDF; inner
+  shadow, reflection, picture frames and tile placement are drawn on screen only (the print and PDF path builder ignores
+  them); `prstClr` colours inside effects still fall back to the default; pattern presets other than lines and grids are
+  drawn as their nearest hatch; merged shapes and the new effects not yet opened in PowerPoint and the reference suite. (409)
 - Find (336): a notes match is selected in the notes box, but the other notes matches have no background
   highlight; whole words, regular expressions, table cell selection and notes replacement not tried live. (331, 336)
 - The iterated reveal, the pause countdown and the last-slide sound cut extension have not been seen live or opened in
@@ -1385,7 +1390,7 @@ preview at once.
 
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 8 since release 0.23.4 (rounds 399-406, 2026-12-24). Next release after 20.
+rule 2-quater): 12 since release 0.23.4 (rounds 399-410, 2026-12-24). Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
@@ -1540,7 +1545,7 @@ rule 2-quater): 8 since release 0.23.4 (rounds 399-406, 2026-12-24). Next releas
   assembly loads before the first frame. Count the first-frame assemblies live after the round 402 deferrals.
 - 402-7: check in real Excel, Word and PowerPoint that the `urn:pulseoffice:macros` custom XML part is kept on save.
 - Deck ODP reader: a plain SMIL transition pair that round 401 uses as a fallback (e.g. clockWipe clockwiseTwelve) is read as our kind (Ferris wheel) and written to PPTX as p14:ferris; match fallback pairs only when our pulsetransition:kind is present (fidelity regression from round 401, 2026-12-24).
-- Startup assembly check: the xUnit runner preloads System.Runtime.Numerics and others, so the in-process check ignores them; run the composition in a child process to catch early loads of those too (2026-12-24).
+- [closed, round 410] Startup assembly check: the xUnit runner preloads System.Runtime.Numerics and others, so the in-process check ignores them; run the composition in a child process to catch early loads of those too (2026-12-24).
 
 ## Not covered by rounds 403-406 (2026-12-24): give to the next cycle
 - Ledger: round 399 pivot re-checks, sort by colour/icon through both formats, sort dialog colour level after toggling headers, Group submenu, pivot commands outside a pivot.
@@ -1560,5 +1565,21 @@ rule 2-quater): 8 since release 0.23.4 (rounds 399-406, 2026-12-24). Next releas
 - 403-5: a table's look is still baked into cell formats when applied; rows added by growth copy cell formats instead of
   being drawn from `DatabaseRange.StyleName` and `Banding`.
 - Ledger: the seven table design commands of round 403 sit in the menu under sheet/names; give them a proper Table place in the menu bar (2026-12-24).
-- EmbeddedObjectUpdateTests has a test over 5 s since round 405 (ODT embedded sub-document repacking): make it fast (2026-12-24).
-- ScrollBarAutomationNames.Attach registers global Avalonia class handlers that stay for the whole test process; tests that attach must use the same catalog as the others in the process (the round 389 test now uses Italian). Give tests a way to detach, or attach once per process in a fixture (2026-12-24).
+- [closed, round 410] EmbeddedObjectUpdateTests has a test over 5 s since round 405 (ODT embedded sub-document repacking): make it fast (2026-12-24).
+- [closed, round 410] ScrollBarAutomationNames.Attach registers global Avalonia class handlers that stay for the whole test process; tests that attach must use the same catalog as the others in the process (the round 389 test now uses Italian). Give tests a way to detach, or attach once per process in a fixture (2026-12-24).
+
+## Not covered by rounds 407-410 (2026-12-24): give to the next cycle
+- Ledger: labels from cells, Update all, link refresh on source save and the on-open notice live; error bars in the reference suite.
+- Folio: loading styles from an unreadable or encrypted template live; OnlyOffice cross-check; merging documents.
+- Deck: motion paths, embedded sound, transition fallbacks (incl. the ODP fallback fidelity item); live re-checks of 405-2/3/4/6/7; Ledger range paste; chart Design section; embedded spreadsheet in the reference suite; OnlyOffice; z-order.
+- Cross-cutting: drag and drop between windows; round 406 Save a Copy, too-long path, read-only volume, untitled HTML/EPUB title, Alt+F8 wording live; Ledger .txt filter live; Python macros on sheet events; macros in DOCX/PPTX.
+
+## Left open by round 407 (2026-12-24)
+- Ledger manual calculation: opening a manual workbook still recalculates once during preparation (the engine builds its
+  graph by computing); and "calculate before save" (XLSX `calcOnSave`) is read and written but saving does not recalculate
+  a manual workbook first (the save path has no access to the document's engine).
+- Implicit intersection display marks only operator operands and the cell result; a range passed to a function's scalar
+  parameter (for example `ABS(B1:B4)`) is not marked, because scalar positions are known only at evaluation. Unchanged
+  text keeps the cell; an edited formula of that kind becomes dynamic.
+- Workbook links: `ExternalBookLinks.Localize` (engine, no access to `IHostSystem`) still compares folders ordinally.
+- ShapeStylePropertyAuditTests PPTX runs 6.1 s since round 409: make it fast (2026-12-24).

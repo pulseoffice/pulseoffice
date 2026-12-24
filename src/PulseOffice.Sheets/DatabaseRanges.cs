@@ -34,6 +34,8 @@ public sealed record DatabaseRange
             .. formula is { Length: > 0 } ? new[] { new TableCalculatedColumn(columnOffset, formula) } : []],
     };
 
+    public IReadOnlyList<TableTotal> HiddenTotals { get; init; } = [];
+
     public int FirstBodyRow => Range.Start.Row + (HasHeader ? 1 : 0);
 
     public int LastBodyRow => Range.End.Row - (HasTotalsRow ? 1 : 0);

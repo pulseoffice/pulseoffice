@@ -96,6 +96,9 @@ internal sealed class TextShapeReader(
                     Slot = role == PlaceholderRole.Free ? null : shapes.Slot(shape),
                 },
                 Backdrop = backdrops.Read(chain.Shapes),
+                Name = _names.NameOf(shape),
+                Title = drawing?.Title?.Value is { Length: > 0 } title ? title : null,
+                Description = drawing?.Description?.Value is { Length: > 0 } description ? description : null,
             }));
 
             if (drawing is not null && interactions.Read(drawing, source.Slide, id) is { } action)
@@ -209,7 +212,7 @@ internal sealed class PptxGroupReader : IPptxSlidePartReader
                     : diagrams.TryGetValue(child, out var diagram) ? diagram.Select(member => assembly.ElementByFrame.GetValueOrDefault(member))
                     : [assembly.ElementByFrame.GetValueOrDefault(child)])
                 .OfType<string>().Distinct(StringComparer.Ordinal).ToList();
-            if (members.Count > 0) assembly.Slide.AddGroup(new SlideGroup(names[shape.Id], members) { Name = shape.Name, RotationDegrees = shape.RotationDegrees });
+            if (members.Count > 0) assembly.Slide.AddGroup(new SlideGroup(names[shape.Id], members) { Name = shape.Name, RotationDegrees = shape.RotationDegrees, Effects = shape.Effects });
         }
     }
 

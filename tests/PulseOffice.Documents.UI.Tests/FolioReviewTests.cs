@@ -100,7 +100,7 @@ public sealed class FolioReviewTests
         var root = Assert.Single(source.Comments);
 
         source.Reply(root.Id, "Sì");
-        source.ToggleResolved(root.Id);
+        source.ToggleResolved([root.Id]);
         var thread = source.Comments;
         Assert.Equal(2, thread.Count);
         Assert.Equal(1, thread[1].Depth);
@@ -161,7 +161,7 @@ public sealed class FolioReviewTests
         var comment = scene.Document.Comments.All.Single();
         scene.Document.Protection = new DocumentProtection(DocumentRestriction.ReadOnly, null);
 
-        Source(scene).ToggleResolved(comment.Id);
+        Source(scene).ToggleResolved([comment.Id]);
 
         Assert.False(scene.Document.Comments.All.Single().Resolved);
     }, CancellationToken.None);

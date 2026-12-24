@@ -75,7 +75,7 @@ public sealed class SheetFacade(
     public void Write(string reference, object? value) =>
         Change(() =>
         {
-            protection.Cells(CellRange.Single(references.Address(reference)));
+            protection.Contents(CellRange.Single(references.Address(reference)));
             Tracked(reference, () => WriteCore(reference, value));
         });
 
@@ -84,7 +84,7 @@ public sealed class SheetFacade(
         if (string.IsNullOrWhiteSpace(formula) || formula.Trim() == "=") throw new ArgumentException("The formula is empty.", nameof(formula));
         var address = references.Address(reference);
         var written = Checked(formula.StartsWith('=') ? formula : "=" + formula);
-        protection.Cells(CellRange.Single(address));
+        protection.Contents(CellRange.Single(address));
         if (context.Engine is not { } engine) return;
 
         engine.SetFormula(new SheetCell(context.SheetIndex, address), written);
@@ -152,7 +152,7 @@ public sealed class SheetFacade(
         foreach (var text in values.Where(line => line is not null).SelectMany(line => line).OfType<string>())
             if (text.StartsWith('=') && text.Length > 1) Checked(text);
             else Fitting(text);
-        protection.Cells(new CellRange(range.Start, new CellAddress(range.Start.Row + values.Length - 1, range.Start.Column + Math.Max(width, 1) - 1)));
+        protection.Contents(new CellRange(range.Start, new CellAddress(range.Start.Row + values.Length - 1, range.Start.Column + Math.Max(width, 1) - 1)));
 
         for (var row = 0; row < values.Length; row++)
         {
@@ -170,7 +170,7 @@ public sealed class SheetFacade(
     public void Clear(string reference) => Edit("Clear", () =>
     {
         var range = references.Range(reference);
-        protection.Cells(range);
+        protection.Contents(range);
         if (context.Engine is not { } engine) return;
 
         foreach (var address in Bounded(range).Cells())

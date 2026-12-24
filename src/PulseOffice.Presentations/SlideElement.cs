@@ -37,15 +37,30 @@ public sealed record TextElement : SlideElement
     public TextBackdrop? Backdrop { get; init; }
 
     public string? Prompt { get; init; }
+
+    public string? Name { get; init; }
+
+    public string? Title { get; init; }
+
+    public string? Description { get; init; }
 }
 
-public sealed record TextBackdrop(PulseOffice.Drawing.Shapes.ShapeKind Shape, PulseOffice.Drawing.Shapes.ShapeFill Fill, PulseOffice.Drawing.Shapes.ShapeLine Line)
+public sealed record TextBackdrop(PulseOffice.Drawing.Shapes.ShapeKind Shape, PulseOffice.Drawing.Shapes.ShapeStyle Style)
 {
+    public TextBackdrop(PulseOffice.Drawing.Shapes.ShapeKind shape, PulseOffice.Drawing.Shapes.ShapeFill fill, PulseOffice.Drawing.Shapes.ShapeLine line)
+        : this(shape, PulseOffice.Drawing.Shapes.ShapeStyle.Default with { Fill = fill, Line = line })
+    {
+    }
+
+    public PulseOffice.Drawing.Shapes.ShapeFill Fill => Style.Fill;
+
+    public PulseOffice.Drawing.Shapes.ShapeLine Line => Style.Line;
+
     public PulseOffice.Drawing.Shapes.ShapeObject AsShape(string id) => new()
     {
         Id = id,
         Shape = Shape,
-        Style = PulseOffice.Drawing.Shapes.ShapeStyle.Default with { Fill = Fill, Line = Line },
+        Style = Style,
     };
 
     public PulseOffice.Drawing.Freeform.FreeformPath? Outline { get; init; }
@@ -55,7 +70,7 @@ public sealed record TextBackdrop(PulseOffice.Drawing.Shapes.ShapeKind Shape, Pu
         {
             Id = id,
             Path = outline with { Filled = Fill.Kind != PulseOffice.Drawing.Shapes.ShapeFillKind.None },
-            Style = PulseOffice.Drawing.Shapes.ShapeStyle.Default with { Fill = Fill, Line = Line },
+            Style = Style,
         }
         : AsShape(id);
 }

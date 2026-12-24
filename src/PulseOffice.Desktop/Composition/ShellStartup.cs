@@ -72,10 +72,10 @@ public sealed class ShellStartup(IServiceProvider services)
         _services.GetRequiredService<IRunMarker>().Begin();
         _ = _services.GetRequiredService<AutosaveCoordinator>();
         _services.GetRequiredService<IInterfaceFaultGuard>().Attach(Avalonia.Threading.Dispatcher.UIThread);
-        _services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IScrollBarAutomationNames>().Attach();
-        _services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IContentAutomationNames>().Attach();
-        _services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IStepButtonAutomationNames>().Attach();
-        _services.GetRequiredService<PulseOffice.UI.Controls.Services.IContextMenuKeyRouting>().Attach();
+        _ = _services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IScrollBarAutomationNames>().Attach();
+        _ = _services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IContentAutomationNames>().Attach();
+        _ = _services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IStepButtonAutomationNames>().Attach();
+        _ = _services.GetRequiredService<PulseOffice.UI.Controls.Services.IContextMenuKeyRouting>().Attach();
         _ = _services.GetRequiredService<RecoveryCoordinator>();
         _services.GetRequiredService<IShellWindowWiring>().Attach(window);
         _services.GetRequiredService<WindowPlacementCoordinator>().Attach(window);

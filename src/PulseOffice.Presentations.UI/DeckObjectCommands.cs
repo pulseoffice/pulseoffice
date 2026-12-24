@@ -24,7 +24,7 @@ public sealed class DeckObjectCommands(
         Command("deck.object.distribute", t => t.SelectedMany().Count >= 3, DistributeAsync),
         Command("deck.order.beforeObject", t => t.SelectedMany().Count == 2, _ => Relative(front: true)),
         Command("deck.order.behindObject", t => t.SelectedMany().Count == 2, _ => Relative(front: false)),
-        Command("deck.object.name", t => t.Selected() is ObjectElement, NameAsync),
+        Command("deck.object.name", t => t.Selected() is ObjectElement or TextElement, NameAsync),
         Command("deck.object.interaction", t => t.Selected() is not null, InteractionAsync),
         Command("deck.object.hide", t => t.SelectedMany().Count > 0, _ => Hide()),
         Command("deck.object.showHidden", t => t.CurrentSlide()!.Elements.Any(element => element.Hidden), _ => ShowHidden()),
@@ -95,16 +95,29 @@ public sealed class DeckObjectCommands(
 
     private async Task NameAsync(CancellationToken ct)
     {
-        if (Context.Target is not { } t || t.CurrentSlide() is not { } slide || t.Selected() is not ObjectElement element) return;
+        if (Context.Target is not { } t || t.CurrentSlide() is not { } slide || t.Selected() is not { } element) return;
+        if (element is not ObjectElement and not TextElement) return;
+        var current = element switch
+        {
+            ObjectElement placed => placed.Content.Name,
+            TextElement text => text.Name,
+            _ => null,
+        };
         var values = await dialogs.ShowAsync<Dictionary<string, object>>(
             new FormPromptView(texts["deck.objectName.explanation"],
-                [new TextField("name", texts["deck.objectName.name"], element.Content.Name ?? string.Empty)], texts),
+                [new TextField("name", texts["deck.objectName.name"], current ?? string.Empty)], texts),
             new DialogOptions { TitleKey = "command.deck.object.name.title", PreferredWidth = 420 }, ct).ConfigureAwait(true);
         if (values is null || !Holds(t, slide, element)) return;
 
-        var name = (values["name"] as string)?.Trim();
-        t.Actions.ReplaceElement(slide, element with { Content = element.Content with { Name = string.IsNullOrEmpty(name) ? null : name } },
-            "command.deck.object.name.title");
+        var typed = (values["name"] as string)?.Trim();
+        var name = string.IsNullOrEmpty(typed) ? null : typed;
+        SlideElement renamed = element switch
+        {
+            ObjectElement placed => placed with { Content = placed.Content with { Name = name } },
+            TextElement text => text with { Name = name },
+            _ => element,
+        };
+        t.Actions.ReplaceElement(slide, renamed, "command.deck.object.name.title");
     }
 
     private async Task InteractionAsync(CancellationToken ct)

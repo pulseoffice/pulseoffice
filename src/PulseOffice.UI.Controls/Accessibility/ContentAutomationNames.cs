@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Services;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -7,20 +8,20 @@ namespace PulseOffice.UI.Controls.Accessibility;
 
 public interface IContentAutomationNames
 {
-    void Attach();
+    IDisposable Attach();
 
     void Name(Button control);
 }
 
 public sealed class ContentAutomationNames : IContentAutomationNames
 {
-    private bool _attached;
+    private ClassHandlerSubscription? _subscription;
 
-    public void Attach()
+    public IDisposable Attach()
     {
-        if (_attached) return;
-        _attached = true;
-        Control.LoadedEvent.AddClassHandler<Button>((control, _) => Name(control), RoutingStrategies.Direct);
+        if (_subscription is { IsActive: true }) return _subscription;
+        return _subscription = new ClassHandlerSubscription(() => _subscription = null,
+            Control.LoadedEvent.AddClassHandler<Button>((control, _) => Name(control), RoutingStrategies.Direct));
     }
 
     public void Name(Button control)

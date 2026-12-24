@@ -41,9 +41,40 @@ public sealed class PaintVisitor(
 
     public override bool VisitRaster(RasterImageObject raster)
     {
+        if (!raster.IsFramed || raster.Data.IsEmpty)
+        {
+            painters.Raster.Paint(context, raster, bounds);
+            return true;
+        }
+
+        var plain = raster.Filter == ImageFilter.None && raster.Duotone is null && raster.Tone.IsNeutral && !painters.Raster.IsAnimated(raster);
+        if (plain && System.Runtime.InteropServices.MemoryMarshal.TryGetArray(raster.Data, out var segment) && segment.Offset == 0 && segment.Array!.Length == raster.Data.Length)
+        {
+            painters.Shapes.Render(context, Framed(raster, raster.Frame with { Fill = Picture(raster, segment.Array) }), bounds, backdrop);
+            return true;
+        }
+
+        painters.Shapes.Render(context, Framed(raster, raster.Frame with { Line = ShapeLine.None }), bounds, backdrop);
         painters.Raster.Paint(context, raster, bounds);
+        painters.Shapes.Render(context, Framed(raster, RasterImageObject.Unframed with { Line = raster.Frame.Line }), bounds, backdrop);
         return true;
     }
+
+    private ShapeObject Framed(RasterImageObject raster, ShapeStyle style) => new() { Id = raster.Id, Shape = raster.Clip, Style = style };
+
+    private ShapeFill Picture(RasterImageObject raster, byte[] data) => ShapeFill.Default with
+    {
+        Kind = ShapeFillKind.Bitmap,
+        Bitmap = new ShapeBitmap
+        {
+            Data = data,
+            MediaType = raster.MediaType,
+            CropLeft = raster.Crop.Left,
+            CropTop = raster.Crop.Top,
+            CropRight = raster.Crop.Right,
+            CropBottom = raster.Crop.Bottom,
+        },
+    };
 
     public override bool VisitConnector(ConnectorObject connector)
     {

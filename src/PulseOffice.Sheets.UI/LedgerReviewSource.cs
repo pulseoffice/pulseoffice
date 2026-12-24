@@ -124,8 +124,25 @@ public sealed class LedgerReviewSource : IReviewSource
             .Append(_identity.Name)
         : [_identity.Name];
 
-    public void ToggleResolved(string id) =>
-        Change(id, "history.comment.resolve", (comment, _) => comment with { IsResolved = !comment.IsResolved });
+    public void ToggleResolved(IReadOnlyList<string> ids)
+    {
+        if (_context.Workbook is not { } workbook) return;
+        var threads = ids.Select(Root).Distinct(StringComparer.Ordinal).Select(Parse).OfType<(int Index, CellAddress Address)>()
+            .Where(cell => cell.Index < workbook.Sheets.Count && !workbook.Sheets[cell.Index].Protection.IsEnabled && workbook.Sheets[cell.Index].Comments.ContainsKey(cell.Address))
+            .Select(cell => (cell.Index, cell.Address, Before: workbook.Sheets[cell.Index].Comments[cell.Address]))
+            .ToList();
+        if (threads.Count == 0) return;
+        var resolved = !threads.All(thread => thread.Before.IsResolved);
+        var changed = threads.Where(thread => thread.Before.IsResolved != resolved).ToList();
+        void Set(bool after)
+        {
+            foreach (var (index, address, before) in changed) workbook.Sheets[index].Comments[address] = after ? before with { IsResolved = resolved } : before;
+            _context.RequestRefresh();
+        }
+        Set(true);
+        _context.History?.Push(new DelegateAction(_texts["history.comment.resolve"], redo: () => Set(true), undo: () => Set(false)));
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
 
     private void Change(string id, string titleKey, Func<CellComment, int?, CellComment> change)
     {

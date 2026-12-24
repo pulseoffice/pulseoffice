@@ -264,7 +264,7 @@ internal sealed class GroupReader : OdpPageReader
             var members = shape.Children
                 .Select(child => names.TryGetValue(child, out var nested) ? nested : assembly.ElementByFrame.GetValueOrDefault(child))
                 .OfType<string>().Distinct(StringComparer.Ordinal).ToList();
-            if (members.Count > 0) assembly.Slide.AddGroup(new SlideGroup(names[shape.Key], members) { Name = shape.Name, RotationDegrees = shape.RotationDegrees });
+            if (members.Count > 0) assembly.Slide.AddGroup(new SlideGroup(names[shape.Key], members) { Name = shape.Name, RotationDegrees = shape.RotationDegrees, Effects = shape.Effects });
         }
     }
 }

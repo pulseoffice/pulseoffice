@@ -122,13 +122,15 @@ public sealed class DeckReviewSource : IReviewSource
         }
     }
 
-    public void ToggleResolved(string id)
+    public void ToggleResolved(IReadOnlyList<string> ids)
     {
-        if (_context.Target is not { } target || Find(id) is not { } found) return;
-        var root = RootOf(found.Slide, found.Comment);
-        var thread = found.Slide.Comments.Where(comment => RootOf(found.Slide, comment) == root).ToList();
-        var resolved = !thread.First(comment => comment.Id == root).Resolved;
-        target.Actions.ResolveComments(found.Slide, thread, resolved);
+        if (_context.Target is not { } target) return;
+        var roots = ids.Select(Find).OfType<(Slide Slide, SlideComment Comment)>()
+            .Select(found => (found.Slide, Root: RootOf(found.Slide, found.Comment))).Distinct().ToList();
+        if (roots.Count == 0) return;
+        var resolved = !roots.All(root => root.Slide.Comments.First(comment => comment.Id == root.Root).Resolved);
+        var threads = roots.SelectMany(root => root.Slide.Comments.Where(comment => RootOf(root.Slide, comment) == root.Root).Select(comment => (root.Slide, comment))).ToList();
+        target.Actions.ResolveComments(threads, resolved);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

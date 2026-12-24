@@ -68,6 +68,14 @@ public sealed class CommentCollection
 
     public IEnumerable<Comment> RepliesTo(string id) => _comments.Where(comment => comment.ParentId == id);
 
+    public string RootOf(string id)
+    {
+        var current = Find(id);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        while (current?.ParentId is { } parent && seen.Add(current.Id) && Find(parent) is { } above) current = above;
+        return current?.Id ?? id;
+    }
+
     public IEnumerable<Comment> Thread(string id)
     {
         if (Find(id) is not { } root) return [];

@@ -13,6 +13,8 @@ internal sealed record XlsxTable(string Name, string SheetName, CellRange Range,
 
     public PulseOffice.Document.Tables.TableBanding? Banding { get; init; }
 
+    public IReadOnlyList<TableTotal> HiddenTotals { get; init; } = [];
+
     public int FirstDataRow => Range.Start.Row + HeaderRows;
 
     public int LastDataRow => Range.End.Row - TotalsRows;
@@ -32,6 +34,7 @@ internal sealed class XlsxTableCatalog
     private readonly XlsxSortStateCodec _sorts = new();
     private readonly XlsxFormulaSyntax _formulas = new();
     private readonly XlsxTableStyleNames _styleNames = new();
+    private readonly XlsxTotalsRowFunctions _totals = new(new TableTotalFunctions());
 
     public IReadOnlyCollection<XlsxTable> All => _tables.Values;
 
@@ -59,6 +62,7 @@ internal sealed class XlsxTableCatalog
                     Calculated = [.. tableColumns.Select((column, offset) => (offset, column.CalculatedColumnFormula?.Text))
                         .Where(entry => entry.Text is { Length: > 0 }).Select(entry => (entry.offset, entry.Text!))],
                     StyleName = _styleNames.Key(info?.Name?.Value),
+                    HiddenTotals = (table.TotalsRowCount?.Value ?? 0) > 0 ? [] : [.. tableColumns.Select((column, offset) => _totals.Read(column, offset)).OfType<TableTotal>()],
                     Banding = info is null ? null : new PulseOffice.Document.Tables.TableBanding
                     {
                         BandedRows = info.ShowRowStripes?.Value ?? false,
@@ -89,6 +93,7 @@ internal sealed class XlsxTableCatalog
                 StyleName = table.StyleName,
                 Banding = table.Banding,
                 CalculatedColumns = [.. table.Calculated.Select(entry => new TableCalculatedColumn(entry.Offset, _formulas.ToInternal(entry.Formula)))],
+                HiddenTotals = table.HiddenTotals,
             });
         }
     }

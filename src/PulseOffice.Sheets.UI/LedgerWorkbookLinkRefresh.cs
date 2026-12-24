@@ -17,7 +17,8 @@ public interface IWorkbookLinkRefresh
 public sealed class LedgerWorkbookLinkRefresh(
     ISpreadsheetFormatRegistry formats,
     IExternalBookLinks links,
-    PulseOffice.Shell.IDocumentWorkspace workspace) : IWorkbookLinkRefresh
+    PulseOffice.Shell.IDocumentWorkspace workspace,
+    PulseOffice.Platform.IHostSystem host) : IWorkbookLinkRefresh
 {
     public string PathOf(string target, string? documentPath)
     {
@@ -59,5 +60,5 @@ public sealed class LedgerWorkbookLinkRefresh(
 
     private Workbook? Open(string path) =>
         workspace.Documents.FirstOrDefault(document => document.Path is { Length: > 0 } open && document.Model is Workbook
-            && string.Equals(Path.GetFullPath(open), path, StringComparison.Ordinal))?.Model as Workbook;
+            && string.Equals(Path.GetFullPath(open), path, host.PathComparison))?.Model as Workbook;
 }

@@ -254,6 +254,9 @@ public sealed class XlsxReader
                     Iterative = calculation.Iterate?.Value == true,
                     MaxIterations = calculation.IterateCount?.Value is { } count and > 0 ? (int)count : PulseOffice.Sheets.CalculationSettings.DefaultMaxIterations,
                     MaxChange = calculation.IterateDelta?.Value is { } delta and >= 0 ? delta : PulseOffice.Sheets.CalculationSettings.DefaultMaxChange,
+                    ManualCalculation = calculation.CalculationMode?.Value == CalculateModeValues.Manual,
+                    CalculatesBeforeSave = calculation.CalculationOnSave?.Value != false,
+                    PrecisionAsShown = calculation.FullPrecision?.Value == false,
                 };
             workbook.Calculation = workbook.Calculation with { DateEpoch = _epochs.Read(workbookPart.Workbook?.WorkbookProperties?.Date1904?.Value == true) };
             new XlsxFormulaMapper().Read(workbookPart, workbook);

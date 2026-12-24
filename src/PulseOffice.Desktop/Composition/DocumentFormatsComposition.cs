@@ -53,6 +53,9 @@ internal static class DocumentFormatsComposition
         services.AddSingleton<ISpreadsheetReader, OdsSpreadsheetReader>();
         services.AddSingleton<PulseOffice.Formats.ISvgSanitizer, PulseOffice.Formats.SvgSanitizer>();
         services.AddSingleton<PulseOffice.Drawing.Assets.IVectorRasterizer, PulseOffice.Formats.Rasterizing.SkiaVectorRasterizer>();
+        services.AddSingleton<PulseOffice.Drawing.Shapes.IShapeBooleans, PulseOffice.Formats.Rasterizing.SkiaShapeBooleans>();
+        services.AddSingleton<PulseOffice.Drawing.Shapes.IShapeMerging, PulseOffice.Drawing.Shapes.ShapeMerging>();
+        services.AddSingleton<PulseOffice.Documents.Objects.IObjectMerging, PulseOffice.Documents.Objects.ObjectMerging>();
         services.AddSingleton(provider => new PulseOffice.Formats.SignatureLineImage(provider.GetRequiredService<PulseOffice.Drawing.Assets.IVectorRasterizer>()));
         services.AddSingleton(provider => new PulseOffice.Formats.VectorFallback(provider.GetRequiredService<PulseOffice.Drawing.Assets.IVectorRasterizer>()));
         services.TryAddSingleton<PulseOffice.Platform.IPrivateSpool, PulseOffice.Platform.PrivateFileSpool>();

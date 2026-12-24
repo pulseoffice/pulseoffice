@@ -1,9 +1,9 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace PulseOffice.Formats.OpenXml;
+namespace PulseOffice.Formats;
 
-public sealed class XlsxSingleValueSyntax
+public sealed class SingleValueOperatorSyntax
 {
     private const string Function = "_xlfn.SINGLE";
 

@@ -23,7 +23,8 @@ public sealed record FolioShapeServices(
     IDialogService Dialogs,
     ITextCatalog Texts,
     PulseOffice.UI.Controls.Objects.IBitmapPixels Pixels,
-    PulseOffice.UI.Controls.Formatting.IFormatPanelOpener? Format = null);
+    PulseOffice.UI.Controls.Formatting.IFormatPanelOpener? Format = null,
+    IObjectMerging? Merging = null);
 
 public sealed class FolioShapeCommands(IActiveFolioContext context, FolioShapeServices services) : FolioCommandSet(context)
 {
@@ -76,6 +77,11 @@ public sealed class FolioShapeCommands(IActiveFolioContext context, FolioShapeSe
             EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && services.Objects.Selected(editor) is { Anchor: not AsCharacterAnchor },
             Execute = (_, ct) => ContourAsync(ct),
         },
+        Merge("folio.object.merge.union", ShapeMerge.Union),
+        Merge("folio.object.merge.combine", ShapeMerge.Combine),
+        Merge("folio.object.merge.fragment", ShapeMerge.Fragment),
+        Merge("folio.object.merge.intersect", ShapeMerge.Intersect),
+        Merge("folio.object.merge.subtract", ShapeMerge.Subtract),
         Editing("folio.insert.signatureLine") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => SignatureAsync(ct) },
     ];
 
@@ -126,6 +132,24 @@ public sealed class FolioShapeCommands(IActiveFolioContext context, FolioShapeSe
         }
         return page < 0 ? null : (page, boxes);
     }
+
+    private CommandDefinition Merge(string id, ShapeMerge operation) =>
+        Action(Editing(id) with
+        {
+            Surface = CommandSurface.Advanced,
+            EnabledWhen = _ => Editor is { } editor && services.Merging is { } merging && !editor.Gate.ContentLocked()
+                && merging.CanMerge(editor.Document, editor.SelectedObjectIds) && SamePage(editor) is not null,
+        }, editor =>
+        {
+            if (services.Merging is not { } merging || SamePage(editor) is not { } placed) return;
+            var first = editor.SelectedObjectIds[0];
+            var boxes = placed.Boxes.OrderBy(box => box.ObjectId == first ? 0 : 1).ToList();
+            IReadOnlyList<string> ids = [];
+            editor.Change(() => ids = merging.Merge(editor.Document, editor.History, boxes, placed.Page, operation));
+            if (ids.Count == 0) return;
+            editor.SelectObject(ids[0]);
+            foreach (var other in ids.Skip(1)) editor.ToggleObject(other);
+        });
 
     private void Group(FolioEditor editor)
     {

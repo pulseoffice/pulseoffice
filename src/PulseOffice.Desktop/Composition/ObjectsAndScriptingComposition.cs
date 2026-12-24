@@ -130,6 +130,7 @@ internal static class ObjectsAndScriptingComposition
         services.AddSingleton<Sheets.UI.Scripting.DocumentFacade>();
         services.AddSingleton<Sheets.UI.Scripting.IScriptReferences, Sheets.UI.Scripting.ScriptReferences>();
         services.AddSingleton<Sheets.UI.Scripting.IScriptColors, Sheets.UI.Scripting.ScriptColors>();
+        services.AddSingleton<Sheets.IArrayFormulaParts, Sheets.ArrayFormulaParts>();
         services.AddSingleton<Sheets.UI.Scripting.IScriptProtection, Sheets.UI.Scripting.ScriptProtection>();
         services.AddSingleton<Sheets.UI.Scripting.SheetFacade>();
         services.AddSingleton<Sheets.UI.Scripting.PivotFacade>();

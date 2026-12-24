@@ -105,9 +105,12 @@ public sealed class ModuleDocumentServiceTests : IDisposable
 
         public List<string> Asked { get; } = [];
 
-        public Task<SaveFormatChoice> AskAsync(string path, CancellationToken ct = default)
+        public List<PulseOffice.Formats.FidelityReport> Reports { get; } = [];
+
+        public Task<SaveFormatChoice> AskAsync(string path, PulseOffice.Formats.FidelityReport fidelity, CancellationToken ct = default)
         {
             Asked.Add(path);
+            Reports.Add(fidelity);
             return Task.FromResult(Answer);
         }
     }
@@ -705,6 +708,18 @@ public sealed class ModuleDocumentServiceTests : IDisposable
 
         Assert.Equal([document.Path!], _formatPrompt.Asked);
         Assert.Equal("vecchio", await File.ReadAllTextAsync(document.Path!, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Round410_a_save_that_replaces_characters_shows_the_loss_before_writing_and_leaves_the_document_modified()
+    {
+        var document = await SavedAs("conti.csv");
+        ((Probe)document.Model!).Losses = [Diagnostic.Warning("CSV007", "Characters are written as '?'.").With("2", "windows-1252").Destructive()];
+
+        await Service().SaveAsync(document, TestContext.Current.CancellationToken);
+
+        Assert.Contains(Assert.Single(_formatPrompt.Reports).Losses, loss => loss.DestroysContent);
+        Assert.True(document.IsModified);
     }
 
     [Fact]

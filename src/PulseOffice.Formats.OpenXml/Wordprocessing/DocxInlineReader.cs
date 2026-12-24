@@ -122,7 +122,7 @@ public sealed class DocxInlineReader(IDirectFormatting formatting, DocxCharacter
         collector.Marks.AddRange(ranges.ParagraphEnd(context));
         CloseFormat(collector);
         UnclosedField(collector);
-        context.OpenInsertion = paragraphMarks.Insertion(paragraph) is { } mark ? Continue(mark, paragraphMarks.MarkMoveId(paragraph, mark), collector) : null;
+        context.OpenInsertion = paragraphMarks.Insertion(paragraph) is { } mark && paragraphMarks.FlowsIntoParagraph(paragraph) ? Continue(mark, paragraphMarks.MarkMoveId(paragraph, mark), collector) : null;
         var runs = Merge(collector.Runs);
         if (runs.Count == 0 && paragraph.ParagraphProperties?.ParagraphMarkRunProperties is { } markProperties && characters.Read(markProperties) is { FontSize: not null } sized)
             runs = [formatting.Set(new TextRun(string.Empty), sized)];

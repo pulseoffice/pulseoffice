@@ -17,14 +17,18 @@ public sealed class DeckElementActions(Presentation deck, ITextCatalog texts, De
             () => { slide.Remove(media.Id); deck.Raise(); });
     }
 
-    public void ReplaceElementsWith(Slide slide, IReadOnlyList<string> removed, SlideElement added, string labelKey)
+    public void ReplaceElementsWith(Slide slide, IReadOnlyList<string> removed, SlideElement added, string labelKey) =>
+        ReplaceElementsWith(slide, removed, [added], labelKey);
+
+    public void ReplaceElementsWith(Slide slide, IReadOnlyList<string> removed, IReadOnlyList<SlideElement> added, string labelKey)
     {
         var before = removed.Select(slide.Find).OfType<SlideElement>().ToList();
-        if (before.Count == 0) return;
-        var behaviours = new ElementBehaviours(slide, before.Select(e => e.Id).Where(id => id != added.Id));
+        if (before.Count == 0 || added.Count == 0) return;
+        var kept = added.Select(element => element.Id).ToHashSet(StringComparer.Ordinal);
+        var behaviours = new ElementBehaviours(slide, before.Select(e => e.Id).Where(id => !kept.Contains(id)));
         Do(texts[labelKey],
-            () => { foreach (var element in before) slide.Remove(element.Id); behaviours.Detach(); slide.Add(added); deck.Raise(); },
-            () => { slide.Remove(added.Id); foreach (var element in before) slide.Add(element); behaviours.Attach(); deck.Raise(); });
+            () => { foreach (var element in before) slide.Remove(element.Id); behaviours.Detach(); foreach (var element in added) slide.Add(element); deck.Raise(); },
+            () => { foreach (var element in added) slide.Remove(element.Id); foreach (var element in before) slide.Add(element); behaviours.Attach(); deck.Raise(); });
     }
 
     public void AddFormFields(Slide slide, IReadOnlyList<ObjectElement> elements, PulseOffice.Document.Forms.FormDocumentSettings settings)

@@ -23,6 +23,7 @@ public sealed class FormulaIcons() : DictionaryIconCatalog(Shapes)
         ("ledger.calc.recalculateAll", "M20 12a8 8 0 1 1-2.3-5.6 M20 3v6h-6 M4 12a8 8 0 0 0 2.3 5.6 M4 21v-6h6"),
         ("ledger.calc.automatic", "M5 4h14v16H5z M9 8h6 M9 12h6 M9 16h3 M17 3l-3 5h4l-3 5"),
         ("ledger.calc.iterations", "M12 4a8 8 0 1 0 8 8 M20 4v5h-5 M9 12h6 M12 9v6"),
+        ("ledger.calc.precisionAsShown", "M4 6h16v12H4z M7 12h2 M11 12h.01 M13 12h4 M8 15h8"),
         ("ledger.calc.findLabels", "M4 6h7l3 3H4z M4 9v9h16V9 M8 13h8 M8 16h5"),
         ("ledger.calc.formulaToValue", "M5 8h6 M5 16h6 M8 5v6 M15 8h5 M15 16h5 M17 13l3 3-3 3"),
     ];

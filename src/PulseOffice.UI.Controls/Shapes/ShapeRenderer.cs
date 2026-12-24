@@ -134,6 +134,7 @@ public sealed class ShapeRenderer : IShapeRenderer
             if (style.Glow.Enabled) DrawGlow(context, geometry, style.Glow, local);
             if (style.Shadow.Enabled) DrawShadow(context, geometry, style.Shadow, local);
             if (style.Extrusion.Enabled) DrawExtrusion(context, geometry, style, local);
+            if (style.Reflection.Enabled) DrawReflection(context, geometry, style.Reflection, fill, pen, local);
 
             using (SoftEdgeClip(context, geometry, style.SoftEdge))
             using (SoftEdge(context, style.SoftEdge, local))
@@ -153,6 +154,7 @@ public sealed class ShapeRenderer : IShapeRenderer
                     var stroked = scaled.Figures.Where(figure => figure.Stroked).ToList();
                     if (stroked.Count > 0 && pen is not null) context.DrawGeometry(null, pen, Build(new ShapeOutline(stroked)));
                 }
+                if (style.InnerShadow.Enabled) DrawInnerShadow(context, geometry, style.InnerShadow, local);
             }
 
             if (pen is not null) DrawArrows(context, scaled, style.Line, pen);
@@ -275,6 +277,46 @@ public sealed class ShapeRenderer : IShapeRenderer
             context.DrawGeometry(new SolidColorBrush(colour), null, geometry);
         }
     }
+
+    private void DrawInnerShadow(DrawingContext context, Geometry geometry, ShapeShadow shadow, Rect local)
+    {
+        var colour = _brushes.Colour(shadow.ColorHex, Colors.Black);
+        var blur = Math.Max(1, _effects.Radius(shadow.Blur.ToPoints()));
+        var (dx, dy) = (shadow.OffsetX.ToPoints(), shadow.OffsetY.ToPoints());
+        var width = 2 * (blur + Math.Max(Math.Abs(dx), Math.Abs(dy)));
+
+        using (context.PushGeometryClip(geometry))
+        using (context.PushOpacity(_effects.Opacity(shadow.Opacity)))
+        using (context.PushEffect(new BlurEffect { Radius = blur }, local.Inflate(width)))
+        using (context.PushTransform(Matrix.CreateTranslation(dx, dy)))
+            context.DrawGeometry(null, new Pen(new SolidColorBrush(colour), width), geometry);
+    }
+
+    private void DrawReflection(DrawingContext context, Geometry geometry, ShapeReflection reflection, IBrush? fill, IPen? pen, Rect local)
+    {
+        var distance = reflection.Distance.ToPoints();
+        var height = local.Height * Math.Clamp(reflection.EndPosition, 0.01, 1);
+        var area = new Rect(local.X, local.Bottom + distance, local.Width, Math.Max(1, height));
+        var mask = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops =
+            [
+                new Avalonia.Media.GradientStop(Faded(reflection.StartOpacity), 0),
+                new Avalonia.Media.GradientStop(Faded(reflection.EndOpacity), 1),
+            ],
+        };
+        var blur = _effects.Radius(reflection.Blur.ToPoints());
+
+        using (context.PushOpacityMask(mask, area))
+        using (blur > 0 ? context.PushEffect(new BlurEffect { Radius = blur }, area.Inflate(blur * 2)) : context.PushOpacity(1))
+        using (context.PushTransform(Matrix.CreateScale(1, -1) * Matrix.CreateTranslation(0, 2 * local.Bottom + distance)))
+            context.DrawGeometry(fill, pen, geometry);
+    }
+
+    private Color Faded(double opacity) =>
+        Color.FromArgb((byte)Math.Round(Math.Clamp(opacity, 0, 1) * 255), Colors.Black.R, Colors.Black.G, Colors.Black.B);
 
     private DrawingContext.PushedState SoftEdgeClip(DrawingContext context, Geometry geometry, Twip radius) =>
         _effects.Radius(radius.ToPoints()) > 0 ? context.PushGeometryClip(geometry) : context.PushOpacity(1);

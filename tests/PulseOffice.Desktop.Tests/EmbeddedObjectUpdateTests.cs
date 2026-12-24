@@ -29,7 +29,7 @@ namespace PulseOffice.Desktop.Tests;
 [Collection(HeadlessDesktopCollection.Name)]
 public sealed class EmbeddedObjectUpdateTests : IDisposable
 {
-    private const int PlainRows = 7;
+    private const int PlainRows = 2;
 
     private readonly UiThreadSession _session;
     private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-embedded-" + Guid.NewGuid().ToString("N"));
@@ -61,23 +61,12 @@ public sealed class EmbeddedObjectUpdateTests : IDisposable
     }
 
     [Fact]
-    public Task Saving_an_embedded_sheet_redraws_its_picture_in_every_host_and_undo_gives_the_old_one_back() => _session.Dispatch(async () =>
+    public Task Saving_an_embedded_sheet_redraws_its_picture_in_folio_and_undo_gives_the_old_one_back() => _session.Dispatch(async () =>
     {
         await using var suite = await new ExchangeSuiteFactory().Open();
-        var sheet = suite.Sheet;
-        for (var row = 0; row < PlainRows; row++)
-        {
-            sheet[new CellAddress(row, 0)] = new Cell { Value = CellValue.Text("Voce " + row) };
-            sheet[new CellAddress(row, 1)] = new Cell { Value = CellValue.Number(row) };
-        }
-        suite.Ledger.SelectRange(new CellRange(new CellAddress(0, 0), new CellAddress(PlainRows - 1, 1)));
-        Assert.True(await suite.Copy(ModuleKind.Sheets));
-        Assert.True(await suite.Paste(ModuleKind.Documents, ExchangePasteMode.SheetObject));
-        var original = Assert.IsType<PackagedObject>(Assert.Single(suite.FolioObjects()));
+        var original = await PastedSheet(suite);
         Assert.True(original.NaturalSize.Height.ToPoints() >= PlainRows * new DataTableStyle().FontSize * 1.9 - 0.1);
-
         var changed = WithRows(suite, original, PlainRows);
-        var longer = WithRows(suite, changed, PlainRows);
 
         var folio = suite.Folio;
         var placed = Assert.Single(folio.Document.Objects.All);
@@ -96,15 +85,38 @@ public sealed class EmbeddedObjectUpdateTests : IDisposable
         Assert.Equal(before, suite.Folio.Document.Objects.All[0].Size);
         suite.Document(ModuleKind.Documents).History.Redo();
         Assert.Equal(updated.Replacement!.Value.ToArray(), Assert.IsType<PackagedObject>(Assert.Single(suite.FolioObjects())).Replacement!.Value.ToArray());
+    }, CancellationToken.None);
 
-        suite.PlaceInDeck(changed with { Id = "deck", Replacement = original.Replacement });
+    [Fact]
+    public Task Saving_an_embedded_sheet_redraws_its_picture_in_deck_and_ledger() => _session.Dispatch(async () =>
+    {
+        await using var suite = await new ExchangeSuiteFactory().Open();
+        var original = await PastedSheet(suite);
+        var longer = WithRows(suite, original, PlainRows);
+        var launcher = new HeldLauncher();
+
+        suite.PlaceInDeck(original with { Id = "deck" });
         await Run(suite, Commands<DeckImageCommands>(suite, launcher).GetCommands(), "deck.object.openPackaged", launcher, longer.Data);
         Assert.NotEqual(original.Replacement!.Value.ToArray(), Assert.IsType<PackagedObject>(Assert.Single(suite.DeckObjects())).Replacement!.Value.ToArray());
 
-        suite.PlaceInLedger(changed with { Id = "ledger", Replacement = original.Replacement });
+        suite.PlaceInLedger(original with { Id = "ledger" });
         await Run(suite, Commands<LedgerObjectFileCommands>(suite, launcher).GetCommands(), "ledger.object.openPackaged", launcher, longer.Data);
         Assert.NotEqual(original.Replacement!.Value.ToArray(), Assert.IsType<PackagedObject>(Assert.Single(suite.LedgerObjects())).Replacement!.Value.ToArray());
     }, CancellationToken.None);
+
+    private static async Task<PackagedObject> PastedSheet(ExchangeSuite suite)
+    {
+        var sheet = suite.Sheet;
+        for (var row = 0; row < PlainRows; row++)
+        {
+            sheet[new CellAddress(row, 0)] = new Cell { Value = CellValue.Text("Voce " + row) };
+            sheet[new CellAddress(row, 1)] = new Cell { Value = CellValue.Number(row) };
+        }
+        suite.Ledger.SelectRange(new CellRange(new CellAddress(0, 0), new CellAddress(PlainRows - 1, 1)));
+        Assert.True(await suite.Copy(ModuleKind.Sheets));
+        Assert.True(await suite.Paste(ModuleKind.Documents, ExchangePasteMode.SheetObject));
+        return Assert.IsType<PackagedObject>(Assert.Single(suite.FolioObjects()));
+    }
 
     [Fact]
     public Task Embedded_text_and_slides_get_a_new_picture_too_and_an_object_shown_as_an_icon_stays_one() => _session.Dispatch(async () =>

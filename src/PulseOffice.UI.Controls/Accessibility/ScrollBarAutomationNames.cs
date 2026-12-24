@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Services;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -9,7 +10,7 @@ namespace PulseOffice.UI.Controls.Accessibility;
 
 public interface IScrollBarAutomationNames
 {
-    void Attach();
+    IDisposable Attach();
 
     void Name(ScrollBar bar);
 
@@ -32,18 +33,18 @@ public sealed class ScrollBarAutomationNames(ITextCatalog texts) : IScrollBarAut
         ["Page right"] = "scrollBar.pageRight",
     };
 
-    private bool _attached;
+    private ClassHandlerSubscription? _subscription;
 
-    public void Attach()
+    public IDisposable Attach()
     {
-        if (_attached) return;
-        _attached = true;
-        Control.LoadedEvent.AddClassHandler<ScrollBar>((bar, _) => Name(bar), RoutingStrategies.Direct);
-        Control.LoadedEvent.AddClassHandler<Slider>((slider, _) => Name(slider), RoutingStrategies.Direct);
-        TemplatedControl.TemplateAppliedEvent.AddClassHandler<ScrollBar>((bar, _) => Name(bar), RoutingStrategies.Direct);
-        TemplatedControl.TemplateAppliedEvent.AddClassHandler<Slider>((slider, _) => Name(slider), RoutingStrategies.Direct);
-        Control.LoadedEvent.AddClassHandler<Thumb>((part, _) => NameSliderOf(part), RoutingStrategies.Direct);
-        Control.LoadedEvent.AddClassHandler<RepeatButton>((part, _) => NameSliderOf(part), RoutingStrategies.Direct);
+        if (_subscription is { IsActive: true }) return _subscription;
+        return _subscription = new ClassHandlerSubscription(() => _subscription = null,
+            Control.LoadedEvent.AddClassHandler<ScrollBar>((bar, _) => Name(bar), RoutingStrategies.Direct),
+            Control.LoadedEvent.AddClassHandler<Slider>((slider, _) => Name(slider), RoutingStrategies.Direct),
+            TemplatedControl.TemplateAppliedEvent.AddClassHandler<ScrollBar>((bar, _) => Name(bar), RoutingStrategies.Direct),
+            TemplatedControl.TemplateAppliedEvent.AddClassHandler<Slider>((slider, _) => Name(slider), RoutingStrategies.Direct),
+            Control.LoadedEvent.AddClassHandler<Thumb>((part, _) => NameSliderOf(part), RoutingStrategies.Direct),
+            Control.LoadedEvent.AddClassHandler<RepeatButton>((part, _) => NameSliderOf(part), RoutingStrategies.Direct));
     }
 
     public void Name(ScrollBar bar)

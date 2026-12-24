@@ -47,7 +47,7 @@ internal sealed class LedgerCellOperations(
         return true;
     }
 
-        public void ClearContents(CellRange range)
+    public void ClearContents(CellRange range)
     {
         if (!writer.CanEdit()) return;
 
@@ -55,13 +55,9 @@ internal sealed class LedgerCellOperations(
         var sheet = workbook.Sheets[index];
         var area = sheet.Merges.Expand(range);
 
+        if (writer.SplitsArray(sheet, area)) return;
         var cells = sheet.NonEmptyCellsIn(area).ToList();
         var arrays = cells.Where(pair => pair.Value.ArrayFormulaRange is not null).Select(pair => pair.Value.ArrayFormulaRange!.Value).Distinct().ToList();
-        if (arrays.Any(array => !area.Contains(array.Start) || !area.Contains(array.End)))
-        {
-            status.Report(texts["status.cells.partOfArray"], NotificationSeverity.Error);
-            return;
-        }
 
         var filled = cells
             .Where(pair => !pair.Value.IsPartOfArrayFormula && (pair.Value.HasFormula || !pair.Value.Value.IsEmpty))

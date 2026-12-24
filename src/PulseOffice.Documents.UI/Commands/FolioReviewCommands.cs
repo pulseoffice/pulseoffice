@@ -292,14 +292,18 @@ public sealed class FolioReviewCommands(
     {
         if (Editor is not { } editor) return;
         var log = editor.Document.Changes;
+        var document = editor.Document.Protection;
+        var lockedByDocument = document.Restriction == DocumentRestriction.TrackedChanges;
+        var locked = guard.ForcesRecording(editor.Document);
         var values = await forms.AskAsync("command.folio.changes.protect.title", "folio.changes.protect.explanation",
         [
-            new CheckField("protected", texts["review.protect.enabled"], log.ProtectionKey is not null),
-            .. Passwords.For(log.ProtectionKey is not null),
+            new CheckField("protected", texts["review.protect.enabled"], locked),
+            .. Passwords.For(locked),
         ], ct).ConfigureAwait(true);
         if (values is null) return;
         var password = values.Text("password");
-        if (log.ProtectionKey is not null && !keys.Matches(log.ProtectionKey, password))
+        if ((log.ProtectionKey is not null && !keys.Matches(log.ProtectionKey, password))
+            || (lockedByDocument && document.Key is { } documentKey && !keys.Matches(documentKey, password)))
         {
             status.Report(texts["protect.wrongPassword"], NotificationSeverity.Error);
             return;
@@ -314,10 +318,11 @@ public sealed class FolioReviewCommands(
         {
             log.ProtectionKey = protect ? keys.Digest(password) : null;
             log.WordProtectionKey = protect ? keys.WordKey(password) : null;
+            if (lockedByDocument) editor.Document.Protection = DocumentProtection.None;
             if (protect) log.IsRecording = true;
         });
         editor.Document.Raise();
-        status.Report(texts[log.ProtectionKey is null ? "review.unprotected" : "review.protected"]);
+        status.Report(texts[guard.ForcesRecording(editor.Document) ? "review.protected" : "review.unprotected"]);
     }
 
     private async Task ProtectDocumentAsync(CancellationToken ct)
@@ -392,7 +397,7 @@ public sealed class FolioReviewCommands(
     private void ToggleResolved(FolioEditor editor)
     {
         if (anchors.At(editor.Document, editor.Caret) is not { } anchor) return;
-        editor.Change(() => comments.Resolve(editor.Document, editor.History, anchor.Comment.Id, !anchor.Comment.Resolved));
+        editor.Change(() => comments.Resolve(editor.Document, editor.History, [anchor.Comment.Id], !anchor.Comment.Resolved));
     }
 
     private void DeleteComments(FolioEditor editor, IReadOnlyList<string> ids)

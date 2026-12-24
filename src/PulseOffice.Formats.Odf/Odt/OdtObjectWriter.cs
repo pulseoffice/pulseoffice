@@ -23,6 +23,7 @@ internal sealed class OdtObjectWriter(OdtMeasure measure, OdtFrameCodec frames, 
 {
     private readonly OdfImageClip _clip = new(measure);
     private readonly OdfImageTone _tones = new();
+    private readonly OdfPictureFrames _frames = new();
     private readonly OdfAspectLockMapper _aspectLocks = new();
     private readonly OdfRangeLinkCodec _rangeLinks = new();
     private readonly OdfEmbeddedDocuments _documents = new();
@@ -109,6 +110,7 @@ internal sealed class OdtObjectWriter(OdtMeasure measure, OdtFrameCodec frames, 
             if (picture.Filter == ImageFilter.Grayscale) graphic.Add(new XAttribute(Draw + "color-mode", "greyscale"));
             if (picture.Crop != default) graphic.Add(new XAttribute(Fo + "clip", _clip.Write(picture, item.Size)));
             _tones.Write(graphic, picture.Tone);
+            _frames.Write(graphic, picture);
         }
         var parentStyle = item.StyleName is null ? null : names.Encode(item.StyleName);
         if (drawing is not null)

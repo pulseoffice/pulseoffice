@@ -4,7 +4,10 @@ using P = DocumentFormat.OpenXml.Presentation;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal sealed record PptxGroupShape(uint Id, string? Name, IReadOnlyList<uint> Children, double RotationDegrees = 0);
+internal sealed record PptxGroupShape(uint Id, string? Name, IReadOnlyList<uint> Children, double RotationDegrees = 0)
+{
+    public PulseOffice.Drawing.Shapes.ShapeStyle? Effects { get; init; }
+}
 
 internal sealed record PptxGroups(IReadOnlyDictionary<uint, IReadOnlyList<uint>> Members, IReadOnlyList<PptxGroupShape> Shapes)
 {
@@ -64,7 +67,14 @@ internal sealed class PptxGroupFlattener
                         ? nested.NonVisualGroupShapeProperties?.NonVisualDrawingProperties?.Id?.Value
                         : child.Descendants<P.NonVisualDrawingProperties>().FirstOrDefault()?.Id?.Value)
                     .OfType<uint>()],
-                (group.GroupShapeProperties?.TransformGroup?.Rotation?.Value ?? 0) / 60000.0))];
+                (group.GroupShapeProperties?.TransformGroup?.Rotation?.Value ?? 0) / 60000.0)
+            {
+                Effects = group.GroupShapeProperties?.GetFirstChild<D.EffectList>() is { HasChildren: true }
+                    ? _styles.Read(group.GroupShapeProperties, null) with { Fill = PulseOffice.Drawing.Shapes.ShapeFill.None, Line = PulseOffice.Drawing.Shapes.ShapeLine.None, Text = PulseOffice.Drawing.Shapes.ShapeTextStyle.Default }
+                    : null,
+            })];
+
+    private readonly XlsxShapeStyleMapper _styles = new();
 
     private Dictionary<uint, IReadOnlyList<uint>> Members(P.ShapeTree tree)
     {

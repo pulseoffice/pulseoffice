@@ -33,6 +33,7 @@ internal sealed class PptxSlideGroupWriter(ISlideGroupDecomposition decompositio
                 new D.Extents { Cx = width, Cy = height },
                 new D.ChildOffset { X = left, Y = top },
                 new D.ChildExtents { Cx = width, Cy = height }) { Rotation = Rotation(group.RotationDegrees) }));
+        if (group.Effects is { } effects && _styles.Effects(effects) is { } list) shape.GroupShapeProperties!.Append(list);
         members[0].InsertBeforeSelf(shape);
         foreach (var member in members)
         {
@@ -41,6 +42,8 @@ internal sealed class PptxSlideGroupWriter(ISlideGroupDecomposition decompositio
         }
         return shape;
     }
+
+    private readonly XlsxShapeStyleMapper _styles = new();
 
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<OpenXmlElement, System.Runtime.CompilerServices.StrongBox<uint>> _lastIds = new();
 

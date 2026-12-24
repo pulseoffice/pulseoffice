@@ -6,7 +6,7 @@ namespace PulseOffice.Formats.OpenXml;
 public sealed class XlsxFormulaSyntax : FormulaDialect
 {
     private readonly OoxmlFunctionNames _functions = new();
-    private readonly XlsxSingleValueSyntax _single = new();
+    private readonly SingleValueOperatorSyntax _single = new();
 
     protected override FunctionNameTable? Functions => _functions;
 

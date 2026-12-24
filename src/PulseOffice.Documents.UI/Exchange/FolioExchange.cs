@@ -104,14 +104,14 @@ public sealed class FolioExchange(
         {
             ExchangePasteMode.Native => Native(package) is { } native && editor.Paste(native),
             ExchangePasteMode.Objects when package.Content is ObjectsContent content =>
-                editor.Paste(fragments.Wrap([.. content.Objects.Select(item => (item.Object, item.Size))])),
+                editor.Paste(fragments.Wrap(editor.Document, editor.Caret.ParagraphId, [.. content.Objects.Select(item => (item.Object, item.Size))])),
             ExchangePasteMode.Table when package.Content is CellRangeContent grid =>
                 richText.ImportHtml(grids.Html(grid)) is { } table && editor.Paste(table),
             ExchangePasteMode.LinkedTable when package.Content is CellRangeContent { Source: { } link } grid =>
                 linkedTables.Table(grid, link with { Digest = digests.Of(grid) }) is { } linked && editor.Paste(linked),
             ExchangePasteMode.LinkedPicture when package.Content is CellRangeContent { Source: { } link } => LinkedPicture(editor, package, link),
             ExchangePasteMode.SheetObject when package.Content is CellRangeContent grid && package.Find(ExchangeFlavor.OpenDocument, ExchangeMediaTypes.Spreadsheet) is { } ods =>
-                editor.Paste(fragments.Wrap([(sheets.Create(editor.Document.NextId("sheet"), grid, ods), default)])),
+                editor.Paste(fragments.Wrap(editor.Document, editor.Caret.ParagraphId, [(sheets.Create(editor.Document.NextId("sheet"), grid, ods), default)])),
             ExchangePasteMode.FormattedText when package.Content is CellRangeContent grid => editor.Paste(cellText.Fragment(grid)),
             ExchangePasteMode.FormattedText => richText.Import(Formatted(package)) is { } formatted && editor.Paste(formatted),
             _ when FormattedFlavors.FirstOrDefault(flavor => flavor.Mode == mode) is { } flavor =>

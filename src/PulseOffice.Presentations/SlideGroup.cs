@@ -7,6 +7,8 @@ public sealed record SlideGroup(string Id, IReadOnlyList<string> Members)
     public string? Name { get; init; }
 
     public double RotationDegrees { get; init; }
+
+    public ShapeStyle? Effects { get; init; }
 }
 
 public sealed record SlideGroupLayout(IReadOnlyList<ObjectElement> Leaves, IReadOnlyList<SlideGroup> Groups);

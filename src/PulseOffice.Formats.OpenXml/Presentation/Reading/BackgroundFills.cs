@@ -206,20 +206,26 @@ internal sealed class PptxTextBackdrops(XlsxShapeStyleMapper styles, DrawingPres
     public PulseOffice.Presentations.TextBackdrop? Read(IEnumerable<P.Shape> chain)
     {
         var properties = chain.Select(shape => shape.ShapeProperties).OfType<P.ShapeProperties>().ToList();
-        var fill = properties.Select(item => item.ChildElements.FirstOrDefault(child => child is D.NoFill or D.SolidFill or D.GradientFill or D.PatternFill or D.BlipFill)).FirstOrDefault(found => found is not null);
-        var line = properties.Select(item => item.GetFirstChild<D.Outline>()).FirstOrDefault(found => found is not null && found.ChildElements.Any(child => child is D.NoFill or D.SolidFill or D.GradientFill));
-        if (fill is null or D.NoFill && (line is null || line.GetFirstChild<D.NoFill>() is not null)) return null;
+        var filled = properties.FirstOrDefault(item => item.ChildElements.Any(child => child is D.NoFill or D.SolidFill or D.GradientFill or D.PatternFill or D.BlipFill));
+        var fill = filled?.ChildElements.First(child => child is D.NoFill or D.SolidFill or D.GradientFill or D.PatternFill or D.BlipFill);
+        var lined = properties.FirstOrDefault(item => item.GetFirstChild<D.Outline>() is { } found && found.ChildElements.Any(child => child is D.NoFill or D.SolidFill or D.GradientFill));
+        var line = lined?.GetFirstChild<D.Outline>();
+        var effected = properties.FirstOrDefault(item => item.GetFirstChild<D.EffectList>() is { HasChildren: true } || item.GetFirstChild<D.Shape3DType>() is not null);
+        if (fill is null or D.NoFill && (line is null || line.GetFirstChild<D.NoFill>() is not null) && effected is null) return null;
 
-        var merged = new P.ShapeProperties();
-        if (fill is not null) merged.Append(fill.CloneNode(true));
-        merged.Append(line?.CloneNode(true) ?? new D.Outline(new D.NoFill()));
-        var style = styles.Read(merged, null);
+        var effects = effected is null ? PulseOffice.Drawing.Shapes.ShapeStyle.Default : styles.Read(effected, null);
+        var style = effects with
+        {
+            Fill = filled is null ? PulseOffice.Drawing.Shapes.ShapeFill.None : styles.Read(filled, null).Fill,
+            Line = lined is null ? PulseOffice.Drawing.Shapes.ShapeLine.None : styles.Read(lined, null).Line,
+            Text = PulseOffice.Drawing.Shapes.ShapeTextStyle.Default,
+        };
         var shaped = properties.FirstOrDefault(item => item.GetFirstChild<D.PresetGeometry>() is not null || item.GetFirstChild<D.CustomGeometry>() is not null);
         var preset = shaped?.GetFirstChild<D.PresetGeometry>();
         var kind = geometry.Shaped(new PulseOffice.Drawing.Shapes.ShapeObject { Id = "backdrop", Shape = PulseOffice.Drawing.Shapes.ShapeKind.Rectangle }, preset?.Preset?.InnerText ?? "rect", preset).Shape;
         var custom = preset is null ? shaped?.GetFirstChild<D.CustomGeometry>() : null;
         var outline = custom is null ? null : _custom.OutlineOf(custom);
-        return new PulseOffice.Presentations.TextBackdrop(kind, fill is null ? PulseOffice.Drawing.Shapes.ShapeFill.None : style.Fill, style.Line)
+        return new PulseOffice.Presentations.TextBackdrop(kind, style)
         {
             Outline = outline is { Figures.Count: > 0 } ? PulseOffice.Drawing.Freeform.FreeformPath.FromOutline(outline) : null,
         };

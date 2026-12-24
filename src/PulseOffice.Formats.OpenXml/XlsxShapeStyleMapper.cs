@@ -23,7 +23,7 @@ public sealed class XlsxShapeStyleMapper
             new NoFillBuilder(_colours), new LinearGradientBuilder(_colours), new PathGradientBuilder(_colours),
             new PatternFillBuilder(_colours, _vocabulary), new BitmapFillBuilder(_colours, new OoxmlPendingImages()), new SolidFillBuilder(_colours),
         ];
-        _effects = [new GlowEffectBuilder(_colours), new ShadowEffectBuilder(_colours), new SoftEdgeEffectBuilder(_colours)];
+        _effects = [new GlowEffectBuilder(_colours), new InnerShadowEffectBuilder(_colours), new ShadowEffectBuilder(_colours), new ReflectionEffectBuilder(_colours), new SoftEdgeEffectBuilder(_colours)];
         _reader = new DrawingStyleReader(_vocabulary);
     }
 
@@ -130,6 +130,8 @@ public sealed class XlsxShapeStyleMapper
 
     private readonly DrawingML.DrawingTextLayouts _layouts = new();
 
+    private readonly AutomaticInkMarker _automatic = new();
+
     public A.BodyProperties Body(ShapeTextStyle text)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -172,6 +174,7 @@ public sealed class XlsxShapeStyleMapper
         if (text.Language is { Length: > 0 } language) properties.Language = language;
         if (!text.AutomaticColor) properties.AppendChild(new A.SolidFill(Colour(text.ColorHex, 1)));
         properties.AppendChild(new A.LatinFont { Typeface = text.Family });
+        if (text.AutomaticColor) properties.AppendChild(_automatic.Marker());
 
         return properties;
     }

@@ -129,6 +129,7 @@ public sealed class ShellComposition(IServiceProvider services)
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckSpellingCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckViewCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckArrangeCommands>().GetCommands());
+        registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckMergeCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckReplaceFontsCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.DeckActionButtonCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<PulseOffice.Presentations.UI.Remote.DeckRemoteCommands>().GetCommands());
@@ -232,6 +233,7 @@ public sealed class ShellComposition(IServiceProvider services)
         registry.RegisterRange(_services.GetRequiredService<LedgerExternalDataCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerMergeCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerImageCommands>().GetCommands());
+        registry.RegisterRange(_services.GetRequiredService<LedgerShapeMergeCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerImageCommands>().GetDialogCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerFillCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerFillCommands>().GetDialogCommands());

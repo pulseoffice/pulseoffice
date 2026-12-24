@@ -73,7 +73,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
             entries.Add((path, mediaType));
         }
 
-        entries.AddRange(new OdfFontFaceWriter().WriteAll(package, builder.FontFiles, workbook.Fonts, new OdsViewSettingsMapper().Build(workbook)));
+        entries.AddRange(new OdfFontFaceWriter().WriteAll(package, builder.FontFiles, workbook.Fonts, [.. new OdsViewSettingsMapper().Build(workbook), .. new OdfCalculationSettingsMapper().Configuration(workbook.Calculation)]));
         entries.AddRange(new OdfMacroMapper().Write(package, workbook.Macros, workbook.MacroSignature));
         entries.AddRange(new OdfVersionMapper().Write(package, workbook.Versions, MimeTypes.Spreadsheet));
 

@@ -64,8 +64,8 @@ public sealed class XlsxTableTotalsTests
         Assert.Equal("A1:B5", table.Reference?.Value);
         Assert.Equal("A1:B4", table.AutoFilter?.Reference?.Value);
         Assert.Equal("Total", columns[0].TotalsRowLabel?.Value);
-        Assert.Equal(X.TotalsRowFunctionValues.Custom, columns[1].TotalsRowFunction?.Value);
-        Assert.Equal("SUBTOTAL(109,B2:B4)", columns[1].TotalsRowFormula?.Text);
+        Assert.Equal(X.TotalsRowFunctionValues.Sum, columns[1].TotalsRowFunction?.Value);
+        Assert.Null(columns[1].TotalsRowFormula);
     }
 
     [Fact]

@@ -6,6 +6,8 @@ public interface IScriptProtection
 {
     void Cells(CellRange range);
 
+    void Contents(CellRange range);
+
     void Format();
 
     void Permitted(Func<SheetProtection, bool> permission, string action);
@@ -15,8 +17,15 @@ public interface IScriptProtection
     void Structure();
 }
 
-public sealed class ScriptProtection(IActiveSheetContext context, ISheetEditGuard guard) : IScriptProtection
+public sealed class ScriptProtection(IActiveSheetContext context, ISheetEditGuard guard, IArrayFormulaParts arrays) : IScriptProtection
 {
+    public void Contents(CellRange range)
+    {
+        Cells(range);
+        if (context.Workbook is { } workbook && arrays.Splits(Sheet(workbook), range))
+            throw new InvalidOperationException($"{range} holds part of an array formula: change the whole array from its first cell.");
+    }
+
     public void Cells(CellRange range)
     {
         if (context.Workbook is not { } workbook) return;

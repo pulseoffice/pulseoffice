@@ -115,7 +115,7 @@ public sealed class HistoryStepNames(ITextCatalog texts) : IHistoryStepNames
         ]),
         ("objectChange",
         [
-            "group-objects", "ungroup-objects",
+            "group-objects", "ungroup-objects", "merge-shapes",
         ]),
         ("line",
         [

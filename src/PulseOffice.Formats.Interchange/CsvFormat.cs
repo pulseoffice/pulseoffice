@@ -219,7 +219,7 @@ public sealed class CsvSpreadsheetWriter(
         var unwritable = _fit.Unwritable(_options.Encoding, Fields(sheet, workbook));
         if (unwritable > 0)
             losses.Add(Diagnostic.Warning("CSV007", $"Characters that {_options.Encoding.EncodingName} cannot hold are written as '?' ({unwritable} in all).")
-                .With(unwritable.ToString(CultureInfo.InvariantCulture), _options.Encoding.EncodingName));
+                .With(unwritable.ToString(CultureInfo.InvariantCulture), _options.Encoding.WebName).Destructive());
 
         return new FidelityReport(losses);
     }

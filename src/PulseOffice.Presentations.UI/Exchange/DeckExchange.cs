@@ -27,6 +27,7 @@ public sealed class DeckExchange(
     PulseOffice.UI.Embedding.ISheetObjectFactory sheets,
     IDeckPortableTextBox textBoxes,
     PulseOffice.Shell.IHtmlTableGrids htmlTables,
+    PulseOffice.Shell.IExchangeTextReader textPieces,
     IContentSlots slots,
     ISlideGroupEditing groupEditing,
     ISlideGroupDecomposition decomposition,
@@ -59,7 +60,7 @@ public sealed class DeckExchange(
         if (selection.Count == 0) return null;
 
         var groups = groupEditing.Within(slide.Groups, [.. selection.Select(element => element.Id)]);
-        var objects = Portables(slide, selection, groups);
+        var objects = Portables(slide, selection, groups, target.Deck.ThemeOf(slide));
         var text = string.Join("\n", selection.Select(Text).Where(part => part.Length > 0));
         var (html, rtf) = richText.Export([.. selection.OfType<TextElement>().SelectMany(element => element.Text.Paragraphs)]);
         if (html is not { Length: > 0 } && selection is [ObjectElement { Content: DataTableObject table }])
@@ -105,8 +106,16 @@ public sealed class DeckExchange(
             }
             if (package.Find(ExchangeFlavor.OpenDocument, ExchangeMediaTypes.Spreadsheet) is not null) modes.Add(ExchangePasteMode.SheetObject);
         }
-        else if (htmlTables.Grid(package) is not null) modes.Add(ExchangePasteMode.Table);
-        if (Paragraphs(package) is not null) modes.Add(ExchangePasteMode.FormattedText);
+        else if (htmlTables.Grid(package) is not null)
+        {
+            if (Mixed(package) is not null)
+            {
+                modes.Add(ExchangePasteMode.FormattedText);
+                modes.Add(ExchangePasteMode.Table);
+            }
+            else modes.Add(ExchangePasteMode.Table);
+        }
+        if (!modes.Contains(ExchangePasteMode.FormattedText) && Paragraphs(package) is not null) modes.Add(ExchangePasteMode.FormattedText);
         if (package.TextOf(ExchangeFlavor.Text) is { Length: > 0 }) modes.Add(ExchangePasteMode.UnformattedText);
         if (package.Find(ExchangeFlavor.Png) is not null) modes.Add(ExchangePasteMode.Image);
         return modes;
@@ -148,6 +157,8 @@ public sealed class DeckExchange(
             case ExchangePasteMode.SheetObject when package.Content is CellRangeContent grid && package.Find(ExchangeFlavor.OpenDocument, ExchangeMediaTypes.Spreadsheet) is { } ods:
                 var sheet = sheets.Create(target.Deck.NextId(), grid, ods);
                 return Place(target, slide, Elements(target.Deck, slide, [new ExchangedObject(sheet, sheet.NaturalSize)], aim), 0, 0, []);
+            case ExchangePasteMode.FormattedText when Mixed(package) is { } mixed:
+                return PlaceMixed(target, slide, mixed);
             case ExchangePasteMode.FormattedText when Paragraphs(package) is { } paragraphs:
                 insertion.Insert(target, paragraphs, FreeFontSize, PasteLabel);
                 return true;
@@ -172,6 +183,40 @@ public sealed class DeckExchange(
             default:
                 return false;
         }
+    }
+
+    private PulseOffice.Shell.ExchangeTextPieces? Mixed(ExchangePackage package) =>
+        htmlTables.Grid(package) is not null && textPieces.Read(package) is { HasTable: true, IsOnlyTable: false } read ? read : null;
+
+    private bool PlaceMixed(DeckTarget target, Slide slide, PulseOffice.Shell.ExchangeTextPieces mixed)
+    {
+        var margin = Twip.FromCentimeters(1).Value;
+        var width = Math.Max(1, target.Deck.Size.Width.Value - 2 * margin);
+        var top = margin;
+        var elements = new List<SlideElement>();
+        foreach (var piece in mixed.Pieces)
+        {
+            if (piece.Table is { } grid)
+            {
+                var table = wordFit.Widen(grids.Table(grid, target.Deck.NextId()), System.Globalization.CultureInfo.CurrentCulture);
+                var natural = table.NaturalSize;
+                var scale = natural.Width.Value > width ? (double)width / natural.Width.Value : 1;
+                var fitted = scale < 1 ? scaling.Scaled(table, scale) : table;
+                var height = (int)Math.Round(natural.Height.Value * scale);
+                elements.Add(new ObjectElement { Id = fitted.Id, Content = fitted, Bounds = new DocumentRect(new Twip(margin), new Twip(top), new Twip((int)Math.Round(natural.Width.Value * scale)), new Twip(height)) });
+                top += height + PasteOffset;
+                continue;
+            }
+            var boxHeight = Twip.FromCentimeters(1.0 + 0.8 * piece.Paragraphs.Count).Value;
+            elements.Add(new TextElement
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                Bounds = new DocumentRect(new Twip(margin), new Twip(top), new Twip(width), new Twip(boxHeight)),
+                Text = new RichText(PlaceholderRole.Free, [.. piece.Paragraphs.Select(paragraph => paragraph with { FontSize = FreeFontSize })]),
+            });
+            top += boxHeight + PasteOffset;
+        }
+        return Place(target, slide, elements, 0, 0, []);
     }
 
     private IReadOnlyList<TextParagraph>? Paragraphs(ExchangePackage package) =>
@@ -258,7 +303,7 @@ public sealed class DeckExchange(
         return Place(target, slide, leaves, 0, 0, groups);
     }
 
-    private List<ExchangedObject> Portables(Slide slide, IReadOnlyList<SlideElement> selection, IReadOnlyList<SlideGroup> groups)
+    private List<ExchangedObject> Portables(Slide slide, IReadOnlyList<SlideElement> selection, IReadOnlyList<SlideGroup> groups, Theme theme)
     {
         var result = new List<ExchangedObject>();
         var covered = new HashSet<string>(StringComparer.Ordinal);
@@ -269,7 +314,7 @@ public sealed class DeckExchange(
             result.Add(new ExchangedObject(composed.Content, new DocumentSize(composed.Bounds.Width, composed.Bounds.Height)));
             foreach (var leaf in leaves) covered.Add(leaf!.Id);
         }
-        result.AddRange(selection.Where(element => !covered.Contains(element.Id)).Select(Portable).OfType<ExchangedObject>());
+        result.AddRange(selection.Where(element => !covered.Contains(element.Id)).Select(element => Portable(element, theme)).OfType<ExchangedObject>());
         return result;
     }
 
@@ -282,10 +327,10 @@ public sealed class DeckExchange(
         return true;
     }
 
-    private ExchangedObject? Portable(SlideElement element) => element switch
+    private ExchangedObject? Portable(SlideElement element, Theme theme) => element switch
     {
         ObjectElement placed => new ExchangedObject(placed.Content, new DocumentSize(placed.Bounds.Width, placed.Bounds.Height)),
-        TextElement text when textBoxes.Portable(text) is { } shape => new ExchangedObject(shape, new DocumentSize(text.Bounds.Width, text.Bounds.Height)),
+        TextElement text when textBoxes.Portable(text, theme) is { } shape => new ExchangedObject(shape, new DocumentSize(text.Bounds.Width, text.Bounds.Height)),
         _ => null,
     };
 

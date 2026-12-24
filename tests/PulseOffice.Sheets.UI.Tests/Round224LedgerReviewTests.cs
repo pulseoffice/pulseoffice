@@ -23,7 +23,7 @@ public sealed class Round224LedgerReviewTests
         var review = new LedgerReviewSource(context, null!, new PulseOffice.Foundation.Review.AuthorPalette(), Texts, new Round224SheetContext.Identity());
 
         review.Reply("0:A1", "Answer @Ada");
-        review.ToggleResolved("0:A1");
+        review.ToggleResolved(["0:A1"]);
 
         var comment = workbook.Sheets[0].Comments[CellAddress.First];
         Assert.True(comment.IsResolved);

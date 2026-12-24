@@ -26,7 +26,8 @@ public sealed class DeckObjectDialogCommands(
 {
     private IEnumerable<DeckFormatPanelCommand> PanelCommands()
     {
-        bool Styled(SlideElement element) => element is ObjectElement { Content: var content } && styling.Editable(content) is not null;
+        bool Styled(SlideElement element) => element is TextElement || element is ObjectElement { Content: var content } && styling.Editable(content) is not null;
+        bool Labelled(SlideElement element) => element is ObjectElement or TextElement;
         yield return new DeckFormatPanelCommand("deck.object.format", null, CommandSurface.Advanced | CommandSurface.ContextMenu, _ => true, context, format);
         yield return new DeckFormatPanelCommand("deck.object.style", "fill", CommandSurface.Common, Styled, context, format);
         yield return new DeckFormatPanelCommand("deck.object.area", "fill", CommandSurface.Advanced, Styled, context, format);
@@ -34,7 +35,7 @@ public sealed class DeckObjectDialogCommands(
         yield return new DeckFormatPanelCommand("deck.object.effects", "effects", CommandSurface.Advanced, Styled, context, format);
         yield return new DeckFormatPanelCommand("deck.object.textAttributes", "text", CommandSurface.Advanced, Styled, context, format);
         yield return new DeckFormatPanelCommand("deck.object.positionSize", "size", CommandSurface.Advanced, _ => true, context, format);
-        yield return new DeckFormatPanelCommand("deck.object.altText", "properties", CommandSurface.Advanced, element => element is ObjectElement, context, format);
+        yield return new DeckFormatPanelCommand("deck.object.altText", "properties", CommandSurface.Advanced, Labelled, context, format);
         yield return new DeckFormatPanelCommand("deck.chart.edit", PulseOffice.UI.Controls.Formatting.ChartPartFocus.TypeSection, CommandSurface.Advanced | CommandSurface.ContextMenu, IsChart, context, format);
         yield return new DeckFormatPanelCommand("deck.object.mediaOptions", "media", CommandSurface.Common, element => element is MediaElement, context, format);
     }

@@ -61,7 +61,9 @@ public sealed record LedgerExchangeServices(
     ICellGridConversions Conversions,
     IChartErrorValueRefresh ErrorValues,
     ISheetCopyMarquee Marquee,
-    ISheetRangePicture RangePicture);
+    ISheetRangePicture RangePicture,
+    IArrayFormulaParts Arrays,
+    Shell.IExchangeTextReader TextPieces);
 
 public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExchange
 {
@@ -85,6 +87,7 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
         var modes = new List<ExchangePasteMode>();
         if (package.NativeFrom<LedgerCellsNative>(Module) is not null || package.NativeFrom<LedgerObjectsNative>(Module) is not null) modes.Add(ExchangePasteMode.Native);
         if (package.Content is ObjectsContent && !modes.Contains(ExchangePasteMode.Native)) modes.Add(ExchangePasteMode.Objects);
+        if (package.NativeFrom<LedgerCellsNative>(Module) is null && services.TextPieces.Read(package) is { IsOnlyTable: false }) modes.Add(ExchangePasteMode.FormattedText);
         if (package.Content is CellRangeContent || package.TextOf(ExchangeFlavor.Html) is { } html && services.Tables.FirstTable(html) is not null || package.TextOf(ExchangeFlavor.Text) is { Length: > 0 })
             if (package.NativeFrom<LedgerCellsNative>(Module) is null) modes.Add(ExchangePasteMode.Cells);
         if (package.Find(ExchangeFlavor.Png) is not null && package.Content is null) modes.Add(ExchangePasteMode.Image);
@@ -109,6 +112,8 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
                 return PasteObjects(workbook, sheet, content.Objects);
             case ExchangePasteMode.Image when package.BytesOf(ExchangeFlavor.Png) is { } png:
                 return !Refused(workbook, sheet, services.Context.Selection) && services.Images.InsertRaster(png, Guid.NewGuid().ToString("N"), "image.png");
+            case ExchangePasteMode.FormattedText when services.TextPieces.Read(package) is { } pieces:
+                using (services.Marquee.Pasting()) return PasteCells(workbook, sheet, package with { Content = services.TextPieces.Cells(pieces), Native = null }, request);
             case ExchangePasteMode.Native or ExchangePasteMode.Cells:
                 using (services.Marquee.Pasting()) return PasteCells(workbook, sheet, package, request);
             default:
@@ -118,7 +123,7 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
 
     private ExchangePackage? CaptureCells(string id, Workbook workbook, Worksheet sheet, CellRange range, bool cut)
     {
-        if (cut && Refused(workbook, sheet, range)) return null;
+        if (cut && RefusedContents(workbook, sheet, range)) return null;
         var snapshot = services.Sheets.Copy(sheet, range);
         services.Marquee.Mark(workbook, sheet, range);
         var grid = services.Ranges.Grid(workbook, sheet, range) with { Source = Link(workbook, sheet, range) };
@@ -243,7 +248,7 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
         }
         if (Snapshot(workbook, package, target) is not { } found || found.Snapshot.IsEmpty) return false;
         var area = PasteArea(found.Snapshot, target, request);
-        if (Refused(workbook, sheet, area)) return false;
+        if (RefusedContents(workbook, sheet, area)) return false;
         services.Sheets.Paste(found.Snapshot, sheet, target, found.Origin, request with { HistoryLabel = services.Texts["command.ledger.clipboard.paste.title"] }, services.Context.History);
         services.Context.SelectRange(area);
         services.Context.RequestRefresh();
@@ -258,7 +263,7 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
             services.Status.Report(services.Texts["status.cells.wouldSplit"], NotificationSeverity.Error);
             return false;
         }
-        if (Refused(workbook, cut.Sheet, cut.Range) || Refused(workbook, sheet, move.TargetArea)) return false;
+        if (RefusedContents(workbook, cut.Sheet, cut.Range) || RefusedContents(workbook, sheet, move.TargetArea)) return false;
         if (services.Context.Engine is not { } engine) return false;
 
         var before = services.Checkpoints.Capture(workbook);
@@ -418,6 +423,14 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
         if (ReadOnly()) return true;
         if (services.Guard.CanWrite(workbook, sheet, range)) return false;
         services.Status.Report(services.Texts["status.protection.locked"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
+        return true;
+    }
+
+    private bool RefusedContents(Workbook workbook, Worksheet sheet, CellRange range)
+    {
+        if (Refused(workbook, sheet, range)) return true;
+        if (!services.Arrays.Splits(sheet, range)) return false;
+        services.Status.Report(services.Texts["status.cells.partOfArray"], NotificationSeverity.Error);
         return true;
     }
 

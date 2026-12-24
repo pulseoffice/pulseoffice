@@ -48,6 +48,8 @@ public sealed class CalculationEngine
 
     internal ITableReferenceResolution Tables => _tables;
 
+    internal DisplayedPrecision Precision { get; } = new();
+
     internal Evaluation.Functions.NumberToText NumberText => _evaluator.NumberText;
 
     internal Evaluation.Functions.NumericText TextNumbers => _evaluator.TextNumbers;
@@ -116,7 +118,7 @@ public sealed class CalculationEngine
 
     private void OnMergesChanged(Worksheet sheet)
     {
-        if (_writing > 0 || !AutomaticCalculation) return;
+        if (_writing > 0 || !CalculatesAutomatically) return;
         var index = _workbook.IndexOf(sheet);
         if (index < 0) return;
         var anchors = _spills.Anchors.Where(anchor => anchor.SheetIndex == index && _formulas.ContainsKey(anchor)).ToList();
@@ -136,7 +138,7 @@ public sealed class CalculationEngine
     private void OnTablesChanged(object? sender, EventArgs e)
     {
         _columns.Reset(_workbook);
-        if (_writing > 0 || !AutomaticCalculation) return;
+        if (_writing > 0 || !CalculatesAutomatically) return;
         var readers = _tableReaders.Where(_formulas.ContainsKey).ToList();
         foreach (var reader in readers) RegisterDependencies(reader, _formulas[reader]);
         readers.AddRange(_spills.Anchors.Where(anchor => _formulas.ContainsKey(anchor) && !readers.Contains(anchor)));
@@ -587,6 +589,8 @@ public sealed class CalculationEngine
 
     public bool AutomaticCalculation { get; set; } = true;
 
+    public bool CalculatesAutomatically => AutomaticCalculation && !_workbook.Calculation.ManualCalculation;
+
     public bool HasPendingCalculation { get; private set; }
 
     public void RecalculateAll() => RecalculateAllObserving(CancellationToken.None);
@@ -679,7 +683,7 @@ public sealed class CalculationEngine
 
         var touched = FollowColumnRenames(changed.ToList());
 
-        if (!AutomaticCalculation)
+        if (!CalculatesAutomatically)
         {
             HasPendingCalculation = true;
             return;

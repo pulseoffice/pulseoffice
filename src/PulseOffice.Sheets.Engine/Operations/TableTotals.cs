@@ -11,7 +11,7 @@ public interface ITableTotals
     DatabaseRange Remove(CalculationEngine engine, DatabaseRange table);
 }
 
-public sealed class TableTotals : ITableTotals
+public sealed class TableTotals(ITableTotalFunctions functions) : ITableTotals
 {
     private const int SumOfVisible = 109;
 
@@ -36,20 +36,33 @@ public sealed class TableTotals : ITableTotals
             HasTotalsRow = true,
             Banding = (table.Banding ?? PulseOffice.Document.Tables.TableBanding.Standard) with { LastRow = true },
         };
+        var kept = table.HiddenTotals.ToDictionary(total => total.ColumnOffset);
         engine.Batch(() =>
         {
             foreach (var address in cells)
             {
                 var target = new SheetCell(table.SheetIndex, address);
-                if (address.Column == table.Range.Start.Column) engine.SetValue(target, CellValue.Text(label));
+                var offset = address.Column - table.Range.Start.Column;
+                if (kept.Count > 0)
+                {
+                    if (kept.TryGetValue(offset, out var total)) Restore(engine, target, table, total);
+                }
+                else if (address.Column == table.Range.Start.Column) engine.SetValue(target, CellValue.Text(label));
                 else if (last >= first && Numeric(engine, table.SheetIndex, address.Column, first, last))
                     engine.SetFormula(target, $"=SUBTOTAL({SumOfVisible};{new CellRange(new CellAddress(first, address.Column), new CellAddress(last, address.Column))})");
                 var above = new CellAddress(last, address.Column);
                 if (sheet.OwnStyleAt(above) is { } style) sheet.SetStyle(address, style);
             }
-            engine.Workbook.DatabaseRanges.Define(totalled);
+            engine.Workbook.DatabaseRanges.Define(totalled with { HiddenTotals = [] });
         });
-        return totalled;
+        return totalled with { HiddenTotals = [] };
+    }
+
+    private void Restore(CalculationEngine engine, SheetCell target, DatabaseRange table, TableTotal total)
+    {
+        if (total.Subtotal is { } code) engine.SetFormula(target, functions.FormulaFor(code, table.Name, Header(engine, table, total.ColumnOffset)));
+        else if (total.Formula is { Length: > 0 } formula) engine.SetFormula(target, formula);
+        else if (total.Label is { Length: > 0 } text) engine.SetValue(target, CellValue.Text(text));
     }
 
     public DatabaseRange Remove(CalculationEngine engine, DatabaseRange table)
@@ -63,6 +76,7 @@ public sealed class TableTotals : ITableTotals
             Range = new CellRange(table.Range.Start, new CellAddress(row - 1, table.Range.End.Column)),
             HasTotalsRow = false,
             Banding = table.Banding is { } banding ? banding with { LastRow = false } : null,
+            HiddenTotals = [.. Totals(engine, table, row)],
         };
         engine.Batch(() =>
         {
@@ -72,6 +86,26 @@ public sealed class TableTotals : ITableTotals
         });
         return plain;
     }
+
+    private IEnumerable<TableTotal> Totals(CalculationEngine engine, DatabaseRange table, int row)
+    {
+        var sheet = engine.Workbook.Sheets[table.SheetIndex];
+        for (var offset = 0; offset < table.Range.ColumnCount; offset++)
+        {
+            var cell = sheet[new CellAddress(row, table.Range.Start.Column + offset)];
+            if (cell.Formula is { } formula)
+                yield return functions.SubtotalOf(formula, table, offset, Header(engine, table, offset)) is { } code
+                    ? new TableTotal(offset, Subtotal: code)
+                    : new TableTotal(offset, Formula: formula);
+            else if (cell.Value.Kind == ValueKind.Text && cell.Value.AsText() is { Length: > 0 } label)
+                yield return new TableTotal(offset, Label: label);
+        }
+    }
+
+    private string Header(CalculationEngine engine, DatabaseRange table, int offset) =>
+        table.HasHeader && engine.GetValue(new SheetCell(table.SheetIndex, new CellAddress(table.Range.Start.Row, table.Range.Start.Column + offset))) is { Kind: ValueKind.Text } header
+            ? header.AsText()
+            : string.Empty;
 
     private bool Numeric(CalculationEngine engine, int sheetIndex, int column, int first, int last) =>
         Enumerable.Range(first, last - first + 1).Any(row => engine.GetValue(new SheetCell(sheetIndex, new CellAddress(row, column))).Kind == ValueKind.Number);

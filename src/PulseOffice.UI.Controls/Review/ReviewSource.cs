@@ -52,7 +52,7 @@ public interface IReviewSource
 
     void Edit(string id, string text);
 
-    void ToggleResolved(string id);
+    void ToggleResolved(IReadOnlyList<string> ids);
 
     void Delete(IReadOnlyList<string> ids);
 

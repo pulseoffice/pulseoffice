@@ -87,7 +87,7 @@ public sealed class PlainTextWriter(IParagraphSemantics semantics, ITextEncoding
         var unwritable = fit.Unwritable(encoding, [Rendered(document)]);
         if (unwritable > 0)
             losses.Add(Diagnostic.Warning("TXT003", $"Characters that {encoding.EncodingName}, the encoding the file was read with, cannot hold are written as '?' ({unwritable} in all).")
-                .With(unwritable.ToString(System.Globalization.CultureInfo.InvariantCulture), encoding.EncodingName));
+                .With(unwritable.ToString(System.Globalization.CultureInfo.InvariantCulture), encoding.WebName).Destructive());
         return new FidelityReport(losses);
     }
 

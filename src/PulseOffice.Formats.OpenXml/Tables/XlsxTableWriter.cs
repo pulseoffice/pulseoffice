@@ -105,6 +105,7 @@ internal sealed class XlsxTableWriter(XlsxAutoFilterCodec filters, XlsxFormulaSy
     private readonly XlsxRangeFilters _rangeFilters = new();
     private readonly XlsxSortStateCodec _sorts = new();
     private readonly XlsxTableStyleNames _styleNames = new();
+    private readonly XlsxTotalsRowFunctions _totals = new(new TableTotalFunctions());
 
     public void Write(WorksheetPart part, Sheet sheet, XlsxWriteContext context)
     {
@@ -164,15 +165,14 @@ internal sealed class XlsxTableWriter(XlsxAutoFilterCodec filters, XlsxFormulaSy
     {
         var column = new TableColumn { Id = (uint)index + 1, Name = name };
         if (range.CalculatedFormula(index) is { } calculated) column.CalculatedColumnFormula = new CalculatedColumnFormula(formulas.ToOpenXml(calculated));
-        if (!range.HasTotalsRow) return column;
-        var total = sheet[new CellAddress(range.Range.End.Row, range.Range.Start.Column + index)];
-        if (total.HasFormula)
+        if (!range.HasTotalsRow)
         {
-            column.TotalsRowFunction = TotalsRowFunctionValues.Custom;
-            column.TotalsRowFormula = new TotalsRowFormula(formulas.ToOpenXml(total.Formula!));
+            _totals.WriteHidden(column, range, index, name);
+            return column;
         }
-        else if (total.Value.Kind == ValueKind.Text && total.Value.AsText() is { Length: > 0 } label)
-            column.TotalsRowLabel = label;
+        var total = sheet[new CellAddress(range.Range.End.Row, range.Range.Start.Column + index)];
+        _totals.Write(column, range, index, name, total.Formula,
+            total.HasFormula || total.Value.Kind != ValueKind.Text ? null : total.Value.AsText());
         return column;
     }
 

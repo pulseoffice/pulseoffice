@@ -80,7 +80,7 @@ public sealed class OdfShapeMapper
             .GroupBy(style => (string?)style.Attribute(Namespaces.Style + "name") ?? string.Empty)
             .ToDictionary(group => group.Key, group => group.First());
 
-        var definitions = new[] { "gradient", "hatch", "stroke-dash", "marker", "fill-image" }
+        var definitions = new[] { "gradient", "hatch", "stroke-dash", "marker", "fill-image", "opacity" }
             .SelectMany(name => Named(content, Namespaces.Draw + name).Concat(Named(styleDocument, Namespaces.Draw + name)))
             .GroupBy(element => (string?)element.Attribute(Namespaces.Draw + "name") ?? string.Empty)
             .ToDictionary(group => group.Key, group => group.First());

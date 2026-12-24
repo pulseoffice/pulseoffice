@@ -308,7 +308,7 @@ public sealed class DeckDesignDialogTests : IDisposable
         Assert.True(source.Abilities.Replies && source.Abilities.ResolveComments);
 
         source.Reply("c1", "Because");
-        source.ToggleResolved("c1");
+        source.ToggleResolved(["c1"]);
 
         Assert.Equal([0, 1], source.Comments.Select(item => item.Depth));
         Assert.All(source.Comments, item => Assert.True(item.Resolved));

@@ -23,7 +23,7 @@ public interface ICommentEditing
 
     DocumentEdit Edit(TextDocument document, UndoStack history, string commentId, string text);
 
-    DocumentEdit Resolve(TextDocument document, UndoStack history, string commentId, bool resolved);
+    DocumentEdit Resolve(TextDocument document, UndoStack history, IReadOnlyList<string> commentIds, bool resolved);
 
     DocumentEdit Delete(TextDocument document, UndoStack history, IEnumerable<string> commentIds);
 
@@ -66,7 +66,7 @@ public sealed class CommentAnchors(IStoryCatalog stories) : ICommentAnchors
 
     public CommentAnchor? Find(TextDocument document, string commentId)
     {
-        var root = Root(document, commentId);
+        var root = document.Comments.RootOf(commentId);
         return All(document).FirstOrDefault(anchor => anchor.Comment.Id == root);
     }
 
@@ -76,13 +76,6 @@ public sealed class CommentAnchors(IStoryCatalog stories) : ICommentAnchors
         ?? All(document).LastOrDefault(anchor => anchor.Start.ParagraphId == position.ParagraphId && anchor.Start.Offset <= position.Offset && anchor.End.ParagraphId != position.ParagraphId)
         ?? All(document).LastOrDefault(anchor => anchor.End.ParagraphId == position.ParagraphId && anchor.End.Offset >= position.Offset && anchor.Start.ParagraphId != position.ParagraphId);
 
-    private string Root(TextDocument document, string commentId)
-    {
-        var current = document.Comments.Find(commentId);
-        var guard = 0;
-        while (current?.ParentId is { } parent && document.Comments.Find(parent) is { } above && guard++ < 1000) current = above;
-        return current?.Id ?? commentId;
-    }
 }
 
 public sealed class CommentEditing(IStoryCatalog stories, IParagraphText text) : ICommentEditing
@@ -123,10 +116,11 @@ public sealed class CommentEditing(IStoryCatalog stories, IParagraphText text) :
         return recorder.Commit(history);
     }
 
-    public DocumentEdit Resolve(TextDocument document, UndoStack history, string commentId, bool resolved)
+    public DocumentEdit Resolve(TextDocument document, UndoStack history, IReadOnlyList<string> commentIds, bool resolved)
     {
         var recorder = Recorder(document, "resolve-comment");
-        foreach (var comment in document.Comments.Thread(commentId).ToList())
+        var roots = commentIds.Select(document.Comments.RootOf).Distinct(StringComparer.Ordinal).ToList();
+        foreach (var comment in roots.SelectMany(root => document.Comments.Thread(root)).DistinctBy(comment => comment.Id).ToList())
         {
             var copy = comment.Clone();
             copy.Resolved = resolved;

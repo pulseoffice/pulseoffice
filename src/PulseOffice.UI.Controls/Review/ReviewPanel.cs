@@ -205,9 +205,7 @@ public sealed class ReviewPanel : UserControl
             case "reject": Run(_source.Reject, Selected()); break;
             case "acceptAll": Run(_source.Accept, Visible()); break;
             case "rejectAll": Run(_source.Reject, Visible()); break;
-            case "resolve":
-                foreach (var id in Selected()) _source.ToggleResolved(id);
-                break;
+            case "resolve": Run(_source.ToggleResolved, Selected()); break;
             case "edit": BeginEdit(); break;
             case "delete": Run(_source.Delete, Selected()); break;
             case "deleteAuthor": Run(_source.Delete, AuthorOfSelection()); break;
@@ -334,7 +332,13 @@ public sealed class ReviewPanel : UserControl
             _list.ItemsSource = items;
             foreach (var item in items.Where(item => keep.Contains(item.Id))) _list.SelectedItems?.Add(item);
         }
-        _empty.Text = _texts[_comments ? "review.panel.noComments" : "review.panel.noChanges"];
+        _empty.Text = _texts[(_comments, all.Count > 0) switch
+        {
+            (true, true) => "review.panel.noMatchingComments",
+            (true, false) => "review.panel.noComments",
+            (false, true) => "review.panel.noMatchingChanges",
+            _ => "review.panel.noChanges",
+        }];
         _empty.IsVisible = items.Count == 0;
         Update();
     }

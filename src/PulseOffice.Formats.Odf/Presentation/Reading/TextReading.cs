@@ -86,6 +86,9 @@ internal sealed class TextFrameReader(OdfInteractionMapper interactions, OdfFree
                 Backdrop = _backdrops.Read(frame, context.Styles.Drawings, context.Styles.Tables.FrameStyles) is { } backdrop
                     ? backdrop with { Outline = freeText.Outline(frame) }
                     : null,
+                Name = (string?)frame.Attribute(Draw + "name") is { Length: > 0 } name ? name : null,
+                Title = frame.Element(Svg + "title")?.Value is { Length: > 0 } title ? title : null,
+                Description = frame.Element(Svg + "desc")?.Value is { Length: > 0 } description ? description : null,
             }));
 
             if (interactions.Read(frame, id) is { } action) assembly.Slide.AddInteraction(action);

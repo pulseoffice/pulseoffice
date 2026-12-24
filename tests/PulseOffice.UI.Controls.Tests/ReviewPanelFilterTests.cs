@@ -88,7 +88,7 @@ public sealed class ReviewPanelFilterTests
         {
         }
 
-        public void ToggleResolved(string id)
+        public void ToggleResolved(IReadOnlyList<string> ids)
         {
         }
 

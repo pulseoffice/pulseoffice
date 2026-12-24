@@ -21,7 +21,7 @@ public sealed class ReviewPanelResolvedTests
         panel.Show(true);
         Dispatcher.UIThread.RunJobs();
 
-        source.ToggleResolved("c1");
+        source.ToggleResolved(["c1"]);
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
 
@@ -64,7 +64,7 @@ public sealed class ReviewPanelResolvedTests
         {
         }
 
-        public void ToggleResolved(string id)
+        public void ToggleResolved(IReadOnlyList<string> ids)
         {
             _resolved = !_resolved;
             Changed?.Invoke(this, EventArgs.Empty);

@@ -16,12 +16,30 @@ public sealed class ShapeFormatSections(
 
     public IEnumerable<FormatSection> Sections(IFormatTarget target)
     {
+        if (target.Content is PulseOffice.Drawing.Assets.RasterImageObject)
+        {
+            yield return new FormatSection("line", () => Framed(target).Line());
+            yield return new FormatSection("effects", () => Framed(target).Effects());
+            yield break;
+        }
         if (target.Content is not { } content || styling.Editable(content) is null) yield break;
 
         yield return new FormatSection("fill", () => Build(target).Fill());
         yield return new FormatSection("line", () => Build(target).Line());
         yield return new FormatSection("effects", () => Build(target).Effects());
-        yield return new FormatSection("text", () => Build(target).Text());
+        if (target is not IBackdropFormatTarget) yield return new FormatSection("text", () => Build(target).Text());
+    }
+
+    private ShapeStyleSections Framed(IFormatTarget target)
+    {
+        StyledOutline Current() => new(new PulseOffice.Drawing.Shapes.ShapeOutline([]),
+            target.Content is PulseOffice.Drawing.Assets.RasterImageObject image ? image.Frame : PulseOffice.Drawing.Assets.RasterImageObject.Unframed);
+        return new ShapeStyleSections(texts, fonts, fills, images, Current,
+            (field, change) => target.ChangeContent(field, content =>
+                content is PulseOffice.Drawing.Assets.RasterImageObject image
+                    ? image with { Frame = change(new StyledOutline(new PulseOffice.Drawing.Shapes.ShapeOutline([]), image.Frame)).Style with { Fill = PulseOffice.Drawing.Shapes.ShapeFill.None } }
+                    : content),
+            withContentFields: false);
     }
 
     private ShapeStyleSections Build(IFormatTarget target)

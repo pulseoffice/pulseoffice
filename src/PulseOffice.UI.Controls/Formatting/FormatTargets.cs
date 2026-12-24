@@ -62,6 +62,10 @@ public interface IProtectedFormatTarget : IFormatTarget
     string ProtectedNoticeKey => "format.protectedObject";
 }
 
+public interface IBackdropFormatTarget : IFormatTarget
+{
+}
+
 public interface IFramedFormatTarget : IFormatTarget
 {
     ObjectFrame Frame { get; }

@@ -52,16 +52,16 @@ public sealed class ColorFieldControl : UserControl
     private readonly Border _swatch;
     private readonly TextBlock _caption;
     private readonly ITextCatalog _texts;
-    private readonly bool _allowNone;
+    private readonly string _emptyKey;
     private readonly ColorPickerView _picker;
     private readonly Button _face;
 
-    public ColorFieldControl(string value, bool allowNone, ITextCatalog texts, IFlyoutDismissal? dismissal = null)
+    public ColorFieldControl(string value, bool allowNone, ITextCatalog texts, IFlyoutDismissal? dismissal = null, string? emptyKey = null)
     {
         ArgumentNullException.ThrowIfNull(texts);
 
         _texts = texts;
-        _allowNone = allowNone;
+        _emptyKey = emptyKey ?? (allowNone ? "colour.none" : "colour.automatic");
         Value = value;
 
         _swatch = new Border
@@ -89,7 +89,7 @@ public sealed class ColorFieldControl : UserControl
             .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall / 2))
             .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
-        _picker = new ColorPickerView(value.Length > 0 ? value : null, 1, texts, allowNone);
+        _picker = new ColorPickerView(value.Length > 0 ? value : null, 1, texts, allowNone, clearKey: _emptyKey);
         _picker.Changed += (_, _) => Set(_picker.IsNone ? string.Empty : _picker.Value);
 
         var flyout = new Flyout
@@ -135,7 +135,7 @@ public sealed class ColorFieldControl : UserControl
         else
         {
             _swatch.Background = Brushes.Transparent;
-            _caption.Text = _texts[_allowNone ? "colour.none" : "colour.automatic"];
+            _caption.Text = _texts[_emptyKey];
         }
         NameFace();
     }

@@ -10,9 +10,10 @@ internal sealed class DrawingStyleFidelity
         style.Fill.Kind is ShapeFillKind.Gradient
         && (style.Fill.Gradient.Kind is GradientKind.Elliptical or GradientKind.Square || style.Fill.Gradient.Border > 0);
 
+    private readonly DrawingPatternPresets _patterns = new();
+
     public bool LosesHatch(ShapeStyle style) =>
-        style.Fill.Kind is ShapeFillKind.Hatch
-        && (Math.Abs(style.Fill.Hatch.AngleDegrees - ShapeHatch.Default.AngleDegrees) > 0.01 || style.Fill.Hatch.Distance != ShapeHatch.Default.Distance);
+        style.Fill.Kind is ShapeFillKind.Hatch && _patterns.Loses(style.Fill.Hatch);
 
     public bool LosesBitmapTile(ShapeStyle style) =>
         style.Fill is { Kind: ShapeFillKind.Bitmap, Bitmap: { Tiled: true } bitmap } && bitmap.HasChosenTileSize;

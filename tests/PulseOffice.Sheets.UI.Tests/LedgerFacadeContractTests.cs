@@ -154,6 +154,7 @@ public sealed class LedgerFacadeContractTests
                 .AddSingleton<IScriptSheetEdits, ScriptSheetEdits>()
                 .AddSingleton<IScriptReferences, ScriptReferences>()
                 .AddSingleton<IScriptColors, ScriptColors>()
+                .AddSingleton<PulseOffice.Sheets.IArrayFormulaParts, PulseOffice.Sheets.ArrayFormulaParts>()
                 .AddSingleton<IScriptProtection, ScriptProtection>()
                 .AddSingleton<IChartDataExtractor>(new ChartDataExtractor(new CanonicalSeriesNames(), new RawChartCellText(), new SelectionWorkArea()))
                 .AddSingleton<IScriptValueFormatter, MeasurementScriptFormatter>()

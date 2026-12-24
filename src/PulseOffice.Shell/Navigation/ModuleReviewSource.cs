@@ -96,9 +96,9 @@ public sealed class ModuleReviewSource : IReviewSource, IModuleReviewSources
         if (!Locked) Active?.Edit(id, text);
     }
 
-    public void ToggleResolved(string id)
+    public void ToggleResolved(IReadOnlyList<string> ids)
     {
-        if (!Locked) Active?.ToggleResolved(id);
+        if (!Locked) Active?.ToggleResolved(ids);
     }
 
     public void Delete(IReadOnlyList<string> ids)

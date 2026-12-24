@@ -40,7 +40,7 @@ public sealed class ReviewPanelRequestTests
 
         public void Edit(string id, string text) => Edited.Add((id, text));
 
-        public void ToggleResolved(string id)
+        public void ToggleResolved(IReadOnlyList<string> ids)
         {
         }
 

@@ -107,7 +107,7 @@ public sealed partial class FolioFacade
         {
             var editor = Writable();
             ExistingComment(editor, id);
-            editor.Change(() => services.CommentEditing.Resolve(editor.Document, editor.History, id, resolved));
+            editor.Change(() => services.CommentEditing.Resolve(editor.Document, editor.History, [id], resolved));
         });
         return true;
     }

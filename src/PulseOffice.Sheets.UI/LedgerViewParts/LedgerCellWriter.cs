@@ -44,6 +44,12 @@ internal sealed class LedgerCellWriter(
 
     public Engine.Operations.ITableResize Tables { get; set; } = new Engine.Operations.TableResize();
 
+    public IArrayFormulaParts Arrays { get; set; } = new ArrayFormulaParts();
+
+    public Engine.Operations.IImplicitIntersectionText Intersections { get; set; } = new Engine.Operations.ImplicitIntersectionText();
+
+    public Engine.Operations.IExternalBookLinks ExternalLinks { get; set; } = new Engine.Operations.ExternalBookLinks();
+
     public Engine.Operations.IWorkbookCheckpoints Checkpoints { get; set; } = new Engine.Operations.WorkbookCheckpoints(new Engine.Operations.SheetSnapshots());
 
     private string FormulaLanguage => texts.Language.ToCode();
@@ -58,8 +64,11 @@ internal sealed class LedgerCellWriter(
             ? EditableText(workbook.Sheets[anchor.SheetIndex][anchor.Address], workbook.Sheets[anchor.SheetIndex], anchor.Address)
         : cell.HasFormula && sheet.Protection.IsEnabled && workbook.Styles.Get(sheet.StyleIdAt(address)).HideFormula ? string.Empty
         : cell.HasFormula
-        ? Formulas?.ToDisplay(cell.Formula!, FormulaLanguage) ?? cell.Formula!
+        ? Formulas?.ToDisplay(Shown(cell), FormulaLanguage) ?? Shown(cell)
         : EditTexts.Value(cell.Value, workbook.NumberFormats.CodeOf(workbook.Styles.Get(sheet.StyleIdAt(address)).NumberFormatId), workbook.Calculation.DateEpoch);
+
+    private string Shown(Cell cell) =>
+        cell is { ImplicitIntersection: true, IsPartOfArrayFormula: false } ? Intersections.Explicit(cell.Formula!) : cell.Formula!;
 
     public SheetCell? SpillAnchor(Worksheet sheet, CellAddress address) =>
         workbook.IndexOf(sheet) is var index and >= 0 && engine.SpillOwner(new SheetCell(index, address)) is { } owner && owner != new SheetCell(index, address)
@@ -93,6 +102,11 @@ internal sealed class LedgerCellWriter(
             SelectionStale?.Invoke(this, EventArgs.Empty);
             return true;
         }
+
+        if (SplitsArray(sheet, CellRange.Single(address))) return true;
+
+        if (previous is { HasFormula: true, ImplicitIntersection: true } && string.Equals(text, EditableText(previous, sheet, address), StringComparison.Ordinal))
+            return true;
 
         var content = text.StartsWith('=')
             ? previous with { Formula = Formulas?.ToCanonical(text, FormulaLanguage) ?? text, ImplicitIntersection = false }
@@ -128,6 +142,7 @@ internal sealed class LedgerCellWriter(
             return;
         }
 
+        if (sheetIndex >= 0 && sheetIndex < workbook.Sheets.Count && SplitsArray(workbook.Sheets[sheetIndex], range)) return;
         var canonical = text.StartsWith('=') ? Formulas?.ToCanonical(text, FormulaLanguage) ?? text : null;
         using var step = history.BeginTransaction(texts.Format("history.cell.fill", range.ToString()));
         for (var row = range.Start.Row; row <= range.End.Row; row++)
@@ -136,6 +151,51 @@ internal sealed class LedgerCellWriter(
     }
 
     private const int FillLimit = 100_000;
+
+    public void WriteArray(string text, CellRange range, int sheetIndex)
+    {
+        if (sheetIndex < 0 || sheetIndex >= workbook.Sheets.Count || !CanEdit()) return;
+        if (!text.StartsWith('=') || text.Trim().Length < 2)
+        {
+            Fill(text, range, range.Start, sheetIndex);
+            return;
+        }
+        if (range.CellCount > FillLimit)
+        {
+            status.Report(texts["status.fill.tooLarge"], NotificationSeverity.Warning);
+            return;
+        }
+        var sheet = workbook.Sheets[sheetIndex];
+        if (range.Cells().Any(address => IsLocked(sheet, address)))
+        {
+            status.Report(texts["status.protection.locked"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
+            return;
+        }
+        if (SplitsArray(sheet, range)) return;
+
+        var formula = Formulas?.ToCanonical(text, FormulaLanguage) ?? text;
+        var owner = engine;
+        var before = Checkpoints.Capture(workbook, [sheet]);
+        foreach (var (address, cell) in sheet.NonEmptyCellsIn(range).ToList())
+            if (cell.HasFormula || !cell.Value.IsEmpty || cell.IsPartOfArrayFormula) owner.SetValue(new SheetCell(sheetIndex, address), CellValue.Empty);
+        owner.SetArrayFormula(new SheetCell(sheetIndex, range.Start), range, formula);
+        var after = Checkpoints.Capture(workbook, [sheet]);
+        history.Push(new PulseOffice.Document.Commands.DelegateAction(
+            texts.Format("history.cell.arrayFormula", range.ToString()),
+            redo: () => Checkpoints.Restore(owner, workbook, after),
+            undo: () => Checkpoints.Restore(owner, workbook, before)));
+        grid.Refresh();
+        var value = engine.GetValue(new SheetCell(sheetIndex, range.Start));
+        if (value.IsError) status.Report($"{range.Start.ToA1()}: {EditTexts.Value(value, "General")}");
+    }
+
+    public bool SplitsArray(Worksheet sheet, CellRange area)
+    {
+        if (!Arrays.Splits(sheet, area)) return false;
+        status.Report(texts["status.cells.partOfArray"], NotificationSeverity.Error);
+        SelectionStale?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
 
     private readonly Engine.Operations.FormulaTranslator _translator = new();
 
@@ -171,7 +231,8 @@ internal sealed class LedgerCellWriter(
         grid.Refresh();
 
         var value = engine.GetValue(target);
-        if (value.IsError) status.Report($"{target.Address.ToA1()}: {EditTexts.Value(value, "General")}");
+        if (value.IsError && !(content.Formula is { } formula && ExternalLinks.AwaitsSource(workbook, formula)))
+            status.Report($"{target.Address.ToA1()}: {EditTexts.Value(value, "General")}");
     }
 
     private void GrowTable(SheetCell target)

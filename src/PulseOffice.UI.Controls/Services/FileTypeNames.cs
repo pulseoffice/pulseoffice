@@ -12,7 +12,7 @@ public sealed class FileTypeNames(ITextCatalog texts) : IFileTypeNames
 {
     private static readonly string[][] Families =
     [
-        ["odt", "fodt", "ott", "sxw", "stw"],
+        ["odt", "fodt", "ott", "odm", "sxw", "stw", "sxg"],
         ["ods", "fods", "ots", "sxc", "stc"],
         ["odp", "fodp", "otp", "sxi", "sti"],
         ["html", "htm", "xhtml"],

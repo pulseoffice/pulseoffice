@@ -447,6 +447,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         _grid.IsEnabled = axes;
         _axes.IsEnabled = _services.Renderer.ScalesValues(_type);
         _pieSplit.IsEnabled = _type is ChartType.PieOfPie or ChartType.BarOfPie;
+        _seriesFormats.ShowFor(_type);
         _preview.Show(Definition(), _data);
     }
 

@@ -38,6 +38,15 @@ internal sealed class TextShapeBuilder(OoxmlWriteUnits units, ShapeTreeFactory t
             properties.Append(backdrop.Outline is { } outline ? _custom.CustomGeometry(outline.ToOutline()) : _geometry.Build(backdrop.AsShape(element.Id)));
             properties.Append(_styles.Fill(backdrop.Fill));
             properties.Append(_styles.Line(backdrop.Line));
+            if (_styles.Effects(backdrop.Style) is { } effects) properties.Append(effects);
+            if (_styles.Scene(backdrop.Style) is { } scene) properties.Append(scene);
+            if (_styles.Bevel(backdrop.Style) is { } bevel) properties.Append(bevel);
+        }
+        if (shape.NonVisualShapeProperties?.NonVisualDrawingProperties is { } drawing)
+        {
+            if (element.Name is { Length: > 0 } name) drawing.Name = name;
+            if (element.Title is { Length: > 0 } title) drawing.Title = title;
+            if (element.Description is { Length: > 0 } description) drawing.Description = description;
         }
         return shape;
     }

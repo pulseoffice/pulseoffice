@@ -18,11 +18,14 @@ public sealed class DiagnosticTexts(ITextCatalog texts) : IDiagnosticTexts
 
         try
         {
-            return texts.Format(key, [.. diagnostic.Arguments]);
+            return texts.Format(key, [.. diagnostic.Arguments.Select(Argument)]);
         }
         catch (FormatException)
         {
             return diagnostic.Message;
         }
     }
+
+    private object? Argument(object? argument) =>
+        argument is string text && texts.Contains("encoding." + text.ToLowerInvariant()) ? texts["encoding." + text.ToLowerInvariant()] : argument;
 }

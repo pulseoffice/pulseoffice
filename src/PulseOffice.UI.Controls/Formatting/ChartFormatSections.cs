@@ -211,6 +211,7 @@ public sealed class ChartFormatSections(
         var fields = Fields(binding);
         var settings = binding.Settings;
         var series = new ChartSeriesFormatEditor(fields, settings.SeriesFormats, binding.SeriesNames(), settings.SeriesColors);
+        series.ShowFor(settings.Type);
         var chart = binding.Chart?.Id;
         if (focus?.Series is { } pointed) series.Choose(pointed);
         else if (_shownSeries is { } kept && kept.Chart == chart) series.Choose(kept.Series);

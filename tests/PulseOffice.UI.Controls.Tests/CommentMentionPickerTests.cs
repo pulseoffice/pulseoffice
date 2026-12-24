@@ -46,7 +46,7 @@ public sealed class CommentMentionPickerTests
         public void Reject(IReadOnlyList<string> ids) { }
         public void Reply(string id, string text) { }
         public void Edit(string id, string text) { }
-        public void ToggleResolved(string id) { }
+        public void ToggleResolved(IReadOnlyList<string> ids) { }
         public void Delete(IReadOnlyList<string> ids) { }
         public event EventHandler? Changed { add { } remove { } }
     }

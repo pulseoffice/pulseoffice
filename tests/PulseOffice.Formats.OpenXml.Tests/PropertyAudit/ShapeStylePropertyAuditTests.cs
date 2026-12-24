@@ -30,6 +30,24 @@ public sealed class ShapeStylePropertyAuditTests
         ["Fill.Gradient.Stops"] = new List<GradientStop> { new("#2563EB", 0), new("#3366CC", 0.5), new("#0F172A", 1) },
         ["Fill.Bitmap.Data"] = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3 },
         ["Fill.Bitmap.MediaType"] = new object[] { "image/png" },
+        ["*.CropLeft"] = 0.1,
+        ["*.CropTop"] = 0.1,
+        ["*.CropRight"] = 0.1,
+        ["*.CropBottom"] = 0.1,
+        ["Fill.Bitmap.TileAlignment"] = new object[] { "ctr", "br" },
+        ["Fill.Bitmap.TileFlip"] = new object[] { "x", "xy" },
+        ["Shadow.Alignment"] = new object?[] { null, "ctr", "br" },
+        ["Shadow.Preset"] = new object?[] { null, "shdw3", "shdw7" },
+        ["Fill.Hatch.Preset"] = new object[] { "diagCross" },
+        ["*.StartOpacity"] = new object[] { 0.5 },
+        ["*.EndOpacity"] = new object[] { 0.25 },
+        ["*.EndPosition"] = new object[] { 0.5 },
+        ["InnerShadow.ScaleX"] = new object[] { 1.0 },
+        ["InnerShadow.ScaleY"] = new object[] { 1.0 },
+        ["InnerShadow.SkewX"] = new object[] { 0.0 },
+        ["InnerShadow.SkewY"] = new object[] { 0.0 },
+        ["InnerShadow.Alignment"] = new object?[] { null },
+        ["InnerShadow.Preset"] = new object?[] { null },
     });
 
     private object Prepare(string path, object instance)
@@ -77,7 +95,8 @@ public sealed class ShapeStylePropertyAuditTests
     private Presentation Through(IPresentationWriter writer, IPresentationReader reader, Presentation deck)
     {
         using var stream = new MemoryStream();
-        Assert.True(writer.Write(deck, stream).Succeeded);
+        var written = writer.Write(deck, stream);
+        Assert.True(written.Succeeded, string.Join("; ", written.Diagnostics));
         stream.Position = 0;
         return reader.Read(stream).Value!;
     }

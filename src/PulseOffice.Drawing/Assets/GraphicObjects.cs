@@ -71,6 +71,14 @@ public sealed record RasterImageObject : EmbeddedObject, IDrawingObject
 
     public string? LinkPath { get; init; }
 
+    public Shapes.ShapeKind Clip { get; init; } = Shapes.ShapeKind.Rectangle;
+
+    public Shapes.ShapeStyle Frame { get; init; } = Unframed;
+
+    public bool IsFramed => Clip != Shapes.ShapeKind.Rectangle || Frame != Unframed;
+
+    public static readonly Shapes.ShapeStyle Unframed = Shapes.ShapeStyle.Default with { Fill = Shapes.ShapeFill.None, Line = Shapes.ShapeLine.None };
+
     protected override bool LocksAspectByDefault => true;
 
     public override EmbeddedObjectKind Kind => EmbeddedObjectKind.Image;

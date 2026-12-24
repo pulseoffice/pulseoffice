@@ -24,6 +24,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     private readonly ITextCatalog _texts;
     private readonly LedgerCellWriter _writer;
     private readonly Engine.Operations.IAutoInput _autoInput;
+    private readonly LedgerEntryKeys _keys = new();
 
     private bool _updatingFromSelection;
     private SheetCell? _formulaTarget;
@@ -150,7 +151,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
 
     public ICellEditorFit EditorFit { get; set; } = new CellEditorFit();
 
-    public Engine.Operations.IReferenceCycler References { get; set; } = new Engine.Operations.ReferenceCycler();
+    public Engine.Operations.IReferenceCycler References { get => _keys.References; set => _keys.References = value; }
 
     public Engine.Operations.IFormulaPointing Pointing { get; set; } = new Engine.Operations.FormulaPointing();
 
@@ -592,15 +593,16 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         _grid.Focus();
     }
 
-    private bool CycleReference(TextBox box, KeyEventArgs e)
+    private bool EnterArray(KeyEventArgs e, SheetCell edited, TextBox box)
     {
-        if (e.Key != Key.F4 || e.KeyModifiers != KeyModifiers.None) return false;
+        if (!_keys.IsArrayEntry(e)) return false;
         var text = box.Text ?? string.Empty;
-        if (!text.StartsWith('=')) return false;
-
-        var cycled = References.CycleAt(text, box.CaretIndex);
-        box.Text = cycled.Text;
-        box.CaretIndex = Math.Clamp(cycled.Caret, 0, cycled.Text.Length);
+        var range = _keys.ArrayArea(_workbook, _selection, edited);
+        EndEdit();
+        (_formulaTarget, _barPointMode) = (null, false);
+        BarAssist.Hide();
+        _writer.WriteArray(text, range, edited.SheetIndex);
+        ReturnToEditedCell(edited);
         e.Handled = true;
         return true;
     }
@@ -608,10 +610,11 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     private void OnEditorKeyDown(object? sender, KeyEventArgs e)
     {
         if (CellAssist.HandleKey(e)) return;
-        if (CycleReference(CellEditor, e)) return;
+        if (_keys.CycleReference(CellEditor, e)) return;
         if (PointByKey(e)) return;
 
         var edited = new SheetCell(_editingSheet, _editingAddress);
+        if (EnterArray(e, edited, CellEditor)) return;
         switch (e.Key)
         {
             case Key.F2 when e.KeyModifiers == KeyModifiers.None:
@@ -678,10 +681,11 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     {
         if (_updatingFromSelection) return;
         if (BarAssist.HandleKey(e)) return;
-        if (CycleReference(FormulaBox, e)) return;
+        if (_keys.CycleReference(FormulaBox, e)) return;
         if (PointAcrossSheetsByKey(e)) return;
 
         var edited = _formulaTarget ?? new SheetCell(_grid.SheetIndex, _selection.Active);
+        if (EnterArray(e, edited, FormulaBox)) return;
         switch (e.Key)
         {
             case Key.F2 when e.KeyModifiers == KeyModifiers.None:

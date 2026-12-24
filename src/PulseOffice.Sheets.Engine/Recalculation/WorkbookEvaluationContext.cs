@@ -33,8 +33,13 @@ internal sealed class WorkbookEvaluationContext(CalculationEngine engine, SheetC
             return engine.Workbook.ExternalBooks.ValueAt(external, address) ?? CellValue.FromError(CellError.Reference);
         var index = ResolveSheetIndex(sheetName);
         if (index < 0) return CellValue.FromError(CellError.Reference);
-        return engine.GetValue(new SheetCell(index, address));
+        return Shown(index, address, engine.GetValue(new SheetCell(index, address)));
     }
+
+    private CellValue Shown(int index, CellAddress address, CellValue value) =>
+        value.Kind == ValueKind.Number && engine.Workbook.Calculation.PrecisionAsShown && engine.SheetAt(index) is { } sheet
+            ? engine.Precision.Of(engine.Workbook, sheet, address, value)
+            : value;
 
     public CellRange? ContentWithin(string? sheetName, CellRange range)
     {
@@ -98,7 +103,7 @@ internal sealed class WorkbookEvaluationContext(CalculationEngine engine, SheetC
             for (var column = range.Start.Column; column <= range.End.Column; column++)
                 yield return column > lastColumn
                     ? CellValue.Empty
-                    : engine.GetValue(new SheetCell(index, new CellAddress(row, column)));
+                    : Shown(index, new CellAddress(row, column), engine.GetValue(new SheetCell(index, new CellAddress(row, column))));
         }
     }
 

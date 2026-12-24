@@ -77,12 +77,17 @@ public sealed class OdfFontFaceWriter
             new XAttribute(Namespaces.Office + "version", "1.3"),
             new XElement(Namespaces.Office + "settings",
                 new XElement(Config + "config-item-set",
-                    new XAttribute(Config + "name", "ooo:configuration-settings"),
+                    new XAttribute(Config + "name", ConfigurationSet),
                     Item("EmbedFonts", fonts.EmbedSystemFonts || fonts.HasFiles),
                     Item("EmbedOnlyUsedFonts", true),
-                    Item("EmbedPulseOfficeSystemFonts", fonts.EmbedSystemFonts)),
-                additionalSets)));
+                    Item("EmbedPulseOfficeSystemFonts", fonts.EmbedSystemFonts),
+                    additionalSets.Where(IsConfiguration).SelectMany(set => set.Elements())),
+                additionalSets.Where(set => !IsConfiguration(set)))));
     }
+
+    private const string ConfigurationSet = "ooo:configuration-settings";
+
+    private bool IsConfiguration(XElement set) => (string?)set.Attribute(Config + "name") == ConfigurationSet;
 
     public IEnumerable<(string Path, string MediaType)> WriteAll(OdfPackage package, IReadOnlyList<OdfFontFile> files, DocumentFonts fonts) =>
         WriteAll(package, files, fonts, []);

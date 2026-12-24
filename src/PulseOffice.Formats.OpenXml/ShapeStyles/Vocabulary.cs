@@ -17,8 +17,7 @@ internal sealed class DrawingVocabulary
     public TokenMap<BevelStyle> Bevels { get; } = new(BevelStyle.Round, "circle",
         (BevelStyle.Angle, "angle"), (BevelStyle.SoftRound, "softRound"), (BevelStyle.Cross, "cross"), (BevelStyle.Relaxed, "relaxedInset"));
 
-    public TokenMap<HatchKind> Hatches { get; } = new(HatchKind.Single, "ltUpDiag",
-        (HatchKind.Double, "cross"), (HatchKind.Triple, "openDmnd"));
+    public DrawingPatternPresets Patterns { get; } = new();
 
     public TokenMap<TextVerticalPlacement> Anchors { get; } = new(TextVerticalPlacement.Middle, "ctr",
         (TextVerticalPlacement.Top, "t"), (TextVerticalPlacement.Bottom, "b"));

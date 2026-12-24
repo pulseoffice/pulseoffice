@@ -378,7 +378,8 @@ internal sealed class OdtChangeWriter(IOdfParagraphText paragraphs) : OdtXml
 
         var tracked = new XElement(Text + "tracked-changes", new XAttribute(Text + "track-changes", log.IsRecording ? "true" : "false"));
         if (!log.ShowChanges) tracked.Add(new XAttribute(Pt + "show-changes", "false"));
-        foreach (var change in owned) tracked.Add(Region(change, session.ContentStyles, session, blocks));
+        var moves = Moves(document);
+        foreach (var change in owned) tracked.Add(Region(change, moves, session.ContentStyles, session, blocks));
         return tracked;
     }
 
@@ -387,7 +388,8 @@ internal sealed class OdtChangeWriter(IOdfParagraphText paragraphs) : OdtXml
         var referenced = References(region);
         var owned = document.Changes.All.Where(change => referenced.Contains(change.Id)).ToList();
         if (owned.Count == 0) return;
-        region.AddFirst(new XElement(Text + "tracked-changes", owned.Select(change => Region(change, session.HeaderStyles, session, blocks))));
+        var moves = Moves(document);
+        region.AddFirst(new XElement(Text + "tracked-changes", owned.Select(change => Region(change, moves, session.HeaderStyles, session, blocks))));
         foreach (var change in owned) session.RegionChanges.Add(change.Id);
     }
 
@@ -398,10 +400,22 @@ internal sealed class OdtChangeWriter(IOdfParagraphText paragraphs) : OdtXml
         .OfType<string>()
         .ToHashSet(StringComparer.Ordinal);
 
-    private XElement Region(TrackedChange change, OdtStyleSink styles, OdtWriteSession session, IOdtBlockWriter blocks)
+    private static Dictionary<string, int> Moves(TextDocument document) =>
+        document.Changes.All.Select(MoveOf).OfType<string>().Distinct(StringComparer.Ordinal)
+            .Select((move, index) => (Move: move, Number: index + 1)).ToDictionary(pair => pair.Move, pair => pair.Number, StringComparer.Ordinal);
+
+    private static string? MoveOf(TrackedChange change) => change switch
+    {
+        Insertion insertion => insertion.MoveId,
+        Deletion deletion => deletion.MoveId,
+        _ => null,
+    };
+
+    private XElement Region(TrackedChange change, IReadOnlyDictionary<string, int> moves, OdtStyleSink styles, OdtWriteSession session, IOdtBlockWriter blocks)
     {
         var info = new XElement(Office + "change-info",
             new XElement(Dc + "creator", change.Author),
+            MoveOf(change) is { } shared && moves.TryGetValue(shared, out var number) ? new XElement(Loext + "move-id", number.ToString(System.Globalization.CultureInfo.InvariantCulture)) : null,
             new XElement(Dc + "date", change.Date.ToString("yyyy-MM-ddTHH:mm:ss.fffffffzzz", System.Globalization.CultureInfo.InvariantCulture)));
         if (change.Comment is { } comment) info.Add(paragraphs.Paragraphs(comment));
 
