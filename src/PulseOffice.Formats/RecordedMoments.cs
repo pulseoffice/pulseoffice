@@ -9,11 +9,17 @@ public interface IRecordedMoments
     string Write(DateTimeOffset moment);
 
     string WriteUnzoned(DateTimeOffset moment);
+
+    DateTimeOffset? ReadUniversal(string? text);
+
+    string WriteUniversal(DateTimeOffset moment);
 }
 
 public sealed class RecordedMoments(TimeZoneInfo? zone = null) : IRecordedMoments
 {
     private const int FractionDigits = 7;
+
+    private const long HundredthTicks = TimeSpan.TicksPerMillisecond * 10;
 
     private TimeZoneInfo Zone => zone ?? TimeZoneInfo.Local;
 
@@ -39,6 +45,15 @@ public sealed class RecordedMoments(TimeZoneInfo? zone = null) : IRecordedMoment
         var wall = TimeZoneInfo.ConvertTime(moment, Zone).DateTime.ToString("yyyy-MM-ddTHH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture);
         return Read(wall) == moment ? wall : moment.ToString("yyyy-MM-ddTHH:mm:ss.FFFFFFFzzz", CultureInfo.InvariantCulture);
     }
+
+    public DateTimeOffset? ReadUniversal(string? text) =>
+        !string.IsNullOrWhiteSpace(text)
+        && DateTimeOffset.TryParse(WithReadableFraction(text.Trim()), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var moment)
+            ? moment
+            : null;
+
+    public string WriteUniversal(DateTimeOffset moment) =>
+        moment.UtcDateTime.ToString(moment.Ticks % HundredthTicks == 0 ? "yyyy-MM-ddTHH:mm:ss.ff" : "yyyy-MM-ddTHH:mm:ss.fffffff", CultureInfo.InvariantCulture);
 
     private static string WithReadableFraction(string text)
     {

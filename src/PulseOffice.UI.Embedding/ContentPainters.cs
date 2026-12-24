@@ -152,7 +152,7 @@ public sealed class DrawingContentPainter(IDrawingObjectRenderer objects) : ICon
         }
 
         using (context.PushTransform(Matrix.CreateScale(pixelsPerPoint, pixelsPerPoint) * Matrix.CreateTranslation(bounds.X, bounds.Y)))
-            objects.Render(context, content, new Rect(0, 0, bounds.Width / pixelsPerPoint, bounds.Height / pixelsPerPoint), backdrop);
+            objects.Render(context, content, new Rect(0, 0, bounds.Width / pixelsPerPoint, bounds.Height / pixelsPerPoint), backdrop with { PixelsPerPoint = pixelsPerPoint * (backdrop.PixelsPerPoint > 0 ? backdrop.PixelsPerPoint : 1) });
     }
 }
 

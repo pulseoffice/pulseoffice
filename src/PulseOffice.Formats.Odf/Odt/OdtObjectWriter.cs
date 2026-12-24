@@ -19,11 +19,13 @@ namespace PulseOffice.Formats.Odf.Odt;
 using TableRow = PulseOffice.Documents.Blocks.TableRow;
 using TableCell = PulseOffice.Documents.Blocks.TableCell;
 
-internal sealed class OdtObjectWriter(OdtMeasure measure, OdtFrameCodec frames, OdtStyleNames names, OdfImageTypes images, OdfImageMapCodec imageMaps, OdtDrawingWriter drawings, OdtContours contours, OdfSignatureLineCodec signatures) : OdtXml
+internal sealed class OdtObjectWriter(OdtMeasure measure, OdtFrameCodec frames, OdtStyleNames names, OdfImageTypes images, OdfImageMapCodec imageMaps, OdtDrawingWriter drawings, OdtContours contours, OdfSignatureLineCodec signatures, PulseOffice.Formulas.IFormulaBaseline baselines) : OdtXml
 {
     private readonly OdfImageClip _clip = new(measure);
     private readonly OdfImageTone _tones = new();
     private readonly OdfPictureFrames _frames = new();
+    private readonly OdfClippedPictures _clipped = new();
+    private readonly OdfCroppedPicture _cropped = new();
     private readonly OdfAspectLockMapper _aspectLocks = new();
     private readonly OdfRangeLinkCodec _rangeLinks = new();
     private readonly OdfEmbeddedDocuments _documents = new();
@@ -90,18 +92,17 @@ internal sealed class OdtObjectWriter(OdtMeasure measure, OdtFrameCodec frames, 
         var graphic = new XElement(Style + "graphic-properties",
             new XAttribute(Style + "wrap", frames.Wrap(item.Wrap)),
             new XAttribute(Style + "horizontal-pos", frames.HorizontalPosition(item.Placement.HorizontalAlign)),
-            new XAttribute(Style + "vertical-pos", frames.VerticalPosition(item.Placement.VerticalAlign)),
             new XAttribute(Fo + "margin-left", measure.Length(item.WrapSpacing.Left)),
             new XAttribute(Fo + "margin-right", measure.Length(item.WrapSpacing.Right)),
             new XAttribute(Fo + "margin-top", measure.Length(item.WrapSpacing.Top)),
             new XAttribute(Fo + "margin-bottom", measure.Length(item.WrapSpacing.Bottom)));
         frames.WriteHorizontal(graphic, item.Placement.Horizontal);
-        frames.WriteVertical(graphic, item.Placement.Vertical);
+        WriteVertical(graphic, item);
         if (item.Wrap == WrapMode.TopAndBottom) graphic.Add(new XAttribute(Pt + "wrap", "top-and-bottom"));
         if (item.InBackground) graphic.Add(new XAttribute(Style + "run-through", "background"));
         if (!item.LayoutInCell) graphic.Add(new XAttribute(Style + "flow-with-text", "false"));
         if (!item.AllowOverlap) graphic.Add(new XAttribute(Pt + "allow-overlap", "false"));
-        if (item.WrapContour && item.Content is EmbeddedContent && item.Anchor is not AsCharacterAnchor) graphic.Add(new XAttribute(Style + "wrap-contour", "true"), new XAttribute(Style + "wrap-contour-mode", "full"));
+        if (item.WrapContour && item.Content is EmbeddedContent && item.Anchor is not AsCharacterAnchor) WriteContour(graphic, item, drawing is not null);
         if (item.WrapFirstParagraph) graphic.Add(new XAttribute(Style + "number-wrapped-paragraphs", "1"));
         if (contours.Mirror(item) is { } mirror) graphic.Add(new XAttribute(Style + "mirror", mirror));
         if (item.Content is TextBoxContent { Look: { } look }) frames.WriteLook(graphic, look);
@@ -111,6 +112,7 @@ internal sealed class OdtObjectWriter(OdtMeasure measure, OdtFrameCodec frames, 
             if (picture.Crop != default) graphic.Add(new XAttribute(Fo + "clip", _clip.Write(picture, item.Size)));
             _tones.Write(graphic, picture.Tone);
             _frames.Write(graphic, picture);
+            if (Clipped(picture)) WriteFill(graphic, item, picture, session);
         }
         var parentStyle = item.StyleName is null ? null : names.Encode(item.StyleName);
         if (drawing is not null)
@@ -126,6 +128,7 @@ internal sealed class OdtObjectWriter(OdtMeasure measure, OdtFrameCodec frames, 
             {
                 shape.Attribute(Svg + "x")?.Remove();
                 shape.Attribute(Svg + "y")?.Remove();
+                if (Raised(item) is { } raised) shape.SetAttributeValue(Svg + "y", measure.Length(raised));
             }
             shape.SetAttributeValue(Draw + "z-index", item.ZOrder);
             if (item.Content.Story is { } story) Story(shape, story, sink, session, blocks);
@@ -170,7 +173,54 @@ internal sealed class OdtObjectWriter(OdtMeasure measure, OdtFrameCodec frames, 
             _rangeLinks.Mark(frame, embedded);
         }
         if (contours.Write(item) is { } polygon) frame.Add(polygon);
-        return frame;
+        return item.Content is EmbeddedContent { Value: RasterImageObject shown } && Clipped(shown)
+            ? _clipped.Shaped(frame, shown.Clip, item.FlipHorizontal, item.FlipVertical)
+            : frame;
+    }
+
+    private bool Clipped(RasterImageObject picture) => picture.Clip != PulseOffice.Drawing.Shapes.ShapeKind.Rectangle && picture.LinkPath is not { Length: > 0 };
+
+    private string Stored(AnchoredObject item, RasterImageObject image, OdtWriteSession session) =>
+        session.SharedMedia($"Pictures/{Safe(item.Id)}.{images.Extension(image.MediaType)}", image.Data.ToArray(), image.MediaType);
+
+    private void WriteFill(XElement graphic, AnchoredObject item, RasterImageObject picture, OdtWriteSession session)
+    {
+        var deck = session.Drawing.Deck;
+        var shown = Stored(item, picture, session);
+        if (_cropped.Png(picture, item.Size, deck.Vectors) is { } visible)
+            shown = session.SharedMedia($"Pictures/{Safe(item.Id)}-cropped.png", visible, deck.Vectors.FallbackMediaType);
+        deck.ShapeStyles.WriteLinkedPicture(graphic, shown);
+        if (graphic.Attribute(Draw + "stroke") is null) graphic.SetAttributeValue(Draw + "stroke", "none");
+    }
+
+    private Twip? Raised(AnchoredObject item)
+    {
+        if (item is not { Anchor: AsCharacterAnchor, Content: EmbeddedContent { Value: FormulaObject formula } }) return null;
+        var height = item.Size.Height.Value;
+        var descent = (int)Math.Round(height * baselines.DescentShare(formula.Expression, formula.FontSize));
+        return descent <= 0 || descent >= height ? null : new Twip(descent - height);
+    }
+
+    private void WriteVertical(XElement graphic, AnchoredObject item)
+    {
+        if (item.Anchor is not AsCharacterAnchor)
+        {
+            graphic.SetAttributeValue(Style + "vertical-pos", frames.VerticalPosition(item.Placement.VerticalAlign));
+            frames.WriteVertical(graphic, item.Placement.Vertical);
+            return;
+        }
+        graphic.SetAttributeValue(Style + "vertical-pos", Raised(item) is null ? "top" : "from-top");
+        graphic.SetAttributeValue(Style + "vertical-rel", "baseline");
+        if (item.Placement.Vertical != VerticalRelation.Paragraph) graphic.SetAttributeValue(Pt + "floating-vertical-rel", item.Placement.Vertical.ToString());
+        if (item.Placement.VerticalAlign != ObjectAlignment.None) graphic.SetAttributeValue(Pt + "floating-vertical-pos", item.Placement.VerticalAlign.ToString());
+    }
+
+    private void WriteContour(XElement graphic, AnchoredObject item, bool drawn)
+    {
+        if (drawn || item.Contour is { Points.Count: >= 3 })
+            graphic.Add(new XAttribute(Style + "wrap-contour", "true"), new XAttribute(Style + "wrap-contour-mode", item.WrapInsideContour ? "full" : "outside"));
+        else graphic.Add(new XAttribute(Pt + "wrap-contour", "true"));
+        if (item.WrapInsideContour) graphic.Add(new XAttribute(Pt + "wrap-inside-contour", "true"));
     }
 
     private XElement? Content(AnchoredObject item, OdtStyleSink sink, OdtWriteSession session, IOdtBlockWriter blocks)
@@ -186,7 +236,7 @@ internal sealed class OdtObjectWriter(OdtMeasure measure, OdtFrameCodec frames, 
             case EmbeddedContent { Value: RasterImageObject image }:
                 string href;
                 if (image.LinkPath is { Length: > 0 } linked) href = new LinkedFiles().ToPackageHref(new LinkedFiles().ToHref(linked));
-                else href = session.SharedMedia($"Pictures/{Safe(item.Id)}.{images.Extension(image.MediaType)}", image.Data.ToArray(), image.MediaType);
+                else href = Stored(item, image, session);
                 return new XElement(Draw + "image",
                     new XAttribute(Xlink + "href", href),
                     new XAttribute(Xlink + "type", "simple"),

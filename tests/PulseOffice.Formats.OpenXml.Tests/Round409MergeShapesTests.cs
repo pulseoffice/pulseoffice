@@ -12,6 +12,8 @@ public sealed class Round409MergeShapesTests
     private MergeSource Square(string id, double x) =>
         new(new ShapeObject { Id = id, Shape = ShapeKind.Rectangle, Style = ShapeStyle.Default with { Fill = ShapeFill.Default with { ColorHex = id == "a" ? "#FF0000" : "#00FF00" } } }, x, 0, 100, 100);
 
+    private FreeformObject Freeform(MergeResult result) => Assert.IsType<FreeformObject>(result.Shape);
+
     private IReadOnlyList<MergeResult> Merge(ShapeMerge operation)
     {
         var next = 0;
@@ -28,8 +30,8 @@ public sealed class Round409MergeShapesTests
         Assert.Equal(pieces, merged.Count);
         Assert.Equal(left, merged[0].X, 1);
         Assert.Equal(width, merged[0].Width, 1);
-        Assert.Equal("#FF0000", merged[0].Shape.Style.Fill.ColorHex);
-        Assert.True(merged[0].Shape.Path.Filled);
+        Assert.Equal("#FF0000", Freeform(merged[0]).Style.Fill.ColorHex);
+        Assert.True(Freeform(merged[0]).Path.Filled);
     }
 
     [Fact]
@@ -43,7 +45,7 @@ public sealed class Round409MergeShapesTests
     {
         var merged = Assert.Single(Merge(ShapeMerge.Combine));
         Assert.Equal(150, merged.Width, 1);
-        Assert.True(merged.Shape.Path.Figures.Count >= 2);
+        Assert.True(Freeform(merged).Path.Figures.Count >= 2);
     }
 
     [Fact]

@@ -6,7 +6,7 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
-public sealed class DeckElementActions(Presentation deck, ITextCatalog texts, DeckActionRecorder recorder, ISlideGroupEditing _groupEditing, PulseOffice.Drawing.Shapes.IContentFlipping _flipping, IFreeformRefit _refit, PulseOffice.Document.Forms.IOptionGroups _optionGroups, IElementBehaviourCloning _behaviourCloning, Rendering.ISlideTableFrames _tables)
+public sealed class DeckElementActions(Presentation deck, ITextCatalog texts, DeckActionRecorder recorder, ISlideGroupEditing _groupEditing, PulseOffice.Drawing.Shapes.IContentFlipping _flipping, IFreeformRefit _refit, PulseOffice.Document.Forms.IOptionGroups _optionGroups, IElementBehaviourCloning _behaviourCloning, Rendering.ISlideTableFrames _tables, IThemeColourFollower _themeColours)
 {
     public void InsertMedia(Slide slide, MediaElement media)
     {
@@ -51,6 +51,7 @@ public sealed class DeckElementActions(Presentation deck, ITextCatalog texts, De
     {
         var top = Top(slide);
         if (element.ZOrder < top) element = element with { ZOrder = top };
+        element = _themeColours.New(element, deck.ThemeOf(slide));
         Do(texts[InsertionName(element.Content)],
             () => { slide.Add(element); deck.Raise(); },
             () => { slide.Remove(element.Id); deck.Raise(); });

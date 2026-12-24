@@ -49,7 +49,7 @@ public sealed class OdtWriter : ITextDocumentWriter
         ]), new OdfFormControlMapper());
         var tree = new PulseOffice.Documents.Blocks.BlockTree();
         var marks = new OdtMarkWriter(new OdtCommentWriter(), new OdtNoteWriter(vocabulary, new PulseOffice.Documents.Annotations.NoteCitations(tree, resolver, new PulseOffice.Documents.Fields.SequenceNumerals())),
-            new OdtObjectWriter(measure, frames, names, new OdfImageTypes(), new OdfImageMapCodec(), drawings, new OdtContours(measure), new OdfSignatureLineCodec(signatureImages)));
+            new OdtObjectWriter(measure, frames, names, new OdfImageTypes(), new OdfImageMapCodec(), drawings, new OdtContours(measure), new OdfSignatureLineCodec(signatureImages), new PulseOffice.Formulas.FormulaBaseline(new PulseOffice.Formulas.FormulaParser(), new PulseOffice.Formulas.FormulaLayout())));
         var catalog = new PulseOffice.Documents.Controls.ContentControlCatalog(new PulseOffice.Documents.Editing.StoryCatalog(tree), tree);
         _fidelity = new OdtFidelityRules(catalog);
         var inline = new OdtInlineWriter(characters, new OdtFieldTable(new OdtPreservedFields(new PreservedFieldTable(), new OdfParagraphText()), new OdfParagraphText(), new OdtDatePictures()), direct, names, new OdfParagraphText(), marks,

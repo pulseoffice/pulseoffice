@@ -82,6 +82,7 @@ public sealed class SpreadsheetDocumentService(
         if (formats.DelimitedReaderFor(path) is not { } reader) return await base.ReaderAsync(path, content, ct).ConfigureAwait(true);
 
         var detected = reader.Detect(content);
+        _lineEndings[path] = detected.LineEnding;
         if (unattended.IsActive)
         {
             var given = unattendedOptions.Apply(detected, unattended.Options);
@@ -97,6 +98,8 @@ public sealed class SpreadsheetDocumentService(
         return stream => formats.ReadDelimited(path, stream, chosen);
     }
 
+    private readonly Dictionary<string, string> _lineEndings = new(StringComparer.Ordinal);
+
     private readonly Dictionary<string, PulseOffice.Formats.Interchange.CsvOptions> _exported = new(StringComparer.Ordinal);
 
     protected override async Task<IModuleWriter<Workbook>?> ConfigureWriterAsync(IModuleWriter<Workbook> writer, string path, bool ask, CancellationToken ct)
@@ -104,6 +107,7 @@ public sealed class SpreadsheetDocumentService(
         if (formats.DelimitedWriterFor(path) is not { } delimitedWriter) return writer;
 
         var options = _exported.GetValueOrDefault(path) ?? exportDefaults.For(delimitedWriter.Format);
+        if (_lineEndings.TryGetValue(path, out var lineEnding)) options = options with { LineEnding = lineEnding };
         if (ask)
         {
             if (await exportPrompt.AskAsync(Path.GetFileName(path), options, ct).ConfigureAwait(true) is not { } chosen) return null;

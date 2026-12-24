@@ -296,7 +296,6 @@ public sealed class DocxBlockReader(IDirectFormatting formatting, DocxParagraphC
         }
     }
 
-    private const int LargestGridSpan = PulseOffice.Formats.ImportedTableLimits.TextTableColumns;
     private const int LargestLength = 158_400;
 
     private IEnumerable<T> Unwrapped<T>(IEnumerable<OpenXmlElement> elements) where T : OpenXmlElement
@@ -314,7 +313,7 @@ public sealed class DocxBlockReader(IDirectFormatting formatting, DocxParagraphC
     private TableBlock TableWithDefaults(W.Table element, DocxReadContext context)
     {
         var columns = element.GetFirstChild<W.TableGrid>()?.Elements<W.GridColumn>()
-            .Take(LargestGridSpan).Select(column => new Twip(values.Bounded(values.Integer(column.Width?.Value) ?? 0, 0, LargestLength))).ToList() ?? [];
+            .Take(context.TableCaps.TableColumns).Select(column => new Twip(values.Bounded(values.Integer(column.Width?.Value) ?? 0, 0, LargestLength))).ToList() ?? [];
         var rows = new List<TableRow>();
         var own = new List<(TableCell Cell, W.TableCellBorders Element)>();
         var closings = new List<(TableCell Origin, W.TableCellBorders Element)>();
@@ -329,7 +328,7 @@ public sealed class DocxBlockReader(IDirectFormatting formatting, DocxParagraphC
         {
             var cells = new List<TableCell>();
             var reaching = new List<(TableCell Origin, int Column)?>();
-            var before = Math.Clamp(rowElement.TableRowProperties?.GetFirstChild<W.GridBefore>()?.Val?.Value ?? 0, 0, Math.Max(0, (columns.Count > 0 ? columns.Count : LargestGridSpan) - 1));
+            var before = Math.Clamp(rowElement.TableRowProperties?.GetFirstChild<W.GridBefore>()?.Val?.Value ?? 0, 0, Math.Max(0, (columns.Count > 0 ? columns.Count : context.TableCaps.TableColumns) - 1));
             for (var index = 0; index < before; index++)
             {
                 var placeholder = new TableCell(new BlockContainer());
@@ -339,13 +338,13 @@ public sealed class DocxBlockReader(IDirectFormatting formatting, DocxParagraphC
             }
             foreach (var cellElement in Unwrapped<W.TableCell>(rowElement.ChildElements))
             {
-                if (cells.Count >= LargestGridSpan)
+                if (cells.Count >= context.TableCaps.TableColumns)
                 {
                     context.Losses.Add(TruncatedTable);
                     break;
                 }
                 var properties = cellElement.TableCellProperties;
-                var span = Math.Clamp(properties?.GridSpan?.Val?.Value ?? 1, 1, Math.Max(1, (columns.Count > 0 ? columns.Count : LargestGridSpan) - cells.Count));
+                var span = Math.Clamp(properties?.GridSpan?.Val?.Value ?? 1, 1, Math.Max(1, (columns.Count > 0 ? columns.Count : context.TableCaps.TableColumns) - cells.Count));
                 var merge = properties?.VerticalMerge;
                 var column = cells.Count;
                 if (merge is not null && merge.Val?.Value != W.MergedCellValues.Restart && Continued(open, column, span) is { } origin)
@@ -388,7 +387,7 @@ public sealed class DocxBlockReader(IDirectFormatting formatting, DocxParagraphC
                 }
             }
 
-            if ((long)(rows.Count + 1) * Math.Max(1, Math.Max(widest, cells.Count)) > PulseOffice.Formats.ImportedTableLimits.TextTableCells)
+            if ((long)(rows.Count + 1) * Math.Max(1, Math.Max(widest, cells.Count)) > context.TableCaps.TableCells)
             {
                 context.Losses.Add(TruncatedTable);
                 break;

@@ -137,6 +137,17 @@ public sealed class ModuleDocumentServiceTests : IDisposable
 
     private readonly UnencryptedAnswer _unencrypted = new();
 
+    private readonly Conflicts _conflicts = new();
+
+    private sealed class Conflicts : ISaveConflictGuard
+    {
+        public Func<OpenDocument, string, SaveConflictAnswer> Answer { get; set; } = (_, _) => SaveConflictAnswer.Proceed;
+
+        public Task<SaveConflictAnswer> AskAsync(OpenDocument document, string path, CancellationToken ct = default) => Task.FromResult(Answer(document, path));
+
+        public Task<SaveConflictAnswer> AskEditAsync(OpenDocument document, CancellationToken ct = default) => Task.FromResult(SaveConflictAnswer.Proceed);
+    }
+
     [Theory]
     [InlineData(UnencryptedSaveAnswer.Cancel, false)]
     [InlineData(UnencryptedSaveAnswer.Proceed, true)]
@@ -315,7 +326,7 @@ public sealed class ModuleDocumentServiceTests : IDisposable
         var status = new StatusBarService(TimeProvider.System, _notifications, _history);
         return new ProbeService(new DocumentServiceContext(
             _dialogs, new AtomicFileWriter(), new DocumentBuffer(new IncomingDocumentLimits { MaximumFileBytes = maximumBytes }),
-            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), _unencrypted, new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts), _formatPrompt, _defaultFormat, new FileWriteAccess(new FileFailureClassifier()), new OpenFileHolders(_workspace, new RuntimeHostSystem()), _unattended, indicator ?? new WorkspaceDocumentLoadIndicator(status, _workspace, new RecordingLoadingSurfaces(), texts, new DocumentLoadStageWeights()), _preload, new FileChooserFilters(texts), Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentServiceContext>.Instance));
+            _workspace, status, texts, new DiagnosticTexts(texts), _recents, new Unsigned(), _conflicts, new FileStamps(), _unencrypted, new NoFonts(), _passwords, _lock, new PulseOffice.Foundation.Identity.SystemUserIdentity(), new FileErrorTexts(new FileFailureClassifier(), texts), _formatPrompt, _defaultFormat, new FileWriteAccess(new FileFailureClassifier()), new OpenFileHolders(_workspace, new RuntimeHostSystem()), _unattended, indicator ?? new WorkspaceDocumentLoadIndicator(status, _workspace, new RecordingLoadingSurfaces(), texts, new DocumentLoadStageWeights()), _preload, new FileChooserFilters(texts), Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentServiceContext>.Instance));
     }
 
     private readonly RecordingPreload _preload = new();
@@ -797,5 +808,118 @@ public sealed class ModuleDocumentServiceTests : IDisposable
 
         Assert.Equal("copia.ods", model.WrittenName);
         Assert.Equal("originale.ods", model.StampedName);
+    }
+
+    private async Task<(ProbeService Service, OpenDocument Document, string Path)> Opened(string name)
+    {
+        var path = Path.Combine(_folder, name);
+        await File.WriteAllTextAsync(path, "dati", TestContext.Current.CancellationToken);
+        var service = Service();
+        await service.OpenAsync(path, TestContext.Current.CancellationToken);
+        return (service, Assert.Single(_workspace.Documents), path);
+    }
+
+    [Fact]
+    public async Task Round418_the_stamp_follows_our_own_saves_and_sees_the_changes_of_others()
+    {
+        var stamps = new FileStamps();
+        var (service, document, path) = await Opened("timbro.ods");
+        Assert.False(await stamps.ChangedAsync(path, document.Stamp!, TestContext.Current.CancellationToken));
+
+        ((Probe)document.Model!).Text = "nostro";
+        await service.SaveAsync(document, TestContext.Current.CancellationToken);
+        Assert.False(await stamps.ChangedAsync(path, document.Stamp!, TestContext.Current.CancellationToken));
+
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddSeconds(2));
+        Assert.False(await stamps.ChangedAsync(path, document.Stamp!, TestContext.Current.CancellationToken));
+
+        await File.WriteAllTextAsync(path, "altrui", TestContext.Current.CancellationToken);
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddSeconds(4));
+        Assert.True(await stamps.ChangedAsync(path, document.Stamp!, TestContext.Current.CancellationToken));
+
+        File.Delete(path);
+        Assert.False(await stamps.ChangedAsync(path, document.Stamp!, TestContext.Current.CancellationToken));
+    }
+
+    [Theory]
+    [InlineData(SaveConflictAnswer.Cancel)]
+    [InlineData(SaveConflictAnswer.SaveElsewhere)]
+    [InlineData(SaveConflictAnswer.Reload)]
+    [InlineData(SaveConflictAnswer.Proceed)]
+    public async Task Round418_a_conflict_is_settled_as_answered(SaveConflictAnswer answer)
+    {
+        var (service, document, path) = await Opened("conflitto.ods");
+        ((Probe)document.Model!).Text = "nostro";
+        document.MarkModified();
+        await File.WriteAllTextAsync(path, "altrui", TestContext.Current.CancellationToken);
+        _dialogs.Target = Path.Combine(_folder, "copia.ods");
+        _conflicts.Answer = (_, target) => target == path ? answer : SaveConflictAnswer.Proceed;
+
+        await service.SaveAsync(document, TestContext.Current.CancellationToken);
+
+        Assert.Equal(answer == SaveConflictAnswer.Proceed ? "nostro" : "altrui", await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken));
+        Assert.Equal(answer == SaveConflictAnswer.SaveElsewhere, File.Exists(_dialogs.Target));
+        var open = Assert.Single(_workspace.Documents);
+        Assert.Equal(answer == SaveConflictAnswer.Reload, !ReferenceEquals(open, document));
+        Assert.Equal(answer == SaveConflictAnswer.Reload ? "altrui" : "nostro", ((Probe)open.Model!).Text);
+        Assert.Equal(answer == SaveConflictAnswer.Cancel, open.IsModified);
+    }
+
+    private sealed class HeldBy(ShareClaim? holder) : IDocumentLocks
+    {
+        private bool _accepted;
+
+        public void Start()
+        {
+        }
+
+        public ShareClaim? Obstacle(OpenDocument document, string path) => _accepted ? null : holder;
+
+        public void Accept(OpenDocument document, string path, ShareClaim accepted) => _accepted = true;
+
+        public void ReleaseAll()
+        {
+        }
+    }
+
+    private sealed class Answering(object? answer) : IDialogService
+    {
+        public List<string> Titles { get; } = [];
+
+        public bool IsDialogOpen => false;
+
+        public Task<TResult?> ShowAsync<TResult>(Avalonia.Controls.Control content, DialogOptions options, CancellationToken ct = default)
+        {
+            Titles.Add(options.TitleKey);
+            return Task.FromResult((TResult?)answer);
+        }
+
+        public Task ShowAsync(Avalonia.Controls.Control content, DialogOptions options, CancellationToken ct = default) => Task.CompletedTask;
+
+        public void Close(object? result)
+        {
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Round418_the_guard_asks_once_per_holder_and_refuses_for_an_agent(bool unattended)
+    {
+        var (_, document, path) = await Opened("occupato.ods");
+        var texts = new FakeTextCatalog();
+        var dialogs = new Answering(SaveConflictAnswer.Proceed);
+        var guard = new SaveConflictGuard(new HeldBy(new ShareClaim("Mario", "PC", DateTimeOffset.Now)), new FileStamps(), dialogs, _unattended,
+            new StatusBarService(TimeProvider.System, _notifications, _history), new LockHolderTexts(texts), new RuntimeHostSystem(), texts);
+        await File.WriteAllTextAsync(path, "cambiato", TestContext.Current.CancellationToken);
+
+        using (unattended ? _unattended.Begin(new Dictionary<string, string>()) : null)
+        {
+            var answer = await guard.AskAsync(document, path, TestContext.Current.CancellationToken);
+            Assert.Equal(unattended ? SaveConflictAnswer.Cancel : SaveConflictAnswer.Proceed, answer);
+        }
+
+        Assert.Equal(unattended ? [] : ["save.held.heading", "save.changed.heading"], dialogs.Titles);
+        if (!unattended) Assert.Equal(SaveConflictAnswer.Proceed, await guard.AskEditAsync(document, TestContext.Current.CancellationToken));
     }
 }

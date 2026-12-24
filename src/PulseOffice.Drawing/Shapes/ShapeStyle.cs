@@ -98,6 +98,8 @@ public sealed record ShapeLine
 {
     public string ColorHex { get; init; } = "#1E3A8A";
 
+    public ThemeColourLink? Theme { get; init; }
+
     public Twip Width { get; init; } = Twip.FromPoints(1);
 
     public ShapeStrokeStyle Dash { get; init; } = ShapeStrokeStyle.Solid;

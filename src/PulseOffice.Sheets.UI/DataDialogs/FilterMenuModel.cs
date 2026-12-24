@@ -26,8 +26,12 @@ public interface IFilterColumnFacts
         Worksheet sheet, CellRange range, int columnOffset, bool hasHeader, Styling.StyleCatalog? styles, Formatting.NumberFormatCatalog? formats = null);
 }
 
-public sealed class FilterColumnFactsReader(Engine.Operations.IFilterValueText values, IFilterColumnDates columnDates) : IFilterColumnFacts
+public sealed class FilterColumnFactsReader(Engine.Operations.IFilterValueText values, IFilterColumnDates columnDates, Formatting.ICellPresenter? presenter = null) : IFilterColumnFacts
 {
+    private const double UnclippedWidth = 1_000_000;
+
+    private readonly CellDisclosure _disclosure = new();
+
     public FilterColumnFactsReader() : this(new Engine.Operations.FilterValueText(Formatting.FixedSpreadsheetLocale.Invariant()), new FilterColumnDates())
     {
     }
@@ -53,7 +57,8 @@ public sealed class FilterColumnFactsReader(Engine.Operations.IFilterValueText v
         for (var row = range.Start.Row + (hasHeader ? 1 : 0); row <= range.End.Row; row++)
         {
             var address = new CellAddress(row, column);
-            var value = sheet[address].Value;
+            var value = _disclosure.Disclosed(sheet, address).Value;
+            if (value.IsEmpty && !sheet[address].Value.IsEmpty) continue;
             if (value.IsEmpty) blanks++;
             else
             {
@@ -63,7 +68,7 @@ public sealed class FilterColumnFactsReader(Engine.Operations.IFilterValueText v
                     && columnDates.TryRead(sheet, address, styles, formats, out var moment))
                     dates[shown] = moment;
                 else if (value.Kind == ValueKind.Number)
-                    shownNumbers[shown] = values.Display(shown, false);
+                    shownNumbers.TryAdd(shown, Formatted(sheet, address, styles, formats) ?? values.Display(shown, false));
                 if (value.Kind == ValueKind.Number)
                 {
                     numbers++;
@@ -89,6 +94,12 @@ public sealed class FilterColumnFactsReader(Engine.Operations.IFilterValueText v
             })],
             blanks, numbers > texts, colours);
     }
+
+    private string? Formatted(Worksheet sheet, CellAddress address, Styling.StyleCatalog? styles, Formatting.NumberFormatCatalog? formats) =>
+        presenter is not null && styles is not null && formats is not null && sheet.ShownFormatIdAt(address, styles) != 0
+        && presenter.Present(sheet[address] with { StyleId = sheet.StyleIdAt(address) }, styles, formats, UnclippedWidth).Text is { Length: > 0 } text
+            ? text
+            : null;
 
     private void Add(List<ColorFilterCriterion> colours, ColorFilterCriterion colour)
     {

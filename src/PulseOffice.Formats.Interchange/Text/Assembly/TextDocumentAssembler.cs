@@ -73,8 +73,10 @@ public sealed class TextDocumentAssembler
     private readonly HashSet<string> _listSegments = new(StringComparer.Ordinal);
     private int _entered;
 
-    public TextDocumentAssembler(TextDocument document, IDirectFormatting direct)
+    public TextDocumentAssembler(TextDocument document, IDirectFormatting direct, ImportedTableCaps? caps = null)
     {
+        _caps = caps ?? ImportedTableCaps.Default;
+        _tableCells = new ImportedCellBudget(_caps.DocumentCells);
         Document = document;
         _direct = direct;
         document.Body.Replace([]);
@@ -87,7 +89,9 @@ public sealed class TextDocumentAssembler
 
     public bool TablesTruncated { get; private set; }
 
-    private readonly ImportedCellBudget _tableCells = new(ImportedTableLimits.DocumentTableCells);
+    private readonly ImportedTableCaps _caps;
+
+    private readonly ImportedCellBudget _tableCells;
 
     public bool HasPendingContent => Current.Runs.Count > 0 || Current.Marks.Count > 0 || Current.Anchored;
 
@@ -206,7 +210,7 @@ public sealed class TextDocumentAssembler
 
     public void BeginTable()
     {
-        _tables.Push(new TableDraft(_scopes.Count));
+        _tables.Push(new TableDraft(_scopes.Count, _caps));
     }
 
     public void BeginRow()
@@ -315,11 +319,8 @@ public sealed class TextDocumentAssembler
 
     private sealed record CellDraft(BlockContainer Content, CellShape Shape);
 
-    private sealed class TableDraft(int depth)
+    private sealed class TableDraft(int depth, ImportedTableCaps caps)
     {
-        private const int MaximumColumns = ImportedTableLimits.TextTableColumns;
-        private const long MaximumCells = ImportedTableLimits.TextTableCells;
-
         public int Depth { get; } = depth;
 
         public List<List<CellDraft>> Rows { get; } = [];
@@ -342,7 +343,7 @@ public sealed class TextDocumentAssembler
                 foreach (var draft in rows[r])
                 {
                     while (occupied.ContainsKey((r, column))) column++;
-                    if (column >= MaximumColumns)
+                    if (column >= caps.TableColumns)
                     {
                         Truncated = true;
                         break;
@@ -359,10 +360,10 @@ public sealed class TextDocumentAssembler
                         columnCount = Math.Max(columnCount, column);
                         continue;
                     }
-                    var span = Math.Clamp(draft.Shape.ColumnSpan, 1, MaximumColumns - column);
+                    var span = Math.Clamp(draft.Shape.ColumnSpan, 1, caps.TableColumns - column);
                     var down = Math.Clamp(draft.Shape.RowSpan, 1, rows.Count - r);
                     if (span < draft.Shape.ColumnSpan) Truncated = true;
-                    if ((long)occupied.Count + (long)span * down > MaximumCells)
+                    if ((long)occupied.Count + (long)span * down > caps.TableCells)
                     {
                         Truncated = true;
                         kept = r;
@@ -393,10 +394,10 @@ public sealed class TextDocumentAssembler
 
             if (kept == 0) return null;
             columnCount = Math.Max(columnCount, occupied.Keys.Select(key => key.Column + 1).DefaultIfEmpty(1).Max());
-            if ((long)kept * columnCount > MaximumCells)
+            if ((long)kept * columnCount > caps.TableCells)
             {
                 Truncated = true;
-                kept = (int)(MaximumCells / columnCount);
+                kept = (int)(caps.TableCells / columnCount);
             }
             var granted = budget.Rows(kept, columnCount);
             if (granted < kept)
@@ -439,7 +440,7 @@ public sealed class TextDocumentAssembler
         {
             if (grid[row].Length <= column)
             {
-                var wider = new TableCell?[Math.Max(column + 1, Math.Min(MaximumColumns, grid[row].Length * 2))];
+                var wider = new TableCell?[Math.Max(column + 1, Math.Min(caps.TableColumns, grid[row].Length * 2))];
                 grid[row].CopyTo(wider, 0);
                 grid[row] = wider;
             }

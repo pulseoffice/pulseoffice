@@ -9,6 +9,11 @@ public interface IPendingEditsOwner
     void CommitPendingEdits();
 }
 
+public interface ISavePreparation
+{
+    void PrepareSave();
+}
+
 public interface ILivePendingEdits
 {
     bool HasPendingEdits { get; }
@@ -88,6 +93,12 @@ public sealed class OpenDocument
         set => _file.Protection = value;
     }
 
+    public FileStamp? Stamp
+    {
+        get => _file.Stamp;
+        set => _file.Stamp = value;
+    }
+
     public string Title
     {
         get => _title;
@@ -104,6 +115,8 @@ public sealed class OpenDocument
     public bool IsModified => _file.IsModified || View is ILivePendingEdits { HasPendingEdits: true };
 
     public void CommitPendingEdits() => (View as IPendingEditsOwner)?.CommitPendingEdits();
+
+    public void PrepareSave() => (View as ISavePreparation)?.PrepareSave();
 
     public bool IsReadOnly
     {
@@ -147,6 +160,8 @@ public sealed class OpenDocument
         private string? _path;
 
         public PulseOffice.Formats.Packaging.Encryption.OdfProtection? Protection { get; set; }
+
+        public FileStamp? Stamp { get; set; }
 
         public bool IsModified => _forcedModified || !ReferenceEquals(history.StatePoint, _savedPoint);
 

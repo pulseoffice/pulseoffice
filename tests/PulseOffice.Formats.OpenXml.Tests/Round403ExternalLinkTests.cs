@@ -32,7 +32,7 @@ public sealed class Round403ExternalLinkTests
         sheet[new CellAddress(1, 0)] = new Cell { Formula = $"='[{Path.Combine(folder, "src.xlsx")}]Foglio1'.A2" };
         var links = new ExternalBookLinks();
 
-        Assert.Equal(1, links.Localize(workbook, folder));
+        Assert.Equal(1, links.Localize(workbook, folder, StringComparison.Ordinal));
         Assert.Equal(["src.xlsx"], links.Uses(workbook).Select(use => use.Target));
     }
 }

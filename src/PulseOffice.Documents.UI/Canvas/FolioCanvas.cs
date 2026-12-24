@@ -345,7 +345,7 @@ public sealed class FolioCanvas : Control
             PointerPlaced?.Invoke(this, EventArgs.Empty);
             if (_objectGestures.ObjectAt(point.Position) is { } target)
             {
-                if (!_editor.SelectedObjectIds.Contains(target.Box.ObjectId)) _editor.SelectObject(target.Box.ObjectId);
+                if (!_editor.SelectedObjectIds.Contains(target.Box.ObjectId)) _editor.SelectObject(target.Box.ObjectId, target.Slot.Index);
                 MenuRequested?.Invoke(this, EventArgs.Empty);
                 e.Handled = true;
                 return;
@@ -415,7 +415,7 @@ public sealed class FolioCanvas : Control
         }
         if (_objectGestures.ObjectAt(point.Position) is { } hit)
         {
-            _editor.SelectObject(hit.Box.ObjectId);
+            _editor.SelectObject(hit.Box.ObjectId, hit.Slot.Index);
             if (e.ClickCount == 2)
             {
                 var box = hit.Box.Bounds;

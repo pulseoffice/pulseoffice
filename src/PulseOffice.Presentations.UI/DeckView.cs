@@ -219,7 +219,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _modes = new DeckModeViews(_state, this, renderer,
             new DeckMasterViews(_state, this, renderer, handoutLayout ?? new HandoutLayout(), masterSlides ?? new SlideFactory(), new DeckChoiceNames(_state.Texts),
                 new Design.LayoutChoices(new DeckChoiceNames(_state.Texts))), _correction, stillImages, new DeckOutlineText(), new OutlineSlideMatching(), new OutlineBlockMove(new DeckOutlineText()), new OutlineBlockTransfer(new DeckOutlineText()),
-            new DeckSectionHeaders(actions, texts, stripLayout, _deck), stripLayout, _paneSizes, text.Field, contextMenus);
+            new DeckSectionHeaders(actions, texts, stripLayout, _deck), stripLayout, _paneSizes, text.Field, contextMenus, keyNavigation);
         _menus.SorterPanel = () => _modes.SorterPanel;
         _insertion = new DeckObjectInsertion(_state, this, new DeckImagePlacement(images, extents ?? new PulseOffice.Drawing.Assets.ImageExtents()), new PicturePlaceholders());
 

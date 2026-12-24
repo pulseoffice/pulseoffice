@@ -704,6 +704,7 @@ public sealed class PresentationWindow : Window, IShowSteering
                 _back.InvalidateVisual();
             }
             var frame = effect.At(progress);
+            _stage.Background = _transitions.Veil(frame) ?? _transitions.Darkness;
             _transitions.Apply(_back, frame.Incoming, Bounds.Size);
             _transitions.Apply(_front, frame.Outgoing, Bounds.Size);
             _back.ZIndex = frame.OutgoingOnTop ? 0 : 1;
@@ -719,6 +720,7 @@ public sealed class PresentationWindow : Window, IShowSteering
 
     private void ResetBack()
     {
+        _stage.Background = _transitions.Darkness;
         _back.IsVisible = false;
         _transitions.Reset(_back);
         _transitions.Reset(_front);

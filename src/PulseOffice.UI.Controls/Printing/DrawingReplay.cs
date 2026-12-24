@@ -12,98 +12,164 @@ public interface IDrawingReplay
     DrawingParts Split(AvaloniaDrawing drawing);
 }
 
-public sealed class DrawingParts(IReadOnlyList<Action<IPageCanvas>> vector, AvaloniaDrawing? rest)
+public sealed class DrawingParts(IReadOnlyList<DrawingPart> parts)
 {
-    public AvaloniaDrawing? Rest { get; } = rest;
+    public bool IsEmpty => parts.Count == 0;
 
-    public bool IsEmpty => vector.Count == 0 && Rest is null;
+    public bool HasPictures => parts.Any(part => part is PicturedPart);
 
-    public void PaintVector(IPageCanvas canvas)
+    public void Paint(IPageCanvas canvas, Action<AvaloniaDrawing, Rect> picture)
     {
         ArgumentNullException.ThrowIfNull(canvas);
-        foreach (var paint in vector) paint(canvas);
+        ArgumentNullException.ThrowIfNull(picture);
+        foreach (var part in parts)
+            if (part is PicturedPart pictured) picture(pictured.Drawing, pictured.Ink);
+            else if (part is VectorPart vector) vector.Paint(canvas);
     }
 }
 
-public sealed class DrawingReplay(IPageImageCapture images, IGeometryReplay geometries) : IDrawingReplay
+public abstract record DrawingPart(Rect Ink);
+
+public sealed record VectorPart(Action<IPageCanvas> Paint, Rect Ink) : DrawingPart(Ink);
+
+public sealed record PicturedPart(AvaloniaDrawing Drawing, Rect Ink) : DrawingPart(Ink);
+
+public sealed class DrawingReplay(IPageImageCapture images, IGeometryReplay geometries, IDrawingInk ink) : IDrawingReplay
 {
-    public DrawingReplay() : this(new PageImageCapture(), new GeometryReplay())
+    public DrawingReplay() : this(new PageImageCapture(), new GeometryReplay(), new DrawingInk())
     {
     }
 
-    public DrawingReplay(IPageImageCapture images) : this(images, new GeometryReplay())
+    public DrawingReplay(IPageImageCapture images) : this(images, new GeometryReplay(), new DrawingInk())
     {
     }
 
     public DrawingParts Split(AvaloniaDrawing drawing)
     {
         ArgumentNullException.ThrowIfNull(drawing);
-        var vector = new List<Action<IPageCanvas>>();
-        var rest = Strip(drawing, Matrix.Identity, 1, null, vector, extractImages: false);
-        if (rest is not null && OnlyImages(rest))
+        var ordered = Affected(drawing);
+        var sheet = new Sheet(ordered, false);
+        Strip(drawing, new Place(Matrix.Identity, 1, null, false, []), sheet);
+        if (!ordered && sheet.Kept.Count > 0 && sheet.Kept.All(OnlyImages))
         {
-            vector.Clear();
-            rest = Strip(drawing, Matrix.Identity, 1, null, vector, extractImages: true);
+            sheet = new Sheet(ordered, true);
+            Strip(drawing, new Place(Matrix.Identity, 1, null, false, []), sheet);
         }
-        return new DrawingParts(vector, rest);
+        return new DrawingParts([.. sheet.Parts()]);
     }
 
-    private bool OnlyImages(AvaloniaDrawing drawing) => drawing switch
+    private sealed record Place(Matrix Transform, double Opacity, Rect? Clip, bool Shaped, IReadOnlyList<DrawingGroup> Shells)
     {
-        DrawingGroup group => group.OpacityMask is null && group.Effect is null && group.Children.All(OnlyImages),
-        ImageDrawing { ImageSource: Bitmap } => true,
-        _ => false,
-    };
+        public Rect Seen(Rect local)
+        {
+            var area = local.TransformToAABB(Transform);
+            return Clip is { } clip ? area.Intersect(clip) : area;
+        }
 
-    private AvaloniaDrawing? Strip(AvaloniaDrawing drawing, Matrix transform, double opacity, Rect? clip, List<Action<IPageCanvas>> vector, bool extractImages)
+        public AvaloniaDrawing Wrap(AvaloniaDrawing drawing) => Shells.Reverse().Aggregate(drawing, (inner, shell) => new DrawingGroup
+        {
+            Transform = shell.Transform,
+            Opacity = shell.Opacity,
+            ClipGeometry = shell.ClipGeometry,
+            Children = new DrawingCollection([inner]),
+        });
+    }
+
+    private sealed class Sheet(bool ordered, bool extractImages)
+    {
+        private readonly List<Layer> _layers = [];
+
+        private sealed class Layer
+        {
+            public VectorPart? Vector { get; init; }
+
+            public List<AvaloniaDrawing> Pictures { get; } = [];
+
+            public Rect Ink { get; set; }
+        }
+
+        public bool ExtractImages => extractImages;
+
+        public List<AvaloniaDrawing> Kept { get; } = [];
+
+        public void Add(Action<IPageCanvas> paint, Rect ink) => _layers.Add(new Layer { Vector = new VectorPart(paint, ink), Ink = ink });
+
+        public void Keep(AvaloniaDrawing drawing, AvaloniaDrawing leaf, Rect ink)
+        {
+            Kept.Add(leaf);
+            var home = _layers.FindLastIndex(layer => layer.Vector is null);
+            if (home < 0 && !ordered)
+            {
+                _layers.Insert(0, new Layer());
+                home = 0;
+            }
+            if (home < 0 || ordered && _layers.Skip(home + 1).Any(layer => layer.Ink.Intersects(ink)))
+            {
+                _layers.Add(new Layer());
+                home = _layers.Count - 1;
+            }
+            var target = _layers[home];
+            target.Ink = target.Pictures.Count == 0 ? ink : target.Ink.Union(ink);
+            target.Pictures.Add(drawing);
+        }
+
+        public IEnumerable<DrawingPart> Parts()
+        {
+            foreach (var layer in _layers)
+                if (layer.Vector is { } vector) yield return vector;
+                else yield return new PicturedPart(new DrawingGroup { Children = new DrawingCollection(layer.Pictures) }, layer.Ink);
+        }
+    }
+
+    private bool Affected(AvaloniaDrawing drawing) => drawing is DrawingGroup group && (Blended(group) || group.Children.Any(Affected));
+
+    private bool Blended(DrawingGroup group) => group.OpacityMask is not null || group.Effect is not null;
+
+    private bool OnlyImages(AvaloniaDrawing leaf) => leaf is ImageDrawing { ImageSource: Bitmap };
+
+    private void Strip(AvaloniaDrawing drawing, Place place, Sheet sheet)
     {
         switch (drawing)
         {
-            case DrawingGroup group:
+            case DrawingGroup group when !Blended(group):
             {
-                var inner = group.Transform is { } local ? local.Value * transform : transform;
-                var innerClip = clip;
+                var inner = group.Transform is { } local ? local.Value * place.Transform : place.Transform;
+                var clip = place.Clip;
+                var shaped = place.Shaped;
                 if (group.ClipGeometry is { } geometry)
                 {
                     var area = geometry.Bounds.TransformToAABB(inner);
-                    innerClip = clip is { } outer ? outer.Intersect(area) : area;
+                    clip = clip is { } outer ? outer.Intersect(area) : area;
+                    shaped |= !geometries.IsRectangle(geometry);
                 }
-                var kept = new List<AvaloniaDrawing>();
-                foreach (var child in group.Children)
-                    if (Strip(child, inner, opacity * group.Opacity, innerClip, vector, extractImages && group.OpacityMask is null && group.Effect is null) is { } remaining)
-                        kept.Add(remaining);
-                if (kept.Count == 0) return null;
-                return new DrawingGroup
-                {
-                    Transform = group.Transform,
-                    Opacity = group.Opacity,
-                    ClipGeometry = group.ClipGeometry,
-                    OpacityMask = group.OpacityMask,
-                    Effect = group.Effect,
-                    Children = new DrawingCollection(kept),
-                };
+                var within = new Place(inner, place.Opacity * group.Opacity, clip, shaped, [.. place.Shells, group]);
+                foreach (var child in group.Children) Strip(child, within, sheet);
+                return;
             }
-            case GlyphRunDrawing { GlyphRun: { } run } text when text.Foreground is null or ISolidColorBrush:
+            case GlyphRunDrawing { GlyphRun: { } run } text when text.Foreground is null or ISolidColorBrush && Facing(place.Transform):
             {
                 var brush = text.Foreground as ISolidColorBrush;
-                vector.Add(canvas => PaintGlyphs(Clipped(canvas, clip), run, brush, transform, opacity));
-                return null;
+                sheet.Add(canvas => PaintGlyphs(Clipped(canvas, place.Clip), run, brush, place.Transform, place.Opacity), place.Seen(text.GetBounds()));
+                return;
             }
-            case GeometryDrawing shape when geometries.Replay(shape, transform, opacity) is { } paint:
+            case GeometryDrawing shape when !place.Shaped && geometries.Replay(shape, place.Transform, place.Opacity) is { } paint:
             {
-                vector.Add(canvas => paint(Clipped(canvas, clip)));
-                return null;
+                sheet.Add(canvas => paint(Clipped(canvas, place.Clip)), place.Seen(shape.GetBounds()));
+                return;
             }
-            case ImageDrawing { ImageSource: Bitmap bitmap } picture when extractImages && Upright(transform):
+            case ImageDrawing { ImageSource: Bitmap bitmap } picture when sheet.ExtractImages && !place.Shaped && Upright(place.Transform):
             {
-                var area = picture.Rect.TransformToAABB(transform);
-                vector.Add(canvas => PaintImage(Clipped(canvas, clip), bitmap, area, opacity));
-                return null;
+                var area = picture.Rect.TransformToAABB(place.Transform);
+                sheet.Add(canvas => PaintImage(Clipped(canvas, place.Clip), bitmap, area, place.Opacity), place.Seen(picture.Rect));
+                return;
             }
             default:
-                return drawing;
+                sheet.Keep(place.Wrap(drawing), drawing, place.Seen(ink.Of(drawing)));
+                return;
         }
     }
+
+    private bool Facing(Matrix transform) => transform.M11 * transform.M22 - transform.M12 * transform.M21 > 0;
 
     private IPageCanvas Clipped(IPageCanvas canvas, Rect? clip) => clip is { } area ? new ClippedPageCanvas(canvas, Twips(area)) : canvas;
 

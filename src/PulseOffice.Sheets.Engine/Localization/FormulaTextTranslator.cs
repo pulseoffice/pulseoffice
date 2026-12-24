@@ -1,12 +1,14 @@
+using System.Globalization;
 using System.Text;
+using PulseOffice.Sheets.Formatting;
 
 namespace PulseOffice.Sheets.Engine.Localization;
 
 public interface IFormulaTextTranslator
 {
-    string ToLocal(string canonical, FormulaPunctuation local, Func<string, string> functionName, Func<string, string> bareName);
+    string ToLocal(string canonical, FormulaPunctuation local, Func<string, string> functionName, Func<string, string> bareName, IErrorNames errors);
 
-    string ToCanonical(string typed, FormulaPunctuation local, Func<string, string> functionName, Func<string, string> bareName);
+    string ToCanonical(string typed, FormulaPunctuation local, Func<string, string> functionName, Func<string, string> bareName, IErrorNames errors);
 }
 
 public sealed class FormulaTextTranslator : IFormulaTextTranslator
@@ -16,12 +18,13 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
     private const string ParameterPrefix = "_xlpm.";
 
     private readonly Parsing.TableReferenceSyntax _tableReferences = new();
+    private readonly CultureErrorNames _canonicalErrors = new(CultureInfo.InvariantCulture);
 
-    public string ToLocal(string canonical, FormulaPunctuation local, Func<string, string> functionName, Func<string, string> bareName)
+    public string ToLocal(string canonical, FormulaPunctuation local, Func<string, string> functionName, Func<string, string> bareName, IErrorNames errors)
     {
         ArgumentNullException.ThrowIfNull(canonical);
         ArgumentNullException.ThrowIfNull(local);
-        return Translate(canonical, local.Sheet, functionName, name => bareName(Parameter(name)), _tableReferences.Display, (text, index, inArray) => text[index] switch
+        return Translate(canonical, local.Sheet, functionName, name => bareName(Parameter(name)), _tableReferences.Display, (_canonicalErrors, errors), (text, index, inArray) => text[index] switch
         {
             CanonicalSeparator => inArray ? local.ArrayColumn : local.Argument,
             CanonicalArrayRow when inArray => local.ArrayRow,
@@ -30,11 +33,11 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
         });
     }
 
-    public string ToCanonical(string typed, FormulaPunctuation local, Func<string, string> functionName, Func<string, string> bareName)
+    public string ToCanonical(string typed, FormulaPunctuation local, Func<string, string> functionName, Func<string, string> bareName, IErrorNames errors)
     {
         ArgumentNullException.ThrowIfNull(typed);
         ArgumentNullException.ThrowIfNull(local);
-        return CanonicalSheets(Translate(typed, '.', functionName, bareName, reference => reference, (text, index, inArray) =>
+        return CanonicalSheets(Translate(typed, '.', functionName, bareName, reference => reference, (errors, _canonicalErrors), (text, index, inArray) =>
         {
             var character = text[index];
             if (local.Decimal != '.' && character == local.Decimal && IsDecimalPoint(text, index)) return '.';
@@ -144,7 +147,7 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
     private string Parameter(string name) =>
         name.StartsWith(ParameterPrefix, StringComparison.OrdinalIgnoreCase) ? name[ParameterPrefix.Length..] : name;
 
-    private string Translate(string text, char sheet, Func<string, string> functionName, Func<string, string> otherName, Func<string, string> tableReference, Func<string, int, bool, char> punctuation)
+    private string Translate(string text, char sheet, Func<string, string> functionName, Func<string, string> otherName, Func<string, string> tableReference, (IErrorNames From, IErrorNames To) errors, Func<string, int, bool, char> punctuation)
     {
         var builder = new StringBuilder(text.Length);
         var arrayDepth = 0;
@@ -166,6 +169,12 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
             }
             if (character == '#')
             {
+                if (errors.From.At(text, index) is { } error)
+                {
+                    builder.Append(errors.To.Name(error.Error));
+                    index += error.Length;
+                    continue;
+                }
                 var end = index + 1;
                 while (end < text.Length && (char.IsLetterOrDigit(text[end]) || text[end] is '/' or '!' or '?' or '_' or '.')) end++;
                 builder.Append(text, index, end - index);

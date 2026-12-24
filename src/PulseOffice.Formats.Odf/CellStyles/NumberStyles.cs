@@ -43,6 +43,8 @@ internal sealed class OdfNumberStyleWriter
 
     private readonly NumberFormatLocale _locale = new();
 
+    private readonly PulseOffice.Sheets.Formatting.CurrencyFormatCodes _currencies = new();
+
     public OdfValueType TypeOf(string code)
     {
         var section = Sections(_locale.Strip(code))[0];
@@ -59,6 +61,7 @@ internal sealed class OdfNumberStyleWriter
     public IReadOnlyList<XElement> Build(string name, string code)
     {
         var type = TypeOf(code);
+        if (type == OdfValueType.Currency) code = _currencies.Bracketed(code);
         var all = Sections(code);
         var sections = (all.Count > 1 ? all.Where(section => !Unquoted(section).Contains('@')) : all).Take(3).ToList();
         if (sections.Count == 0) sections = [all[0]];
@@ -481,7 +484,7 @@ internal sealed class OdfNumberStyleWriter
     {
         var plain = Unquoted(section);
         if (plain.IndexOfAny(['€', '$', '£', '¥']) >= 0) return "symbol";
-        return section.Contains("[$", StringComparison.Ordinal) ? "symbol" : null;
+        return _currencies.Bracketed(section).Contains("[$", StringComparison.Ordinal) ? "symbol" : null;
     }
 
     private string? Colour(string section)

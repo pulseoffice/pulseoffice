@@ -10,16 +10,7 @@ public sealed class SettingReaderRuleTests
     [Fact]
     public void Every_declared_setting_key_is_read_outside_its_declaration()
     {
-        var texts = Sources().EnumerateFiles("*.cs", SearchOption.AllDirectories)
-            .Where(file => !file.FullName.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
-                && !file.FullName.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .AsParallel()
-            .Select(file => File.ReadAllText(file.FullName))
-            .Where(text => text.Contains("const string", StringComparison.Ordinal) || text.Contains("Setting", StringComparison.Ordinal))
-            .ToList();
-        var roots = texts.AsParallel()
-            .Select(text => CSharpSyntaxTree.ParseText(text, new CSharpParseOptions(LanguageVersion.Preview)).GetRoot())
-            .ToList();
+        var roots = ParsedSources.All.Select(file => file.Root).ToList();
 
         var constants = new Dictionary<string, ExpressionSyntax>(StringComparer.Ordinal);
         foreach (var field in roots.SelectMany(root => root.DescendantNodes().OfType<FieldDeclarationSyntax>())
@@ -77,11 +68,4 @@ public sealed class SettingReaderRuleTests
         MemberAccessExpressionSyntax access => access.Name.Identifier.Text,
         _ => null,
     };
-
-    private static DirectoryInfo Sources()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "PulseOffice.slnx"))) directory = directory.Parent;
-        return new DirectoryInfo(Path.Combine(directory?.FullName ?? throw new DirectoryNotFoundException("PulseOffice.slnx"), "src"));
-    }
 }

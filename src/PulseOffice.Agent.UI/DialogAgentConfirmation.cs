@@ -21,8 +21,8 @@ public sealed class DialogAgentConfirmation(IDialogService dialogs, ITextCatalog
                     _ => "agent.confirm.explanation",
                 }, titles.Of(request.Tool, request.Title)),
                 [
-                    new PromptChoice(texts["agent.confirm.allow"], true, IsDefault: true),
-                    new PromptChoice(texts["agent.confirm.deny"], false, IsCancel: true),
+                    new PromptChoice(texts["agent.confirm.allow"], true),
+                    new PromptChoice(texts["agent.confirm.deny"], false, IsDefault: true, IsCancel: true),
                 ],
                 texts);
 

@@ -169,7 +169,10 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
 
     private ExchangePackage CaptureObjects(string id, Workbook workbook, Worksheet sheet, List<PlacedObject> objects, bool cut)
     {
-        var exchanged = objects.Select(placed => new ExchangedObject(Portable(workbook, placed), placed.Size)).ToList();
+        var exchanged = objects.Select(placed => new ExchangedObject(Portable(workbook, placed), placed.Size)
+        {
+            Position = new DocumentPoint(sheet.Layout.ColumnOffset(placed.Anchor.Column) + placed.OffsetX, sheet.Layout.RowOffset(placed.Anchor.Row) + placed.OffsetY),
+        }).ToList();
         var package = new ExchangePackage
         {
             Id = id,
@@ -375,19 +378,21 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
         var top = sheet.Objects.Count == 0 ? 0 : sheet.Objects.Max(item => item.ZOrder);
         var nextFormat = NextPivotFormat(workbook);
         var linked = objects.Select(item => Linked(workbook, item.Object, ref nextFormat)).ToList();
+        var arrangement = new ObjectsContent(objects);
+        var placement = new SheetPlacement();
         var placed = objects.Select((item, index) =>
         {
             var id = Guid.NewGuid().ToString("N");
-            return new PlacedObject
+            var offset = arrangement.IsArranged ? arrangement.OffsetOf(item) : new DocumentPoint(Twip.FromPoints(12 * index), Twip.FromPoints(12 * index));
+            var size = item.Size.IsEmpty ? item.Object.NaturalSize : item.Size;
+            return placement.Place(sheet.Layout, anchor, new PlacedObject
             {
                 Id = id,
                 Content = linked[index] with { Id = id, RangeLink = null },
                 Anchor = anchor,
-                OffsetX = Twip.FromPoints(12 * index),
-                OffsetY = Twip.FromPoints(12 * index),
-                Size = item.Size.IsEmpty ? item.Object.NaturalSize : item.Size,
+                Size = size,
                 ZOrder = top + index + 1,
-            };
+            }, new PlacementBox(offset.X, offset.Y, size.Width, size.Height));
         }).ToList();
 
         foreach (var item in placed) sheet.Objects.Add(item);

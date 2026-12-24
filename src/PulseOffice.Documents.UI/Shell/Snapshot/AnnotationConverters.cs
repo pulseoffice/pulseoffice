@@ -92,6 +92,7 @@ public sealed class AnchoredObjectConverter : SnapshotConverter<AnchoredObject>
             LayoutInCell = node.Get("layoutInCell", true),
             AllowOverlap = node.Get("allowOverlap", true),
             WrapContour = node.Get("contourWrap", false),
+            WrapInsideContour = node.Get("insideContour", false),
             Contour = node.Get<ObjectContour>("contour"),
             WrapFirstParagraph = node.Get("firstParagraph", false),
             FlipHorizontal = node.Get("flipH", false),
@@ -104,7 +105,7 @@ public sealed class AnchoredObjectConverter : SnapshotConverter<AnchoredObject>
             .Put("placement", value.Placement).Put("wrap", value.Wrap).Put("wrapSpacing", value.WrapSpacing).Put("style", value.StyleName)
             .Put("name", value.Name).Put("z", value.ZOrder).Put("rotation", value.RotationDegrees).Put("background", value.InBackground)
             .Put("layoutInCell", value.LayoutInCell).Put("allowOverlap", value.AllowOverlap)
-            .Put("contourWrap", value.WrapContour).Put("contour", value.Contour).Put("firstParagraph", value.WrapFirstParagraph)
+            .Put("contourWrap", value.WrapContour).Put("insideContour", value.WrapInsideContour).Put("contour", value.Contour).Put("firstParagraph", value.WrapFirstParagraph)
             .Put("flipH", value.FlipHorizontal).Put("flipV", value.FlipVertical).Put("hyperlink", value.Hyperlink);
 }
 

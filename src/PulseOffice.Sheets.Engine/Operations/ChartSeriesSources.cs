@@ -184,27 +184,32 @@ internal sealed class SeriesSourceReader(IChartSourceReferences references, ICha
     public ChartData Read(Workbook workbook, ChartDefinition definition, bool visibleOnly, IChartPalette palette)
     {
         var sources = definition.SeriesSources!;
-        var categorySource = sources.Select(source => source.Categories).FirstOrDefault(text => references.Areas(text).Count > 0);
+        var categorySource = references.Areas(definition.CategoryReference).Count > 0 ? definition.CategoryReference
+            : sources.Select(source => source.Categories).FirstOrDefault(text => references.Areas(text).Count > 0);
         var levelled = categorySource is null ? null : Levelled(workbook, categorySource, definition.SeriesInColumns, visibleOnly);
         var categories = categorySource is null ? null : levelled?.Leaves ?? Cells(workbook, categorySource, visibleOnly).Select(cell => cell.Text).ToList();
 
         var series = new List<ChartSeries>();
         foreach (var source in sources)
         {
-            var values = source.Values is null ? [] : Cells(workbook, source.Values, visibleOnly).Select(cell => cell.Number).ToList();
+            var values = source.Values is null ? [] : Cells(workbook, source.Values, visibleOnly).ToList();
             var name = definition.ExplicitSeriesName(series.Count) ?? Name(workbook, source.Name);
-            series.Add(new ChartSeries(string.IsNullOrWhiteSpace(name) ? names.Fallback(series.Count + 1) : name, values)
+            series.Add(new ChartSeries(string.IsNullOrWhiteSpace(name) ? names.Fallback(series.Count + 1) : name, [.. values.Select(cell => cell.Number)])
             {
+                FormatCode = values.Select(cell => cell.Format).FirstOrDefault(),
+                Across = source.Categories is { } own && definition.IsScatterSeries(series.Count, sources.Count) ? [.. Cells(workbook, own, visibleOnly).Select(cell => cell.Number)] : null,
                 ColorHex = definition.SeriesColor(series.Count, palette),
             });
         }
 
         var length = series.Select(item => item.Values.Count).DefaultIfEmpty(0).Max();
         var labels = (IReadOnlyList<string>)[.. categories ?? [], .. Enumerable.Range((categories?.Count ?? 0) + 1, Math.Max(0, length - (categories?.Count ?? 0))).Select(index => index.ToString(System.Globalization.CultureInfo.CurrentCulture))];
+        var across = categorySource is not null && levelled is null && _lanes.Handles(definition.Type) ? Cells(workbook, categorySource, visibleOnly).ToList() : null;
         return new ChartData(labels, series)
         {
             OrdinalCategories = categories is null,
-            XValues = categorySource is not null && levelled is null && _lanes.Handles(definition.Type) ? [.. Cells(workbook, categorySource, visibleOnly).Select(cell => cell.Number)] : null,
+            XValues = across is null ? null : [.. across.Select(cell => cell.Number)],
+            XFormatCode = across?.Select(cell => cell.Format).FirstOrDefault(),
         }.WithCategoryLevels(levelled?.Levels ?? definition.CategoryLevels);
     }
 
@@ -252,7 +257,9 @@ internal sealed class SeriesSourceReader(IChartSourceReferences references, ICha
         return string.Join(' ', names);
     }
 
-    private IEnumerable<(string Text, double Number)> Cells(Workbook workbook, string text, bool visibleOnly)
+    private readonly ChartSourceFormats _formats = new();
+
+    private IEnumerable<(string Text, double Number, string? Format)> Cells(Workbook workbook, string text, bool visibleOnly)
     {
         var count = 0;
         foreach (var reference in references.Areas(text))
@@ -265,7 +272,7 @@ internal sealed class SeriesSourceReader(IChartSourceReferences references, ICha
                 if (visibleOnly && (sheet.Layout.IsRowHidden(address.Row) || sheet.Layout.IsColumnHidden(address.Column))) continue;
                 if (++count > MaximumPoints) yield break;
                 var cell = sheet[address];
-                yield return (cells.Text(workbook, cell), cell.Value.Kind == Values.ValueKind.Number ? cell.Value.AsNumber() : double.NaN);
+                yield return (cells.Text(workbook, cell), cell.Value.Kind == Values.ValueKind.Number ? cell.Value.AsNumber() : double.NaN, _formats.Of(workbook, sheet, address));
             }
         }
     }

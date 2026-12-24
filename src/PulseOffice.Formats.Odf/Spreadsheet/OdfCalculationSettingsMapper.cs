@@ -29,30 +29,46 @@ public sealed class OdfCalculationSettingsMapper
         };
     }
 
+    public WorkbookLinkUpdates LinkUpdates(XDocument? settings) => Item(settings, LinkUpdateMode) switch
+    {
+        "0" => WorkbookLinkUpdates.Never,
+        "2" => WorkbookLinkUpdates.Always,
+        _ => WorkbookLinkUpdates.Ask,
+    };
+
     public CalculationSettings WithConfiguration(CalculationSettings calculation, XDocument? settings)
     {
         ArgumentNullException.ThrowIfNull(calculation);
-        string? Item(string name) => settings?.Descendants(Config + "config-item-set")
-            .FirstOrDefault(set => (string?)set.Attribute(Config + "name") == ConfigurationSet)?
-            .Elements(Config + "config-item").FirstOrDefault(item => (string?)item.Attribute(Config + "name") == name)?.Value.Trim();
         return calculation with
         {
-            ManualCalculation = Item(AutoCalculate) == "false",
-            CalculatesBeforeSave = Item(CalculateBeforeSave) != "false",
+            ManualCalculation = Item(settings, AutoCalculate) == "false",
+            CalculatesBeforeSave = Item(settings, CalculateBeforeSave) != "false",
         };
     }
 
-    public IReadOnlyList<XElement> Configuration(CalculationSettings calculation)
+    public IReadOnlyList<XElement> Configuration(CalculationSettings calculation, WorkbookLinkUpdates updates = WorkbookLinkUpdates.Ask)
     {
         ArgumentNullException.ThrowIfNull(calculation);
-        if (!calculation.ManualCalculation && calculation.CalculatesBeforeSave) return [];
-        XElement Item(string name, bool value) => new(Config + "config-item",
-            new XAttribute(Config + "name", name), new XAttribute(Config + "type", "boolean"), Text(value));
-        return [new XElement(Config + "config-item-set", new XAttribute(Config + "name", ConfigurationSet),
-            Item(AutoCalculate, !calculation.ManualCalculation), Item(CalculateBeforeSave, calculation.CalculatesBeforeSave))];
+        XElement Entry(string name, string type, string value) => new(Config + "config-item",
+            new XAttribute(Config + "name", name), new XAttribute(Config + "type", type), value);
+        var entries = new List<XElement>();
+        if (calculation.ManualCalculation || !calculation.CalculatesBeforeSave)
+        {
+            entries.Add(Entry(AutoCalculate, "boolean", Text(!calculation.ManualCalculation)));
+            entries.Add(Entry(CalculateBeforeSave, "boolean", Text(calculation.CalculatesBeforeSave)));
+        }
+        if (updates != WorkbookLinkUpdates.Ask) entries.Add(Entry(LinkUpdateMode, "short", updates == WorkbookLinkUpdates.Never ? "0" : "2"));
+        if (entries.Count == 0) return [];
+        return [new XElement(Config + "config-item-set", new XAttribute(Config + "name", ConfigurationSet), entries)];
     }
 
     private const string ConfigurationSet = "ooo:configuration-settings";
+    private string? Item(XDocument? settings, string name) =>
+        settings?.Root?.Descendants(Config + "config-item-set")
+            .FirstOrDefault(set => (string?)set.Attribute(Config + "name") == ConfigurationSet)?
+            .Elements(Config + "config-item").FirstOrDefault(item => (string?)item.Attribute(Config + "name") == name)?.Value.Trim();
+
+    private const string LinkUpdateMode = "LinkUpdateMode";
     private const string AutoCalculate = "AutoCalculate";
     private const string CalculateBeforeSave = "PulseOfficeCalculateBeforeSave";
     private static readonly XNamespace Config = "urn:oasis:names:tc:opendocument:xmlns:config:1.0";

@@ -89,7 +89,7 @@ public sealed class Round401AnimationModelTests
     [InlineData(TransitionKind.Orbit)]
     public void Three_dimensional_transitions_fall_back_to_valid_smil_pairs(TransitionKind kind)
     {
-        string[] valid = ["miscShapeWipe leftToRight", "miscShapeWipe topToBottom", "clockWipe clockwiseTwelve", "miscShapeWipe cornersOut", "miscShapeWipe cornersIn"];
+        string[] valid = ["miscShapeWipe leftToRight", "miscShapeWipe topToBottom", "miscShapeWipe bottomRight", "clockWipe clockwiseTwelve", "miscShapeWipe cornersOut", "miscShapeWipe cornersIn"];
         foreach (var form in new TransitionFamilies().Find(kind)!.Forms)
             Assert.Contains(string.Join(' ', form.Smil.Split(' ').Take(2)), valid);
     }

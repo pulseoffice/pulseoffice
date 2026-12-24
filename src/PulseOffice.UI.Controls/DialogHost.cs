@@ -614,7 +614,8 @@ public sealed class DialogHost : ContentControl, IDialogService, PulseOffice.UI.
             .Sized(Button.WidthProperty, m => m.ControlHeight)
             .Sized(Button.HeightProperty, m => m.ControlHeight);
 
-        Avalonia.Automation.AutomationProperties.SetName(close, _texts?["prompt.close"] ?? "Close");
+        if (_texts is null) Avalonia.Automation.AutomationProperties.SetName(close, "Close");
+        else new LiveLanguage.LiveTexts(_texts).Name(close, catalog => catalog["prompt.close"]);
         close.Click += (_, _) => Close(null);
 
         _title = title;

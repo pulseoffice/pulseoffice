@@ -8,6 +8,8 @@ public interface IInlineObjectCoverage
     bool Covers(int objectOffset, int from, int to);
 
     IReadOnlyList<string> CoveredBy(TextDocument document, DocumentRange range);
+
+    IReadOnlyList<string> NotesAtEdges(TextDocument document, DocumentRange range);
 }
 
 public sealed class InlineObjectCoverage(IParagraphOrder order) : IInlineObjectCoverage
@@ -28,5 +30,20 @@ public sealed class InlineObjectCoverage(IParagraphOrder order) : IInlineObjectC
                 .Select(mark => mark.ObjectId));
         }
         return covered;
+    }
+
+    public IReadOnlyList<string> NotesAtEdges(TextDocument document, DocumentRange range)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        if (range.IsCollapsed) return [];
+        var notes = new List<string>();
+        foreach (var paragraph in order.Between(document, range.Start, range.End))
+        {
+            var from = paragraph.Id == range.Start.ParagraphId ? range.Start.Offset : 0;
+            var to = paragraph.Id == range.End.ParagraphId ? range.End.Offset : paragraph.Length;
+            if (to <= from && paragraph.Length > 0) continue;
+            notes.AddRange(paragraph.Marks.OfType<NoteMark>().Where(mark => Covers(mark.Offset, from, to) && (mark.Offset == from || mark.Offset == to)).Select(mark => mark.NoteId));
+        }
+        return notes;
     }
 }

@@ -35,6 +35,11 @@ internal sealed class OdfTextBackdrops(OdfShapeStyleReader styles)
         foreach (var attribute in built?.Attributes() ?? [])
             if (Paints(attribute.Name) && (graphic.Attribute(attribute.Name) is null || attribute.Name == Draw + "fill" || attribute.Name == Draw + "stroke"))
                 graphic.SetAttributeValue(attribute.Name, attribute.Value);
+        foreach (var linked in built?.Elements().Where(element => element.Name == OdfComplexColours.Fill || element.Name == OdfComplexColours.Stroke) ?? [])
+        {
+            graphic.Elements(linked.Name).Remove();
+            graphic.Add(new XElement(linked));
+        }
     }
 
     private bool Paints(XName name) =>

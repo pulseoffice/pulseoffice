@@ -13,6 +13,7 @@ public sealed class XlsxShapeStyleMapper
     private readonly DrawingVocabulary _vocabulary = new();
     private readonly DrawingStyleFidelity _fidelity = new();
     private readonly DrawingStyleReader _reader;
+    private readonly BodyLayoutReader _bodies = new();
     private readonly IReadOnlyList<FillBuilder> _fills;
     private readonly IReadOnlyList<EffectBuilder> _effects;
 
@@ -28,6 +29,10 @@ public sealed class XlsxShapeStyleMapper
     }
 
     public ShapeStyle Read(OpenXmlCompositeElement? properties, OpenXmlCompositeElement? body) => _reader.Read(properties, body);
+
+    public ShapeTextStyle BodyLayout(OpenXmlElement? body, ShapeTextStyle style) => _bodies.Read(body, style);
+
+    public void Follow(PulseOffice.Text.Rich.ITextTheme? theme) => _colours.Theme = theme;
 
     public string Arrow(ArrowEnd end) => _vocabulary.Arrows.Token(end);
 
@@ -59,7 +64,7 @@ public sealed class XlsxShapeStyleMapper
             return outline;
         }
 
-        outline.AppendChild(new A.SolidFill(Colour(line.ColorHex, line.Opacity)));
+        outline.AppendChild(new A.SolidFill(_colours.Of(line.ColorHex, line.Opacity, line.Theme)));
 
         if (line.CustomDash is { } custom && line.Dash is not ShapeStrokeStyle.Solid)
         {

@@ -32,6 +32,8 @@ public sealed record SlideLayer(Rect Bounds, Action<DrawingContext> Paint)
     public Color? Fill { get; init; }
 
     public SlideElement? Element { get; init; }
+
+    public Action<DrawingContext, ShapePart>? PaintPart { get; init; }
 }
 
 public readonly record struct SlidePalette(
@@ -39,6 +41,8 @@ public readonly record struct SlidePalette(
     Action<DrawingContext>? Underlay = null, SlideOutputQuality Quality = SlideOutputQuality.Color, SlideElement? Live = null,
     PulseOffice.UI.Controls.Text.Rich.IPaintedTextLines? Painted = null, SlideElement? Overlay = null)
 {
+    public double ShownScale { get; init; } = 1;
+
     public Func<string, IReadOnlyList<PulseOffice.Text.Spelling.WordSpan>>? Found { get; init; }
 
     public IBrush? FoundFill { get; init; }
@@ -73,7 +77,7 @@ public sealed class SlideRenderer : ISlideRenderer
         _media = new MediaElementPainter(objects, _header);
         _backdrops = backdrops;
         _brushes = brushes;
-        _groupEffects = new PulseOffice.Presentations.UI.Rendering.GroupEffectPainter(brushes, new ShapeEffectBounds());
+        _groupEffects = new PulseOffice.Presentations.UI.Rendering.GroupEffectPainter(brushes, new ShapeEffectBounds(), new PulseOffice.Presentations.UI.Rendering.RecordedSilhouette());
         _text = new TextElementPainter(texts, new ListLabels());
         _content = new StandardContentPainters(objects, texts);
         _iteration = new TextIterationReveal();
@@ -106,14 +110,19 @@ public sealed class SlideRenderer : ISlideRenderer
         var layoutBackground = Color.FromUInt32(master.BackgroundOf(theme, slide));
         var background = _backdrops.Background(slide, master, theme);
 
-        var backdrop = _backdrops.For(slide, master, theme);
+        var backdrop = _backdrops.For(slide, master, theme) with { PixelsPerPoint = palette.ShownScale };
         var layers = new List<SlideLayer>
         {
             new(target, context => context.FillRectangle(new SolidColorBrush(background), target)) { Fill = background },
         };
 
-        if (_backdrops.Fill(slide, master) is { } fill && _brushes.Fill(fill, target) is { } brush)
-            layers.Add(new SlideLayer(target, context => context.FillRectangle(brush, target)));
+        var density = scale * PulseOffice.Foundation.Units.Twip.PerPoint;
+        var page = new Rect(0, 0, target.Width / density, target.Height / density);
+        if (_backdrops.Fill(slide, master) is { } fill && _brushes.Fill(fill, page, density * palette.ShownScale) is { } brush)
+            layers.Add(new SlideLayer(target, context =>
+            {
+                using (context.PushTransform(Matrix.CreateScale(density, density) * Matrix.CreateTranslation(target.X, target.Y))) context.FillRectangle(brush, page);
+            }));
         else if (slide.BackgroundImage is { } own && _objects.CanRender(own))
             layers.Add(new SlideLayer(target, context => PaintBackground(context, own, slide.BackgroundLayout, target, scale)));
         else if (slide.Background is null && slide.ShowMasterBackground && master.BackgroundImage is { } inherited && _objects.CanRender(inherited))
@@ -122,31 +131,18 @@ public sealed class SlideRenderer : ISlideRenderer
         if (slide.ShowMasterObjects)
             foreach (var decoration in master.DecorationFor(slide).Select(_tables.Drawn))
                 layers.Add(new SlideLayer(Bounds(decoration, target, scale),
-                    context => PaintElement(context, decoration, target, scale, theme, palette, fields, ElementVisual.Shown, backdrop)) { Element = decoration });
+                    context => PaintElement(context, decoration, target, scale, theme, palette, fields, ElementVisual.Shown, backdrop))
+                {
+                    Element = decoration,
+                    PaintPart = (context, part) => PaintElement(context, decoration, target, scale, theme, palette, fields, ElementVisual.Shown, backdrop with { Part = part }),
+                });
 
         if (palette.Underlay is { } underlay) layers.Add(new SlideLayer(target, underlay));
 
         var shown = slide.InZOrder().Where(element => !element.Hidden).Select(element => palette.Live is { } live && live.Id == element.Id ? live : element).Select(_tables.Drawn).ToList();
-        var groupEffects = _groupEffects.Plan(slide);
-        foreach (var element in shown)
-        {
-            foreach (var plan in groupEffects[element.Id])
-            {
-                var effects = plan.Effects;
-                var members = shown.Where(member => plan.Leaves.Contains(member.Id)).Select(member => (member, visuals?.Invoke(member.Id) ?? ElementVisual.Shown)).ToList();
-                layers.Add(new SlideLayer(target, context =>
-                {
-                    var recording = new DrawingGroup();
-                    using (var recorder = recording.Open())
-                        foreach (var (member, memberVisual) in members)
-                            PaintElement(recorder, member, target, scale, theme, palette, fields, memberVisual, backdrop);
-                    _groupEffects.Paint(context, recording, effects, scale);
-                }));
-            }
-            var visual = visuals?.Invoke(element.Id) ?? ElementVisual.Shown;
-            layers.Add(new SlideLayer(Bounds(element, target, scale),
-                context => PaintElement(context, element, target, scale, theme, palette, fields, visual, backdrop)) { Element = visual.IsIdentity ? element : null });
-        }
+        layers.AddRange(Stack(shown, [.. _groupEffects.Plan(slide).SelectMany(plans => plans).OrderByDescending(plan => plan.Leaves.Count)],
+            new StackScene(target, scale, element => visuals?.Invoke(element.Id) ?? ElementVisual.Shown,
+                (context, element, part) => PaintElement(context, element, target, scale, theme, palette, fields, visuals?.Invoke(element.Id) ?? ElementVisual.Shown, backdrop with { Part = part }))));
 
         if (palette.Overlay is { } overlay)
             layers.Add(new SlideLayer(Bounds(overlay, target, scale),
@@ -155,6 +151,63 @@ public sealed class SlideRenderer : ISlideRenderer
         if (!chrome.IsEmpty) layers.Add(new SlideLayer(target, context => _chrome.Paint(context, chrome, target, theme, layoutBackground)));
 
         return layers;
+    }
+
+    private sealed record StackScene(Rect Target, double Scale, Func<SlideElement, ElementVisual> Visual, Action<DrawingContext, SlideElement, ShapePart> Paint);
+
+    private List<SlideLayer> Stack(IReadOnlyList<SlideElement> elements, IReadOnlyList<GroupEffectPlan> plans, StackScene scene)
+    {
+        var layers = new List<SlideLayer>();
+        var faded = new HashSet<string>(StringComparer.Ordinal);
+        var settled = new HashSet<GroupEffectPlan>(ReferenceEqualityComparer.Instance);
+        foreach (var element in elements)
+        {
+            foreach (var plan in plans.Where(plan => plan.Leaves[0] == element.Id && !settled.Contains(plan)))
+            {
+                if (settled.Contains(plan)) continue;
+                var members = elements.Where(member => plan.Leaves.Contains(member.Id)).ToList();
+                if (plan.Surrounds) layers.Add(new SlideLayer(scene.Target, context => _groupEffects.Paint(context, Recorded(members, scene), plan.Effects, scene.Scale)));
+                if (!plan.Fades) continue;
+
+                var nested = plans.SkipWhile(outer => !ReferenceEquals(outer, plan)).Skip(1).Where(inner => inner.Leaves.All(plan.Leaves.Contains)).ToList();
+                faded.UnionWith(plan.Leaves);
+                settled.Add(plan);
+                settled.UnionWith(nested);
+                layers.Add(Fade(members, Stack(members, nested, scene), plan, scene));
+            }
+            if (!faded.Contains(element.Id))
+                layers.Add(new SlideLayer(Bounds(element, scene.Target, scene.Scale), context => scene.Paint(context, element, ShapePart.Whole))
+                {
+                    Element = scene.Visual(element).IsIdentity ? element : null,
+                    PaintPart = (context, part) => scene.Paint(context, element, part),
+                });
+            foreach (var plan in plans.AsEnumerable().Reverse().Where(plan => plan.Shades && plan.Leaves[^1] == element.Id && !settled.Contains(plan)))
+                layers.Add(Shade([.. elements.Where(member => plan.Leaves.Contains(member.Id))], plan, scene));
+        }
+        return layers;
+    }
+
+    private SlideLayer Fade(IReadOnlyList<SlideElement> members, List<SlideLayer> content, GroupEffectPlan plan, StackScene scene)
+    {
+        if (plan.Shades) content.Add(Shade(members, plan, scene));
+        return new SlideLayer(scene.Target, context =>
+        {
+            var recording = new DrawingGroup();
+            using (var recorder = recording.Open())
+                foreach (var layer in content) layer.Paint(recorder);
+            _groupEffects.PaintFaded(context, Recorded(members, scene), recording, plan.Effects, scene.Scale);
+        });
+    }
+
+    private SlideLayer Shade(IReadOnlyList<SlideElement> members, GroupEffectPlan plan, StackScene scene) =>
+        new(scene.Target, context => _groupEffects.PaintShaded(context, Recorded(members, scene), plan.Effects, scene.Scale));
+
+    private DrawingGroup Recorded(IReadOnlyList<SlideElement> members, StackScene scene)
+    {
+        var recording = new DrawingGroup();
+        using (var recorder = recording.Open())
+            foreach (var member in members) scene.Paint(recorder, member, ShapePart.Whole);
+        return recording;
     }
 
     private readonly PulseOffice.Presentations.UI.Rendering.SlideTableFrames _tables = new();

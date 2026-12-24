@@ -257,6 +257,25 @@ public sealed class NotificationToastHostTests
     }, CancellationToken.None);
 
     [Fact]
+    public Task Round418_a_toast_on_screen_follows_the_language() => Session.Dispatch(() =>
+    {
+        var texts = new TextCatalog(UiLanguage.English);
+        var center = new NotificationCenter(new ManualTime());
+        var host = new NotificationToastHost(center, new IconCatalog(), texts, new RecordingRunner());
+        new Window { Width = 800, Height = 500, Content = host }.Show();
+        center.Post(new Notification(texts["share.saveFirst"], NotificationSeverity.Warning, NotificationRemedies.Save));
+        Dispatcher.UIThread.RunJobs();
+
+        texts.Use(UiLanguage.French);
+        Dispatcher.UIThread.RunJobs();
+
+        var toast = Assert.Single(host.Toasts);
+        Assert.Contains(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(toast).OfType<TextBlock>(), block => block.Text == texts["share.saveFirst"]);
+        Assert.Equal(NotificationRemedies.Save.LabelIn(texts), Assert.IsType<TextBlock>(toast.ActionButton!.Content).Text);
+        Assert.Equal(texts["notification.close"], Avalonia.Automation.AutomationProperties.GetName(toast.CloseButton));
+    }, CancellationToken.None);
+
+    [Fact]
     public Task IlPulsanteDAzioneEsegueEChiude() => Session.Dispatch(() =>
     {
         var (center, host, runner) = Open();

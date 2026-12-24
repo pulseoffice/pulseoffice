@@ -206,10 +206,17 @@ public sealed class OdsSpreadsheetWriter(bool template, SignatureLineImage signa
         var protections = workbook.Sheets.Count(sheet => sheet.Protection.IsEnabled
             && extensionPermissions.Any(permission => permission(sheet.Protection)));
         if (protections > 0)
-            losses.Add(Diagnostic.Info("ODF026", $"{protections} protected sheets allow editing objects, formatting cells, columns or rows, inserting hyperlinks, sorting, using pivot tables or editing scenarios: ODF has none of these exceptions, so they are kept in a PulseOffice extension other applications ignore, and there the sheet forbids them.").With(protections));
+            losses.Add(Diagnostic.Info("ODF026", $"{protections} protected sheets give one or more of these permissions: editing objects, formatting cells, columns or rows, inserting hyperlinks, sorting, using pivot tables or editing scenarios. ODF has none of them, so they are kept in a PulseOffice extension other applications ignore, and there the sheet forbids them.").With(protections));
 
         if (workbook.Protection.Windows)
             losses.Add(Diagnostic.Info("ODF288", "The workbook windows are protected: ODF has no window protection, so it is kept in a PulseOffice extension other applications ignore.").With(1));
+
+        var leftOut = workbook.Sheets.SelectMany(sheet => sheet.Objects).Select(placed => placed.Content).OfType<Charts.ChartDefinition>().Sum(chart => chart.LeftOutSeries);
+        if (leftOut > 0) losses.Add(Diagnostic.Warning("ODF290", $"{leftOut} chart series could not be read: their chart type (pie, radar, stock or 3-D) cannot be combined with the others, so they are not in the saved file.").With(leftOut));
+
+        var mixedCharts = workbook.Sheets.SelectMany(sheet => sheet.Objects).Select(placed => placed.Content).OfType<Charts.ChartDefinition>()
+            .Count(chart => chart.SeriesTypes is { } types && Enumerable.Range(0, types.Count).Any(index => chart.IsScatterSeries(index, types.Count)));
+        if (mixedCharts > 0) losses.Add(Diagnostic.Info("ODF291", $"{mixedCharts} charts combine columns, lines or areas with XY points: ODF has no such combination, so it is kept in a PulseOffice extension and other applications draw the points as a line over the categories.").With(mixedCharts));
 
         var allowedRanges = workbook.Sheets.Sum(sheet => sheet.Protection.AllowedRanges.Count);
         if (allowedRanges > 0)

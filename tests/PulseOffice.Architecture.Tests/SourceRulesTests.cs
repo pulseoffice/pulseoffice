@@ -9,8 +9,6 @@ namespace PulseOffice.Architecture.Tests;
 
 public sealed class SourceRulesTests
 {
-    private static readonly Lazy<IReadOnlyList<(string Path, SyntaxNode Root)>> Parsed = new(ParseAll);
-
     private readonly Regex italian = new(
         "[àèéìòù]|\\b(non(?=\\s)|il|della|delle|degli|nel|nella|per|con|questo|questa|errore|impossibile|salvato|aperto|chiuso|file non)\\b",
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
@@ -24,7 +22,7 @@ public sealed class SourceRulesTests
     [Fact]
     public void Nessun_commento_nel_codice()
     {
-        var found = Parsed.Value
+        var found = ParsedSources.All
             .SelectMany(file => file.Root.DescendantTrivia()
                 .Where(trivia => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
                     || trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
@@ -48,7 +46,7 @@ public sealed class SourceRulesTests
     [Fact]
     public void Nessuna_compilazione_condizionale()
     {
-        var found = Parsed.Value
+        var found = ParsedSources.All
             .SelectMany(file => file.Root.DescendantTrivia()
                 .Where(trivia => trivia.IsKind(SyntaxKind.IfDirectiveTrivia) || trivia.IsKind(SyntaxKind.ElifDirectiveTrivia))
                 .Select(trivia => Where(file.Path, trivia.GetLocation())))
@@ -60,12 +58,12 @@ public sealed class SourceRulesTests
     [Fact]
     public void Nessuno_stato_statico_modificabile()
     {
-        var fields = Parsed.Value.SelectMany(file => file.Root.DescendantNodes().OfType<FieldDeclarationSyntax>()
+        var fields = ParsedSources.All.SelectMany(file => file.Root.DescendantNodes().OfType<FieldDeclarationSyntax>()
             .Where(field => field.Modifiers.Any(SyntaxKind.StaticKeyword)
                 && !field.Modifiers.Any(SyntaxKind.ReadOnlyKeyword)
                 && !field.Modifiers.Any(SyntaxKind.ConstKeyword))
             .Select(field => Where(file.Path, field.GetLocation())));
-        var properties = Parsed.Value.SelectMany(file => file.Root.DescendantNodes().OfType<PropertyDeclarationSyntax>()
+        var properties = ParsedSources.All.SelectMany(file => file.Root.DescendantNodes().OfType<PropertyDeclarationSyntax>()
             .Where(property => property.Modifiers.Any(SyntaxKind.StaticKeyword)
                 && property.AccessorList?.Accessors.Any(accessor => accessor.IsKind(SyntaxKind.SetAccessorDeclaration)) == true)
             .Select(property => Where(file.Path, property.GetLocation())));
@@ -76,7 +74,7 @@ public sealed class SourceRulesTests
     [Fact]
     public void I_servizi_dietro_interfaccia_si_iniettano_invece_di_costruirli_nei_campi()
     {
-        var found = Parsed.Value
+        var found = ParsedSources.All
             .SelectMany(file => file.Root.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Where(field => !field.Modifiers.Any(SyntaxKind.StaticKeyword)
                     && ServiceInterface().IsMatch(field.Declaration.Type.ToString())
@@ -94,7 +92,7 @@ public sealed class SourceRulesTests
     public void Operating_system_checks_live_only_in_the_platform_projects()
     {
         var platform = Path.Combine(Sources().FullName, "PulseOffice.Platform");
-        var found = Parsed.Value
+        var found = ParsedSources.All
             .Where(file => !file.Path.StartsWith(platform, StringComparison.Ordinal))
             .SelectMany(file => file.Root.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                 .Where(access => access.Expression.ToString() is var target
@@ -110,7 +108,7 @@ public sealed class SourceRulesTests
     [Fact]
     public void Processes_started_without_the_shell_hide_their_console_window()
     {
-        var found = Parsed.Value
+        var found = ParsedSources.All
             .SelectMany(file => file.Root.DescendantNodes().OfType<ObjectCreationExpressionSyntax>()
                 .Where(creation => creation.Type.ToString().EndsWith("ProcessStartInfo", StringComparison.Ordinal))
                 .Where(creation => Assigned(creation, "UseShellExecute") == "false" && Assigned(creation, "CreateNoWindow") != "true")
@@ -130,7 +128,7 @@ public sealed class SourceRulesTests
     public void I_messaggi_di_log_sono_in_inglese_e_senza_dati_sensibili()
     {
         var found = new List<string>();
-        foreach (var (path, root) in Parsed.Value)
+        foreach (var (_, path, root) in ParsedSources.All)
         {
             foreach (var call in root.DescendantNodes().OfType<InvocationExpressionSyntax>())
             {
@@ -199,12 +197,6 @@ public sealed class SourceRulesTests
     private static bool IsGenerated(string path) =>
         path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
         || path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal);
-
-    private static IReadOnlyList<(string Path, SyntaxNode Root)> ParseAll() =>
-        [.. Sources().EnumerateFiles("*.cs", SearchOption.AllDirectories)
-            .Where(file => !IsGenerated(file.FullName))
-            .AsParallel()
-            .Select(file => (file.FullName, CSharpSyntaxTree.ParseText(File.ReadAllText(file.FullName), new CSharpParseOptions(LanguageVersion.Preview)).GetRoot()))];
 
     private static DirectoryInfo Sources()
     {

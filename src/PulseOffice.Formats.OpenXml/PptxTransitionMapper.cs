@@ -178,9 +178,12 @@ public sealed class PptxTransitionMapper
     private string? NativeXml(SlideTransition transition) => transition.CurrentNative switch
     {
         { Format: NativeTransition.Ooxml } native => native.Payload,
-        { Format: NativeTransition.Odf } native => _natives.OoxmlFor(native.Payload),
+        { Format: NativeTransition.Odf } native => _natives.OoxmlFor(native.Payload) ?? ThroughColour(native.Payload),
         _ => null,
     };
+
+    private string? ThroughColour(string payload) =>
+        payload.Contains(" fadeOverColor fadeColor=", StringComparison.Ordinal) ? _natives.OoxmlFor($"{payload[..payload.IndexOf(" fadeColor=", StringComparison.Ordinal)]} fadeColor={SmilTransition.Black}") : null;
 
     private string StandardXml(SlideTransition transition)
     {
@@ -219,7 +222,7 @@ public sealed class PptxTransitionMapper
     private Dictionary<string, string> Attributes(XElement element, string qualified)
     {
         var values = element.Attributes().Where(attribute => !attribute.IsNamespaceDeclaration && attribute.Name.Namespace == XNamespace.None)
-            .ToDictionary(attribute => attribute.Name.LocalName, attribute => attribute.Value, StringComparer.Ordinal);
+            .ToDictionary(attribute => attribute.Name.LocalName, attribute => attribute.Value is "true" ? "1" : attribute.Value is "false" ? "0" : attribute.Value, StringComparer.Ordinal);
         foreach (var (_, name, value) in _defaults.Where(entry => entry.Element == qualified))
             values.TryAdd(name, value);
         return values;

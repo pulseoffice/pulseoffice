@@ -10,6 +10,10 @@ internal sealed class DrawingColourReader
     public string? Hex(A.RgbColorModelHex? colour) =>
         colour?.Val?.Value is { Length: 6 } value ? "#" + value.ToUpperInvariant() : null;
 
+    private readonly DrawingML.DrawingThemeMarks _marks = new();
+
+    public ThemeColourLink? Theme(OpenXmlElement? colour) => _marks.Read(colour, HexOf(colour));
+
     public double Alpha(A.Alpha? alpha) => alpha?.Val?.Value is { } value ? Math.Clamp(value / 100000.0, 0, 1) : 1;
 
     public OpenXmlElement? Colour(OpenXmlElement container) =>
@@ -56,7 +60,7 @@ internal sealed class GradientFillReader : FillKindReader
         var colours = context.Colours;
         var read = gradient.Descendants<A.GradientStop>()
             .Select(stop => (Stop: stop, Colour: colours.Colour(stop)))
-            .Select(pair => new GradientStop(colours.HexOf(pair.Colour) ?? "#FFFFFF", (pair.Stop.Position?.Value ?? 0) / 100000.0, colours.AlphaOf(pair.Colour)))
+            .Select(pair => new GradientStop(colours.HexOf(pair.Colour) ?? "#FFFFFF", (pair.Stop.Position?.Value ?? 0) / 100000.0, colours.AlphaOf(pair.Colour)) { Theme = colours.Theme(pair.Colour) })
             .ToList();
         var shared = read.Count > 0 && read.All(stop => Math.Abs(stop.Opacity - read[0].Opacity) < 0.0005) ? read[0].Opacity : 1;
         var stops = read.Select(stop => stop with { Opacity = shared < 1 ? 1 : stop.Opacity }).ToList();
@@ -154,6 +158,7 @@ internal sealed class SolidFillReader : FillKindReader
         return ShapeFill.Default with
         {
             ColorHex = context.Colours.Hex(colour) ?? ShapeFill.Default.ColorHex,
+            Theme = context.Colours.Theme(colour),
             Opacity = context.Colours.Alpha(colour?.GetFirstChild<A.Alpha>()),
         };
     }
@@ -183,6 +188,7 @@ internal sealed class LinePartReader : DrawingPartReader
             Line = ShapeLine.Default with
             {
                 ColorHex = context.Colours.Hex(solid) ?? ShapeLine.Default.ColorHex,
+                Theme = context.Colours.Theme(solid),
                 Opacity = context.Colours.Alpha(solid?.GetFirstChild<A.Alpha>()),
                 Width = outline.Width?.Value is { } width ? new Emu(width).ToTwips() : ShapeLine.Default.Width,
                 Dash = Custom(outline) is { } custom ? custom.NearestPreset() : vocabulary.Dashes.Value(outline.GetFirstChild<A.PresetDash>()?.Val?.InnerText),
@@ -348,12 +354,35 @@ internal sealed class ExtrusionPartReader : DrawingPartReader
             : style;
 }
 
+internal sealed class BodyLayoutReader
+{
+    private readonly DrawingML.DrawingTextLayouts _layouts = new();
+
+    public ShapeTextStyle Read(OpenXmlElement? body, ShapeTextStyle fallback) => fallback with
+    {
+        Wrap = Attribute(body, "wrap") != "none",
+        Autofit = Autofit(body),
+        RotationDegrees = _layouts.Rotation(body) ?? 0,
+        Layout = _layouts.Read(body) ?? fallback.Layout,
+    };
+
+    private string? Attribute(OpenXmlElement? body, string name) => body?.GetAttributes().FirstOrDefault(attribute => attribute.LocalName == name).Value;
+
+    private PulseOffice.Text.Rich.TextAutofit Autofit(OpenXmlElement? body) =>
+        body?.ChildElements.Select(child => child.LocalName).FirstOrDefault(name => name is "normAutofit" or "spAutoFit") switch
+        {
+            "normAutofit" => PulseOffice.Text.Rich.TextAutofit.ShrinkText,
+            "spAutoFit" => PulseOffice.Text.Rich.TextAutofit.ResizeShape,
+            _ => PulseOffice.Text.Rich.TextAutofit.None,
+        };
+}
+
 internal sealed class TextPartReader : DrawingPartReader
 {
     private const long DefaultInset = 91440;
     private const string DefaultInk = "#000000";
 
-    private readonly DrawingML.DrawingTextLayouts _layouts = new();
+    private readonly BodyLayoutReader _bodies = new();
     private readonly DrawingThemeFonts _fonts = new();
     private readonly AutomaticInkMarker _automatic = new();
 
@@ -372,7 +401,7 @@ internal sealed class TextPartReader : DrawingPartReader
 
         return style with
         {
-            Text = fallback with
+            Text = _bodies.Read(properties, fallback) with
             {
                 Family = _fonts.Resolve(typeface, context.Properties, reference) ?? fallback.Family,
                 Size = (run?.FontSize?.Value ?? 1100) / 100.0,
@@ -382,11 +411,7 @@ internal sealed class TextPartReader : DrawingPartReader
                 Language = run?.Language?.Value is { Length: > 0 } language ? language : null,
                 ColorHex = context.Colours.Hex(run?.GetFirstChild<A.SolidFill>()?.GetFirstChild<A.RgbColorModelHex>()) ?? referenced ?? (styled || _automatic.Carries(run) ? fallback.ColorHex : DefaultInk),
                 AutomaticColor = run?.GetFirstChild<A.SolidFill>() is null && (_automatic.Carries(run) || referenced is null && styled),
-                Wrap = properties?.Wrap?.InnerText != "none",
                 Inset = new Emu(properties?.LeftInset?.Value ?? DefaultInset).ToTwips(),
-                Autofit = Autofit(properties),
-                RotationDegrees = (properties?.Rotation?.Value ?? 0) / 60000.0,
-                Layout = _layouts.Read(properties) ?? fallback.Layout,
                 Vertical = properties?.Anchor?.InnerText is { } anchor ? context.Vocabulary.Anchors.Value(anchor) : TextVerticalPlacement.Top,
                 Horizontal = paragraph?.GetFirstChild<A.ParagraphProperties>()?.Alignment?.InnerText is { } alignment
                     ? context.Vocabulary.Alignments.Value(alignment)
@@ -394,14 +419,6 @@ internal sealed class TextPartReader : DrawingPartReader
             },
         };
     }
-
-    private PulseOffice.Text.Rich.TextAutofit Autofit(OpenXmlElement? properties) =>
-        properties?.ChildElements.Select(child => child.LocalName).FirstOrDefault(name => name is "normAutofit" or "spAutoFit") switch
-        {
-            "normAutofit" => PulseOffice.Text.Rich.TextAutofit.ShrinkText,
-            "spAutoFit" => PulseOffice.Text.Rich.TextAutofit.ResizeShape,
-            _ => PulseOffice.Text.Rich.TextAutofit.None,
-        };
 }
 
 internal sealed class DrawingStyleReader(DrawingVocabulary vocabulary)

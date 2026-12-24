@@ -92,9 +92,12 @@ internal sealed class WorkbookSeriesSource(ChartData data, ChartDefinition defin
 
     public OpenXmlElement Categories(ChartData chartData) => _levels.Referenced(Reference(1, Last, 0), chartData);
 
-    public OpenXmlElement Values(int index, IReadOnlyList<double> values)
+    public OpenXmlElement Across(int index, IReadOnlyList<double> values) => new LiteralSeriesSource().Across(index, values);
+
+    public OpenXmlElement Values(int index, ChartSeries series)
     {
-        var cache = new C.NumberingCache(new C.FormatCode("General"), new C.PointCount { Val = (uint)values.Count });
+        var values = series.Values;
+        var cache = new C.NumberingCache(new C.FormatCode(series.FormatCode ?? "General"), new C.PointCount { Val = (uint)values.Count });
         for (var i = 0; i < values.Count; i++)
             if (double.IsFinite(values[i]))
                 cache.AppendChild(new C.NumericPoint(new C.NumericValue(values[i].ToString(CultureInfo.InvariantCulture))) { Index = (uint)i });

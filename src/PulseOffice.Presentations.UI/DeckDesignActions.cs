@@ -6,7 +6,7 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
-public sealed class DeckDesignActions(Presentation deck, ITextCatalog texts, DeckActionRecorder recorder, IGraphicStyleRelinker relinker)
+public sealed class DeckDesignActions(Presentation deck, ITextCatalog texts, DeckActionRecorder recorder, IGraphicStyleRelinker relinker, IThemeColourFollower follower)
 {
     public SlideMaster Master => deck.Master;
 
@@ -14,10 +14,33 @@ public sealed class DeckDesignActions(Presentation deck, ITextCatalog texts, Dec
     {
         var beforeTheme = deck.Theme;
         var beforeMaster = deck.Master;
+        var followed = new ThemeFollowing(deck, follower);
 
         Do(texts["deck.action.theme"],
-            () => { deck.Theme = theme; deck.Master = master; deck.Raise(); },
-            () => { deck.Theme = beforeTheme; deck.Master = beforeMaster; deck.Raise(); });
+            () => { deck.Theme = theme; deck.Master = master; followed.Redo(deck.Slides); deck.Raise(); },
+            () => { deck.Theme = beforeTheme; deck.Master = beforeMaster; followed.Undo(); deck.Raise(); });
+    }
+
+    private sealed class ThemeFollowing(Presentation deck, IThemeColourFollower follower)
+    {
+        private readonly List<(Slide Slide, SlideElement Element)> _before = [];
+
+        public void Redo(IEnumerable<Slide> slides)
+        {
+            _before.Clear();
+            foreach (var slide in slides)
+                foreach (var element in slide.Elements.ToList())
+                    if (follower.Recoloured(element, deck.ThemeOf(slide)) is var recoloured && !ReferenceEquals(recoloured, element))
+                    {
+                        _before.Add((slide, element));
+                        slide.Replace(recoloured);
+                    }
+        }
+
+        public void Undo()
+        {
+            foreach (var (slide, element) in _before) slide.Replace(element);
+        }
     }
 
     public void SetMasterBackground(ColorRole background) =>
@@ -163,9 +186,10 @@ public sealed class DeckDesignActions(Presentation deck, ITextCatalog texts, Dec
         var target = primary ? null : master.Id;
         if (before.All(entry => entry.MasterId == target)) return;
 
+        var followed = new ThemeFollowing(deck, follower);
         Do(texts["deck.action.assignMaster"],
-            () => { foreach (var slide in targets) slide.MasterId = target; deck.Raise(); },
-            () => { foreach (var (slide, id) in before) slide.MasterId = id; deck.Raise(); });
+            () => { foreach (var slide in targets) slide.MasterId = target; followed.Redo(targets); deck.Raise(); },
+            () => { foreach (var (slide, id) in before) slide.MasterId = id; followed.Undo(); deck.Raise(); });
     }
 
     public void ReplaceMaster(SlideMaster master)

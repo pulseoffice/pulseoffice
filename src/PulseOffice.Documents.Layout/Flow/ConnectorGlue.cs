@@ -24,7 +24,7 @@ public sealed class ConnectorGlue(IConnectorFramer framer) : IConnectorGlue
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(layout);
         if (page < 0 || page >= layout.Pages.Count) return null;
-        return layout.Pages[page].Objects
+        return layout.Pages[page].AllObjects
             .Where(box => box.Bounds.X <= x && x <= box.Bounds.X + box.Bounds.Width && box.Bounds.Y <= y && y <= box.Bounds.Y + box.Bounds.Height)
             .Where(box => document.Objects.Find(box.ObjectId) is { } item && Gluable(item))
             .OrderByDescending(box => document.Objects.Find(box.ObjectId)!.ZOrder)
@@ -37,15 +37,17 @@ public sealed class ConnectorGlue(IConnectorFramer framer) : IConnectorGlue
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(layout);
         var settled = false;
+        var routed = new HashSet<string>(StringComparer.Ordinal);
         foreach (var page in layout.Pages)
         {
-            var boxes = page.Objects.GroupBy(box => box.ObjectId, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+            var boxes = page.AllObjects.GroupBy(box => box.ObjectId, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
             foreach (var box in boxes.Values)
             {
                 if (document.Objects.Find(box.ObjectId) is not { Content: EmbeddedContent { Value: ConnectorObject connector } content } item
                     || !(connector.Start.IsAttached || connector.End.IsAttached)
                     || item.Anchor is AsCharacterAnchor
-                    || item.Placement is not { HorizontalAlign: ObjectAlignment.None, VerticalAlign: ObjectAlignment.None }) continue;
+                    || item.Placement is not { HorizontalAlign: ObjectAlignment.None, VerticalAlign: ObjectAlignment.None }
+                    || !routed.Add(box.ObjectId)) continue;
                 var ends = _ends.Of(connector.Path).ToList();
                 if (ends.Count == 0) continue;
                 var from = End(connector.Start, boxes, box, ends[0]);

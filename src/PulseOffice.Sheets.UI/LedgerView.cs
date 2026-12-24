@@ -28,15 +28,16 @@ using PulseOffice.UI.Controls.Drawing;
 
 namespace PulseOffice.Sheets.UI;
 
-public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRelease, IShellViewOptions, IPendingEditsOwner, PulseOffice.UI.Controls.Services.IDocumentFocusTarget, PulseOffice.UI.Controls.Services.IDropPointTarget, PulseOffice.UI.Controls.Navigation.IDocumentRegions, PulseOffice.Shell.IActiveContextClaim
+public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRelease, IShellViewOptions, IPendingEditsOwner, ISavePreparation, PulseOffice.UI.Controls.Services.IDocumentFocusTarget, PulseOffice.UI.Controls.Services.IDropPointTarget, PulseOffice.UI.Controls.Navigation.IDocumentRegions, PulseOffice.Shell.IActiveContextClaim
 {
     public void CommitPendingEdits() => CommitEntry();
+
+    public void PrepareSave() => _engine.RecalculateBeforeSave();
 
     private bool CommitEntry()
     {
         var settled = _editing.CommitEditor();
-        _editing.CommitFormulaBar();
-        return settled;
+        return _editing.CommitFormulaBar() && settled;
     }
 
     private readonly Workbook _workbook;
@@ -126,25 +127,13 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         init => _segments.Aggregates = value;
     }
 
-    public ICellEnterMove EnterMove
-    {
-        get => _grid.EnterMove;
-        init => _grid.EnterMove = value;
-    }
+    public ICellEnterMove EnterMove { get => _grid.EnterMove; init => _grid.EnterMove = value; }
 
     public bool GoToPlace(string place) => _editing.GoToPlace(place);
 
-    public INameBoxResolver NameBox
-    {
-        get => _editing.Resolver;
-        init => _editing.Resolver = value;
-    }
+    public INameBoxResolver NameBox { get => _editing.Resolver; init => _editing.Resolver = value; }
 
-    public INameBoxDefinition? NameDefinition
-    {
-        get => _editing.NameDefinition;
-        init => _editing.NameDefinition = value;
-    }
+    public INameBoxDefinition? NameDefinition { get => _editing.NameDefinition; init => _editing.NameDefinition = value; }
 
     public Engine.Operations.IReferenceCycler References
     {
@@ -311,12 +300,12 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
         _sheetTabs = new SheetTabStrip()
         {
-            ListName = _texts["a11y.sheetTabs"],
             VerticalAlignment = VerticalAlignment.Bottom,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             IsVisible = _workbook.ShowSheetTabs,
         }.Sized(SheetTabStrip.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
 
+        new PulseOffice.UI.Controls.LiveLanguage.LiveTexts(_texts).Follow(_sheetTabs, () => _sheetTabs.ListName = _texts["a11y.sheetTabs"]);
         _tabSurface = new SheetTabSurface(_sheetTabs, new PulseOffice.UI.Controls.Tabs.TabOverlays());
         _sheetTabs.SheetChosen += (_, index) => SelectSheet(index);
         _sheetTabs.RenameRequested += (_, index) =>
@@ -360,8 +349,8 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         {
             _fillOptions.Hide();
             if (_editing.TryPoint(_selection.Range)) return;
-            if (_editing.IsEditing) _editing.CommitEditor();
-            _editing.CommitFormulaBar();
+            CommitEntry();
+            if (_editing.IsEditing) return;
             OnSelectionChanged();
             PublishSelectionContext();
             _sheetContext.NotifySelectionChanged(this);
@@ -671,8 +660,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     {
         ArgumentNullException.ThrowIfNull(sink);
 
-        if (_editing.IsEditing) _editing.CommitEditor();
-        _editing.CommitFormulaBar();
+        CommitEntry();
 
         _referencePick = sink;
         _grid.SelectObject(null);
@@ -778,8 +766,12 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         var pointing = index != _grid.SheetIndex && _editing.KeepEntryAcrossSheets();
         if (!pointing)
         {
-            _editing.CommitEditor();
-            _editing.CommitFormulaBar();
+            CommitEntry();
+            if (_editing.IsEditing)
+            {
+                _sheetTabs.Show(_workbook.Sheets, _grid.SheetIndex);
+                return;
+            }
         }
 
         _fillOptions.Hide();
@@ -800,7 +792,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     {
         if (retry.Target.SheetIndex >= _workbook.Sheets.Count) return;
         if (_grid.SheetIndex != retry.Target.SheetIndex) SelectSheet(retry.Target.SheetIndex);
-        _selection.MoveTo(retry.Target.Address);
+        if (_selection.Active != retry.Target.Address) _selection.MoveTo(retry.Target.Address);
         _editing.BeginEdit(retry.Text);
     }
 

@@ -239,7 +239,8 @@ public sealed class CommandRegistry(ITextCatalog texts, IDefaultGestureChoice? g
 
     public IReadOnlyList<CommandNode> BuildContextMenu(CommandContext ctx, string root) =>
         BuildTree(
-            Applicable(ctx, CommandSurface.ContextMenu)
+            OnSurface(CommandSurface.ContextMenu)
+                .Where(command => command.IsEnabled(ctx) || (command.IsPresent(ctx) && command.GreyedInContextWhen?.Invoke(ctx) == true))
                 .Where(command => PathIn(command, root) is not null),
             command => PathIn(command, root), "context", ctx.Module);
 

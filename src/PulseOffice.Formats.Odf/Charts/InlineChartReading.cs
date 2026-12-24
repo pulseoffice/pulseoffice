@@ -53,7 +53,13 @@ internal sealed class InlineChartDocumentReader(OdfChartVocabulary vocabulary, I
         var data = new ChartData(
             [.. rows.Select(row => LabelAt(row, leaf))],
             [.. series.Select((column, index) => new ChartSeries(column < header.Count && Paragraphs.Read(header[column]) is { Length: > 0 } name ? name : $"Serie {index + 1}",
-                [.. rows.Select(row => NumberAt(row, column))]))])
+                [.. rows.Select(row => NumberAt(row, column))])
+            {
+                FormatCode = Own(plot, index, "source-format"),
+                Across = Own(plot, index, "across-values") is { } places
+                    ? [.. places.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(rows.Count).Select(text => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var place) ? place : double.NaN)]
+                    : null,
+            })])
         {
             HiddenColumns = hidden.Count == 0 ? null : [.. hidden.Select(column => new ChartHiddenColumn(map[column], [.. rows.Select(row => NumberAt(row, column))]))],
             XValues = across is { } x ? [.. rows.Select(row => NumberAt(row, x))] : null,
@@ -61,6 +67,9 @@ internal sealed class InlineChartDocumentReader(OdfChartVocabulary vocabulary, I
         data = data.WithCategoryLevels(levels.Count == 0 ? null : [.. levels.Select(column => (IReadOnlyList<string>)rows.Select(row => LabelAt(row, column)).ToList())]);
         return _errors.Refresh(_errors.Remap(common with { InlineData = data }, map));
     }
+
+    private string? Own(XElement plot, int series, string name) =>
+        (string?)plot.Elements(Chart + "series").ElementAtOrDefault(series)?.Attribute(PulseChart + name) is { Length: > 0 } text ? text : null;
 
     private List<List<XElement>> Rows(XElement table)
     {

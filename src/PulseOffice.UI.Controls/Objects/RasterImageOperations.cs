@@ -72,7 +72,7 @@ public sealed class RasterImageOperations(
             status.Report(texts["status.image.notCompressed"], NotificationSeverity.Warning);
             return null;
         }
-        status.Report(texts.Format("status.image.compressed", result.BytesBefore / 1024, result.BytesAfter / 1024), NotificationSeverity.Success);
+        status.Report(texts.Format("status.image.compressed", Kilobytes.Of(result.BytesBefore), Kilobytes.Of(result.BytesAfter)), NotificationSeverity.Success);
         return result.Image;
     }
 

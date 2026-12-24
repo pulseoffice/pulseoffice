@@ -6,9 +6,12 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.DataDialogs;
 
-public enum WorkbookLinkAction { Update, UpdateAll, ChangeSource, Break }
+public enum WorkbookLinkAction { Update, UpdateAll, ChangeSource, Break, KeepUpdates }
 
-public sealed record WorkbookLinkChoice(WorkbookLinkAction Action, string Target, string? Replacement = null);
+public sealed record WorkbookLinkChoice(WorkbookLinkAction Action, string Target, string? Replacement = null)
+{
+    public WorkbookLinkUpdates Updates { get; init; }
+}
 
 public sealed class WorkbookLinksView : LedgerDialogView
 {
@@ -16,17 +19,27 @@ public sealed class WorkbookLinksView : LedgerDialogView
     private readonly Func<ExternalBookUse, string>? _state;
     private WorkbookLinkChoice? _choice;
 
-    public WorkbookLinksView(LedgerDialogKit kit, IReadOnlyList<ExternalBookUse> uses, Func<CancellationToken, Task<string?>>? browse = null, Func<ExternalBookUse, string>? state = null)
+    public WorkbookLinksView(LedgerDialogKit kit, IReadOnlyList<ExternalBookUse> uses, Func<CancellationToken, Task<string?>>? browse = null, Func<ExternalBookUse, string>? state = null,
+        WorkbookLinkUpdates updates = WorkbookLinkUpdates.Ask)
         : base(kit, "workbookLinks.explanation")
     {
         _uses = uses ?? throw new ArgumentNullException(nameof(uses));
         _state = state;
+        Updates = new ComboBox
+        {
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            ItemsSource = Enum.GetValues<WorkbookLinkUpdates>().Select(choice => kit["workbookLinks.updates." + choice.ToString().ToLowerInvariant()]).ToList(),
+            SelectedIndex = (int)updates,
+        };
+        KeepButton = new Button { Content = kit["workbookLinks.updates.keep"], IsEnabled = false };
+        KeepButton.Click += (_, _) => Complete(_choice = Chosen(WorkbookLinkAction.KeepUpdates, string.Empty));
+        Updates.SelectionChanged += (_, _) => KeepButton.IsEnabled = Updates.SelectedIndex != (int)updates;
         List = new ListBox { MaxHeight = 200, ItemsSource = uses.Select(Describe).ToList(), SelectedIndex = uses.Count > 0 ? 0 : -1 };
         Source = new TextBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         ChangeButton = new Button { Content = kit["workbookLinks.changeSource"] };
         BreakButton = new Button { Content = kit["workbookLinks.break"] };
         UpdateAllButton = new Button { Content = kit["workbookLinks.updateAll"], IsEnabled = uses.Count > 0 };
-        UpdateAllButton.Click += (_, _) => Complete(_choice = new WorkbookLinkChoice(WorkbookLinkAction.UpdateAll, string.Empty));
+        UpdateAllButton.Click += (_, _) => Complete(_choice = Chosen(WorkbookLinkAction.UpdateAll, string.Empty));
         BrowseButton = new Button { Content = kit["workbookLinks.browse"], IsVisible = browse is not null };
         BrowseButton.Click += async (_, _) =>
         {
@@ -40,6 +53,9 @@ public sealed class WorkbookLinksView : LedgerDialogView
         var links = Layout.AddSection(kit["workbookLinks.section.links"]);
         links.Add(null, uses.Count == 0 ? kit.Note(kit["workbookLinks.none"]) : List, DialogRowKind.Wide);
         links.Add(null, UpdateAllButton, DialogRowKind.Indented);
+        var opening = Layout.AddSection(kit["workbookLinks.section.opening"]);
+        opening.Add(kit["workbookLinks.updates"], Updates);
+        opening.Add(null, KeepButton, DialogRowKind.Indented);
         var source = Layout.AddSection(kit["workbookLinks.section.source"]);
         var origin = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         origin.Children.Add(Source);
@@ -66,15 +82,22 @@ public sealed class WorkbookLinksView : LedgerDialogView
 
     public Button UpdateAllButton { get; }
 
+    public ComboBox Updates { get; }
+
+    public Button KeepButton { get; }
+
+    private WorkbookLinkChoice Chosen(WorkbookLinkAction action, string target, string? replacement = null) =>
+        new(action, target, replacement) { Updates = (WorkbookLinkUpdates)Math.Max(Updates.SelectedIndex, 0) };
+
     private string? Selected => List.SelectedIndex is var index and >= 0 && index < _uses.Count ? _uses[index].Target : null;
 
-    protected override object? Result() => _choice ?? (Selected is { } target ? new WorkbookLinkChoice(WorkbookLinkAction.Update, target) : null);
+    protected override object? Result() => _choice ?? (Selected is { } target ? Chosen(WorkbookLinkAction.Update, target) : null);
 
     private void Choose(WorkbookLinkAction action)
     {
         if (Selected is not { } target) return;
         if (action == WorkbookLinkAction.ChangeSource && Source.Text?.Trim() is not { Length: > 0 }) return;
-        _choice = new WorkbookLinkChoice(action, target, action == WorkbookLinkAction.ChangeSource ? Source.Text!.Trim() : null);
+        _choice = Chosen(action, target, action == WorkbookLinkAction.ChangeSource ? Source.Text!.Trim() : null);
         Complete(_choice);
     }
 

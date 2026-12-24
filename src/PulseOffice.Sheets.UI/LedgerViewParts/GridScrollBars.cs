@@ -1,5 +1,4 @@
 using Avalonia;
-using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
@@ -30,8 +29,11 @@ internal sealed class GridScrollBars
     public GridScrollBars(SheetGridView grid, Control surface, PulseOffice.Localization.ITextCatalog texts)
     {
         _grid = grid;
-        Vertical = Bar(Orientation.Vertical, texts["ledger.scroll.vertical"]);
-        Horizontal = Bar(Orientation.Horizontal, texts["ledger.scroll.horizontal"]);
+        Vertical = Bar(Orientation.Vertical);
+        Horizontal = Bar(Orientation.Horizontal);
+        var live = new PulseOffice.UI.Controls.LiveLanguage.LiveTexts(texts);
+        live.Name(Vertical, catalog => catalog["ledger.scroll.vertical"]);
+        live.Name(Horizontal, catalog => catalog["ledger.scroll.horizontal"]);
         _corner = new Border().Themed(Border.BackgroundProperty, Palette.Keys.SurfaceRaised);
 
         Host = new Grid
@@ -187,16 +189,14 @@ internal sealed class GridScrollBars
         Horizontal.FlowDirection = mirrored ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
     }
 
-    private static ScrollBar Bar(Orientation orientation, string name)
+    private static ScrollBar Bar(Orientation orientation)
     {
-        var bar = new ScrollBar
+        return new ScrollBar
         {
             Orientation = orientation,
             Visibility = ScrollBarVisibility.Visible,
             AllowAutoHide = false,
             Focusable = false,
         }.Themed(ScrollBar.BackgroundProperty, Palette.Keys.SurfaceRaised);
-        AutomationProperties.SetName(bar, name);
-        return bar;
     }
 }

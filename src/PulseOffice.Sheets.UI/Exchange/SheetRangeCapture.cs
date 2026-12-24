@@ -17,7 +17,7 @@ public interface ISheetRangeCapture
     CellRange Occupied(Worksheet sheet, CellRange range);
 }
 
-public sealed class SheetRangeCapture(ICellPresenter presenter, ISpreadsheetFormatRegistry formats, IExchangeCellStyles styles, ILogger<SheetRangeCapture> logger) : ISheetRangeCapture
+public sealed class SheetRangeCapture(ICellPresenter presenter, ISpreadsheetFormatRegistry formats, IExchangeCellStyles styles, ICellDisclosure disclosure, ILogger<SheetRangeCapture> logger) : ISheetRangeCapture
 {
     private const double ColumnWidthInCharacters = 15;
 
@@ -88,7 +88,7 @@ public sealed class SheetRangeCapture(ICellPresenter presenter, ISpreadsheetForm
         var target = portion.AddSheet(sheet.Name);
         foreach (var address in range.Cells())
         {
-            var cell = sheet[address];
+            var cell = disclosure.Disclosed(sheet, address);
             var styleId = sheet.StyleIdAt(address);
             if (cell.Value.IsEmpty && !cell.HasFormula && styleId == StyleCatalog.DefaultStyleId) continue;
             target[new CellAddress(address.Row - range.Start.Row, address.Column - range.Start.Column)] = cell with
@@ -102,7 +102,7 @@ public sealed class SheetRangeCapture(ICellPresenter presenter, ISpreadsheetForm
 
     private ExchangeCell Cell(Workbook workbook, Worksheet sheet, CellAddress address)
     {
-        var cell = sheet[address] with { StyleId = sheet.StyleIdAt(address) };
+        var cell = disclosure.Disclosed(sheet, address) with { StyleId = sheet.StyleIdAt(address) };
         var style = workbook.Styles.Get(cell.StyleId);
         var shown = cell.Value.IsEmpty ? FormattedCell.Empty : presenter.Present(cell, workbook.Styles, workbook.NumberFormats, ColumnWidthInCharacters);
         return styles.Describe(new ExchangeCell

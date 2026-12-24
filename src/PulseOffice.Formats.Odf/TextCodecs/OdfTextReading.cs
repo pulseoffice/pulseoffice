@@ -255,6 +255,6 @@ internal sealed class ParagraphReader(IOdfListPlacement lists, IOdfRunReader run
             NumberFormat = list.Item && list.Numbered ? list.NumberFormat : null,
             BulletLevel = list.Depth,
             Runs = read,
-        };
+        }.WithoutImpliedIndents();
     }
 }

@@ -102,41 +102,6 @@ public sealed class InterfaceDensityTests : IDisposable
         return new WeakReference(torn);
     }
 
-    [Fact]
-    public Task No_ribbon_tab_is_clipped_at_1280_pixels_in_any_density() => _session.Dispatch(async () =>
-    {
-        await using var suite = await new ExchangeSuiteFactory().Open();
-        var density = suite.Service<IDensityService>();
-        try
-        {
-            suite.Window.Width = 1280;
-            foreach (var level in Enum.GetValues<InterfaceDensity>())
-            {
-                density.Apply(level);
-                foreach (var module in new[] { ModuleKind.Documents, ModuleKind.Sheets, ModuleKind.Presentations })
-                {
-                    suite.Activate(module);
-                    Settle(suite.Window);
-                    var strip = suite.Window.GetVisualDescendants().OfType<RibbonTabStrip>().Single();
-                    for (var tab = 0; tab < strip.Tabs.Count; tab++)
-                    {
-                        strip.Choose(tab);
-                        Settle(suite.Window);
-                        var where = $"{level} {module} {strip.Tabs[tab].Title}";
-                        Assert.True(strip.BoundsOf(tab)!.Value.Right <= strip.Bounds.Width + 0.5, where + ": tab");
-                        var groups = suite.Window.GetVisualDescendants().OfType<RibbonGroupsPanel>().Single();
-                        var last = groups.Children[^1];
-                        Assert.True(last.Bounds.Right <= groups.Bounds.Width + 0.5, $"{where}: {last.Bounds.Right} of {groups.Bounds.Width}");
-                    }
-                }
-            }
-        }
-        finally
-        {
-            CloseAll(suite);
-        }
-    }, CancellationToken.None);
-
     private static IReadOnlyList<string> Outline(Window window) =>
         [.. window.GetVisualDescendants().OfType<Control>().Where(control => control.IsEffectivelyVisible)
             .Select(control => $"{Chain(control)} {control.Bounds} {(control as TextBlock)?.Text}")];
@@ -156,6 +121,53 @@ public sealed class InterfaceDensityTests : IDisposable
     {
         Dispatcher.UIThread.RunJobs();
         foreach (var window in windows) window.UpdateLayout();
+        Dispatcher.UIThread.RunJobs();
+    }
+}
+
+[Collection(HeadlessDesktopCollection.Name)]
+public sealed class RibbonDensityTests(SharedExchangeSuite shared) : IClassFixture<SharedExchangeSuite>
+{
+    [Theory]
+    [InlineData(InterfaceDensity.Compact)]
+    [InlineData(InterfaceDensity.Comfortable)]
+    [InlineData(InterfaceDensity.Touch)]
+    public Task No_ribbon_tab_is_clipped_at_1280_pixels_in_any_density(InterfaceDensity level) => shared.Dispatch(async () =>
+    {
+        var suite = await shared.Renewed();
+        var density = suite.Service<IDensityService>();
+        try
+        {
+            suite.Window.Width = 1280;
+            density.Apply(level);
+            foreach (var module in new[] { ModuleKind.Documents, ModuleKind.Sheets, ModuleKind.Presentations })
+            {
+                suite.Activate(module);
+                Settle(suite.Window);
+                var strip = suite.Window.GetVisualDescendants().OfType<RibbonTabStrip>().Single();
+                for (var tab = 0; tab < strip.Tabs.Count; tab++)
+                {
+                    strip.Choose(tab);
+                    Settle(suite.Window);
+                    var where = $"{level} {module} {strip.Tabs[tab].Title}";
+                    Assert.True(strip.BoundsOf(tab)!.Value.Right <= strip.Bounds.Width + 0.5, where + ": tab");
+                    var groups = suite.Window.GetVisualDescendants().OfType<RibbonGroupsPanel>().Single();
+                    var last = groups.Children[^1];
+                    Assert.True(last.Bounds.Right <= groups.Bounds.Width + 0.5, $"{where}: {last.Bounds.Right} of {groups.Bounds.Width}");
+                }
+            }
+        }
+        finally
+        {
+            density.Apply(InterfaceDensity.Compact);
+            Dispatcher.UIThread.RunJobs();
+        }
+    }, CancellationToken.None);
+
+    private static void Settle(Window window)
+    {
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
         Dispatcher.UIThread.RunJobs();
     }
 }

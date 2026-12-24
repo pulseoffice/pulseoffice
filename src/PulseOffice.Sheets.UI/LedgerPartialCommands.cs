@@ -308,7 +308,7 @@ public sealed class LedgerPartialCommands(
             new FormPromptView(
                 texts["protect.explanation"],
                 [
-                    new CheckField("structure", texts["protect.structure"], current.Structure),
+                    new CheckField("structure", texts["protect.structure"], current.Structure || !current.IsEnabled),
                     new CheckField("windows", texts["protect.windows"], current.Windows),
                     .. Passwords.For(current.PasswordHash is not null),
                 ],
@@ -325,14 +325,26 @@ public sealed class LedgerPartialCommands(
         }
 
         var password = values["password"] as string;
+        var (structure, windows) = (values["structure"] is true, values["windows"] is true);
+        if (!structure && !windows && !current.IsEnabled)
+        {
+            status.Report(texts["protect.nothing"], NotificationSeverity.Warning);
+            return;
+        }
 
         OutsideHistory(() => workbook.Protection = new WorkbookProtection
         {
-            Structure = values["structure"] is true,
-            Windows = values["windows"] is true,
+            Structure = structure,
+            Windows = windows,
             PasswordHash = password is { Length: > 0 } ? _protectionKeys.Create(password) : null,
         });
 
-        status.Report(texts[workbook.Protection.IsEnabled ? "protect.on" : "protect.off"]);
+        status.Report(texts[(structure, windows) switch
+        {
+            (true, true) => "protect.on.both",
+            (true, false) => "protect.on",
+            (false, true) => "protect.on.windows",
+            _ => "protect.off",
+        }]);
     }
 }

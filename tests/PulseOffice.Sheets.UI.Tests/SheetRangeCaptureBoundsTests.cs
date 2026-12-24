@@ -33,7 +33,7 @@ public class SheetRangeCaptureBoundsTests
 
     private static SheetRangeCapture Capture() => new(
         new CellPresenter(new NumberFormatter(CultureInfo.InvariantCulture, serial => DateTime.FromOADate(serial))),
-        new NoFormats(), new ExchangeCellStyles(), NullLogger<SheetRangeCapture>.Instance);
+        new NoFormats(), new ExchangeCellStyles(), new CellDisclosure(), NullLogger<SheetRangeCapture>.Instance);
 
     [Fact]
     public void CopyingWholeColumnsCapturesOnlyTheUsedRows()

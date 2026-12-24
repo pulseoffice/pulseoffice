@@ -151,8 +151,9 @@ internal sealed class ListStyleBuilder(OdfListPictures pictures, IOdfListNumbers
 
     public ListLevelGeometry? Geometry(TextParagraph paragraph)
     {
-        if (paragraph.MarginLeft is not { } margin) return null;
-        var hanging = Math.Max(0, -(paragraph.Indent ?? 0));
+        if (paragraph.MarginLeft is null && !paragraph.HangsByDefault) return null;
+        var margin = paragraph.EffectiveMarginLeft;
+        var hanging = Math.Max(0, -paragraph.EffectiveIndent);
         return new ListLevelGeometry(margin - hanging, hanging);
     }
 

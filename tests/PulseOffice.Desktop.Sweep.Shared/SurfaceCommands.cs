@@ -56,6 +56,7 @@ internal static class SurfaceCommands
         "ledger.view.gallery",
         "ledger.view.navigator",
         "ledger.view.sidebarStyles",
+        "ledger.review.panel",
         "ledger.view.zoomTo",
         "ledger.worksheet.protect",
         "shell.file.close",

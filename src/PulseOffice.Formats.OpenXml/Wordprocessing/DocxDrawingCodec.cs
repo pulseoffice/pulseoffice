@@ -209,6 +209,7 @@ public sealed class DocxDrawingCodec(IEnumerable<DocxGraphicCodec> codecs, IEnum
             item.Wrap = Wrap(anchor);
             var polygon = anchor.GetFirstChild<DW.WrapTight>()?.WrapPolygon ?? anchor.GetFirstChild<DW.WrapThrough>()?.WrapPolygon;
             item.WrapContour = anchor.GetFirstChild<DW.WrapTight>() is not null || anchor.GetFirstChild<DW.WrapThrough>() is not null;
+            item.WrapInsideContour = anchor.GetFirstChild<DW.WrapThrough>() is not null;
             item.Contour = Contour(polygon);
         }
 
@@ -237,16 +238,16 @@ public sealed class DocxDrawingCodec(IEnumerable<DocxGraphicCodec> codecs, IEnum
             _ => DW.WrapTextValues.BothSides,
         };
         var points = item.Contour?.Points is { Count: >= 3 } outline ? outline : [new(0, 0), new(0, 1), new(1, 1), new(1, 0)];
-        var polygon = new DW.WrapPolygon(new DW.StartPoint { X = Unit(points[0].X), Y = Unit(points[0].Y) }) { Edited = item.Contour is not null };
+        var polygon = new DW.WrapPolygon(new DW.StartPoint { X = Unit(points[0].X), Y = Unit(points[0].Y) }) { Edited = item.Contour is { Edited: true } };
         foreach (var point in points.Skip(1).Append(points[0])) polygon.Append(new DW.LineTo { X = Unit(point.X), Y = Unit(point.Y) });
-        return new DW.WrapTight(polygon) { WrapText = text };
+        return item.WrapInsideContour ? new DW.WrapThrough(polygon) { WrapText = text } : new DW.WrapTight(polygon) { WrapText = text };
     }
 
     private long Unit(double fraction) => (long)Math.Round(Math.Clamp(fraction, 0, 1) * WrapPolygonSpan);
 
     private ObjectContour? Contour(DW.WrapPolygon? polygon)
     {
-        if (polygon is null || polygon.Edited?.Value != true) return null;
+        if (polygon is null) return null;
         var points = polygon.ChildElements.Select(child => child switch
         {
             DW.StartPoint start => new ContourPoint((start.X?.Value ?? 0) / (double)WrapPolygonSpan, (start.Y?.Value ?? 0) / (double)WrapPolygonSpan),
@@ -254,8 +255,16 @@ public sealed class DocxDrawingCodec(IEnumerable<DocxGraphicCodec> codecs, IEnum
             _ => (ContourPoint?)null,
         }).OfType<ContourPoint>().Select(point => new ContourPoint(Math.Round(point.X, 4), Math.Round(point.Y, 4))).ToList();
         if (points.Count > 1 && points[^1] == points[0]) points.RemoveAt(points.Count - 1);
-        return points.Count >= 3 ? new ObjectContour(points) : null;
+        var edited = polygon.Edited?.Value == true;
+        return points.Count >= 3 && (edited || !Rectangular(points)) ? new ObjectContour(points) { Edited = edited } : null;
     }
+
+    private bool Rectangular(IReadOnlyList<ContourPoint> points) =>
+        points.All(point => Near(point.X, 0) && Near(point.Y, 0) || Near(point.X, 1) && Near(point.Y, 0) || Near(point.X, 0) && Near(point.Y, 1) || Near(point.X, 1) && Near(point.Y, 1));
+
+    private bool Near(double value, double edge) => Math.Abs(value - edge) <= EdgeTolerance;
+
+    private const double EdgeTolerance = 0.02;
 
     private OpenXmlElement Square(AnchoredObject item) => item.Wrap switch
     {

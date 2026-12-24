@@ -18,7 +18,9 @@ public sealed class LedgerWorkbookLinkCommands(
     PulseOffice.Shell.IDocumentWorkspace workspace,
     DataDialogs.LedgerDialogKit kit,
     PulseOffice.Platform.IFileDialogService files,
-    PulseOffice.Shell.IFileChooserFilters choosers) : LedgerCommandSet(context)
+    PulseOffice.Shell.IFileChooserFilters choosers,
+    PulseOffice.Platform.IHostSystem host,
+    IWorkbookLinkConsents consents) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -39,12 +41,14 @@ public sealed class LedgerWorkbookLinkCommands(
         if (Context.Workbook is not { } workbook) return;
         var documentPath = workspace.Active?.Path;
         if (documentPath is { Length: > 0 } && Path.GetDirectoryName(documentPath) is { Length: > 0 } folder
-            && links.Uses(workbook).Any(use => Path.IsPathRooted(use.Target) && string.Equals(Path.GetDirectoryName(Path.GetFullPath(use.Target)), Path.GetFullPath(folder), StringComparison.Ordinal)))
-            Checkpointed(checkpoints, texts["history.workbookLinks.source"], () => links.Localize(workbook, folder));
+            && links.Uses(workbook).Any(use => Path.IsPathRooted(use.Target) && string.Equals(Path.GetDirectoryName(Path.GetFullPath(use.Target)), Path.GetFullPath(folder), host.PathComparison)))
+            Checkpointed(checkpoints, texts["history.workbookLinks.source"], () => links.Localize(workbook, folder, host.PathComparison));
         var choice = await dialogs.ShowAsync<DataDialogs.WorkbookLinkChoice>(
-            new DataDialogs.WorkbookLinksView(kit, links.Uses(workbook), BrowseAsync, use => State(workbook, use, documentPath)),
+            new DataDialogs.WorkbookLinksView(kit, links.Uses(workbook), BrowseAsync, use => State(workbook, use, documentPath), workbook.ExternalBooks.Updates),
             new DialogOptions { TitleKey = "command.ledger.data.workbookLinks.title" }, ct).ConfigureAwait(true);
         if (choice is null) return;
+        if (choice.Updates != workbook.ExternalBooks.Updates)
+            Checkpointed(checkpoints, texts["history.workbookLinks.updates"], () => (workbook.ExternalBooks.Updates = choice.Updates) == choice.Updates);
 
         switch (choice.Action)
         {
@@ -63,6 +67,8 @@ public sealed class LedgerWorkbookLinkCommands(
                 await UpdateAsync(workbook, [choice.Replacement!], ct).ConfigureAwait(true);
                 break;
         }
+        if (workbook.ExternalBooks.Updates == WorkbookLinkUpdates.Always)
+            consents.Grant(documentPath, links.Uses(workbook).Select(use => use.Target));
         Context.RequestRefresh();
     }
 
@@ -101,6 +107,6 @@ public sealed class LedgerWorkbookLinkCommands(
             ct).ConfigureAwait(true);
         if (chosen?.Path is not { Length: > 0 } path) return null;
         var folder = workspace.Active?.Path is { Length: > 0 } document ? Path.GetDirectoryName(document) : null;
-        return folder is not null && string.Equals(Path.GetDirectoryName(path), folder, StringComparison.Ordinal) ? Path.GetFileName(path) : path;
+        return folder is not null && string.Equals(Path.GetDirectoryName(path), folder, host.PathComparison) ? Path.GetFileName(path) : path;
     }
 }

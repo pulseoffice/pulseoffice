@@ -13,6 +13,9 @@ public sealed class ShellDocumentCommands(
     IDocumentWorkspace workspace,
     IDocumentOperationsCatalog operations,
     IDocumentSharing sharing,
+    ISaveConflictGuard conflicts,
+    ILockHolderTexts holders,
+    IDocumentFileServices files,
     IDocumentOpenRouter openRouter,
     IDialogService dialogs,
     IStatusBarService status,
@@ -66,16 +69,29 @@ public sealed class ShellDocumentCommands(
             MenuPath = "file",
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
-            Execute = (_, _) =>
-            {
-                if (workspace.Active is not { } document) return Task.CompletedTask;
-
-                document.IsReadOnly = !document.IsReadOnly;
-                status.Report(texts[document.IsReadOnly ? "editMode.readOnly" : "editMode.editable"]);
-                return Task.CompletedTask;
-            },
+            Execute = (_, ct) => ToggleEditModeAsync(ct),
         },
     ];
+
+    private async Task ToggleEditModeAsync(CancellationToken ct)
+    {
+        if (workspace.Active is not { } document) return;
+
+        if (document.IsReadOnly)
+        {
+            switch (await conflicts.AskEditAsync(document, ct).ConfigureAwait(true))
+            {
+                case SaveConflictAnswer.SaveElsewhere when files.For(document) is { } service:
+                    await service.SaveAsAsync(document, ct).ConfigureAwait(true);
+                    return;
+                case not SaveConflictAnswer.Proceed:
+                    return;
+            }
+        }
+
+        document.IsReadOnly = !document.IsReadOnly;
+        status.Report(texts[document.IsReadOnly ? "editMode.readOnly" : "editMode.editable"]);
+    }
 
     private async Task VersionsAsync(CancellationToken ct)
     {
@@ -180,7 +196,7 @@ public sealed class ShellDocumentCommands(
         {
             if (!held.IsMine)
             {
-                status.Report(texts.Format("share.heldByOther", held.User, held.Machine), NotificationSeverity.Error);
+                status.Report(texts.Format("share.heldByOther", holders.Name(held)), NotificationSeverity.Error);
                 return;
             }
 

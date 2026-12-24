@@ -15,28 +15,41 @@ public interface IEmbeddedVectorPainter
     bool Paint(IPageCanvas canvas, EmbeddedObject content, LayoutRect bounds, ObjectTransform transform, string? language);
 }
 
-public sealed class EmbeddedVectorPainter(IContentPainter painter, IDrawingReplay replay, IEmbeddedRasterizer rasterizer) : IEmbeddedVectorPainter
+public sealed class EmbeddedVectorPainter(IContentPainter painter, IDrawingReplay replay, IEmbeddedRasterizer rasterizer, IObjectPagePainter pages) : IEmbeddedVectorPainter
 {
     public bool Paint(IPageCanvas canvas, EmbeddedObject content, LayoutRect bounds, ObjectTransform transform, string? language)
     {
         ArgumentNullException.ThrowIfNull(canvas);
-        if (content is not (FormulaObject or ChartDefinition) || transform.RotationDegrees != 0 || transform.Flipped || !painter.CanPaint(content)) return false;
-        if (bounds.Width <= 0 || bounds.Height <= 0) return true;
+        if (!painter.CanPaint(content)) return false;
+        var area = new Rect(bounds.X, bounds.Y, Math.Max(0, bounds.Width), Math.Max(0, bounds.Height));
+        if (area.Width > 0 && area.Height > 0 && pages.PaintAffected(canvas, new ObjectPageScene(content, area, transform.RotationDegrees,
+            (context, part) =>
+            {
+                using var turn = context.PushTransform(transform.Around(area));
+                painter.Paint(context, content, area, 1, new PulseOffice.UI.Controls.Shapes.ShapeSurroundings { Language = language, Part = part });
+            },
+            (drawing, ink) => Picture(canvas, drawing, ink)) { Mirrored = transform.Flipped })) return true;
+
+        if (content is not (FormulaObject or ChartDefinition) || transform.RotationDegrees != 0 || transform.Flipped) return false;
+        if (area.Width <= 0 || area.Height <= 0) return true;
         var recording = new DrawingGroup();
         try
         {
             using var context = recording.Open();
-            using var clip = context.PushClip(new Rect(bounds.X, bounds.Y, bounds.Width, bounds.Height));
-            painter.Paint(context, content, new Rect(bounds.X, bounds.Y, bounds.Width, bounds.Height), 1, new PulseOffice.UI.Controls.Shapes.ShapeSurroundings { Language = language });
+            using var clip = context.PushClip(area);
+            painter.Paint(context, content, area, 1, new PulseOffice.UI.Controls.Shapes.ShapeSurroundings { Language = language });
         }
         catch (NotImplementedException)
         {
             return false;
         }
-        var parts = replay.Split(recording);
-        if (parts.Rest is { } rest && rasterizer.Rasterize(rest, bounds) is { } image)
-            canvas.DrawImage(image, new DocumentRect(Twip.FromPoints(bounds.X), Twip.FromPoints(bounds.Y), Twip.FromPoints(bounds.Width), Twip.FromPoints(bounds.Height)));
-        parts.PaintVector(canvas);
+        replay.Split(recording).Paint(canvas, (drawing, ink) => Picture(canvas, drawing, ink));
         return true;
+    }
+
+    private void Picture(IPageCanvas canvas, Avalonia.Media.Drawing drawing, Rect ink)
+    {
+        if (rasterizer.Rasterize(drawing, new LayoutRect(ink.X, ink.Y, ink.Width, ink.Height)) is { } image)
+            canvas.DrawImage(image, new DocumentRect(Twip.FromPoints(ink.X), Twip.FromPoints(ink.Y), Twip.FromPoints(ink.Width), Twip.FromPoints(ink.Height)));
     }
 }

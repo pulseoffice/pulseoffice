@@ -62,18 +62,20 @@ public class HostileInputTests
         var html = new StringBuilder("<html><body>");
         for (var table = 0; table < 3; table++)
         {
-            html.Append("<table><tr><td colspan=\"1024\">x</td></tr>");
-            for (var row = 0; row < 700; row++) html.Append("<tr><td>y</td></tr>");
+            html.Append("<table><tr><td colspan=\"64\">x</td></tr>");
+            for (var row = 0; row < 11; row++) html.Append("<tr><td>y</td></tr>");
             html.Append("</table>");
         }
         html.Append("</body></html>");
 
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(html.ToString()));
-        var read = _formats.HtmlReader.Read(stream);
+        var caps = new ImportedTableCaps(64, 1000, 2000);
+        var read = _formats.HtmlReaderWith(caps).Read(stream);
 
         Assert.True(read.Succeeded);
         var cells = read.Value!.Body.Blocks.OfType<TableBlock>().Sum(table => (long)table.Rows.Count * table.Columns.Count);
-        Assert.InRange(cells, 1, ImportedTableLimits.DocumentTableCells);
+        Assert.Equal(ImportedTableCaps.Default, _formats.HtmlReader.TableCaps);
+        Assert.InRange(cells, caps.TableCells, caps.DocumentCells);
         Assert.Contains(read.Diagnostics, diagnostic => diagnostic.Code == "ODF258");
     }
 

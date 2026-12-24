@@ -62,6 +62,8 @@ public sealed record SearchOptions
 
     public StyleFilter? Style { get; init; }
 
+    public Action<CellAddress>? FormulaRefused { get; init; }
+
     public string HistoryLabel { get; init; } = "Replace";
 
     public static readonly SearchOptions Default = new();
@@ -81,6 +83,10 @@ public interface ISheetSearch
 
 public sealed class SheetSearch(ICellSearchText cellText) : ISheetSearch
 {
+    private readonly Parsing.FormulaReadability _readability = new();
+
+    private readonly CellDisclosure _disclosure = new();
+
     public SheetSearch() : this(new StoredCellSearchText())
     {
     }
@@ -103,12 +109,12 @@ public sealed class SheetSearch(ICellSearchText cellText) : ISheetSearch
         var matcher = string.IsNullOrEmpty(query) ? new AnyText() : _matchers.For(query, options);
         var matches = new List<SearchMatch>();
 
-        foreach (var (address, cell) in sheet.NonEmptyCells())
+        foreach (var (address, _) in sheet.NonEmptyCells())
         {
             if (scope is { } range && !range.Contains(address)) continue;
             if (byStyle && !options.Style!.Matches(styles!.Get(sheet.StyleIdAt(address)))) continue;
 
-            var text = SearchedText(sheet, cell, options);
+            var text = SearchedText(sheet, address, options);
 
             if (text.Length == 0)
             {
@@ -145,9 +151,14 @@ public sealed class SheetSearch(ICellSearchText cellText) : ISheetSearch
             foreach (var match in matches)
             {
                 var previous = sheet[match.Address];
-                var updated = Replace(sheet, previous, matcher, replacement, options);
+                var updated = Replace(sheet, match.Address, previous, matcher, replacement, options);
 
                 if (previous == updated) continue;
+                if (updated.HasFormula && !_readability.Reads(updated.Formula!) && _readability.Reads(previous.Formula!))
+                {
+                    options.FormulaRefused?.Invoke(match.Address);
+                    continue;
+                }
 
                 sheet[match.Address] = updated;
                 replaced++;
@@ -163,11 +174,11 @@ public sealed class SheetSearch(ICellSearchText cellText) : ISheetSearch
         return replaced;
     }
 
-    private Cell Replace(Worksheet sheet, Cell cell, TextMatcher matcher, string replacement, SearchOptions options)
+    private Cell Replace(Worksheet sheet, CellAddress address, Cell cell, TextMatcher matcher, string replacement, SearchOptions options)
     {
         if (cell.HasFormula && !options.SearchFormulas) return cell;
 
-        var text = SearchedText(sheet, cell, options);
+        var text = SearchedText(sheet, address, options);
         var updated = matcher.Substitute(text, replacement);
 
         if (updated == text) return cell;
@@ -180,8 +191,11 @@ public sealed class SheetSearch(ICellSearchText cellText) : ISheetSearch
         };
     }
 
-    private string SearchedText(Worksheet sheet, Cell cell, SearchOptions options) =>
-        options.SearchFormulas && cell.HasFormula ? cell.Formula! : cellText.Text(sheet, cell);
+    private string SearchedText(Worksheet sheet, CellAddress address, SearchOptions options)
+    {
+        var cell = _disclosure.Disclosed(sheet, address);
+        return options.SearchFormulas && cell.HasFormula ? cell.Formula! : cellText.Text(sheet, cell);
+    }
 }
 
 internal sealed class TextMatchers

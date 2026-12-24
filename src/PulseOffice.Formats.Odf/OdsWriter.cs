@@ -73,7 +73,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
             entries.Add((path, mediaType));
         }
 
-        entries.AddRange(new OdfFontFaceWriter().WriteAll(package, builder.FontFiles, workbook.Fonts, [.. new OdsViewSettingsMapper().Build(workbook), .. new OdfCalculationSettingsMapper().Configuration(workbook.Calculation)]));
+        entries.AddRange(new OdfFontFaceWriter().WriteAll(package, builder.FontFiles, workbook.Fonts, [.. new OdsViewSettingsMapper().Build(workbook), .. new OdfCalculationSettingsMapper().Configuration(workbook.Calculation, workbook.ExternalBooks.Updates)]));
         entries.AddRange(new OdfMacroMapper().Write(package, workbook.Macros, workbook.MacroSignature));
         entries.AddRange(new OdfVersionMapper().Write(package, workbook.Versions, MimeTypes.Spreadsheet));
 
@@ -87,7 +87,8 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
         private readonly OdsStyleMapCells _styleMapCells = new();
         private readonly OdfChartMapper _charts = new();
         private OdfShapeMapper? _shapeMapper;
-        private OdfShapeMapper Shapes => _shapeMapper ??= new OdfShapeMapper(_images);
+        private OdfShapeMapper Shapes => _shapeMapper ??= new OdfShapeMapper(_images, _shapeStyles);
+        private readonly OdfShapeStyleMapper _shapeStyles = new();
         private readonly OdsObjectLinks _objectLinks = new();
         private readonly OdfAspectLockMapper _aspectLocks = new();
         private readonly OdsFrameAnchoring _frameAnchoring = new();
@@ -102,7 +103,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
         private readonly OdsRowGrouping _rowGroups = new();
 
         private readonly OdsHeaderColumns _headerColumns = new();
-        private readonly OdsAnnotationBuilder _annotations = new(paragraphs);
+        private readonly OdsAnnotationBuilder _annotations = new(paragraphs, new CommentIdentities(workbook));
         private readonly OdsNamedExpressionWriter _names = new();
         private OdsCellWriter? _cellWriter;
         private AnchoredFrameSet? _frames;
@@ -114,7 +115,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
             new FrameSource(sheet => _charts.BuildFrames(sheet, workbook)),
             new FrameSource(Shapes.BuildFrames),
             new FrameSource(FormulaFrames),
-            new FrameSource(_images.BuildFrames),
+            new FrameSource(sheet => _images.BuildFrames(sheet, _shapeStyles)),
             new FrameSource(_packaged.BuildFrames),
             new FrameSource(new OdsSlicers().BuildFrames),
             new FrameSource(_forms.BuildFrames),
@@ -207,6 +208,7 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
             var externalBooks = new OdfExternalBookMapper();
             foreach (var cache in externalBooks.BuildTables(workbook, _tableStyles)) Emit(writer, cache);
 
+            if (_annotations.People() is { } people) Emit(writer, people);
             if (_names.Build(workbook) is { } names) Emit(writer, names);
             foreach (var element in _external.BuildWorkbookElements(workbook)) Emit(writer, element);
             if (new OdfDatabaseRangeMapper().Build(workbook) is { } databaseRanges) Emit(writer, databaseRanges);

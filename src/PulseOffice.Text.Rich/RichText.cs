@@ -265,7 +265,26 @@ public sealed record TextParagraph(string Text)
 
     public double LevelMarginPoints(int level) => Math.Max(0, level) * LevelStepPoints;
 
-    public double EffectiveMarginLeft => MarginLeft ?? LevelMarginPoints(BulletLevel);
+    public const double BulletHangingPoints = 18;
+
+    public const double NumberHangingPoints = 27;
+
+    private const double IndentTolerance = 0.05;
+
+    public bool HangsByDefault => IsListItem && MarginLeft is null && Indent is null;
+
+    private double DefaultHanging => HangsByDefault ? Numbered ? NumberHangingPoints : BulletHangingPoints : 0;
+
+    public double EffectiveMarginLeft => MarginLeft ?? LevelMarginPoints(BulletLevel) + DefaultHanging;
+
+    public double EffectiveIndent => Indent ?? -DefaultHanging;
+
+    public TextParagraph WithoutImpliedIndents()
+    {
+        if (MarginLeft is null || Indent is null) return this;
+        var implied = this with { MarginLeft = null, Indent = null };
+        return Math.Abs(EffectiveMarginLeft - implied.EffectiveMarginLeft) < IndentTolerance && Math.Abs(EffectiveIndent - implied.EffectiveIndent) < IndentTolerance ? implied : this;
+    }
 
     public double? Indent { get; init; }
 

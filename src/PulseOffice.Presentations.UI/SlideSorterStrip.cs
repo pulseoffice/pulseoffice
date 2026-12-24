@@ -10,6 +10,7 @@ public sealed class SlideSorterStrip
     private readonly StackPanel _rows;
     private readonly SlideFrameCache<PulseOffice.UI.Controls.Panels.ViewportLazySlot> _cache = new();
     private readonly Func<Slide, Border> _build;
+    private readonly Action<PulseOffice.UI.Controls.Panels.ViewportLazySlot, Slide> _present;
     private readonly Func<double> _width;
     private readonly Func<DesignTokens.Metrics, Thickness> _itemMargin;
     private readonly double _aspect;
@@ -19,8 +20,9 @@ public sealed class SlideSorterStrip
     private IReadOnlyList<Control> _frames = [];
 
     public SlideSorterStrip(Func<DesignTokens.Metrics, Thickness> margin, Func<Slide, Border> build, DeckSectionHeaders headers, SlideStripLayout layout,
-        Func<double>? width = null, Func<DesignTokens.Metrics, Thickness>? itemMargin = null, double aspect = 9.0 / 16.0)
+        Func<double>? width = null, Func<DesignTokens.Metrics, Thickness>? itemMargin = null, double aspect = 9.0 / 16.0, Action<PulseOffice.UI.Controls.Panels.ViewportLazySlot, Slide>? present = null)
     {
+        _present = present ?? ((_, _) => { });
         _width = width ?? (() => double.NaN);
         _itemMargin = itemMargin ?? (_ => default);
         _aspect = aspect;
@@ -46,6 +48,7 @@ public sealed class SlideSorterStrip
             children.Add(item.Header is { } header ? _headers.For(header) : frames[item.SlideIndex]);
         _headers.End();
         _frames = frames;
+        for (var index = 0; index < frames.Count; index++) _present(frames[index], deck.Slides[index]);
 
         if (_children.Count == children.Count && _children.Zip(children).All(pair => ReferenceEquals(pair.First, pair.Second))) return;
         _children.Clear();

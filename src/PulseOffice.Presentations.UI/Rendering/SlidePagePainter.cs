@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using PulseOffice.Drawing.Printing;
 using PulseOffice.Foundation.Units;
 using PulseOffice.Presentations;
 using PulseOffice.Printing;
@@ -25,31 +24,31 @@ public interface ISlidePagePainter
     IPrintableNotes NotesFor(Presentation deck, Slide slide);
 }
 
-public sealed class SlidePagePainter(ISlideRenderer renderer, IDrawingReplay replay, IObjectPathBuilder paths, IPageImageCapture capture, ISlideLinkAreas links, ISlideStructureTags structure,
+public sealed class SlidePagePainter(ISlideRenderer renderer, IDrawingReplay replay, IObjectPagePainter pages, IPageImageCapture capture, ISlideLinkAreas links, ISlideStructureTags structure,
     PulseOffice.UI.Controls.Text.Rich.ITextFrameComposer composer, PulseOffice.UI.Controls.Text.Rich.IRichTextFramePainter frames) : ISlidePagePainter
 {
     private const double MinimumNotesScale = 0.6;
     private const uint PrintedInk = 0xFF000000;
 
-    public SlidePagePainter(ISlideRenderer renderer, IDrawingReplay replay, IObjectPathBuilder paths, IPageImageCapture capture, ISlideLinkAreas links, ISlideStructureTags structure)
-        : this(renderer, replay, paths, capture, links, structure, new PulseOffice.UI.Controls.Text.Rich.TextFrameComposer(new PulseOffice.Text.Rich.ListLabels()))
+    public SlidePagePainter(ISlideRenderer renderer, IDrawingReplay replay, IObjectPagePainter pages, IPageImageCapture capture, ISlideLinkAreas links, ISlideStructureTags structure)
+        : this(renderer, replay, pages, capture, links, structure, new PulseOffice.UI.Controls.Text.Rich.TextFrameComposer(new PulseOffice.Text.Rich.ListLabels()))
     {
     }
 
-    private SlidePagePainter(ISlideRenderer renderer, IDrawingReplay replay, IObjectPathBuilder paths, IPageImageCapture capture, ISlideLinkAreas links, ISlideStructureTags structure,
+    private SlidePagePainter(ISlideRenderer renderer, IDrawingReplay replay, IObjectPagePainter pages, IPageImageCapture capture, ISlideLinkAreas links, ISlideStructureTags structure,
         PulseOffice.UI.Controls.Text.Rich.ITextFrameComposer composer)
-        : this(renderer, replay, paths, capture, links, structure, composer, new PulseOffice.UI.Controls.Text.Rich.RichTextFramePainter(composer))
+        : this(renderer, replay, pages, capture, links, structure, composer, new PulseOffice.UI.Controls.Text.Rich.RichTextFramePainter(composer))
     {
     }
 
-    public SlidePagePainter(ISlideRenderer renderer, IDrawingReplay replay, IObjectPathBuilder paths, IPageImageCapture capture)
-        : this(renderer, replay, paths, capture, new SlideLinkAreas(), new SlideStructureTags())
+    public SlidePagePainter(ISlideRenderer renderer, IDrawingReplay replay, IObjectPagePainter pages, IPageImageCapture capture)
+        : this(renderer, replay, pages, capture, new SlideLinkAreas(), new SlideStructureTags())
     {
     }
 
     private readonly SlidePalette _palette = new(Colors.Transparent, Colors.Transparent);
 
-    public SlidePagePainter(ISlideRenderer renderer) : this(renderer, new DrawingReplay(), new ObjectPathBuilder(), new PageImageCapture())
+    public SlidePagePainter(ISlideRenderer renderer) : this(renderer, new DrawingReplay(), new ObjectPagePainter(), new PageImageCapture())
     {
     }
 
@@ -85,9 +84,7 @@ public sealed class SlidePagePainter(ISlideRenderer renderer, IDrawingReplay rep
         using (var context = recording.Open())
             frames.Paint(new PulseOffice.UI.Controls.Text.Rich.RichTextScene(context, bounds, NotesScale(factor), theme, default(PulseOffice.Text.Rich.TextFields)), text);
         var clipped = new ClippedPageCanvas(canvas, area);
-        var parts = replay.Split(recording);
-        if (parts.Rest is { } rest) Rasterize(clipped, rest.Draw, rest.GetBounds().Intersect(bounds));
-        parts.PaintVector(clipped);
+        replay.Split(recording).Paint(clipped, (drawing, ink) => Rasterize(clipped, drawing.Draw, ink.Intersect(bounds)));
     }
 
     private double NotesScale(double factor) => factor / PulseOffice.UI.Controls.Text.Rich.ParagraphTypesetter.PointToTwip;
@@ -142,23 +139,16 @@ public sealed class SlidePagePainter(ISlideRenderer renderer, IDrawingReplay rep
             Rasterize(canvas, layer.Paint, layer.Bounds.Inflate(12).Intersect(target));
             return;
         }
-        var parts = replay.Split(recording);
+        void Picture(Avalonia.Media.Drawing drawing, Rect ink) => Rasterize(canvas, drawing.Draw, ink.Intersect(target));
 
-        if (layer.Element is ObjectElement { Content: var content } element && paths.IsExact(content))
+        if (layer is { Element: ObjectElement { Content: var content } element, PaintPart: { } paint })
         {
-            var bounds = new DocumentRect(
-                Twip.FromPoints(target.X + element.Bounds.Left.Value * scale), Twip.FromPoints(target.Y + element.Bounds.Top.Value * scale),
-                Twip.FromPoints(element.Bounds.Width.Value * scale), Twip.FromPoints(element.Bounds.Height.Value * scale));
-            foreach (var path in paths.Build(content, bounds))
-                canvas.DrawPath(element.RotationDegrees == 0 ? path : path with { RotationDegrees = path.RotationDegrees + element.RotationDegrees });
-        }
-        else if (parts.Rest is { } rest)
-        {
-            var inked = rest.GetBounds().Intersect(target);
-            Rasterize(canvas, rest.Draw, inked);
+            var bounds = new Rect(target.X + element.Bounds.Left.Value * scale, target.Y + element.Bounds.Top.Value * scale, element.Bounds.Width.Value * scale, element.Bounds.Height.Value * scale);
+            var scene = new ObjectPageScene(content, bounds, element.RotationDegrees, paint, Picture);
+            if (pages.PaintExact(canvas, scene) || pages.PaintAffected(canvas, scene)) return;
         }
 
-        parts.PaintVector(canvas);
+        replay.Split(recording).Paint(canvas, Picture);
     }
 
     private SlideElementPlacement? Placement(SlideElement? element, Rect target, double scale, IReadOnlyList<PulseOffice.UI.Controls.Text.Rich.RichTextLineBox> lines)

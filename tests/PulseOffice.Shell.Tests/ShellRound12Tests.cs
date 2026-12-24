@@ -15,7 +15,7 @@ public sealed class SharedLockReadingTests : IDisposable
     public void A_huge_lock_file_is_not_read_whole()
     {
         var document = Path.Combine(_folder, "Report.ods");
-        var lockPath = FileDocumentSharing.LockPathOf(document);
+        var lockPath = SharingLockFile.PathOf(document);
         using (var writer = new StreamWriter(lockPath))
         {
             writer.Write(",Ada,studio,03.10.2026 14:05,");
@@ -23,7 +23,7 @@ public sealed class SharedLockReadingTests : IDisposable
             writer.Write(';');
         }
 
-        var sharing = new FileDocumentSharing();
+        var sharing = new SharingLockFile(new ProcessRecoveryOwnership());
         var before = GC.GetAllocatedBytesForCurrentThread();
         var holder = sharing.Holder(document);
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;

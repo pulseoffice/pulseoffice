@@ -276,7 +276,7 @@ internal sealed class OdpMasterReader(IMasterFactory masters, ISlideLayoutRegist
             && !string.Equals(theme.Fonts.Major, theme.Fonts.Minor, StringComparison.OrdinalIgnoreCase))
             seed = seed with { MajorFont = string.Equals(font, theme.Fonts.Major, StringComparison.OrdinalIgnoreCase) };
 
-        return seed;
+        return seed.WithoutImpliedIndents();
     }
 
     private PlaceholderRole RoleOf(string? value) => value switch

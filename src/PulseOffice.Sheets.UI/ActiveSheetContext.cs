@@ -349,16 +349,19 @@ public sealed class SheetFormattingService(
         var work = Plan(sheet, range);
         var changed = new List<(CellAddress Address, int? Before, int After)>();
 
-        foreach (var address in work.Cells)
+        workbook.InBulk(() =>
         {
-            var previous = sheet.OwnStyleAt(address);
-            var next = workbook.Styles.Intern(change(range, address, workbook.Styles.Get(sheet.StyleIdAt(address))));
+            foreach (var address in work.Cells)
+            {
+                var previous = sheet.OwnStyleAt(address);
+                var next = workbook.Styles.Intern(change(range, address, workbook.Styles.Get(sheet.StyleIdAt(address))));
 
-            if (previous == next) continue;
+                if (previous == next) continue;
 
-            sheet.SetStyle(address, next);
-            changed.Add((address, previous, next));
-        }
+                sheet.SetStyle(address, next);
+                changed.Add((address, previous, next));
+            }
+        });
 
         if (changed.Count > 0)
             context.History?.Push(new DelegateAction(

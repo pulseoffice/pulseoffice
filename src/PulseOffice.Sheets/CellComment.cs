@@ -6,9 +6,13 @@ public sealed record CellComment
 {
     public required string Text { get; init; }
 
+    public string? Id { get; init; }
+
     public string? Author { get; init; }
 
-    public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.Now;
+    public CommentPerson? Account { get; init; }
+
+    public DateTimeOffset? CreatedAt { get; init; } = DateTimeOffset.Now;
 
     public bool IsAlwaysVisible { get; init; }
 
@@ -39,11 +43,15 @@ public sealed record CommentReply
 {
     public required string Text { get; init; }
 
+    public string? Id { get; init; }
+
     public string? Author { get; init; }
+
+    public CommentPerson? Account { get; init; }
 
     public IReadOnlyList<CommentMention> Mentions { get; init; } = [];
 
-    public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.Now;
+    public DateTimeOffset? CreatedAt { get; init; } = DateTimeOffset.Now;
 }
 
 public sealed record CommentBox(double OffsetX, double OffsetY, double Width, double Height)
@@ -53,7 +61,7 @@ public sealed record CommentBox(double OffsetX, double OffsetY, double Width, do
 
 public sealed record CommentTextSpan(int Start, int Length);
 
-public sealed record CommentMention(int Start, int Length, string Person);
+public sealed record CommentMention(int Start, int Length, string Person, CommentPerson? Account = null);
 
 public sealed record OutlineSummary(bool Below = true, bool Right = true)
 {

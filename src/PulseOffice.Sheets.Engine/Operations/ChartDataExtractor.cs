@@ -119,6 +119,16 @@ public sealed class ChartDataExtractor(IChartSeriesNames names, IChartCellText c
     }
 }
 
+internal sealed class ChartSourceFormats
+{
+    public string? Of(Workbook workbook, Worksheet sheet, CellAddress address)
+    {
+        if (sheet[address].Value.Kind != ValueKind.Number) return null;
+        var id = sheet.ShownFormatIdAt(address, workbook.Styles);
+        return id == 0 ? null : workbook.NumberFormats.CodeOf(id) is { Length: > 0 } code && !code.Equals("General", StringComparison.OrdinalIgnoreCase) ? code : null;
+    }
+}
+
 internal sealed class SheetGrid(Workbook workbook, Worksheet sheet, bool visibleOnly, IChartCellText cells)
 {
     public bool RowHidden(int row) => visibleOnly && sheet.Layout.IsRowHidden(row);
@@ -126,6 +136,10 @@ internal sealed class SheetGrid(Workbook workbook, Worksheet sheet, bool visible
     public bool ColumnHidden(int column) => visibleOnly && sheet.Layout.IsColumnHidden(column);
 
     public string Text(int row, int column) => cells.Text(workbook, sheet[new CellAddress(row, column)]);
+
+    public string? Format(int row, int column) => _formats.Of(workbook, sheet, new CellAddress(row, column));
+
+    private readonly ChartSourceFormats _formats = new();
 
     public double Number(int row, int column)
     {
@@ -155,17 +169,28 @@ internal abstract class SeriesLayout
             series.Add(new ChartSeries(string.IsNullOrWhiteSpace(name) ? names.Fallback(ordinal + 1) : name, values)
             {
                 ColorHex = definition.SeriesColor(ordinal, palette),
+                FormatCode = indices.Select(index => Format(grid, lane, index)).FirstOrDefault(),
+                Across = CategoriesFromCells(definition) && definition.IsScatterSeries(ordinal, LastSeries(range) - firstSeries + 1) ? Numbers(grid, range, indices) : null,
             });
         }
 
+        var across = CategoriesFromCells(definition) && _lanes.Handles(definition.Type);
         return new ChartData(categories, series)
         {
             OrdinalCategories = !CategoriesFromCells(definition),
-            XValues = CategoriesFromCells(definition) && _lanes.Handles(definition.Type) ? [.. indices.Select(index => CategoryNumber(grid, range, index))] : null,
+            XValues = across ? Numbers(grid, range, indices) : null,
+            XFormatCode = across && indices.Count > 0 ? CategoryFormat(grid, range, indices[0]) : null,
         }.WithCategoryLevels(definition.CategoryLevels);
     }
 
     private readonly XyChartLanes _lanes = new();
+
+    private IReadOnlyList<double> Numbers(SheetGrid grid, CellRange range, IReadOnlyList<int> indices) =>
+        [.. indices.Select(index => CategoryNumber(grid, range, index))];
+
+    protected abstract string? CategoryFormat(SheetGrid grid, CellRange range, int index);
+
+    protected abstract string? Format(SheetGrid grid, int lane, int index);
 
     protected abstract double CategoryNumber(SheetGrid grid, CellRange range, int index);
 
@@ -204,6 +229,10 @@ internal sealed class ColumnSeriesLayout : SeriesLayout
 
     protected override double CategoryNumber(SheetGrid grid, CellRange range, int index) => grid.Number(index, range.Start.Column);
 
+    protected override string? CategoryFormat(SheetGrid grid, CellRange range, int index) => grid.Format(index, range.Start.Column);
+
+    protected override string? Format(SheetGrid grid, int lane, int index) => grid.Format(index, lane);
+
     protected override string Category(SheetGrid grid, CellRange range, ChartDefinition definition, int index, int first) =>
         definition.FirstColumnIsCategory ? grid.Text(index, range.Start.Column) : Ordinal(index, first);
 
@@ -227,6 +256,10 @@ internal sealed class RowSeriesLayout : SeriesLayout
     protected override bool CategoriesFromCells(ChartDefinition definition) => definition.FirstRowIsHeader;
 
     protected override double CategoryNumber(SheetGrid grid, CellRange range, int index) => grid.Number(range.Start.Row, index);
+
+    protected override string? CategoryFormat(SheetGrid grid, CellRange range, int index) => grid.Format(range.Start.Row, index);
+
+    protected override string? Format(SheetGrid grid, int lane, int index) => grid.Format(lane, index);
 
     protected override string Category(SheetGrid grid, CellRange range, ChartDefinition definition, int index, int first) =>
         definition.FirstRowIsHeader ? grid.Text(range.Start.Row, index) : Ordinal(index, first);

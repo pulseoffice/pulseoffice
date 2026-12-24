@@ -80,7 +80,8 @@ public sealed class PptxWriter : IPresentationWriter
             new PptxTransitionMapper(),
             new PptxAnimationMapper(),
             _comments,
-            new SlideGroupDecomposition()), units, targets);
+            new SlideGroupDecomposition(),
+            shapes), units, targets);
         _parts =
         [
             new CustomShowsWriter(),

@@ -33,6 +33,7 @@ public sealed class DeckInsertCommands(
     IShapeChooser shapes,
     PulseOffice.UI.Controls.Review.ICommentBalloon balloons,
     PulseOffice.Formulas.Editor.IFormulaPrompt formulas,
+    IThemeColourFollower themeColours,
     IDeckCommentPlacement? commentPlacement = null,
     PulseOffice.Shell.ILinkedDocumentCreator<Presentation>? linkedDocuments = null,
     DeckActionButtonCommands? actionButtons = null,
@@ -374,7 +375,7 @@ public sealed class DeckInsertCommands(
     {
         var w = Twip.FromCentimeters(widthCm);
         var h = Twip.FromCentimeters(heightCm);
-        surface.Place(new ObjectElement { Id = content.Id, Bounds = FreeArea(t, surface.Slide, w, h), Content = content });
+        surface.Place(themeColours.New(new ObjectElement { Id = content.Id, Bounds = FreeArea(t, surface.Slide, w, h), Content = content }, t.Deck.ThemeOf(surface.Slide)));
     }
 
     private void InsertTextBox(DeckTarget t, Slide slide)

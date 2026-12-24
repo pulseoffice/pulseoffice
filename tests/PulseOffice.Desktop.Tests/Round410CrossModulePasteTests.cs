@@ -17,14 +17,12 @@ using Xunit;
 namespace PulseOffice.Desktop.Tests;
 
 [Collection(HeadlessDesktopCollection.Name)]
-public sealed class Round410CrossModulePasteTests(HeadlessDesktopSession headless)
+public sealed class Round410CrossModulePasteTests(SharedExchangeSuite shared) : IClassFixture<SharedExchangeSuite>
 {
-    private readonly UiThreadSession _session = headless.Session;
-
     [Fact]
-    public Task A_ledger_range_pasted_into_folio_keeps_the_sheet_font() => _session.Dispatch(async () =>
+    public Task A_ledger_range_pasted_into_folio_keeps_the_sheet_font() => shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await shared.Renewed();
         suite.Sheet[new CellAddress(0, 0)] = new Cell { Value = CellValue.Text("Nome") };
         suite.Sheet[new CellAddress(1, 0)] = new Cell { Value = CellValue.Text("Alfa") };
         suite.Ledger.SelectRange(new CellRange(new CellAddress(0, 0), new CellAddress(1, 0)));
@@ -38,9 +36,9 @@ public sealed class Round410CrossModulePasteTests(HeadlessDesktopSession headles
     }, CancellationToken.None);
 
     [Fact]
-    public Task Folio_text_with_a_table_pasted_into_deck_keeps_both_the_text_and_the_table() => _session.Dispatch(async () =>
+    public Task Folio_text_with_a_table_pasted_into_deck_keeps_both_the_text_and_the_table() => shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await shared.Renewed();
         var editor = suite.Folio;
         editor.Type("Prima riga");
         editor.Insert((writer, at) => writer.InsertTable(editor.Document, editor.History, at, 1, 2), "insert-table");
@@ -57,9 +55,9 @@ public sealed class Round410CrossModulePasteTests(HeadlessDesktopSession headles
     }, CancellationToken.None);
 
     [Fact]
-    public Task Underlined_folio_text_pasted_into_a_ledger_cell_keeps_the_underline() => _session.Dispatch(async () =>
+    public Task Underlined_folio_text_pasted_into_a_ledger_cell_keeps_the_underline() => shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await shared.Renewed();
         var editor = suite.Folio;
         editor.Type("Prima riga");
         editor.SelectAll();
@@ -76,9 +74,9 @@ public sealed class Round410CrossModulePasteTests(HeadlessDesktopSession headles
     }, CancellationToken.None);
 
     [Fact]
-    public Task A_wide_deck_text_frame_pasted_into_folio_fits_the_text_column() => _session.Dispatch(async () =>
+    public Task A_wide_deck_text_frame_pasted_into_folio_fits_the_text_column() => shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await shared.Renewed();
         var target = suite.Deck;
         var slide = target.CurrentSlide()!;
         var frame = new TextElement

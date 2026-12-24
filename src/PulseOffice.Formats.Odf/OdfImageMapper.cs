@@ -45,7 +45,9 @@ public sealed class OdfImageMapper(SignatureLineImage signatureImages, VectorFal
         return path;
     }
 
-    public IReadOnlyDictionary<CellAddress, List<XElement>> BuildFrames(Worksheet sheet)
+    public IReadOnlyDictionary<CellAddress, List<XElement>> BuildFrames(Worksheet sheet) => BuildFrames(sheet, null);
+
+    internal IReadOnlyDictionary<CellAddress, List<XElement>> BuildFrames(Worksheet sheet, OdfShapeStyleMapper? fills)
     {
         ArgumentNullException.ThrowIfNull(sheet);
 
@@ -55,7 +57,7 @@ public sealed class OdfImageMapper(SignatureLineImage signatureImages, VectorFal
             var frame = placed.Content switch
             {
                 PulseOffice.Document.Forms.SignatureLineObject line => SignatureFrame(placed, line),
-                IDrawingObject drawing => drawing.Accept(new SheetImageVisitor(placed, _pictures, _types, vectors, _units, _rotation, _mirrors)),
+                IDrawingObject drawing => drawing.Accept(new SheetImageVisitor(placed, _pictures, _types, vectors, _units, _rotation, _mirrors, fills)),
                 _ => null,
             };
             if (frame is null) continue;

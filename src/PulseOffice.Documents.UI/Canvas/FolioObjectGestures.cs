@@ -51,7 +51,7 @@ internal sealed class FolioObjectGestures(FolioCanvas canvas, FolioEditor editor
 
     public Scripting.FolioControlPress? ControlPlace(string objectId)
     {
-        if (services.Objects.Find(editor.DisplayLayout, objectId, out var page) is not { } box || page >= canvas.Slots.Count) return null;
+        if (services.Objects.Find(editor.DisplayLayout, objectId, out var page, editor.ObjectPage) is not { } box || page >= canvas.Slots.Count) return null;
         var slot = canvas.Slots[page];
         var centre = new Point(slot.X + (box.Bounds.X + box.Bounds.Width / 2) * canvas.Scale, slot.Y + (box.Bounds.Y + box.Bounds.Height / 2) * canvas.Scale);
         return ControlPress(new ObjectHit(box, slot), centre);
@@ -61,7 +61,7 @@ internal sealed class FolioObjectGestures(FolioCanvas canvas, FolioEditor editor
     {
         var layout = editor.DisplayLayout;
         if (canvas.SlotAt(point) is not { } slot || slot.Index >= layout.Pages.Count) return null;
-        return services.Objects.At(editor.Document, layout.Pages[slot.Index], (point.X - slot.X) / canvas.Scale, (point.Y - slot.Y) / canvas.Scale) is { } box ? new ObjectHit(box, slot) : null;
+        return services.Objects.At(editor.Document, layout.Pages[slot.Index], (point.X - slot.X) / canvas.Scale, (point.Y - slot.Y) / canvas.Scale, editor.Caret.ParagraphId) is { } box ? new ObjectHit(box, slot) : null;
     }
 
     private sealed record AdjustGesture(PulseOffice.UI.Controls.Shapes.AdjustHandleGrip Grip, PulseOffice.UI.Controls.Shapes.AdjustFrame Frame, PageSlot Slot);
@@ -74,7 +74,7 @@ internal sealed class FolioObjectGestures(FolioCanvas canvas, FolioEditor editor
             || editor.Document.Objects.Find(id) is not { Content: PulseOffice.Documents.Objects.EmbeddedContent { Value: PulseOffice.Drawing.Shapes.ShapeObject shape } } item
             || editor.Objects.Locked(item))
             return null;
-        if (services.Objects.Find(editor.DisplayLayout, id, out var index) is not { } box || index >= canvas.Slots.Count) return null;
+        if (services.Objects.Find(editor.DisplayLayout, id, out var index, editor.ObjectPage) is not { } box || index >= canvas.Slots.Count) return null;
         return (shape, new PulseOffice.UI.Controls.Shapes.AdjustFrame(new Rect(box.Bounds.X, box.Bounds.Y, box.Bounds.Width, box.Bounds.Height), item.RotationDegrees, item.FlipHorizontal, item.FlipVertical), canvas.Slots[index]);
     }
 
@@ -98,7 +98,7 @@ internal sealed class FolioObjectGestures(FolioCanvas canvas, FolioEditor editor
 
     public Rect? ObjectBounds(string id)
     {
-        if (services.Objects.Find(editor.DisplayLayout, id, out var index) is not { } box || index >= canvas.Slots.Count) return null;
+        if (services.Objects.Find(editor.DisplayLayout, id, out var index, editor.ObjectPage) is not { } box || index >= canvas.Slots.Count) return null;
         var slot = canvas.Slots[index];
         return new Rect(slot.X + box.Bounds.X * canvas.Scale, slot.Y + box.Bounds.Y * canvas.Scale, box.Bounds.Width * canvas.Scale, box.Bounds.Height * canvas.Scale);
     }
@@ -106,7 +106,7 @@ internal sealed class FolioObjectGestures(FolioCanvas canvas, FolioEditor editor
     public bool BeginObjectGesture(Point point, int clicks)
     {
         if (clicks > 1 || editor.ReadOnly() || editor.SelectedObjectId is not { } id || editor.Document.Objects.Find(id) is not { } item) return false;
-        if (services.Objects.Find(editor.DisplayLayout, id, out var index) is not { } box || index >= canvas.Slots.Count) return false;
+        if (services.Objects.Find(editor.DisplayLayout, id, out var index, editor.ObjectPage) is not { } box || index >= canvas.Slots.Count) return false;
         var slot = canvas.Slots[index];
         var area = new PulseOffice.Drawing.Shapes.ObjectBox(box.Bounds.X, box.Bounds.Y, box.Bounds.Width, box.Bounds.Height);
         var handle = services.Frame.HandleAt(new PulseOffice.UI.Controls.Shapes.FrameScene(area, item.RotationDegrees, Brushes.Transparent, 1 / canvas.Scale), new Point((point.X - slot.X) / canvas.Scale, (point.Y - slot.Y) / canvas.Scale));
@@ -156,14 +156,14 @@ internal sealed class FolioObjectGestures(FolioCanvas canvas, FolioEditor editor
     {
         var accent = brush ?? Brushes.DodgerBlue;
         foreach (var id in editor.SelectedObjectIds.Skip(1))
-            if (services.Objects.Find(editor.DisplayLayout, id, out var index) is { } box && index == page.Index)
+            if (services.Objects.Find(editor.DisplayLayout, id, out var index, editor.ObjectPage) is { } box && index == page.Index)
                 services.Frame.DrawSecondary(context, new PulseOffice.UI.Controls.Shapes.FrameScene(
                     new PulseOffice.Drawing.Shapes.ObjectBox(box.Bounds.X, box.Bounds.Y, box.Bounds.Width, box.Bounds.Height), box.RotationDegrees, accent, 1 / canvas.Scale));
     }
 
     public void PaintObjectSelection(DrawingContext context, PageBox page, IBrush? accent)
     {
-        if (editor.SelectedObjectId is not { } id || services.Objects.Find(editor.DisplayLayout, id, out var index) is not { } box || index != page.Index) return;
+        if (editor.SelectedObjectId is not { } id || services.Objects.Find(editor.DisplayLayout, id, out var index, editor.ObjectPage) is not { } box || index != page.Index) return;
         var area = _gesture?.Preview ?? new PulseOffice.Drawing.Shapes.ObjectBox(box.Bounds.X, box.Bounds.Y, box.Bounds.Width, box.Bounds.Height);
         var rotation = _gesture?.Rotation ?? box.RotationDegrees;
         services.Frame.Draw(context, new PulseOffice.UI.Controls.Shapes.FrameScene(area, rotation, accent ?? Brushes.DodgerBlue, 1 / canvas.Scale, !editor.ReadOnly()));

@@ -277,6 +277,7 @@ internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices 
     public void PaintWaves(DrawingContext context, PageBox page)
     {
         if (!services.Proofing.Enabled) return;
+        var covers = page.AllObjects.Where(Hides).ToList();
         foreach (var group in page.AllLines.GroupBy(line => line.ParagraphId))
         {
             if (editor.Preedit is not null && group.Key == editor.PreeditAt.ParagraphId) continue;
@@ -290,12 +291,32 @@ internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices 
                     if (to <= from) continue;
                     using (Turn(context, page, line))
                     {
-                        foreach (var (left, right) in services.Geometry.BandsOf(line, from, to))
+                        foreach (var (left, right) in Uncovered(services.Geometry.BandsOf(line, from, to), covers, line))
                             services.Waves.PaintWave(context, new Rect(left, line.Top, right - left, line.Line.CaretHeight), 0.05, mark.Grammar);
                     }
                 }
             }
         }
+    }
+
+    private bool Hides(ObjectBox box) => box.Layer is ObjectLayer.Front or ObjectLayer.Wrapped && editor.Document.Objects.Find(box.ObjectId)?.Content switch
+    {
+        PulseOffice.Documents.Objects.EmbeddedContent { Value: PulseOffice.Drawing.Shapes.ShapeObject shape } => shape.Shape != PulseOffice.Drawing.Shapes.ShapeKind.Line && shape.Style.Fill.IsVisible,
+        PulseOffice.Documents.Objects.EmbeddedContent { Value: PulseOffice.Drawing.Freeform.FreeformObject freeform } => freeform.Style.Fill.IsVisible,
+        PulseOffice.Documents.Objects.EmbeddedContent { Value: PulseOffice.Drawing.Shapes.ConnectorObject or PulseOffice.Drawing.Shapes.ShapeGroupObject } => false,
+        PulseOffice.Documents.Objects.EmbeddedContent => true,
+        _ => box.Content.OfType<DecorationBox>().Any(decoration => decoration.Kind == DecorationKind.FrameBackground),
+    };
+
+    private IEnumerable<(double Left, double Right)> Uncovered(IEnumerable<(double Left, double Right)> bands, IReadOnlyList<ObjectBox> covers, LineBox line)
+    {
+        var height = line.Top + line.Line.CaretHeight;
+        foreach (var cover in covers.Where(cover => cover.RotatedBounds.Y < height && cover.RotatedBounds.Bottom > height && !cover.Lines.Contains(line)))
+        {
+            var bounds = cover.RotatedBounds;
+            bands = [.. bands.SelectMany(band => new[] { (band.Left, Right: Math.Min(band.Right, bounds.X)), (Left: Math.Max(band.Left, bounds.Right), band.Right) }).Where(band => band.Right > band.Left)];
+        }
+        return bands;
     }
 
     public void PaintCells(DrawingContext context, PageBox page, PulseOffice.Documents.Editing.Tables.TableSelection cells, IBrush? accent)

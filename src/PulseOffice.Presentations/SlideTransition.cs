@@ -143,4 +143,11 @@ public sealed record NativeTransition(string Format, string Payload, TransitionK
     public bool Describes(SlideTransition transition) => transition.Kind == Kind && transition.Direction == Direction;
 }
 
-public sealed record SmilTransition(string Type, string Subtype, bool Reverse);
+public sealed record SmilTransition(string Type, string Subtype, bool Reverse)
+{
+    public const string Black = "#000000";
+
+    public string? FadeColor { get; init; }
+
+    public bool PassesThroughColor => Subtype.Contains("Color", StringComparison.OrdinalIgnoreCase);
+}

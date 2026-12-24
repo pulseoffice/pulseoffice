@@ -8,6 +8,8 @@ public interface IErrorNames
     string Name(CellError error);
 
     CellError? Parse(string text);
+
+    (CellError Error, int Length)? At(string text, int index);
 }
 
 public sealed class CultureErrorNames(CultureInfo culture) : IErrorNames
@@ -33,6 +35,21 @@ public sealed class CultureErrorNames(CultureInfo culture) : IErrorNames
     {
         var index = Array.IndexOf(Order, error == CellError.Circular ? CellError.Value : error);
         return index < 0 ? string.Empty : Local[index];
+    }
+
+    public (CellError Error, int Length)? At(string text, int index)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        foreach (var names in (string[][])[Local, Names["en"]])
+        {
+            var found = Enumerable.Range(0, names.Length)
+                .Where(position => string.Compare(text, index, names[position], 0, names[position].Length, StringComparison.OrdinalIgnoreCase) == 0)
+                .Select(position => ((CellError Error, int Length)?)(Order[position], names[position].Length))
+                .FirstOrDefault();
+            if (found is { } match && (index + match.Length >= text.Length || !char.IsLetterOrDigit(text[index + match.Length - 1]) || !char.IsLetterOrDigit(text[index + match.Length])))
+                return match;
+        }
+        return null;
     }
 
     public CellError? Parse(string text)

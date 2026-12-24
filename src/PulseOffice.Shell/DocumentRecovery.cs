@@ -13,6 +13,8 @@ public sealed record RecoverySnapshot(
     string Id, ModuleKind Module, string Title, string? OriginalPath, DateTimeOffset SavedAt, bool ReadOnly = false,
     RecoveryOwner? Owner = null, int? TabOrder = null, bool Active = false)
 {
+    public FileStamp? FileStamp { get; init; }
+
     [System.Text.Json.Serialization.JsonIgnore]
     public string DataFileName => Id + ".data";
 
@@ -178,6 +180,7 @@ public sealed class DocumentRecovery : IDocumentRecovery
         {
             TabOrder = place?.TabOrder,
             Active = place?.Active ?? false,
+            FileStamp = document.Stamp,
         };
 
         try
@@ -275,7 +278,10 @@ public sealed class DocumentRecovery : IDocumentRecovery
             if (document is not null) document.Protection = protection;
 
             if (document is not null && !string.IsNullOrEmpty(snapshot.OriginalPath))
+            {
                 document.RestoreLocation(snapshot.OriginalPath);
+                document.Stamp = snapshot.FileStamp;
+            }
 
             if (document is null) return null;
 

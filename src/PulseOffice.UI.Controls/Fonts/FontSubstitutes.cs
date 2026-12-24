@@ -27,6 +27,9 @@ public sealed class MetricCompatibleSubstitutes : IFontSubstitutes
         ["Aptos"] = ["Carlito", "Calibri", "Liberation Sans", "Arimo", "Arial", "Helvetica", "Nimbus Sans"],
         ["Caladea"] = ["Cambria", "Liberation Serif", "Tinos", "Times New Roman", "Times", "Nimbus Roman"],
         ["Cambria"] = ["Caladea", "Liberation Serif", "Tinos", "Times New Roman", "Times", "Nimbus Roman"],
+        ["Georgia"] = ["Gelasio", "Liberation Serif", "Tinos", "Noto Serif", "DejaVu Serif", "Times New Roman", "Times"],
+        ["Verdana"] = ["DejaVu Sans", "Noto Sans", "Liberation Sans", "Arial", "Helvetica"],
+        ["Trebuchet MS"] = ["Fira Sans", "Noto Sans", "Liberation Sans", "DejaVu Sans", "Arial", "Helvetica"],
     };
 
     public IReadOnlyCollection<string> Families => _table.Keys;

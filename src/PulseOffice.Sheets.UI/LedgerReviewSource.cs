@@ -59,7 +59,7 @@ public sealed class LedgerReviewSource : IReviewSource
             var colors = _palette.For(all.SelectMany(item => new[] { item.Comment.Author }.Concat(item.Comment.Replies.Select(reply => reply.Author))).Select(author => author ?? string.Empty));
             return [.. all.SelectMany(item => new[]
             {
-                new ReviewItem(Key(workbook, item.Index, item.Address), ReviewItemKind.Comment, item.Comment.Author ?? string.Empty, item.Comment.CreatedAt,
+                new ReviewItem(Key(workbook, item.Index, item.Address), ReviewItemKind.Comment, item.Comment.Author ?? string.Empty, item.Comment.CreatedAt ?? default,
                     item.Comment.Text, colors[item.Comment.Author ?? string.Empty])
                 {
                     Place = Place(workbook, item.Index, item.Address),
@@ -67,7 +67,7 @@ public sealed class LedgerReviewSource : IReviewSource
                 },
             }.Concat(item.Comment.Replies.Select((reply, position) => new ReviewItem(
                 Key(workbook, item.Index, item.Address) + "#" + position.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                ReviewItemKind.Comment, reply.Author ?? string.Empty, reply.CreatedAt, reply.Text, colors[reply.Author ?? string.Empty])
+                ReviewItemKind.Comment, reply.Author ?? string.Empty, reply.CreatedAt ?? default, reply.Text, colors[reply.Author ?? string.Empty])
             {
                 Depth = 1,
                 Place = Place(workbook, item.Index, item.Address),

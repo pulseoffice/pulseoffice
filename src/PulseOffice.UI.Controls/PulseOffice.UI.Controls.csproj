@@ -24,6 +24,7 @@
     <ProjectReference Include="../PulseOffice.Platform/PulseOffice.Platform.csproj" />
     <ProjectReference Include="../PulseOffice.Exchange/PulseOffice.Exchange.csproj" />
     <ProjectReference Include="../PulseOffice.Printing/PulseOffice.Printing.csproj" />
+    <ProjectReference Include="../PulseOffice.Drawing.Printing/PulseOffice.Drawing.Printing.csproj" />
     <ProjectReference Include="../PulseOffice.Formats.Pdf/PulseOffice.Formats.Pdf.csproj" />
   </ItemGroup>
 

@@ -42,6 +42,14 @@ public sealed class TransitionStage(ITransitionEffectFactory effects, SmilTransi
         layer.Clip = state.Clip is { } shapes ? Clip(shapes, size) : null;
     }
 
+    public IBrush Darkness { get; } = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.Parse(SmilTransition.Black));
+
+    public IBrush? Veil(TransitionFrame frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        return frame.VeilHex is { } hex && Color.TryParse(hex, out var colour) ? new Avalonia.Media.Immutable.ImmutableSolidColorBrush(colour) : null;
+    }
+
     public void Reset(Control layer)
     {
         layer.Opacity = 1;

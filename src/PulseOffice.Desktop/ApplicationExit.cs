@@ -16,6 +16,7 @@ public sealed class ApplicationExit(ServiceProvider services)
 
         try
         {
+            owned.GetService<IDocumentLocks>()?.ReleaseAll();
             foreach (var store in owned.GetServices<ISettingsStore>().OfType<JsonSettingsStore>())
                 store.Flush();
             owned.GetService<IDocumentRecovery>()?.DiscardSession();

@@ -1390,7 +1390,8 @@ preview at once.
 
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 16 since release 0.23.4 (rounds 399-414, 2026-12-24). Next release after 20.
+rule 2-quater): 0 since release 0.23.5 (2026-12-24, after rounds 399-418). Audits are paused by the user until they say so;
+the interface languages come first.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
@@ -1534,7 +1535,6 @@ rule 2-quater): 16 since release 0.23.4 (rounds 399-414, 2026-12-24). Next relea
   list changes after toggling "Data has headers" keeps its index.
 ## Open after round 401 (2026-12-24)
 - 401-4 rest: a motion path cannot yet be resized, rotated or moved as an object (frame handles on the path), nor its start moved apart from the object; the custom path is drawn only with the polygon pen (no curve or scribble pen for paths).
-- 401-11: the Turn around and Rochade subtypes the reference suite uses could not be confirmed from the external reference clone; Switch and Flip write `miscShapeWipe topToBottom`. Check in the reference suite which one it shows.
 - 401-5/401-2: macro-api.md was edited by hand in the generated format; if `The_macro_api_reference_matches_the_catalog` fails, regenerate it with the write variable of that test.
 ## Round 402 open points (2026-12-24)
 - Per-macro entries in the shortcut editor (a key for one document macro): today the key goes to "Run macro…"
@@ -1544,7 +1544,6 @@ rule 2-quater): 16 since release 0.23.4 (rounds 399-414, 2026-12-24). Next relea
   Scripting.Editor command dependencies `Lazy`/factory form; split the agent service registrations so neither Agent
   assembly loads before the first frame. Count the first-frame assemblies live after the round 402 deferrals.
 - 402-7: check in real Excel, Word and PowerPoint that the `urn:pulseoffice:macros` custom XML part is kept on save.
-- Deck ODP reader: a plain SMIL transition pair that round 401 uses as a fallback (e.g. clockWipe clockwiseTwelve) is read as our kind (Ferris wheel) and written to PPTX as p14:ferris; match fallback pairs only when our pulsetransition:kind is present (fidelity regression from round 401, 2026-12-24).
 - [closed, round 410] Startup assembly check: the xUnit runner preloads System.Runtime.Numerics and others, so the in-process check ignores them; run the composition in a child process to catch early loads of those too (2026-12-24).
 
 ## Not covered by rounds 403-406 (2026-12-24): give to the next cycle
@@ -1554,17 +1553,17 @@ rule 2-quater): 16 since release 0.23.4 (rounds 399-414, 2026-12-24). Next relea
 - Cross-cutting: Python macros on sheet events and sandbox texts live; macros in DOCX and PPTX live; files locked by another process (Windows).
 
 ## Left open by round 403 (2026-12-24)
-- 403-6: no remembered per-file "update links on open" choice (XLSX `workbookPr/@updateLinks`, an ODS setting of ours); the
-  notice with "Update values" appears on every open of a workbook with links.
 - 403-8: the name box cannot select a multi-area reference or a name defined as a union until Ledger has multi-area
   selection (342-15).
-- 403-9: per-label rich text with `[CELLRANGE]` fields (Excel's per-point labels) is not read; label ranges and custom
-  error-bar ranges do not follow row and column insertion.
-- 403-10: combinations that mix scatter, pie, radar or 3D groups with other groups still read only the first family;
-  stacked or horizontal groups inside a combination are drawn as clustered columns (the files keep them).
-- 403-5: a table's look is still baked into cell formats when applied; rows added by growth copy cell formats instead of
-  being drawn from `DatabaseRange.StyleName` and `Banding`.
-- Ledger: the seven table design commands of round 403 sit in the menu under sheet/names; give them a proper Table place in the menu bar (2026-12-24).
+- 403-10 (rest): pie, radar, stock or 3-D groups beside other groups are still not read, now declared (XLSX255, ODF290,
+  round 415); DOCX and PPTX read such charts through the same code without declaring them. A scatter on its own value
+  axes is placed over the categories (1 = first category), as Excel does when it shares the column axes. Stacked or
+  horizontal groups inside a combination are drawn as clustered columns (the files keep them).
+- 403-5 / 415-9 (minor, a block of its own): a table's look is baked into cell formats. Drawing it from
+  `DatabaseRange.StyleName` and `Banding` below explicit formats also needs: custom table styles with differential formats
+  in XLSX (our look names mean nothing to Excel), a baked copy in ODS that our reader can tell from explicit formats
+  (ODF spreadsheets have no table look), the capture for clipboard, Folio and Deck, and baking on "convert to range".
+  Doing only the painting would lose the look in every other application.
 - [closed, round 410] EmbeddedObjectUpdateTests has a test over 5 s since round 405 (ODT embedded sub-document repacking): make it fast (2026-12-24).
 - [closed, round 410] ScrollBarAutomationNames.Attach registers global Avalonia class handlers that stay for the whole test process; tests that attach must use the same catalog as the others in the process (the round 389 test now uses Italian). Give tests a way to detach, or attach once per process in a fixture (2026-12-24).
 
@@ -1575,6 +1574,7 @@ rule 2-quater): 16 since release 0.23.4 (rounds 399-414, 2026-12-24). Next relea
 - Cross-cutting: drag and drop between windows; round 406 Save a Copy, too-long path, read-only volume, untitled HTML/EPUB title, Alt+F8 wording live; Ledger .txt filter live; Python macros on sheet events; macros in DOCX/PPTX.
 
 ## Left open by round 407 (2026-12-24)
+- ShapeStylePropertyAuditTests PPTX runs 6.1 s since round 409: make it fast (2026-12-24).
 - Ledger manual calculation: opening a manual workbook still recalculates once during preparation (the engine builds its
   graph by computing); and "calculate before save" (XLSX `calcOnSave`) is read and written but saving does not recalculate
   a manual workbook first (the save path has no access to the document's engine).
@@ -1582,7 +1582,6 @@ rule 2-quater): 16 since release 0.23.4 (rounds 399-414, 2026-12-24). Next relea
   parameter (for example `ABS(B1:B4)`) is not marked, because scalar positions are known only at evaluation. Unchanged
   text keeps the cell; an edited formula of that kind becomes dynamic.
 - Workbook links: `ExternalBookLinks.Localize` (engine, no access to `IHostSystem`) still compares folders ordinally.
-- ShapeStylePropertyAuditTests PPTX runs 6.1 s since round 409: make it fast (2026-12-24).
 
 ## Not covered by rounds 411-414 (2026-12-24): give to the next cycle
 - Ledger: Ctrl+Shift+Enter live, false #REF! on new external references, automatic series colour, X error bars (407 re-checks); printing with comments; workbook structure protection live; OnlyOffice; labels from cells, Update all, link refresh.
@@ -1593,13 +1592,39 @@ rule 2-quater): 16 since release 0.23.4 (rounds 399-414, 2026-12-24). Next relea
 - Folio, medium (found while fixing round 412, confirmed with a throwaway layout test): a picture inline in a header or footer paragraph gets no `ObjectBox`, so it is not drawn on screen, in print or in PDF. `PageFrames.Stories` emits the lines and nobody places their inline objects (only `ObjectFlow.Inline` does, for body lines, table cells and frames); `FootnoteFlow.Area` looks the same for notes (read in code, not tested). Placing them also has to settle hit testing and selection, which read `PageBox.Objects`.
 
 ## Left open by round 413 (2026-12-24)
-- Pictures cropped to a shape in ODT and ODS still store the clip only as our frame attribute; ODP now writes the
-  native custom shape with a stretched bitmap fill (round 413). Apply the same form to Folio and Ledger pictures.
-- Group soft edge and group inner shadow are kept in the model but not drawn (round 413 draws group shadow, glow and
-  reflection).
 - Presenter console placement on two real monitors (round 413 decides the screens; not seen live).
-- Slide sorter: a focused slide does not answer to the arrow keys, Home, End or Shift+arrows as the slide panel does (a
-  grid needs its own up and down).
 
 ## Open from round 414 (2026-12-24)
 - 414-1 [platform] Caret offset, character, word and line review of document text for screen readers: Avalonia 12.1.2 has no text provider and its Linux bridge reports caret offset 0 for every field; look again when Avalonia gains one.
+
+## Not covered by rounds 415-418 (2026-12-24): for the next cycle, when audits resume
+- Ledger: printing with comments; labels from cells, Update all and link refresh on source save live; X error bars; automatic series colour; filter on an unprotected sheet; reopening a smoke XLSX in Excel.
+- Folio: updating linked pictures; endnotes at section end; OnlyOffice comparison.
+- Deck: Merge Shapes in Folio live; text box formatting panel; smart guides; duplicate of several slides in the sorter; master editing; media; layout picker; presenter console on two monitors.
+- Cross-cutting: real Office for the owner file; a second live instance; a really killed process; formatted text with tables into Deck and Ledger live; Spanish and English dialog sweep; Orca.
+
+## Open from round 416 (2026-12-24)
+- Folio: body text does not wrap around a floating header or footer object that reaches into the body, as Word does; the object is drawn behind the text.
+- Folio, minor (seen live, already so before the round): clicking the header text of a later page opens the header for editing but the view jumps to its copy on the first page, because `ILayoutQueries.Caret` returns the first instance of a repeated paragraph; it should prefer `FolioEditor.RegionPage`.
+- Folio: a picture with a wrap polygon in ODT is cut to that polygon by the reference suite, which treats the ODF contour as a clip; nothing is lost when the polygon follows the visible outline (Word's own polygons), and the text wraps exactly. To check in Word: turned text boxes, wrap polygons and through wrapping written by Folio.
+## Left open by round 417 (2026-12-24)
+- 417-22 (401-4 rest): motion paths as objects (resize, rotate and move the path with frame handles, move its start apart
+  from the object, curve and scribble pens for paths). The path is a string of an effect, not a placed object: it needs
+  its own selection, handles and undo steps in the canvas, too much for a fix before a release.
+- Theme-linked colours cover fill, gradient stops and line of drawn shapes. The text colour of a drawn shape, the shapes
+  of masters and layouts when the theme changes, and Folio and Ledger shapes (no theme change there) keep fixed colours.
+- A flipped picture cropped to a shape is written with the outline mirrored but the picture fill as it is, because a
+  bitmap fill has no mirror in OpenDocument; other suites show the picture unflipped, ours reads the flip back.
+- Cross-cutting: a second live instance (two accounts or two machines on one shared folder); formatted text with tables into Deck and Ledger live; Spanish and English dialog sweep; Orca.
+
+## Left open by round 418 (2026-12-24)
+- Office owner file against real Office: whether Excel and PowerPoint respect a `~$` file alone (Word documents it, for
+  the other two no source was found), whether Office needs the hidden attribute, the names Word gives to macro and
+  template files, and the first byte with double-byte code pages.
+- CSV: a plain Save of an opened file keeps its line endings, but the separator, number language and encoding come from
+  the export defaults of the interface language, not from the file (`SpreadsheetDocumentService.ConfigureWriterAsync`).
+  Keeping them needs a choice: the language detected for a file without decimals is not the user's own, and a kept
+  legacy encoding needs the character-loss question before saving, as TXT has.
+- Slow tests still over 5 s: ShapeStylePropertyAuditTests PPTX (7.3 s on a busy machine even with a one-layout master: one
+  package round trip per property), the first architecture test of a process (it parses the sources), LanguageSwitchTests
+  and the first test of each class that starts the app; the density sweep shards are not sized from recorded times.

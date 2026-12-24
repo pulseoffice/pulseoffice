@@ -10,8 +10,6 @@ public sealed class DesignRulesTests
 {
     private const int LineCeiling = 800;
 
-    private static readonly Lazy<IReadOnlyList<(string Project, string Path, SyntaxNode Root)>> Parsed = new(ParseAll);
-
     private readonly IReadOnlyDictionary<string, string> oversizedTypes = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["PulseOffice.Sheets.Engine:FunctionNameVocabulary"] = "table of function names in the five languages: data, not logic",
@@ -36,7 +34,7 @@ public sealed class DesignRulesTests
     [Fact]
     public void No_type_exceeds_the_line_ceiling_without_a_declared_reason()
     {
-        var sizes = Parsed.Value
+        var sizes = ParsedSources.All
             .SelectMany(file => file.Root.DescendantNodes().OfType<BaseTypeDeclarationSyntax>()
                 .Where(type => type.Parent is BaseNamespaceDeclarationSyntax or CompilationUnitSyntax)
                 .Select(type => (Key: $"{file.Project}:{type.Identifier.ValueText}", Lines: Lines(type))))
@@ -54,7 +52,7 @@ public sealed class DesignRulesTests
     [Fact]
     public void Static_classes_hold_only_constants_extensions_registrations_or_pure_computations()
     {
-        var found = Parsed.Value
+        var found = ParsedSources.All
             .SelectMany(file => file.Root.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Where(type => type.Parent is BaseNamespaceDeclarationSyntax or CompilationUnitSyntax && type.Modifiers.Any(SyntaxKind.StaticKeyword))
                 .Where(type => !Admissible(type, file.Path) && !statefulStaticClasses.ContainsKey($"{file.Project}:{type.Identifier.ValueText}"))
@@ -67,7 +65,7 @@ public sealed class DesignRulesTests
     [Fact]
     public void Units_of_measure_come_from_Foundation_instead_of_being_redeclared()
     {
-        var found = Parsed.Value
+        var found = ParsedSources.All
             .Where(file => file.Project != "PulseOffice.Foundation")
             .SelectMany(file => file.Root.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Where(field => field.Modifiers.Any(SyntaxKind.ConstKeyword))
@@ -106,25 +104,5 @@ public sealed class DesignRulesTests
     {
         var span = node.GetLocation().GetLineSpan();
         return span.EndLinePosition.Line - span.StartLinePosition.Line + 1;
-    }
-
-    private static IReadOnlyList<(string Project, string Path, SyntaxNode Root)> ParseAll()
-    {
-        var sources = Sources();
-        return [.. sources.EnumerateFiles("*.cs", SearchOption.AllDirectories)
-            .Where(file => !file.FullName.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
-                && !file.FullName.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .AsParallel()
-            .Select(file => (
-                Path.GetRelativePath(sources.FullName, file.FullName).Split(Path.DirectorySeparatorChar)[0],
-                file.FullName,
-                CSharpSyntaxTree.ParseText(File.ReadAllText(file.FullName), new CSharpParseOptions(LanguageVersion.Preview)).GetRoot()))];
-    }
-
-    private static DirectoryInfo Sources()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "PulseOffice.slnx"))) directory = directory.Parent;
-        return new DirectoryInfo(Path.Combine(directory?.FullName ?? throw new DirectoryNotFoundException("PulseOffice.slnx"), "src"));
     }
 }

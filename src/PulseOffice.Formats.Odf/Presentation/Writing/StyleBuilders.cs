@@ -74,6 +74,7 @@ internal sealed class PageStyleBuilder(OdfUnits units, SmilTransitionMapper tran
             properties.Add(new XAttribute(Smil + "type", smil.Type));
             properties.Add(new XAttribute(Smil + "subtype", smil.Subtype));
             if (smil.Reverse) properties.Add(new XAttribute(Smil + "direction", "reverse"));
+            if (smil.PassesThroughColor) properties.Add(new XAttribute(Smil + "fadeColor", smil.FadeColor ?? SmilTransition.Black));
             properties.Add(new XAttribute(Smil + "dur", units.Seconds(transition.DurationMs)));
             if (transitions.ExtensionKind(transition) is { } kind)
                 properties.Add(new XAttribute(XNamespace.Xmlns + "pulsetransition", transitions.ExtensionNamespace.NamespaceName),
@@ -148,7 +149,10 @@ internal sealed class SeedStyleBuilder(OdfUnits units, OdfTextFrameWriter frames
                 new XAttribute(Style + "name", Bullet),
                 new XElement(Text + "list-level-style-bullet",
                     new XAttribute(Text + "level", "1"),
-                    new XAttribute(Text + "bullet-char", "•")));
+                    new XAttribute(Text + "bullet-char", "•"),
+                    new XElement(Style + "list-level-properties",
+                        new XAttribute(Text + "space-before", units.Pt(0)),
+                        new XAttribute(Text + "min-label-width", units.Pt(TextParagraph.BulletHangingPoints)))));
     }
 
     private XElement SeedStyle(string name, PlaceholderTemplate placeholder, Theme theme)

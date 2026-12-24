@@ -2,6 +2,7 @@ using PulseOffice.Foundation.Colors;
 using System.Globalization;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
+using PulseOffice.Drawing.Shapes;
 using PulseOffice.Formats.OpenXml.DrawingML;
 using D = DocumentFormat.OpenXml.Drawing;
 using P = DocumentFormat.OpenXml.Presentation;
@@ -10,8 +11,10 @@ using Xdr = DocumentFormat.OpenXml.Drawing.Spreadsheet;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal sealed class DrawingShapeColourNormalizer(IDrawingColorReader colours, DrawingColourModifiers modifiers)
+internal sealed class DrawingShapeColourNormalizer(IDrawingColorReader colours, DrawingColourModifiers modifiers, SchemeRoles? linked = null)
 {
+    private readonly DrawingThemeMarks _marks = new();
+
     private const int ThemeStyleBase = 1;
     private const int BackgroundStyleBase = 1000;
 
@@ -69,7 +72,7 @@ internal sealed class DrawingShapeColourNormalizer(IDrawingColorReader colours, 
         }
         if (styles is null || index - ThemeStyleBase >= styles.Count) return;
         var fill = styles[index - ThemeStyleBase].CloneNode(true);
-        Substitute(fill, Colour(reference));
+        Substitute(fill, Colour(reference), Scheme(reference));
         properties.InsertAfter(fill, anchor);
     }
 
@@ -86,7 +89,7 @@ internal sealed class DrawingShapeColourNormalizer(IDrawingColorReader colours, 
         if (styles is null || index - ThemeStyleBase >= styles.Count) return;
 
         var themed = (D.Outline)styles[index - ThemeStyleBase].CloneNode(true);
-        Substitute(themed, Colour(reference));
+        Substitute(themed, Colour(reference), Scheme(reference));
         if (outline is null)
         {
             properties.Append(themed);
@@ -104,7 +107,7 @@ internal sealed class DrawingShapeColourNormalizer(IDrawingColorReader colours, 
         if (index < ThemeStyleBase || styles is null || index - ThemeStyleBase >= styles.Count) return;
         if (styles[index - ThemeStyleBase].GetFirstChild<D.EffectList>() is not { HasChildren: true } list) return;
         var effects = (D.EffectList)list.CloneNode(true);
-        Substitute(effects, Colour(reference));
+        Substitute(effects, Colour(reference), null);
         var anchor = (OpenXmlElement?)properties.GetFirstChild<D.Outline>() ?? properties.ChildElements.LastOrDefault(IsFill) ?? Geometry(properties);
         if (anchor is null) properties.PrependChild(effects);
         else properties.InsertAfter(effects, anchor);
@@ -113,12 +116,12 @@ internal sealed class DrawingShapeColourNormalizer(IDrawingColorReader colours, 
     private bool HasEffects(OpenXmlElement properties) =>
         properties.ChildElements.Any(child => child is D.EffectList or D.EffectDag);
 
-    private void Substitute(OpenXmlElement fill, uint? placeholder)
+    private void Substitute(OpenXmlElement fill, uint? placeholder, D.SchemeColor? scheme)
     {
         foreach (var colour in fill.Descendants<D.SchemeColor>().Where(colour => colour.Val?.Value == D.SchemeColorValues.PhColor).ToList())
         {
             if (placeholder is not { } argb) continue;
-            colour.Parent!.ReplaceChild(Rgb(modifiers.Apply(argb | 0xFF000000u, colour)), colour);
+            colour.Parent!.ReplaceChild(Marked(Rgb(modifiers.Apply(argb | 0xFF000000u, colour), colour), scheme, scheme is null ? [] : [.. modifiers.Read(scheme), .. modifiers.Read(colour)]), colour);
         }
     }
 
@@ -129,11 +132,19 @@ internal sealed class DrawingShapeColourNormalizer(IDrawingColorReader colours, 
             if (colour is D.SchemeColor { Val.Value: var value } && value == D.SchemeColorValues.PhColor) continue;
             var container = colour.Parent!;
             if (Read(container, colour) is not { } argb) continue;
-            container.ReplaceChild(Rgb(modifiers.Apply(argb | 0xFF000000u, colour)), colour);
+            container.ReplaceChild(Marked(Rgb(modifiers.Apply(argb | 0xFF000000u, colour), colour), colour as D.SchemeColor, modifiers.Read(colour)), colour);
         }
         foreach (var direct in properties.Descendants<D.RgbColorModelHex>().Where(colour => colour.ChildElements.Any(child => child is not D.Alpha)).ToList())
             if (uint.TryParse(direct.Val?.Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb))
-                direct.Parent!.ReplaceChild(Rgb(modifiers.Apply(rgb | 0xFF000000u, direct)), direct);
+                direct.Parent!.ReplaceChild(Rgb(modifiers.Apply(rgb | 0xFF000000u, direct), direct), direct);
+    }
+
+    private D.SchemeColor? Scheme(OpenXmlElement reference) => reference.GetFirstChild<D.SchemeColor>();
+
+    private D.RgbColorModelHex Marked(D.RgbColorModelHex colour, D.SchemeColor? scheme, IReadOnlyList<ColourModifier> changes)
+    {
+        if (linked?.Of(scheme?.Val?.Value) is { } role) _marks.Mark(colour, role, changes);
+        return colour;
     }
 
     private uint? Read(OpenXmlElement container, OpenXmlElement colour)
@@ -150,10 +161,11 @@ internal sealed class DrawingShapeColourNormalizer(IDrawingColorReader colours, 
         return modifiers.Apply(argb | 0xFF000000u, colour);
     }
 
-    private D.RgbColorModelHex Rgb(uint argb)
+    private D.RgbColorModelHex Rgb(uint argb, OpenXmlElement source)
     {
         var rgb = new D.RgbColorModelHex { Val = new ArgbColor(argb).ToRgbDigits() };
-        if (argb >> 24 is var alpha and < 255) rgb.AppendChild(new D.Alpha { Val = (int)Math.Round(alpha / 255.0 * 100000) });
+        var stated = modifiers.Read(source).LastOrDefault(modifier => modifier.Name == "alpha");
+        if (argb >> 24 < 255 && stated.Name is not null) rgb.AppendChild(new D.Alpha { Val = Math.Clamp(stated.Value, 0, 100000) });
         return rgb;
     }
 

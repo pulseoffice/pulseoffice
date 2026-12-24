@@ -36,6 +36,10 @@ public sealed record RowBand(RowBands Bands, int Index);
 
 public sealed class ComposedStory(IReadOnlyList<StoryAtom> atoms, double height, double width)
 {
+    public double FloatBottom { get; init; }
+
+    public bool DependsOnOrigin { get; init; }
+
     public IReadOnlyList<StoryAtom> Atoms { get; } = atoms;
 
     public double Height { get; } = height;
@@ -53,6 +57,8 @@ public readonly record struct StoryCursor(int Item, int Offset, int Line)
 public interface IStoryComposer
 {
     ComposedStory Compose(IReadOnlyList<FlowItem> items, double width);
+
+    ComposedStory Compose(IReadOnlyList<FlowItem> items, double width, StorySpace space);
 
     ComposedStory ComposeFrom(IReadOnlyList<FlowItem> items, double width, StoryCursor start, double limit, out StoryCursor next);
 
@@ -168,14 +174,17 @@ public interface ITableComposer
     TableBox Emit(TablePlacement placement, TableEmission emission);
 }
 
-public sealed class BlockStacker(IParagraphDecorator decorator) : IStoryComposer, ITableComposer
+public sealed class BlockStacker(IParagraphDecorator decorator, IStoryFloats floats) : IStoryComposer, ITableComposer
 {
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<TableItem, Dictionary<(double Available, double Limit), TablePlacement>> _tables = new();
 
-    public ComposedStory Compose(IReadOnlyList<FlowItem> items, double width) => Compose(items, width, LongestTurnedLine);
+    public ComposedStory Compose(IReadOnlyList<FlowItem> items, double width) => Compose(items, width, StorySpace.Contained);
 
-    private ComposedStory Compose(IReadOnlyList<FlowItem> items, double width, double turnedLimit)
+    public ComposedStory Compose(IReadOnlyList<FlowItem> items, double width, StorySpace space) => Compose(items, width, LongestTurnedLine, space);
+
+    private ComposedStory Compose(IReadOnlyList<FlowItem> items, double width, double turnedLimit, StorySpace space)
     {
+        var flow = floats.Open(space, width);
         var atoms = new List<StoryAtom>();
         var y = 0.0;
         var previousAfter = 0.0;
@@ -185,10 +194,10 @@ public sealed class BlockStacker(IParagraphDecorator decorator) : IStoryComposer
             if (item is ParagraphEntry entry)
             {
                 y += first ? entry.Flow.SpaceBefore : previousAfter + entry.Flow.SpaceBefore;
-                foreach (var line in entry.Lines(width))
+                foreach (var row in flow.Paragraph(entry, y))
                 {
-                    atoms.Add(new StoryAtom(y, line.Height, [new LineBox(line, 0, y)], entry));
-                    y += line.Height;
+                    atoms.Add(new StoryAtom(row.Top, row.Height, row.Lines, entry));
+                    y = row.Top + row.Height;
                 }
                 previousAfter = entry.Flow.SpaceAfter;
                 first = false;
@@ -197,6 +206,7 @@ public sealed class BlockStacker(IParagraphDecorator decorator) : IStoryComposer
             {
                 y += previousAfter;
                 var placement = Place(table, width, turnedLimit);
+                y = flow.Below(placement.Offset, placement.Width, y, placement.Rows.Sum(row => row.Height));
                 foreach (var atom in RowAtoms(placement, y))
                 {
                     atoms.Add(atom);
@@ -206,11 +216,15 @@ public sealed class BlockStacker(IParagraphDecorator decorator) : IStoryComposer
                 first = false;
             }
         }
-        return new ComposedStory(atoms, y + previousAfter, width);
+        return Settled(atoms, y + previousAfter, width, flow);
     }
+
+    private ComposedStory Settled(IReadOnlyList<StoryAtom> atoms, double height, double width, IStoryFlow flow) =>
+        new(atoms, Math.Max(height, flow.Bottom), width) { FloatBottom = flow.Bottom, DependsOnOrigin = flow.DependsOnOrigin };
 
     public ComposedStory ComposeFrom(IReadOnlyList<FlowItem> items, double width, StoryCursor start, double limit, out StoryCursor next)
     {
+        var flow = floats.Open(StorySpace.Contained, width);
         var atoms = new List<StoryAtom>();
         var y = 0.0;
         var previousAfter = 0.0;
@@ -221,18 +235,18 @@ public sealed class BlockStacker(IParagraphDecorator decorator) : IStoryComposer
             if (items[index] is ParagraphEntry entry)
             {
                 var gap = resumed ? 0 : atoms.Count == 0 ? entry.Flow.SpaceBefore : previousAfter + entry.Flow.SpaceBefore;
-                var lines = resumed ? entry.LinesFrom(width, start.Offset, start.Line) : entry.Lines(width);
-                for (var i = 0; i < lines.Count; i++)
+                var begun = false;
+                foreach (var row in resumed ? flow.Paragraph(entry, y + gap, start.Offset, start.Line) : flow.Paragraph(entry, y + gap))
                 {
-                    var line = lines[i];
-                    var top = y + (i == 0 ? gap : 0);
-                    if (top + line.Height > limit + 0.01 && atoms.Count > 0)
+                    if (row.Top + row.Height > limit + 0.01 && atoms.Count > 0)
                     {
-                        next = new StoryCursor(index, i > 0 ? lines[i - 1].Next : resumed ? start.Offset : 0, line.Index);
-                        return new ComposedStory(atoms, y, width);
+                        if (!begun) flow.Withdraw(entry);
+                        next = new StoryCursor(index, row.Start, row.Index);
+                        return Settled(atoms, y, width, flow);
                     }
-                    atoms.Add(new StoryAtom(top, line.Height, [new LineBox(line, 0, top)], entry));
-                    y = top + line.Height;
+                    atoms.Add(new StoryAtom(row.Top, row.Height, row.Lines, entry));
+                    y = row.Top + row.Height;
+                    begun = true;
                 }
                 previousAfter = entry.Flow.SpaceAfter;
             }
@@ -244,7 +258,7 @@ public sealed class BlockStacker(IParagraphDecorator decorator) : IStoryComposer
                 if (top + height > limit + 0.01 && atoms.Count > 0)
                 {
                     next = new StoryCursor(index, 0, 0);
-                    return new ComposedStory(atoms, y, width);
+                    return Settled(atoms, y, width, flow);
                 }
                 foreach (var atom in RowAtoms(placement, top))
                 {
@@ -255,7 +269,7 @@ public sealed class BlockStacker(IParagraphDecorator decorator) : IStoryComposer
                 previousAfter = 0;
             }
         }
-        return new ComposedStory(atoms, y + previousAfter, width);
+        return Settled(atoms, y + previousAfter, width, flow);
     }
 
     private IEnumerable<StoryAtom> RowAtoms(TablePlacement placement, double top)
@@ -343,7 +357,7 @@ public sealed class BlockStacker(IParagraphDecorator decorator) : IStoryComposer
             {
                 if (box is LineBox line)
                 {
-                    var moved = line.MovedLine(x, dy).InStory(kind, storyId);
+                    var moved = line.MovedLine(x, dy).InStory(kind, storyId, x, width);
                     boxes.Add(moved);
                     if (atom.Paragraph is not null) lines.Add((atom.Paragraph, moved));
                 }
@@ -387,7 +401,7 @@ public sealed class BlockStacker(IParagraphDecorator decorator) : IStoryComposer
                 var insets = Insets(table, cell);
                 var inner = Math.Max(1, limit - insets.Top - insets.Bottom);
                 var placed = cell.Cell.TextDirection == CellTextDirection.Horizontal
-                    ? new CellPlacement(cell, r, left, width, Compose(cell.Items, Math.Max(1, width - insets.Left - insets.Right), inner))
+                    ? new CellPlacement(cell, r, left, width, Compose(cell.Items, Math.Max(1, width - insets.Left - insets.Right), inner, StorySpace.Cell))
                     : Standing(cell, r, left, width, TurnedLength(cell, row.Height is { } given && cell.RowSpan == 1 ? given - insets.Top - insets.Bottom : null, row.Exact, inner), inner);
                 cells.Add(placed);
                 if (cell.RowSpan == 1) height = Math.Max(height, placed.Story.Height + insets.Top + insets.Bottom);
@@ -413,7 +427,7 @@ public sealed class BlockStacker(IParagraphDecorator decorator) : IStoryComposer
 
     private CellPlacement Standing(TableCellItem cell, int row, double left, double width, double length, double turnedLimit)
     {
-        var lying = Compose(cell.Items, length, turnedLimit);
+        var lying = Compose(cell.Items, length, turnedLimit, StorySpace.Contained);
         var lines = lying.Atoms.SelectMany(atom => atom.Boxes).ToList();
         var standing = new ComposedStory([new StoryAtom(0, length, lines, null)], length, Math.Max(1, lying.Height));
         return new CellPlacement(cell, row, left, width, standing) { Lying = lying };
@@ -502,6 +516,7 @@ public sealed class BlockStacker(IParagraphDecorator decorator) : IStoryComposer
         var table = placement.Table;
         var insets = Insets(table, cell.Cell);
         var contentHeight = slice.To > slice.From ? cell.Story.Atoms[slice.To - 1].Bottom - cell.Story.Atoms[slice.From].Top : 0;
+        if (slice.From == 0 && slice.To == cell.Story.Atoms.Count) contentHeight = Math.Max(contentHeight, cell.Story.FloatBottom);
         var free = height - insets.Top - insets.Bottom - contentHeight;
         var shift = cell.Cell.Cell.Covered ? 0 : cell.Cell.Cell.VerticalAlign switch
         {

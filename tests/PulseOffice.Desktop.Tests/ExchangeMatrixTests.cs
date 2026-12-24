@@ -21,24 +21,15 @@ using Xunit;
 namespace PulseOffice.Desktop.Tests;
 
 [Collection(HeadlessDesktopCollection.Name)]
-public sealed class ExchangeMatrixTests : IDisposable
+public sealed class ExchangeMatrixTests : IClassFixture<SharedExchangeSuite>
 {
     internal static readonly ModuleKind[] Modules = [ModuleKind.Sheets, ModuleKind.Documents, ModuleKind.Presentations];
 
-    private readonly UiThreadSession _session;
+    private readonly SharedExchangeSuite _shared;
 
-    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-exchange-matrix-" + Guid.NewGuid().ToString("N"));
-
-    public ExchangeMatrixTests(HeadlessDesktopSession headless)
+    public ExchangeMatrixTests(SharedExchangeSuite shared)
     {
-        _session = headless.Session;
-        Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, _dataHome);
-    }
-
-    public void Dispose()
-    {
-        Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, null);
-        if (Directory.Exists(_dataHome)) Directory.Delete(_dataHome, recursive: true);
+        _shared = shared;
     }
 
     private static readonly byte[] Pixel = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==");
@@ -149,9 +140,9 @@ public sealed class ExchangeMatrixTests : IDisposable
     }
 
     [Fact]
-    public Task Celle_con_formule_stili_unioni_convalide_e_commenti_passano_in_ogni_modulo_con_ogni_rappresentazione() => _session.Dispatch(async () =>
+    public Task Celle_con_formule_stili_unioni_convalide_e_commenti_passano_in_ogni_modulo_con_ogni_rappresentazione() => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         var context = suite.Ledger;
         var sheet = suite.Sheet;
         sheet[new CellAddress(0, 0)] = new Cell { Value = CellValue.Text("Mese") };
@@ -183,9 +174,9 @@ public sealed class ExchangeMatrixTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
-    public Task Il_testo_di_Folio_passa_in_ogni_modulo_con_ogni_rappresentazione() => _session.Dispatch(async () =>
+    public Task Il_testo_di_Folio_passa_in_ogni_modulo_con_ogni_rappresentazione() => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         var editor = suite.Folio;
         editor.Type("Prima riga");
         editor.SelectAll();
@@ -201,9 +192,9 @@ public sealed class ExchangeMatrixTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
-    public Task Una_casella_di_Deck_passa_in_ogni_modulo_con_ogni_rappresentazione() => _session.Dispatch(async () =>
+    public Task Una_casella_di_Deck_passa_in_ogni_modulo_con_ogni_rappresentazione() => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         var target = suite.Deck;
         var box = new PulseOffice.Presentations.TextElement
         {
@@ -224,9 +215,9 @@ public sealed class ExchangeMatrixTests : IDisposable
     [InlineData("chart")]
     [InlineData("group-links")]
     [InlineData("table")]
-    public Task Un_pacchetto_nativo_di_una_versione_precedente_si_incolla_o_ricade_sulle_altre_rappresentazioni(string kind) => _session.Dispatch(async () =>
+    public Task Un_pacchetto_nativo_di_una_versione_precedente_si_incolla_o_ricade_sulle_altre_rappresentazioni(string kind) => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         var package = await Captured(suite, kind, ModuleKind.Presentations);
         var serializer = suite.Service<IExchangeSerializer>();
         var json = System.Text.Json.Nodes.JsonNode.Parse(serializer.Write(package with { Origin = ModuleKind.Sheets }))!;
@@ -247,23 +238,13 @@ public sealed class ExchangeMatrixTests : IDisposable
     }, CancellationToken.None);
 }
 
-public abstract class ExchangeCrossingTests : IDisposable
+public abstract class ExchangeCrossingTests
 {
-    private readonly UiThreadSession _session;
+    private readonly SharedExchangeSuite _shared;
 
-    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-exchange-matrix-" + Guid.NewGuid().ToString("N"));
-
-    protected ExchangeCrossingTests(HeadlessDesktopSession headless)
+    protected ExchangeCrossingTests(SharedExchangeSuite shared)
     {
-        _session = headless.Session;
-        Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, _dataHome);
-    }
-
-    public void Dispose()
-    {
-        Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, null);
-        if (Directory.Exists(_dataHome)) Directory.Delete(_dataHome, recursive: true);
-        GC.SuppressFinalize(this);
+        _shared = shared;
     }
 
     protected static TheoryData<string, ModuleKind> Of(params string[] kinds)
@@ -275,9 +256,9 @@ public abstract class ExchangeCrossingTests : IDisposable
         return data;
     }
 
-    protected Task Cross(string kind, ModuleKind from) => _session.Dispatch(async () =>
+    protected Task Cross(string kind, ModuleKind from) => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         var package = await ExchangeMatrixTests.Captured(suite, kind, from);
         Assert.IsType<ObjectsContent>(package.Content);
         var original = Assert.Single(((ObjectsContent)package.Content!).Objects).Object;
@@ -305,7 +286,7 @@ public abstract class ExchangeCrossingTests : IDisposable
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
-public sealed class ExchangeCrossingChartsTests(HeadlessDesktopSession headless) : ExchangeCrossingTests(headless)
+public sealed class ExchangeCrossingChartsTests(SharedExchangeSuite shared) : ExchangeCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
     public static TheoryData<string, ModuleKind> Crossings() => Of("chart", "shape-lists", "image-linked");
 
@@ -315,7 +296,7 @@ public sealed class ExchangeCrossingChartsTests(HeadlessDesktopSession headless)
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
-public sealed class ExchangeCrossingGroupsTests(HeadlessDesktopSession headless) : ExchangeCrossingTests(headless)
+public sealed class ExchangeCrossingGroupsTests(SharedExchangeSuite shared) : ExchangeCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
     public static TheoryData<string, ModuleKind> Crossings() => Of("group-links", "connector", "freeform");
 
@@ -325,7 +306,7 @@ public sealed class ExchangeCrossingGroupsTests(HeadlessDesktopSession headless)
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
-public sealed class ExchangeCrossingDrawingsTests(HeadlessDesktopSession headless) : ExchangeCrossingTests(headless)
+public sealed class ExchangeCrossingDrawingsTests(SharedExchangeSuite shared) : ExchangeCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
     public static TheoryData<string, ModuleKind> Crossings() => Of("fontwork", "dimension", "scene");
 
@@ -335,7 +316,7 @@ public sealed class ExchangeCrossingDrawingsTests(HeadlessDesktopSession headles
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
-public sealed class ExchangeCrossingControlsTests(HeadlessDesktopSession headless) : ExchangeCrossingTests(headless)
+public sealed class ExchangeCrossingControlsTests(SharedExchangeSuite shared) : ExchangeCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
     public static TheoryData<string, ModuleKind> Crossings() => Of("control", "table", "formula");
 
@@ -345,7 +326,7 @@ public sealed class ExchangeCrossingControlsTests(HeadlessDesktopSession headles
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
-public sealed class ExchangeCrossingPackagesTests(HeadlessDesktopSession headless) : ExchangeCrossingTests(headless)
+public sealed class ExchangeCrossingPackagesTests(SharedExchangeSuite shared) : ExchangeCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
     public static TheoryData<string, ModuleKind> Crossings() => Of("package", "signature", "vector");
 

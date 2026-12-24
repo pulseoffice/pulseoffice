@@ -20,7 +20,8 @@ public sealed class SheetObjectRasterizer(
     IDrawingObjectRenderer drawings,
     IObjectPathBuilder paths,
     System.Globalization.CultureInfo culture,
-    IOriginalImageSources originals) : ISheetObjectImages
+    IOriginalImageSources originals,
+    IObjectPagePainter pages) : ISheetObjectImages
 {
     private const double PixelsPerPoint = 3;
     private readonly Engine.Operations.ChartErrorValueRefresh _errorValues = new();
@@ -41,6 +42,26 @@ public sealed class SheetObjectRasterizer(
         return image is { Image.Alpha: null } && originals.Original(content, rotation, flipped: false) is { } original
             ? image with { Image = image.Image with { Source = original } }
             : image;
+    }
+
+    public bool Paint(PulseOffice.Printing.IPageCanvas canvas, EmbeddedObject content, DocumentRect bounds)
+    {
+        if (!drawings.CanRender(content)) return false;
+        var area = new Rect(bounds.Left.ToPoints(), bounds.Top.ToPoints(), bounds.Width.ToPoints(), bounds.Height.ToPoints());
+        return pages.PaintAffected(canvas, new ObjectPageScene(content, area, 0,
+            (context, part) => drawings.Render(context, content, area, new ShapeSurroundings() { Language = workbook.TextLanguage, Part = part }),
+            (drawing, ink) => Picture(canvas, drawing, ink)));
+    }
+
+    private void Picture(PulseOffice.Printing.IPageCanvas canvas, Avalonia.Media.Drawing drawing, Rect ink)
+    {
+        var area = new DocumentRect(Twip.FromPoints(ink.X), Twip.FromPoints(ink.Y), Twip.FromPoints(ink.Width), Twip.FromPoints(ink.Height));
+        var image = Rasterized(area, area, (context, _) =>
+        {
+            using var origin = context.PushTransform(Matrix.CreateTranslation(-area.Left.ToPoints(), -area.Top.ToPoints()));
+            drawing.Draw(context);
+        });
+        if (image is not null) canvas.DrawImage(image.Image, image.Area);
     }
 
     private SheetObjectImage? Rasterized(DocumentRect area, DocumentRect bounds, Action<DrawingContext, Rect> paint)

@@ -53,6 +53,8 @@ public sealed record TransitionFrame
     public SlideLayerState Incoming { get; init; } = SlideLayerState.Plain;
 
     public bool OutgoingOnTop { get; init; }
+
+    public string? VeilHex { get; init; }
 }
 
 public interface ITransitionEffect
@@ -96,11 +98,11 @@ public sealed class CrossFadeEffect() : TransitionEffect("fade")
         new() { Incoming = SlideLayerState.Plain with { Opacity = progress } };
 }
 
-public sealed class FadeThroughColorEffect() : TransitionEffect("fade-through-color")
+public sealed class FadeThroughColorEffect(string? veilHex = null) : TransitionEffect("fade-through-color")
 {
     protected override TransitionFrame Frame(double progress) => progress < 0.5
-        ? new() { Outgoing = SlideLayerState.Plain with { Opacity = 1 - progress * 2 }, Incoming = SlideLayerState.Plain with { Opacity = 0 } }
-        : new() { Outgoing = SlideLayerState.Plain with { Opacity = 0 }, Incoming = SlideLayerState.Plain with { Opacity = progress * 2 - 1 } };
+        ? new() { Outgoing = SlideLayerState.Plain with { Opacity = 1 - progress * 2 }, Incoming = SlideLayerState.Plain with { Opacity = 0 }, VeilHex = veilHex }
+        : new() { Outgoing = SlideLayerState.Plain with { Opacity = 0 }, Incoming = SlideLayerState.Plain with { Opacity = progress * 2 - 1 }, VeilHex = veilHex };
 }
 
 public sealed class BarWipeEffect(double directionX, double directionY) : TransitionEffect("wipe")

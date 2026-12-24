@@ -13,13 +13,13 @@ public sealed class XlsxCommentMapper(XlsxVmlDocuments documents)
     private readonly XlsxThreadedComments _threads = new(new OoxmlTextEscape());
     private readonly CommentBoxGeometry _geometry = new();
 
-    public void Write(WorksheetPart part, Sheet sheet, int sheetIndex)
+    public void Write(WorksheetPart part, Sheet sheet, ICommentIdentities identities)
     {
         if (sheet.Comments.Count == 0) return;
 
         var ordered = Ordered(sheet);
         string LegacyAuthor(CellComment comment, CellAddress address) =>
-            comment.IsThread ? XlsxThreadedComments.LegacyAuthorPrefix + _threads.ThreadId(sheetIndex, address) : comment.Author ?? string.Empty;
+            comment.IsThread ? XlsxThreadedComments.LegacyAuthorPrefix + identities.ThreadOf(sheet, address).Id : comment.Author ?? string.Empty;
         string LegacyText(CellComment comment) => comment.IsThread ? _threads.LegacyText(comment) : comment.Text;
 
         var authors = ordered.Select(pair => LegacyAuthor(pair.Value, pair.Key)).Distinct(StringComparer.Ordinal).ToList();
@@ -35,7 +35,7 @@ public sealed class XlsxCommentMapper(XlsxVmlDocuments documents)
                 AuthorId = authorIds[LegacyAuthor(pair.Value, pair.Key)],
             })));
         commentsPart.Comments.Save();
-        _threads.Write(part, sheet, sheetIndex);
+        _threads.Write(part, sheet, identities);
     }
 
     public void Read(WorksheetPart part, Sheet sheet)
@@ -56,6 +56,7 @@ public sealed class XlsxCommentMapper(XlsxVmlDocuments documents)
             {
                 Text = WithoutAuthorHeading(Text(comment.CommentText), author),
                 Author = author,
+                CreatedAt = null,
                 IsAlwaysVisible = note.Visible,
                 Box = note.Box,
             };

@@ -318,6 +318,7 @@ Functions: every one of the 432 appears in the `functions` category (GETPIVOTDAT
 | `ledger.break.removeColumn` | — | — | — | — | not file-based | removal action |
 | `ledger.break.removeRow` | — | — | — | — | not file-based | removal action |
 | `ledger.calc.automatic` | automatic calculation | — | — | — | not file-based | the model keeps no automatic-calculation flag in the file |
+| `ledger.calc.beforeSave` | recalculate before saving | — | — | — | not file-based | kept in both formats by the codecs (round 415) |
 | `ledger.calc.findLabels` | — | — | — | — | not file-based | recalculation action |
 | `ledger.calc.formulaToValue` | — | — | — | — | not file-based | recalculation action |
 | `ledger.calc.recalculate` | — | — | — | — | not file-based | recalculation action |
@@ -420,6 +421,7 @@ Functions: every one of the 432 appears in the `functions` category (GETPIVOTDAT
 | `ledger.slicer.clear` | — | — | — | — | not file-based | editing action |
 | `ledger.slicer.multiSelect` | — | — | — | — | not file-based | editing action |
 | `ledger.print.clearRange` | — | — | — | — | not file-based | action |
+| `ledger.review.panel` | — | — | — | — | not file-based | action |
 | `ledger.review.commentChange` | — | — | — | — | not file-based | action |
 | `ledger.select.all` | — | — | — | — | not file-based | selection |
 | `ledger.select.allSheets` | — | — | — | — | not file-based | selection |

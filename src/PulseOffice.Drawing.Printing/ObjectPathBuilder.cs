@@ -14,6 +14,10 @@ public interface IObjectPathBuilder
     void Paint(IPageCanvas canvas, EmbeddedObject content, DocumentRect bounds);
 
     bool IsExact(EmbeddedObject content);
+
+    EmbeddedObject? ExactBody(EmbeddedObject content);
+
+    bool HasEffects(EmbeddedObject content);
 }
 
 public sealed class ObjectPathBuilder : IObjectPathBuilder
@@ -57,9 +61,41 @@ public sealed class ObjectPathBuilder : IObjectPathBuilder
             || (style.Fill.Kind is ShapeFillKind.Gradient && style.Fill.Gradient.Stops.Count <= 2 && style.Fill.Gradient.Border == 0))
         && style.Line.Dash is ShapeStrokeStyle.Solid or ShapeStrokeStyle.None
         && (!style.Line.IsVisible || style.Line.Opacity >= 0.999)
-        && !style.Shadow.Enabled && !style.Glow.Enabled
+        && !Surrounded(style)
         && style.Bevel.Style is BevelStyle.None && style.Extrusion.Kind is ExtrusionKind.None
         && style.SoftEdge.Value == 0;
+
+    private bool Surrounded(ShapeStyle style) => style.Shadow.Enabled || style.Glow.Enabled || style.Reflection.Enabled || style.InnerShadow.Enabled;
+
+    private ShapeStyle Plain(ShapeStyle style) => style with
+    {
+        Shadow = ShapeShadow.Default,
+        Glow = ShapeGlow.Default,
+        Reflection = ShapeReflection.Default,
+        InnerShadow = ShapeShadow.InnerDefault,
+    };
+
+    public EmbeddedObject? ExactBody(EmbeddedObject content)
+    {
+        EmbeddedObject? body = content switch
+        {
+            ShapeObject shape when Surrounded(shape.Style) => shape with { Style = Plain(shape.Style) },
+            FreeformObject freeform when Surrounded(freeform.Style) => freeform with { Style = Plain(freeform.Style) },
+            _ => null,
+        };
+        return body is not null && IsExact(body) ? body : null;
+    }
+
+    public bool HasEffects(EmbeddedObject content) => content switch
+    {
+        ShapeGroupObject group => group.Children.Any(child => HasEffects(child.Content)),
+        ShapeObject shape => Affected(shape.Style),
+        FreeformObject freeform => Affected(freeform.Style),
+        RasterImageObject { IsFramed: true } picture => Affected(picture.Frame),
+        _ => false,
+    };
+
+    private bool Affected(ShapeStyle style) => Surrounded(style) || style.SoftEdge.Value > 0;
 
     public void Paint(IPageCanvas canvas, EmbeddedObject content, DocumentRect bounds)
     {

@@ -25,6 +25,7 @@ internal sealed class OdtObjectReader(OdtMeasure measure, OdtFrameCodec frames, 
     private readonly OdfImageClip _clip = new(measure);
     private readonly OdfImageTone _tones = new();
     private readonly OdfPictureFrames _frames = new();
+    private readonly OdfClippedPictures _clipped = new();
     private readonly OdfAspectLockMapper _aspectLocks = new();
 
     public bool Handles(XElement element) => element.Name == Draw + "frame" || element.Name == Draw + "a" || drawings.Handles(element);
@@ -52,6 +53,7 @@ internal sealed class OdtObjectReader(OdtMeasure measure, OdtFrameCodec frames, 
     {
         var frame = element.Name == Draw + "a" ? element.Element(Draw + "frame") ?? element.Elements().FirstOrDefault(drawings.Handles) : element;
         if (frame is null) return null;
+        frame = _clipped.Framed(frame);
 
         var anchorType = (string?)frame.Attribute(Text + "anchor-type") ?? "paragraph";
         ObjectAnchor anchor = anchorType switch
@@ -120,11 +122,11 @@ internal sealed class OdtObjectReader(OdtMeasure measure, OdtFrameCodec frames, 
             RotationDegrees = rotation,
             Placement = placement with
             {
-                Y = measure.Twips((string?)frame.Attribute(Pt + "y")) ?? placement.Y,
+                Y = measure.Twips((string?)frame.Attribute(Pt + "y")) ?? (anchor is AsCharacterAnchor ? Twip.Zero : placement.Y),
                 Horizontal = frames.ReadHorizontal(graphic) ?? HorizontalRelation.Paragraph,
-                Vertical = frames.ReadVertical(graphic) ?? VerticalRelation.Paragraph,
+                Vertical = anchor is AsCharacterAnchor ? Stored(graphic, "floating-vertical-rel", VerticalRelation.Paragraph) : frames.ReadVertical(graphic) ?? VerticalRelation.Paragraph,
                 HorizontalAlign = frames.HorizontalPosition((string?)graphic?.Attribute(Style + "horizontal-pos")),
-                VerticalAlign = frames.VerticalPosition((string?)graphic?.Attribute(Style + "vertical-pos")),
+                VerticalAlign = anchor is AsCharacterAnchor ? Stored(graphic, "floating-vertical-pos", ObjectAlignment.None) : frames.VerticalPosition((string?)graphic?.Attribute(Style + "vertical-pos")),
             },
             Wrap = frames.Wrap((string?)graphic?.Attribute(Style + "wrap") ?? "parallel", (string?)graphic?.Attribute(Pt + "wrap") == "top-and-bottom"),
             WrapSpacing = new Margins(
@@ -135,7 +137,8 @@ internal sealed class OdtObjectReader(OdtMeasure measure, OdtFrameCodec frames, 
             InBackground = (string?)graphic?.Attribute(Style + "run-through") == "background",
             LayoutInCell = (string?)graphic?.Attribute(Style + "flow-with-text") != "false",
             AllowOverlap = (string?)graphic?.Attribute(Pt + "allow-overlap") != "false",
-            WrapContour = (string?)graphic?.Attribute(Style + "wrap-contour") == "true",
+            WrapContour = (string?)graphic?.Attribute(Style + "wrap-contour") == "true" || (string?)graphic?.Attribute(Pt + "wrap-contour") == "true",
+            WrapInsideContour = (string?)graphic?.Attribute(Pt + "wrap-inside-contour") == "true" || !context.Ours && (string?)graphic?.Attribute(Style + "wrap-contour") == "true" && (string?)graphic?.Attribute(Style + "wrap-contour-mode") == "full",
             WrapFirstParagraph = (string?)graphic?.Attribute(Style + "number-wrapped-paragraphs") == "1",
             FlipHorizontal = contours.Horizontal((string?)graphic?.Attribute(Style + "mirror")),
             FlipVertical = contours.Vertical((string?)graphic?.Attribute(Style + "mirror")),
@@ -155,6 +158,9 @@ internal sealed class OdtObjectReader(OdtMeasure measure, OdtFrameCodec frames, 
         context.Document.Objects.Add(item);
         return anchor is CharacterAnchor or AsCharacterAnchor ? id : null;
     }
+
+    private T Stored<T>(XElement? graphic, string name, T fallback) where T : struct, Enum =>
+        Enum.TryParse<T>((string?)graphic?.Attribute(Pt + name), out var value) && Enum.IsDefined(value) ? value : fallback;
 
     private Twip Length(XElement frame, string name) => measure.Twips((string?)frame.Attribute(Svg + name)) ?? Twip.Zero;
 

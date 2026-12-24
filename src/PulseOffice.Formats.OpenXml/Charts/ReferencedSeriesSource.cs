@@ -24,19 +24,23 @@ internal sealed class ReferencedSeriesSource(ChartDefinition definition, IChartS
     private readonly OoxmlCategoryLevels _levels = new();
 
     public OpenXmlElement Categories(ChartData data) =>
-        Formula(_sources.Select(source => source.Categories).FirstOrDefault(text => references.Areas(text).Count > 0)) is { } formula
+        Formula(definition.CategoryReference) is { } formula
             ? _levels.Referenced(formula, data)
             : _literals.Categories(data);
 
-    public OpenXmlElement Values(int index, IReadOnlyList<double> values)
-    {
-        if (Formula(Source(index)?.Values) is not { } formula) return _literals.Values(index, values);
+    public OpenXmlElement Values(int index, ChartSeries series) =>
+        Formula(Source(index)?.Values) is { } formula ? new C.Values(Numbers(formula, series.Values, series.FormatCode)) : _literals.Values(index, series);
 
-        var cache = new C.NumberingCache(new C.PointCount { Val = (uint)values.Count });
+    public OpenXmlElement Across(int index, IReadOnlyList<double> values) =>
+        Formula(Source(index)?.Categories) is { } formula ? new C.XValues(Numbers(formula, values, null)) : _literals.Across(index, values);
+
+    private C.NumberReference Numbers(string formula, IReadOnlyList<double> values, string? format)
+    {
+        var cache = new C.NumberingCache(new C.FormatCode(format ?? "General"), new C.PointCount { Val = (uint)values.Count });
         for (var i = 0; i < values.Count; i++)
             if (double.IsFinite(values[i]))
                 cache.AppendChild(new C.NumericPoint(new C.NumericValue(values[i].ToString(CultureInfo.InvariantCulture))) { Index = (uint)i });
-        return new C.Values(new C.NumberReference { Formula = new C.Formula(formula), NumberingCache = cache });
+        return new C.NumberReference { Formula = new C.Formula(formula), NumberingCache = cache };
     }
 
     private ChartSeriesSource? Source(int index) => index >= 0 && index < _sources.Count ? _sources[index] : null;

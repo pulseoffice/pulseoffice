@@ -107,6 +107,13 @@ internal static class PrintingAndCloudComposition
         services.AddSingleton<IPrintImposition, PrintImposition>();
         services.AddSingleton<PulseOffice.UI.Controls.Printing.IPdfExportPrompt, PulseOffice.UI.Controls.Printing.PdfExportPrompt>();
         services.TryAddSingleton<PulseOffice.Drawing.Printing.IObjectPathBuilder>(_ => new PulseOffice.Drawing.Printing.ObjectPathBuilder());
+        services.TryAddSingleton<PulseOffice.UI.Controls.Printing.IGeometryReplay, PulseOffice.UI.Controls.Printing.GeometryReplay>();
+        services.TryAddSingleton<PulseOffice.UI.Controls.Printing.IDrawingInk, PulseOffice.UI.Controls.Printing.DrawingInk>();
+        services.TryAddSingleton<PulseOffice.UI.Controls.Printing.IDrawingReplay>(provider => new PulseOffice.UI.Controls.Printing.DrawingReplay(
+            provider.GetRequiredService<PulseOffice.UI.Controls.Printing.IPageImageCapture>(), provider.GetRequiredService<PulseOffice.UI.Controls.Printing.IGeometryReplay>(),
+            provider.GetRequiredService<PulseOffice.UI.Controls.Printing.IDrawingInk>()));
+        services.TryAddSingleton<PulseOffice.UI.Controls.Printing.IObjectPagePainter>(provider => new PulseOffice.UI.Controls.Printing.ObjectPagePainter(
+            provider.GetRequiredService<PulseOffice.Drawing.Printing.IObjectPathBuilder>(), provider.GetRequiredService<PulseOffice.UI.Controls.Printing.IDrawingReplay>()));
         services.TryAddSingleton<PulseOffice.Drawing.Printing.IOriginalImageSources, PulseOffice.Drawing.Printing.OriginalImageSources>();
         services.AddSingleton<PulseOffice.Sheets.Printing.ISheetPrintOptionsFactory, PulseOffice.Sheets.Printing.SheetPrintOptionsFactory>();
         services.AddSingleton<ISheetPrintDocumentBuilder, SheetPrintDocumentBuilder>();

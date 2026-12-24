@@ -79,15 +79,9 @@ public sealed class DocxShapeCodec(XlsxShapeStyleMapper styles, IShapePresets pr
                 else if (!string.IsNullOrEmpty(value.Text))
                     shape.Append(new WPS.TextBoxInfo2(new W.TextBoxContent(new W.Paragraph(new W.Run(new W.Text(value.Text) { Space = SpaceProcessingModeValues.Preserve })))));
                 var text = styles.Body(value.Style.Text);
-                shape.Append(new WPS.TextBodyProperties(text.ChildElements.Select(child => child.CloneNode(true)))
-                {
-                    Anchor = text.Anchor,
-                    LeftInset = text.LeftInset,
-                    TopInset = text.TopInset,
-                    RightInset = text.RightInset,
-                    BottomInset = text.BottomInset,
-                    Wrap = text.Wrap,
-                });
+                var body = new WPS.TextBodyProperties(text.ChildElements.Select(child => child.CloneNode(true)));
+                foreach (var attribute in text.GetAttributes()) body.SetAttribute(attribute);
+                shape.Append(body);
                 return shape;
             }
         }
@@ -128,6 +122,13 @@ public sealed class DocxShapeCodec(XlsxShapeStyleMapper styles, IShapePresets pr
         var holdsTables = content?.Descendants<W.Table>().Any() == true;
         if (holdsTables && !isTextBox && linked is null && geometry is not (null or "rect")) context.Losses.Add("DOCX124");
         isTextBox |= holdsTables;
+        var turnedBox = false;
+        var bodyProperties = shape.GetFirstChild<WPS.TextBodyProperties>();
+        if ((isTextBox || linked is not null) && styles.BodyLayout(bodyProperties, ShapeTextStyle.Default).Layout.Flow != PulseOffice.Text.Rich.TextFlow.Horizontal)
+        {
+            if (holdsTables || linked is not null || shape.GetFirstChild<WPS.TextBoxInfo2>()?.Id?.Value is not null) context.Losses.Add("DOCX290");
+            else (isTextBox, turnedBox) = (false, true);
+        }
         var transform = properties?.Transform2D;
         if (isTextBox || linked is not null)
         {
@@ -147,12 +148,18 @@ public sealed class DocxShapeCodec(XlsxShapeStyleMapper styles, IShapePresets pr
         {
             Id = id,
             Shape = ShapeKind.Rectangle,
-            Style = Bodied(styles.Read(properties, null), shape.GetFirstChild<WPS.TextBodyProperties>()),
+            Style = Bodied(turnedBox ? Bare(styles.Read(properties, null), properties) : styles.Read(properties, null), bodyProperties),
             FlipHorizontal = transform?.HorizontalFlip?.Value ?? false,
             FlipVertical = transform?.VerticalFlip?.Value ?? false,
         }, geometry, properties?.GetFirstChild<A.PresetGeometry>());
         return new DocxGraphic(new EmbeddedContent(value, story is { Blocks.Count: > 0 } ? story : null), null, null, Rotation(transform));
     }
+
+    private ShapeStyle Bare(ShapeStyle style, WPS.ShapeProperties? properties) => style with
+    {
+        Fill = properties?.ChildElements.Any(child => child is A.SolidFill or A.GradientFill or A.BlipFill or A.PatternFill) == true ? style.Fill : style.Fill with { Kind = ShapeFillKind.None },
+        Line = properties?.GetFirstChild<A.Outline>() is null ? style.Line with { Dash = ShapeStrokeStyle.None } : style.Line,
+    };
 
     private const int DefaultSideInset = 91440;
 
@@ -164,7 +171,7 @@ public sealed class DocxShapeCodec(XlsxShapeStyleMapper styles, IShapePresets pr
 
     private ShapeStyle Bodied(ShapeStyle style, WPS.TextBodyProperties? body) => style with
     {
-        Text = style.Text with
+        Text = styles.BodyLayout(body, style.Text) with
         {
             Vertical = body?.Anchor?.InnerText is { Length: > 0 } anchor ? styles.Anchor(anchor) : TextVerticalPlacement.Top,
             Inset = body?.LeftInset?.Value is { } inset ? new Twip((int)Math.Round(inset / (double)PulseOffice.Foundation.Units.Emu.PerTwip)) : style.Text.Inset,

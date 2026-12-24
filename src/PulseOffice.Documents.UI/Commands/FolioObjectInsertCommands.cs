@@ -16,6 +16,7 @@ namespace PulseOffice.Documents.UI.Commands;
 public sealed class FolioObjectInsertCommands(
     IActiveFolioContext context,
     IFolioObjectEditing objects,
+    IFolioCaretRoom room,
     IDialogService dialogs,
     ITextCatalog texts,
     IFontworkPrompt fontwork,
@@ -46,7 +47,7 @@ public sealed class FolioObjectInsertCommands(
 
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Action(Insertion("folio.insert.textFrame"), editor => objects.InsertTextFrame(editor, Size(8, 3))),
+        Action(Insertion("folio.insert.textFrame"), editor => objects.InsertTextFrame(editor, room.Fitted(editor, Size(8, 3)))),
         Asynchronous("folio.insert.shape", ChooseShapeAsync),
         .. _families.Select(family => Asynchronous($"folio.insert.{family.Key}", ct => ShapeAsync(family.Section, ct)) with { Surface = CommandSurface.Palette }),
         Action(Insertion("folio.insert.line") with { Surface = CommandSurface.Palette }, InsertLine),
@@ -121,19 +122,19 @@ public sealed class FolioObjectInsertCommands(
             InsertLine(editor);
             return;
         }
-        objects.Insert(editor, new ObjectInsertion(new ShapeObject { Id = Id(editor), Shape = kind }, Size(4, 3), ObjectAnchorKind.Paragraph, WrapMode.Parallel));
+        objects.Insert(editor, new ObjectInsertion(new ShapeObject { Id = Id(editor), Shape = kind }, room.Fitted(editor, Size(4, 3)), ObjectAnchorKind.Paragraph, WrapMode.Parallel));
     }
 
     private void InsertLine(FolioEditor editor) =>
-        objects.Insert(editor, new ObjectInsertion(new ShapeObject { Id = Id(editor), Shape = ShapeKind.Line }, Size(6, 0.5), ObjectAnchorKind.Paragraph, WrapMode.Through));
+        objects.Insert(editor, new ObjectInsertion(new ShapeObject { Id = Id(editor), Shape = ShapeKind.Line }, room.Fitted(editor, Size(6, 0.5)), ObjectAnchorKind.Paragraph, WrapMode.Through));
 
     private void InsertDimensionLine(FolioEditor editor) =>
-        objects.Insert(editor, new ObjectInsertion(dimensions.Create(Id(editor)), dimensions.Size, ObjectAnchorKind.Paragraph, WrapMode.Through));
+        objects.Insert(editor, new ObjectInsertion(dimensions.Create(Id(editor)), room.Fitted(editor, dimensions.Size), ObjectAnchorKind.Paragraph, WrapMode.Through));
 
     private async Task ChartAsync(CancellationToken ct)
     {
         if (Editor is not { } editor || await charts.CreateAsync(Id(editor), editor.Services.Cultures.For(editor.Document.Language), ct).ConfigureAwait(true) is not { } chart) return;
-        objects.Insert(editor, new ObjectInsertion(chart, Size(14, 9), ObjectAnchorKind.Paragraph, WrapMode.None));
+        objects.Insert(editor, new ObjectInsertion(chart, room.Fitted(editor, Size(14, 9)), ObjectAnchorKind.Paragraph, WrapMode.None));
     }
 
     private async Task FormulaAsync(CancellationToken ct)
@@ -152,19 +153,19 @@ public sealed class FolioObjectInsertCommands(
     private async Task FontworkAsync(CancellationToken ct)
     {
         if (await fontwork.CreateAsync("command.folio.insert.fontwork.title", ct).ConfigureAwait(true) is not { } art || Editor is not { } editor) return;
-        objects.Insert(editor, new ObjectInsertion(art with { Id = Id(editor) }, Size(12, 4), ObjectAnchorKind.Paragraph, WrapMode.TopAndBottom));
+        objects.Insert(editor, new ObjectInsertion(art with { Id = Id(editor) }, room.Fitted(editor, Size(12, 4)), ObjectAnchorKind.Paragraph, WrapMode.TopAndBottom));
     }
 
     private async Task QrAsync(CancellationToken ct)
     {
         if (await qrCodes.CreateAsync("command.folio.insert.qrCode.title", ct).ConfigureAwait(true) is not { } code || Editor is not { } editor) return;
-        objects.Insert(editor, new ObjectInsertion(code with { Id = Id(editor) }, Size(4, 4), ObjectAnchorKind.AsCharacter, WrapMode.None));
+        objects.Insert(editor, new ObjectInsertion(code with { Id = Id(editor) }, room.Fitted(editor, Size(4, 4)), ObjectAnchorKind.AsCharacter, WrapMode.None));
     }
 
     private async Task PackageAsync(PackagedObjectKind kind, CancellationToken ct)
     {
         if (Editor is not { } editor || await packages.PickAsync(kind, Id(editor), ct).ConfigureAwait(true) is not { } packaged) return;
-        var size = kind == PackagedObjectKind.Media ? Size(8, 4.5) : Size(5, 2);
+        var size = room.Fitted(editor, kind == PackagedObjectKind.Media ? Size(8, 4.5) : Size(5, 2));
         objects.Insert(editor, new ObjectInsertion(packaged with { NaturalSize = size }, size, ObjectAnchorKind.AsCharacter, WrapMode.None));
     }
 
@@ -175,7 +176,7 @@ public sealed class FolioObjectInsertCommands(
             new DialogOptions { TitleKey = "command.folio.insert.gallery.title", PreferredWidth = 620 }, ct).ConfigureAwait(true);
         if (chosen is null || Editor is not { } editor) return;
         objects.Insert(editor, new ObjectInsertion(new VectorGraphicObject { Id = Id(editor), Asset = chosen, RecolorHex = chosen.IsRecolorable ? "#334155" : null },
-            Size(3, 3), ObjectAnchorKind.AsCharacter, WrapMode.None));
+            room.Fitted(editor, Size(3, 3)), ObjectAnchorKind.AsCharacter, WrapMode.None));
     }
 
     private void Control(FolioEditor editor, FormControlDescriptor descriptor)

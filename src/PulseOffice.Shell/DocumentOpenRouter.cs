@@ -112,7 +112,7 @@ public sealed class DocumentOpenRouter(
     {
         var (filters, owners) = DialogFilters();
 
-        var file = await dialogs.OpenFileAsync(texts["dialog.open.title"], filters, ct).ConfigureAwait(true);
+        var file = await dialogs.OpenDocumentAsync(texts["dialog.open.title"], filters, ct).ConfigureAwait(true);
         if (file is null) return;
 
         var path = file.Path;

@@ -25,7 +25,7 @@ public sealed class TransitionEffectFactory : ITransitionEffectFactory
         var reverse = transition.Reverse;
         return type switch
         {
-            _ when Is(subtype, "fadeOverColor") || Is(subtype, "fadeToColor") || Is(subtype, "fadeFromColor") => new FadeThroughColorEffect(),
+            _ when Is(subtype, "fadeOverColor") || Is(subtype, "fadeToColor") || Is(subtype, "fadeFromColor") => new FadeThroughColorEffect(transition.FadeColor ?? SmilTransition.Black),
             "fade" => new CrossFadeEffect(),
             "dissolve" => new ShuffledCellsEffect("dissolve", 32, 24),
             "barWipe" => Bar(subtype, reverse),
@@ -51,7 +51,7 @@ public sealed class TransitionEffectFactory : ITransitionEffectFactory
             "pinWheelWipe" => new SweepEffect("wheel", Blades(subtype), 0, !reverse),
             "singleSweepWipe" or "doubleSweepWipe" or "saloonDoorWipe" or "windshieldWipe" => new SweepEffect("sweep", 2, 0, !reverse),
             "fanWipe" or "doubleFanWipe" => new SweepEffect("wedge", 2, 0, !reverse, 0.5, 0.5, 180),
-            "waterfallWipe" => new DiagonalWipeEffect(Is(subtype, "horizontalLeft") != reverse, true),
+            "waterfallWipe" => new DiagonalWipeEffect((Is(subtype, "horizontalLeft") || Is(subtype, "verticalRight")) != reverse, !reverse),
             "snakeWipe" or "boxSnakesWipe" or "parallelSnakesWipe" => new OrderedCellsEffect("snake", 8, 6, Snake(8, 6, reverse)),
             "spiralWipe" => new OrderedCellsEffect("spiral", 8, 6, Spiral(8, 6, reverse)),
             "slideWipe" => new SlideCoverEffect(Origin(subtype).X, Origin(subtype).Y, reverse),

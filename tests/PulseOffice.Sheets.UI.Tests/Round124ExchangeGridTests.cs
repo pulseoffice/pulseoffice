@@ -17,7 +17,7 @@ public sealed class Round124ExchangeGridTests
 
     private SheetRangeCapture Capture() => new(
         new CellPresenter(new NumberFormatter(CultureInfo.InvariantCulture, serial => DateTime.FromOADate(serial))),
-        new EmptySpreadsheetFormats(), _styles, NullLogger<SheetRangeCapture>.Instance);
+        new EmptySpreadsheetFormats(), _styles, new CellDisclosure(), NullLogger<SheetRangeCapture>.Instance);
 
     [Fact]
     public void The_captured_grid_carries_merges_borders_fonts_alignment_and_wrap()

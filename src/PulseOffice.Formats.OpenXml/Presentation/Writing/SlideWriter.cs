@@ -17,7 +17,8 @@ internal sealed class PptxSlideWriter(
     PptxTransitionMapper transitions,
     PptxAnimationMapper animations,
     PptxCommentMapper comments,
-    ISlideGroupDecomposition decomposition)
+    ISlideGroupDecomposition decomposition,
+    PptxDeckShapeMapper drawings)
 {
     private readonly PptxSlideGroupWriter _groups = new(decomposition);
 
@@ -46,6 +47,9 @@ internal sealed class PptxSlideWriter(
     public SlidePart Write(PptxWriteSession session, SlideLayoutPart layout, Slide slide)
     {
         var part = session.Part.AddNewPart<SlidePart>();
+        var theme = session.Deck.ThemeOf(slide);
+        drawings.Follow(theme);
+        text.Follow(theme);
         var tree = trees.Empty();
         var shapes = new Dictionary<string, uint>(StringComparer.Ordinal);
         uint shapeId = 2;

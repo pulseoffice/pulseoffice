@@ -60,8 +60,10 @@ internal sealed class ParagraphBuilder(OoxmlWriteUnits units, RunPropertiesBuild
     private readonly DrawingTabStops _tabs = new();
     private readonly DrawingListMarkers _markers = new(pictures);
 
-    public D.Paragraph Build(TextParagraph paragraph, ITextTheme theme, IDrawingRunLinks links)
+    public D.Paragraph Build(TextParagraph paragraph, ITextTheme theme, IDrawingRunLinks links, Func<TextParagraph, bool>? inheritsIndents = null)
     {
+        if (paragraph.MarginLeft is null && paragraph.Indent is null && !(inheritsIndents?.Invoke(paragraph) ?? !paragraph.IsListItem && paragraph.BulletLevel == 0))
+            paragraph = paragraph with { MarginLeft = paragraph.EffectiveMarginLeft, Indent = paragraph.EffectiveIndent };
         var mirrored = paragraph.Direction == PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft;
         var physical = mirrored ? paragraph with { MarginLeft = paragraph.MarginRight, MarginRight = paragraph.MarginLeft, Align = _aligns.Mirror(paragraph.Align) } : paragraph;
         var properties = new D.ParagraphProperties { Alignment = units.Align(physical.Align), Level = paragraph.BulletLevel };

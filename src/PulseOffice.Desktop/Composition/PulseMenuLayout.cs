@@ -314,7 +314,8 @@ public static class PulseMenuLayout
         ("ledger.select.", "edit/select/sheets"),
 
         ("ledger.changes.", "edit/changes"),
-        ("ledger.review.", "edit/changes"),
+        ("ledger.review.commentChange", "edit/changes"),
+        ("ledger.review.protectChanges", "edit/changes"),
         ("ledger.edit.compare", "edit/changes"),
         ("ledger.edit.merge", "edit/changes"),
 
@@ -351,6 +352,7 @@ public static class PulseMenuLayout
 
         ("shell.view.sidebar", "view/panels"),
         ("ledger.view.sidebarStyles", "view/panels"),
+        ("ledger.review.panel", "view/panels"),
         ("ledger.view.gallery", "view/panels"),
         ("ledger.view.navigator", "view/panels"),
         ("shell.view.commandPalette", "view/panels"),
@@ -531,8 +533,8 @@ public static class PulseMenuLayout
         ("ledger.fill.green", "format/cells/fill"),
         ("ledger.fill.red", "format/cells/fill"),
         ("ledger.fill.", "sheet/fill"),
-        ("ledger.database.", "sheet/names"),
-        ("ledger.table.", "sheet/names"),
+        ("ledger.database.", "data/table"),
+        ("ledger.table.", "data/table"),
         ("ledger.name.", "sheet/names"),
         ("ledger.print.setRange", "sheet/print/area"),
         ("ledger.print.addRange", "sheet/print/area"),

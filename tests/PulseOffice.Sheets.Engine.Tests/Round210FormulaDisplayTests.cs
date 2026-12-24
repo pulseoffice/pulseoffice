@@ -8,7 +8,7 @@ public class Round210FormulaDisplayTests
     private readonly FormulaTextTranslator _translator = new();
 
     private string Local(string canonical) =>
-        _translator.ToLocal(canonical, new FormulaPunctuation(',', ',', ';', '.'), name => name, name => name);
+        _translator.ToLocal(canonical, new FormulaPunctuation(',', ',', ';', '.'), name => name, name => name, new PulseOffice.Sheets.Formatting.CultureErrorNames(System.Globalization.CultureInfo.InvariantCulture));
 
     [Fact]
     public void This_row_references_are_shown_in_the_short_form()

@@ -27,7 +27,10 @@ public enum HatchKind
     Double,
     Triple,
 }
-public readonly record struct GradientStop(string ColorHex, double Position, double Opacity = 1);
+public readonly record struct GradientStop(string ColorHex, double Position, double Opacity = 1)
+{
+    public ThemeColourLink? Theme { get; init; }
+}
 
 public sealed record ShapeGradient
 {
@@ -138,6 +141,8 @@ public sealed record ShapeFill
     public ShapeFillKind Kind { get; init; } = ShapeFillKind.Solid;
 
     public string ColorHex { get; init; } = "#2563EB";
+
+    public ThemeColourLink? Theme { get; init; }
 
     public double Opacity { get; init; } = 1;
 

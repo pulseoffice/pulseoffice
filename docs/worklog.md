@@ -21213,3 +21213,148 @@ Cross-cutting fixes of audit round 414 (accessibility and live language, finding
 - 414-1 (Folio caret offset): Avalonia 12.1.2 offers only `IValueProvider` to the AT-SPI bridge, with caret offset 0
   for every text field, so the surface keeps announcing the caret paragraph (or selection) as its value; character,
   word and line review need a text provider from the platform. Recorded as an open point.
+
+## Round 415 fixes (2026-12-24)
+Ledger, the 31 findings of audit 415. All closed except 415-8 (needs multi-area selection) and 415-9 (table look drawn
+from the table: a block of its own, reasons in the queue).
+- **Threaded comments in ODS** (11, 12, 13, 18, 26, 27): written and read as real files of the reference suite do: plain
+  text in `loext:text` after creator and date, `loext:person-id`, a `loext:persons` list before the named expressions,
+  GUID ids, times in UTC; the round 411 form is still read. `ICommentIdentities` gives each author one identity in both
+  formats, so Excel accounts survive. A note without a date stays without one. Checked headless in both directions.
+- **Formulas that do not parse** (14): refused at entry with a message and the editor open again (cell, formula bar, fill,
+  array, wizard, macros, agent); missing closing brackets and quotes are added as Excel does. Paste and files keep the
+  text and show #NAME?; replacing skips cells it would break. XLSX gets an error cell plus the text in our extension
+  (XLSX254), never an invalid formula element. A formula read from an XLSX that our parser does not know is another
+  application's and goes back unchanged (`Cell.IsForeignFormula`).
+- **Error constants** (15) are localized like function names (`IErrorNames.At`), text in quotes excluded.
+- **Hidden formulas** (16, 17): `ICellDisclosure` is the one answer to "what may leave this cell", used by copy (every
+  clipboard format), range capture, macros, search, the filter list and the grid. Printing keeps fill and borders.
+- **Currency** (23): a quoted or bracketed symbol is one format (`CurrencyFormatCodes`) for the ODS writer, the dialog and
+  the ribbon.
+- **Arrays** (25): braces in the formula bar, and every member shows the formula of its anchor.
+- **Manual calculation** (1, 2, 24): stored values are adopted on opening, a save recalculates first when asked
+  (`ledger.calc.beforeSave`), F9 works in manual mode (it did nothing), and inferred formats follow later restyling.
+- **Links** (3, 5): host path comparison; the file remembers never, ask or always.
+- **Implicit intersection** (4): scalar parameters are known from the function table; `@` no longer appears inside
+  SUMPRODUCT.
+- **Charts** (6, 7, 19): labels from cells follow edits and per-point cell fields are recognised; columns, lines and areas
+  combine with XY points (each scatter keeps its own X; ODS keeps it in our extension and other applications draw a line,
+  ODF291); groups that cannot be combined are declared (XLSX255, ODF290); axes and labels take the number format of the
+  first source cell unless they have their own, and both formats say they are linked to the source.
+- **Interface** (10, 20, 21, 22, 28, 29, 30, 31): table commands under Data > Table; structure ticked by default; filter
+  lists formatted, refused before opening and without hidden values; a Review panel command; sheet tab commands locked by
+  the structure protection stay greyed instead of disappearing (`CommandDefinition.GreyedInContextWhen`).
+## Round 416 (2026-12-24)
+Folio fixes from audit round 416 (objects in every story, wrapping, notes, insertion size).
+- **416-1/416-2 one mechanism for objects in every story**: `IObjectBoxes` turns emitted boxes (lines, tables nested or
+  not, turned boxes, the text of frames, shapes and groups) into object boxes, inline and floating, nested objects
+  included; the body, table cells, notes, headers and footers use it. `IObjectStories` (one per layout pass, one per
+  composed header or footer, so page fields inside a header text box are right) replaces the frame functions of the
+  pagination request. A story paragraph knows its floating objects (`ParagraphEntry.Floating`, size included, part of its
+  key); `IStoryFloats` places them while the story is composed, wraps the story's lines around them (`IWrappedRows`, shared
+  with the body) and makes the cell, note, frame, header or footer high enough. `StorySpace` says how: in a cell, note or
+  text box every relation is measured from the container, as Word does with "layout in table cell"; with that option off
+  a cell object keeps its page position; in headers and footers page relations use the page. A header or footer grows only for objects
+  placed by their paragraph and at most half as high as the page, so a side strip never pushes the body out.
+- Header, footer and footnote objects are in `AreaBox.Objects` (`PageBox.AllObjects` gathers all); headers and footers
+  are drawn before the body, as Word does. A header object repeats on each page: the editor remembers the page it was
+  chosen on (`FolioEditor.ObjectPage`), and handles, dragging, nudging, grouping and re-anchoring work there. Header and
+  footer objects that reach into the body are hit there only while the header or footer is being edited. Dragging a
+  floating object never moves it to another story; inside a container its position is stored relative to the container.
+- **416-9 objects kept on the page**: `IObjectPlacement.Held` moves an object placed by its paragraph, line or character
+  back inside the page (a text frame above the footnotes). When it then covers lines already laid out, the page is laid
+  out again with the object in place (at most twelve times a page), so the text above makes room. An object whose
+  paragraph then moves on is remembered in `PageStart.Held`, so incremental layout never repeats it.
+- **416-3 text direction**: every attribute of the shape's body properties is written to `wps:bodyPr` and direction,
+  columns, auto-fit, wrap and rotation are read back; a text box with turned text becomes a shape with text, which turns
+  it. Linked text boxes and text boxes holding tables stay horizontal, declared as DOCX290: a chain and a table need the
+  text box, which ODF frames cannot turn.
+- **416-4 inline objects in ODT** are written `top`/`baseline` (formulas `from-top` with minus their ascent, from
+  `IFormulaBaseline`), as other applications expect; the floating placement kept in the model goes to our own attributes.
+  Earlier files read as before.
+- **416-5 notes** go with their reference when the deleted range goes past it (`DeletionReach`) or, in the editor, ends
+  after it; a word chosen with a double click does not include the note that follows it. Cut follows the same rule.
+- **416-6/416-8 wrap polygons**: the polygon worked out by Word is read, kept with its `edited` flag
+  (`ObjectContour.Edited`; our own attribute in ODT, because `draw:recreate-on-edit="true"` makes the reference suite trace
+  the picture again and clip it) and written back; "through" is kept apart from "tight"
+  (`WrapInsideContour`: `wp:wrapThrough`, `style:wrap-contour-mode="full"` against `outside`). Without a polygon ODT carries
+  only our own flag, since a bare `style:wrap-contour` makes other applications trace the pixels and clip the picture.
+  The polygon's size is written in the picture's own pixels, which other applications scale from; with the frame's size it
+  fell outside the picture.
+- **416-13** pictures and other inserted objects are no larger than the room at the caret (`IFolioCaretRoom`: column, cell, note,
+  frame, header). **416-7** spelling waves stop at opaque objects in front of the text. **416-10** shape names are search
+  words of the shape command. **416-11** only opening a document offers "read only" (`IFileDialogService.OpenDocumentAsync`).
+  **416-12** Tab in the find panel goes from the search field to the replacement field. **416-14** sizes are at least 1 kB.
+- Tests: Round416StoryObjectLayoutTests, Round416FolioObjectTests, Round416NoteDeletionTests, Round416DocxObjectTests,
+  Round416OdtObjectTests, Round416FindAndSizeTests.
+- Seen live (Linux): pictures inline and floating in header, header table, footer, footnote, endnote, text box, turned box
+  and cells, on screen, in the print preview and in the PDF export preview; a header picture chosen and dragged on page 2;
+  an object at the end of the page. The ODT files were converted by the reference suite: inline pictures on the baseline.
+- `ISelectionText` took the reading of the selected text out of `FolioEditor`, which had reached the line cap.
+## Round 417 (2026-12-24)
+Deck, findings 417-1 to 417-23; 417-22 stays queued.
+- Effects in PDF and print (417-13): `DrawingReplay` returns ordered parts (`DrawingParts.Paint`): a group with an effect
+  or an opacity mask becomes one picture with its own ink bounds (`IDrawingInk`), everything around it stays vector, in
+  drawing order. `IObjectPagePainter` (UI.Controls/Printing) paints an object as effects behind (picture), body (exact
+  path when it has one), effects over (picture) and text (vector); `ShapeSurroundings.Part` tells the renderer which part
+  to draw. Deck, Folio and Ledger use it. Recorded `DrawingGroup`s lose the bounds of an opacity mask, so masks use
+  absolute points.
+- Group soft edge and inner shadow are drawn (417-10): `IRecordedSilhouette` and the fading and shading passes of
+  `GroupEffectPainter`.
+- Default lists hang (417-19): `TextParagraph.EffectiveMarginLeft`/`EffectiveIndent` (18 pt for bullets, 27 for numbers)
+  apply when a list paragraph states neither; screen, both formats, rulers and dialogs read them, and files that state
+  their indents are unchanged.
+- Transitions (417-1 to 417-5): a plain SMIL pair is matched only with standard kinds and true equivalents; `smil:fadeColor`
+  is read, written and drawn (`TransitionFrame.VeilHex`) and maps to a fade through black or a white flash; Zoom is
+  `irisWipe rectangle`, the diagonal strips use the horizontal waterfall pairs, Switch is `miscShapeWipe bottomRight`,
+  Flip `topToBottom`. The former pairs are still read.
+- Theme-linked colours (417-18): `ThemeColourLink` (role, modifiers, the colour it gave) on fill, gradient stops and line.
+  A link counts only while it still describes the stored colour, so an edit breaks it by itself. PPTX writes
+  `a:schemeClr`; ODF writes the complex colour extension the reference suite uses, plus our attribute for gradient stops.
+  `IThemeColourFollower` gives new Deck shapes the theme accent and recolours linked ones in the undo step of a theme or
+  master change.
+- ODP shape text (417-11, 417-12): paragraph styles carry the shape's text look and preset shapes state their text area.
+- Pattern fills and hatches too small for the device become the mix of their colours (417-6); tiled
+  pictures are laid into one sheet of whole tiles on pixel edges, so no seam shows (417-7);
+  Avalonia 12.1.2 shifts a tiled image brush by minus its `DestinationRect` origin, so the offset is a brush transform
+  (tile offsets were drawn on the wrong side before). `SlidePalette.ShownScale`
+  tells the renderer the scale of slides drawn at full size and shrunk.
+- Slide panel and sorter share `SlideListKeys` (Delete, Backspace, arrows, Home, End, Page keys, Shift, Enter; up and down
+  go by row in the sorter) and `SlideListAccessibility` (names, list items, selection) (417-8, 417-9).
+- Agent confirmation: Deny is the default button (417-14). `DialogFooter.WithCancel` can hold the default.
+- `IFileDialogService.OpenDocumentAsync` offers "read-only"; other choosers no longer do (417-15).
+- `SlideView.EffectiveZoomChanged` refreshes the status-bar zoom (417-16). Substitutes for Georgia, Verdana and
+  Trebuchet MS (417-17).
+- `ExchangedObject.Position`: several copied objects keep their arrangement in Ledger, Folio (floating) and Deck (417-20).
+- Merge Shapes keeps the first shape's text: the piece is a shape with a literal path, in the three modules (417-21).
+- Pictures cropped to a shape in ODT and ODS are custom shapes with a bitmap fill (`OdfClippedPictures`), read back as
+  the picture (417-23).
+## Round 418 fixes (2026-12-24)
+Cross-cutting fixes of audit round 418 (findings 418-1 to 418-11, owner files, slow tests).
+- 418-1, 418-2, 418-3, 418-5: locks follow the open document (decision 46 in CLAUDE.md). `IDocumentLocks` replaces the
+  event handler of `ReadOnlyOnOpen`, which is now only the opening rule. Windows of one document share one lock (keyed by
+  its history); a reload keeps it. `ApplicationExit` releases everything before the services go. "Edit mode" on a held
+  file names the holder and offers a copy, editing anyway or nothing; the answer holds for that holder only.
+  "Share document" still shows the holder and lets the user give the lock back.
+- Owner files: `OfficeOwnerNames` (Word drops two leading characters from stems of 8 or more, one from 7; Excel and
+  PowerPoint keep the name), `OwnerFileFormat` (162 bytes for Word, 165 for the others: length, name in the ANSI code page,
+  length and UTF-16 name), `OfficeOwnerFile` (create only, delete only what this session wrote and still holds our bytes).
+  The hidden attribute on Windows goes through `IHiddenFiles` (Platform). On Linux the open dialog leaves `~$` files out.
+- 418-4: `IFileStamps` and `ISaveConflictGuard`; choices are save a copy, overwrite, reload, cancel. The stamp crosses
+  the recovery snapshot; signing renews it and refuses a file held by somebody else.
+- 418-6: `FileWriteAccess` probes the folder too (saving goes through a temporary file and a rename); its own message.
+- 418-7: the lock lies beside the target of a symbolic link; a foreign lock beside the link counts as well.
+- 418-8: toasts on screen are retranslated in place through `INotificationTranslation`.
+- Live on Linux: open, close, quit, Save As, kill and reopen, file changed on disk (reload), foreign lock and foreign
+  owner file, "Edit mode" on a held file.
+- 418-9: names of the slide list, its tabs, the side panel tabs, the sheet tabs and Ledger's scroll bars follow the
+  language; `LanguageSwitchTests` now checks accessible names too.
+- 418-10: `ILineEndings` finds the prevailing ending (quoted CSV fields apart); `TextFileEncoding.LineEnding` and the CSV
+  service keep it for saving. New files keep the former defaults.
+- 418-11: the singular is looked up only in the catalog that gives the plural (`ITextCatalogSource` for tests).
+- Slow tests: the cross-module exchange classes share one app per class with fresh documents for each test
+  (`SharedExchangeSuite`, which keeps one dispatch of the headless session open: a second session thread breaks statics
+  bound to the first, and an app kept across dispatches loses its dispatcher); memory peak of those chunks 0.4 GB instead
+  of 1.3-2.2 GB; what is left over 5 s is mostly the first test of a class, which starts the app; the ribbon density test is one test per density; readers take `ImportedTableCaps`, so the cap
+  tests use small limits; the architecture tests parse the sources once (`ParsedSources`); the PPTX garbage and shape style
+  audits use a master with only the layouts they need (the PPTX style audit is still over 5 s, queued).

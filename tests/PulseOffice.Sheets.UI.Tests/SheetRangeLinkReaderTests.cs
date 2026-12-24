@@ -33,7 +33,7 @@ public abstract class SheetRangeLinkBench : IDisposable
     protected SheetRangeLinkReader Reader(PulseOffice.Shell.IDocumentWorkspace? workspace = null)
     {
         var presenter = new CellPresenter(new NumberFormatter(CultureInfo.InvariantCulture, serial => DateTime.FromOADate(serial)));
-        return new SheetRangeLinkReader(_formats, new SheetRangeCapture(presenter, _formats, new ExchangeCellStyles(), NullLogger<SheetRangeCapture>.Instance),
+        return new SheetRangeLinkReader(_formats, new SheetRangeCapture(presenter, _formats, new ExchangeCellStyles(), new CellDisclosure(), NullLogger<SheetRangeCapture>.Instance),
             new SheetRangePicture(presenter, new PulseOffice.Printing.HeaderFooterFields(), null!, null!, new PlainMeasure()), new RangeDigests(), _services.GetRequiredService<PulseOffice.Sheets.Engine.Recalculation.ICalculationEngineFactory>(), workspace ?? new PulseOffice.Shell.DocumentWorkspace(), _host,
             NullLogger<SheetRangeLinkReader>.Instance);
     }

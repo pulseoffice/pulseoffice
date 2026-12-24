@@ -129,6 +129,6 @@ internal sealed class DrawingParagraphReader(DrawingRunReader runs, LevelStyleRe
             MarginRight = style.Direction == PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft ? style.MarginLeft : style.MarginRight,
             TabStops = style.TabStops,
             Runs = read.Count > 1 || (read.Count == 1 && runs.IsDistinct(read[0])) ? read : [],
-        };
+        }.WithoutImpliedIndents();
     }
 }

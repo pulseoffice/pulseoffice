@@ -62,7 +62,7 @@ public sealed class BarPlot : ChartPlotBase
         var secondary = Secondary(frame, data, false);
         var categories = Categories(frame, data);
         var columns = Enumerable.Range(0, data.Series.Count).Where(series => IsColumnSeries(frame.Definition, series, data.Series.Count)).ToList();
-        var lines = Enumerable.Range(0, data.Series.Count).Where(series => frame.Definition.IsLineSeries(series, data.Series.Count));
+        var lines = Enumerable.Range(0, data.Series.Count).Where(series => frame.Definition.IsPlottedLine(series, data.Series.Count));
 
         foreach (var series in Enumerable.Range(0, data.Series.Count).Where(series => frame.Definition.IsAreaSeries(series, data.Series.Count)))
             DrawArea(frame, data, categories, series, ScaleOf(frame, series, scale, secondary), Baseline(frame, series, ScaleOf(frame, series, scale, secondary), secondary));
@@ -80,9 +80,9 @@ public sealed class BarPlot : ChartPlotBase
 
         foreach (var series in lines)
         {
-            var plotted = Enumerable.Range(0, categories.Count).Where(index => IsPlotted(data.Series[series], index)).ToList();
+            var plotted = Enumerable.Range(0, categories.Count).Where(index => IsPlotted(data.Series[series], index) && Along(categories, data.Series[series], index) is not null).ToList();
             var points = plotted
-                .Select(index => new Point(categories.Centre(index), ScaleOf(frame, series, scale, secondary).Position(Value(data.Series[series], index))))
+                .Select(index => new Point(Along(categories, data.Series[series], index)!.Value, ScaleOf(frame, series, scale, secondary).Position(Value(data.Series[series], index))))
                 .ToList();
             if (points.Count == 0) continue;
 
@@ -95,14 +95,22 @@ public sealed class BarPlot : ChartPlotBase
             }
 
             var format = frame.Definition.SeriesFormat(series);
-            frame.Context.DrawGeometry(null, _strokes.Pen(Brush(data, series), format, 2.5), geometry);
+            if (frame.Definition.SeriesType(series, data.Series.Count) != ChartType.Scatter) frame.Context.DrawGeometry(null, _strokes.Pen(Brush(data, series), format, 2.5), geometry);
             for (var at = 0; at < points.Count; at++)
                 _strokes.Marker(frame.Context, PointBrush(frame.Definition, data, series, plotted[at]), format, points[at], 3);
         }
     }
 
     private bool IsColumnSeries(ChartDefinition definition, int series, int count) =>
-        !definition.IsLineSeries(series, count) && !definition.IsAreaSeries(series, count);
+        !definition.IsPlottedLine(series, count) && !definition.IsAreaSeries(series, count);
+
+    private double? Along(CategoryScale categories, ChartSeries series, int index)
+    {
+        if (series.Across is not { } across || !across.Any(double.IsFinite)) return categories.Centre(index);
+        if (index >= across.Count || !double.IsFinite(across[index]) || across[index] < 0.5 || across[index] > categories.Count + 0.5) return null;
+        var first = categories.Centre(0);
+        return categories.Count < 2 ? first : first + (across[index] - 1) * (categories.Centre(1) - first);
+    }
 
     private void DrawArea(ChartFrame frame, ChartData data, CategoryScale categories, int series, PlotScale scale, double baseline)
     {
@@ -253,8 +261,9 @@ public sealed class BarPlot : ChartPlotBase
                 var slot = columns.IndexOf(series);
                 if (slot < 0)
                 {
+                    if (Along(categories, data.Series[series], index) is not { } along) continue;
                     yield return new ChartDataLabel(
-                        new Point(categories.Centre(index), ScaleOf(frame, series, scale, secondary).Position(Value(data.Series[series], index))),
+                        new Point(along, ScaleOf(frame, series, scale, secondary).Position(Value(data.Series[series], index))),
                         Value(frame.Data.Series[series], index))
                     { Series = series, Index = index, Across = index + 1 };
                     continue;
@@ -264,13 +273,13 @@ public sealed class BarPlot : ChartPlotBase
                 var (start, width) = categories.Slot(index, place, count);
                 var own = ScaleOf(frame, series, scale, secondary);
                 var value = Value(data.Series[series], index);
-                var along = own.Position(value);
+                var tip = own.Position(value);
                 var crossing = _marks.ValueCrossing(own,
                     secondary is not null && frame.Definition.SeriesFormat(series).SecondaryAxis ? frame.Definition.SecondaryValueAxis : frame.Definition.ValueAxis);
                 var below = value < crossing;
                 var from = own.Position(crossing);
                 yield return new ChartDataLabel(
-                    horizontal ? new Point(along, start + width / 2) : new Point(start + width / 2, along),
+                    horizontal ? new Point(tip, start + width / 2) : new Point(start + width / 2, tip),
                     Value(frame.Data.Series[series], index))
                 {
                     Series = series, Index = index, Across = index + 1,

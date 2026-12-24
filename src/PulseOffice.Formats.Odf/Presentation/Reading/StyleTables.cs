@@ -145,7 +145,7 @@ internal sealed class PageTransitionTable(OdfValues values, SmilTransitionMapper
         var native = type is null
             ? SlideTransition.None
             : transitions.FromSmil(type, (string?)properties.Attribute(Smil + "subtype") ?? string.Empty, (string?)properties.Attribute(Smil + "direction") == "reverse",
-                (string?)properties.Attribute(transitions.ExtensionNamespace + "kind"));
+                (string?)properties.Attribute(transitions.ExtensionNamespace + "kind"), (string?)properties.Attribute(Smil + "fadeColor"));
 
         return native with
         {

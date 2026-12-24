@@ -67,6 +67,8 @@ public sealed record CommandDefinition
 
     public Func<CommandContext, bool>? EnabledWhen { get; init; }
 
+    public Func<CommandContext, bool>? GreyedInContextWhen { get; init; }
+
     public Func<CommandContext, bool>? CheckedWhen { get; init; }
 
     public bool IsChoice { get; init; }

@@ -18,7 +18,8 @@ public interface IShapeRenderer
         ShapeStyle style,
         Matrix transform,
         string? text,
-        Rect bounds);
+        Rect bounds,
+        ShapeSurroundings backdrop = default);
 }
 
 public sealed class ShapeRenderer : IShapeRenderer
@@ -99,7 +100,8 @@ public sealed class ShapeRenderer : IShapeRenderer
         ShapeStyle style,
         Matrix transform,
         string? text,
-        Rect bounds) => Paint(context, outline, style, transform, text, null, bounds, new ShapeSurroundings(), 0,
+        Rect bounds,
+        ShapeSurroundings backdrop = default) => Paint(context, outline, style, transform, text, null, bounds, backdrop.Hex is null ? new ShapeSurroundings() with { Part = backdrop.Part, PixelsPerPoint = backdrop.PixelsPerPoint } : backdrop, 0,
             new ShapeObject { Id = "preview", Shape = ShapeKind.Rectangle, Style = style, Text = text } is var preview && _listText.Draws(preview) ? preview : null, ShapeTextMargins.None);
 
     private void Paint(
@@ -124,49 +126,57 @@ public sealed class ShapeRenderer : IShapeRenderer
         var scaled = outline.Scaled(bounds.Width, bounds.Height);
         var geometry = Build(scaled);
 
-        var fill = _brushes.Fill(style.Fill, bounds);
+        var fill = _brushes.Fill(style.Fill, bounds, backdrop.PixelsPerPoint);
         var pen = _brushes.Stroke(style.Line);
 
         var local = new Rect(0, 0, bounds.Width, bounds.Height);
 
         using (context.PushTransform(transform))
         {
-            if (style.Glow.Enabled) DrawGlow(context, geometry, style.Glow, local);
-            if (style.Shadow.Enabled) DrawShadow(context, geometry, style.Shadow, local);
-            if (style.Extrusion.Enabled) DrawExtrusion(context, geometry, style, local);
-            if (style.Reflection.Enabled) DrawReflection(context, geometry, style.Reflection, fill, pen, local);
+            var behind = backdrop.Paints(ShapePart.EffectsBehind);
+            var whole = backdrop.Part is ShapePart.Whole;
+            if (behind && style.Glow.Enabled) DrawGlow(context, geometry, style.Glow, local);
+            if (behind && style.Shadow.Enabled) DrawShadow(context, geometry, style.Shadow, local);
+            if (whole && style.Extrusion.Enabled) DrawExtrusion(context, geometry, style, local);
+            if (behind && style.Reflection.Enabled) DrawReflection(context, geometry, style.Reflection, fill, pen, local);
 
             using (SoftEdgeClip(context, geometry, style.SoftEdge))
             using (SoftEdge(context, style.SoftEdge, local))
             {
-                if (scaled.Figures.All(figure => figure.Filled && figure.Stroked && figure.Shade is ShapeShade.Normal))
-                {
-                    context.DrawGeometry(fill, pen, geometry);
-                }
-                else
-                {
-                    foreach (var shaded in scaled.Figures.Where(figure => figure.Filled).GroupBy(figure => figure.Shade))
-                    {
-                        var shadedArea = Build(new ShapeOutline([.. shaded]));
-                        context.DrawGeometry(fill, null, shadedArea);
-                        if (fill is not null && _shades.TryGetValue(shaded.Key, out var veil)) context.DrawGeometry(veil, null, shadedArea);
-                    }
-                    var stroked = scaled.Figures.Where(figure => figure.Stroked).ToList();
-                    if (stroked.Count > 0 && pen is not null) context.DrawGeometry(null, pen, Build(new ShapeOutline(stroked)));
-                }
-                if (style.InnerShadow.Enabled) DrawInnerShadow(context, geometry, style.InnerShadow, local);
+                if (whole) DrawFigures(context, scaled, geometry, fill, pen);
+                if (backdrop.Paints(ShapePart.EffectsOver) && style.InnerShadow.Enabled) DrawInnerShadow(context, geometry, style.InnerShadow, local);
             }
 
-            if (pen is not null) DrawArrows(context, scaled, style.Line, pen);
+            if (whole && pen is not null) DrawArrows(context, scaled, style.Line, pen);
 
-            if (style.Bevel.Enabled) DrawBevel(context, geometry, bounds, style.Bevel);
+            if (whole && style.Bevel.Enabled) DrawBevel(context, geometry, bounds, style.Bevel);
         }
 
+        if (!backdrop.Paints(ShapePart.Text)) return;
         var content = runs is { Count: > 0 } ? string.Concat(runs.Select(run => run.Text)) : text;
         if (string.IsNullOrEmpty(content) || bounds.Width <= 0 || bounds.Height <= 0) return;
         var area = new Rect(bounds.X + margins.Left, bounds.Y + margins.Top, margins.Width(bounds.Width), margins.Height(bounds.Height));
         if (listed is not null) DrawListText(context, listed, style, area, backdrop, shapeRotation);
         else DrawText(context, content, runs, style, area, backdrop, shapeRotation);
+    }
+
+    private void DrawFigures(DrawingContext context, ShapeOutline scaled, StreamGeometry geometry, IBrush? fill, IPen? pen)
+    {
+        if (scaled.Figures.All(figure => figure.Filled && figure.Stroked && figure.Shade is ShapeShade.Normal))
+        {
+            context.DrawGeometry(fill, pen, geometry);
+        }
+        else
+        {
+            foreach (var shaded in scaled.Figures.Where(figure => figure.Filled).GroupBy(figure => figure.Shade))
+            {
+                var shadedArea = Build(new ShapeOutline([.. shaded]));
+                context.DrawGeometry(fill, null, shadedArea);
+                if (fill is not null && _shades.TryGetValue(shaded.Key, out var veil)) context.DrawGeometry(veil, null, shadedArea);
+            }
+            var stroked = scaled.Figures.Where(figure => figure.Stroked).ToList();
+            if (stroked.Count > 0 && pen is not null) context.DrawGeometry(null, pen, Build(new ShapeOutline(stroked)));
+        }
     }
 
     private void DrawListText(DrawingContext context, ShapeObject shape, ShapeStyle shapeStyle, Rect bounds, ShapeSurroundings backdrop, double shapeRotation)
@@ -299,8 +309,8 @@ public sealed class ShapeRenderer : IShapeRenderer
         var area = new Rect(local.X, local.Bottom + distance, local.Width, Math.Max(1, height));
         var mask = new LinearGradientBrush
         {
-            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            StartPoint = new RelativePoint(0, area.Top, RelativeUnit.Absolute),
+            EndPoint = new RelativePoint(0, area.Bottom, RelativeUnit.Absolute),
             GradientStops =
             [
                 new Avalonia.Media.GradientStop(Faded(reflection.StartOpacity), 0),
@@ -309,6 +319,7 @@ public sealed class ShapeRenderer : IShapeRenderer
         };
         var blur = _effects.Radius(reflection.Blur.ToPoints());
 
+        using (context.PushClip(area))
         using (context.PushOpacityMask(mask, area))
         using (blur > 0 ? context.PushEffect(new BlurEffect { Radius = blur }, area.Inflate(blur * 2)) : context.PushOpacity(1))
         using (context.PushTransform(Matrix.CreateScale(1, -1) * Matrix.CreateTranslation(0, 2 * local.Bottom + distance)))

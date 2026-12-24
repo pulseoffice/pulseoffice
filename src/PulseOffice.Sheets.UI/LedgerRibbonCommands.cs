@@ -20,6 +20,8 @@ public sealed class LedgerRibbonCommands(
     PulseOffice.UI.Controls.Prompts.IZoomPrompt zoom,
     ILocaleFormatCodes localeFormats) : LedgerCommandSet(context)
 {
+    private readonly CurrencyFormatCodes _currencies = new();
+
     private static readonly double[] FontSizes = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 72];
 
     private const double SmallestFontSize = 1;
@@ -259,8 +261,8 @@ public sealed class LedgerRibbonCommands(
     {
         if (Context.Workbook is not { } workbook || Current() is not { } style) return null;
 
-        var code = workbook.NumberFormats.CodeOf(style.NumberFormatId);
-        return LocalNumberFormats().FirstOrDefault(entry => entry.Code == code).Key ?? (style.NumberFormatId == 0 ? "general" : CustomNumberFormat);
+        var code = _currencies.Quoted(workbook.NumberFormats.CodeOf(style.NumberFormatId));
+        return LocalNumberFormats().FirstOrDefault(entry => _currencies.Quoted(entry.Code) == code).Key ?? (style.NumberFormatId == 0 ? "general" : CustomNumberFormat);
     }
 
     private IEnumerable<(string Key, string Code)> LocalNumberFormats() =>

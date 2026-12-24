@@ -1,9 +1,15 @@
+using System.Globalization;
 using PulseOffice.Sheets.Engine.Parsing;
+using PulseOffice.Sheets.Formatting;
 
 namespace PulseOffice.Sheets.Engine.Localization;
 
+public sealed record FormulaEntry(string Canonical, bool Parses);
+
 public interface IFormulaLocalization
 {
+    FormulaEntry Enter(string typed, string language);
+
     string ToCanonical(string typed, string language);
 
     string ToDisplay(string canonical, string language);
@@ -32,25 +38,36 @@ public sealed class FormulaLocalization(
     {
         ArgumentNullException.ThrowIfNull(typed);
         if (!typed.StartsWith('=')) return typed;
-        var local = Language(language);
-        var canonical = translator.ToCanonical(typed, punctuation.For(local), name => vocabulary.ToCanonical(name, local).ToUpperInvariant(), name => CanonicalLogical(name, local));
-        try
-        {
-            parser.Parse(canonical);
-            return canonical;
-        }
-        catch (FormulaSyntaxException)
-        {
-            return typed;
-        }
+        var canonical = Canonical(typed, Language(language));
+        return _readability.Reads(canonical) ? canonical : typed;
     }
+
+    public FormulaEntry Enter(string typed, string language)
+    {
+        ArgumentNullException.ThrowIfNull(typed);
+        var local = Language(language);
+        var canonical = Canonical(typed, local);
+        if (_readability.Reads(canonical)) return new FormulaEntry(canonical, true);
+
+        var completed = Canonical(typed.TrimEnd() + _closing.MissingAtEnd(typed.TrimEnd()), local);
+        return _readability.Reads(completed) ? new FormulaEntry(completed, true) : new FormulaEntry(typed, false);
+    }
+
+    private readonly FormulaClosing _closing = new();
+
+    private readonly FormulaReadability _readability = new(parser);
+
+    private string Canonical(string typed, string local) =>
+        translator.ToCanonical(typed, punctuation.For(local), name => vocabulary.ToCanonical(name, local).ToUpperInvariant(), name => CanonicalLogical(name, local), Errors(local));
+
+    private IErrorNames Errors(string local) => new CultureErrorNames(CultureInfo.GetCultureInfo(local));
 
     public string ToDisplay(string canonical, string language)
     {
         ArgumentNullException.ThrowIfNull(canonical);
         if (!canonical.StartsWith('=')) return canonical;
         var local = Language(language);
-        return translator.ToLocal(canonical, punctuation.For(local), name => vocabulary.ToLanguage(name, local), name => LocalLogical(name, local));
+        return translator.ToLocal(canonical, punctuation.For(local), name => vocabulary.ToLanguage(name, local), name => LocalLogical(name, local), Errors(local));
     }
 
     public string Translate(string typed, string fromLanguage, string toLanguage)
@@ -59,7 +76,7 @@ public sealed class FormulaLocalization(
         var from = Language(fromLanguage);
         var to = Language(toLanguage);
         if (!typed.StartsWith('=') || from == to) return typed;
-        var canonical = translator.ToCanonical(typed, punctuation.For(from), name => vocabulary.ToCanonical(name, from).ToUpperInvariant(), name => CanonicalLogical(name, from));
+        var canonical = Canonical(typed, from);
         return ToDisplay(canonical, to);
     }
 

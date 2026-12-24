@@ -24,13 +24,27 @@ public interface ITextCatalog
     event EventHandler? LanguageChanged;
 }
 
+public interface ITextCatalogSource
+{
+    IReadOnlyDictionary<string, string> Read(UiLanguage language);
+}
+
 public sealed class TextCatalog : ITextCatalog
 {
+    private readonly ITextCatalogSource _source;
     private readonly ConcurrentDictionary<UiLanguage, IReadOnlyDictionary<string, string>> _loaded = new();
     private IReadOnlyDictionary<string, string> _current = new Dictionary<string, string>();
     private IReadOnlyDictionary<string, string> _fallback = new Dictionary<string, string>();
 
-    public TextCatalog(UiLanguage language = UiLanguage.System) => Use(language);
+    public TextCatalog(UiLanguage language = UiLanguage.System) : this(new EmbeddedTextCatalogSource(), language)
+    {
+    }
+
+    public TextCatalog(ITextCatalogSource source, UiLanguage language)
+    {
+        _source = source ?? throw new ArgumentNullException(nameof(source));
+        Use(language);
+    }
 
     public UiLanguage Language { get; private set; } = UiLanguage.English;
 
@@ -66,10 +80,11 @@ public sealed class TextCatalog : ITextCatalog
 
     private string CountedKey(string key, object?[] arguments)
     {
+        var catalog = _current.ContainsKey(key) || !_fallback.ContainsKey(key) ? _current : _fallback;
         for (var index = 0; index < arguments.Length; index++)
         {
             var singular = key + ".one" + (index == 0 ? string.Empty : index.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            if (IsOne(arguments[index]) && Contains(singular)) return singular;
+            if (IsOne(arguments[index]) && catalog.ContainsKey(singular)) return singular;
         }
         return key;
     }
@@ -88,9 +103,12 @@ public sealed class TextCatalog : ITextCatalog
     public IReadOnlyCollection<string> KeysIn(UiLanguage language) => Load(language).Keys.ToList();
 
     private IReadOnlyDictionary<string, string> Load(UiLanguage language) =>
-        _loaded.GetOrAdd(language, ReadResource);
+        _loaded.GetOrAdd(language, _source.Read);
+}
 
-    private static IReadOnlyDictionary<string, string> ReadResource(UiLanguage language)
+public sealed class EmbeddedTextCatalogSource : ITextCatalogSource
+{
+    public IReadOnlyDictionary<string, string> Read(UiLanguage language)
     {
         var assembly = typeof(TextCatalog).Assembly;
         var name = $"PulseOffice.Localization.Resources.{language.ToCode()}.json";

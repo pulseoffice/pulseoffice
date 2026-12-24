@@ -260,6 +260,8 @@ public sealed class DeckExchange(
 
     private List<SlideElement> Elements(Presentation deck, Slide slide, IReadOnlyList<ExchangedObject> objects, DocumentPoint? aim = null)
     {
+        var arrangement = new ObjectsContent(objects);
+        if (arrangement.IsArranged) return Arranged(deck, slide, arrangement, aim);
         var size = deck.Size;
         DocumentRect? first = null;
         var scale = 1.0;
@@ -282,6 +284,25 @@ public sealed class DeckExchange(
                 Content = scale < 1 && item.Object is DataTableObject table ? scaling.Scaled(table, scale) : item.Object,
                 Bounds = new DocumentRect(new Twip(first.Value.Left.Value + shift), new Twip(first.Value.Top.Value + shift), new Twip((int)(width * scale)), new Twip((int)(height * scale))),
             };
+        })];
+    }
+
+    private List<SlideElement> Arranged(Presentation deck, Slide slide, ObjectsContent content, DocumentPoint? aim)
+    {
+        var page = new DocumentSize(deck.Size.Width, deck.Size.Height);
+        var parts = content.Objects.Select(item => (item.Object, Offset: content.OffsetOf(item), Size: item.Size.IsEmpty ? item.Object.NaturalSize : item.Size)).ToList();
+        var width = Math.Max(1, parts.Max(part => part.Offset.X.Value + part.Size.Width.Value));
+        var height = Math.Max(1, parts.Max(part => part.Offset.Y.Value + part.Size.Height.Value));
+        var fitting = Math.Min(1, Math.Min((double)page.Width.Value / width, (double)page.Height.Value / height));
+        var whole = new DocumentSize(new Twip((int)(width * fitting)), new Twip((int)(height * fitting)));
+        var area = aim is { } point ? Centered(page, whole, point) : slots.FreeArea(slide, page, whole);
+        var scale = Math.Min(fitting, (double)area.Width.Value / width);
+        Twip Scaled(Twip length) => new((int)Math.Round(length.Value * scale));
+        return [.. parts.Select(part => (SlideElement)new ObjectElement
+        {
+            Id = part.Object.Id,
+            Content = scale < 1 && part.Object is DataTableObject table ? scaling.Scaled(table, scale) : part.Object,
+            Bounds = new DocumentRect(area.Left + Scaled(part.Offset.X), area.Top + Scaled(part.Offset.Y), Scaled(part.Size.Width), Scaled(part.Size.Height)),
         })];
     }
 
@@ -311,7 +332,7 @@ public sealed class DeckExchange(
         {
             var leaves = units.Leaves(slide, group).Select(slide.Find).ToList();
             if (leaves.Any(leaf => leaf is not ObjectElement) || grouping.Group([.. leaves.OfType<ObjectElement>()], group.Id) is not { } composed) continue;
-            result.Add(new ExchangedObject(composed.Content, new DocumentSize(composed.Bounds.Width, composed.Bounds.Height)));
+            result.Add(new ExchangedObject(composed.Content, new DocumentSize(composed.Bounds.Width, composed.Bounds.Height)) { Position = new DocumentPoint(composed.Bounds.Left, composed.Bounds.Top) });
             foreach (var leaf in leaves) covered.Add(leaf!.Id);
         }
         result.AddRange(selection.Where(element => !covered.Contains(element.Id)).Select(element => Portable(element, theme)).OfType<ExchangedObject>());
@@ -329,8 +350,8 @@ public sealed class DeckExchange(
 
     private ExchangedObject? Portable(SlideElement element, Theme theme) => element switch
     {
-        ObjectElement placed => new ExchangedObject(placed.Content, new DocumentSize(placed.Bounds.Width, placed.Bounds.Height)),
-        TextElement text when textBoxes.Portable(text, theme) is { } shape => new ExchangedObject(shape, new DocumentSize(text.Bounds.Width, text.Bounds.Height)),
+        ObjectElement placed => new ExchangedObject(placed.Content, new DocumentSize(placed.Bounds.Width, placed.Bounds.Height)) { Position = new DocumentPoint(placed.Bounds.Left, placed.Bounds.Top) },
+        TextElement text when textBoxes.Portable(text, theme) is { } shape => new ExchangedObject(shape, new DocumentSize(text.Bounds.Width, text.Bounds.Height)) { Position = new DocumentPoint(text.Bounds.Left, text.Bounds.Top) },
         _ => null,
     };
 

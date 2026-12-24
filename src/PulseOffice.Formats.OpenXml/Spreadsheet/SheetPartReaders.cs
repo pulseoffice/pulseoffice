@@ -194,6 +194,8 @@ internal sealed class SheetDataReader(OoxmlAttributeSanitizer sanitizer) : IXlsx
         Columns(worksheet, target, columnLevels, context);
     }
 
+    private readonly XlsxUnreadableFormulas _unreadable = new();
+
     private void ReadRow(Row row, Sheet target, SheetCellsState state, XlsxReadContext context)
     {
         var rowIndex = uint.TryParse(row.RowIndex?.InnerText, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var explicitRow) && explicitRow > 0 ? (int)Math.Min(explicitRow, (uint)CellAddress.MaxRows + 1) - 1 : state.LastRow + 1;
@@ -234,7 +236,7 @@ internal sealed class SheetDataReader(OoxmlAttributeSanitizer sanitizer) : IXlsx
             var value = context.Cells.ReadValue(cell, context.Strings);
             if (Crossing(row, cell, value, styleIndex, address, target, context)) continue;
             var own = cell.CellFormula?.Text is { Length: > 0 } text ? new XlsxFormulaSyntax().ToInternal(text) : null;
-            var formula = state.Shared.Resolve(cell.CellFormula, address, own);
+            var formula = state.Shared.Resolve(cell.CellFormula, address, own) ?? _unreadable.Read(cell);
             state.DataTables.Collect(cell.CellFormula, address);
             target[address] = new ModelCell
             {
@@ -243,6 +245,7 @@ internal sealed class SheetDataReader(OoxmlAttributeSanitizer sanitizer) : IXlsx
                 ExplicitStyle = true,
                 StyleName = styleIndex >= 0 && styleIndex < context.StyleNames.Count ? context.StyleNames[styleIndex] : null,
                 Formula = context.Constants.IsConstant(value, formula) ? null : formula,
+                IsForeignFormula = own is not null && _unreadable.Misreads(own),
                 ImplicitIntersection = formula is not null && !(cell.CellMetaIndex?.Value is { } dynamicIndex && context.DynamicArrays.Contains(dynamicIndex)),
             };
             if (cell.CellFormula?.FormulaType?.Value == CellFormulaValues.Array

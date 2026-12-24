@@ -29,7 +29,7 @@ public sealed class AvaloniaFileDialogService(Func<TopLevel?> topLevel, IHostSys
             Title = title,
             AllowMultiple = false,
             SuggestedStartLocation = await StartLocation(provider, folder).ConfigureAwait(true),
-            FileTypeFilter = [.. filters.Select(ToFileType)],
+            FileTypeFilter = [.. filters.Select(ToOpenFileType)],
         }).ConfigureAwait(true);
 
         return result.Files.Count == 0 ? null
@@ -47,7 +47,7 @@ public sealed class AvaloniaFileDialogService(Func<TopLevel?> topLevel, IHostSys
             Title = title,
             AllowMultiple = true,
             SuggestedStartLocation = await StartLocation(provider).ConfigureAwait(true),
-            FileTypeFilter = [.. filters.Select(ToFileType)],
+            FileTypeFilter = [.. filters.Select(ToOpenFileType)],
         }).ConfigureAwait(true);
 
         return [.. files.Select(Wrap).Select(Remembered)];
@@ -99,7 +99,11 @@ public sealed class AvaloniaFileDialogService(Func<TopLevel?> topLevel, IHostSys
         return file;
     }
 
-    private static FilePickerFileType ToFileType(FileFilter filter) => ToFileType(filter, false);
+    private readonly DocumentNamePatterns _patterns = new();
+
+    private FilePickerFileType ToOpenFileType(FileFilter filter) => host.IsLinux
+        ? new(filter.Name) { Patterns = [.. filter.Extensions.SelectMany(_patterns.WithoutOwnerFiles)] }
+        : ToFileType(filter, false);
 
     private static FilePickerFileType ToFileType(FileFilter filter, bool marked) =>
         new(filter.Name) { Patterns = [.. filter.Extensions.Select(Pattern), .. marked ? new[] { PendingExtension } : []] };

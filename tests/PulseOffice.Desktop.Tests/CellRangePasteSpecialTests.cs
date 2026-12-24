@@ -16,14 +16,14 @@ using Xunit;
 namespace PulseOffice.Desktop.Tests;
 
 [Collection(HeadlessDesktopCollection.Name)]
-public sealed class CellRangePasteSpecialTests(HeadlessDesktopSession headless)
+public sealed class CellRangePasteSpecialTests(SharedExchangeSuite shared) : IClassFixture<SharedExchangeSuite>
 {
     private static readonly CellRange Range = new(new CellAddress(0, 0), new CellAddress(1, 1));
 
     [Fact]
-    public Task A_copied_range_pastes_as_formatted_text_and_as_the_picture_taken_at_copy_time() => headless.Session.Dispatch(async () =>
+    public Task A_copied_range_pastes_as_formatted_text_and_as_the_picture_taken_at_copy_time() => shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await shared.Renewed();
         var ledger = suite.Ledger;
         var sheet = suite.Sheet;
         var styled = ledger.Workbook!.Styles.Intern(CellStyle.Default with
@@ -68,9 +68,9 @@ public sealed class CellRangePasteSpecialTests(HeadlessDesktopSession headless)
     }, CancellationToken.None);
 
     [Fact]
-    public Task A_range_too_large_for_a_picture_is_refused_in_the_status_bar() => headless.Session.Dispatch(async () =>
+    public Task A_range_too_large_for_a_picture_is_refused_in_the_status_bar() => shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await shared.Renewed();
         var ledger = suite.Ledger;
         suite.Sheet[new CellAddress(0, 0)] = new Cell { Value = CellValue.Text("top") };
         suite.Sheet[new CellAddress(1500, 0)] = new Cell { Value = CellValue.Text("bottom") };

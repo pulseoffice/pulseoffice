@@ -164,6 +164,8 @@ public sealed class LanguageSwitchTests : IDisposable
                 Control control when ToolTip.GetTip(control) is string tip => [tip],
                 _ => Array.Empty<string>(),
             })
+            .Concat(window.GetVisualDescendants().OfType<Control>().Where(control => control.IsEffectivelyVisible)
+                .Select(control => Avalonia.Automation.AutomationProperties.GetName(control) ?? string.Empty))
             .Select(text => text.Trim())
             .Where(text => text.Length > 3);
 

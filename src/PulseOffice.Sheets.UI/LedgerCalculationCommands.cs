@@ -22,7 +22,8 @@ public sealed class LedgerCalculationCommands(
         {
             if (Context.Engine is not { } engine) return;
 
-            engine.RecalculateFrom(AllFormulas());
+            if (engine.CalculatesAutomatically) engine.RecalculateFrom(AllFormulas());
+            else engine.RecalculateAll();
             Context.RequestRefresh();
             status.Report(texts["status.calc.done"]);
         }),
@@ -38,6 +39,8 @@ public sealed class LedgerCalculationCommands(
 
         Command("ledger.calc.automatic", null, ToggleAutomatic),
 
+        Command("ledger.calc.beforeSave", null, ToggleBeforeSave),
+
         Command("ledger.calc.precisionAsShown", null, TogglePrecisionAsShown),
 
         Command("ledger.calc.iterations", null, ToggleIterations),
@@ -51,6 +54,12 @@ public sealed class LedgerCalculationCommands(
     {
         var after = Toggle(settings => settings with { ManualCalculation = !settings.ManualCalculation }, "command.ledger.calc.automatic.title");
         if (after is not null) status.Report(texts[after.ManualCalculation ? "status.calc.manual" : "status.calc.automatic"]);
+    }
+
+    private void ToggleBeforeSave()
+    {
+        var after = Toggle(settings => settings with { CalculatesBeforeSave = !settings.CalculatesBeforeSave }, "command.ledger.calc.beforeSave.title");
+        if (after is not null) status.Report(texts[after.CalculatesBeforeSave ? "status.calc.beforeSaveOn" : "status.calc.beforeSaveOff"]);
     }
 
     private void TogglePrecisionAsShown()
@@ -150,6 +159,7 @@ public sealed class LedgerCalculationCommands(
             CheckedWhen = id switch
             {
                 "ledger.calc.automatic" => _ => Context.Workbook?.Calculation.ManualCalculation == false,
+                "ledger.calc.beforeSave" => _ => Context.Workbook?.Calculation.CalculatesBeforeSave == true,
                 "ledger.calc.precisionAsShown" => _ => Context.Workbook?.Calculation.PrecisionAsShown == true,
                 "ledger.calc.iterations" => _ => Context.Workbook?.Calculation.Iterative == true,
                 "ledger.calc.findLabels" => _ => Context.Workbook?.Calculation.AutomaticFindLabels == true,
@@ -159,7 +169,7 @@ public sealed class LedgerCalculationCommands(
             DefaultGesture = gesture,
             Surface = CommandSurface.Advanced,
             RequiredState = DocumentState.DocumentOpen,
-            ForbiddenState = id is "ledger.calc.formulaToValue" or "ledger.calc.iterations" or "ledger.calc.findLabels" or "ledger.calc.automatic" or "ledger.calc.precisionAsShown" ? DocumentState.ReadOnly : DocumentState.None,
+            ForbiddenState = id is "ledger.calc.formulaToValue" or "ledger.calc.iterations" or "ledger.calc.findLabels" or "ledger.calc.automatic" or "ledger.calc.precisionAsShown" or "ledger.calc.beforeSave" ? DocumentState.ReadOnly : DocumentState.None,
             EnabledWhen = _ => Context.HasTarget,
             Execute = (_, _) =>
             {

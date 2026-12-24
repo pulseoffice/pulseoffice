@@ -29,6 +29,7 @@ public sealed class FolioEditor : IDisposable
     private double? _preferredX;
     private bool _pastControlEnd;
     private bool _beforeObject;
+    private bool _wordSelected;
     private bool _dirty;
     private bool _unsettled;
 
@@ -183,10 +184,21 @@ public sealed class FolioEditor : IDisposable
         Notify();
     }
 
-    public void SelectObject(string? objectId)
+    public int? ObjectPage { get; private set; }
+
+    public void SelectObject(string? objectId) => SelectObject(objectId, null);
+
+    public void SelectObject(string? objectId, int? page)
     {
         var next = objectId is not null && Document.Objects.Find(objectId) is not null ? objectId : null;
-        if (_picks.IsOnly(next)) return;
+        var moved = page is not null && page != ObjectPage;
+        if (next is null) ObjectPage = null;
+        else if (moved || !_picks.IsOnly(next)) ObjectPage = page;
+        if (_picks.IsOnly(next))
+        {
+            if (moved) Notify();
+            return;
+        }
         SelectedObjectId = next;
         if (next is not null)
         {
@@ -241,7 +253,7 @@ public sealed class FolioEditor : IDisposable
         _anchor.Position = Clamp(anchor);
         _caret.Position = Clamp(caret);
         _preferredX = null;
-        _pastControlEnd = _beforeObject = false;
+        _pastControlEnd = _beforeObject = _wordSelected = false;
         Notify();
     }
 
@@ -262,6 +274,7 @@ public sealed class FolioEditor : IDisposable
         var text = Paragraph(position.ParagraphId).Text;
         var (start, end) = _services.Words.Enclosing(text, position.Offset);
         Select(position with { Offset = start }, position with { Offset = end });
+        _wordSelected = true;
     }
 
     public void SelectParagraph(DocumentPosition position) =>
@@ -295,6 +308,7 @@ public sealed class FolioEditor : IDisposable
         _anchor.Position = extend ? Anchor : target.Position;
         _caret.Position = target.Position;
         _preferredX = target.PreferredX;
+        _wordSelected = false;
         _pastControlEnd = !extend && (motion is CaretMotion.DocumentEnd or CaretMotion.LineEnd || motion == CaretMotion.Right && from == target.Position) && ControlAt(Caret) is { } span && span.End == Caret;
         Notify();
     }
@@ -500,28 +514,13 @@ public sealed class FolioEditor : IDisposable
         return true;
     }
 
-    public string SelectedText()
-    {
-        if (BlockRanges.Count > 0)
-            return string.Join('\n', BlockRanges.Select(range => Paragraph(range.Start.ParagraphId).Text[Math.Min(range.Start.Offset, Paragraph(range.Start.ParagraphId).Length)..Math.Min(range.End.Offset, Paragraph(range.Start.ParagraphId).Length)]));
-        if (SelectedObjectId is not null || !HasSelection) return string.Empty;
-        var range = Selection;
-        var paragraphs = _services.Order.Between(Document, range.Start, range.End);
-        return string.Join('\n', paragraphs.Select(paragraph =>
-        {
-            var from = paragraph.Id == range.Start.ParagraphId ? range.Start.Offset : 0;
-            var to = paragraph.Id == range.End.ParagraphId ? range.End.Offset : paragraph.Length;
-            return paragraph.Text[Math.Min(from, paragraph.Length)..Math.Clamp(to, from, paragraph.Length)].Replace('\u2028', '\n');
-        }));
-    }
+    public string SelectedText() =>
+        BlockRanges.Count > 0 ? _services.SelectionText.Of(Document, BlockRanges)
+        : SelectedObjectId is not null || !HasSelection ? string.Empty : _services.SelectionText.Of(Document, Selection);
 
     public DocumentFragment? Copy() =>
-        BlockRanges.Count > 0 ? BlockFragment()
+        BlockRanges.Count > 0 ? _services.SelectionText.Fragment(Document, BlockRanges)
         : SelectedObjectId is { } id ? _services.Objects.Of(Document, id) : HasSelection ? _services.Clipboard.Copy(Document, Selection) : null;
-
-    private DocumentFragment BlockFragment() =>
-        new(new PulseOffice.Documents.Blocks.BlockContainer(SelectedText().Split('\n').Select((line, index) => new PulseOffice.Documents.Blocks.ParagraphBlock("block" + index, line))),
-            Document.Styles, [], [], []);
 
     public DocumentFragment? Cut()
     {
@@ -534,14 +533,16 @@ public sealed class FolioEditor : IDisposable
         }
         if (BlockRanges.Count > 0)
         {
-            var block = BlockFragment();
+            var block = _services.SelectionText.Fragment(Document, BlockRanges);
             using (History.BeginTransaction("cut"))
                 DeleteSelection();
             Collapse();
             return block;
         }
         if (!HasSelection || Gate.RefusesShielded(Selection)) return null;
-        var fragment = _services.Clipboard.Cut(Document, History, Selection);
+        var fragment = _services.Clipboard.Copy(Document, Selection);
+        using (History.BeginTransaction("cut"))
+            DeleteSelection();
         Collapse();
         return fragment;
     }
@@ -764,6 +765,8 @@ public sealed class FolioEditor : IDisposable
             return;
         }
         var objects = _services.InlineObjects.CoveredBy(Document, range);
+        if (!_wordSelected)
+            foreach (var note in _services.InlineObjects.NotesAtEdges(Document, range)) _services.Editor.RemoveNote(Document, History, note);
         _services.Editor.Delete(Document, History, range);
         foreach (var id in objects.Where(id => Document.Objects.Find(id) is not null)) _services.Editor.RemoveObject(Document, History, id);
         _anchor.Position = range.Start;

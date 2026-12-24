@@ -414,10 +414,16 @@ public sealed class SheetPrintDocument : IPrintableDocument
             {
                 Alternate = new[] { placed.Content.Description, placed.Content.Title, placed.Content.Name }.FirstOrDefault(text => !string.IsNullOrWhiteSpace(text)),
             });
-            if (_images.Image(placed.Content, bounds) is { } image) target.DrawImage(image.Image, image.Area);
-            else _paths.Paint(target, placed.Content, bounds);
+            PaintObject(target, placed.Content, bounds);
             if (placed.Hyperlink is { Length: > 0 } link && !link.StartsWith('#')) canvas.MarkLink(Clipped(bounds, body), link);
         }
+    }
+
+    private void PaintObject(IPageCanvas target, PulseOffice.Document.Embedding.EmbeddedObject content, DocumentRect bounds)
+    {
+        if (_images.Paint(target, content, bounds)) return;
+        if (_images.Image(content, bounds) is { } image) target.DrawImage(image.Image, image.Area);
+        else _paths.Paint(target, content, bounds);
     }
 
     private static DocumentRect Clipped(DocumentRect shape, DocumentRect area)
@@ -514,7 +520,7 @@ public sealed class SheetPrintDocument : IPrintableDocument
         var appearance = _conditional.At(_sheet, address);
         var style = appearance.Over(_styles.Get(cell.StyleId));
 
-        if (style.HideWhenPrinting || _sheet.Protection.HidesContentOf(style))
+        if (style.HideWhenPrinting)
         {
             if (Setup.PrintGridLines) PaintGridLines(canvas, bounds, firstRow, firstColumn);
             return;
@@ -528,6 +534,7 @@ public sealed class SheetPrintDocument : IPrintableDocument
         if (Setup.PrintGridLines) PaintGridLines(canvas, bounds, firstRow, firstColumn);
 
         PaintBorders(canvas, style, bounds);
+        if (_sheet.Protection.HidesContentOf(style)) return;
 
         if (cell.Hyperlink is { Length: > 0 } link && !link.StartsWith('#')) canvas.MarkLink(bounds, link);
 

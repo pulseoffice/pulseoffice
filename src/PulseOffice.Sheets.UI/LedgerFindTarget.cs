@@ -158,6 +158,8 @@ public sealed class LedgerFindTarget(
             return (texts["status.protection.locked"], true);
         }
 
+        var refused = 0;
+        options = options with { FormulaRefused = _ => refused++ };
         int replaced;
         using (context.History?.BeginTransaction(label))
             replaced = search.ReplaceAll(
@@ -165,7 +167,8 @@ public sealed class LedgerFindTarget(
         context.RequestRefresh();
 
         var message = replaced == 0 ? texts["find.replaced.none"] : texts.Format("find.replaced.many", replaced);
-        status.Report(message, replaced == 0 ? NotificationSeverity.Warning : NotificationSeverity.Success);
+        if (refused > 0) message = texts.Format("find.replaced.formulasKept", message, refused);
+        status.Report(message, replaced == 0 || refused > 0 ? NotificationSeverity.Warning : NotificationSeverity.Success);
         return (message, false);
     }
 

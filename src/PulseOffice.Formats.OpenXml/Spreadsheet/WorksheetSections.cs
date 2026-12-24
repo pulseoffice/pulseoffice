@@ -296,6 +296,11 @@ internal sealed class SheetDataSection(XlsxDataTableWriter dataTables, IOpenXmlC
         {
             if (table is not null) cell.CellFormula = table;
         }
+        else if (context.UnreadableFormulas.Holds(source))
+        {
+            context.UnreadableFormulas.Write(cell, source.Formula!);
+            return cell;
+        }
         else if (source.HasFormula)
         {
             cell.CellFormula = new CellFormula(new XlsxFormulaSyntax().ToOpenXml(context.Formula(source.Formula!, sheetIndex, address)));

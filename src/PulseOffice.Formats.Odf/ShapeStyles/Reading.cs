@@ -23,6 +23,8 @@ internal sealed class FillPropertyReader : GraphicPropertyReader
 {
     private readonly PulseOffice.Drawing.Assets.ImageHeader _header = new();
 
+    private readonly OdfComplexColours _themed = new();
+
     public override ShapeStyle Read(GraphicReadContext context, ShapeStyle style)
     {
         var kind = context.Vocabulary.Fills.Value(context.Get(Namespaces.Draw + "fill"));
@@ -32,6 +34,8 @@ internal sealed class FillPropertyReader : GraphicPropertyReader
             ColorHex = context.Get(Namespaces.Draw + "fill-color") ?? ShapeFill.Default.ColorHex,
             Opacity = context.Measure.ParseFraction(context.Get(Namespaces.Draw + "opacity"), 1),
         };
+
+        if (kind is ShapeFillKind.Solid) fill = fill with { Theme = _themed.Read(context.Graphic.Element(OdfComplexColours.Fill), fill.ColorHex) };
 
         if (kind is ShapeFillKind.Gradient && context.Defined(Namespaces.Draw + "fill-gradient-name") is { } gradient)
             fill = fill with { Gradient = Gradient(context, gradient) };
@@ -123,12 +127,12 @@ internal sealed class FillPropertyReader : GraphicPropertyReader
         {
             Kind = context.Vocabulary.Gradients.Value(Attr("style")),
             AngleDegrees = context.Vocabulary.GradientAngles.FromOdf(context.Vocabulary.GradientAngles.Parse(Attr("angle"))),
-            Stops = element.Elements(Namespaces.Loext + "gradient-stop").Select(stop => new GradientStop(
+            Stops = _themed.Linked(element.Elements(Namespaces.Loext + "gradient-stop").Select(stop => new GradientStop(
                     (string?)stop.Attribute(Namespaces.Loext + "color-value") ?? "#000000",
                     Math.Clamp(measure.ParseNumber((string?)stop.Attribute(Namespaces.Svg + "offset"), 0), 0, 1),
                     measure.ParseFraction((string?)stop.Attribute(context.Vocabulary.PulseShape + "opacity"), 1))).ToList() is { Count: >= 2 } stops
                 ? stops
-                : Faded(context, [new(Attr("start-color") ?? "#FFFFFF", 0), new(Attr("end-color") ?? "#000000", 1)]),
+                : Faded(context, [new(Attr("start-color") ?? "#FFFFFF", 0), new(Attr("end-color") ?? "#000000", 1)]), (string?)element.Attribute(context.Vocabulary.PulseShape + "theme-stops")),
             Border = measure.ParseFraction(Attr("border"), 0),
             CentreX = measure.ParseFraction(Attr("cx"), 0.5),
             CentreY = measure.ParseFraction(Attr("cy"), 0.5),
@@ -162,6 +166,8 @@ internal sealed class FillPropertyReader : GraphicPropertyReader
 
 internal sealed class LinePropertyReader(ArrowMarkers markers) : GraphicPropertyReader
 {
+    private readonly OdfComplexColours _themed = new();
+
     public override ShapeStyle Read(GraphicReadContext context, ShapeStyle style)
     {
         var measure = context.Measure;
@@ -177,6 +183,7 @@ internal sealed class LinePropertyReader(ArrowMarkers markers) : GraphicProperty
                     _ => ShapeStrokeStyle.Solid,
                 },
                 ColorHex = context.Get(Namespaces.Svg + "stroke-color") ?? ShapeLine.Default.ColorHex,
+                Theme = _themed.Read(context.Graphic.Element(OdfComplexColours.Stroke), context.Get(Namespaces.Svg + "stroke-color") ?? ShapeLine.Default.ColorHex),
                 Width = measure.ParseLength(context.Get(Namespaces.Svg + "stroke-width"), ShapeLine.Default.Width),
                 Opacity = measure.ParseFraction(context.Get(Namespaces.Svg + "stroke-opacity"), 1),
                 Join = context.Vocabulary.Joins.Value(context.Get(Namespaces.Svg + "stroke-linejoin")),

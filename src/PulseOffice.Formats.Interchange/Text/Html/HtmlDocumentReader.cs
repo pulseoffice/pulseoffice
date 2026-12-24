@@ -29,6 +29,8 @@ public sealed class HtmlDocumentReader(
     private const long MaximumBytes = 64L * 1024 * 1024;
     private const int DeclarationWindow = 4096;
 
+    public ImportedTableCaps TableCaps { get; init; } = ImportedTableCaps.Default;
+
     public TextDocumentFormat Format => TextInterchangeFormats.Html;
 
     public bool CanRead(Stream stream)
@@ -57,7 +59,7 @@ public sealed class HtmlDocumentReader(
             }
 
             var document = factory.Create();
-            var session = new HtmlReadSession(new TextDocumentAssembler(document, direct), css, borders, header);
+            var session = new HtmlReadSession(new TextDocumentAssembler(document, direct, TableCaps), css, borders, header);
             foreach (var token in tokenizer.Tokenize(Decode(buffer.ToArray()))) session.Accept(token);
             session.Finish();
             threads.Settle(document);

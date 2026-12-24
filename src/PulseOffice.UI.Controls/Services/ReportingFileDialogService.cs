@@ -10,6 +10,9 @@ public sealed class ReportingFileDialogService(IFileDialogService inner, IStatus
     public Task<ChosenFile?> OpenFileAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
         Guarded(() => inner.OpenFileAsync(title, filters, ct), null);
 
+    public Task<ChosenFile?> OpenDocumentAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
+        Guarded(() => inner.OpenDocumentAsync(title, filters, ct), null);
+
     public Task<ChosenFile?> OpenFileInAsync(string title, IReadOnlyList<FileFilter> filters, string startFolder, CancellationToken ct = default) =>
         Guarded(() => inner.OpenFileInAsync(title, filters, startFolder, ct), null);
 

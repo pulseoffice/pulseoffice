@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using PulseOffice.Documents.Objects;
+using PulseOffice.Drawing.Assets;
 using PulseOffice.Foundation.Units;
 
 namespace PulseOffice.Formats.Odf.Odt;
@@ -8,6 +9,7 @@ namespace PulseOffice.Formats.Odf.Odt;
 internal sealed class OdtContours(OdtMeasure measure) : OdtXml
 {
     private const int Span = 10000;
+    private readonly ImageHeader _headers = new();
 
     public string? Mirror(AnchoredObject item) => (item.FlipHorizontal, item.FlipVertical) switch
     {
@@ -56,12 +58,21 @@ internal sealed class OdtContours(OdtMeasure measure) : OdtXml
         if (item.Content is not EmbeddedContent || item.Anchor is AsCharacterAnchor || item.Contour is not { Points.Count: >= 3 } contour) return null;
         var points = string.Join(' ', contour.Points.Select(point =>
             Number(point.X * Span) + "," + Number(point.Y * Span)));
+        var pixels = Pixels(item);
         return new XElement(Draw + "contour-polygon",
-            new XAttribute(Svg + "width", measure.Length(item.Size.Width)),
-            new XAttribute(Svg + "height", measure.Length(item.Size.Height)),
+            new XAttribute(Svg + "width", pixels is { } wide ? $"{wide.Width}px" : measure.Length(item.Size.Width)),
+            new XAttribute(Svg + "height", pixels is { } high ? $"{high.Height}px" : measure.Length(item.Size.Height)),
             new XAttribute(Svg + "viewBox", $"0 0 {Span} {Span}"),
             new XAttribute(Draw + "points", points),
-            new XAttribute(Draw + "recreate-on-edit", "false"));
+            new XAttribute(Draw + "recreate-on-edit", "false"),
+            contour.Edited ? null : new XAttribute(Pt + "worked-out", "true"));
+    }
+
+    private (int Width, int Height)? Pixels(AnchoredObject item)
+    {
+        if (item.Content is not EmbeddedContent { Value: RasterImageObject image }) return null;
+        if (image is { PixelWidth: > 0, PixelHeight: > 0 }) return (image.PixelWidth, image.PixelHeight);
+        return _headers.Size(image.Data.Span) is { Width: > 0, Height: > 0 } size ? size : null;
     }
 
     public ObjectContour? Read(XElement frame)
@@ -80,7 +91,7 @@ internal sealed class OdtContours(OdtMeasure measure) : OdtXml
                 || !double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var y)) continue;
             points.Add(new ContourPoint(Math.Round((x - box[0]) / box[2], 4), Math.Round((y - box[1]) / box[3], 4)));
         }
-        return points.Count >= 3 ? new ObjectContour(points) : null;
+        return points.Count >= 3 ? new ObjectContour(points) { Edited = (string?)polygon.Attribute(Draw + "recreate-on-edit") != "true" && (string?)polygon.Attribute(Pt + "worked-out") != "true" } : null;
     }
 
     private string Number(double value) => Math.Round(value).ToString(CultureInfo.InvariantCulture);

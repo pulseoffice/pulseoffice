@@ -8,8 +8,12 @@ public interface IImplicitIntersectionText
     string Explicit(string formula);
 }
 
-public sealed class ImplicitIntersectionText : IImplicitIntersectionText
+public sealed class ImplicitIntersectionText(Evaluation.Functions.IFunctionRegistry? functions = null) : IImplicitIntersectionText
 {
+    private readonly Evaluation.ScalarParameterClasses _scalars = new(functions);
+
+    private readonly Evaluation.ArrayParameterClasses _arrays = new();
+
     private readonly BinaryOperators _operators = new();
 
     public string Explicit(string formula)
@@ -17,7 +21,7 @@ public sealed class ImplicitIntersectionText : IImplicitIntersectionText
         ArgumentNullException.ThrowIfNull(formula);
         try
         {
-            var marker = new Marker();
+            var marker = new Marker(_scalars, _arrays);
             var root = new FormulaParser().Parse(formula);
             var marked = marker.Mark(root);
             if (!marker.Changed) return formula;
@@ -31,7 +35,7 @@ public sealed class ImplicitIntersectionText : IImplicitIntersectionText
         }
     }
 
-    private sealed class Marker : FormulaRewriter
+    private sealed class Marker(Evaluation.ScalarParameterClasses scalars, Evaluation.ArrayParameterClasses arrays) : FormulaRewriter
     {
         public bool Changed { get; private set; }
 
@@ -44,6 +48,17 @@ public sealed class ImplicitIntersectionText : IImplicitIntersectionText
             }
             return node.Accept(this);
         }
+
+        public override FormulaNode VisitFunction(FunctionNode node) => node with
+        {
+            Arguments =
+            [
+                .. node.Arguments.Select((argument, index) =>
+                    arrays.IsArrayParameter(node.Name, index) ? argument
+                    : scalars.IsScalarParameter(node.Name, index) ? Mark(argument)
+                    : argument.Accept(this)),
+            ],
+        };
 
         public override FormulaNode VisitReference(ReferenceNode node) => node;
 

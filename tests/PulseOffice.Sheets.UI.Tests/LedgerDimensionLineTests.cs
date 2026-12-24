@@ -137,7 +137,7 @@ public sealed class LedgerDimensionLineTests
         parts.Sheet.Objects.Add(Placed(Dimension() with { RotationDegrees = 30 }, 1));
         parts.Sheet.Objects.Add(Placed(new Scene3DObject { Id = "scena", Markup = SceneMarkup }, 6));
         var rasterizer = new SheetObjectRasterizer(parts.Workbook, null!, null!, new PulseOffice.UI.Controls.Printing.PageImageCapture(),
-            new PulseOffice.UI.Controls.Shapes.DrawingObjectRenderer(), new ObjectPathBuilder(), System.Globalization.CultureInfo.InvariantCulture, new OriginalImageSources());
+            new PulseOffice.UI.Controls.Shapes.DrawingObjectRenderer(), new ObjectPathBuilder(), System.Globalization.CultureInfo.InvariantCulture, new OriginalImageSources(), new PulseOffice.UI.Controls.Printing.ObjectPagePainter());
         var document = new SheetPrintDocument(parts.Sheet, parts.Workbook.Styles, parts.Presenter, new HeaderFooterFields(System.Globalization.CultureInfo.InvariantCulture),
             new SheetPrintOptions { Setup = new PageSetup { Paper = new PaperSize("A4", new DocumentSize(Twip.FromMillimeters(210), Twip.FromMillimeters(297))) } },
             images: rasterizer);

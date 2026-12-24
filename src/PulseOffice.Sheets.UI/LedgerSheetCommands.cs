@@ -130,6 +130,7 @@ public sealed class LedgerSheetCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => !StructureLocked,
+            GreyedInContextWhen = _ => StructureLocked,
             Execute = (_, ct) => RenameAsync(ct),
         },
 
@@ -142,6 +143,7 @@ public sealed class LedgerSheetCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => !StructureLocked,
+            GreyedInContextWhen = _ => StructureLocked,
             Execute = (_, ct) => ColourAsync(ct),
         },
 
@@ -153,6 +155,7 @@ public sealed class LedgerSheetCommands(
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
+            GreyedInContextWhen = _ => StructureLocked,
             EnabledWhen = _ => !StructureLocked && Context.Workbook is { } workbook
                 && workbook.Sheets.Any(sheet => sheet.IsHidden),
             Execute = (_, ct) => ShowHiddenAsync(ct),
@@ -234,6 +237,7 @@ public sealed class LedgerSheetCommands(
         Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
         RequiredState = DocumentState.DocumentOpen,
         ForbiddenState = DocumentState.ReadOnly,
+        GreyedInContextWhen = _ => StructureLocked,
         EnabledWhen = context => !StructureLocked && (condition?.Invoke(context) ?? true),
         Execute = (_, _) =>
         {

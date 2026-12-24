@@ -28,6 +28,8 @@ public sealed class NoPortalFileChooser : IPortalFileChooser
 
 public sealed class PortalRequestNaming
 {
+    private readonly DocumentNamePatterns _patterns = new();
+
     public const string ReadOnlyChoice = "pulseoffice-read-only";
 
     public string Token(Guid id) => "pulseoffice" + id.ToString("N");
@@ -42,7 +44,7 @@ public sealed class PortalRequestNaming
     public IReadOnlyList<string> Patterns(FileFilter filter)
     {
         ArgumentNullException.ThrowIfNull(filter);
-        return [.. filter.Extensions.Select(extension => "*." + extension.TrimStart('.'))];
+        return [.. filter.Extensions.SelectMany(_patterns.WithoutOwnerFiles)];
     }
 
     public PortalOpenResult? Answer(uint response, IReadOnlyList<string> uris, bool? writable) =>

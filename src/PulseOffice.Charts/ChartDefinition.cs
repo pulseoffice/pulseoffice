@@ -6,6 +6,10 @@ namespace PulseOffice.Charts;
 public sealed record ChartSeries(string Name, IReadOnlyList<double> Values)
 {
     public string? ColorHex { get; init; }
+
+    public string? FormatCode { get; init; }
+
+    public IReadOnlyList<double>? Across { get; init; }
 }
 
 public sealed record ChartData(IReadOnlyList<string> Categories, IReadOnlyList<ChartSeries> Series)
@@ -22,6 +26,8 @@ public sealed record ChartData(IReadOnlyList<string> Categories, IReadOnlyList<C
         LabelTexts is { } texts && series >= 0 && series < texts.Count ? texts[series] : null;
 
     public IReadOnlyList<double>? XValues { get; init; }
+
+    public string? XFormatCode { get; init; }
 
     public IReadOnlyList<IReadOnlyList<string>>? CategoryLevels { get; init; }
 
@@ -188,6 +194,18 @@ public sealed record ChartDefinition : EmbeddedObject
 
     public bool IsLineSeries(int series, int seriesCount) =>
         Type == ChartType.ColumnLine && SeriesType(series, seriesCount) is ChartType.Line or ChartType.SmoothLine or ChartType.SteppedLine or ChartType.StackedLine or ChartType.PercentStackedLine;
+
+    public bool IsScatterSeries(int series, int seriesCount) =>
+        Type == ChartType.ColumnLine && SeriesType(series, seriesCount) is ChartType.Scatter or ChartType.ScatterWithLines;
+
+    public bool IsPlottedLine(int series, int seriesCount) => IsLineSeries(series, seriesCount) || IsScatterSeries(series, seriesCount);
+
+    public string? CategoryReference =>
+        SeriesSources is not { } sources ? null
+        : sources.Where((source, index) => source.Categories is { Length: > 0 } && !IsScatterSeries(index, sources.Count)).Select(source => source.Categories).FirstOrDefault()
+            ?? sources.Select(source => source.Categories).FirstOrDefault(text => text is { Length: > 0 });
+
+    public int LeftOutSeries { get; init; }
 
     private bool DefaultCombinationLine(int series, int seriesCount) =>
         (LineSeriesIndices is { Count: > 0 } lines && lines.Any(index => index < seriesCount) && lines.Count(index => index < seriesCount) < seriesCount

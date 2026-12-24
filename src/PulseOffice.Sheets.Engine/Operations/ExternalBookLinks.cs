@@ -16,7 +16,7 @@ public interface IExternalBookLinks
 
     int ChangeSource(Workbook workbook, string target, string replacement);
 
-    int Localize(Workbook workbook, string documentFolder);
+    int Localize(Workbook workbook, string documentFolder, StringComparison pathComparison);
 
     bool AwaitsSource(Workbook workbook, string formula);
 }
@@ -98,7 +98,7 @@ public sealed class ExternalBookLinks : IExternalBookLinks
         return count;
     }
 
-    public int Localize(Workbook workbook, string documentFolder)
+    public int Localize(Workbook workbook, string documentFolder, StringComparison pathComparison)
     {
         ArgumentNullException.ThrowIfNull(workbook);
         ArgumentException.ThrowIfNullOrWhiteSpace(documentFolder);
@@ -107,7 +107,7 @@ public sealed class ExternalBookLinks : IExternalBookLinks
         foreach (var use in Uses(workbook).Where(use => Path.IsPathRooted(use.Target)))
         {
             var full = Path.GetFullPath(use.Target);
-            if (!string.Equals(Path.GetDirectoryName(full), folder, StringComparison.Ordinal)) continue;
+            if (!string.Equals(Path.GetDirectoryName(full), folder, pathComparison)) continue;
             count += ChangeSource(workbook, use.Target, Path.GetFileName(full));
         }
         return count;

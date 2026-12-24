@@ -19,6 +19,7 @@ public sealed class FolioExchange(
     IFolioRichTransfer richText,
     IObjectFragments fragments,
     IFolioImages images,
+    IFolioCaretRoom room,
     ICellGridConversions grids,
     IEmbeddedObjectPicture pictures,
     PulseOffice.UI.Embedding.ISheetObjectFactory sheets,
@@ -103,6 +104,8 @@ public sealed class FolioExchange(
         return mode switch
         {
             ExchangePasteMode.Native => Native(package) is { } native && editor.Paste(native),
+            ExchangePasteMode.Objects when package.Content is ObjectsContent { IsArranged: true } arranged =>
+                editor.Paste(fragments.Arrange(editor.Document, editor.Caret.ParagraphId, [.. arranged.Objects.Select(item => (item.Object, item.Size, arranged.OffsetOf(item)))])),
             ExchangePasteMode.Objects when package.Content is ObjectsContent content =>
                 editor.Paste(fragments.Wrap(editor.Document, editor.Caret.ParagraphId, [.. content.Objects.Select(item => (item.Object, item.Size))])),
             ExchangePasteMode.Table when package.Content is CellRangeContent grid =>
@@ -126,7 +129,7 @@ public sealed class FolioExchange(
     private bool LinkedPicture(FolioEditor editor, ExchangePackage package, SheetRangeLink link) =>
         rangePictures.Take(package) is { } picture
         && rangePictures.Create(editor.Document.NextId("img"), picture, link with { Digest = digests.Of(picture) }) is { } linked
-        && editor.Paste(fragments.Wrap([(linked, extents.Natural(1, 1, _bounds, linked.NaturalSize))]));
+        && editor.Paste(fragments.Wrap([(linked, extents.Natural(1, 1, room.Within(editor, _bounds), linked.NaturalSize))]));
 
     private readonly ImageBounds _bounds = new(new DocumentSize(Twip.FromCentimeters(16), Twip.FromCentimeters(24)), Twip.FromPoints(1));
 

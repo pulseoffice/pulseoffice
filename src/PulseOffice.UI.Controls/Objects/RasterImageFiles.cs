@@ -197,7 +197,7 @@ public sealed class RasterImageFiles(IFileDialogService files, IDialogService di
     {
         ArgumentNullException.ThrowIfNull(raster);
 
-        var kilobytes = Math.Max(1, raster.Data.Length / 1024);
+        var kilobytes = Kilobytes.Of(raster.Data.Length);
         var size = raster is { PixelWidth: > 0, PixelHeight: > 0 } ? (raster.PixelWidth, raster.PixelHeight) : PixelSize(raster.Data.ToArray());
         var form = new FormPromptView(
             size is { } known

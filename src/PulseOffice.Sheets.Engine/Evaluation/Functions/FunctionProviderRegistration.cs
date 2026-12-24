@@ -13,6 +13,7 @@ public static class SheetsEngineServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
 
+        services.TryAddSingleton<ICellDisclosure, CellDisclosure>();
         services.TryAddSingleton<Localization.IFormulaPunctuationConvention, Localization.FormulaPunctuationConvention>();
         services.TryAddSingleton<Localization.IFunctionNameVocabulary, Localization.FunctionNameVocabulary>();
         services.TryAddSingleton<Parsing.IFormulaExpressionParser, Parsing.FormulaParser>();

@@ -9,73 +9,22 @@ using P = DocumentFormat.OpenXml.Presentation;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal sealed class DrawingColourModifiers
+internal sealed class DrawingColourModifiers(IColourModifiers modifiers)
 {
-    private const double Whole = 100000.0;
-
-    public uint Apply(uint argb, OpenXmlElement colour)
+    public DrawingColourModifiers() : this(new ColourModifiers())
     {
-        var (red, green, blue) = ((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF);
-        var (r, g, b) = (red / 255.0, green / 255.0, blue / 255.0);
-        var alpha = (argb >> 24) / 255.0;
-
-        foreach (var modifier in colour.ChildElements)
-        {
-            var value = modifier.GetAttributes().FirstOrDefault(attribute => attribute.LocalName == "val").Value is { } text
-                && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) ? parsed / Whole : (double?)null;
-            if (value is not { } amount) continue;
-            switch (modifier.LocalName)
-            {
-                case "tint":
-                    (r, g, b) = (Tint(r, amount), Tint(g, amount), Tint(b, amount));
-                    break;
-                case "shade":
-                    (r, g, b) = (r * amount, g * amount, b * amount);
-                    break;
-                case "lumMod":
-                case "lumOff":
-                    (r, g, b) = Luminance(r, g, b, modifier.LocalName == "lumMod" ? amount : 1, modifier.LocalName == "lumOff" ? amount : 0);
-                    break;
-                case "alpha":
-                    alpha = amount;
-                    break;
-            }
-        }
-
-        return ((uint)Math.Round(Math.Clamp(alpha, 0, 1) * 255) << 24)
-            | ((uint)Math.Round(Math.Clamp(r, 0, 1) * 255) << 16)
-            | ((uint)Math.Round(Math.Clamp(g, 0, 1) * 255) << 8)
-            | (uint)Math.Round(Math.Clamp(b, 0, 1) * 255);
     }
 
-    private double Tint(double channel, double amount) => 1 - (1 - channel) * amount;
+    public uint Apply(uint argb, OpenXmlElement colour) => modifiers.Apply(argb, Read(colour));
 
-    private (double, double, double) Luminance(double r, double g, double b, double factor, double offset)
+    public IReadOnlyList<ColourModifier> Read(OpenXmlElement colour)
     {
-        var max = Math.Max(r, Math.Max(g, b));
-        var min = Math.Min(r, Math.Min(g, b));
-        var lightness = (max + min) / 2;
-        var delta = max - min;
-        var saturation = delta == 0 ? 0 : delta / (1 - Math.Abs(2 * lightness - 1));
-        var hue = delta == 0 ? 0
-            : max == r ? 60 * (((g - b) / delta % 6 + 6) % 6)
-            : max == g ? 60 * ((b - r) / delta + 2)
-            : 60 * ((r - g) / delta + 4);
-
-        lightness = Math.Clamp(lightness * factor + offset, 0, 1);
-        var chroma = (1 - Math.Abs(2 * lightness - 1)) * saturation;
-        var x = chroma * (1 - Math.Abs(hue / 60 % 2 - 1));
-        var m = lightness - chroma / 2;
-        var (red, green, blue) = hue switch
-        {
-            < 60 => (chroma, x, 0.0),
-            < 120 => (x, chroma, 0.0),
-            < 180 => (0.0, chroma, x),
-            < 240 => (0.0, x, chroma),
-            < 300 => (x, 0.0, chroma),
-            _ => (chroma, 0.0, x),
-        };
-        return (red + m, green + m, blue + m);
+        var read = new List<ColourModifier>();
+        foreach (var modifier in colour.ChildElements)
+            if (modifier.GetAttributes().FirstOrDefault(attribute => attribute.LocalName == "val").Value is { } text
+                && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
+                read.Add(new ColourModifier(modifier.LocalName, value));
+        return read;
     }
 }
 

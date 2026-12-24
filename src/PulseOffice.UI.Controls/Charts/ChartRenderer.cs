@@ -137,17 +137,17 @@ public sealed partial class ChartRenderer
         {
             var values = painter.ValueAxis(frame) ?? _axisScaling.Apply(DefaultScale(data, plot, horizontal), definition.ValueAxis);
             categoryLine = _marks.CategoryAxisLine(values, definition.ValueAxis, horizontal ? plot.X : plot.Bottom);
-            scene.Axes.Values(context, values, plot, horizontal, definition.ShowGridLines, ValueFormat(definition, definition.ValueAxis));
+            scene.Axes.Values(context, values, plot, horizontal, definition.ShowGridLines, ValueFormat(definition, definition.ValueAxis, data));
             scene.Axes.MinorTicks(context, _marks.MinorTicks(values, definition.ValueAxis), values, plot, horizontal, opposite: false);
             var across = painter.CategoryValueAxis(frame);
             if (across is not null)
             {
-                scene.Axes.Values(context, across, plot, !horizontal, definition.ShowGridLines, definition.CategoryAxis.NumberFormat);
+                scene.Axes.Values(context, across, plot, !horizontal, definition.ShowGridLines, definition.CategoryAxis.NumberFormat ?? data.XFormatCode);
                 scene.Axes.MinorTicks(context, _marks.MinorTicks(across, definition.CategoryAxis), across, plot, !horizontal, opposite: false);
             }
             if (painter.SecondaryValueAxis(frame) is { } secondary)
             {
-                scene.Axes.Secondary(context, secondary, plot, ValueFormat(definition, definition.SecondaryValueAxis), horizontal);
+                scene.Axes.Secondary(context, secondary, plot, ValueFormat(definition, definition.SecondaryValueAxis, data, secondary: true), horizontal);
                 scene.Axes.MinorTicks(context, _marks.MinorTicks(secondary, definition.SecondaryValueAxis), secondary, plot, horizontal, opposite: true);
             }
             if (across is null && painter.HasCategoryAxis(definition.Type))
@@ -194,12 +194,13 @@ public sealed partial class ChartRenderer
     private string LabelText(ChartText text, ChartDefinition definition, ChartData data, Plots.ChartDataLabel label)
     {
         var options = definition.DataLabels;
-        if (options.IsValuesOnly) return text.Number(label.Value);
+        var source = label.Series >= 0 && label.Series < data.Series.Count ? data.Series[label.Series].FormatCode : null;
+        if (options.IsValuesOnly) return text.Formatted(label.Value, source);
         var parts = new List<string>();
         if (options.ShowCellRange && definition.SeriesFormat(label.Series, data).LabelCells?.At(label.Index) is { } cell) parts.Add(cell);
         if (options.ShowSeriesName && label.Series >= 0 && label.Series < data.Series.Count) parts.Add(data.Series[label.Series].Name);
         if (options.ShowCategory && label.Index >= 0 && label.Index < data.Categories.Count) parts.Add(data.Categories[label.Index]);
-        if (options.ShowValue) parts.Add(text.Formatted(label.Value, options.NumberFormat));
+        if (options.ShowValue) parts.Add(text.Formatted(label.Value, options.NumberFormat ?? source));
         if (options.ShowPercent && label.Series >= 0 && label.Series < data.Series.Count
             && data.Series[label.Series].Values.Where(double.IsFinite).Sum(value => Math.Abs(value)) is > 0 and var total)
             parts.Add(text.Number(label.Value / total, "0%"));
@@ -254,11 +255,11 @@ public sealed partial class ChartRenderer
 
     public const string PercentStackFormat = "0\"%\"";
 
-    public string? ValueFormat(ChartDefinition definition, ChartAxisScale axis) =>
+    public string? ValueFormat(ChartDefinition definition, ChartAxisScale axis, ChartData? data = null, bool secondary = false) =>
         axis.NumberFormat is { Length: > 0 } format ? format
         : definition.Type is ChartType.PercentStackedColumn or ChartType.PercentStackedBar or ChartType.PercentStackedLine or ChartType.PercentStackedArea
             ? PercentStackFormat
-            : null;
+            : data?.Series.Where((_, index) => (definition.HasSecondaryAxis && definition.SeriesFormat(index).SecondaryAxis) == secondary).Select(series => series.FormatCode).FirstOrDefault();
 
     private bool Has(string? text) => text is { Length: > 0 };
 

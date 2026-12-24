@@ -27,8 +27,9 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
     private readonly IDeckViewHost _host = host;
     private readonly Presentation _deck = state.Deck;
     private readonly ITextCatalog _texts = state.Texts;
-    private readonly ISlideKeyNavigation _slideKeys = slideKeys;
     private readonly PulseOffice.UI.Controls.Services.IContextMenuFactory _contextMenus = contextMenus;
+
+    private readonly SlideListAccessibility _accessibility = new(state, host);
 
     private readonly DeckSlideTiles _tiles = new(state, renderer, stillImages);
 
@@ -53,7 +54,13 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
 
     public void RefreshCaption()
     {
-        _paneTabs?.Show(PaneTitles(), _paneTabs.Selected);
+        if (_paneTabs is { } tabs)
+        {
+            tabs.Show(PaneTitles(), tabs.Selected);
+            tabs.ListName = _texts["a11y.sections"];
+        }
+
+        Avalonia.Automation.AutomationProperties.SetName(_filmstrip, _texts["deck.slides"]);
         _grip?.Rename(_texts["deck.slides.resize"]);
     }
 
@@ -97,9 +104,8 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         };
         _paneTabs = caption;
 
-        _filmstrip.AddHandler(InputElement.KeyDownEvent, OnFilmstripKey, Avalonia.Interactivity.RoutingStrategies.Bubble);
-        Avalonia.Automation.AutomationProperties.SetName(_filmstrip, _texts["deck.slides"]);
-        Avalonia.Automation.AutomationProperties.SetControlTypeOverride(_filmstrip, Avalonia.Automation.Peers.AutomationControlType.List);
+        new SlideListKeys(_state, _host, slideKeys, new SingleColumnRows(), () => _frames, _host.FocusDocument, () => _filmstripHadFocus = true).Attach(_filmstrip);
+        _accessibility.Present(_filmstrip);
         var scroll = new ScrollViewer
         {
             Content = new Border
@@ -194,7 +200,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
                 continue;
             }
             var entry = entries[item.SlideIndex];
-            Refresh(entry, item.SlideIndex);
+            Refresh(entry);
             entry.Slot.SelectionChanged();
             children.Add(entry.Slot);
         }
@@ -224,42 +230,16 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         _shownSlide = _state.Current;
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
-            frame.Focus(NavigationMethod.Directional);
-            frame.BringIntoView();
+            if (_currentThumbnailFrame is not { } current) return;
+            current.Focus(NavigationMethod.Directional);
+            current.BringIntoView();
         });
     }
 
-    private void OnFilmstripKey(object? sender, KeyEventArgs e)
-    {
-        if (e.Handled || _state.Current is null) return;
-        if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None)
-        {
-            _host.FocusDocument();
-            e.Handled = true;
-            return;
-        }
-        if (e.Key is Key.Up or Key.Down && e.KeyModifiers == KeyModifiers.Shift)
-        {
-            var next = _deck.IndexOf(_state.Current) + (e.Key == Key.Up ? -1 : 1);
-            e.Handled = true;
-            if (next < 0 || next >= _deck.Slides.Count) return;
-            _state.Slides.ExtendTo(_deck, _state.Current, _deck.Slides[next]);
-            _filmstripHadFocus = true;
-            _host.GoToSlide(next);
-            return;
-        }
-        if (_slideKeys.Target(e.Key, e.KeyModifiers, _deck.IndexOf(_state.Current), _deck.Slides.Count, listFocused: true) is not { } target) return;
-        e.Handled = true;
-        if (target == _deck.IndexOf(_state.Current)) return;
-        _state.Slides.Collapse(_deck.Slides[target]);
-        _filmstripHadFocus = true;
-        _host.GoToSlide(target);
-    }
-
-    private void Refresh(LazySlideTile entry, int index)
+    private void Refresh(LazySlideTile entry)
     {
         if (entry.Built is { } built) _tiles.Mark(built);
-        Avalonia.Automation.AutomationProperties.SetName(entry.Slot, SlideAccessibleName(entry.Slide, index));
+        _accessibility.Name(entry.Slot, entry.Slide);
         if (!ReferenceEquals(entry.Slide, _state.Current)) return;
         var tile = entry.Tile;
         _currentThumbnail = tile.Thumb;
@@ -271,8 +251,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
     {
         var aspect = (double)_deck.Size.Height.Value / _deck.Size.Width.Value;
         var entry = new LazySlideTile(slide, () => Build(slide, index), width => Math.Max(0, width - 3 * InterfaceMetrics.GetCurrent(_filmstrip).FontSizeSmall) * aspect + InterfaceMetrics.GetCurrent(_filmstrip).SpacingSmall + 4);
-        Avalonia.Automation.AutomationProperties.SetControlTypeOverride(entry.Slot, Avalonia.Automation.Peers.AutomationControlType.ListItem);
-        entry.Slot.Selection = new FilmstripSelection(_state, _host, slide);
+        _accessibility.Present(entry.Slot, slide);
         return entry;
     }
 
@@ -285,7 +264,7 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         frame.FocusAdorner = null;
         frame.GotFocus += (_, _) => frame.Themed(Border.BackgroundProperty, Palette.Keys.Pressed);
         frame.LostFocus += (_, _) => frame.Background = Brushes.Transparent;
-        Avalonia.Automation.AutomationProperties.SetName(frame, SlideAccessibleName(slide, index));
+        _accessibility.Name(frame, slide);
 
         Interaction.Attach(frame, slide);
 
@@ -304,14 +283,5 @@ internal sealed class DeckFilmstrip(DeckViewState state, IDeckViewHost host, ISl
         };
         interaction.Released += (_, button) => _filmstripHadFocus = button != MouseButton.Right;
         return interaction;
-    }
-
-    private string SlideAccessibleName(Slide slide, int index)
-    {
-        var position = _texts.Format("deck.slide.accessibleName", index + 1, _deck.Slides.Count);
-        var title = slide.Elements.OfType<TextElement>()
-            .FirstOrDefault(element => element.Text.Role is PlaceholderRole.Title)?.Text.PlainText;
-        var named = string.IsNullOrWhiteSpace(title) ? position : $"{position}: {title.Trim()}";
-        return slide.Hidden ? $"{named} ({_texts["deck.slide.accessibleHidden"]})" : named;
     }
 }

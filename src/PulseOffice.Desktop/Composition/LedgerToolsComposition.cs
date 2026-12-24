@@ -74,6 +74,7 @@ internal static class LedgerToolsComposition
         services.AddSingleton<PulseOffice.Sheets.UI.ExternalData.IExternalLinkSchedule, PulseOffice.Sheets.UI.ExternalData.ExternalLinkSchedule>();
         services.AddSingleton<PulseOffice.Sheets.UI.ExternalData.ExternalLinkAutoRefresh>();
         services.AddSingleton<PulseOffice.Sheets.UI.IWorkbookLinkRefresh, PulseOffice.Sheets.UI.LedgerWorkbookLinkRefresh>();
+        services.AddSingleton<PulseOffice.Sheets.UI.IWorkbookLinkConsents, PulseOffice.Sheets.UI.WorkbookLinkConsents>();
         services.AddSingleton<PulseOffice.Sheets.UI.LedgerWorkbookLinkWatcher>();
         services.AddSingleton<PulseOffice.Data.UI.ITabularSnapshots, PulseOffice.Data.UI.TabularSnapshots>();
         services.AddSingleton<PulseOffice.Data.UI.ITableCellTextStyles, PulseOffice.Data.UI.TableCellTextStyles>();

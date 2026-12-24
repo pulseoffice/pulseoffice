@@ -122,7 +122,7 @@ public sealed class XlsxWriter
             new PartSection((part, sheet, context) => _drawings.Write(part, sheet, context.Workbook)),
             new PartSection((part, sheet, context) =>
             {
-                _comments.Write(part, sheet, IndexOf(context.Workbook, sheet));
+                _comments.Write(part, sheet, context.CommentIdentities);
                 var shapes = new XlsxVmlShapes(IndexOf(context.Workbook, sheet) + 1);
                 var controls = _controls.Assign(sheet, shapes);
                 var packages = _packages.Assign(sheet, shapes);
@@ -161,8 +161,15 @@ public sealed class XlsxWriter
         workbookPart.Workbook = new DocumentFormat.OpenXml.Spreadsheet.Workbook();
         _theme.Write(workbookPart, workbook);
         new OoxmlMacroPart().Write(workbookPart, workbook.Macros, workbook.MacroSignature);
-        if (new XlsxDateEpochs().Writes1904(workbook.Calculation.DateEpoch))
-            workbookPart.Workbook.AppendChild(new WorkbookProperties { Date1904 = true });
+        var counts1904 = new XlsxDateEpochs().Writes1904(workbook.Calculation.DateEpoch);
+        var linkUpdates = new XlsxLinkUpdates().Write(workbook.ExternalBooks.Updates);
+        if (counts1904 || linkUpdates is not null)
+        {
+            var properties = new WorkbookProperties();
+            if (counts1904) properties.Date1904 = true;
+            if (linkUpdates is { } behavior) properties.UpdateLinks = behavior;
+            workbookPart.Workbook.AppendChild(properties);
+        }
 
         var context = new XlsxWriteContext(workbook, new XlsxStyleMapper(), new XlsxConditionalMapper(workbook.NumberFormats), new SharedStrings());
         context.Styles.DeclareDefaultFont(_defaultFont.Of(workbook));

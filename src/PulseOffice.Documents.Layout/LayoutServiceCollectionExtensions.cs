@@ -74,6 +74,11 @@ public static class LayoutServiceCollectionExtensions
         services.AddSingleton<IObjectPlacement, ObjectPlacement>();
         services.AddSingleton<IWrapSegments, WrapSegments>();
         services.AddSingleton<IObjectOutlines, ObjectOutlines>();
+        services.AddSingleton<IObjectObstacles, ObjectObstacles>();
+        services.AddSingleton<IWrappedRows, WrappedRows>();
+        services.AddSingleton<IStoryFloats, StoryFloats>();
+        services.AddSingleton<IObjectBoxes, ObjectBoxes>();
+        services.AddSingleton<IObjectStoriesFactory, ObjectStoriesFactory>();
         services.AddSingleton<IColumnBalancer, ColumnBalancer>();
         services.AddTransient<IParagraphEntries, ParagraphEntries>();
         services.AddSingleton<IChangeSpans, ChangeSpans>();
@@ -85,6 +90,7 @@ public static class LayoutServiceCollectionExtensions
         services.AddTransient<IFlowBuilder, FlowBuilder>();
         services.TryAddSingleton<PulseOffice.Formulas.IFormulaParser, PulseOffice.Formulas.FormulaParser>();
         services.TryAddSingleton<PulseOffice.Formulas.IFormulaLayout>(_ => new PulseOffice.Formulas.FormulaLayout());
+        services.TryAddSingleton<PulseOffice.Formulas.IFormulaBaseline, PulseOffice.Formulas.FormulaBaseline>();
         services.TryAddSingleton<IInlineObjectBaseline, FormulaInlineBaseline>();
         services.AddTransient<ITableMeasure, TableMeasure>();
         services.AddTransient<IPageFrames, PageFrames>();
@@ -94,6 +100,7 @@ public static class LayoutServiceCollectionExtensions
         services.TryAddSingleton<ILayoutReadOnlyText, LayoutReadOnlyText>();
         services.AddSingleton<ILayoutQueries, LayoutQueries>();
         services.AddSingleton<ILineNumbers, LineNumbers>();
+        services.AddSingleton<IStoryPlaces, StoryPlaces>();
         services.AddTransient<IDocumentLayoutEngine, DocumentLayoutEngine>();
         services.TryAddSingleton<IShapeStorySizes, ShapeStorySizes>();
         services.TryAddSingleton<PulseOffice.Drawing.Shapes.IConnectorRouter, PulseOffice.Drawing.Shapes.ConnectorRouter>();

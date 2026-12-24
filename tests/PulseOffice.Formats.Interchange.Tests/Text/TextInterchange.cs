@@ -29,17 +29,20 @@ internal sealed class TextInterchange
         var vocabulary = new RtfVocabulary();
         var header = new ImageHeader();
         Factory = factory;
-        PlainReader = new PlainTextReader(detector, direct, factory);
+        PlainReader = new PlainTextReader(detector, direct, factory, new LineEndings());
         PlainWriter = new PlainTextWriter(semantics, new TextEncodingFit(), "\n");
         var tree = new BlockTree();
         var threads = new PulseOffice.Documents.Editing.ListThreads(new PulseOffice.Documents.Editing.StoryCatalog(tree), tree, resolver);
-        HtmlReader = new HtmlDocumentReader(new HtmlTokenizer(), new CssDeclarations(), new HtmlCellBorders(new CssDeclarations()), detector, codePages, direct, factory, header, threads);
+        HtmlReaderWith = caps => new HtmlDocumentReader(new HtmlTokenizer(), new CssDeclarations(), new HtmlCellBorders(new CssDeclarations()), detector, codePages, direct, factory, header, threads) { TableCaps = caps };
+        HtmlReader = HtmlReaderWith(ImportedTableCaps.Default);
         HtmlWriter = new HtmlDocumentWriter(new HtmlPageRenderer(semantics, resolver, direct), new HtmlFidelity());
         RtfReader = new RtfDocumentReader(new RtfTokenizer(), codePages, vocabulary, direct, resolver, factory, header, threads);
         RtfWriter = new RtfDocumentWriter(semantics, resolver, direct, vocabulary);
     }
 
     public TextDocumentFactory Factory { get; }
+    public Func<ImportedTableCaps, HtmlDocumentReader> HtmlReaderWith { get; }
+
     public PlainTextReader PlainReader { get; }
     public PlainTextWriter PlainWriter { get; }
     public HtmlDocumentReader HtmlReader { get; }

@@ -21,6 +21,7 @@
   "DOCX244": ["lists"],
   "DOCX182": ["notes"],
   "DOCX184": ["shapes", "frames"],
+  "DOCX290": ["shapes", "frames"],
   "DOCX195": ["fields"],
   "ODF041": ["macros"],
   "ODF080": ["pivots"],

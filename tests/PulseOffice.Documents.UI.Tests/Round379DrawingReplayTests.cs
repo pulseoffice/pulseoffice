@@ -18,7 +18,7 @@ public sealed class Round379DrawingReplayTests
             context.DrawLine(new Pen(new SolidColorBrush(Color.FromArgb(51, 0, 0, 0)), 1), new Point(0, 10), new Point(100, 10));
         var canvas = new Canvas();
 
-        new DrawingReplay().Split(group).PaintVector(canvas);
+        new DrawingReplay().Split(group).Paint(canvas, (_, _) => { });
 
         Assert.Equal(0, canvas.Lines);
         var path = Assert.Single(canvas.Paths);
@@ -38,7 +38,7 @@ public sealed class Round379DrawingReplayTests
                 new Point(0, 0));
         var canvas = new Canvas();
 
-        new DrawingReplay().Split(group).PaintVector(canvas);
+        new DrawingReplay().Split(group).Paint(canvas, (_, _) => { });
 
         Assert.NotEmpty(canvas.Runs);
         Assert.All(canvas.Runs, run => Assert.True(run.Font.Bold));

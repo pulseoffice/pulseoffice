@@ -98,10 +98,16 @@ public interface IPageFrames
     void Clear();
 }
 
-public sealed class PageFrames(IFlowBuilder builder, IStoryComposer stories, IBlockTree tree, IPageFieldText fields, IPageNumberText numbers, IContinuousLayout continuous) : IPageFrames
+public sealed class PageFrames(IFlowBuilder builder, IStoryComposer stories, IBlockTree tree, IPageFieldText fields, IPageNumberText numbers, IContinuousLayout continuous, IObjectStoriesFactory objectStories, IObjectBoxes boxes) : IPageFrames
 {
     private readonly Dictionary<(string Style, bool First, bool Even, string Number, string Count, bool Mirrored), PageGeometry> _geometries = [];
-    private readonly Dictionary<(BlockContainer Container, string Number, int Value, string Count, double Width, SectionPages? Section, PageChapters? Chapters), (FlowKey Key, ComposedStory Story)> _stories = [];
+    private sealed record StoryKey(BlockContainer Container, string Number, int Value, string Count, LayoutRect Content, bool Even, SectionPages? Section, PageChapters? Chapters);
+
+    private sealed record Region(ComposedStory Story, IObjectStories Objects, double Top, double Height);
+
+    private sealed record Numbers(string Number, string Count, SectionPages? Section, PageChapters? Chapters);
+
+    private readonly Dictionary<StoryKey, (FlowKey Key, Region Region)> _stories = [];
 
     public void Clear()
     {
@@ -131,8 +137,8 @@ public sealed class PageFrames(IFlowBuilder builder, IStoryComposer stories, IBl
                 body ??= [.. tree.Paragraphs(document.Body).Select(paragraph => paragraph.Id)];
                 if (body.Contains(anchor)) continue;
             }
-            parts.Add($"{item.Id}:{item.Anchor}:{item.Placement}:{item.Size}:{item.RotationDegrees}:{item.Wrap}:{item.InBackground}:{item.WrapContour}:{item.Contour?.GetHashCode()}:{item.WrapFirstParagraph}:{item.FlipHorizontal}:{item.FlipVertical}:{item.ZOrder}:{(item.Content as TextBoxContent)?.NextFrameName}");
-            if (item.Content is TextBoxContent { NextFrameName: not null } chained) parts.AddRange(tree.Paragraphs(chained.Content).Select(paragraph => (object)paragraph.Content));
+            parts.Add($"{item.Id}:{item.Anchor}:{item.Placement}:{item.Size}:{item.RotationDegrees}:{item.Wrap}:{item.InBackground}:{item.WrapContour}:{item.Contour?.GetHashCode()}:{item.WrapFirstParagraph}:{item.FlipHorizontal}:{item.FlipVertical}:{item.ZOrder}:{(item.Content as TextBoxContent)?.NextFrameName}:{item.LayoutInCell}:{item.WrapSpacing}");
+            foreach (var story in item.Content.Stories) parts.AddRange(tree.Paragraphs(story).Select(paragraph => (object)paragraph.Content));
         }
         return new FlowKey("page-frames", parts, string.Empty);
     }
@@ -148,8 +154,8 @@ public sealed class PageFrames(IFlowBuilder builder, IStoryComposer stories, IBl
         var key = (basis.StyleName, side.First && style.FirstPageDifferent, side.Even && style.EvenPagesDifferent, number, side.Count, mirrored);
         if (_geometries.TryGetValue(key, out var cached)) return cached;
         var count = style.NumberFormat != NumberFormat.Arabic && int.TryParse(side.Count, System.Globalization.CultureInfo.InvariantCulture, out var total) ? numbers.Render(style.NumberFormat, total) : side.Count;
-        var header = Height(document, style, style.Header, side, number, count, basis.Content.Width);
-        var footer = Height(document, style, style.Footer, side, number, count, basis.Content.Width);
+        var header = Height(document, style, style.Header, side, new Numbers(number, count, Placeholder(side), null), basis);
+        var footer = Height(document, style, style.Footer, side, new Numbers(number, count, Placeholder(side), null), basis);
         var content = basis.Content;
         var body = new LayoutRect(content.X, content.Y + header, content.Width, Math.Max(1, content.Height - header - footer));
         cached = basis with { Body = body, HeaderHeight = header, FooterHeight = footer };
@@ -174,25 +180,21 @@ public sealed class PageFrames(IFlowBuilder builder, IStoryComposer stories, IBl
         var side = new PageSide(page.Number, first) { Physical = page.Index + 1 };
         var number = numbers.Render(style.NumberFormat, page.Number);
         var count = numbers.Render(style.NumberFormat, pageCount);
-        var content = page.Content;
-        AreaBox? header = null;
-        AreaBox? footer = null;
-        if (style.Header.Enabled)
+        var geometry = new PageGeometry(page.StyleName, page.Width, page.Height, page.Content, page.StyleName);
+        var shown = new Numbers(number, count, section, chapters);
+        return new PageStories(
+            style.Header.Enabled ? Area(AreaKind.Header, StoryKind.Header, Story(document, style, style.Header, side, shown, geometry), geometry, side) : null,
+            style.Footer.Enabled ? Area(AreaKind.Footer, StoryKind.Footer, Story(document, style, style.Footer, side, shown, geometry), geometry, side) : null);
+    }
+
+    private AreaBox Area(AreaKind kind, StoryKind storyKind, Region region, PageGeometry page, PageSide side)
+    {
+        var story = region.Story;
+        var content = stories.Emit(story, 0, story.Atoms.Count, page.Content.X, region.Top + (story.Atoms.Count > 0 ? story.Atoms[0].Top : 0), page.Content.Width, storyKind, page.StyleName);
+        return new AreaBox(kind, new LayoutRect(page.Content.X, region.Top, page.Content.Width, region.Height), content)
         {
-            var story = Story(document, Choose(style, style.Header, side), number, page.Number, count, content.Width, section, chapters);
-            var height = Math.Max(style.Header.MinimumHeight.ToPoints(), story.Height);
-            header = new AreaBox(AreaKind.Header, new LayoutRect(content.X, content.Y, content.Width, height),
-                stories.Emit(story, 0, story.Atoms.Count, content.X, content.Y + (story.Atoms.Count > 0 ? story.Atoms[0].Top : 0), content.Width, StoryKind.Header, page.StyleName));
-        }
-        if (style.Footer.Enabled)
-        {
-            var story = Story(document, Choose(style, style.Footer, side), number, page.Number, count, content.Width, section, chapters);
-            var height = Math.Max(style.Footer.MinimumHeight.ToPoints(), story.Height);
-            var top = content.Bottom - height;
-            footer = new AreaBox(AreaKind.Footer, new LayoutRect(content.X, top, content.Width, height),
-                stories.Emit(story, 0, story.Atoms.Count, content.X, top + (story.Atoms.Count > 0 ? story.Atoms[0].Top : 0), content.Width, StoryKind.Footer, page.StyleName));
-        }
-        return new PageStories(header, footer);
+            Objects = boxes.In(region.Objects, content, new PageSpot(page, side.Even)),
+        };
     }
 
     private IEnumerable<BlockContainer> Containers(HeaderFooterContent content)
@@ -209,10 +211,10 @@ public sealed class PageFrames(IFlowBuilder builder, IStoryComposer stories, IBl
         return content.Default;
     }
 
-    private double Height(TextDocument document, PageStyle style, HeaderFooterContent content, PageSide side, string number, string count, double width)
+    private double Height(TextDocument document, PageStyle style, HeaderFooterContent content, PageSide side, Numbers shown, PageGeometry page)
     {
         if (!content.Enabled) return 0;
-        var story = Story(document, Choose(style, content, side), number, side.Number, count, width, Placeholder(side));
+        var story = Story(document, style, content, side, shown, page).Story;
         return content.DynamicSpacing
             ? Math.Max(content.MinimumHeight.ToPoints() + content.Spacing.ToPoints(), story.Height)
             : Math.Max(content.MinimumHeight.ToPoints(), story.Height) + content.Spacing.ToPoints();
@@ -224,18 +226,40 @@ public sealed class PageFrames(IFlowBuilder builder, IStoryComposer stories, IBl
         return new SectionPages(total, total);
     }
 
-    private ComposedStory Story(TextDocument document, BlockContainer container, string number, int value, string count, double width, SectionPages? section = null, PageChapters? chapters = null)
+    private const int OriginPasses = 3;
+
+    private const double OriginTolerance = 0.01;
+
+    private Region Story(TextDocument document, PageStyle style, HeaderFooterContent content, PageSide side, Numbers shown, PageGeometry page)
     {
-        var parts = tree.Paragraphs(container).Select(paragraph => (object)paragraph.Content).ToList();
-        var key = new FlowKey("story", parts, string.Empty);
-        if (_stories.TryGetValue((container, number, value, count, width, section, chapters), out var cached) && cached.Key.Matches(key)) return cached.Story;
-        var context = new FlowContext(document, StoryKind.Header, null, false, builder.Lists(document, container), NoteNumbers.None)
+        var container = Choose(style, content, side);
+        var key = new FlowKey("story", [.. tree.Paragraphs(container).Select(paragraph => (object)paragraph.Content)], string.Empty);
+        var place = new StoryKey(container, shown.Number, side.Number, shown.Count, page.Content, side.Even, shown.Section, shown.Chapters);
+        if (_stories.TryGetValue(place, out var cached) && cached.Key.Matches(key)) return cached.Region;
+        var objects = objectStories.Create(builder, new FlowContext(document, StoryKind.Header, null, false, builder.Lists(document, container), NoteNumbers.None)
         {
-            Fields = paragraph => fields.Resolve(paragraph, number, count, value, section, chapters),
-        };
-        var story = stories.Compose(builder.Build(container, context), width);
-        _stories[(container, number, value, count, width, section, chapters)] = (key, story);
-        return story;
+            Fields = paragraph => fields.Resolve(paragraph, shown.Number, shown.Count, side.Number, shown.Section, shown.Chapters),
+        });
+        var items = builder.Build(container, objects.Context);
+        var least = content.MinimumHeight.ToPoints();
+        var footer = ReferenceEquals(content, style.Footer);
+        var region = Composed(footer ? page.Content.Bottom - least : page.Content.Y);
+        for (var pass = 1; footer && region.Story.DependsOnOrigin && pass < OriginPasses; pass++)
+        {
+            var next = Composed(region.Top);
+            var settled = Math.Abs(next.Top - region.Top) <= OriginTolerance;
+            region = next;
+            if (settled) break;
+        }
+        _stories[place] = (key, region);
+        return region;
+
+        Region Composed(double origin)
+        {
+            var story = stories.Compose(items, page.Content.Width, new PageSpace(page, page.Content.X, origin, side.Even));
+            var height = Math.Max(least, story.Height);
+            return new Region(story, objects, footer ? page.Content.Bottom - height : page.Content.Y, height);
+        }
     }
 }
 

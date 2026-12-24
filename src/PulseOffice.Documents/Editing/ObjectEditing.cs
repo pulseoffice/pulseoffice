@@ -203,6 +203,7 @@ public sealed class Captions(IStoryCatalog stories, IBlockTree tree, IStyleEditi
         item.WrapSpacing = Margins.Zero;
         item.InBackground = false;
         item.WrapContour = false;
+        item.WrapInsideContour = false;
         item.WrapFirstParagraph = false;
         document.Objects.Add(frame);
     }

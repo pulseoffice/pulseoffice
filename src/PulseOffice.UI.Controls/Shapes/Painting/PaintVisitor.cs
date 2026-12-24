@@ -29,18 +29,20 @@ public sealed class PaintVisitor(
 
     public override bool VisitFreeform(FreeformObject freeform)
     {
-        painters.Freeform.Paint(context, freeform, bounds);
+        painters.Freeform.Paint(context, freeform, bounds, backdrop);
         return true;
     }
 
     public override bool VisitVector(VectorGraphicObject vector)
     {
+        if (backdrop.Part is not ShapePart.Whole) return true;
         painters.Vector.Paint(context, vector, bounds);
         return true;
     }
 
     public override bool VisitRaster(RasterImageObject raster)
     {
+        if (backdrop.Part is not ShapePart.Whole) return true;
         if (!raster.IsFramed || raster.Data.IsEmpty)
         {
             painters.Raster.Paint(context, raster, bounds);
@@ -78,6 +80,7 @@ public sealed class PaintVisitor(
 
     public override bool VisitConnector(ConnectorObject connector)
     {
+        if (backdrop.Part is not ShapePart.Whole) return true;
         painters.Connector.Paint(context, connector, bounds);
         return true;
     }
@@ -90,6 +93,7 @@ public sealed class PaintVisitor(
 
     public override bool VisitScene(PulseOffice.Drawing.Scenes.Scene3DObject scene)
     {
+        if (backdrop.Part is not ShapePart.Whole) return true;
         painters.Scene.Paint(context, scene, bounds);
         return true;
     }

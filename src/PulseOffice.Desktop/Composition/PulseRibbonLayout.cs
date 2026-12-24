@@ -547,6 +547,7 @@ public static class PulseRibbonLayout
         ("ledger.calc.recalculateAll", "formulas/calculation"),
         ("ledger.calc.automatic", "formulas/calculation"),
         ("ledger.calc.iterations", "formulas/calculation"),
+        ("ledger.calc.beforeSave", "formulas/calculation"),
         ("ledger.calc.precisionAsShown", "formulas/calculation"),
         ("ledger.calc.findLabels", "formulas/calculation"),
         ("ledger.calc.formulaToValue", "formulas/calculation"),
@@ -604,6 +605,7 @@ public static class PulseRibbonLayout
         ("ledger.comment.delete", "review/comments"),
         ("ledger.comment.toggleShown", "review/comments"),
         ("ledger.comment.showAll", "review/comments"),
+        ("ledger.review.panel", "review/comments"),
         ("ledger.comment.hideAll", "review/comments"),
         ("ledger.comment.deleteAll", "review/comments"),
 

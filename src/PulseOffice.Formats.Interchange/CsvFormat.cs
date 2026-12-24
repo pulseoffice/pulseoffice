@@ -40,6 +40,8 @@ public sealed class CsvSpreadsheetReader(
 
     private readonly Text.Plain.ITextEncodingDetector _encodings = encodings ?? new Text.Plain.TextEncodingDetector(new Text.Plain.CodePages());
 
+    private readonly Text.Plain.LineEndings _lineEndings = new();
+
     private const int SampleLength = 8192;
 
     public CsvSpreadsheetReader WithOptions(CsvOptions chosen) => new(delimited, values, sniffer, chosen, _encodings);
@@ -52,7 +54,13 @@ public sealed class CsvSpreadsheetReader(
         var read = stream.ReadAtLeast(probe, probe.Length, throwOnEndOfStream: false);
         if (stream.CanSeek) stream.Position = origin;
         var detected = _encodings.Decode(probe[..(read == probe.Length ? WholeSequences(probe) : read)]);
-        return sniffer.Sniff(Head(detected.Text), _options) with { Encoding = detected.Encoding, AutoDetect = false };
+        var sniffed = sniffer.Sniff(Head(detected.Text), _options);
+        return sniffed with
+        {
+            Encoding = detected.Encoding,
+            AutoDetect = false,
+            LineEnding = _lineEndings.Prevailing(detected.Text, sniffed.Delimiter.Quote) ?? sniffed.LineEnding,
+        };
     }
 
     private int WholeSequences(byte[] sample)

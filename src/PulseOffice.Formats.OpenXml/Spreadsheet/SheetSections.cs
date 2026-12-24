@@ -153,6 +153,10 @@ internal sealed class OutlineLevels
 
 internal sealed class XlsxWriteContext(Book workbook, XlsxStyleMapper styles, XlsxConditionalMapper conditionals, SharedStrings strings)
 {
+    public XlsxUnreadableFormulas UnreadableFormulas { get; } = new();
+
+    public ICommentIdentities CommentIdentities { get; } = new CommentIdentities(workbook);
+
     public Book Workbook => workbook;
     public XlsxStyleMapper Styles => styles;
     public XlsxConditionalMapper Conditionals => conditionals;

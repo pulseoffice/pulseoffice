@@ -73,6 +73,7 @@ internal sealed class PptxMasterWriter(
     public SlideMasterPart Write(PresentationPart presentation, SlideMaster master, Theme theme)
     {
         var part = presentation.AddNewPart<SlideMasterPart>();
+        shapes.Follow(theme);
         var tree = trees.Empty();
         uint shapeId = 2;
         if (master.Elements.Date) tree.Append(Element(shapeId++, "Date", P.PlaceholderValues.DateAndTime, 2, 0.04, D.TextAlignmentTypeValues.Left));

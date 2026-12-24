@@ -68,6 +68,8 @@ public sealed class ReviewIcons() : DictionaryIconCatalog(Shapes)
         ("deck.spelling.languageAll", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c2.5 3 2.5 15 0 18 M12 3c-2.5 3-2.5 15 0 18"),
         ("deck.view.comments", "M4 5h16v10H10l-4 4v-4H4z M9 10h6"),
         ("deck.review.panel", "M4 5h16v14H4z M8 10l2 2 4-4 M8 16h8"),
+        ("ledger.review.panel", "M4 5h16v14H4z M8 10l2 2 4-4 M8 16h8"),
+        ("ledger.view.sidebarStyles", "M4 5h16v14H4z M14 5v14 M6.5 9V8h5v1 M9 8v7 M7.8 15h2.4"),
         ("folio.spelling.check", "M4 18l5-12 5 12 M6 14h6 M15 13l3 3 5-6"),
         ("folio.spelling.automatic", "M4 15l5-11 5 11 M6 12h6 M14 19c1.5-2 3-2 4.5 0s3 2 4.5 0"),
         ("folio.spelling.thesaurus", "M5 4h14v16H5z M9 8h6 M9 12h6 M9 16h3 M17 3v4"),

@@ -33,22 +33,13 @@ using Xunit;
 namespace PulseOffice.Desktop.Tests;
 
 [Collection(HeadlessDesktopCollection.Name)]
-public sealed class ExchangeTests : IDisposable
+public sealed class ExchangeTests : IClassFixture<SharedExchangeSuite>
 {
-    private readonly UiThreadSession _session;
+    private readonly SharedExchangeSuite _shared;
 
-    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-exchange-" + Guid.NewGuid().ToString("N"));
-
-    public ExchangeTests(HeadlessDesktopSession headless)
+    public ExchangeTests(SharedExchangeSuite shared)
     {
-        _session = headless.Session;
-        Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, _dataHome);
-    }
-
-    public void Dispose()
-    {
-        Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, null);
-        if (Directory.Exists(_dataHome)) Directory.Delete(_dataHome, recursive: true);
+        _shared = shared;
     }
 
     private static byte[] Png()
@@ -117,9 +108,9 @@ public sealed class ExchangeTests : IDisposable
     [InlineData("group", ModuleKind.Sheets)]
     [InlineData("chart", ModuleKind.Documents)]
     [InlineData("shape", ModuleKind.Documents)]
-    public Task Gli_oggetti_copiati_da_Ledger_e_Folio_portano_anche_un_PNG_per_le_altre_app(string kind, ModuleKind from) => _session.Dispatch(async () =>
+    public Task Gli_oggetti_copiati_da_Ledger_e_Folio_portano_anche_un_PNG_per_le_altre_app(string kind, ModuleKind from) => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         suite.Place(from, Sample(kind, "figura"));
         Assert.True(await suite.Copy(from));
 
@@ -133,9 +124,9 @@ public sealed class ExchangeTests : IDisposable
     [Theory]
     [InlineData(ModuleKind.Sheets)]
     [InlineData(ModuleKind.Documents)]
-    public Task Una_casella_di_testo_di_Deck_arriva_come_oggetto(ModuleKind to) => _session.Dispatch(async () =>
+    public Task Una_casella_di_testo_di_Deck_arriva_come_oggetto(ModuleKind to) => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         var target = suite.Deck;
         var slide = target.CurrentSlide()!;
         var box = new TextElement
@@ -161,9 +152,9 @@ public sealed class ExchangeTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
-    public Task La_selezione_di_Deck_va_negli_appunti_anche_come_ODP_e_PPTX() => _session.Dispatch(async () =>
+    public Task La_selezione_di_Deck_va_negli_appunti_anche_come_ODP_e_PPTX() => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         suite.PlaceInDeck(Star("stella"));
         Assert.True(await suite.Copy(ModuleKind.Presentations));
         var package = suite.Exchange.Last!;
@@ -188,9 +179,9 @@ public sealed class ExchangeTests : IDisposable
     [InlineData(ModuleKind.Sheets)]
     [InlineData(ModuleKind.Documents)]
     [InlineData(ModuleKind.Presentations)]
-    public Task Un_documento_in_sola_lettura_non_riceve_nulla(ModuleKind to) => _session.Dispatch(async () =>
+    public Task Un_documento_in_sola_lettura_non_riceve_nulla(ModuleKind to) => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         var from = to == ModuleKind.Presentations ? ModuleKind.Documents : ModuleKind.Presentations;
         suite.Place(from, Star("sola"));
         Assert.True(await suite.Copy(from));
@@ -203,9 +194,9 @@ public sealed class ExchangeTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
-    public Task Una_porzione_di_foglio_in_Folio_diventa_tabella_o_oggetto_foglio() => _session.Dispatch(async () =>
+    public Task Una_porzione_di_foglio_in_Folio_diventa_tabella_o_oggetto_foglio() => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         FillCells(suite);
         Assert.True(await suite.Copy(ModuleKind.Sheets));
         Assert.Equal([ExchangePasteMode.Table, ExchangePasteMode.SheetObject, ExchangePasteMode.FormattedText, ExchangePasteMode.UnformattedText, ExchangePasteMode.Image], await suite.Exchange.ModesAsync(ModuleKind.Documents));
@@ -228,9 +219,9 @@ public sealed class ExchangeTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
-    public Task Una_porzione_di_foglio_in_Deck_diventa_tabella_o_oggetto_foglio() => _session.Dispatch(async () =>
+    public Task Una_porzione_di_foglio_in_Deck_diventa_tabella_o_oggetto_foglio() => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         FillCells(suite);
         Assert.True(await suite.Copy(ModuleKind.Sheets));
 
@@ -253,9 +244,9 @@ public sealed class ExchangeTests : IDisposable
     }
 
     [Fact]
-    public Task Una_porzione_di_foglio_in_un_altra_cartella_porta_formule_e_stili() => _session.Dispatch(async () =>
+    public Task Una_porzione_di_foglio_in_un_altra_cartella_porta_formule_e_stili() => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         FillCells(suite);
         var source = suite.Ledger.Workbook!;
         Assert.True(await suite.Copy(ModuleKind.Sheets));
@@ -281,9 +272,9 @@ public sealed class ExchangeTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
-    public Task Il_testo_di_Folio_arriva_formattato_in_Deck_e_come_celle_in_Ledger() => _session.Dispatch(async () =>
+    public Task Il_testo_di_Folio_arriva_formattato_in_Deck_e_come_celle_in_Ledger() => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         var editor = suite.Folio;
         editor.Type("Rosso");
         editor.SelectAll();
@@ -301,9 +292,9 @@ public sealed class ExchangeTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
-    public Task Una_tabella_di_Folio_diventa_tabella_in_Deck_e_celle_in_Ledger() => _session.Dispatch(async () =>
+    public Task Una_tabella_di_Folio_diventa_tabella_in_Deck_e_celle_in_Ledger() => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         var editor = suite.Folio;
         editor.Insert((writer, at) => writer.InsertTable(editor.Document, editor.History, at, 2, 2), "insert-table");
         var table = editor.Document.Body.Blocks.OfType<PulseOffice.Documents.Blocks.TableBlock>().Single();
@@ -331,9 +322,9 @@ public sealed class ExchangeTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
-    public Task Taglia_toglie_dalla_sorgente_in_un_passo_annullabile() => _session.Dispatch(async () =>
+    public Task Taglia_toglie_dalla_sorgente_in_un_passo_annullabile() => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         suite.PlaceInDeck(Star("taglio"));
         var count = suite.DeckObjects().Count;
         Activate(suite, ModuleKind.Presentations);
@@ -346,9 +337,9 @@ public sealed class ExchangeTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
-    public Task I_documenti_risultanti_attraversano_ODF_e_OOXML() => _session.Dispatch(async () =>
+    public Task I_documenti_risultanti_attraversano_ODF_e_OOXML() => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         suite.PlaceInLedger(Sample("chart", "grafico"));
         Assert.True(await suite.Copy(ModuleKind.Sheets));
         Assert.True(await suite.Paste(ModuleKind.Documents));
@@ -391,9 +382,9 @@ public sealed class ExchangeTests : IDisposable
     }, CancellationToken.None);
 
     [Fact]
-    public Task Lasciare_cadere_un_pacchetto_lo_incolla_nel_documento_attivo() => _session.Dispatch(async () =>
+    public Task Lasciare_cadere_un_pacchetto_lo_incolla_nel_documento_attivo() => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         suite.PlaceInDeck(Star("trascinata"));
         var package = suite.Exchange.Capture(ModuleKind.Presentations)!;
         var transfer = suite.Service<PulseOffice.UI.Controls.Services.IExchangeDataTransfers>().Write(suite.Exchange.Publishable(package));
@@ -419,23 +410,13 @@ public sealed class ExchangeTests : IDisposable
         string.Join("|", table.Rows.SelectMany(row => row.Cells).SelectMany(cell => cell.Content.Blocks).OfType<PulseOffice.Documents.Blocks.ParagraphBlock>().Select(paragraph => paragraph.Text));
 }
 
-public abstract class ExchangeObjectCrossingTests : IDisposable
+public abstract class ExchangeObjectCrossingTests
 {
-    private readonly UiThreadSession _session;
+    private readonly SharedExchangeSuite _shared;
 
-    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-exchange-" + Guid.NewGuid().ToString("N"));
-
-    protected ExchangeObjectCrossingTests(HeadlessDesktopSession headless)
+    protected ExchangeObjectCrossingTests(SharedExchangeSuite shared)
     {
-        _session = headless.Session;
-        Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, _dataHome);
-    }
-
-    public void Dispose()
-    {
-        Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, null);
-        if (Directory.Exists(_dataHome)) Directory.Delete(_dataHome, recursive: true);
-        GC.SuppressFinalize(this);
+        _shared = shared;
     }
 
     private static readonly ModuleKind[] Modules = [ModuleKind.Sheets, ModuleKind.Documents, ModuleKind.Presentations];
@@ -448,9 +429,9 @@ public abstract class ExchangeObjectCrossingTests : IDisposable
         return data;
     }
 
-    protected Task Cross(string kind, ModuleKind from) => _session.Dispatch(async () =>
+    protected Task Cross(string kind, ModuleKind from) => _shared.Dispatch(async () =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
+        var suite = await _shared.Renewed();
         var original = ExchangeTests.Sample(kind, "origine");
         suite.Place(from, original);
         Assert.True(await suite.Copy(from));
@@ -497,7 +478,7 @@ public abstract class ExchangeObjectCrossingTests : IDisposable
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
-public sealed class ExchangeObjectCrossingChartTests(HeadlessDesktopSession headless) : ExchangeObjectCrossingTests(headless)
+public sealed class ExchangeObjectCrossingChartTests(SharedExchangeSuite shared) : ExchangeObjectCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
     public static TheoryData<string, ModuleKind> ObjectCrossings() => Of("chart");
 
@@ -507,7 +488,7 @@ public sealed class ExchangeObjectCrossingChartTests(HeadlessDesktopSession head
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
-public sealed class ExchangeObjectCrossingShapeTests(HeadlessDesktopSession headless) : ExchangeObjectCrossingTests(headless)
+public sealed class ExchangeObjectCrossingShapeTests(SharedExchangeSuite shared) : ExchangeObjectCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
     public static TheoryData<string, ModuleKind> ObjectCrossings() => Of("shape");
 
@@ -517,7 +498,7 @@ public sealed class ExchangeObjectCrossingShapeTests(HeadlessDesktopSession head
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
-public sealed class ExchangeObjectCrossingImageTests(HeadlessDesktopSession headless) : ExchangeObjectCrossingTests(headless)
+public sealed class ExchangeObjectCrossingImageTests(SharedExchangeSuite shared) : ExchangeObjectCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
     public static TheoryData<string, ModuleKind> ObjectCrossings() => Of("image");
 
@@ -527,7 +508,7 @@ public sealed class ExchangeObjectCrossingImageTests(HeadlessDesktopSession head
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
-public sealed class ExchangeObjectCrossingFormulaTests(HeadlessDesktopSession headless) : ExchangeObjectCrossingTests(headless)
+public sealed class ExchangeObjectCrossingFormulaTests(SharedExchangeSuite shared) : ExchangeObjectCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
     public static TheoryData<string, ModuleKind> ObjectCrossings() => Of("formula");
 
@@ -537,7 +518,7 @@ public sealed class ExchangeObjectCrossingFormulaTests(HeadlessDesktopSession he
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
-public sealed class ExchangeObjectCrossingGroupTests(HeadlessDesktopSession headless) : ExchangeObjectCrossingTests(headless)
+public sealed class ExchangeObjectCrossingGroupTests(SharedExchangeSuite shared) : ExchangeObjectCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
     public static TheoryData<string, ModuleKind> ObjectCrossings() => Of("group");
 

@@ -50,6 +50,25 @@ internal sealed class SpillArea(Workbook workbook, Dictionary<SheetCell, CellVal
         _loaded.UnionWith(previous);
     }
 
+    public void Adopt()
+    {
+        _ranges.Clear();
+        _owners.Clear();
+        _blocked.Clear();
+        _loaded.Clear();
+        for (var index = 0; index < workbook.Sheets.Count; index++)
+        {
+            var sheet = workbook.Sheets[index];
+            foreach (var (address, cell) in sheet.NonEmptyCells().Where(pair => pair.Value is { HasFormula: true, SpillRange: not null }).ToList())
+            {
+                var anchor = new SheetCell(index, address);
+                _ranges[anchor] = cell.SpillRange!.Value;
+                foreach (var member in cell.SpillRange.Value.Cells().Where(member => member != address && !sheet[member].HasFormula))
+                    _owners[new SheetCell(index, member)] = anchor;
+            }
+        }
+    }
+
     private void CollectLoaded()
     {
         _loaded.Clear();

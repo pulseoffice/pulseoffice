@@ -16,6 +16,8 @@ public sealed class ShapeStylePropertyAuditTests
     {
         ["*.ColorHex"] = "#3366CC",
         ["*.BackgroundHex"] = "#FFCC00",
+        ["Fill.Theme"] = new object[] { new ThemeColourLink(PulseOffice.Text.Rich.ColorRole.Accent1, ShapeFill.Default.ColorHex) },
+        ["*.Theme"] = Array.Empty<object>(),
         ["@Twip"] = Twip.FromPoints(5),
         ["*.Opacity"] = 0.5,
         ["*.AngleDegrees"] = 30.0,
@@ -76,7 +78,8 @@ public sealed class ShapeStylePropertyAuditTests
     private Presentation Place(object style)
     {
         var theme = _themes.Default;
-        var master = _masters.CreateStandard(theme);
+        var standard = _masters.CreateStandard(theme);
+        var master = standard with { Layouts = [.. standard.Layouts.Where(layout => layout.Kind == SlideLayout.Blank)] };
         var deck = new Presentation { Theme = theme, Master = master };
         var slide = _slides.Create(deck.NextId(), master, SlideLayout.Blank);
         slide.Add(new ObjectElement

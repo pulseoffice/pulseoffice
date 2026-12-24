@@ -37,8 +37,8 @@ public sealed class Round228XlsxMentionTests
 
         var comment = new XlsxReader().Read(stream).Value!.Sheets[0].Comments[B2];
 
-        Assert.Equal(new CommentMention(4, 4, "Bob"), Assert.Single(comment.Mentions));
-        Assert.Equal(new CommentMention(4, 4, "Ada"), Assert.Single(Assert.Single(comment.Replies).Mentions));
+        Assert.Equal(new CommentMention(4, 4, "Bob"), Assert.Single(comment.Mentions) with { Account = null });
+        Assert.Equal(new CommentMention(4, 4, "Ada"), Assert.Single(Assert.Single(comment.Replies).Mentions) with { Account = null });
     }
 
     [Fact]

@@ -16,7 +16,7 @@ public sealed class OdfShapeMapper
 {
     private readonly IObjectOrdering _ordering;
     private readonly List<XElement> _styles = [];
-    private readonly OdfShapeStyleMapper _styleMapper = new();
+    private readonly OdfShapeStyleMapper _styleMapper;
     private readonly SheetShapeServices _services;
     private readonly IReadOnlyList<SheetShapeReader> _readers;
     private IReadOnlyList<SheetShapeReader>? _groupMembers;
@@ -26,14 +26,15 @@ public sealed class OdfShapeMapper
     private readonly OdfShapeTextLists _lists = new();
 
     public OdfShapeMapper(IShapeGeometry geometry, IArcFlattener flattener, IObjectOrdering? ordering = null, ISheetPlacement? placement = null)
-        : this(geometry, flattener, ordering, placement, null)
+        : this(geometry, flattener, ordering, placement, null, null)
     {
     }
 
-    internal OdfShapeMapper(IOdfPictureStore pictures) : this(new ShapeGeometry(), new ArcFlattener(), null, null, pictures) { }
+    internal OdfShapeMapper(IOdfPictureStore pictures, OdfShapeStyleMapper styles) : this(new ShapeGeometry(), new ArcFlattener(), null, null, pictures, styles) { }
 
-    private OdfShapeMapper(IShapeGeometry geometry, IArcFlattener flattener, IObjectOrdering? ordering, ISheetPlacement? placement, IOdfPictureStore? pictures)
+    private OdfShapeMapper(IShapeGeometry geometry, IArcFlattener flattener, IObjectOrdering? ordering, ISheetPlacement? placement, IOdfPictureStore? pictures, OdfShapeStyleMapper? styles)
     {
+        _styleMapper = styles ?? new OdfShapeStyleMapper();
         _placement = placement ?? new SheetPlacement();
         _ordering = ordering ?? new ObjectOrdering();
         _services = new SheetShapeServices(_styleMapper, _styles, new ShapePresets(), geometry, flattener, new ShapePathWriter(), _paragraphs, pictures);

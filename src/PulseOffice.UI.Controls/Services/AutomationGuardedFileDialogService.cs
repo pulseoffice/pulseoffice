@@ -37,6 +37,9 @@ public sealed class AutomationGuardedFileDialogService(IFileDialogService inner,
     public Task<ChosenFile?> OpenFileAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
         Allowed() ? inner.OpenFileAsync(title, filters, ct) : Task.FromResult<ChosenFile?>(null);
 
+    public Task<ChosenFile?> OpenDocumentAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
+        Allowed() ? inner.OpenDocumentAsync(title, filters, ct) : Task.FromResult<ChosenFile?>(null);
+
     public Task<ChosenFile?> OpenFileInAsync(string title, IReadOnlyList<FileFilter> filters, string startFolder, CancellationToken ct = default) =>
         Allowed() ? inner.OpenFileInAsync(title, filters, startFolder, ct) : Task.FromResult<ChosenFile?>(null);
 

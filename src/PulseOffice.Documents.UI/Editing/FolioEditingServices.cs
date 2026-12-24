@@ -41,6 +41,7 @@ public sealed record FolioEditingServices(
     IConnectorGlue Connectors,
     IDirectFormatting Direct,
     IInlineObjectCoverage InlineObjects,
+    ISelectionText SelectionText,
     IInlineObjectStops ObjectStops)
 {
     public void Substitute(TextDocument document, UndoStack history, DocumentRange range, string text)

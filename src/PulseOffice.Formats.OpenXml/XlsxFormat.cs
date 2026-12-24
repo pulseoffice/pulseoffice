@@ -175,9 +175,13 @@ public sealed class XlsxSpreadsheetWriter(SignatureLineImage signatureImages, Ve
         if (workbook.Consolidation is { Sources.Count: > 0 } consolidation && consolidation.Target != Sheets.Addressing.CellAddress.First)
             losses.Add(Diagnostic.Info("XLSX237", "The remembered consolidation settings name a destination cell: XLSX keeps the settings on the destination sheet but not the cell, so the dialog proposes the top-left cell when the file is opened again. ODS keeps it."));
 
-        var notes = workbook.Sheets.Sum(sheet => sheet.Comments.Values.Count(comment => !comment.IsThread));
+        var notes = workbook.Sheets.Sum(sheet => sheet.Comments.Values.Count(comment => !comment.IsThread && comment.CreatedAt is not null));
         if (notes > 0)
-            losses.Add(Diagnostic.Info("XLSX243", $"{notes} cell comments keep their creation date only in ODS: Excel notes have no date, so XLSX keeps text, author and visibility and the date becomes the time the file is opened again.").With(notes));
+            losses.Add(Diagnostic.Info("XLSX243", $"{notes} cell comments keep their creation date only in ODS: Excel notes have no date, so XLSX keeps text, author and visibility but not the date.").With(notes));
+
+        var unreadable = new XlsxUnreadableFormulas().CountIn(workbook);
+        if (unreadable > 0)
+            losses.Add(Diagnostic.Warning("XLSX254", $"{unreadable} formulas with a syntax error: XLSX does not admit them, so Excel gets the error value. PulseOffice keeps their text in an extension; ODS keeps it natively.").With(unreadable));
 
         if (workbook.Macros.All.Count > 0)
             losses.Add(Diagnostic.Info("XLSX011", $"{workbook.Macros.All.Count} macros are kept in XLSX in a PulseOffice part: Excel does not run them and may drop them when it saves the file.").With(workbook.Macros.All.Count));
@@ -186,6 +190,8 @@ public sealed class XlsxSpreadsheetWriter(SignatureLineImage signatureImages, Ve
             losses.Add(Diagnostic.Info("XLSX026", "Open in design mode, automatic focus and the data source of form controls do not exist in XLSX."));
 
         var charts = workbook.Sheets.SelectMany(sheet => sheet.Objects).Select(placed => placed.Content).OfType<Charts.ChartDefinition>().ToList();
+        var leftOut = charts.Sum(chart => chart.LeftOutSeries);
+        if (leftOut > 0) losses.Add(Diagnostic.Warning("XLSX255", $"{leftOut} chart series could not be read: their chart type (pie, radar, stock or 3-D) cannot be combined with the others, so they are not in the saved file.").With(leftOut));
         if (charts.Any(chart => _charts.LosesType(chart) && !_chartExLayouts.Writes(chart.Type)))
             losses.Add(Diagnostic.Warning("XLSX087", "Chart types that DrawingML does not have, such as stepped lines, waterfall, statistical and other special charts, are written as column charts in XLSX. ODS keeps them. Treemap, sunburst, histogram, Pareto, box plot, waterfall and funnel charts are written natively. PulseOffice reads the type back from an extension."));
         if (charts.Any(_charts.DropsSeriesAnalysis))
@@ -337,10 +343,6 @@ public sealed class XlsxSpreadsheetWriter(SignatureLineImage signatureImages, Ve
             validation => validation.Kind == ValidationKind.List && validation.ShowDropdown && validation.SortDropdown));
         if (sortedChoices > 0)
             losses.Add(Diagnostic.Info("XLSX244", $"{sortedChoices} validation lists show their entries sorted: XLSX has no sort setting, so typed entries are written already sorted and entries taken from cells appear in cell order in Excel. ODS keeps the setting.").With(sortedChoices));
-
-        var comments = workbook.Sheets.Sum(sheet => sheet.Comments.Values.Count(comment => !comment.IsThread));
-        if (comments > 0)
-            losses.Add(Diagnostic.Info("XLSX035", $"{comments} comments: in XLSX a comment does not carry the date it was written.").With(comments));
 
         if (workbook.Fonts.HasFiles || workbook.Fonts.EmbedSystemFonts)
             losses.Add(Diagnostic.Warning("XLSX036", $"Embedded fonts are not supported by XLSX: {string.Join(", ", workbook.Fonts.Families)} must be installed where the file is opened; they round-trip in ODS.").With(string.Join(", ", workbook.Fonts.Families)));

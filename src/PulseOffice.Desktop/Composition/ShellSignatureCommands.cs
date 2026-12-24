@@ -21,6 +21,9 @@ public sealed class ShellSignatureCommands(
     IPdfSigner pdf,
     IFileDialogService files,
     ISignedDocumentTracker tracker,
+    IFileStamps stamps,
+    IDocumentLocks locks,
+    ILockHolderTexts holders,
     IDialogService dialogs,
     IStatusBarService status,
     ITextCatalog texts,
@@ -61,7 +64,7 @@ public sealed class ShellSignatureCommands(
 
     private async Task SignaturesAsync(CancellationToken ct)
     {
-        if (workspace.Active is not { Path: { Length: > 0 } path, IsModified: false } || !signatures.CanSign(path))
+        if (workspace.Active is not { Path: { Length: > 0 } path, IsModified: false } document || !signatures.CanSign(path))
         {
             status.Report(texts["signature.saveFirst"], NotificationSeverity.Warning, NotificationRemedies.Save);
             return;
@@ -81,10 +84,19 @@ public sealed class ShellSignatureCommands(
 
         if (request is null) return;
 
+        if (locks.Obstacle(document, path) is { } holder)
+        {
+            status.Report(texts.Format("share.heldByOther", holders.Name(holder)), NotificationSeverity.Error);
+            return;
+        }
+
+        var foreign = document.Stamp is { } known && await stamps.ChangedAsync(path, known, ct).ConfigureAwait(true);
+
         if (request.Kind == SignatureRequestKind.RemoveAll)
         {
             foreach (var signature in existing) signatures.Remove(path, signature.Signer.Thumbprint);
 
+            await RestampAsync(document, path, foreign, ct).ConfigureAwait(true);
             Refresh(path);
             status.Report(texts["signature.removed"]);
             return;
@@ -95,6 +107,7 @@ public sealed class ShellSignatureCommands(
         try
         {
             signatures.Sign(path, chosen);
+            await RestampAsync(document, path, foreign, ct).ConfigureAwait(true);
             Refresh(path);
             status.Report(texts["signature.added"], NotificationSeverity.Success);
         }
@@ -102,6 +115,11 @@ public sealed class ShellSignatureCommands(
         {
             status.Report(texts["signature.failed"], NotificationSeverity.Error);
         }
+    }
+
+    private async Task RestampAsync(OpenDocument document, string path, bool changedByOthers, CancellationToken ct)
+    {
+        if (!changedByOthers) document.Stamp = await stamps.CurrentAsync(path, ct).ConfigureAwait(true);
     }
 
     private void Refresh(string path)

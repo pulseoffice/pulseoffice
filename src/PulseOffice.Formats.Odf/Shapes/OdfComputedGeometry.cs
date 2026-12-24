@@ -7,7 +7,7 @@ using Namespaces = PulseOffice.Formats.Packaging.OdfPackage.Namespaces;
 
 namespace PulseOffice.Formats.Odf;
 
-internal sealed class OdfComputedGeometry(IShapePresets presets, IPresetFormulaTranslator translator, IEnhancedPathInterpreter interpreter, INativeShapeModifiers native, INativeShapeDefaults defaults)
+internal sealed class OdfComputedGeometry(IShapePresets presets, IPresetFormulaTranslator translator, IEnhancedPathInterpreter interpreter, INativeShapeModifiers native, INativeShapeDefaults defaults, IShapeTextArea textAreas)
 {
     private const double HundredthsPerTwip = 2540.0 / 1440.0;
     private const string GenericType = "non-primitive";
@@ -16,7 +16,7 @@ internal sealed class OdfComputedGeometry(IShapePresets presets, IPresetFormulaT
     private readonly XName _equation = Namespaces.Draw + "equation";
     private readonly XName _handle = Namespaces.Draw + "handle";
 
-    public OdfComputedGeometry() : this(new ShapePresets(), new PresetFormulaTranslator(), new EnhancedPathInterpreter(), new NativeShapeModifiers(), new NativeShapeDefaults())
+    public OdfComputedGeometry() : this(new ShapePresets(), new PresetFormulaTranslator(), new EnhancedPathInterpreter(), new NativeShapeModifiers(), new NativeShapeDefaults(), new ShapeTextArea())
     {
     }
 
@@ -78,7 +78,11 @@ internal sealed class OdfComputedGeometry(IShapePresets presets, IPresetFormulaT
                 width.Value > 0 ? Hundredths(width) : preset.ReferenceWidth, height.Value > 0 ? Hundredths(height) : preset.ReferenceHeight),
             _ => null,
         };
-        if (formula is null) return;
+        if (formula is null)
+        {
+            WriteTextArea(geometry, shape, width, height);
+            return;
+        }
         geometry.SetAttributeValue(Namespaces.Draw + "type", formula.Type ?? GenericType);
         geometry.SetAttributeValue(Namespaces.Svg + "viewBox", string.Join(' ', new[] { formula.ViewLeft, formula.ViewTop, formula.ViewWidth, formula.ViewHeight }.Select(Number)));
         geometry.SetAttributeValue(Namespaces.Draw + "enhanced-path", formula.Path);
@@ -90,6 +94,15 @@ internal sealed class OdfComputedGeometry(IShapePresets presets, IPresetFormulaT
             new XAttribute(Namespaces.Draw + "name", equation.Name), new XAttribute(Namespaces.Draw + "formula", equation.Formula))));
         geometry.Add(formula.Handles.Select(handle => new XElement(_handle,
             handle.Attributes.Select(attribute => new XAttribute(Namespaces.Draw + attribute.Key, attribute.Value)))));
+    }
+
+    private void WriteTextArea(XElement geometry, ShapeObject shape, Twip width, Twip height)
+    {
+        var margins = textAreas.Margins(shape, width.Value, height.Value);
+        if (margins == ShapeTextMargins.None) return;
+        string Along(double position, Twip side) => Math.Round(Math.Clamp(position / side.Value, 0, 1) * EnhancedPathWriter.ViewBox).ToString("0", CultureInfo.InvariantCulture);
+        geometry.SetAttributeValue(Namespaces.Draw + "text-areas",
+            $"{Along(margins.Left, width)} {Along(margins.Top, height)} {Along(width.Value - margins.Right, width)} {Along(height.Value - margins.Bottom, height)}");
     }
 
     private string Number(double value) => value.ToString("0.############", CultureInfo.InvariantCulture);

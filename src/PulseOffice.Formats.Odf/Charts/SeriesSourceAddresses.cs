@@ -20,7 +20,9 @@ internal sealed class SeriesSourceAddresses
     public string? Label(ChartDefinition definition, int series) => Address(Source(definition, series)?.Name);
 
     public string? Categories(ChartDefinition definition) =>
-        definition.SeriesSources!.Select(source => Address(source.Categories)).FirstOrDefault(address => address is not null);
+        Address(definition.CategoryReference);
+
+    public string? Categories(ChartDefinition definition, int series) => Address(Source(definition, series)?.Categories);
 
     public string? Model(string? address)
     {

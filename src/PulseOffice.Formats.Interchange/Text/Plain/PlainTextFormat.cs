@@ -8,7 +8,7 @@ using PulseOffice.Foundation.Diagnostics;
 
 namespace PulseOffice.Formats.Interchange.Text.Plain;
 
-public sealed class PlainTextReader(ITextEncodingDetector detector, IDirectFormatting direct, ITextDocumentFactory factory) : ITextDocumentReader
+public sealed class PlainTextReader(ITextEncodingDetector detector, IDirectFormatting direct, ITextDocumentFactory factory, ILineEndings lineEndings) : ITextDocumentReader
 {
     private const long MaximumBytes = 256L * 1024 * 1024;
 
@@ -34,7 +34,7 @@ public sealed class PlainTextReader(ITextEncodingDetector detector, IDirectForma
             var detected = detector.Decode(buffer.ToArray());
             var text = detected.Text;
             var document = factory.Create();
-            document.TextEncoding = new TextFileEncoding(detected.Encoding, detected.HadByteOrderMark);
+            document.TextEncoding = new TextFileEncoding(detected.Encoding, detected.HadByteOrderMark) { LineEnding = lineEndings.Prevailing(text) };
             var assembler = new TextDocumentAssembler(document, direct);
             var start = 0;
             for (var i = 0; i <= text.Length; i++)
@@ -98,7 +98,7 @@ public sealed class PlainTextWriter(IParagraphSemantics semantics, ITextEncoding
         try
         {
             var encoding = EncodingOf(document);
-            using var writer = new StreamWriter(stream, fit.ForWriting(encoding.Encoding, encoding.Preamble), leaveOpen: true) { NewLine = _lineEnding };
+            using var writer = new StreamWriter(stream, fit.ForWriting(encoding.Encoding, encoding.Preamble), leaveOpen: true) { NewLine = LineEndingOf(document) };
             Blocks(writer, document.Styles, document.Body, new ListThreadCounters(document.Styles), document.Language);
             writer.Flush();
             return OperationResult<bool>.Ok(true);
@@ -111,9 +111,11 @@ public sealed class PlainTextWriter(IParagraphSemantics semantics, ITextEncoding
 
     private TextFileEncoding EncodingOf(TextDocument document) => document.TextEncoding ?? _utf8;
 
+    private string LineEndingOf(TextDocument document) => document.TextEncoding?.LineEnding ?? _lineEnding;
+
     private string Rendered(TextDocument document)
     {
-        using var text = new StringWriter { NewLine = _lineEnding };
+        using var text = new StringWriter { NewLine = LineEndingOf(document) };
         Blocks(text, document.Styles, document.Body, new ListThreadCounters(document.Styles), document.Language);
         return text.ToString();
     }
@@ -128,7 +130,7 @@ public sealed class PlainTextWriter(IParagraphSemantics semantics, ITextEncoding
                     var placement = semantics.List(sheet, paragraph.Content);
                     var value = placement.Kind == ListKind.Numbered ? counters.Next(paragraph.Content with { ListStyleName = placement.StyleName }, placement.Level) : 0;
                     var label = paragraph.Content.ListHeader ? string.Empty : _numbering.Label(placement, value, paragraph.Content.Runs.Select(run => run.Language).FirstOrDefault(tag => tag is not null) ?? language);
-                    var text = paragraph.Text.Replace("\n", _lineEnding, StringComparison.Ordinal);
+                    var text = paragraph.Text.Replace("\n", writer.NewLine, StringComparison.Ordinal);
                     writer.WriteLine(label.Length > 0 ? label + " " + text : text);
                     break;
                 case TableBlock table:

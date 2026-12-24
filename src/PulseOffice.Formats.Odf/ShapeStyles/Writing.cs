@@ -65,13 +65,19 @@ internal sealed class FillPropertyWriter : GraphicPropertyWriter
         var measure = context.Measure;
 
         context.Set(Namespaces.Draw + "fill", context.Vocabulary.Fills.Token(fill.Kind));
-        if (fill.Kind is ShapeFillKind.Solid) context.Set(Namespaces.Draw + "fill-color", measure.Colour(fill.ColorHex));
+        if (fill.Kind is ShapeFillKind.Solid)
+        {
+            context.Set(Namespaces.Draw + "fill-color", measure.Colour(fill.ColorHex));
+            context.Graphic.Add(_themed.Write(OdfComplexColours.Fill, fill.Theme, fill.ColorHex));
+        }
         if (fill.Opacity < 1) context.Set(Namespaces.Draw + "opacity", measure.Percent(fill.Opacity));
 
         if (fill.Kind is ShapeFillKind.Gradient) Gradient(context, fill.Gradient);
         if (fill.Kind is ShapeFillKind.Hatch) Hatch(context, fill.Hatch);
         if (fill.Kind is ShapeFillKind.Bitmap && fill.Bitmap is { } bitmap) Bitmap(context, bitmap);
     }
+
+    private readonly OdfComplexColours _themed = new();
 
     private readonly (string Token, string Odf)[] _referencePoints =
     [
@@ -139,6 +145,7 @@ internal sealed class FillPropertyWriter : GraphicPropertyWriter
             new XAttribute(Namespaces.Draw + "border", measure.Percent(gradient.Border)),
             new XAttribute(Namespaces.Draw + "cx", measure.Percent(gradient.CentreX)),
             new XAttribute(Namespaces.Draw + "cy", measure.Percent(gradient.CentreY)),
+            _themed.Stops(gradient.Stops) is { } themed ? new XAttribute(context.Vocabulary.PulseShape + "theme-stops", themed) : null,
             gradient.Scaled ? null : new XAttribute(context.Vocabulary.PulseShape + "scaled", "false"),
             gradient.Stops.Count > 2 || gradient.HasStopOpacity ? gradient.Stops.Select(stop => new XElement(Namespaces.Loext + "gradient-stop",
                 new XAttribute(Namespaces.Svg + "offset", measure.Number(stop.Position)),
@@ -177,6 +184,8 @@ internal sealed class FillPropertyWriter : GraphicPropertyWriter
 
 internal sealed class LinePropertyWriter(ArrowMarkers markers) : GraphicPropertyWriter
 {
+    private readonly OdfComplexColours _themed = new();
+
     public override void Write(GraphicWriteContext context, ShapeStyle style)
     {
         var line = style.Line;
@@ -192,6 +201,7 @@ internal sealed class LinePropertyWriter(ArrowMarkers markers) : GraphicProperty
         if (line.Dash is not ShapeStrokeStyle.None and not ShapeStrokeStyle.Solid) Dash(context, line.CustomDash ?? _dashes.Preset(line.Dash));
 
         context.Set(Namespaces.Svg + "stroke-color", measure.Colour(line.ColorHex));
+        if (line.Dash is not ShapeStrokeStyle.None) context.Graphic.Add(_themed.Write(OdfComplexColours.Stroke, line.Theme, line.ColorHex));
         context.Set(Namespaces.Svg + "stroke-width", measure.Length(line.Width));
         if (line.Opacity < 1) context.Set(Namespaces.Svg + "stroke-opacity", measure.Percent(line.Opacity));
         context.Set(Namespaces.Svg + "stroke-linejoin", context.Vocabulary.Joins.Token(line.Join));

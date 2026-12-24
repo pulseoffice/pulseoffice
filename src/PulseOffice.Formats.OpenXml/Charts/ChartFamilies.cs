@@ -52,7 +52,7 @@ internal abstract class ChartFamily
     public virtual int Lead(IReadOnlyList<int> bundle) => bundle[0];
 
     public virtual IEnumerable<OpenXmlElement> Data(ISeriesSource source, ChartData data, IReadOnlyList<int> bundle) =>
-        [Categories(source.Categories(data)), Values(source.Values(bundle[0], data.Series[bundle[0]].Values))];
+        [Categories(source.Categories(data)), Values(source.Values(bundle[0], data.Series[bundle[0]]))];
 
     public virtual OpenXmlElement Values(OpenXmlElement values) => values;
 
@@ -319,9 +319,11 @@ internal sealed class ScatterFamily : ChartFamily
 
     public override IEnumerable<OpenXmlElement> Data(ISeriesSource source, ChartData data, IReadOnlyList<int> bundle) =>
         bundle.Count < 2
-            ? base.Data(source, data, bundle)
-            : [bundle[0] < 0 ? _across.Of(source, data, Moved) : Moved(new C.XValues(), source.Values(bundle[0], data.Series[bundle[0]].Values)),
-               Moved(new C.YValues(), source.Values(bundle[1], data.Series[bundle[1]].Values))];
+            ? data.Series[bundle[0]].Across is { } across
+                ? [Moved(new C.XValues(), source.Across(bundle[0], across)), Values(source.Values(bundle[0], data.Series[bundle[0]]))]
+                : base.Data(source, data, bundle)
+            : [bundle[0] < 0 ? _across.Of(source, data, Moved) : Moved(new C.XValues(), source.Values(bundle[0], data.Series[bundle[0]])),
+               Moved(new C.YValues(), source.Values(bundle[1], data.Series[bundle[1]]))];
 
     private readonly XyChartLanes _lanes = new();
 
@@ -349,11 +351,18 @@ internal sealed class ScatterFamily : ChartFamily
     public override ChartFamilyRead? Read(C.PlotArea plot)
     {
         if (plot.GetFirstChild<C.ScatterChart>() is not { } scatter) return null;
+        return new ChartFamilyRead(TypeOf(scatter), [.. scatter.Elements<C.ScatterChartSeries>()]);
+    }
+
+    public override ChartType? GroupType(OpenXmlCompositeElement group) => group is C.ScatterChart scatter ? TypeOf(scatter) : null;
+
+    private ChartType TypeOf(C.ScatterChart scatter)
+    {
         var series = scatter.Elements<C.ScatterChartSeries>().ToList();
         var style = scatter.GetFirstChild<C.ScatterStyle>()?.Val?.Value;
         var noLines = series.Count > 0 && series.All(element => element.GetFirstChild<C.ChartShapeProperties>()?.GetFirstChild<A.Outline>()?.GetFirstChild<A.NoFill>() is not null);
         var markersOnly = noLines || style == C.ScatterStyleValues.Marker;
-        return new ChartFamilyRead(markersOnly ? ChartType.Scatter : ChartType.ScatterWithLines, series);
+        return markersOnly ? ChartType.Scatter : ChartType.ScatterWithLines;
     }
 
     private OpenXmlElement Moved(OpenXmlCompositeElement target, OpenXmlElement source)
@@ -382,9 +391,9 @@ internal sealed class BubbleFamily : ChartFamily
 
     public override IEnumerable<OpenXmlElement> Data(ISeriesSource source, ChartData data, IReadOnlyList<int> bundle) =>
     [
-        bundle[0] < 0 ? _across.Of(source, data, Moved) : Moved(new C.XValues(), source.Values(bundle[0], data.Series[bundle[0]].Values)),
-        Moved(new C.YValues(), source.Values(bundle[1], data.Series[bundle[1]].Values)),
-        Moved(new C.BubbleSize(), source.Values(bundle[2], data.Series[bundle[2]].Values)),
+        bundle[0] < 0 ? _across.Of(source, data, Moved) : Moved(new C.XValues(), source.Values(bundle[0], data.Series[bundle[0]])),
+        Moved(new C.YValues(), source.Values(bundle[1], data.Series[bundle[1]])),
+        Moved(new C.BubbleSize(), source.Values(bundle[2], data.Series[bundle[2]])),
     ];
 
     private readonly XyChartLanes _lanes = new();
@@ -503,7 +512,7 @@ internal sealed class CombinationFamily(IReadOnlyList<ChartFamily> groups) : Cha
             .Where(pair => pair.Type is not null)
             .ToList();
         if (typed.Select(pair => pair.Type).Distinct().Count() < 2) return null;
-        if (plot.ChildElements.OfType<OpenXmlCompositeElement>().Any(group => group.LocalName.EndsWith("Chart", StringComparison.Ordinal) && typed.All(pair => pair.Group != group))) return null;
+        if (typed.All(pair => pair.Type is ChartType.Scatter or ChartType.ScatterWithLines)) return null;
         var series = typed
             .SelectMany(pair => pair.Group.ChildElements.OfType<OpenXmlCompositeElement>().Where(child => child.LocalName == "ser").Select(child => (Series: child, Type: pair.Type!.Value)))
             .OrderBy(pair => pair.Series.GetFirstChild<C.Order>()?.Val?.Value ?? uint.MaxValue)
@@ -532,10 +541,10 @@ internal sealed class ChartFamilies
 
     public ChartFamilies()
     {
-        ChartFamily line = new LineFamily(), area = new AreaFamily(), bar = new BarFamily();
+        ChartFamily line = new LineFamily(), area = new AreaFamily(), bar = new BarFamily(), scatter = new ScatterFamily();
         _families =
         [
-            new CombinationFamily([bar, line, area]), new PieFamily(), new OfPieFamily(), new DoughnutFamily(), new ScatterFamily(), new BubbleFamily(), new StockFamily(), new RadarFamily(),
+            new CombinationFamily([bar, line, area, scatter]), new PieFamily(), new OfPieFamily(), new DoughnutFamily(), scatter, new BubbleFamily(), new StockFamily(), new RadarFamily(),
             line, area, bar, new SurfaceFamily(),
         ];
     }

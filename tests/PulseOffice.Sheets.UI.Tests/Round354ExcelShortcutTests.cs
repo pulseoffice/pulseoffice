@@ -21,7 +21,7 @@ public sealed class Round354ExcelShortcutTests
             Fake<IDialogService>(), new DataDialogs.LedgerDialogKit(Texts, Fake<PulseOffice.UI.Icons.IIconCatalog>(), new PulseOffice.UI.Controls.Dialogs.HelpTextSplitter()),
             Fake<DataDialogs.IPasteSketcher>()).GetCommands();
         var functions = new LedgerFunctionCommands(new ActiveSheetContext(), Fake<Engine.Evaluation.Functions.IFunctionRegistry>(), Fake<IDialogService>(), Texts,
-            Fake<IFormulaLocalization>(), Fake<IFunctionCategoryLooks>(), Fake<PulseOffice.UI.Icons.IIconCatalog>(), Fake<Engine.Operations.ISheetAutoSum>()).GetCommands();
+            Fake<IFormulaLocalization>(), Fake<IFunctionCategoryLooks>(), Fake<PulseOffice.UI.Icons.IIconCatalog>(), Fake<Engine.Operations.ISheetAutoSum>(), Fake<IStatusBarService>()).GetCommands();
         var tools = new LedgerSheetToolsCommands(new ActiveSheetContext(), new Engine.Operations.SheetOutline(), new Engine.Operations.SheetSnapshots(),
             Fake<PulseOffice.UI.Controls.Popovers.IPopoverService>(), Fake<IStatusBarService>(), Texts).GetDialogCommands();
 

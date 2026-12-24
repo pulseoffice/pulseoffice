@@ -16,6 +16,11 @@ public sealed class LedgerPanelCommands(
             panel.Show("styles");
             return Task.CompletedTask;
         }),
+        Command("ledger.review.panel", "view/panels", _ =>
+        {
+            panel.Show("review");
+            return Task.CompletedTask;
+        }) with { Surface = CommandSurface.Common },
     ];
 
     private CommandDefinition Command(string id, string path, Func<CancellationToken, Task> run) => Prototype(id) with

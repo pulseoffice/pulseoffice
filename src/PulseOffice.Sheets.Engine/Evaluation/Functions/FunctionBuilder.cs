@@ -69,6 +69,7 @@ public sealed class FunctionBuilder(string category)
             MinArguments = minimumArguments,
             MaxArguments = maximumArguments,
             Category = category,
+            IsScalarPosition = isScalarPosition,
             Implementation = (arguments, context) =>
             {
                 var state = prepare(new ArgumentReader(arguments, context, _coercion));
@@ -117,6 +118,7 @@ public sealed class FunctionBuilder(string category)
             MinArguments = minimumArguments,
             MaxArguments = maximumArguments,
             Category = category,
+            IsScalarPosition = isScalarPosition,
             Implementation = (arguments, context) => _lifting.Apply(arguments, context, isScalarPosition,
                 element => Bounded(EvalValue.Scalar(body(new ArgumentReader(element, context, _coercion))))),
         });

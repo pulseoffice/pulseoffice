@@ -27,6 +27,8 @@ public sealed class OdfGraphicStyleInheritance
         foreach (var level in Enumerable.Reverse(chain))
         {
             if (level.Element(Namespaces.Style + "graphic-properties") is not { } properties) continue;
+            if (properties.Attribute(Namespaces.Draw + "fill-color") is not null) merged.Elements(OdfComplexColours.Fill).Remove();
+            if (properties.Attribute(Namespaces.Svg + "stroke-color") is not null) merged.Elements(OdfComplexColours.Stroke).Remove();
             foreach (var attribute in properties.Attributes()) merged.SetAttributeValue(attribute.Name, attribute.Value);
             foreach (var child in properties.Elements())
             {

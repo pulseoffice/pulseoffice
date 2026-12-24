@@ -161,7 +161,9 @@ public readonly record struct ContourPoint(double X, double Y);
 
 public sealed record ObjectContour(IReadOnlyList<ContourPoint> Points)
 {
-    public bool Equals(ObjectContour? other) => other is not null && Points.SequenceEqual(other.Points);
+    public bool Edited { get; init; } = true;
+
+    public bool Equals(ObjectContour? other) => other is not null && Edited == other.Edited && Points.SequenceEqual(other.Points);
 
     public override int GetHashCode() => Points.Aggregate(Points.Count, (hash, point) => HashCode.Combine(hash, point));
 }
@@ -217,6 +219,8 @@ public sealed class AnchoredObject(string id, ObjectAnchor anchor, AnchoredConte
 
     public bool WrapContour { get; set; }
 
+    public bool WrapInsideContour { get; set; }
+
     public ObjectContour? Contour { get; set; }
 
     public bool WrapFirstParagraph { get; set; }
@@ -246,6 +250,7 @@ public sealed class AnchoredObject(string id, ObjectAnchor anchor, AnchoredConte
         LayoutInCell = source.LayoutInCell;
         AllowOverlap = source.AllowOverlap;
         WrapContour = source.WrapContour;
+        WrapInsideContour = source.WrapInsideContour;
         Contour = source.Contour;
         WrapFirstParagraph = source.WrapFirstParagraph;
         FlipHorizontal = source.FlipHorizontal;
@@ -257,7 +262,7 @@ public sealed class AnchoredObject(string id, ObjectAnchor anchor, AnchoredConte
     public bool SameState(AnchoredObject other) =>
         Anchor == other.Anchor && Size == other.Size && Placement == other.Placement && Wrap == other.Wrap && WrapSpacing == other.WrapSpacing
         && StyleName == other.StyleName && Name == other.Name && ZOrder == other.ZOrder && RotationDegrees.Equals(other.RotationDegrees)
-        && InBackground == other.InBackground && LayoutInCell == other.LayoutInCell && AllowOverlap == other.AllowOverlap && WrapContour == other.WrapContour && Equals(Contour, other.Contour)
+        && InBackground == other.InBackground && LayoutInCell == other.LayoutInCell && AllowOverlap == other.AllowOverlap && WrapContour == other.WrapContour && WrapInsideContour == other.WrapInsideContour && Equals(Contour, other.Contour)
         && WrapFirstParagraph == other.WrapFirstParagraph && FlipHorizontal == other.FlipHorizontal && FlipVertical == other.FlipVertical && Hyperlink == other.Hyperlink
         && HyperlinkTip == other.HyperlinkTip;
 
@@ -274,6 +279,7 @@ public sealed class AnchoredObject(string id, ObjectAnchor anchor, AnchoredConte
         LayoutInCell = LayoutInCell,
         AllowOverlap = AllowOverlap,
         WrapContour = WrapContour,
+        WrapInsideContour = WrapInsideContour,
         Contour = Contour,
         WrapFirstParagraph = WrapFirstParagraph,
         FlipHorizontal = FlipHorizontal,

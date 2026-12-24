@@ -18,6 +18,7 @@ public static class TextInterchangeServiceCollectionExtensions
         services.TryAddSingleton<ImageHeader>();
         services.TryAddSingleton<ICodePages, CodePages>();
         services.TryAddSingleton<ITextEncodingFit, TextEncodingFit>();
+        services.TryAddSingleton<ILineEndings, LineEndings>();
         services.TryAddSingleton<ITextEncodingDetector, TextEncodingDetector>();
         services.TryAddSingleton<IParagraphSemantics, ParagraphSemantics>();
         services.TryAddSingleton<IHtmlTokenizer, HtmlTokenizer>();

@@ -16,20 +16,16 @@ public sealed class CalculationEngine
     private readonly Evaluation.Functions.ValueCoercion _coercion = new();
 
     private readonly Workbook _workbook;
-    private readonly PulseOffice.Foundation.Identity.IUserIdentity _identity;
+    private readonly RecordedEdits _edits;
     private readonly IFunctionRegistry _functions;
     private readonly Evaluator _evaluator;
     private readonly DependencyGraph _graph = new();
     private readonly Dictionary<SheetCell, FormulaNode> _formulas = [];
-    private readonly IFormulaFormatInference _formats;
-    private readonly IFormatHints _hints;
+    private readonly InferredFormats _inferred;
 
     private static readonly IFormatHints DefaultHints = new FormatHints(new FormatKindClassifier());
     private readonly Dictionary<SheetCell, CellValue> _values = [];
     private readonly HashSet<SheetCell> _circular = [];
-
-
-
 
     private readonly Dictionary<SheetCell, string> _requestedStyles = [];
 
@@ -75,18 +71,17 @@ public sealed class CalculationEngine
         PulseOffice.Foundation.Identity.IUserIdentity identity)
     {
         ArgumentNullException.ThrowIfNull(identity);
-        _identity = identity;
         ArgumentNullException.ThrowIfNull(hints);
         ArgumentNullException.ThrowIfNull(formats);
-        _hints = hints;
-        _formats = formats;
         ArgumentNullException.ThrowIfNull(workbook);
         ArgumentNullException.ThrowIfNull(functions);
         ArgumentNullException.ThrowIfNull(evaluator);
 
         _workbook = workbook;
+        _edits = new RecordedEdits(workbook, identity);
         _functions = functions;
         _evaluator = evaluator;
+        _inferred = new InferredFormats(this, _formulas, _graph, cell => new FormatLookup(this, cell, evaluator, _coercion, hints), formats);
         _spills = new SpillArea(workbook, _values, _coercion);
         _aggregates = new WholeColumnAggregates(evaluator, ResolveSheet);
         _dependencies = new FormulaDependencies(this, evaluator.Names, _tables);
@@ -94,6 +89,7 @@ public sealed class CalculationEngine
         _columns.Reset(workbook);
         _workbook.DatabaseRanges.Changed += OnTablesChanged;
         _workbook.CellContentChanged += OnExternalChange;
+        _workbook.CellStyleChanged += OnStyleChanged;
         _workbook.BulkChangeStarted += () => _batchDepth++;
         _workbook.BulkChangeEnded += EndBatch;
         _workbook.SheetCleared += OnSheetCleared;
@@ -210,18 +206,32 @@ public sealed class CalculationEngine
             return;
         }
 
+        Register(cell, content.Formula!);
+    }
+
+    private void Register(SheetCell cell, string formula)
+    {
         try
         {
-            var ast = _parser.Parse(content.Formula!);
+            var ast = _parser.Parse(formula);
             _formulas[cell] = ast;
             RegisterDependencies(cell, ast);
         }
         catch (FormulaSyntaxException)
         {
-            _formulas.Remove(cell);
-            _graph.ClearPrecedents(cell);
-            _values[cell] = CellValue.FromError(CellError.Name);
+            MarkUnreadable(cell);
         }
+    }
+
+    private void MarkUnreadable(SheetCell cell)
+    {
+        _formulas.Remove(cell);
+        _graph.ClearPrecedents(cell);
+        _values[cell] = CellValue.FromError(CellError.Name);
+        if (SheetAt(cell.SheetIndex) is not { } sheet) return;
+        var content = sheet[cell.Address];
+        if (content.Value.Equals(_values[cell]) && content.InferredFormatId == 0) return;
+        sheet[cell.Address] = content with { Value = _values[cell], InferredFormatId = 0 };
     }
 
     public DependencyGraph Graph => _graph;
@@ -437,49 +447,18 @@ public sealed class CalculationEngine
         return sheet is null ? CellValue.Empty : sheet[cell.Address].Value;
     }
 
-    private void Track(SheetCell cell, Cell previous, CellValue after, string? formulaAfter)
-    {
-        if (!_workbook.Changes.IsRecording) return;
-
-        if (previous.Value.Equals(after) && previous.Formula == formulaAfter) return;
-
-        _workbook.Changes.Record(new TrackedChange
-        {
-            Id = Guid.NewGuid().ToString("N"),
-            SheetIndex = cell.SheetIndex,
-            Address = cell.Address,
-            Before = previous.Value,
-            After = after,
-            FormulaBefore = previous.Formula,
-            FormulaAfter = formulaAfter,
-            Author = _identity.Name,
-        });
-    }
-
     public void SetFormula(SheetCell cell, string formula) => Writing(() => SetFormulaCore(cell, formula));
 
     private void SetFormulaCore(SheetCell cell, string formula)
     {
         var sheet = SheetAt(cell.SheetIndex) ?? throw new ArgumentOutOfRangeException(nameof(cell));
 
-        Track(cell, sheet[cell.Address], sheet[cell.Address].Value, formula);
+        _edits.Track(cell, sheet[cell.Address], sheet[cell.Address].Value, formula);
 
         var owner = _spills.Claim(cell);
         sheet.SetFormula(cell.Address, formula);
 
-        try
-        {
-            var ast = _parser.Parse(formula);
-            _formulas[cell] = ast;
-            RegisterDependencies(cell, ast);
-        }
-        catch (FormulaSyntaxException)
-        {
-            _formulas.Remove(cell);
-            _graph.ClearPrecedents(cell);
-            _values[cell] = CellValue.FromError(CellError.Name);
-        }
-
+        Register(cell, formula);
         RecalculateFrom(owner is { } anchor ? [cell, anchor] : [cell]);
     }
 
@@ -493,19 +472,7 @@ public sealed class CalculationEngine
 
         sheet.SetArrayFormula(area, formula);
 
-        try
-        {
-            var ast = _parser.Parse(formula);
-            _formulas[anchor] = ast;
-            RegisterDependencies(anchor, ast);
-        }
-        catch (FormulaSyntaxException)
-        {
-            _formulas.Remove(anchor);
-            _graph.ClearPrecedents(anchor);
-            _values[anchor] = CellValue.FromError(CellError.Name);
-        }
-
+        Register(anchor, formula);
         RecalculateFrom([anchor]);
     }
 
@@ -515,7 +482,7 @@ public sealed class CalculationEngine
     {
         var sheet = SheetAt(cell.SheetIndex) ?? throw new ArgumentOutOfRangeException(nameof(cell));
 
-        Track(cell, sheet[cell.Address], value, null);
+        _edits.Track(cell, sheet[cell.Address], value, null);
 
         var owner = _spills.Claim(cell);
         sheet.SetValue(cell.Address, value);
@@ -542,7 +509,7 @@ public sealed class CalculationEngine
             foreach (var member in members)
             {
                 var previous = sheet[member.Address];
-                Track(member, previous, CellValue.Empty, null);
+                _edits.Track(member, previous, CellValue.Empty, null);
                 sheet[member.Address] = previous with { Value = CellValue.Empty, Formula = null, ArrayFormulaRange = null, IsArrayAnchor = false, ImplicitIntersection = false };
                 _formulas.Remove(member);
                 _aggregates.Forget(member);
@@ -595,13 +562,22 @@ public sealed class CalculationEngine
 
     public void RecalculateAll() => RecalculateAllObserving(CancellationToken.None);
 
-    public void RecalculateAllObserving(CancellationToken ct)
+    public void RecalculateAllObserving(CancellationToken ct) => Observing(ct, RecalculateAllCore);
+
+    public void AdoptStoredValues(CancellationToken ct) => Observing(ct, AdoptStoredValuesCore);
+
+    public void RecalculateBeforeSave()
+    {
+        if (HasPendingCalculation && _workbook.Calculation is { ManualCalculation: true, CalculatesBeforeSave: true }) RecalculateAll();
+    }
+
+    private void Observing(CancellationToken ct, Action calculate)
     {
         _writing++;
         _cancellation = ct;
         try
         {
-            RecalculateAllCore();
+            calculate();
         }
         finally
         {
@@ -615,12 +591,27 @@ public sealed class CalculationEngine
 
     private void RecalculateAllCore()
     {
+        _spills.Reset();
+        RegisterFormulas();
+        Recalculate(_formulas.Keys.ToHashSet());
+        _spills.ClearStale();
+    }
+
+    private void AdoptStoredValuesCore()
+    {
+        _spills.Adopt();
+        RegisterFormulas();
+        Recalculate(_formulas.Keys.Where(cell => SheetAt(cell.SheetIndex)![cell.Address].Value.IsEmpty).ToHashSet());
+        _inferred.Infer(_formulas.Keys);
+    }
+
+    private void RegisterFormulas()
+    {
         HasPendingCalculation = false;
 
         _values.Clear();
         _circular.Clear();
         _graph.Clear();
-        _spills.Reset();
 
         _formulas.Clear();
         _aggregates.Clear();
@@ -628,28 +619,21 @@ public sealed class CalculationEngine
         _visibilitySensitive.Clear();
         _tableReaders.Clear();
         _columns.Reset(_workbook);
+        var written = new List<(SheetCell Cell, string Formula)>();
         for (var s = 0; s < _workbook.Sheets.Count; s++)
         {
             foreach (var (address, cell) in _workbook.Sheets[s].NonEmptyCells())
             {
                 if (!cell.HasFormula) continue;
-                _cancellation.ThrowIfCancellationRequested();
-                var target = new SheetCell(s, address);
-                try
-                {
-                    var ast = _parser.Parse(cell.Formula!);
-                    _formulas[target] = ast;
-                    RegisterDependencies(target, ast);
-                }
-                catch (FormulaSyntaxException)
-                {
-                    _values[target] = CellValue.FromError(CellError.Name);
-                }
+                written.Add((new SheetCell(s, address), cell.Formula!));
             }
         }
 
-        Recalculate(_formulas.Keys.ToHashSet());
-        _spills.ClearStale();
+        foreach (var (cell, formula) in written)
+        {
+            _cancellation.ThrowIfCancellationRequested();
+            Register(cell, formula);
+        }
     }
 
     public void RecalculateFrom(IEnumerable<SheetCell> changed) => Writing(() => RecalculateFromCore(changed));
@@ -667,10 +651,32 @@ public sealed class CalculationEngine
     private void EndBatch()
     {
         _batchDepth--;
-        if (_batchDepth > 0 || _batched.Count == 0) return;
-        var changed = _batched.Distinct().ToList();
-        _batched.Clear();
-        RecalculateFrom(changed);
+        if (_batchDepth > 0) return;
+        if (_batched.Count > 0)
+        {
+            var changed = _batched.Distinct().ToList();
+            _batched.Clear();
+            RecalculateFrom(changed);
+        }
+        FollowRestyled();
+    }
+
+    private void OnStyleChanged(Worksheet sheet, CellAddress address, int previous)
+    {
+        if (_writing == 0 && _inferred.Note(sheet, address, previous) && _batchDepth == 0) FollowRestyled();
+    }
+
+    private void FollowRestyled()
+    {
+        _writing++;
+        try
+        {
+            _inferred.Follow();
+        }
+        finally
+        {
+            _writing--;
+        }
     }
 
     private void RecalculateFromCore(IEnumerable<SheetCell> changed)
@@ -750,10 +756,7 @@ public sealed class CalculationEngine
     {
         var sheet = SheetAt(cell.SheetIndex);
         if (sheet is null) return;
-        var inferred = _workbook.Calculation.InfersFormulaFormats && _formulas.TryGetValue(cell, out var ast)
-            ? _formats.Infer(ast, new FormatLookup(this, cell, _evaluator, _coercion, _hints))
-            : 0;
-        sheet[cell.Address] = sheet[cell.Address] with { Value = value, InferredFormatId = inferred };
+        sheet[cell.Address] = sheet[cell.Address] with { Value = value, InferredFormatId = _inferred.Of(cell) };
     }
 
     private void RegisterDependencies(SheetCell cell, FormulaNode ast)

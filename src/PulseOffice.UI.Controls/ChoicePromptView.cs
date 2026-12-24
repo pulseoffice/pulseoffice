@@ -45,7 +45,7 @@ public sealed class ChoicePromptView : UserControl, IDialogContent, IDialogFoote
             var result = choice.Result;
             if (choice.IsCancel)
             {
-                footer.WithCancel(choice.Label, () => Completed?.Invoke(this, result));
+                footer.WithCancel(choice.Label, () => Completed?.Invoke(this, result), choice.IsDefault);
                 footerUsed = true;
             }
             else if (!asCards)

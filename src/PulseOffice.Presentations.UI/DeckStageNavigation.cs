@@ -16,13 +16,35 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
-internal sealed class DeckStageNavigation(DeckViewState state, IDeckViewHost host, PulseOffice.UI.Controls.Zoom.IZoomLadder zoomLadder)
+internal sealed class DeckStageNavigation
 {
-    private readonly DeckViewState _state = state;
-    private readonly IDeckViewHost _host = host;
-    private readonly SlideView _canvas = state.Canvas;
-    private readonly DeckViewOptions _options = state.Options;
-    private readonly PulseOffice.UI.Controls.Zoom.IZoomLadder _zoomLadder = zoomLadder;
+    private readonly DeckViewState _state;
+    private readonly IDeckViewHost _host;
+    private readonly SlideView _canvas;
+    private readonly DeckViewOptions _options;
+    private readonly PulseOffice.UI.Controls.Zoom.IZoomLadder _zoomLadder;
+    private bool _zoomPending;
+
+    public DeckStageNavigation(DeckViewState state, IDeckViewHost host, PulseOffice.UI.Controls.Zoom.IZoomLadder zoomLadder)
+    {
+        _state = state;
+        _host = host;
+        _canvas = state.Canvas;
+        _options = state.Options;
+        _zoomLadder = zoomLadder;
+        _canvas.EffectiveZoomChanged += (_, _) => AnnounceZoom();
+    }
+
+    private void AnnounceZoom()
+    {
+        if (_zoomPending) return;
+        _zoomPending = true;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            _zoomPending = false;
+            if (TopLevel.GetTopLevel(_canvas) is not null) _host.Reannounce();
+        }, Avalonia.Threading.DispatcherPriority.Background);
+    }
 
     public ScrollViewer? Scroll
     {

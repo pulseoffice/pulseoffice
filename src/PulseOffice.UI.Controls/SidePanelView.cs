@@ -139,6 +139,7 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
     {
         Avalonia.Automation.AutomationProperties.SetName(_close, _texts["titlebar.close"]);
         _grip.Rename(_texts["panel.resize"]);
+        _tabs.ListName = _texts["a11y.sections"];
         if (IsVisible && _current is { } current) Show(current);
         else RebuildTabs();
     }

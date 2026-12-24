@@ -88,6 +88,8 @@ public sealed class SheetClipboard(PulseOffice.Sheets.Formatting.ISpreadsheetLoc
 
     private readonly FormulaTranslator _translator = new();
 
+    private readonly CellDisclosure _disclosure = new();
+
     private readonly ValidationAnchoring _validationAnchoring = new();
 
     private readonly ValidationPlacement _validationPlacement = new();
@@ -110,7 +112,7 @@ public sealed class SheetClipboard(PulseOffice.Sheets.Formatting.ISpreadsheetLoc
 
         foreach (var address in Occupied(sheet, range).Cells())
         {
-            var own = sheet[address];
+            var own = _disclosure.Disclosed(sheet, address);
             var styleId = sheet.StyleIdAt(address);
             var cell = own with { StyleId = styleId, ExplicitStyle = true };
 

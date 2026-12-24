@@ -74,9 +74,9 @@ public sealed class DialogFooter : UserControl
         }
     }
 
-    public DialogFooter WithCancel(string label, Action run)
+    public DialogFooter WithCancel(string label, Action run, bool isDefault = false)
     {
-        _left.Children.Add(Build(label, run, primary: false, cancel: true));
+        _left.Children.Add(Build(label, run, primary: isDefault, cancel: true));
 
         return this;
     }

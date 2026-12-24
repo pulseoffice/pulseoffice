@@ -17,13 +17,14 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
     private readonly List<AreaBox> _columnAreas = [];
     private readonly List<DecorationBox> _decorations = [];
     private readonly FootnoteFlow _footnotes;
-    private readonly TableFlow _tableFlow;
+    private TableFlow _tableFlow;
     private readonly ObjectFlow _anchored;
     private readonly Stack<ColumnLayout> _sections = new();
     private readonly List<(ParagraphEntry Entry, LineBox Line, double Left, double Width)> _decorated = [];
     private PageGeometry _geometry = null!;
     private PageStart _start;
     private (string Style, int? Restart)? _deferred;
+    private (string Style, int? Restart)? _deferredAtStart;
     private ColumnLayout _region = ColumnLayout.Single;
     private double _regionTop;
     private double _balanceLimit = double.PositiveInfinity;
@@ -42,21 +43,28 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
     {
         _owner = owner;
         _request = request;
-        _footnotes = new FootnoteFlow(this, request, owner.Stories, owner.Options);
-        _anchored = new ObjectFlow(this, request, owner.Objects, owner.Stories, owner.Outlines);
+        _footnotes = new FootnoteFlow(this, request, owner.Stories, owner.Boxes, owner.Options);
+        _anchored = new ObjectFlow(this, request, owner.Objects, owner.Obstacles, owner.Boxes);
+        _anchored.Resume(request.Resume.Held.Items);
         _pages = [.. request.Prefix];
         var resume = request.Resume;
         _tableFlow = new TableFlow(this, owner.Tables, resume);
         _flowIndex = resume.FlowIndex;
         _line = resume.Line;
         _offset = resume.Offset;
-        for (var i = 0; i < Math.Min(_flowIndex, request.Flow.Count); i++)
-        {
-            if (request.Flow[i] is SectionStartItem start) _sections.Push(start.Columns);
-            else if (request.Flow[i] is SectionEndItem && _sections.Count > 0) _sections.Pop();
-        }
+        EnterSections();
         _start = resume;
         Open(resume.Style, resume.Pending.Items);
+    }
+
+    private void EnterSections()
+    {
+        _sections.Clear();
+        for (var i = 0; i < Math.Min(_flowIndex, _request.Flow.Count); i++)
+        {
+            if (_request.Flow[i] is SectionStartItem start) _sections.Push(start.Columns);
+            else if (_request.Flow[i] is SectionEndItem && _sections.Count > 0) _sections.Pop();
+        }
     }
 
     internal FootnoteFlow Footnotes => _footnotes;
@@ -95,7 +103,7 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
 
     internal double ColumnLeft => _region.Left(_geometry.Body.X, _geometry.Body.Width, _column);
 
-    private double PageBottom => _geometry.Body.Bottom - _footnotes.PageHeight - (PerColumn ? _footnotes.ColumnHeight(_column) : 0);
+    internal double PageBottom => _geometry.Body.Bottom - _footnotes.PageHeight - (PerColumn ? _footnotes.ColumnHeight(_column) : 0);
 
     internal bool PerColumn => _region.Count > 1 && (_sections.Count == 0 || !_region.Balanced);
 
@@ -199,8 +207,7 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
         if (fit < total && _footnotes.PartialFits(lines[fit], counted, remaining - used - notes)) fit++;
         if (fit == total)
         {
-            Place(entry, lines, total, gap, candidates);
-            Finish(entry);
+            if (Place(entry, lines, total, gap, candidates)) Finish(entry);
             return true;
         }
         var full = entry.Lines(width);
@@ -225,7 +232,7 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
             }
             take = Math.Max(1, fit);
         }
-        Place(entry, lines, take, gap, candidates);
+        if (!Place(entry, lines, take, gap, candidates)) return true;
         if (take >= total)
         {
             Finish(entry);
@@ -322,7 +329,7 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
                 y = Math.Max(below, y + 1);
                 continue;
             }
-            var pieces = Pieces(entry, all, left, width, y, probe.Height, segments, offset, index);
+            var pieces = _owner.Rows.Pieces(entry, new WrapBand(all, left, width), y, probe.Height, segments, offset, index);
             if (pieces.Count == 0)
             {
                 y += probe.Height;
@@ -371,7 +378,7 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
                 }
                 continue;
             }
-            var pieces = Pieces(entry, all.Select(obstacle => obstacle.Shape).ToList(), left, width, _y, probe.Height, segments, _offset, _line);
+            var pieces = _owner.Rows.Pieces(entry, new WrapBand([.. all.Select(obstacle => obstacle.Shape)], left, width), _y, probe.Height, segments, _offset, _line);
             if (pieces.Count == 0)
             {
                 _y += probe.Height;
@@ -390,13 +397,13 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
                 Interrupt(entry, rows, startedHere, wasEmpty || candidates.Count > 0);
                 return;
             }
+            if (!firstPlaced && _line == 0 && !Commit(candidates, _y)) return;
             rows.Add(new DynamicRow(pieces.Count, _y, _line, _offset));
             foreach (var (line, offset) in pieces)
             {
-                var box = new LineBox(line, left + offset, _y) { Story = entry.Story, StoryId = entry.StoryId };
+                var box = new LineBox(line, left + offset, _y) { Story = entry.Story, StoryId = entry.StoryId, ColumnLeft = left, ColumnWidth = width };
                 AddLine(entry, box, left, width);
             }
-            if (!firstPlaced && _line == 0) _anchored.Commit((ParagraphEntry)_request.Flow[_flowIndex], candidates);
             firstPlaced = true;
             _y += height;
             _line = index;
@@ -408,39 +415,6 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
                 return;
             }
         }
-    }
-
-    private const int RowPasses = 3;
-
-    private List<(ComposedLine Line, double Left)> Pieces(ParagraphEntry entry, IReadOnlyList<WrapObstacle> obstacles, double left, double width, double y, double probeHeight, IReadOnlyList<WrapSegment> segments, int start, int index)
-    {
-        var height = probeHeight;
-        var pieces = Compose(entry, width, segments, start, index);
-        for (var pass = 0; pass < RowPasses && pieces.Count > 0; pass++)
-        {
-            var tallest = pieces.Max(piece => piece.Line.Height);
-            if (tallest <= height + Epsilon) break;
-            height = tallest;
-            segments = _owner.Wrap.Free(obstacles, left, width, y, height);
-            pieces = segments.Count == 0 ? [] : Compose(entry, width, segments, start, index);
-        }
-        return pieces;
-    }
-
-    private List<(ComposedLine Line, double Left)> Compose(ParagraphEntry entry, double width, IReadOnlyList<WrapSegment> segments, int start, int index)
-    {
-        var pieces = new List<(ComposedLine Line, double Left)>();
-        for (var s = 0; s < segments.Count; s++)
-        {
-            var segment = segments[s];
-            var line = entry.LineIn(width, segment.Left, segment.Right, start, index);
-            if (line.Broken && segments.Count > 1 && (s < segments.Count - 1 || pieces.Count > 0)) continue;
-            index++;
-            pieces.Add((line, segment.Left));
-            start = line.Next;
-            if (line.IsLast || line.Forced || start >= entry.Shaped.Text.Length) break;
-        }
-        return pieces;
     }
 
     private void Interrupt(ParagraphEntry entry, List<DynamicRow> rows, bool startedHere, bool anchored)
@@ -533,30 +507,56 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
 
     private double Height(IEnumerable<ComposedLine> lines) => lines.Sum(line => line.Height);
 
-    private void Place(ParagraphEntry entry, IReadOnlyList<ComposedLine> lines, int count, double gap, IReadOnlyList<Obstacle> candidates)
+    private bool Commit(IReadOnlyList<Obstacle> candidates, double top)
+    {
+        if (_anchored.Commit((ParagraphEntry)_request.Flow[_flowIndex], candidates, top)) return true;
+        RestartPage();
+        return false;
+    }
+
+    private void RestartPage()
+    {
+        _lines.Clear();
+        _tables.Clear();
+        _columnAreas.Clear();
+        _decorations.Clear();
+        _decorated.Clear();
+        _anchored.Restart(_start.Held.Items);
+        _footnotes.Withdraw();
+        _deferred = _deferredAtStart;
+        _flowIndex = _start.FlowIndex;
+        _line = _start.Line;
+        _offset = _start.Offset;
+        EnterSections();
+        _tableFlow = new TableFlow(this, _owner.Tables, _start);
+        Open(_start.Style, _start.Pending.Items);
+    }
+
+    private bool Place(ParagraphEntry entry, IReadOnlyList<ComposedLine> lines, int count, double gap, IReadOnlyList<Obstacle> candidates)
     {
         _y += gap;
         var left = ColumnLeft;
         var width = ColumnWidth;
-        if (_line == 0 && _offset == 0) _anchored.Commit((ParagraphEntry)_request.Flow[_flowIndex], candidates);
+        if (_line == 0 && _offset == 0 && !Commit(candidates, _y)) return false;
         for (var i = 0; i < count && i < lines.Count; i++)
         {
             var line = lines[i];
-            var box = new LineBox(line, left, _y) { Story = entry.Story, StoryId = entry.StoryId };
+            var box = new LineBox(line, left, _y) { Story = entry.Story, StoryId = entry.StoryId, ColumnLeft = left, ColumnWidth = width };
             _y += line.Height;
             AddLine(entry, box, left, width);
             foreach (var note in line.Notes) _footnotes.Reserve(note, _y);
         }
         _columnEmpty = false;
+        return true;
     }
 
-    internal void PlaceInlineObjects(LineBox box, TurnedBox? turn) => _anchored.Inline(box, turn);
+    internal void PlaceObjects(IReadOnlyList<LayoutBox> content) => _anchored.Place(content);
 
     private void AddLine(ParagraphEntry entry, LineBox box, double left, double width)
     {
         _lines.Add(box);
         if (entry.Decoration is not null) _decorated.Add((entry, box, left, width));
-        _anchored.Inline(box);
+        if (box.Line.Runs.Any(run => run.Kind == GlyphRunKind.Object)) _anchored.Place([box]);
     }
 
     internal void FinishTable()
@@ -718,7 +718,7 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
         _lines.Clear();
         _tables.Clear();
         _columnAreas.Clear();
-        _anchored.Clear();
+        _anchored.ClosePage();
         _decorations.Clear();
         _decorated.Clear();
         _footnotes.ClearPlaced();
@@ -746,6 +746,7 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
             Number = number,
             Offset = _offset,
             Pending = new ValueList<PendingNote>(pending),
+            Held = _anchored.Ahead is { Count: > 0 } ahead ? new ValueList<string>(ahead) : ValueList<string>.Empty,
         });
         var remainder = _request.Probe?.Remainder(_pages.Count, _start);
         if (remainder is not null)
@@ -754,6 +755,7 @@ internal sealed class PaginationRun : IFlowItemVisitor<bool>
             _converged = true;
             return;
         }
+        _deferredAtStart = _deferred;
         Open(next, pending);
     }
 }

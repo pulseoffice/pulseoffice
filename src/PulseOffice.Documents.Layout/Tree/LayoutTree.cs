@@ -217,6 +217,11 @@ public sealed record ComposedLine(
     public IEnumerable<string> Notes => Runs.Where(run => run.NoteId is not null).Select(run => run.NoteId!);
 }
 
+public sealed record AnchoredPlace(string ObjectId, LayoutRect? Area, double ParagraphHeight, double LineHeight)
+{
+    public AnchoredPlace Moved(double dx, double dy) => Area is { } area ? this with { Area = area.Offset(dx, dy) } : this;
+}
+
 public sealed class LineBox(ComposedLine line, double left, double top) : LayoutBox
 {
     public ComposedLine Line { get; } = line;
@@ -228,6 +233,12 @@ public sealed class LineBox(ComposedLine line, double left, double top) : Layout
     public StoryKind Story { get; init; }
 
     public string? StoryId { get; init; }
+
+    public double ColumnLeft { get; init; } = left;
+
+    public double ColumnWidth { get; init; } = line.Width;
+
+    public IReadOnlyList<AnchoredPlace> Anchored { get; init; } = [];
 
     public double Baseline => Top + Line.Ascent;
 
@@ -245,9 +256,25 @@ public sealed class LineBox(ComposedLine line, double left, double top) : Layout
 
     public override LayoutBox Moved(double dx, double dy) => MovedLine(dx, dy);
 
-    public LineBox MovedLine(double dx, double dy) => new(Line, Left + dx, Top + dy) { Story = Story, StoryId = StoryId };
+    public LineBox MovedLine(double dx, double dy) => new(Line, Left + dx, Top + dy)
+    {
+        Story = Story,
+        StoryId = StoryId,
+        ColumnLeft = ColumnLeft + dx,
+        ColumnWidth = ColumnWidth,
+        Anchored = Anchored.Count == 0 ? [] : [.. Anchored.Select(place => place.Moved(dx, dy))],
+    };
 
-    public LineBox InStory(StoryKind story, string? storyId) => new(Line, Left, Top) { Story = story, StoryId = storyId };
+    public LineBox InStory(StoryKind story, string? storyId, double columnLeft, double columnWidth) => new(Line, Left, Top)
+    {
+        Story = story,
+        StoryId = storyId,
+        ColumnLeft = columnLeft,
+        ColumnWidth = columnWidth,
+        Anchored = Anchored,
+    };
+
+    public LineBox Holding(IReadOnlyList<AnchoredPlace> anchored) => new(Line, Left, Top) { Story = Story, StoryId = StoryId, ColumnLeft = ColumnLeft, ColumnWidth = ColumnWidth, Anchored = anchored };
 }
 
 public sealed class DecorationBox(DecorationKind kind, LayoutRect bounds, uint? color, double strokeWidth) : LayoutBox
@@ -324,7 +351,7 @@ public sealed class ObjectBox(string objectId, LayoutRect bounds, ObjectLayer la
         visitor.LeaveObject(this);
     }
 
-    public override LayoutBox Moved(double dx, double dy) => new ObjectBox(ObjectId, Bounds.Offset(dx, dy), Layer) { Content = [.. Content.Select(child => child.Moved(dx, dy))], RotationDegrees = RotationDegrees, FlipHorizontal = FlipHorizontal, FlipVertical = FlipVertical, ZOrder = ZOrder };
+    public override LayoutBox Moved(double dx, double dy) => new ObjectBox(ObjectId, Bounds.Offset(dx, dy), Layer) { Content = [.. Content.Select(child => child.Moved(dx, dy))], RotationDegrees = RotationDegrees, FlipHorizontal = FlipHorizontal, FlipVertical = FlipVertical, ZOrder = ZOrder, FittedHeight = FittedHeight };
 }
 
 public sealed class AreaBox(AreaKind kind, LayoutRect bounds, IReadOnlyList<LayoutBox> content) : LayoutBox
@@ -335,17 +362,29 @@ public sealed class AreaBox(AreaKind kind, LayoutRect bounds, IReadOnlyList<Layo
 
     public IReadOnlyList<LayoutBox> Content { get; } = content;
 
+    public IReadOnlyList<ObjectBox> Objects { get; init; } = [];
+
     public IEnumerable<LineBox> Lines => Content.OfType<LineBox>().Concat(Content.OfType<TableBox>().SelectMany(table => table.Lines));
 
-    public override IReadOnlyList<LayoutBox> Children => Content;
+    public IEnumerable<LineBox> AllLines => Objects.Count == 0 ? Lines : Lines.Concat(Objects.SelectMany(item => item.Lines));
+
+    public override IReadOnlyList<LayoutBox> Children => Objects.Count == 0 ? Content :
+    [
+        .. Objects.Where(item => item.Layer == ObjectLayer.Behind).OrderBy(item => item.ZOrder),
+        .. Content,
+        .. Objects.Where(item => item.Layer != ObjectLayer.Behind).OrderBy(item => item.ZOrder),
+    ];
 
     public override void Accept(ILayoutVisitor visitor)
     {
         visitor.VisitArea(this);
-        foreach (var child in Content) child.Accept(visitor);
+        foreach (var child in Children) child.Accept(visitor);
     }
 
-    public override LayoutBox Moved(double dx, double dy) => new AreaBox(Kind, Bounds.Offset(dx, dy), [.. Content.Select(child => child.Moved(dx, dy))]);
+    public override LayoutBox Moved(double dx, double dy) => new AreaBox(Kind, Bounds.Offset(dx, dy), [.. Content.Select(child => child.Moved(dx, dy))])
+    {
+        Objects = [.. Objects.Select(item => (ObjectBox)item.Moved(dx, dy))],
+    };
 }
 
 public sealed class CellBox(string tableId, int row, int column, LayoutRect bounds, IReadOnlyList<LayoutBox> content) : LayoutBox
@@ -424,6 +463,8 @@ public sealed record PageStart(int FlowIndex, int Line, string Style)
     public ValueList<PendingNote> Pending { get; init; } = ValueList<PendingNote>.Empty;
 
     public ValueList<CarriedCell> Carried { get; init; } = ValueList<CarriedCell>.Empty;
+
+    public ValueList<string> Held { get; init; } = ValueList<string>.Empty;
 }
 
 public sealed record PageStories(AreaBox? Header, AreaBox? Footer)
@@ -477,6 +518,8 @@ public sealed class PageBox(int index, string styleName, double width, double he
 
     public IReadOnlyList<ObjectBox> Objects => Body.Objects;
 
+    public IEnumerable<ObjectBox> AllObjects => Objects.Concat(Header?.Objects ?? []).Concat(Footer?.Objects ?? []).Concat(Footnotes?.Objects ?? []);
+
     public IReadOnlyList<DecorationBox> Decorations => Body.Decorations;
 
     public AreaBox? Header => Stories.Header;
@@ -514,7 +557,7 @@ public sealed class PageBox(int index, string styleName, double width, double he
     }
 
     public IEnumerable<LineBox> AllLines =>
-        Lines.Concat(Header?.Lines ?? []).Concat(Footer?.Lines ?? []).Concat(Footnotes?.Lines ?? []).Concat(Objects.SelectMany(item => item.Lines));
+        Lines.Concat(Header?.AllLines ?? []).Concat(Footer?.AllLines ?? []).Concat(Footnotes?.AllLines ?? []).Concat(Objects.SelectMany(item => item.Lines));
 
     public override IReadOnlyList<LayoutBox> Children
     {
@@ -523,6 +566,7 @@ public sealed class PageBox(int index, string styleName, double width, double he
             var inTables = new HashSet<LineBox>(Tables.SelectMany(table => table.Lines));
             var children = new List<LayoutBox>(Backdrop);
             if (Header is not null) children.Add(Header);
+            if (Footer is not null) children.Add(Footer);
             children.AddRange(Columns);
             children.AddRange(Decorations);
             children.AddRange(Objects.Where(item => item.Layer == ObjectLayer.Behind).OrderBy(item => item.ZOrder));
@@ -530,7 +574,6 @@ public sealed class PageBox(int index, string styleName, double width, double he
             children.AddRange(Tables);
             children.AddRange(Objects.Where(item => item.Layer != ObjectLayer.Behind).OrderBy(item => item.ZOrder));
             if (Footnotes is not null) children.Add(Footnotes);
-            if (Footer is not null) children.Add(Footer);
             return children;
         }
     }

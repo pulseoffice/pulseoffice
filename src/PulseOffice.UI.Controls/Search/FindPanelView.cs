@@ -125,8 +125,11 @@ public sealed class FindPanelView : UserControl
             },
         }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
+        _query.TabIndex = 0;
+        _replacement.TabIndex = 1;
         Content = new PulseOffice.UI.Controls.Dialogs.DialogScroller(new StackPanel
         {
+            [KeyboardNavigation.TabNavigationProperty] = KeyboardNavigationMode.Local,
             Children =
             {
                 _query,

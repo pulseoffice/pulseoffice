@@ -85,7 +85,17 @@ internal static class ObjectsAndScriptingComposition
         services.AddSingleton<PulseOffice.UI.Controls.Prompts.IQrCodePrompt, PulseOffice.UI.Controls.Prompts.QrCodePrompt>();
         services.AddSingleton<PulseOffice.UI.Controls.Prompts.ITextConversionPrompt, PulseOffice.UI.Controls.Prompts.TextConversionPrompt>();
         services.AddSingleton<ISheetRedaction, SheetRedaction>();
+        services.TryAddSingleton<IRecoveryOwnership, ProcessRecoveryOwnership>();
+        services.AddSingleton<ISharingLockFile, SharingLockFile>();
+        services.AddSingleton<PulseOffice.Platform.IHiddenFiles, PulseOffice.Platform.HiddenFiles>();
+        services.AddSingleton<IOfficeOwnerNames, OfficeOwnerNames>();
+        services.AddSingleton<IOwnerFileFormat, OwnerFileFormat>();
+        services.AddSingleton<IOfficeOwnerFile, OfficeOwnerFile>();
         services.AddSingleton<IDocumentSharing, FileDocumentSharing>();
+        services.AddSingleton<ILockHolderTexts, LockHolderTexts>();
+        services.AddSingleton<IDocumentLocks, DocumentLocks>();
+        services.AddSingleton<IFileStamps, FileStamps>();
+        services.AddSingleton<ISaveConflictGuard, SaveConflictGuard>();
         services.AddSingleton<LedgerRedactionCommands>();
         services.AddSingleton<LedgerPanelCommands>();
         services.AddSingleton<Scripting.IScriptOutput, Scripting.ScriptOutput>();

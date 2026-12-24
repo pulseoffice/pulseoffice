@@ -8,6 +8,7 @@ public enum FileWriteBlock
 {
     None,
     NotWritable,
+    FolderNotWritable,
     InUse,
 }
 
@@ -18,38 +19,50 @@ public interface IFileWriteAccess
 
 public sealed class FileWriteAccess(IFileFailureClassifier failures) : IFileWriteAccess
 {
+    private readonly CanonicalPaths _canonical = new();
+
     public FileWriteBlock Blocker(string path)
     {
         try
         {
             if ((File.GetAttributes(path) & FileAttributes.ReadOnly) != 0) return FileWriteBlock.NotWritable;
             using var probe = new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
-            return FileWriteBlock.None;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return failures.Classify(ex) == FileFailureKind.InUse ? FileWriteBlock.InUse : FileWriteBlock.NotWritable;
         }
+
+        return FolderRefuses(path) ? FileWriteBlock.FolderNotWritable : FileWriteBlock.None;
+    }
+
+    private bool FolderRefuses(string path)
+    {
+        if (Path.GetDirectoryName(_canonical.Of(path)) is not { Length: > 0 } folder) return false;
+        try
+        {
+            using var probe = new FileStream(Path.Combine(folder, $".pulseoffice-{Guid.NewGuid():N}"), FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
+            return false;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return failures.Classify(ex) is FileFailureKind.AccessDenied or FileFailureKind.ReadOnlyVolume;
+        }
     }
 }
 
+public interface IReadOnlyOnOpen
+{
+    void Apply(OpenDocument document);
+}
+
 public sealed class ReadOnlyOnOpen(
-    IDocumentWorkspace workspace,
     IDocumentSharing sharing,
     IFileWriteAccess access,
     IStatusBarService status,
-    ITextCatalog texts)
+    ILockHolderTexts holders,
+    ITextCatalog texts) : IReadOnlyOnOpen
 {
-    private bool _started;
-
-    public void Start()
-    {
-        if (_started) return;
-        _started = true;
-
-        workspace.DocumentOpened += (_, document) => Apply(document);
-    }
-
     public void Apply(OpenDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -60,7 +73,7 @@ public sealed class ReadOnlyOnOpen(
         if (sharing.Holder(path) is { IsMine: false } holder)
         {
             document.IsReadOnly = true;
-            status.Report(texts.Format("status.open.heldByOther", name, holder.User, holder.Machine), NotificationSeverity.Warning);
+            status.Report(holders.OpenedReadOnly(name, holder), NotificationSeverity.Warning);
             return;
         }
 
@@ -68,6 +81,11 @@ public sealed class ReadOnlyOnOpen(
         if (blocker == FileWriteBlock.None) return;
 
         document.IsReadOnly = true;
-        status.Report(texts.Format(blocker == FileWriteBlock.InUse ? "status.open.inUseReadOnly" : "status.open.readOnlyFile", name), NotificationSeverity.Warning);
+        status.Report(texts.Format(blocker switch
+        {
+            FileWriteBlock.InUse => "status.open.inUseReadOnly",
+            FileWriteBlock.FolderNotWritable => "status.open.readOnlyFolder",
+            _ => "status.open.readOnlyFile",
+        }, name), NotificationSeverity.Warning);
     }
 }

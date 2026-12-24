@@ -3,6 +3,8 @@ namespace PulseOffice.Platform;
 public interface ITemporaryFiles
 {
     string NewFolder(string prefix);
+
+    bool Contains(string path) => false;
 }
 
 public sealed class TemporaryFiles : ITemporaryFiles, IDisposable
@@ -35,6 +37,12 @@ public sealed class TemporaryFiles : ITemporaryFiles, IDisposable
         var folder = Path.Combine(_session, $"{prefix}{Guid.NewGuid():N}");
         CreatePrivate(folder);
         return folder;
+    }
+
+    public bool Contains(string path)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        return path.StartsWith(_root + Path.DirectorySeparatorChar, StringComparison.Ordinal);
     }
 
     public void Dispose()

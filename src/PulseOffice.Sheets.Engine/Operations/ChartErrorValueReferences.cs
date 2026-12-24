@@ -25,9 +25,10 @@ public sealed class ChartErrorValueReferences : IChartErrorValueReferences
     {
         var bars = Map(format.ErrorBars, reference);
         var xBars = Map(format.XErrorBars, reference);
-        return ReferenceEquals(bars, format.ErrorBars) && ReferenceEquals(xBars, format.XErrorBars)
+        var labels = Map(format.LabelCells, reference);
+        return ReferenceEquals(bars, format.ErrorBars) && ReferenceEquals(xBars, format.XErrorBars) && ReferenceEquals(labels, format.LabelCells)
             ? format
-            : format with { ErrorBars = bars, XErrorBars = xBars };
+            : format with { ErrorBars = bars, XErrorBars = xBars, LabelCells = labels };
     }
 
     private ChartErrorBars? Map(ChartErrorBars? bars, Func<string, string> reference)
@@ -36,6 +37,13 @@ public sealed class ChartErrorValueReferences : IChartErrorValueReferences
         var plus = Map(bars.Plus, reference);
         var minus = Map(bars.Minus, reference);
         return ReferenceEquals(plus, bars.Plus) && ReferenceEquals(minus, bars.Minus) ? bars : bars with { Plus = plus, Minus = minus };
+    }
+
+    private ChartLabelCells? Map(ChartLabelCells? cells, Func<string, string> reference)
+    {
+        if (cells?.Reference is not { } text) return cells;
+        var rewritten = reference(text);
+        return string.Equals(rewritten, text, StringComparison.Ordinal) ? cells : cells with { Reference = rewritten };
     }
 
     private ChartErrorValues? Map(ChartErrorValues? values, Func<string, string> reference)

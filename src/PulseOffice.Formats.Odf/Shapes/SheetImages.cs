@@ -10,17 +10,28 @@ namespace PulseOffice.Formats.Odf;
 
 internal sealed class SheetImageVisitor(
     PlacedObject placed, List<(string Path, string MediaType, byte[] Content)> pictures,
-    OdfImageTypes types, VectorFallback vectors, OdfDrawUnits units, OdfDrawRotation rotation, OdfImageMirrors mirrors)
+    OdfImageTypes types, VectorFallback vectors, OdfDrawUnits units, OdfDrawRotation rotation, OdfImageMirrors mirrors, OdfShapeStyleMapper? fills = null)
     : DrawingObjectVisitor<XElement?>
 {
     public override XElement? VisitRaster(RasterImageObject raster)
     {
-        var frame = Frame(raster.LinkPath is { Length: > 0 } linked
+        var href = raster.LinkPath is { Length: > 0 } linked
             ? new PulseOffice.Formats.LinkedFiles().ToPackageHref(new PulseOffice.Formats.LinkedFiles().ToHref(linked))
-            : Store($".{types.Extension(raster.MediaType)}", raster.MediaType, raster.Data.ToArray()), 0, false, false);
-        if (mirrors.StyleFor(raster, placed.Size) is { } look) frame.SetAttributeValue(Namespaces.Draw + "style-name", look);
+            : Store($".{types.Extension(raster.MediaType)}", raster.MediaType, raster.Data.ToArray());
+        var frame = Frame(href, 0, false, false);
+        var clipped = fills is not null && raster.Clip != PulseOffice.Drawing.Shapes.ShapeKind.Rectangle && raster.LinkPath is not { Length: > 0 };
+        if (mirrors.StyleFor(raster, placed.Size, clipped ? properties => WriteFill(properties, raster, href) : null) is { } look) frame.SetAttributeValue(Namespaces.Draw + "style-name", look);
         if (new OdfImageMapCodec().Build(raster.Map, placed.Size) is { } map) frame.Add(map);
-        return frame;
+        return clipped ? _clipped.Shaped(frame, raster.Clip) : frame;
+    }
+
+    private readonly OdfClippedPictures _clipped = new();
+    private readonly OdfCroppedPicture _cropped = new();
+
+    private void WriteFill(XElement properties, RasterImageObject raster, string href)
+    {
+        fills!.WriteLinkedPicture(properties, _cropped.Png(raster, placed.Size, vectors) is { } visible ? Store("-cropped.png", vectors.FallbackMediaType, visible) : href);
+        if (properties.Attribute(Namespaces.Draw + "stroke") is null) properties.SetAttributeValue(Namespaces.Draw + "stroke", "none");
     }
 
     public override XElement? VisitVector(VectorGraphicObject vector)
@@ -74,7 +85,7 @@ internal sealed class OdfImageMirrors
 
     public IReadOnlyList<XElement> Declarations => _styles;
 
-    public string? StyleFor(RasterImageObject raster, PulseOffice.Foundation.Units.DocumentSize frame)
+    public string? StyleFor(RasterImageObject raster, PulseOffice.Foundation.Units.DocumentSize frame, Action<XElement>? fill = null)
     {
         ArgumentNullException.ThrowIfNull(raster);
         var properties = new XElement(Namespaces.Style + "graphic-properties");
@@ -82,6 +93,7 @@ internal sealed class OdfImageMirrors
         _tones.Write(properties, raster.Tone);
         if (raster.Crop != default) properties.SetAttributeValue(Namespaces.Fo + "clip", _clip.Write(raster, frame));
         _frames.Write(properties, raster);
+        fill?.Invoke(properties);
         if (!properties.HasAttributes) return null;
 
         var token = properties.ToString(SaveOptions.DisableFormatting);

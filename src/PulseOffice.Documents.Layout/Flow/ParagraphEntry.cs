@@ -94,6 +94,8 @@ public sealed class ParagraphEntry(
 
     public IReadOnlyList<string> AnchoredObjects { get; init; } = [];
 
+    public IReadOnlyList<FloatingObject> Floating { get; init; } = [];
+
     public IReadOnlyList<object> ExtraParts { get; init; } = [];
 
     public Func<string, ParagraphEntry>? PerPage { get; init; }

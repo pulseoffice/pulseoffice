@@ -29,4 +29,13 @@ internal sealed class LedgerEntryKeys
         selection.IsSingleCell && workbook.Sheets[edited.SheetIndex][edited.Address].ArrayFormulaRange is { } existing
             ? existing
             : selection.Range;
+
+    public void InsertLineBreak(TextBox box)
+    {
+        var text = box.Text ?? string.Empty;
+        var start = Math.Min(box.SelectionStart, box.SelectionEnd);
+        var end = Math.Max(box.SelectionStart, box.SelectionEnd);
+        box.Text = string.Concat(text.AsSpan(0, start), "\n", text.AsSpan(end));
+        box.CaretIndex = start + 1;
+    }
 }

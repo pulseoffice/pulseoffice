@@ -15,8 +15,10 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
-internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISlideRenderer renderer, DeckMasterViews masters, DeckTextCorrection correction, PulseOffice.UI.Controls.Objects.IAnimatedImageProbe stillImages, IDeckOutlineText outlineText, IOutlineSlideMatching outlineMatching, IOutlineBlockMove outlineMove, IOutlineBlockTransfer outlineTransfer, DeckSectionHeaders sectionHeaders, SlideStripLayout stripLayout, IDeckPaneSizes sizes, PulseOffice.UI.Controls.Text.Editing.RichTextFieldServices notesServices, PulseOffice.UI.Controls.Services.IContextMenuFactory contextMenus)
+internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISlideRenderer renderer, DeckMasterViews masters, DeckTextCorrection correction, PulseOffice.UI.Controls.Objects.IAnimatedImageProbe stillImages, IDeckOutlineText outlineText, IOutlineSlideMatching outlineMatching, IOutlineBlockMove outlineMove, IOutlineBlockTransfer outlineTransfer, DeckSectionHeaders sectionHeaders, SlideStripLayout stripLayout, IDeckPaneSizes sizes, PulseOffice.UI.Controls.Text.Editing.RichTextFieldServices notesServices, PulseOffice.UI.Controls.Services.IContextMenuFactory contextMenus, ISlideKeyNavigation slideKeys)
 {
+    private readonly SlideListAccessibility _accessibility = new(state, host);
+
     private readonly DeckViewState _state = state;
     private readonly IDeckViewHost _host = host;
     private readonly Presentation _deck = state.Deck;
@@ -74,7 +76,10 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
         if (_sorterStrip is null || _sorterView is null)
         {
             _sorterStrip = new SlideSorterStrip(m => new Thickness(m.SpacingLarge), SorterFrame, sectionHeaders, stripLayout,
-                () => sizes.SorterSlide, m => new Thickness(m.SpacingSmall), (double)_deck.Size.Height.Value / _deck.Size.Width.Value);
+                () => sizes.SorterSlide, m => new Thickness(m.SpacingSmall), (double)_deck.Size.Height.Value / _deck.Size.Width.Value, PresentSorterSlot);
+            _accessibility.Present(_sorterStrip.Panel);
+            new SlideListKeys(_state, _host, slideKeys, new ArrangedRows(() => _sorterStrip?.Panel), () => _sorterStrip?.Frames ?? [],
+                () => _host.SetViewMode(DeckViewMode.Normal), () => _sorterTakesFocus = true).Attach(_sorterStrip.Panel);
             var drag = new SlideDragSession(sectionHeaders, _deck, _actions, horizontal: true) { Companions = _state.DraggedSlides };
             _sorterInteraction = new SlideTileInteraction(_state, _host, contextMenus, drag, () => _sorterStrip?.Panel, () => _sorterStrip?.Frames ?? [])
             {
@@ -85,11 +90,35 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
         _sorterStrip.Update(_deck, _state.Current);
         var live = _sorterStrip.Frames.OfType<PulseOffice.UI.Controls.Panels.ViewportLazySlot>().Where(slot => slot.IsRealized).Select(slot => slot.Content).OfType<Border>().ToHashSet();
         foreach (var gone in _sorterTiles.Keys.Where(frame => !live.Contains(frame)).ToList()) _sorterTiles.Remove(gone);
-        foreach (var tile in _sorterTiles.Values) {
+        foreach (var tile in _sorterTiles.Values)
+        {
             _tiles.Mark(tile);
             tile.Frame.IsTabStop = ReferenceEquals(tile.Slide, _state.Current);
+            _accessibility.Name(tile.Frame, tile.Slide);
         }
+        if (_sorterTakesFocus) FocusCurrentSorterSlot();
         return _sorterView;
+    }
+
+    private bool _sorterTakesFocus;
+
+    private void PresentSorterSlot(PulseOffice.UI.Controls.Panels.ViewportLazySlot slot, Slide slide)
+    {
+        if (slot.Selection is null) _accessibility.Present(slot, slide);
+        _accessibility.Name(slot, slide);
+        slot.SelectionChanged();
+    }
+
+    private void FocusCurrentSorterSlot()
+    {
+        _sorterTakesFocus = false;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (_state.Current is not { } current || _sorterStrip?.Frames.ElementAtOrDefault(_deck.IndexOf(current)) is not PulseOffice.UI.Controls.Panels.ViewportLazySlot slot) return;
+            slot.Realize();
+            slot.Content.Focus(NavigationMethod.Directional);
+            slot.BringIntoView();
+        });
     }
 
     private Border SorterFrame(Slide slide)
@@ -101,6 +130,7 @@ internal sealed class DeckModeViews(DeckViewState state, IDeckViewHost host, ISl
         frame.Focusable = true;
         frame.IsTabStop = ReferenceEquals(slide, _state.Current);
         frame.FocusAdorner = null;
+        _accessibility.Name(frame, slide);
         frame.GotFocus += (_, _) => frame.Themed(Border.BackgroundProperty, Palette.Keys.Pressed);
         frame.LostFocus += (_, _) => frame.Background = Brushes.Transparent;
         _sorterInteraction?.Attach(frame, slide);

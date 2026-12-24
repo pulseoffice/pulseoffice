@@ -21,6 +21,9 @@ public sealed class NotificationToastView : Border
 
     private readonly TranslateTransform _offset = new();
     private readonly Animation _shake;
+    private readonly TextBlock _message;
+    private readonly TextBlock? _actionLabel;
+    private readonly NotificationLook _look = new();
 
     public NotificationToastView(
         NotificationEntry entry, IIconCatalog icons, ITextCatalog texts)
@@ -29,8 +32,7 @@ public sealed class NotificationToastView : Border
         ArgumentNullException.ThrowIfNull(icons);
         ArgumentNullException.ThrowIfNull(texts);
 
-        var look = new NotificationLook();
-        var tone = look.Tone(entry.Notification.Severity);
+        var tone = _look.Tone(entry.Notification.Severity);
 
         Focusable = false;
         this.Sized(MinWidthProperty, m => m.Scaled(280));
@@ -44,7 +46,6 @@ public sealed class NotificationToastView : Border
         Opacity = 0;
         this.Themed(BackgroundProperty, Palette.Keys.SurfaceOverlay);
         this.Themed(BorderBrushProperty, Palette.Keys.Border);
-        AutomationProperties.SetName(this, texts[look.NameKey(entry.Notification.Severity)]);
         AutomationProperties.SetLiveSetting(this, AutomationLiveSetting.Polite);
 
         Transitions =
@@ -62,15 +63,14 @@ public sealed class NotificationToastView : Border
             Width = 4,
         }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft, 0, 0, m.RadiusSoft)).Themed(BackgroundProperty, tone);
 
-        var glyph = icons.Find(look.Icon(entry.Notification.Severity)) is { } geometry
+        var glyph = icons.Find(_look.Icon(entry.Notification.Severity)) is { } geometry
             ? (Control)new IconView(geometry, m => m.IconSize + 4).Themed(IconView.ForegroundProperty, tone)
             : new Border().Sized(Border.WidthProperty, m => m.Scaled(20));
         glyph.VerticalAlignment = VerticalAlignment.Top;
         glyph.Sized(Control.MarginProperty, m => new Thickness(m.SpacingMedium, m.SpacingMedium, 0, m.SpacingMedium));
 
-        var message = new TextBlock
+        _message = new TextBlock
         {
-            Text = entry.Notification.Message,
             TextWrapping = TextWrapping.Wrap,
             VerticalAlignment = VerticalAlignment.Center,
         }
@@ -83,11 +83,12 @@ public sealed class NotificationToastView : Border
 
         if (entry.Notification.Action is { } action)
         {
+            _actionLabel = new TextBlock { TextWrapping = TextWrapping.Wrap };
             ActionButton = new Button
             {
                 Classes = { "dialogQuiet" },
                 Focusable = false,
-                Content = new TextBlock { Text = action.LabelIn(texts), TextWrapping = TextWrapping.Wrap },
+                Content = _actionLabel,
                 FontWeight = FontWeight.SemiBold,
                 HorizontalAlignment = HorizontalAlignment.Right,
             }
@@ -113,21 +114,20 @@ public sealed class NotificationToastView : Border
             .Sized(Button.WidthProperty, m => m.ControlHeight)
             .Sized(Button.HeightProperty, m => m.ControlHeight)
             .Sized(Button.MarginProperty, m => new Thickness(0, m.SpacingSmall, m.SpacingSmall, 0));
-        ToolTip.SetTip(CloseButton, texts["notification.close"]);
-        AutomationProperties.SetName(CloseButton, texts["notification.close"]);
         CloseButton.Click += (_, _) => CloseRequested?.Invoke(this, EventArgs.Empty);
 
         Grid.SetColumn(stripe, 0);
         Grid.SetRowSpan(stripe, 2);
         Grid.SetColumn(glyph, 1);
-        Grid.SetColumn(message, 2);
+        Grid.SetColumn(_message, 2);
         Grid.SetColumn(CloseButton, 3);
         row.Children.Add(stripe);
         row.Children.Add(glyph);
-        row.Children.Add(message);
+        row.Children.Add(_message);
         row.Children.Add(CloseButton);
 
         Child = row;
+        Translate(texts, entry.Notification.Message);
 
         _shake = BuildShake();
     }
@@ -141,6 +141,16 @@ public sealed class NotificationToastView : Border
     public event EventHandler<NotificationAction>? ActionRequested;
 
     public event EventHandler? CloseRequested;
+
+    public void Translate(ITextCatalog texts, string message)
+    {
+        ArgumentNullException.ThrowIfNull(texts);
+        _message.Text = message;
+        AutomationProperties.SetName(this, texts[_look.NameKey(Entry.Notification.Severity)]);
+        if (_actionLabel is not null && Entry.Notification.Action is { } action) _actionLabel.Text = action.LabelIn(texts);
+        ToolTip.SetTip(CloseButton, texts["notification.close"]);
+        AutomationProperties.SetName(CloseButton, texts["notification.close"]);
+    }
 
     public void Enter()
     {

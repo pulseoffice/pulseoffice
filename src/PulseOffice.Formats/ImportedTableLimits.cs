@@ -15,6 +15,12 @@ public static class ImportedTableLimits
     public const int SlideTableCells = 100_000;
 }
 
+public sealed record ImportedTableCaps(int TableColumns, long TableCells, long DocumentCells)
+{
+    public static ImportedTableCaps Default { get; } =
+        new(ImportedTableLimits.TextTableColumns, ImportedTableLimits.TextTableCells, ImportedTableLimits.DocumentTableCells);
+}
+
 public sealed class ImportedCellBudget(long cells)
 {
     private long _remaining = cells;

@@ -115,6 +115,7 @@ public sealed class OdsReader
         }
         var content = sheets.Context.Content;
         var context = sheets.Context;
+        new OdfClippedPictures().Restore(content);
 
         var macroMapper = new OdfMacroMapper();
         workbook.MacroSignature = macroMapper.Read(package, workbook.Macros);
@@ -126,6 +127,7 @@ public sealed class OdsReader
         if (content.Root?.Element(Namespaces.Office + "body")?.Element(Namespaces.Office + "spreadsheet") is { } body)
             workbook.Calculation = new OdfCalculationSettingsMapper().Read(body);
         workbook.Calculation = new OdfCalculationSettingsMapper().WithConfiguration(workbook.Calculation, package.ReadXml("settings.xml"));
+        workbook.ExternalBooks.Updates = new OdfCalculationSettingsMapper().LinkUpdates(package.ReadXml("settings.xml"));
         new OdfMetaMapper().Read(package.ReadXml("meta.xml"), workbook.Properties);
         workbook.Fonts = new OdfFontFaceReader().Read(package, content, package.ReadXml("styles.xml"));
         new OdsDefaultCellStyle().Read(package.ReadXml("styles.xml"), workbook);

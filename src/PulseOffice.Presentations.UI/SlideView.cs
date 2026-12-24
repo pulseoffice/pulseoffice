@@ -760,8 +760,15 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
     {
         if (available.Width <= 0 || available.Height <= 0 || Slide is null) return;
         _target = TargetFor(available);
-        _scale = Size.Width.Value == 0 ? 1 : _target.Width / Size.Width.Value;
+        var scale = Size.Width.Value == 0 ? 1 : _target.Width / Size.Width.Value;
+        if (Math.Abs(scale - _scale) < SameScale) return;
+        _scale = scale;
+        EffectiveZoomChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    private const double SameScale = 1e-9;
+
+    public event EventHandler? EffectiveZoomChanged;
 
     public override void Render(DrawingContext context)
     {

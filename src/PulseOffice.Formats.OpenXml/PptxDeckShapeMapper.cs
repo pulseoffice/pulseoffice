@@ -23,6 +23,10 @@ public sealed class PptxDeckShapeMapper
     private readonly DeckSceneCodec _scenes;
     private readonly DrawingML.DrawingAspectLock _aspect = new();
 
+    private readonly XlsxShapeStyleMapper _styles = new();
+
+    public void Follow(PulseOffice.Text.Rich.ITextTheme? theme) => _styles.Follow(theme);
+
     public PptxDeckShapeMapper() : this(new PulseOffice.Formats.VectorFallback())
     {
     }
@@ -30,7 +34,7 @@ public sealed class PptxDeckShapeMapper
     public PptxDeckShapeMapper(PulseOffice.Formats.VectorFallback fallback)
     {
         _vectors = new DeckVectorPictureCodec(fallback, new DrawingML.OoxmlSvgBlip());
-        var styles = new XlsxShapeStyleMapper();
+        var styles = _styles;
         _shapes = new DeckPresetShapeCodec(styles, new ShapePresets());
         _freeforms = new DeckFreeformReader(styles, new PulseOffice.Drawing.Shapes.Geometry.LiteralPathGeometry());
         _fontwork = new DeckFontworkCodec(styles);

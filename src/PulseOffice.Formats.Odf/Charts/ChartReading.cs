@@ -65,7 +65,7 @@ internal abstract class OdfChartDocumentReader(OdfChartVocabulary vocabulary, IO
     private ChartType SeriesType(XElement series, string? chartClass, ChartType chartType)
     {
         var seriesClass = (string?)series.Attribute(Chart + "class") ?? chartClass;
-        if (Enum.TryParse<ChartType>((string?)series.Attribute(PulseChart + "series-type"), out var declared) && Enum.IsDefined(declared) && vocabulary.ClassOf(declared) == seriesClass)
+        if (Enum.TryParse<ChartType>((string?)series.Attribute(PulseChart + "series-type"), out var declared) && Enum.IsDefined(declared) && (vocabulary.ClassOf(declared) == seriesClass || declared is ChartType.Scatter or ChartType.ScatterWithLines && seriesClass == "chart:line" && chartClass != "chart:scatter"))
             return declared;
         return seriesClass switch
         {
@@ -265,7 +265,7 @@ internal sealed class SheetChartDocumentReader(OdfChartVocabulary vocabulary, Ce
                 sources.Add(new ChartSeriesSource(label, domains[0], across));
                 sources.Add(new ChartSeriesSource(null, values, across));
             }
-            else sources.Add(new ChartSeriesSource(label, values, domains.Count > 0 ? domains[^1] : categories));
+            else sources.Add(new ChartSeriesSource(label, values, domains.Count > 0 ? domains[^1] : _sources.Model((string?)series.Attribute(PulseChart + "across-range")) ?? categories));
         }
         return sources.Any(source => source.Values is not null) ? sources : [];
     }

@@ -62,6 +62,12 @@ public sealed class LocalizedFileDialogService(IFileDialogService inner, IFileTy
         return Original(await inner.OpenFileAsync(title, shown, ct).ConfigureAwait(true), filters, shown);
     }
 
+    public async Task<ChosenFile?> OpenDocumentAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default)
+    {
+        var shown = Localized(filters);
+        return Original(await inner.OpenDocumentAsync(title, shown, ct).ConfigureAwait(true), filters, shown);
+    }
+
     public async Task<ChosenFile?> OpenFileInAsync(string title, IReadOnlyList<FileFilter> filters, string startFolder, CancellationToken ct = default)
     {
         var shown = Localized(filters);

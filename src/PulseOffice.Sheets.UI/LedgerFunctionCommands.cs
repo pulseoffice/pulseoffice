@@ -3,6 +3,7 @@ using PulseOffice.Localization;
 using PulseOffice.Sheets.Engine.Evaluation.Functions;
 using PulseOffice.Sheets.Engine.Localization;
 using PulseOffice.UI.Commands;
+using PulseOffice.UI.Controls.Notifications;
 using PulseOffice.UI.Controls.Services;
 
 namespace PulseOffice.Sheets.UI;
@@ -15,7 +16,8 @@ public sealed class LedgerFunctionCommands(
     IFormulaLocalization localization,
     IFunctionCategoryLooks looks,
     PulseOffice.UI.Icons.IIconCatalog icons,
-    Engine.Operations.ISheetAutoSum autoSum) : LedgerCommandSet(context)
+    Engine.Operations.ISheetAutoSum autoSum,
+    IStatusBarService status) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
@@ -120,8 +122,15 @@ public sealed class LedgerFunctionCommands(
             ct).ConfigureAwait(true);
 
         if (typed is not { Length: > 1 }) return;
-        var formula = localization.ToCanonical(typed, texts.Language.ToCode());
+        var entry = localization.Enter(typed, texts.Language.ToCode());
+        if (!entry.Parses)
+        {
+            status.Report(texts["status.formula.invalid"], NotificationSeverity.Error);
+            Context.EditEntry(typed, typed.Length, 0);
+            return;
+        }
 
+        var formula = entry.Canonical;
         var address = Context.Selection.Start;
         var target = new SheetCell(Context.SheetIndex, address);
         var previous = workbook.Sheets[Context.SheetIndex][address];

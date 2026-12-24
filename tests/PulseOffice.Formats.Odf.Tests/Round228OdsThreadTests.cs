@@ -43,7 +43,7 @@ public sealed class Round228OdsThreadTests
         var content = reader.ReadToEnd();
 
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(content, "<office:annotation[ >]"));
-        Assert.Contains("Bob, 2026-11-18 09:00:", content, StringComparison.Ordinal);
+        Assert.Contains($"Bob, {new DateTimeOffset(2026, 11, 18, 9, 0, 0, TimeSpan.Zero).ToLocalTime():yyyy-MM-dd HH:mm}:", content, StringComparison.Ordinal);
     }
 
     [Fact]

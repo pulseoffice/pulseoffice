@@ -12,6 +12,9 @@ public sealed class SaveTargetDialogService(IFileDialogService inner, ISaveTarge
     public Task<ChosenFile?> OpenFileAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
         inner.OpenFileAsync(title, filters, ct);
 
+    public Task<ChosenFile?> OpenDocumentAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
+        inner.OpenDocumentAsync(title, filters, ct);
+
     public Task<ChosenFile?> OpenFileInAsync(string title, IReadOnlyList<FileFilter> filters, string startFolder, CancellationToken ct = default) =>
         inner.OpenFileInAsync(title, filters, startFolder, ct);
 

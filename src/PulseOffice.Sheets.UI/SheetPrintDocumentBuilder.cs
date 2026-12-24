@@ -34,7 +34,8 @@ public sealed class SheetPrintDocumentBuilder(
     ISpreadsheetLocale locale,
     PulseOffice.Drawing.Printing.IOriginalImageSources originals,
     ISheetPrintOptionsFactory options,
-    ISheetCommentPrinter comments) : ISheetPrintDocumentBuilder
+    ISheetCommentPrinter comments,
+    PulseOffice.UI.Controls.Printing.IObjectPagePainter pages) : ISheetPrintDocumentBuilder
 {
     public IPrintableDocument? Build(PrintedDocumentName documentName) => Build(documentName, null);
 
@@ -56,7 +57,7 @@ public sealed class SheetPrintDocumentBuilder(
     {
         if (context.Workbook is not { } workbook || context.SheetIndex < 0 || context.SheetIndex >= workbook.Sheets.Count) return null;
 
-        var images = new SheetObjectRasterizer(workbook, charts, chartData, capture, drawings, paths, locale.Culture, originals);
+        var images = new SheetObjectRasterizer(workbook, charts, chartData, capture, drawings, paths, locale.Culture, originals, pages);
         var part = Parts(workbook, context.Engine, context.SheetIndex, documentName, images, [range], scaling: scaling).Single();
         return part.PageCount > 0 ? part : null;
     }
@@ -65,7 +66,7 @@ public sealed class SheetPrintDocumentBuilder(
     {
         ArgumentNullException.ThrowIfNull(workbook);
 
-        var images = new SheetObjectRasterizer(workbook, charts, chartData, capture, drawings, paths, locale.Culture, originals);
+        var images = new SheetObjectRasterizer(workbook, charts, chartData, capture, drawings, paths, locale.Culture, originals, pages);
         var numbering = new JobPageNumbering();
         var numbered = new List<NumberedPart>();
 

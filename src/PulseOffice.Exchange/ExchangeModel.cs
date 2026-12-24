@@ -69,10 +69,24 @@ public abstract record ExchangeContent
     public abstract T Accept<T>(IExchangeContentVisitor<T> visitor);
 }
 
-public sealed record ExchangedObject(EmbeddedObject Object, DocumentSize Size);
+public sealed record ExchangedObject(EmbeddedObject Object, DocumentSize Size)
+{
+    public DocumentPoint? Position { get; init; }
+}
 
 public sealed record ObjectsContent(IReadOnlyList<ExchangedObject> Objects) : ExchangeContent
 {
+    public bool IsArranged => Objects.Count > 1 && Objects.All(item => item.Position is not null);
+
+    public DocumentPoint OffsetOf(ExchangedObject item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        if (!IsArranged || item.Position is not { } position) return default;
+        return new DocumentPoint(
+            position.X - new Twip(Objects.Min(other => other.Position!.Value.X.Value)),
+            position.Y - new Twip(Objects.Min(other => other.Position!.Value.Y.Value)));
+    }
+
     public override T Accept<T>(IExchangeContentVisitor<T> visitor) => visitor.VisitObjects(this);
 }
 

@@ -34,7 +34,7 @@ public sealed record PaginationRequest(
 
     public string? ContinuationBackward { get; init; }
 
-    public Func<string, AnchoredObject?> Object { get; init; } = _ => null;
+    public required IObjectStories Objects { get; init; }
 
     public Func<int, IReadOnlyList<AnchoredObject>> PageObjects { get; init; } = _ => [];
 
@@ -43,20 +43,6 @@ public sealed record PaginationRequest(
     public string PageCount { get; init; } = "00";
 
     public Func<string, int, string> PageNumber { get; init; } = (_, number) => number.ToString(System.Globalization.CultureInfo.InvariantCulture);
-
-    public Func<string, double> FrameInset { get; init; } = _ => 0;
-
-    public Func<string, PulseOffice.Documents.Styles.FrameProperties?> FrameLook { get; init; } = _ => null;
-
-    public Func<string, double> FrameAlignment { get; init; } = _ => 0;
-
-    public Func<string, double> FrameTurn { get; init; } = _ => 0;
-
-    public Func<string, double, double, PulseOffice.Drawing.Shapes.ShapeTextMargins> FrameMargins { get; init; } = (_, _, _) => PulseOffice.Drawing.Shapes.ShapeTextMargins.None;
-
-    public Func<string, ComposedStory?> Frame { get; init; } = _ => null;
-
-    public Func<string, IReadOnlyList<MemberFrame>> MemberFrames { get; init; } = _ => [];
 
     public IPaginationObserver Observer { get; init; } = new PaginationObserver(null, CancellationToken.None);
 }
@@ -99,9 +85,13 @@ public interface IPaginator
     IReadOnlyList<PageBox> Paginate(PaginationRequest request);
 }
 
-public sealed class Paginator(ITableComposer tables, IStoryComposer stories, IParagraphDecorator decorator, IObjectPlacement objects, IWrapSegments wrap, IColumnBalancer balancer, IPageBackdrops backdrops, PageFlowOptions options, IObjectOutlines outlines) : IPaginator
+public sealed class Paginator(ITableComposer tables, IStoryComposer stories, IParagraphDecorator decorator, IObjectPlacement objects, IWrapSegments wrap, IColumnBalancer balancer, IPageBackdrops backdrops, PageFlowOptions options, IObjectObstacles obstacles, IObjectBoxes boxes, IWrappedRows rows) : IPaginator
 {
-    internal IObjectOutlines Outlines { get; } = outlines;
+    internal IObjectObstacles Obstacles { get; } = obstacles;
+
+    internal IObjectBoxes Boxes { get; } = boxes;
+
+    internal IWrappedRows Rows { get; } = rows;
 
     internal IPageBackdrops Backdrops { get; } = backdrops;
 

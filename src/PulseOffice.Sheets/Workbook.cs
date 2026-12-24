@@ -78,6 +78,8 @@ public sealed class Workbook : Security.IMacroSignatureHolder, PulseOffice.Docum
 
     public event Action<Worksheet, CellAddress>? CellContentChanged;
 
+    public event Action<Worksheet, CellAddress, int>? CellStyleChanged;
+
     public event Action? BulkChangeStarted;
 
     public event Action? BulkChangeEnded;
@@ -100,6 +102,8 @@ public sealed class Workbook : Security.IMacroSignatureHolder, PulseOffice.Docum
     {
         sheet.ContentChanged -= Relay;
         sheet.ContentChanged += Relay;
+        sheet.StyleChanged -= RelayStyle;
+        sheet.StyleChanged += RelayStyle;
         sheet.RowVisibilityChanged -= RelayVisibility;
         sheet.RowVisibilityChanged += RelayVisibility;
         sheet.MergesChanged -= RelayMerges;
@@ -111,6 +115,8 @@ public sealed class Workbook : Security.IMacroSignatureHolder, PulseOffice.Docum
     }
 
     private void Relay(Worksheet sheet, CellAddress address) => CellContentChanged?.Invoke(sheet, address);
+
+    private void RelayStyle(Worksheet sheet, CellAddress address, int previous) => CellStyleChanged?.Invoke(sheet, address, previous);
 
     public event Action<Worksheet>? RowVisibilityChanged;
 
@@ -187,6 +193,7 @@ public sealed class Workbook : Security.IMacroSignatureHolder, PulseOffice.Docum
         Consolidation = Consolidation?.Reindexed(map);
         if (consolidationBefore != Consolidation) _detachedConsolidation[sheet] = (consolidationBefore, Consolidation);
         sheet.ContentChanged -= Relay;
+        sheet.StyleChanged -= RelayStyle;
         sheet.RowVisibilityChanged -= RelayVisibility;
         sheet.MergesChanged -= RelayMerges;
         sheet.Cleared -= RelayCleared;

@@ -9,6 +9,8 @@ namespace PulseOffice.UI.Controls.Printing;
 public interface IGeometryReplay
 {
     Action<IPageCanvas>? Replay(GeometryDrawing drawing, Matrix transform, double opacity);
+
+    bool IsRectangle(Geometry geometry);
 }
 
 public sealed class GeometryReplay : IGeometryReplay
@@ -38,6 +40,12 @@ public sealed class GeometryReplay : IGeometryReplay
 
         if (Figures(drawing.Geometry, transform) is not { Count: > 0 } figures) return null;
         return Painted(figures, fill, stroke, thickness);
+    }
+
+    public bool IsRectangle(Geometry geometry)
+    {
+        ArgumentNullException.ThrowIfNull(geometry);
+        return geometry is RectangleGeometry { RadiusX: 0, RadiusY: 0 } || Boxed(geometry) is not null;
     }
 
     private Action<IPageCanvas> Painted(IReadOnlyList<Figure> figures, SolidColour? fill, SolidColour? stroke, double thickness)

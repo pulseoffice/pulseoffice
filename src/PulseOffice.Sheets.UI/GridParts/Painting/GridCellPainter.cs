@@ -22,6 +22,10 @@ internal sealed class GridCellPainter(
 {
     private const int OverflowReach = 32;
 
+    private readonly CellDisclosure _disclosure = new();
+
+    private readonly ArrayFormulaText _arrays = new();
+
     public void PaintFrozenPanes(DrawingContext context, VisibleRange visible, IBrush foreground, IBrush lineBrush)
     {
         var geometry = viewport.Geometry;
@@ -205,8 +209,8 @@ internal sealed class GridCellPainter(
                     if (appearance.IconIndex is not null) bounds = bounds.Deflate(new Thickness(icons.Reserve(bounds), 0, 0, 0));
                 }
 
-                var presented = options.ShowFormulas && cell.HasFormula && !sheet.Protection.HidesFormulaOf(style)
-                    ? new FormattedCell(options.FormulaText(cell.Formula!), null, false)
+                var presented = options.ShowFormulas && ShownFormula(sheet, address) is { } formula
+                    ? new FormattedCell(formula, null, false)
                     : Fitted(cell, style, bounds);
 
                 if (options.HighlightValues && !options.ShowFormulas)
@@ -231,6 +235,14 @@ internal sealed class GridCellPainter(
                 values.Paint(context, presented, style, ink, bounds, overflow, address, PaintedAcross(sheet, address, bounds, overflow, decorations.PaintedUnder(style, appearance)));
             }
         }
+    }
+
+    private string? ShownFormula(Worksheet sheet, CellAddress address)
+    {
+        var holder = sheet.FormulaHolder(address);
+        if (_disclosure.Disclosed(sheet, holder).Formula is not { } formula) return null;
+        var text = options.FormulaText(formula);
+        return sheet[address].IsPartOfArrayFormula ? _arrays.Braced(text) : text;
     }
 
     private FormattedCell Fitted(Cell cell, CellStyle style, Rect bounds)

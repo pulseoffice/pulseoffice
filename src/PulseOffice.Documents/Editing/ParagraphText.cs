@@ -4,13 +4,15 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Documents.Editing;
 
+public readonly record struct DeletionReach(bool FromBefore, bool Beyond);
+
 public interface IParagraphText
 {
     IReadOnlyList<TextRun> Runs(TextParagraph paragraph);
 
     ParagraphState Insert(ParagraphState state, int offset, string text);
 
-    ParagraphState Delete(ParagraphState state, int start, int end);
+    ParagraphState Delete(ParagraphState state, int start, int end, DeletionReach reach = default);
 
     (ParagraphState Left, ParagraphState Right) Split(ParagraphState state, int offset);
 
@@ -24,7 +26,7 @@ public interface IParagraphText
 
     IReadOnlyList<TextRun> Slice(ParagraphState state, int start, int end);
 
-    IReadOnlyList<InlineMark> MarksRemovedBy(ParagraphState state, int start, int end);
+    IReadOnlyList<InlineMark> MarksRemovedBy(ParagraphState state, int start, int end, DeletionReach reach = default);
 
     int Snap(ParagraphState state, int offset);
 
@@ -49,7 +51,7 @@ public sealed class ParagraphText : IParagraphText
         return new ParagraphState(state.Content.WithRuns(Normalize(merged)), marks);
     }
 
-    public ParagraphState Delete(ParagraphState state, int start, int end)
+    public ParagraphState Delete(ParagraphState state, int start, int end, DeletionReach reach = default)
     {
         Check(state, start);
         Check(state, end);
@@ -58,7 +60,7 @@ public sealed class ParagraphText : IParagraphText
         var runs = Runs(state.Content);
         var (before, rest) = Cut(runs, start);
         var (_, after) = Cut(rest, end - start);
-        var removed = MarksRemovedBy(state, start, end).ToHashSet<InlineMark>(ReferenceEqualityComparer.Instance);
+        var removed = MarksRemovedBy(state, start, end, reach).ToHashSet<InlineMark>(ReferenceEqualityComparer.Instance);
         var marks = state.Marks
             .Where(mark => !removed.Contains(mark))
             .Select(mark => mark.Offset <= start ? mark : mark.At(mark.Offset >= end ? mark.Offset - (end - start) : start))
@@ -126,7 +128,7 @@ public sealed class ParagraphText : IParagraphText
         return Cut(rest, end - start).Before;
     }
 
-    public IReadOnlyList<InlineMark> MarksRemovedBy(ParagraphState state, int start, int end)
+    public IReadOnlyList<InlineMark> MarksRemovedBy(ParagraphState state, int start, int end, DeletionReach reach = default)
     {
         if (end <= start) return [];
         (start, end) = Atomic(state, start, end);
@@ -143,7 +145,7 @@ public sealed class ParagraphText : IParagraphText
             .Select(mark => mark.ControlId).ToHashSet(StringComparer.Ordinal);
         return [.. state.Marks.Where(mark => mark switch
         {
-            NoteMark or ObjectMark => mark.Offset > start && mark.Offset < end,
+            NoteMark or ObjectMark => (mark.Offset > start || reach.FromBefore && mark.Offset == start) && (mark.Offset < end || reach.Beyond && mark.Offset == end),
             CommentMark { Edge: MarkEdge.Point or MarkEdge.Start } comment => mark.Offset > start && mark.Offset < end || CoveredComment(commentEnds, comment, start, end),
             ContentControlMark control => controls.Contains(control.ControlId),
             FieldCodeMark field => fields.Contains(field.FieldId),

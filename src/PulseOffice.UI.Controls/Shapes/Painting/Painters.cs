@@ -20,14 +20,15 @@ public abstract class RotatingPainter
 
 public sealed class FreeformPainter(IShapeRenderer shapes) : RotatingPainter
 {
-    public void Paint(DrawingContext context, FreeformObject freeform, Rect bounds) =>
+    public void Paint(DrawingContext context, FreeformObject freeform, Rect bounds, ShapeSurroundings backdrop = default) =>
         shapes.Render(
             context,
             freeform.Path.ToOutline(),
             freeform.Style,
             Matrix.CreateTranslation(bounds.X, bounds.Y) * RotationAround(bounds.Center, freeform.RotationDegrees),
             null,
-            bounds);
+            bounds,
+            backdrop);
 }
 
 public sealed class VectorPainter(IVectorOutlineReader vectors, IVectorRasterizer? rasterizer = null) : RotatingPainter

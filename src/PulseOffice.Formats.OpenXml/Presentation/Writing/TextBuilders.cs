@@ -11,10 +11,19 @@ internal sealed record LayoutPlaceholder(PlaceholderTemplate Template, Placehold
 
 internal sealed class TextShapeBuilder(OoxmlWriteUnits units, ShapeTreeFactory trees, ParagraphBuilder paragraphs, BodyPropertiesBuilder bodies, PlaceholderRunInheritance inheritance)
 {
+    public void Follow(ITextTheme? theme) => _styles.Follow(theme);
+
     public P.Shape Build(uint id, TextElement element, Theme theme, IDrawingRunLinks links, LayoutPlaceholder? layout = null)
     {
         var body = new P.TextBody(bodies.Build(element.Text.Frame), new D.ListStyle());
-        foreach (var paragraph in element.Text.Paragraphs) body.Append(paragraphs.Build(paragraph, theme, links));
+        Func<TextParagraph, bool>? inherits = element.Text.Role switch
+        {
+            PlaceholderRole.Free => null,
+            PlaceholderRole.Title => paragraph => !paragraph.IsListItem && paragraph.BulletLevel == 0,
+            PlaceholderRole.Body => paragraph => paragraph is { Bullet: true, Numbered: false } && (paragraph.BulletLevel > 0 || layout is not null && layout.Template.Seed is { Bullet: true, MarginLeft: null, Indent: null }),
+            _ => _ => false,
+        };
+        foreach (var paragraph in element.Text.Paragraphs) body.Append(paragraphs.Build(paragraph, theme, links, inherits));
         if (element.Text.Paragraphs.Count == 0) body.Append(new D.Paragraph());
 
         var slot = element.Text.Slot ?? layout?.Slot ?? new PlaceholderSlot(element.Text.Role switch
@@ -64,6 +73,7 @@ internal sealed class SeedListStyleBuilder(OoxmlWriteUnits units)
 
     public D.ListStyle Build(TextParagraph seed)
     {
+        if (seed is { Bullet: false, MarginLeft: null, Indent: null }) seed = seed with { MarginLeft = seed.EffectiveMarginLeft, Indent = seed.EffectiveIndent };
         var defaults = new D.DefaultRunProperties
         {
             FontSize = (int)Math.Clamp(double.IsFinite(seed.FontSize) ? Math.Round(seed.FontSize * 100) : 1800, 100, 400000),

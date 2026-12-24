@@ -55,6 +55,8 @@ public sealed partial class NumberFormatDesigner : INumberFormatDesigner
 {
     public const int MaximumDecimals = 10;
 
+    private readonly CurrencyFormatCodes _currencies = new();
+
     private static readonly string[] DatePresets =
     [
         "dd/mm/yyyy", "d/m/yy", "d mmmm yyyy", "dddd d mmmm yyyy", "d-mmm-yy", "d-mmm", "mmm-yy", "mmmm yyyy",
@@ -146,7 +148,7 @@ public sealed partial class NumberFormatDesigner : INumberFormatDesigner
         if (ScientificPattern().Match(code) is { Success: true } scientific)
             return new NumberFormatChoice { Category = NumberCategory.Scientific, Decimals = scientific.Groups["d"].Length, Code = code };
 
-        var sections = code.Split(';');
+        var sections = _currencies.Quoted(code).Split(';');
         if (sections.Length <= 2 && Body(sections[0]) is { } body)
         {
             var negative = sections.Length == 1 ? NegativeNumberStyle.Minus : NegativeOf(sections[1], sections[0]);

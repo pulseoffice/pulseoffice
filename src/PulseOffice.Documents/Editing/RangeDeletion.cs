@@ -45,17 +45,17 @@ public sealed class RangeDeletion(IParagraphText text, IBlockTree tree, IContent
     public void RemoveText(TextDocument document, EditRecorder recorder, ParagraphBlock paragraph, int start, int end, AnnotationFate fate = AnnotationFate.Purge)
     {
         var purge = new MarkPurge(document, recorder, stories, fate);
-        RemoveText(purge, paragraph, start, end);
+        RemoveText(purge, paragraph, start, end, default);
         purge.Flush();
     }
 
-    private void RemoveText(MarkPurge purge, ParagraphBlock paragraph, int start, int end)
+    private void RemoveText(MarkPurge purge, ParagraphBlock paragraph, int start, int end, DeletionReach reach)
     {
         purge.Recorder.Touch(paragraph);
         (start, end) = text.Atomic(paragraph.State, start, end);
         purge.Reach(paragraph, start, end);
-        var removed = text.MarksRemovedBy(paragraph.State, start, end);
-        paragraph.State = text.Delete(paragraph.State, start, end);
+        var removed = text.MarksRemovedBy(paragraph.State, start, end, reach);
+        paragraph.State = text.Delete(paragraph.State, start, end, reach);
         foreach (var mark in removed) purge.Add(mark);
         if (end > start) purge.Recorder.Record(new TextDeleted(paragraph.Id, start, end - start));
     }
@@ -137,7 +137,7 @@ public sealed class RangeDeletion(IParagraphText text, IBlockTree tree, IContent
         if (block is ParagraphBlock paragraph)
         {
             session.FillerStyle ??= paragraph.StyleName;
-            RemoveText(session.Purge, paragraph, from?.Point.Offset ?? 0, to?.Point.Offset ?? paragraph.Length);
+            RemoveText(session.Purge, paragraph, from?.Point.Offset ?? 0, to?.Point.Offset ?? paragraph.Length, new DeletionReach(from is null, to is null));
             return true;
         }
         var start = from is not null && IsAtStart(block, from) ? null : from;

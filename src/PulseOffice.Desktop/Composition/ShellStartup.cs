@@ -42,7 +42,7 @@ public sealed class ShellStartup(IServiceProvider services)
         _services.GetRequiredService<PulseOffice.UI.Controls.Text.ITextEditingMenuTexts>().Attach(_services.GetRequiredService<Application>().Resources);
         _services.GetRequiredService<SignatureStatusIndicator>().Start();
         _services.GetRequiredService<FormDesignModeOnOpen>().Start();
-        _services.GetRequiredService<ReadOnlyOnOpen>().Start();
+        _services.GetRequiredService<IDocumentLocks>().Start();
         _services.GetRequiredService<RangeLinkRefresher>().Start();
         _services.GetRequiredService<PulseOffice.UI.Controls.Fonts.IMissingFontSubstitution>().Apply();
         _ = _services.GetRequiredService<DocumentFontRegistrar>();

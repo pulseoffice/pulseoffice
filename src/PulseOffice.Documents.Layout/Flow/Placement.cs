@@ -15,6 +15,10 @@ public sealed record ObjectFrame(PageGeometry Page, double ColumnLeft, double Co
 public interface IObjectPlacement
 {
     LayoutRect Place(AnchoredObject item, ObjectFrame frame);
+
+    LayoutRect Within(AnchoredObject item, StoryLines lines, double width);
+
+    LayoutRect Held(AnchoredObject item, LayoutRect rect, LayoutRect limits);
 }
 
 public sealed class ObjectPlacement : IObjectPlacement
@@ -51,6 +55,37 @@ public sealed class ObjectPlacement : IObjectPlacement
         var x = Aligned(Sided(item.Placement.HorizontalAlign, frame.EvenPage), left, across, width) ?? left + item.Placement.X.ToPoints();
         var y = Aligned(Upright(item.Placement.VerticalAlign), top, down, height) ?? top + item.Placement.Y.ToPoints();
         return new LayoutRect(x, y, width, height);
+    }
+
+    public LayoutRect Within(AnchoredObject item, StoryLines lines, double width)
+    {
+        var placement = item.Placement;
+        var size = (Width: item.Size.Width.ToPoints(), Height: item.Size.Height.ToPoints());
+        var (top, down) = placement.Vertical switch
+        {
+            VerticalRelation.Paragraph or VerticalRelation.ParagraphArea => (lines.Top, lines.Height),
+            VerticalRelation.Line or VerticalRelation.Character => (lines.Top, lines.FirstLine),
+            _ => (0, double.NaN),
+        };
+        var x = Aligned(Sided(placement.HorizontalAlign, false), 0, width, size.Width) ?? placement.X.ToPoints();
+        var y = Aligned(Upright(placement.VerticalAlign), top, down, size.Height) ?? top + placement.Y.ToPoints();
+        return new LayoutRect(x, y, size.Width, size.Height);
+    }
+
+    public LayoutRect Held(AnchoredObject item, LayoutRect rect, LayoutRect limits)
+    {
+        var turned = RotatedRect.Around(rect, item.RotationDegrees);
+        var dx = item.Placement.Horizontal is HorizontalRelation.Paragraph or HorizontalRelation.Column or HorizontalRelation.Character
+            ? Shift(turned.X, turned.Right, limits.X, limits.Right) : 0;
+        var dy = item.Placement.Vertical is VerticalRelation.Paragraph or VerticalRelation.ParagraphArea or VerticalRelation.Line or VerticalRelation.Character
+            ? Shift(turned.Y, turned.Bottom, limits.Y, limits.Bottom) : 0;
+        return dx == 0 && dy == 0 ? rect : rect.Offset(dx, dy);
+    }
+
+    private double Shift(double from, double to, double low, double high)
+    {
+        if (to > high) return Math.Max(high - to, Math.Min(0, low - from));
+        return from < low ? Math.Min(low - from, high - to) : 0;
     }
 
     private ObjectAlignment Sided(ObjectAlignment alignment, bool even) => alignment switch

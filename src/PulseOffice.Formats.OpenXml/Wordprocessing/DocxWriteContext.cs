@@ -176,7 +176,7 @@ public sealed class DocxWriteContext(TextDocument document, OpenXmlPart part)
 
 public sealed record DocxTextBoxLink(uint Chain, uint Sequence, string ObjectId);
 
-public sealed class DocxReadContext(TextDocument document, OpenXmlPart part)
+public sealed class DocxReadContext(TextDocument document, OpenXmlPart part, PulseOffice.Formats.ImportedTableCaps tableCaps)
 {
     public TextDocument Document { get; } = document;
 
@@ -224,7 +224,9 @@ public sealed class DocxReadContext(TextDocument document, OpenXmlPart part)
 
     public Dictionary<uint, string> Frames { get; } = [];
 
-    public PulseOffice.Formats.ImportedCellBudget TableCells { get; } = new(PulseOffice.Formats.ImportedTableLimits.DocumentTableCells);
+    public PulseOffice.Formats.ImportedTableCaps TableCaps { get; } = tableCaps;
+
+    public PulseOffice.Formats.ImportedCellBudget TableCells { get; } = new(tableCaps.DocumentCells);
 
     private readonly HyperlinkTargets _hyperlinks = new();
 

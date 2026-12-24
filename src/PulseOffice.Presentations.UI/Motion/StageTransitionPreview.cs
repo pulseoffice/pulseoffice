@@ -98,6 +98,7 @@ public sealed class StageTransitionPreview(Panel stage, SlideView canvas, ISlide
             entering.InvalidateVisual();
         }
         var frame = _effect.At(Progress);
+        if (_layers is not null) _layers.Background = stages.Veil(frame);
         stages.Apply(_outgoing, frame.Outgoing, _size);
         stages.Apply(_incoming, frame.Incoming, _size);
         _outgoing.ZIndex = frame.OutgoingOnTop ? 1 : 0;

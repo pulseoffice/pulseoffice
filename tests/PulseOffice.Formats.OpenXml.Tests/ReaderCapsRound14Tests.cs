@@ -52,13 +52,20 @@ public sealed class ReaderCapsRound14Tests
         Assert.InRange(table.Layout.ColumnFractions.Count, 0, table.Snapshot.Columns.Count);
     }
 
-    private TextDocument Docx(Func<W.Body> body)
+    private static readonly ImportedTableCaps SmallCaps = new(64, 1000, 2000);
+
+    [Fact]
+    public void The_reader_uses_the_shared_table_limits_unless_told_otherwise() =>
+        Assert.Equal(new ImportedTableCaps(ImportedTableLimits.TextTableColumns, ImportedTableLimits.TextTableCells, ImportedTableLimits.DocumentTableCells),
+            _composer.Reader(DocxFlavour.Document).TableCaps);
+
+    private TextDocument Docx(Func<W.Body> body, ImportedTableCaps? caps = null)
     {
         var source = new MemoryStream();
         using (var package = WordprocessingDocument.Create(source, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
             package.AddMainDocumentPart().Document = new W.Document(body());
         source.Position = 0;
-        return _composer.Reader(DocxFlavour.Document).Read(source).Value!;
+        return _composer.Reader(DocxFlavour.Document, caps).Read(source).Value!;
     }
 
     private W.Table EmptyRows(int gridColumns, int rows)
@@ -83,9 +90,10 @@ public sealed class ReaderCapsRound14Tests
     [Fact]
     public void Righe_DOCX_vuote_moltiplicate_per_la_griglia_restano_entro_il_tetto_di_celle()
     {
-        var table = Docx(() => new W.Body(EmptyRows(1024, 1200))).Body.Blocks.OfType<TableBlock>().Single();
+        var table = Docx(() => new W.Body(EmptyRows(64, 30)), SmallCaps).Body.Blocks.OfType<TableBlock>().Single();
 
-        Assert.InRange((long)table.Rows.Count * table.Columns.Count, 1, ImportedTableLimits.TextTableCells);
+        Assert.InRange((long)table.Rows.Count * table.Columns.Count, 1, SmallCaps.TableCells);
+        Assert.True(table.Rows.Count > 1);
         Assert.All(table.Rows, row => Assert.Equal(table.Columns.Count, row.Cells.Count));
     }
 
@@ -94,12 +102,12 @@ public sealed class ReaderCapsRound14Tests
     {
         var source = new MemoryStream();
         using (var package = WordprocessingDocument.Create(source, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))
-            package.AddMainDocumentPart().Document = new W.Document(new W.Body(EmptyRows(1024, 700), new W.Paragraph(), EmptyRows(1024, 700), new W.Paragraph(), EmptyRows(1024, 700)));
+            package.AddMainDocumentPart().Document = new W.Document(new W.Body(EmptyRows(64, 11), new W.Paragraph(), EmptyRows(64, 11), new W.Paragraph(), EmptyRows(64, 11)));
         source.Position = 0;
-        var read = _composer.Reader(DocxFlavour.Document).Read(source);
+        var read = _composer.Reader(DocxFlavour.Document, SmallCaps).Read(source);
 
         var cells = read.Value!.Body.Blocks.OfType<TableBlock>().Sum(table => (long)table.Rows.Count * table.Columns.Count);
-        Assert.InRange(cells, 1, ImportedTableLimits.DocumentTableCells);
+        Assert.InRange(cells, SmallCaps.TableCells, SmallCaps.DocumentCells);
         Assert.Contains(read.Diagnostics, diagnostic => diagnostic.Code == DocxBlockReader.TruncatedTable);
     }
 

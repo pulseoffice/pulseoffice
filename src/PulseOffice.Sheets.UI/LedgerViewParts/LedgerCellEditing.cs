@@ -117,7 +117,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
                 _pointedAway = false;
             }
         };
-        FormulaBox.GotFocus += (_, _) => TakeOverEditor();
+        FormulaBox.GotFocus += (_, _) => EnterFormulaBar();
         NameBox.KeyDown += OnNameBoxKeyDown;
         _nameBoxClicks = new PulseOffice.UI.Controls.Text.WholeTextOnClick(NameBox);
     }
@@ -308,7 +308,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         _crossSheet = false;
         _barPointMode = false;
 
-        FormulaBox.Text = _writer.EditableText(cell, sheet, _selection.Active);
+        FormulaBox.Text = _writer.BarText(cell, sheet, _selection.Active);
         var spilled = _writer.SpillAnchor(sheet, _selection.Active) is not null;
         FormulaBox.IsReadOnly = spilled;
         FormulaBox.Opacity = spilled ? SpilledFormulaOpacity : 1;
@@ -507,11 +507,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         return _writer.Write(text, address, _editingSheet);
     }
 
-    public void CommitFormulaBar()
-    {
-        if (_formulaTarget is null) return;
-        Commit();
-    }
+    public bool CommitFormulaBar() => _formulaTarget is null || Commit();
 
     private void AnnounceCell(Worksheet sheet, Cell cell)
     {
@@ -519,7 +515,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         var place = _selection.IsSingleCell ? _selection.Active.ToA1() : _selection.Range.ToString();
         var name = _texts.Format("ledger.grid.accessibleName", sheet.Name, place, shown.Length > 0 ? shown : _texts["ledger.grid.accessibleEmpty"]);
         Avalonia.Automation.AutomationProperties.SetName(_grid, name);
-        Avalonia.Automation.AutomationProperties.SetHelpText(_grid, cell.HasFormula ? _writer.EditableText(cell, sheet, _selection.Active) : string.Empty);
+        Avalonia.Automation.AutomationProperties.SetHelpText(_grid, cell.HasFormula || cell.IsPartOfArrayFormula ? _writer.BarText(cell, sheet, _selection.Active) : string.Empty);
         Avalonia.Automation.AutomationProperties.SetName(CellEditor, _texts.Format("ledger.grid.editorName", place));
     }
 
@@ -565,21 +561,13 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         _updatingFromSelection = false;
     }
 
-    private void InsertLineBreak(TextBox box)
-    {
-        var text = box.Text ?? string.Empty;
-        var start = Math.Min(box.SelectionStart, box.SelectionEnd);
-        var end = Math.Max(box.SelectionStart, box.SelectionEnd);
-        box.Text = string.Concat(text.AsSpan(0, start), "\n", text.AsSpan(end));
-        box.CaretIndex = start + 1;
-    }
-
     private void FillSelection(SheetCell edited)
     {
         var text = CellEditor.Text ?? string.Empty;
         var range = _selection.Range;
         EndEdit();
         _writer.Fill(text, range, edited.Address, edited.SheetIndex);
+        if (IsEditing) return;
         ReturnToEditedCell(edited);
         _grid.Focus();
     }
@@ -603,8 +591,8 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         (_formulaTarget, _barPointMode) = (null, false);
         BarAssist.Hide();
         _writer.WriteArray(text, range, edited.SheetIndex);
-        ReturnToEditedCell(edited);
         e.Handled = true;
+        if (!IsEditing) ReturnToEditedCell(edited);
         return true;
     }
 
@@ -625,7 +613,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
                 break;
 
             case Key.Enter when e.KeyModifiers.HasFlag(KeyModifiers.Alt):
-                InsertLineBreak(CellEditor);
+                _keys.InsertLineBreak(CellEditor);
                 e.Handled = true;
                 break;
 
@@ -763,13 +751,13 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         return true;
     }
 
-    private void Commit()
+    private bool Commit()
     {
         var target = _formulaTarget ?? new SheetCell(_grid.SheetIndex, _selection.Active);
         _formulaTarget = null;
         _barPointMode = false;
         BarAssist.Hide();
-        _writer.Write(FormulaBox.Text ?? string.Empty, target.Address, target.SheetIndex);
+        return _writer.Write(FormulaBox.Text ?? string.Empty, target.Address, target.SheetIndex);
     }
 
     private bool PointAcrossSheetsByKey(KeyEventArgs e)
@@ -789,6 +777,16 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         _selection.Move(rows, columns, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
         e.Handled = true;
         return true;
+    }
+
+    private void EnterFormulaBar()
+    {
+        TakeOverEditor();
+        var text = FormulaBox.Text ?? string.Empty;
+        if (_formulaTarget is not null || _writer.ArrayText.Unbraced(text) is not { } plain || plain.Length == text.Length) return;
+        _updatingFromSelection = true;
+        FormulaBox.Text = plain;
+        _updatingFromSelection = false;
     }
 
     private void TakeOverEditor()

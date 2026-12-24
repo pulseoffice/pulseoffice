@@ -45,8 +45,17 @@ public sealed class ExternalWorkbook(string target)
     }
 }
 
+public enum WorkbookLinkUpdates
+{
+    Ask,
+    Never,
+    Always,
+}
+
 public sealed class ExternalWorkbookCollection
 {
+    public WorkbookLinkUpdates Updates { get; set; }
+
     private readonly List<ExternalWorkbook> _books = [];
 
     public IReadOnlyList<ExternalWorkbook> All => _books;
@@ -68,12 +77,13 @@ public sealed class ExternalWorkbookCollection
 
     public ExternalWorkbookMemento Save() => new([.. _books.Select(book =>
         (book.Target, (IReadOnlyList<(string, IReadOnlyDictionary<CellAddress, CellValue>)>)[.. book.Sheets.Select(sheet =>
-            (sheet.Name, (IReadOnlyDictionary<CellAddress, CellValue>)new Dictionary<CellAddress, CellValue>(sheet.Cells)))]))]);
+            (sheet.Name, (IReadOnlyDictionary<CellAddress, CellValue>)new Dictionary<CellAddress, CellValue>(sheet.Cells)))]))], Updates);
 
     public void Restore(ExternalWorkbookMemento memento)
     {
         ArgumentNullException.ThrowIfNull(memento);
         _books.Clear();
+        Updates = memento.Updates;
         foreach (var (target, sheets) in memento.Books)
         {
             var book = Book(target);
@@ -90,4 +100,5 @@ public sealed class ExternalWorkbookCollection
 }
 
 public sealed record ExternalWorkbookMemento(
-    IReadOnlyList<(string Target, IReadOnlyList<(string Name, IReadOnlyDictionary<CellAddress, CellValue> Cells)> Sheets)> Books);
+    IReadOnlyList<(string Target, IReadOnlyList<(string Name, IReadOnlyDictionary<CellAddress, CellValue> Cells)> Sheets)> Books,
+    WorkbookLinkUpdates Updates = WorkbookLinkUpdates.Ask);

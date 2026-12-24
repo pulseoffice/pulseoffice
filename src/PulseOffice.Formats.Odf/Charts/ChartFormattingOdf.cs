@@ -42,6 +42,7 @@ internal sealed class OdfChartAxisScales : OdfChartXml
             style.Add(new XAttribute(Style + "data-style-name", dataStyle));
             properties.Add(new XAttribute(Chart + "link-data-style-to-source", "false"));
         }
+        else properties.Add(new XAttribute(Chart + "link-data-style-to-source", "true"));
         style.Add(properties,
             new XElement(Style + "graphic-properties", new XAttribute(Svg + "stroke-color", Hairline)),
             new XElement(Style + "text-properties", new XAttribute(OdfPackage.Namespaces.Fo + "font-size", "10pt")));
@@ -173,7 +174,7 @@ internal sealed class OdfChartSeriesFormats : OdfChartXml
         if (options.ShowCellRange) yield return new XAttribute(PulseChart + "data-label-cells", "true");
         if (options.Placement != DataLabelPlacement.Automatic)
             yield return new XAttribute(Chart + "label-position", _placements.First(pair => pair.Placement == options.Placement).Name);
-        if (options.NumberFormat is { Length: > 0 }) yield return new XAttribute(Chart + "link-data-style-to-source", "false");
+        yield return new XAttribute(Chart + "link-data-style-to-source", options.NumberFormat is { Length: > 0 } ? "false" : "true");
     }
 
     public XElement? LabelSeparator(bool shown, ChartDataLabelOptions options) =>

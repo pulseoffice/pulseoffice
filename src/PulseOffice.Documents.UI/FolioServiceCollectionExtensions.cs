@@ -84,7 +84,11 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IEmbeddedVectorPainter, EmbeddedVectorPainter>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Printing.IGeometryReplay, PulseOffice.UI.Controls.Printing.GeometryReplay>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Printing.IDrawingReplay>(provider => new PulseOffice.UI.Controls.Printing.DrawingReplay(
-            provider.GetService<PulseOffice.UI.Controls.Printing.IPageImageCapture>() ?? new PulseOffice.UI.Controls.Printing.PageImageCapture(), provider.GetRequiredService<PulseOffice.UI.Controls.Printing.IGeometryReplay>()));
+            provider.GetService<PulseOffice.UI.Controls.Printing.IPageImageCapture>() ?? new PulseOffice.UI.Controls.Printing.PageImageCapture(), provider.GetRequiredService<PulseOffice.UI.Controls.Printing.IGeometryReplay>(),
+            provider.GetRequiredService<PulseOffice.UI.Controls.Printing.IDrawingInk>()));
+        services.TryAddSingleton<PulseOffice.UI.Controls.Printing.IDrawingInk, PulseOffice.UI.Controls.Printing.DrawingInk>();
+        services.TryAddSingleton<PulseOffice.UI.Controls.Printing.IObjectPagePainter>(provider => new PulseOffice.UI.Controls.Printing.ObjectPagePainter(
+            provider.GetRequiredService<PulseOffice.Drawing.Printing.IObjectPathBuilder>(), provider.GetRequiredService<PulseOffice.UI.Controls.Printing.IDrawingReplay>()));
         services.AddSingleton<IFolioPrintMarks, FolioPrintMarks>();
         services.AddSingleton<IFolioStructureIndex, FolioStructureIndex>();
         services.AddSingleton<IFolioPrintables, FolioPrintables>();
@@ -93,6 +97,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<ILayoutLines, LayoutLines>();
         services.AddSingleton<IParagraphOrder, ParagraphOrder>();
         services.AddSingleton<IInlineObjectCoverage, InlineObjectCoverage>();
+        services.AddSingleton<ISelectionText, SelectionText>();
         services.AddSingleton<IInlineObjectStops, InlineObjectStops>();
         services.TryAddSingleton<PulseOffice.Platform.ISelectionClipboard, PulseOffice.Platform.NoSelectionClipboard>();
         services.TryAddSingleton<PulseOffice.Text.Rich.ITextClusters, PulseOffice.Text.Rich.TextClusters>();
@@ -337,6 +342,7 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IEmbeddedRasterizer, EmbeddedRasterizer>();
         services.TryAddSingleton<PulseOffice.Drawing.Printing.IObjectPathBuilder>(_ => new PulseOffice.Drawing.Printing.ObjectPathBuilder());
         services.TryAddSingleton<PulseOffice.Drawing.Assets.IImageExtents, PulseOffice.Drawing.Assets.ImageExtents>();
+        services.AddSingleton<IFolioCaretRoom, FolioCaretRoom>();
         services.AddSingleton<IFolioImages, FolioImages>();
         services.AddSingleton<PulseOffice.Documents.UI.Exchange.IFolioCellText, PulseOffice.Documents.UI.Exchange.FolioCellText>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Objects.IRangePictures, PulseOffice.UI.Controls.Objects.RangePictures>();

@@ -17,6 +17,8 @@ public sealed record EntryRequest(ParagraphBlock Block, TextParagraph Content, L
 
     public IReadOnlyList<string> Objects { get; init; } = [];
 
+    public IReadOnlyList<FloatingObject> Floating { get; init; } = [];
+
     public IReadOnlyList<object> Parts { get; init; } = [];
 
     public string Variant { get; init; } = string.Empty;
@@ -99,6 +101,7 @@ public sealed class ParagraphEntries(
             StoryId = request.StoryId,
             Decoration = decoration,
             AnchoredObjects = request.Objects,
+            Floating = request.Floating,
             ExtraParts = parts,
         };
         _entries[(block.Id, request.Story, request.Variant)] = entry;

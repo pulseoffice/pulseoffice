@@ -39,6 +39,8 @@ public sealed record FlowContext(TextDocument Document, StoryKind Story, string?
     public string? DefaultStyle { get; init; }
 
     public string PageCount { get; init; } = "1";
+
+    public Func<AnchoredObject, FloatingObject>? Extent { get; init; }
 }
 
 public sealed record ObjectSnapshot(string Id, string Anchor, double Width, double Height, double X, double Y, HorizontalRelation Horizontal, VerticalRelation Vertical, WrapMode Wrap, bool Background, int ZOrder)
@@ -298,6 +300,7 @@ public sealed class FlowBuilder(IBlockTree tree, IParagraphEntries entries, ILis
             }
         }
         var objects = new List<string>();
+        var floating = new List<FloatingObject>();
         foreach (var item in document.Objects.AnchoredTo(block.Id))
         {
             parts.Add(Snapshot(item));
@@ -308,6 +311,9 @@ public sealed class FlowBuilder(IBlockTree tree, IParagraphEntries entries, ILis
             else
             {
                 objects.Add(item.Id);
+                if (context.Story == StoryKind.Body || context.Extent?.Invoke(item) is not { } extent) continue;
+                floating.Add(extent);
+                parts.Add((extent.Width, extent.Height));
             }
         }
         return entries.Entry(document, new EntryRequest(block, content, list)
@@ -316,6 +322,7 @@ public sealed class FlowBuilder(IBlockTree tree, IParagraphEntries entries, ILis
             StoryId = context.StoryId,
             Inlines = inlines,
             Objects = objects,
+            Floating = floating,
             Parts = parts,
             Variant = number ?? string.Empty,
         });
@@ -335,7 +342,7 @@ public sealed class FlowBuilder(IBlockTree tree, IParagraphEntries entries, ILis
         item.ZOrder)
     {
         Spacing = item.WrapSpacing,
-        Outline = $"{item.WrapContour}:{item.Contour?.GetHashCode()}:{item.WrapFirstParagraph}:{item.FlipHorizontal}:{item.FlipVertical}:{item.RotationDegrees}:{(item.Content as TextBoxContent)?.NextFrameName}:{item.Placement.HorizontalAlign}:{item.Placement.VerticalAlign}",
+        Outline = $"{item.WrapContour}:{item.Contour?.GetHashCode()}:{item.WrapFirstParagraph}:{item.FlipHorizontal}:{item.FlipVertical}:{item.RotationDegrees}:{(item.Content as TextBoxContent)?.NextFrameName}:{item.Placement.HorizontalAlign}:{item.Placement.VerticalAlign}:{item.LayoutInCell}",
         Text = item.Content.Story is { } story ? [.. tree.Paragraphs(story).Select(paragraph => paragraph.Content)] : [],
     };
 

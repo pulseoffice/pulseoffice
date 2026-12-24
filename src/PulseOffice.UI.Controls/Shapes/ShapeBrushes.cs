@@ -8,7 +8,7 @@ namespace PulseOffice.UI.Controls.Shapes;
 
 public interface IShapeBrushes
 {
-    IBrush? Fill(ShapeFill fill, Rect bounds);
+    IBrush? Fill(ShapeFill fill, Rect bounds, double pixelsPerPoint = 1);
 
     Pen? Stroke(ShapeLine line);
 
@@ -38,7 +38,7 @@ public sealed class ShapeBrushes(PulseOffice.UI.Controls.Objects.IBitmapPixels p
     public Color Colour(string? hex, Color fallback) =>
         hex is not null && Color.TryParse(hex, out var colour) ? colour : fallback;
 
-    public IBrush? Fill(ShapeFill fill, Rect bounds)
+    public IBrush? Fill(ShapeFill fill, Rect bounds, double pixelsPerPoint = 1)
     {
         ArgumentNullException.ThrowIfNull(fill);
 
@@ -47,7 +47,7 @@ public sealed class ShapeBrushes(PulseOffice.UI.Controls.Objects.IBitmapPixels p
         return fill.Kind switch
         {
             ShapeFillKind.Gradient => Gradient(fill.Gradient, fill.Opacity),
-            ShapeFillKind.Hatch => Hatch(fill.Hatch, fill.Opacity),
+            ShapeFillKind.Hatch => Hatch(fill.Hatch, fill.Opacity, pixelsPerPoint > 0 ? pixelsPerPoint : 1),
             ShapeFillKind.Bitmap when fill.Bitmap is { } bitmap => Picture(bitmap, fill.Opacity, bounds),
             _ => new SolidColorBrush(Colour(fill.ColorHex, Colors.SteelBlue), fill.Opacity),
         };
@@ -115,21 +115,69 @@ public sealed class ShapeBrushes(PulseOffice.UI.Controls.Objects.IBitmapPixels p
             height *= bitmap.TileScaleY;
         }
         var (originX, originY) = Origin(bitmap.TileAlignment, bounds, width, height);
-        return new ImageBrush(source)
+        var tile = new Rect(originX + bitmap.TileOffsetX.ToPoints(), originY + bitmap.TileOffsetY.ToPoints(), Math.Max(1, Math.Abs(width)), Math.Max(1, Math.Abs(height)));
+        return Tiled(bitmap, source, shown, tile, bounds.Size, opacity);
+    }
+
+    private const double TiledPixelsPerPoint = 2;
+
+    private const int LargestTiledSide = 2048;
+
+    private const int TiledSizesKept = 8;
+
+    private sealed record TileRun(int Pixels, int Count, double Start, double Length, bool Mirrored)
+    {
+        public int Whole => Pixels * (Mirrored ? 2 : 1) * Count;
+
+        public int Source(int position) => Mirrored && position / Pixels % 2 == 1 ? Pixels - 1 - position % Pixels : position % Pixels;
+    }
+
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<byte[], System.Collections.Concurrent.ConcurrentDictionary<(RelativeRect Shown, int Width, int Columns, bool Across, int Height, int Rows, bool Down), Avalonia.Media.Imaging.Bitmap>> _tiled = [];
+
+    private TileRun Run(double start, double side, double covered, bool mirrored)
+    {
+        var block = side * (mirrored ? 2 : 1);
+        var pixels = Math.Clamp((int)Math.Round(side * TiledPixelsPerPoint), 1, LargestTiledSide / 2);
+        var first = Math.Floor(-start / block);
+        var count = Math.Clamp((int)Math.Min(Math.Ceiling((covered - start) / block) - first, LargestTiledSide), 1, Math.Max(1, LargestTiledSide / (pixels * (mirrored ? 2 : 1))));
+        return new TileRun(pixels, count, start + first * block, count * block, mirrored);
+    }
+
+    private ImageBrush Tiled(ShapeBitmap bitmap, Avalonia.Media.Imaging.Bitmap source, RelativeRect shown, Rect tile, Size covered, double opacity)
+    {
+        var columns = Run(tile.X, tile.Width, covered.Width, bitmap.TileFlip is "x" or "xy");
+        var rows = Run(tile.Y, tile.Height, covered.Height, bitmap.TileFlip is "y" or "xy");
+        var sheets = _tiled.GetOrCreateValue(bitmap.Data);
+        if (sheets.Count > TiledSizesKept) sheets.Clear();
+        var sheet = sheets.GetOrAdd((shown, columns.Pixels, columns.Count, columns.Mirrored, rows.Pixels, rows.Count, rows.Mirrored), _ => TileSheet(source, shown, columns, rows));
+        return new ImageBrush(sheet)
         {
             Stretch = Stretch.Fill,
-            TileMode = bitmap.TileFlip switch
-            {
-                "x" => TileMode.FlipX,
-                "y" => TileMode.FlipY,
-                "xy" => TileMode.FlipXY,
-                _ => TileMode.Tile,
-            },
-            SourceRect = shown,
-            DestinationRect = new RelativeRect(originX + bitmap.TileOffsetX.ToPoints(), originY + bitmap.TileOffsetY.ToPoints(), Math.Max(1, Math.Abs(width)), Math.Max(1, Math.Abs(height)), RelativeUnit.Absolute),
+            TileMode = TileMode.Tile,
+            DestinationRect = new RelativeRect(0, 0, columns.Length, rows.Length, RelativeUnit.Absolute),
+            Transform = new TranslateTransform(columns.Start, rows.Start),
+            TransformOrigin = RelativePoint.TopLeft,
             Opacity = opacity,
         };
     }
+
+    private Avalonia.Media.Imaging.Bitmap TileSheet(Avalonia.Media.Imaging.Bitmap source, RelativeRect shown, TileRun columns, TileRun rows)
+    {
+        using var cell = new Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize(columns.Pixels, rows.Pixels), new Vector(96, 96));
+        using (var context = cell.CreateDrawingContext())
+            context.DrawImage(source, shown.ToPixels(source.Size), new Rect(0, 0, columns.Pixels, rows.Pixels));
+        var tile = pixels.Read(cell);
+        var sheet = new byte[columns.Whole * rows.Whole * BytesPerPixel];
+        for (var y = 0; y < rows.Whole; y++)
+        {
+            var line = rows.Source(y) * columns.Pixels;
+            for (var x = 0; x < columns.Whole; x++)
+                tile.Pixels.AsSpan((line + columns.Source(x)) * BytesPerPixel, BytesPerPixel).CopyTo(sheet.AsSpan((y * columns.Whole + x) * BytesPerPixel));
+        }
+        return pixels.Create(new PulseOffice.Drawing.Assets.Filters.BgraImage(sheet, columns.Whole, rows.Whole));
+    }
+
+    private const int BytesPerPixel = 4;
 
     private (double X, double Y) Origin(string? alignment, Rect bounds, double width, double height)
     {
@@ -206,11 +254,13 @@ public sealed class ShapeBrushes(PulseOffice.UI.Controls.Objects.IBitmapPixels p
         ];
     }
 
-    private IBrush Hatch(ShapeHatch hatch, double opacity)
+    private IBrush Hatch(ShapeHatch hatch, double opacity, double pixelsPerPoint)
     {
-        if (presets.Kept(hatch) is { } preset && patterns.Rows(preset.Token) is { } rows) return Pattern(hatch, rows, opacity);
+        if (presets.Kept(hatch) is { } preset && patterns.Rows(preset.Token) is { } rows)
+            return PatternCellPoints * pixelsPerPoint < SmallestCellPixels ? Averaged(hatch, InkShare(rows), opacity) : Pattern(hatch, rows, opacity);
 
         var distance = Math.Max(2, hatch.Distance.ToPoints());
+        if (distance * pixelsPerPoint < SmallestLinePitchPixels) return Averaged(hatch, Math.Min(1, LinesOf(hatch.Kind) / distance), opacity);
         var colour = new ImmutableSolidColorBrush(Colour(hatch.ColorHex, HatchInk));
 
         var lines = new GeometryGroup();
@@ -255,6 +305,30 @@ public sealed class ShapeBrushes(PulseOffice.UI.Controls.Objects.IBitmapPixels p
             DestinationRect = new RelativeRect(0, 0, distance, distance, RelativeUnit.Absolute),
             Opacity = opacity,
         };
+    }
+
+    private const double SmallestCellPixels = 0.6;
+
+    private const double SmallestLinePitchPixels = 2.5;
+
+    private double InkShare(IReadOnlyList<byte> rows) =>
+        Enumerable.Range(0, DrawingPatternBits.Size * DrawingPatternBits.Size).Count(cell => patterns.IsSet(rows, cell % DrawingPatternBits.Size, cell / DrawingPatternBits.Size))
+        / (double)(DrawingPatternBits.Size * DrawingPatternBits.Size);
+
+    private int LinesOf(HatchKind kind) => kind switch
+    {
+        HatchKind.Single => 1,
+        HatchKind.Double => 2,
+        _ => 3,
+    };
+
+    private IBrush Averaged(ShapeHatch hatch, double share, double opacity)
+    {
+        var ink = Colour(hatch.ColorHex, HatchInk);
+        if (hatch.BackgroundHex is not { } background) return new SolidColorBrush(ink, opacity * share);
+        var paper = Colour(background, HatchPaper);
+        byte Mix(byte over, byte below) => (byte)Math.Round(over * share + below * (1 - share));
+        return new SolidColorBrush(new Color(Mix(ink.A, paper.A), Mix(ink.R, paper.R), Mix(ink.G, paper.G), Mix(ink.B, paper.B)), opacity);
     }
 
     private ImageBrush Pattern(ShapeHatch hatch, IReadOnlyList<byte> rows, double opacity)

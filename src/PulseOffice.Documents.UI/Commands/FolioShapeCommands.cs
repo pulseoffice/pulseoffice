@@ -126,7 +126,7 @@ public sealed class FolioShapeCommands(IActiveFolioContext context, FolioShapeSe
         var page = -1;
         foreach (var id in editor.SelectedObjectIds)
         {
-            if (services.Hits.Find(editor.Layout, id, out var index) is not { } box || page >= 0 && index != page) return null;
+            if (services.Hits.Find(editor.Layout, id, out var index, editor.ObjectPage) is not { } box || page >= 0 && index != page) return null;
             page = index;
             boxes.Add(new PlacedBox(id, box.Bounds.X, box.Bounds.Y, box.Bounds.Width, box.Bounds.Height));
         }
@@ -161,7 +161,7 @@ public sealed class FolioShapeCommands(IActiveFolioContext context, FolioShapeSe
 
     private IReadOnlyList<string> Ungroup(FolioEditor editor)
     {
-        if (editor.SelectedObjectId is not { } id || services.Hits.Find(editor.Layout, id, out var page) is not { } box) return [];
+        if (editor.SelectedObjectId is not { } id || services.Hits.Find(editor.Layout, id, out var page, editor.ObjectPage) is not { } box) return [];
         IReadOnlyList<string> ids = [];
         editor.Change(() => ids = services.Grouping.Ungroup(editor.Document, editor.History, id, new PlacedBox(id, box.Bounds.X, box.Bounds.Y, box.Bounds.Width, box.Bounds.Height), page));
         if (ids.Count > 0)
@@ -181,7 +181,7 @@ public sealed class FolioShapeCommands(IActiveFolioContext context, FolioShapeSe
 
     private void AlignVertically(FolioEditor editor, double fraction)
     {
-        if (services.Objects.Selected(editor) is not { } item || services.Hits.Find(editor.Layout, item.Id, out var index) is null || index >= editor.Layout.Pages.Count) return;
+        if (services.Objects.Selected(editor) is not { } item || services.Hits.Find(editor.Layout, item.Id, out var index, editor.ObjectPage) is null || index >= editor.Layout.Pages.Count) return;
         var page = editor.Layout.Pages[index];
         var paragraph = item.Anchor is ParagraphAnchor { ParagraphId: var anchored } ? anchored : item.Anchor is CharacterAnchor { ParagraphId: var character } ? character : null;
         var lines = paragraph is null ? [] : page.Lines.Where(line => line.ParagraphId == paragraph).ToList();

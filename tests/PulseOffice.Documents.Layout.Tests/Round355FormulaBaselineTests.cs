@@ -9,7 +9,7 @@ namespace PulseOffice.Documents.Layout.Tests;
 
 public sealed class Round355FormulaBaselineTests
 {
-    private readonly FormulaInlineBaseline _baseline = new(new FormulaParser(), new FormulaLayout());
+    private readonly FormulaInlineBaseline _baseline = new(new FormulaBaseline(new FormulaParser(), new FormulaLayout()));
 
     private static AnchoredObject Inline(FormulaObject value) =>
         new("o", new AsCharacterAnchor("p"), new EmbeddedContent(value), new DocumentSize(Twip.FromPoints(80), Twip.FromPoints(40)));

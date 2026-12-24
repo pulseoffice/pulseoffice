@@ -24,7 +24,7 @@ public sealed class DeckActions
         IFreeformRefit? refit = null, PulseOffice.Document.Forms.IOptionGroups? optionGroups = null,
         Rendering.ITextFrameFitting? fitting = null, PulseOffice.Drawing.Shapes.IContentFlipping? flipping = null,
         ITextEditSplice? splice = null, ISlideGroupEditing? groupEditing = null, IElementBehaviourCloning? behaviourCloning = null,
-        ISlideLayoutCatalog? layoutCatalog = null, IGraphicStyleRelinker? styleRelinker = null, Rendering.ISlideTableFrames? tableFrames = null)
+        ISlideLayoutCatalog? layoutCatalog = null, IGraphicStyleRelinker? styleRelinker = null, Rendering.ISlideTableFrames? tableFrames = null, IThemeColourFollower? themeColours = null)
     {
         _history = history;
         _texts = texts;
@@ -33,13 +33,14 @@ public sealed class DeckActions
         _recorder.SlideReplaced += (before, after) => SlideReplaced?.Invoke(this, new SlideReplacement(before, after));
         _show = new DeckShowActions(deck, texts, _recorder, new ShowInkShapes());
         _slides = new DeckSlideActions(deck, texts, _recorder, slides, _show);
+        var follower = themeColours ?? new ThemeColourFollower();
         _elements = new DeckElementActions(deck, texts, _recorder,
             groupEditing ?? new SlideGroupEditing(), flipping ?? new PulseOffice.Drawing.Shapes.ContentFlipping(),
             refit ?? new FreeformRefit(), optionGroups ?? new PulseOffice.Document.Forms.OptionGroups(),
-            behaviourCloning ?? new ElementBehaviourCloning(), tableFrames ?? new Rendering.StoredTableFrames());
+            behaviourCloning ?? new ElementBehaviourCloning(), tableFrames ?? new Rendering.StoredTableFrames(), follower);
         var textSplice = splice ?? new TextEditSplice();
         _text = new DeckTextActions(deck, texts, _recorder, textSplice, new ParagraphLineMerge(textSplice), new DeckElementTextRewrite(), new OutlinePlaceholders());
-        _design = new DeckDesignActions(deck, texts, _recorder, styleRelinker ?? new GraphicStyleRelinker());
+        _design = new DeckDesignActions(deck, texts, _recorder, styleRelinker ?? new GraphicStyleRelinker(), follower);
         _layouts = new DeckLayoutActions(deck, history, texts, _recorder, slides, layoutCatalog ?? new SlideLayoutCatalog(), _slides, _design);
         _sections = new DeckSectionActions(deck, history, texts, _recorder, _slides, new SectionReordering(), new SlideSections());
     }

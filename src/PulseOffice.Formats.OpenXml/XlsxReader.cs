@@ -191,6 +191,7 @@ public sealed class XlsxReader
             };
 
             workbook.Calculation = workbook.Calculation with { DateEpoch = _epochs.Read(workbookPart.Workbook.WorkbookProperties?.Date1904?.Value == true) };
+            workbook.ExternalBooks.Updates = new XlsxLinkUpdates().Read(workbookPart.Workbook.WorkbookProperties);
             context.Tables.Load(workbookPart);
             context.ValidationLists.Load(workbookPart, context.Strings);
             var chartSheets = 0;

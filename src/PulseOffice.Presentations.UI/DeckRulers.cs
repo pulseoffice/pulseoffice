@@ -64,7 +64,7 @@ public sealed class DeckRulers
             [
                 new(InsetStart, RulerMarkerKind.MarginStart, start),
                 new(InsetEnd, RulerMarkerKind.MarginEnd, end),
-                .. _sources.Paragraph.Markers(new ParagraphRulerFrame(left, end, paragraph.Indent, paragraph.MarginRight, paragraph.TabStops, left)),
+                .. _sources.Paragraph.Markers(new ParagraphRulerFrame(left, end, paragraph.EffectiveIndent, paragraph.MarginRight, paragraph.TabStops, left)),
             ];
             Horizontal.Model = new RulerModel(RulerOrientation.Horizontal, across.X, scale, width, start, end, markers, _sources.Paragraph.Unit);
             Vertical.Model = new RulerModel(RulerOrientation.Vertical, down.Y, scale, height, box.Y + insets.Top, box.Bottom - insets.Bottom,
@@ -120,7 +120,7 @@ public sealed class DeckRulers
                 target.ApplyText((text, range) => formatter.SetIndents(text, range, marginLeft, Math.Round(move.Position - left, 2)));
                 break;
             case ParagraphRulerHandle.Left:
-                target.ApplyText((text, range) => formatter.SetIndents(text, range, Math.Max(0, Math.Round(move.Position - start, 2)), paragraph.Indent ?? 0));
+                target.ApplyText((text, range) => formatter.SetIndents(text, range, Math.Max(0, Math.Round(move.Position - start, 2)), paragraph.EffectiveIndent));
                 break;
             case ParagraphRulerHandle.Right:
                 target.ApplyText((text, range) => formatter.SetRightIndent(text, range, Math.Round(Math.Max(0, end - move.Position), 2)));

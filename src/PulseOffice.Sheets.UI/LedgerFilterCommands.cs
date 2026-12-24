@@ -101,7 +101,7 @@ public sealed class LedgerFilterCommands(
         var columnOffset = request.Column;
         var sheetIndex = Context.SheetIndex;
         var sheet = workbook.Sheets[sheetIndex];
-        if (sheet.AutoFilter.Range is not { } range) return;
+        if (sheet.AutoFilter.Range is not { } range || Refused(sheet)) return;
 
         var header = sheet[new CellAddress(range.Start.Row, range.Start.Column + columnOffset)]
             .Value.ToString();

@@ -46,7 +46,9 @@ internal sealed class LedgerCellWriter(
 
     public IArrayFormulaParts Arrays { get; set; } = new ArrayFormulaParts();
 
-    public Engine.Operations.IImplicitIntersectionText Intersections { get; set; } = new Engine.Operations.ImplicitIntersectionText();
+    public Engine.Operations.IArrayFormulaText ArrayText { get; set; } = new Engine.Operations.ArrayFormulaText();
+
+    public Engine.Operations.IImplicitIntersectionText Intersections { get; set; } = new Engine.Operations.ImplicitIntersectionText(engine.Functions);
 
     public Engine.Operations.IExternalBookLinks ExternalLinks { get; set; } = new Engine.Operations.ExternalBookLinks();
 
@@ -60,13 +62,21 @@ internal sealed class LedgerCellWriter(
         Formulas?.Translate(text, fromLanguage, FormulaLanguage) ?? text;
 
     public string EditableText(Cell cell, Worksheet sheet, CellAddress address) =>
-        SpillAnchor(sheet, address) is { } anchor
+        sheet.FormulaHolder(address) is var holder && holder != address
+            ? EditableText(sheet[holder], sheet, holder)
+        : SpillAnchor(sheet, address) is { } anchor
             ? EditableText(workbook.Sheets[anchor.SheetIndex][anchor.Address], workbook.Sheets[anchor.SheetIndex], anchor.Address)
         : sheet.Protection.HidesContentOf(workbook.Styles.Get(sheet.StyleIdAt(address)))
             || (cell.HasFormula && sheet.Protection.HidesFormulaOf(workbook.Styles.Get(sheet.StyleIdAt(address)))) ? string.Empty
         : cell.HasFormula
         ? Formulas?.ToDisplay(Shown(cell), FormulaLanguage) ?? Shown(cell)
         : EditTexts.Value(cell.Value, workbook.NumberFormats.CodeOf(workbook.Styles.Get(sheet.StyleIdAt(address)).NumberFormatId), workbook.Calculation.DateEpoch);
+
+    public string BarText(Cell cell, Worksheet sheet, CellAddress address)
+    {
+        var text = EditableText(cell, sheet, address);
+        return text.Length > 0 && cell.IsPartOfArrayFormula ? ArrayText.Braced(text) : text;
+    }
 
     private string Shown(Cell cell) =>
         cell is { ImplicitIntersection: true, IsPartOfArrayFormula: false } ? Intersections.Explicit(cell.Formula!) : cell.Formula!;
@@ -109,9 +119,11 @@ internal sealed class LedgerCellWriter(
         if (previous is { HasFormula: true, ImplicitIntersection: true } && string.Equals(text, EditableText(previous, sheet, address), StringComparison.Ordinal))
             return true;
 
-        var content = text.StartsWith('=')
-            ? previous with { Formula = Formulas?.ToCanonical(text, FormulaLanguage) ?? text, ImplicitIntersection = false }
-            : Entered(previous, text, sheet, address);
+        var formula = IsFormula(text) ? Accepted(text, target) : null;
+        if (formula is null && IsFormula(text)) return false;
+        var content = formula is null
+            ? Entered(previous, text, sheet, address)
+            : previous with { Formula = formula, ImplicitIntersection = false };
 
         var outcome = Check(target, content);
         if (outcome.Reported && Alerts is { } alerts && outcome.Rule is { } rule)
@@ -144,7 +156,8 @@ internal sealed class LedgerCellWriter(
         }
 
         if (sheetIndex >= 0 && sheetIndex < workbook.Sheets.Count && SplitsArray(workbook.Sheets[sheetIndex], range)) return;
-        var canonical = text.StartsWith('=') ? Formulas?.ToCanonical(text, FormulaLanguage) ?? text : null;
+        var canonical = IsFormula(text) ? Accepted(text, new SheetCell(sheetIndex, origin)) : null;
+        if (canonical is null && IsFormula(text)) return;
         using var step = history.BeginTransaction(texts.Format("history.cell.fill", range.ToString()));
         for (var row = range.Start.Row; row <= range.End.Row; row++)
             for (var column = range.Start.Column; column <= range.End.Column; column++)
@@ -156,7 +169,8 @@ internal sealed class LedgerCellWriter(
     public void WriteArray(string text, CellRange range, int sheetIndex)
     {
         if (sheetIndex < 0 || sheetIndex >= workbook.Sheets.Count || !CanEdit()) return;
-        if (!text.StartsWith('=') || text.Trim().Length < 2)
+        text = ArrayText.Unbraced(text);
+        if (!IsFormula(text))
         {
             Fill(text, range, range.Start, sheetIndex);
             return;
@@ -174,7 +188,7 @@ internal sealed class LedgerCellWriter(
         }
         if (SplitsArray(sheet, range)) return;
 
-        var formula = Formulas?.ToCanonical(text, FormulaLanguage) ?? text;
+        if (Accepted(text, new SheetCell(sheetIndex, range.Start)) is not { } formula) return;
         var owner = engine;
         var before = Checkpoints.Capture(workbook, [sheet]);
         foreach (var (address, cell) in sheet.NonEmptyCellsIn(range).ToList())
@@ -188,6 +202,17 @@ internal sealed class LedgerCellWriter(
         grid.Refresh();
         var value = engine.GetValue(new SheetCell(sheetIndex, range.Start));
         if (value.IsError) status.Report($"{range.Start.ToA1()}: {EditTexts.Value(value, "General")}");
+    }
+
+    private bool IsFormula(string text) => text.StartsWith('=') && text.Trim().Length > 1;
+
+    private string? Accepted(string text, SheetCell target)
+    {
+        var entry = Formulas?.Enter(text, FormulaLanguage) ?? new Engine.Localization.FormulaEntry(text, true);
+        if (entry.Parses) return entry.Canonical;
+        status.Report(texts["status.formula.invalid"], NotificationSeverity.Error);
+        RetryRequested?.Invoke(this, new SheetCellRetry(target, text));
+        return null;
     }
 
     public bool SplitsArray(Worksheet sheet, CellRange area)

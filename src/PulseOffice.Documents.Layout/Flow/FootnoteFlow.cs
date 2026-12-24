@@ -11,7 +11,7 @@ internal sealed record PlacedNote(string NoteId, ComposedStory Story, int From, 
     public double Height(double slice) => (Backward?.Height ?? 0) + slice + (Forward?.Height ?? 0);
 }
 
-internal sealed class FootnoteFlow(PaginationRun run, PaginationRequest request, IStoryComposer stories, PageFlowOptions options)
+internal sealed class FootnoteFlow(PaginationRun run, PaginationRequest request, IStoryComposer stories, IObjectBoxes boxes, PageFlowOptions options)
 {
     private const double Epsilon = 0.001;
 
@@ -148,7 +148,10 @@ internal sealed class FootnoteFlow(PaginationRun run, PaginationRequest request,
         }
         var x = bounds.Min(rect => rect.X);
         var areaTop = bounds.Min(rect => rect.Y);
-        return new AreaBox(AreaKind.Footnotes, new LayoutRect(x, areaTop, bounds.Max(rect => rect.Right) - x, bounds.Max(rect => rect.Bottom) - areaTop), content);
+        return new AreaBox(AreaKind.Footnotes, new LayoutRect(x, areaTop, bounds.Max(rect => rect.Right) - x, bounds.Max(rect => rect.Bottom) - areaTop), content)
+        {
+            Objects = boxes.In(request.Objects, content, new PageSpot(geometry, run.EvenPage)),
+        };
     }
 
     private ComposedStory? Notice(string? text, double width) => text is { Length: > 0 } ? request.Notice(text, width) : null;

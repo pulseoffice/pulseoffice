@@ -562,7 +562,18 @@ Central package management in `Directory.Packages.props`: **versions are never w
     commands that open dialogs work. A swipe or drag to the left closes it. Alt and F10 reach the button through
     `MenuKeyTipRegion`. The density sweep opens the drawer and every menu in Touch. There is no radio-item concept in
     the command model, so the drawer, like the menu bar, shows check marks only.
-
+46. **Document locks** (user decision, 2026-12-24): a lock lives as long as the document is open for editing.
+    `DocumentLocks` (Shell/Locking) takes it when a document opens (not read-only, untitled, loading, embedded or under
+    our temporary folder), moves it on Save As, gives it back on read-only, on closing the last window and at exit, and
+    applies `IReadOnlyOnOpen` when somebody else holds the file. `FileDocumentSharing` joins two files: our
+    `.~lock.<name>#` (`SharingLockFile`, with our process, so a lock left by a dead process is recovered) and Office's
+    owner file `~$name` (`OfficeOwnerFile`). A foreign file means busy and is never changed; an owner file left by a crash
+    is recognised by our stale lock written together with it. Word shortens names, so two documents can share one owner
+    file: it is counted per document, and a foreign one is reported as a possible holder. No deny-write handle on the
+    document. A folder that cannot be written opens the document read-only. `SaveConflictGuard` asks before saving over a
+    file held by others or changed on disk since it was read (`OpenDocument.Stamp`: time, length, SHA-256; the digest
+    decides when only the time differs); agents get a refusal. Anything of ours that rewrites the open file must renew
+    the stamp.
 
 16. **Folio content controls**: a pair of inline markers with the properties on the start marker,
     not anchored objects. In DOCX form controls are distinguished by the `pulseoffice.form:` prefix in `w:tag`.

@@ -13,7 +13,8 @@ public sealed class CellsFacade(
     IScriptSheetEdits edits,
     IScriptReferences references,
     IScriptProtection protection,
-    IScriptModelDescription description) : ScriptFacade(dispatcher)
+    IScriptModelDescription description,
+    ICellDisclosure disclosure) : ScriptFacade(dispatcher)
 {
     private const int MaximumSpan = 1000;
 
@@ -61,7 +62,7 @@ public sealed class CellsFacade(
         var address = references.Address(reference);
         if (context.Workbook is not { } workbook) return "null";
         var sheet = workbook.Sheets[context.SheetIndex];
-        var cell = sheet[address];
+        var cell = disclosure.Disclosed(sheet, address);
         var style = workbook.Styles.Get(sheet.StyleIdAt(address));
         var node = new JsonObject
         {

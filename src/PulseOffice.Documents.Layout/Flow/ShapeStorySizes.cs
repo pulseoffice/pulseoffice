@@ -18,7 +18,7 @@ public sealed class ShapeStorySizes : IShapeStorySizes
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(layout);
         var settled = false;
-        foreach (var box in layout.Pages.SelectMany(page => page.Objects))
+        foreach (var box in layout.Pages.SelectMany(page => page.AllObjects))
         {
             if (document.Objects.Find(box.ObjectId) is not { } item || !Resizes(item)) continue;
             if (Turned(item))
@@ -31,7 +31,7 @@ public sealed class ShapeStorySizes : IShapeStorySizes
                 continue;
             }
             if (box.Layer == ObjectLayer.Inline && box.FittedHeight is null) continue;
-            var height = Twip.FromPoints(box.Layer == ObjectLayer.Inline ? box.FittedHeight!.Value : box.Bounds.Height);
+            var height = Twip.FromPoints(box.FittedHeight ?? box.Bounds.Height);
             if (Math.Abs(height.Value - item.Size.Height.Value) <= Tolerance) continue;
             item.Size = new DocumentSize(item.Size.Width, height);
             settled = true;

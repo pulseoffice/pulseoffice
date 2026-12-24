@@ -36,7 +36,6 @@ public sealed class DeckTextFormats(IParagraphListFormats lists) : IDeckTextForm
     {
     }
 
-    private const double DefaultIndentStep = 18;
 
     public CharacterFormatState Character(TextRun run)
     {
@@ -88,9 +87,9 @@ public sealed class DeckTextFormats(IParagraphListFormats lists) : IDeckTextForm
         return new ParagraphFormatState
         {
             Align = paragraph.Align,
-            Left = paragraph.MarginLeft ?? paragraph.BulletLevel * DefaultIndentStep,
+            Left = paragraph.EffectiveMarginLeft,
             Right = paragraph.MarginRight ?? 0,
-            FirstLine = paragraph.Indent ?? 0,
+            FirstLine = paragraph.EffectiveIndent,
             Before = paragraph.SpaceBefore,
             After = paragraph.SpaceAfter,
             LineMode = LineHeightMode.Proportional,
@@ -105,9 +104,8 @@ public sealed class DeckTextFormats(IParagraphListFormats lists) : IDeckTextForm
         ArgumentNullException.ThrowIfNull(after);
         var changed = paragraph;
         if (after.Align != before.Align) changed = changed with { Align = after.Align };
-        if (Different(after.Left, before.Left)) changed = changed with { MarginLeft = Math.Max(0, after.Left) };
+        if (Different(after.Left, before.Left) || Different(after.FirstLine, before.FirstLine)) changed = changed with { MarginLeft = Math.Max(0, after.Left), Indent = after.FirstLine };
         if (Different(after.Right, before.Right)) changed = changed with { MarginRight = Math.Max(0, after.Right) };
-        if (Different(after.FirstLine, before.FirstLine)) changed = changed with { Indent = after.FirstLine };
         if (Different(after.Before, before.Before)) changed = changed with { SpaceBefore = Math.Max(0, after.Before) };
         if (Different(after.After, before.After)) changed = changed with { SpaceAfter = Math.Max(0, after.After) };
         if (Different(after.LineValue, before.LineValue)) changed = changed with { LineSpacing = Math.Max(0.1, after.LineValue / 100) };

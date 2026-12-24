@@ -5,12 +5,36 @@ using A = DocumentFormat.OpenXml.Drawing;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal sealed class DrawingColours
+internal sealed class DrawingColours(IThemeColours themes)
 {
+    public DrawingColours() : this(new ThemeColours())
+    {
+    }
+
     public A.RgbColorModelHex Of(string hex, double opacity)
     {
         var digits = hex.TrimStart('#').PadLeft(6, '0')[^6..].ToUpperInvariant();
         var colour = new A.RgbColorModelHex { Val = digits.All(char.IsAsciiHexDigit) ? digits : "000000" };
+        if (opacity < 1) colour.AppendChild(new A.Alpha { Val = (int)Math.Round(Math.Clamp(opacity, 0, 1) * 100000) });
+        return colour;
+    }
+
+    private const string DrawingSpace = "http://schemas.openxmlformats.org/drawingml/2006/main";
+
+    private readonly SchemeRoles _schemes = new();
+
+    public PulseOffice.Text.Rich.ITextTheme? Theme { get; set; }
+
+    public OpenXmlElement Of(string hex, double opacity, ThemeColourLink? link)
+    {
+        if (Theme is not { } theme || link is null || !themes.Holds(link, hex, theme)) return Of(hex, opacity);
+        var colour = new A.SchemeColor { Val = _schemes.SchemeOf(link.Role) };
+        foreach (var modifier in link.Modifiers)
+        {
+            var change = new OpenXmlUnknownElement("a", modifier.Name, DrawingSpace);
+            change.SetAttribute(new OpenXmlAttribute("val", string.Empty, modifier.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            colour.AppendChild(change);
+        }
         if (opacity < 1) colour.AppendChild(new A.Alpha { Val = (int)Math.Round(Math.Clamp(opacity, 0, 1) * 100000) });
         return colour;
     }
@@ -38,7 +62,7 @@ internal sealed class SolidFillBuilder(DrawingColours colours) : FillBuilder(col
 {
     public override bool Builds(ShapeFill fill) => fill.Kind is ShapeFillKind.Solid;
 
-    public override OpenXmlElement Build(ShapeFill fill) => new A.SolidFill(Colours.Of(fill.ColorHex, fill.Opacity));
+    public override OpenXmlElement Build(ShapeFill fill) => new A.SolidFill(Colours.Of(fill.ColorHex, fill.Opacity, fill.Theme));
 }
 
 internal abstract class GradientFillBuilder(DrawingColours colours) : FillBuilder(colours)
@@ -47,7 +71,7 @@ internal abstract class GradientFillBuilder(DrawingColours colours) : FillBuilde
     {
         var stops = new A.GradientStopList();
         foreach (var stop in fill.Gradient.Stops.OrderBy(stop => stop.Position))
-            stops.AppendChild(new A.GradientStop(Colours.Of(stop.ColorHex, fill.Opacity * stop.Opacity))
+            stops.AppendChild(new A.GradientStop(Colours.Of(stop.ColorHex, fill.Opacity * stop.Opacity, stop.Theme))
             {
                 Position = (int)Math.Round(Math.Clamp(stop.Position, 0, 1) * 100000),
             });

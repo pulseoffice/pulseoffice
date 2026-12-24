@@ -58,6 +58,7 @@ public sealed class DocxReader : ITextDocumentReader
         ["DOCX151"] = Diagnostic.Info("DOCX151", "Word form, hyperlink, index-entry and table-of-contents fields whose instruction or result spans more than one paragraph or a table are imported as the text they last showed."),
         ["DOCX140"] = Diagnostic.Info("DOCX140", "Some VML shapes have a geometry PulseOffice does not recognise (a preset or a path computed from formulas): they are imported as rectangles."),
         ["DOCX141"] = Diagnostic.Info("DOCX141", "Elbow and curved VML connectors inside groups are imported as straight lines."),
+        ["DOCX290"] = Diagnostic.Warning("DOCX290", "The text direction of linked text boxes and of text boxes holding tables is not imported: their text is horizontal."),
         ["DOCX184"] = Diagnostic.Warning("DOCX184", "Gradient, picture and pattern fills of text boxes are not imported: the text box keeps its outline and, when it has one, a plain colour fill."),
         ["DOCX124"] = Diagnostic.Warning("DOCX124", "Shapes other than rectangles holding tables in their text are imported as rectangular text boxes with those tables: their geometry is lost."),
         ["DOCX152"] = Diagnostic.Warning("DOCX152", "The vertical alignment of text on the page (centered, bottom or justified) of Word sections is not imported: the text starts at the top of the page."),
@@ -100,6 +101,8 @@ public sealed class DocxReader : ITextDocumentReader
 
     public TextDocumentFormat Format => _flavour.Format;
 
+    public PulseOffice.Formats.ImportedTableCaps TableCaps { get; init; } = PulseOffice.Formats.ImportedTableCaps.Default;
+
     public bool CanRead(Stream stream)
     {
         var start = stream.Position;
@@ -141,7 +144,7 @@ public sealed class DocxReader : ITextDocumentReader
             _utcDates.Settle(main);
             var document = new TextDocument(_defaults.Create());
             document.MacroSignature = new OoxmlMacroPart().Read(main, document.Macros);
-            var context = new DocxReadContext(document, main);
+            var context = new DocxReadContext(document, main, TableCaps);
             var styles = main.StyleDefinitionsPart?.Styles;
             _styles.Adopt(styles, document.Styles, context.Styles);
             foreach (var list in _numbering.Read(main.NumberingDefinitionsPart?.Numbering, context.Lists, context.Styles.NameOf)) document.Styles.List.Replace(list);
@@ -512,11 +515,14 @@ public sealed class DocxComposer
             new DocxStoredPageStyles(parts.Sections, _defaults, new DocxCustomXmlParts()), BlockProperties(), _characters);
     }
 
-    public DocxReader Reader(DocxFlavour flavour)
+    public DocxReader Reader(DocxFlavour flavour, PulseOffice.Formats.ImportedTableCaps? tableCaps = null)
     {
         var parts = Parts();
         return new DocxReader(flavour, _defaults, parts.Styles, parts.Numbering, parts.Reader, parts.Sections, parts.Annotations, parts.Fonts, _values, new DocxBibliography(),
-            new UnanchoredAnnotations(new StoryCatalog(new BlockTree()), new BlockTree()), new DocxStoredPageStyles(parts.Sections, _defaults, new DocxCustomXmlParts()), BlockProperties(), new PulseOffice.Documents.DocumentIdInventory(), parts.Drawings);
+            new UnanchoredAnnotations(new StoryCatalog(new BlockTree()), new BlockTree()), new DocxStoredPageStyles(parts.Sections, _defaults, new DocxCustomXmlParts()), BlockProperties(), new PulseOffice.Documents.DocumentIdInventory(), parts.Drawings)
+        {
+            TableCaps = tableCaps ?? PulseOffice.Formats.ImportedTableCaps.Default,
+        };
     }
 
     private DocxBlockProperties BlockProperties() => new(new DocxCustomXmlParts(), new DocxListHeaderIndent(new StyleResolver()), new DocxBlockCarriers());

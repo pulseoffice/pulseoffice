@@ -224,7 +224,7 @@ internal sealed class PptxMasterReader(
         if (style.Latin is { } font)
             seed = seed with { MajorFont = IsMajor(font, theme, fallback.MajorFont) };
 
-        return seed;
+        return seed.WithoutImpliedIndents();
     }
 
     private bool IsMajor(string font, Theme theme, bool fallback) => font switch

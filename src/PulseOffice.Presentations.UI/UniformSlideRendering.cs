@@ -41,6 +41,6 @@ public sealed class UniformSlideRendering
         using (context.PushTextOptions(_smallText))
         using (context.PushTransform(frame.Transform))
             renderer.Render(context, scenery.Slide, scenery.Size, frame.Full, scenery.Theme, scenery.Master,
-                scenery.Palette with { Placeholder = Colors.Transparent, Border = Colors.Transparent }, scenery.Visuals, scenery.Chrome, scenery.Fields);
+                scenery.Palette with { Placeholder = Colors.Transparent, Border = Colors.Transparent, ShownScale = frame.Transform.M11 }, scenery.Visuals, scenery.Chrome, scenery.Fields);
     }
 }

@@ -16,7 +16,7 @@ public sealed class Round361OutlineMarginTests
             var moved = levels.AtLevel(paragraph, level);
             Assert.Null(moved.MarginLeft);
             Assert.Equal(levels.MarginPoints(level), moved.EffectiveMarginLeft);
-            Assert.Equal(level * TextParagraph.LevelStepPoints, levels.MarginPoints(level));
+            Assert.Equal(level * TextParagraph.LevelStepPoints + TextParagraph.BulletHangingPoints, levels.MarginPoints(level));
         }
     }
 }

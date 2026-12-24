@@ -17,6 +17,8 @@ public sealed record FunctionDefinition
 
     public bool HandlesErrors { get; init; }
 
+    public Func<int, bool> IsScalarPosition { get; init; } = _ => false;
+
     public bool IsOpenXmlOnly { get; init; }
 
     public bool AcceptsArgumentCount(int count) => count >= MinArguments && count <= MaxArguments;

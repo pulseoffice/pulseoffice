@@ -21,9 +21,9 @@ public sealed class Round351DrawingReplayTests
         var canvas = new Canvas();
 
         var parts = new DrawingReplay().Split(group);
-        parts.PaintVector(canvas);
+        parts.Paint(canvas, (_, _) => { });
 
-        Assert.Null(parts.Rest);
+        Assert.False(parts.HasPictures);
         Assert.Equal(1, canvas.Lines);
         Assert.Equal(new PrintColor(255, 0, 0), Assert.Single(canvas.Paths).Fill);
         return Task.CompletedTask;

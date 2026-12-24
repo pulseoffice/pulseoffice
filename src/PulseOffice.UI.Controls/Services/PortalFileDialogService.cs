@@ -10,23 +10,29 @@ public sealed class PortalFileDialogService(
 {
     private bool _failed;
 
-    public async Task<ChosenFile?> OpenFileAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default)
+    public Task<ChosenFile?> OpenFileAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
+        ChooseAsync(title, filters, null, () => inner.OpenFileAsync(title, filters, ct), ct);
+
+    public Task<ChosenFile?> OpenDocumentAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
+        ChooseAsync(title, filters, texts["dialog.open.readOnlyChoice"], () => inner.OpenDocumentAsync(title, filters, ct), ct);
+
+    private async Task<ChosenFile?> ChooseAsync(string title, IReadOnlyList<FileFilter> filters, string? readOnlyChoice, Func<Task<ChosenFile?>> fallback, CancellationToken ct)
     {
-        if (_failed || !portal.IsAvailable) return await inner.OpenFileAsync(title, filters, ct).ConfigureAwait(true);
+        if (_failed || !portal.IsAvailable) return await fallback().ConfigureAwait(true);
         PortalOpenResult? answer;
         try
         {
             answer = await portal.OpenFileAsync(new PortalOpenRequest(Parent(), title,
                 [.. filters.Select(filter => new PortalFilter(filter.Name, naming.Patterns(filter)))], Multiple: false)
             {
-                ReadOnlyChoiceLabel = texts["dialog.open.readOnlyChoice"],
+                ReadOnlyChoiceLabel = readOnlyChoice,
             }, ct).ConfigureAwait(true);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _failed = true;
             log.LogWarning(ex, "The desktop portal file chooser failed; falling back to the toolkit dialog");
-            return await inner.OpenFileAsync(title, filters, ct).ConfigureAwait(true);
+            return await fallback().ConfigureAwait(true);
         }
         if (answer is not { Paths: [var path, ..] }) return null;
         return new ChosenFile(path, Path.GetFileName(path))

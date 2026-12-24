@@ -19,7 +19,8 @@ public sealed class PptxMalformedInputTests
     private byte[] RichPackage()
     {
         var theme = _themes.Default;
-        var master = _masters.CreateStandard(theme);
+        var standard = _masters.CreateStandard(theme);
+        var master = standard with { Layouts = [.. standard.Layouts.Where(layout => layout.Kind is SlideLayout.TitleAndContent or SlideLayout.TitleSlide)] };
         var deck = new Presentation
         {
             Theme = theme, Master = master,

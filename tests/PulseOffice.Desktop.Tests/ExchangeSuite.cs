@@ -1,3 +1,4 @@
+using System.Threading.Channels;
 using PulseOffice.Testing;
 using Avalonia;
 using Avalonia.Headless;
@@ -32,8 +33,21 @@ using Xunit;
 
 namespace PulseOffice.Desktop.Tests;
 
-public sealed class ExchangeSuite(ServiceProvider provider, CommandRegistry registry, ShellWindow window, IReadOnlyDictionary<ModuleKind, OpenDocument> documents) : IAsyncDisposable
+public sealed class ExchangeSuite(ServiceProvider provider, CommandRegistry registry, ShellWindow window) : IAsyncDisposable
 {
+    private readonly Dictionary<ModuleKind, OpenDocument> documents = [];
+
+    public async Task RenewDocuments()
+    {
+        var workspace = Service<IDocumentWorkspace>();
+        var previous = workspace.Documents.ToList();
+        foreach (var module in new[] { ModuleKind.Sheets, ModuleKind.Documents, ModuleKind.Presentations }) documents[module] = await OpenAnother(module);
+        foreach (var document in previous) workspace.Close(document);
+        Service<PulseOffice.UI.Controls.Notifications.INotificationHistory>().Clear();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(3, workspace.Documents.Count);
+    }
+
     public T Service<T>() where T : notnull => provider.GetRequiredService<T>();
 
     public ShellWindow Window => window;
@@ -243,15 +257,65 @@ public sealed class ExchangeSuiteFactory
         var registry = new ShellComposition(provider).Compose();
         var window = provider.GetRequiredService<ShellWindow>();
         window.Show();
-        var workspace = provider.GetRequiredService<IDocumentWorkspace>();
-        var documents = new Dictionary<ModuleKind, OpenDocument>();
-        foreach (var (module, command) in new[] { (ModuleKind.Sheets, "sheets"), (ModuleKind.Documents, "documents"), (ModuleKind.Presentations, "presentations") })
+        var suite = new ExchangeSuite(provider, registry, window);
+        await suite.RenewDocuments();
+        return suite;
+    }
+}
+
+public sealed class SharedExchangeSuite(HeadlessDesktopSession headless) : IAsyncDisposable
+{
+    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-exchange-" + Guid.NewGuid().ToString("N"));
+
+    private readonly Channel<Func<Task>> _bodies = Channel.CreateUnbounded<Func<Task>>();
+
+    private Task? _served;
+    private ExchangeSuite? _suite;
+
+    public async Task Dispatch(Func<Task> body, CancellationToken cancellationToken)
+    {
+        _served ??= headless.Session.Dispatch(Serve, CancellationToken.None);
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _bodies.Writer.TryWrite(async () =>
         {
-            await provider.GetRequiredService<CommandExecutor>().ExecuteAsync(registry.Find(new CommandId("shell.file.new." + command))!, workspace.Context);
-            Dispatcher.UIThread.RunJobs();
-            documents[module] = workspace.Active!;
-            Assert.Equal(module, workspace.Active!.Module);
+            try
+            {
+                await body();
+                done.SetResult();
+            }
+            catch (Exception failure)
+            {
+                done.SetException(failure);
+            }
+        });
+        await await Task.WhenAny(done.Task, _served).WaitAsync(cancellationToken);
+        Assert.True(done.Task.IsCompletedSuccessfully, "the shared app ended before the test");
+    }
+
+    public async Task<ExchangeSuite> Renewed()
+    {
+        if (_suite is { } open) await open.RenewDocuments();
+        return _suite ??= await new ExchangeSuiteFactory().Open();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _bodies.Writer.Complete();
+        if (_served is not null) await _served;
+        if (Directory.Exists(_dataHome)) Directory.Delete(_dataHome, recursive: true);
+    }
+
+    private async Task Serve()
+    {
+        Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, _dataHome);
+        try
+        {
+            await foreach (var body in _bodies.Reader.ReadAllAsync()) await body();
+            if (_suite is { } open) await open.DisposeAsync();
         }
-        return new ExchangeSuite(provider, registry, window, documents);
+        finally
+        {
+            Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, null);
+        }
     }
 }

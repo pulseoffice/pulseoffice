@@ -23,7 +23,7 @@ public sealed class Round384ReplayTypographicFamilyTests(HeadlessDesktopSession 
                 new Point(0, 0));
         var canvas = new Canvas();
 
-        new DrawingReplay().Split(group).PaintVector(canvas);
+        new DrawingReplay().Split(group).Paint(canvas, (_, _) => { });
 
         Assert.NotEmpty(canvas.Runs);
         Assert.All(canvas.Runs, run => Assert.Equal(("Inter", true), (run.Font.Family, run.Font.Bold)));

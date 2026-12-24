@@ -54,7 +54,7 @@ public sealed class ModelPropertyProbe(IReadOnlyDictionary<string, object> sampl
         var constructor = target.GetConstructors().OrderByDescending(candidate => candidate.GetParameters().Length).First();
         var instance = constructor.Invoke([.. constructor.GetParameters().Select(parameter =>
             Build(parameter.ParameterType, Join(path, Pascal(parameter.Name!))))]);
-        foreach (var property in Settable(target).Where(property => Default(property.GetValue(instance))))
+        foreach (var property in Settable(target).Where(property => Default(property.GetValue(instance)) && Given(Join(path, property.Name), property.PropertyType) is not object[] { Length: 0 }))
             property.SetValue(instance, Build(property.PropertyType, Join(path, property.Name)));
         return instance;
     }

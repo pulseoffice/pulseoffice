@@ -13,7 +13,9 @@ internal interface ISeriesSource
 
     OpenXmlElement Categories(ChartData data);
 
-    OpenXmlElement Values(int index, IReadOnlyList<double> values);
+    OpenXmlElement Values(int index, ChartSeries series);
+
+    OpenXmlElement Across(int index, IReadOnlyList<double> values);
 }
 
 internal sealed class LiteralSeriesSource : ISeriesSource
@@ -24,13 +26,17 @@ internal sealed class LiteralSeriesSource : ISeriesSource
 
     public OpenXmlElement Categories(ChartData data) => new C.CategoryAxisData(_levels.Literal(data));
 
-    public OpenXmlElement Values(int index, IReadOnlyList<double> values)
+    public OpenXmlElement Values(int index, ChartSeries series) => new C.Values(Numbers(series.Values, series.FormatCode));
+
+    public OpenXmlElement Across(int index, IReadOnlyList<double> values) => new C.XValues(Numbers(values, null));
+
+    private C.NumberLiteral Numbers(IReadOnlyList<double> values, string? format)
     {
-        var literal = new C.NumberLiteral(new C.FormatCode("General"), new C.PointCount { Val = (uint)values.Count });
+        var literal = new C.NumberLiteral(new C.FormatCode(format ?? "General"), new C.PointCount { Val = (uint)values.Count });
         for (var i = 0; i < values.Count; i++)
             if (double.IsFinite(values[i]))
                 literal.Append(new C.NumericPoint { Index = (uint)i, NumericValue = new C.NumericValue(values[i].ToString(CultureInfo.InvariantCulture)) });
-        return new C.Values(literal);
+        return literal;
     }
 }
 
@@ -74,9 +80,12 @@ internal sealed class SheetSeriesSource : ISeriesSource
             : Reference(_range.Start.Row, _range.Start.Row, DataLeft, _range.End.Column), data);
     }
 
-    public OpenXmlElement Values(int index, IReadOnlyList<double> values)
+    public OpenXmlElement Across(int index, IReadOnlyList<double> values) => _literals.Across(index, values);
+
+    public OpenXmlElement Values(int index, ChartSeries series)
     {
-        var cache = new C.NumberingCache(new C.PointCount { Val = (uint)values.Count });
+        var values = series.Values;
+        var cache = new C.NumberingCache(new C.FormatCode(series.FormatCode ?? "General"), new C.PointCount { Val = (uint)values.Count });
         for (var i = 0; i < values.Count; i++)
             if (double.IsFinite(values[i]))
                 cache.AppendChild(new C.NumericPoint(new C.NumericValue(values[i].ToString(CultureInfo.InvariantCulture))) { Index = (uint)i });
@@ -171,7 +180,7 @@ internal sealed class ChartSpaceBuilder(ChartFamilies families, bool themedSerie
             var chart = family.Chart(type, solid);
             if (solid) view = family.View(type);
 
-            foreach (var bundle in family.Bundles(members, type, data))
+            foreach (var bundle in definition.Type == ChartType.ColumnLine ? [.. members.Select(member => (IReadOnlyList<int>)[member])] : family.Bundles(members, type, data))
             {
                 var index = family.Lead(bundle);
                 var series = family.Series();
@@ -183,7 +192,7 @@ internal sealed class ChartSpaceBuilder(ChartFamilies families, bool themedSerie
                     ? _palette.Accent(index, lined && !family.ColoursPoints)
                     : family.ColoursPoints ? _palette.Fill(index) : _palette.Solid(definition.SeriesColor(index, _standard), lined, index));
                 if (family.ColoursPoints) series.Append(themedSeries ? _palette.AccentPoints(data.Categories.Count) : _palette.Points(data.Categories.Count));
-                if (definition.ShowDataLabels) series.AppendChild(_labels.Write(definition.DataLabels, series));
+                if (definition.ShowDataLabels) series.AppendChild(_labels.Write(definition.DataLabels, series, data.Series[index].FormatCode));
                 series.Append(family.Data(source, data, bundle));
                 family.Finish(series, definition with { Type = type });
                 _formats.Apply(series, definition.SeriesFormat(index, data));
@@ -199,12 +208,12 @@ internal sealed class ChartSpaceBuilder(ChartFamilies families, bool themedSerie
                 chart.AppendChild(new C.AxisId { Val = secondary ? SecondaryValueAxis : ValueAxis });
                 axes = true;
                 secondaryAxes |= secondary;
-                valueCategories |= family.ValueCategoryAxis;
+                valueCategories |= family.ValueCategoryAxis && definition.Type != ChartType.ColumnLine;
             }
             plot.AppendChild(chart);
         }
 
-        if (axes) plot.Append(Axes(definition, valueCategories, secondaryAxes));
+        if (axes) plot.Append(Axes(definition, data, valueCategories, secondaryAxes));
 
         var root = new C.Chart();
         if (definition.ChartTitle is { Length: > 0 } title) root.AppendChild(Title(title));
@@ -248,20 +257,24 @@ internal sealed class ChartSpaceBuilder(ChartFamilies families, bool themedSerie
     }
 
     private ChartType Combinable(ChartType type) =>
-        type is ChartType.SteppedLine or ChartType.ColumnLine || !families.IsNative(type) || families.For(type) is not (BarFamily or LineFamily or AreaFamily) ? (type == ChartType.SteppedLine ? ChartType.Line : ChartType.Column) : type;
+        type is ChartType.SteppedLine or ChartType.ColumnLine || !families.IsNative(type) || families.For(type) is not (BarFamily or LineFamily or AreaFamily or ScatterFamily) ? (type == ChartType.SteppedLine ? ChartType.Line : ChartType.Column) : type;
 
-    private int Layer(ChartType type) => families.For(type) switch { AreaFamily => 0, BarFamily => 1, _ => 2 };
+    private int Layer(ChartType type) => families.For(type) switch { AreaFamily => 0, BarFamily => 1, ScatterFamily => 3, _ => 2 };
 
-    private IEnumerable<OpenXmlElement> Axes(ChartDefinition definition, bool valueCategories, bool secondary)
+    private IEnumerable<OpenXmlElement> Axes(ChartDefinition definition, ChartData data, bool valueCategories, bool secondary)
     {
-        yield return Across(CategoryAxis, ValueAxis, valueCategories, definition.CategoryAxis, definition.ValueAxis, definition.CategoryAxisTitle, false);
-        yield return Upright(ValueAxis, CategoryAxis, definition.ValueAxis, definition.CategoryAxis, definition.ValueAxisTitle, definition.ShowGridLines, false);
+        yield return Across(CategoryAxis, ValueAxis, valueCategories, definition.CategoryAxis, definition.ValueAxis, definition.CategoryAxisTitle, false, valueCategories ? data.XFormatCode : null);
+        yield return Upright(ValueAxis, CategoryAxis, definition.ValueAxis, definition.CategoryAxis, definition.ValueAxisTitle, definition.ShowGridLines, false, Source(definition, data, false));
         if (!secondary) yield break;
         yield return Across(SecondaryCategoryAxis, SecondaryValueAxis, valueCategories, ChartAxisScale.Automatic, definition.SecondaryValueAxis, null, true);
-        yield return Upright(SecondaryValueAxis, SecondaryCategoryAxis, definition.SecondaryValueAxis, ChartAxisScale.Automatic with { Crossing = AxisCrossing.Maximum }, null, false, true);
+        yield return Upright(SecondaryValueAxis, SecondaryCategoryAxis, definition.SecondaryValueAxis, ChartAxisScale.Automatic with { Crossing = AxisCrossing.Maximum }, null, false, true, Source(definition, data, true));
     }
 
-    private OpenXmlCompositeElement Across(uint id, uint crossing, bool valueCategories, ChartAxisScale own, ChartAxisScale crossed, string? title, bool deleted)
+    private string? Source(ChartDefinition definition, ChartData data, bool secondary) =>
+        ChartGrouping.Of(definition.Type).Percent ? null
+        : data.Series.Where((_, index) => (definition.HasSecondaryAxis && definition.SeriesFormat(index).SecondaryAxis) == secondary).Select(series => series.FormatCode).FirstOrDefault();
+
+    private OpenXmlCompositeElement Across(uint id, uint crossing, bool valueCategories, ChartAxisScale own, ChartAxisScale crossed, string? title, bool deleted, string? source = null)
     {
         OpenXmlCompositeElement category = valueCategories ? new C.ValueAxis() : new C.CategoryAxis();
         category.Append(
@@ -270,14 +283,14 @@ internal sealed class ChartSpaceBuilder(ChartFamilies families, bool themedSerie
             new C.Delete { Val = deleted },
             new C.AxisPosition { Val = C.AxisPositionValues.Bottom });
         if (title is { Length: > 0 }) category.AppendChild(Title(title));
-        category.Append(_scales.NumberFormat(own));
+        category.Append(_scales.NumberFormat(own, source));
         category.AppendChild(new C.CrossingAxis { Val = crossing });
         category.AppendChild(_scales.Crossing(crossed));
         if (valueCategories) category.Append(_scales.Units(own));
         return category;
     }
 
-    private C.ValueAxis Upright(uint id, uint crossing, ChartAxisScale own, ChartAxisScale crossed, string? title, bool grid, bool right)
+    private C.ValueAxis Upright(uint id, uint crossing, ChartAxisScale own, ChartAxisScale crossed, string? title, bool grid, bool right, string? source)
     {
         var value = new C.ValueAxis(
             new C.AxisId { Val = id },
@@ -286,7 +299,7 @@ internal sealed class ChartSpaceBuilder(ChartFamilies families, bool themedSerie
             new C.AxisPosition { Val = right ? C.AxisPositionValues.Right : C.AxisPositionValues.Left });
         if (grid) value.AppendChild(new C.MajorGridlines());
         if (title is { Length: > 0 }) value.AppendChild(Title(title));
-        value.Append(_scales.NumberFormat(own));
+        value.Append(_scales.NumberFormat(own, source));
         value.AppendChild(new C.CrossingAxis { Val = crossing });
         value.AppendChild(_scales.Crossing(crossed));
         value.Append(_scales.Units(own));
@@ -344,10 +357,13 @@ internal sealed record ChartSpaceContent(
 
     public int? StyleId { get; init; }
 
+    public int LeftOutSeries { get; init; }
+
     public ChartDefinition Decorate(ChartDefinition definition) => definition with
     {
         LineSeriesCount = LineSeriesCount,
         SeriesTypes = SeriesTypes,
+        LeftOutSeries = LeftOutSeries,
         ChartTitle = Title,
         Legend = Legend,
         CategoryAxisTitle = CategoryAxisTitle,
@@ -547,6 +563,8 @@ internal sealed class ChartSpaceReader(ChartFamilies families, PulseOffice.Forma
         {
             ThreeDimensional = threeDimensional,
             SeriesTypes = found.SeriesTypes,
+            LeftOutSeries = Math.Max(0, plot.ChildElements.OfType<OpenXmlCompositeElement>().Where(group => group.LocalName.EndsWith("Chart", StringComparison.Ordinal))
+                .Sum(group => group.ChildElements.Count(child => child.LocalName == "ser")) - found.Series.Count),
             LineSeriesCount = found.Type == ChartType.ColumnLine ? Math.Max(1, plot.Elements<C.LineChart>().Sum(line => line.Elements<C.LineChartSeries>().Count())) : 1,
             CategoryAxisTitle = TextOf(plot.GetFirstChild<C.CategoryAxis>()?.GetFirstChild<C.Title>() ?? plot.GetFirstChild<C.DateAxis>()?.GetFirstChild<C.Title>()
                 ?? (found.Type is ChartType.Scatter or ChartType.ScatterWithLines or ChartType.Bubble ? plot.Elements<C.ValueAxis>().FirstOrDefault()?.GetFirstChild<C.Title>() : null)),
@@ -622,6 +640,7 @@ internal sealed class ChartSpaceReader(ChartFamilies families, PulseOffice.Forma
     public ChartData Literals(IReadOnlyList<OpenXmlCompositeElement> series)
     {
         var budget = new PointBudget(MaximumTotalPoints);
+        var combined = series.Any(element => element is not C.ScatterChartSeries);
         var categories = new List<string>();
         OpenXmlElement? levelled = null;
         var read = new List<ChartSeries>();
@@ -633,7 +652,8 @@ internal sealed class ChartSpaceReader(ChartFamilies families, PulseOffice.Forma
                 .Select(point => (point.GetAttributes().Where(attribute => attribute.LocalName == "idx")
                         .Select(attribute => uint.TryParse(attribute.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var i) ? i : (uint?)null).FirstOrDefault(),
                     point.GetFirstChild<C.NumericValue>()?.Text ?? string.Empty)), string.Empty, budget);
-            if (names.Count > categories.Count)
+            var placed = combined && element is C.ScatterChartSeries;
+            if (!placed && names.Count > categories.Count)
             {
                 categories = names;
                 levelled = axis;
@@ -650,10 +670,14 @@ internal sealed class ChartSpaceReader(ChartFamilies families, PulseOffice.Forma
                 read.Add(new ChartSeries(name, values));
                 read.Add(new ChartSeries("Size", Numbers(element.GetFirstChild<C.BubbleSize>(), budget)));
             }
-            else read.Add(new ChartSeries(name, values));
+            else read.Add(new ChartSeries(name, values)
+            {
+                FormatCode = numbers?.Descendants<C.FormatCode>().FirstOrDefault()?.Text is { Length: > 0 } code && !code.Equals("General", StringComparison.OrdinalIgnoreCase) ? code : null,
+                Across = placed && Numbers(element.GetFirstChild<C.XValues>(), budget) is { Count: > 0 } places ? places : null,
+            });
         }
         var data = new ChartData(categories, read).WithCategoryLevels(_categoryLevels.Read(levelled, categories.Count));
-        return series.FirstOrDefault(element => element is C.ScatterChartSeries)?.GetFirstChild<C.XValues>() is { } across
+        return (combined ? null : series.FirstOrDefault(element => element is C.ScatterChartSeries))?.GetFirstChild<C.XValues>() is { } across
             ? data with { XValues = Numbers(across, budget) }
             : data;
     }

@@ -111,6 +111,9 @@ internal static class DeckEditingComposition
         services.AddSingleton<PulseOffice.Presentations.IFreeAreaPlacement, PulseOffice.Presentations.FreeAreaPlacement>();
         services.AddSingleton<PulseOffice.Presentations.IContentSlots, PulseOffice.Presentations.ContentSlots>();
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckCommentPlacement, PulseOffice.Presentations.UI.DeckCommentPlacement>();
+        services.AddSingleton<PulseOffice.Drawing.Shapes.IColourModifiers, PulseOffice.Drawing.Shapes.ColourModifiers>();
+        services.AddSingleton<PulseOffice.Drawing.Shapes.IThemeColours>(provider => new PulseOffice.Drawing.Shapes.ThemeColours(provider.GetRequiredService<PulseOffice.Drawing.Shapes.IColourModifiers>()));
+        services.AddSingleton<PulseOffice.Presentations.IThemeColourFollower>(provider => new PulseOffice.Presentations.ThemeColourFollower(provider.GetRequiredService<PulseOffice.Drawing.Shapes.IThemeColours>()));
         services.AddSingleton<PulseOffice.Presentations.UI.DeckInsertCommands>();
         services.AddSingleton<PulseOffice.Presentations.IDeckConnectors, PulseOffice.Presentations.DeckConnectors>();
         services.AddSingleton<PulseOffice.Presentations.UI.DeckConnectorCommands>();

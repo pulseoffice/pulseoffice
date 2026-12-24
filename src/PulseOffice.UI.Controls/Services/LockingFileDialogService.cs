@@ -9,6 +9,9 @@ public sealed class LockingFileDialogService(IFileDialogService inner, IInterfac
     public Task<ChosenFile?> OpenFileAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
         Locked(() => inner.OpenFileAsync(title, filters, ct), null);
 
+    public Task<ChosenFile?> OpenDocumentAsync(string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
+        Locked(() => inner.OpenDocumentAsync(title, filters, ct), null);
+
     public Task<ChosenFile?> OpenFileInAsync(string title, IReadOnlyList<FileFilter> filters, string startFolder, CancellationToken ct = default) =>
         Locked(() => inner.OpenFileInAsync(title, filters, startFolder, ct), null);
 

@@ -351,11 +351,11 @@ public sealed class TextBlockTypesetter(
             var endMargin = area.Points(paragraph.MarginRight ?? 0);
             var mirrored = typesetter.RightToLeft(paragraph);
             var margin = mirrored ? endMargin : startMargin;
-            var indent = area.Points(paragraph.Indent ?? 0);
+            var indent = area.Points(paragraph.EffectiveIndent);
             var runs = paragraph.EffectiveRuns();
             var label = runs.All(run => runText.Shown(run, fields).Length == 0) ? string.Empty : marks[index];
             var picture = label.Length > 0 && paragraph is { Bullet: true, Numbered: false, BulletSymbol.Picture: { Data.Length: > 0 } chosen } ? chosen : null;
-            var hanging = label.Length > 0 && indent < 0;
+            var hanging = label.Length > 0 && indent < 0 && paragraph.Align is TextAlign.Left or TextAlign.Justify;
             var inline = label.Length > 0 && !hanging ? (picture is null ? label : PictureSpace) + "  " : string.Empty;
             var content = inline + string.Concat(runs.Select(run => runText.Shown(run, fields)));
             var styled = new StyledParagraph(content, inline.Length, runs, paragraph, typesetter, styler, runText, fields)
@@ -364,7 +364,10 @@ public sealed class TextBlockTypesetter(
             };
 
             var width = Math.Max(1, area.Inner.Width - (mirrored ? startMargin : endMargin));
-            var lead = hanging ? 0 : Math.Max(0, indent);
+            var labelText = hanging ? Labelled(label, paragraph, runs, typesetter, styler, fields) : null;
+            var labelWidth = Math.Max(-indent, labelText?.WidthIncludingTrailingWhitespace ?? 0);
+            if (labelText is not null) labelText.MaxTextWidth = Math.Max(1, labelWidth + 1);
+            var lead = hanging ? labelText is not null && labelWidth > -indent ? labelWidth + indent + typesetter.Em(paragraph.FontSize) * OverflowingLabelGap : 0 : Math.Max(0, indent);
             var band = new ParagraphBand(margin, mirrored ? margin : margin + lead, width, mirrored ? width - lead : width, area.Inner.Width, mirrored);
             var levels = Levels(content, paragraph);
             var segments = stacked
@@ -380,15 +383,12 @@ public sealed class TextBlockTypesetter(
                         : Wrapped(styled, band, lead);
             if (upright && !stacked) segments = Lifted(styled, segments);
 
-            var labelText = hanging ? typesetter.Typeset(label, paragraph, typesetter.Ink(paragraph), Math.Max(1, -indent), runText.Culture(runs.FirstOrDefault(), fields)) : null;
-            if (labelText is not null && runs.FirstOrDefault() is { } first) styler.Apply(labelText, label, Bulleted(first with { Underline = false, DoubleUnderline = false, Strikethrough = false, Outline = false, Hyperlink = null }, paragraph), paragraph, 0, label.Length);
-
             var labelX = hanging ? Math.Max(0, startMargin + indent) : startMargin + lead;
             var placed = picture is null ? null : Placed(picture, paragraph, runs, typesetter, styled.Build(0, Math.Min(1, content.Length), double.PositiveInfinity), segments.Count > 0 ? segments[0].Text.Baseline : 0, labelX);
             if (placed is not null) placed = placed with { Box = placed.Box.WithX(band.Physical(placed.Box.X, placed.Box.Width)) };
             if (placed is not null && placed.Drop > 0)
                 segments = segments.Select(segment => segment with { Y = segment.Y + placed.Drop }).ToList();
-            result.Add(new TypesetLine(segments, placed is null ? labelText : null, band.Physical(Math.Max(0, startMargin + indent), hanging ? -indent : 0),
+            result.Add(new TypesetLine(segments, placed is null ? labelText : null, band.Physical(Math.Max(0, startMargin + indent), hanging ? labelWidth : 0),
                 typesetter.Points(paragraph.SpaceBefore), typesetter.Points(paragraph.SpaceAfter) + 2 * area.Scale, inline.Length, paragraph)
             {
                 Picture = placed,
@@ -398,6 +398,18 @@ public sealed class TextBlockTypesetter(
 
         return result;
     }
+
+    private const double OverflowingLabelGap = 0.25;
+
+    private FormattedText Labelled(string label, TextParagraph paragraph, IReadOnlyList<TextRun> runs, ParagraphTypesetter typesetter, RunStyler styler, TextFields fields)
+    {
+        var text = typesetter.Typeset(label, paragraph with { Align = TextAlign.Left }, typesetter.Ink(paragraph), LabelBound, runText.Culture(runs.FirstOrDefault(), fields));
+        if (runs.FirstOrDefault() is { } first)
+            styler.Apply(text, label, Bulleted(first with { Underline = false, DoubleUnderline = false, Strikethrough = false, Outline = false, Hyperlink = null }, paragraph), paragraph, 0, label.Length);
+        return text;
+    }
+
+    private const double LabelBound = 1_000_000;
 
     private IReadOnlyList<byte> Levels(string content, TextParagraph paragraph)
     {

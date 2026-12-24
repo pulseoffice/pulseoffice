@@ -58,6 +58,8 @@ public sealed record DocumentServiceContext(
     IDiagnosticTexts DiagnosticTexts,
     IRecentDocuments Recent,
     ISignedSaveGuard SignedSave,
+    ISaveConflictGuard Conflicts,
+    IFileStamps Stamps,
     IUnencryptedSaveGuard UnencryptedSave,
     IDocumentFontEmbedder FontEmbedder,
     IDocumentPasswordGate Passwords,
@@ -149,7 +151,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
 
     public async Task OpenAsync(CancellationToken ct = default)
     {
-        var file = await context.Dialogs.OpenFileAsync(context.Texts["dialog.open.title"], ChooserFilters, ct).ConfigureAwait(true);
+        var file = await context.Dialogs.OpenDocumentAsync(context.Texts["dialog.open.title"], ChooserFilters, ct).ConfigureAwait(true);
         if (file is null) return;
 
         await using (file.ConfigureAwait(true))
@@ -179,11 +181,25 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         }
 
         var target = document.Path;
-        if (context.WriteAccess.Blocker(target) == FileWriteBlock.NotWritable && File.Exists(target))
+        if (File.Exists(target) && context.WriteAccess.Blocker(target) is var blocker and (FileWriteBlock.NotWritable or FileWriteBlock.FolderNotWritable))
         {
-            context.Status.Report(context.Texts.Format("file.error.save.protected", Path.GetFileName(target)), NotificationSeverity.Warning);
+            context.Status.Report(blocker == FileWriteBlock.FolderNotWritable
+                ? context.Texts.Format("file.error.save.denied", Path.GetFileName(target), Path.GetDirectoryName(target))
+                : context.Texts.Format("file.error.save.protected", Path.GetFileName(target)), NotificationSeverity.Warning);
             if (!context.Unattended.IsActive) await SaveAsAsync(document, ct).ConfigureAwait(true);
             return;
+        }
+
+        switch (await context.Conflicts.AskAsync(document, target, ct).ConfigureAwait(true))
+        {
+            case SaveConflictAnswer.Cancel:
+                return;
+            case SaveConflictAnswer.SaveElsewhere:
+                await SaveAsAsync(document, ct).ConfigureAwait(true);
+                return;
+            case SaveConflictAnswer.Reload:
+                await ReloadAsync(document, target, ct).ConfigureAwait(true);
+                return;
         }
 
         if (!await context.SignedSave.ConfirmOverwriteAsync(target, ct).ConfigureAwait(true)) return;
@@ -235,6 +251,17 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
                 context.Status.Report(context.Texts.Format("status.save.unknownFormat", file.Name), NotificationSeverity.Error);
                 return false;
             }
+            switch (await context.Conflicts.AskAsync(document, file.Path, ct).ConfigureAwait(true))
+            {
+                case SaveConflictAnswer.Cancel:
+                    return false;
+                case SaveConflictAnswer.SaveElsewhere:
+                    return await SaveAsAsync(document, extension, titleKey, ct, adopt).ConfigureAwait(true);
+                case SaveConflictAnswer.Reload:
+                    await ReloadAsync(document, file.Path, ct).ConfigureAwait(true);
+                    return false;
+            }
+
             if (!await context.SignedSave.ConfirmOverwriteAsync(file.Path, ct).ConfigureAwait(true)) return false;
             if (await ConfigureWriterAsync(writer, file.Path, !context.Unattended.IsActive, ct).ConfigureAwait(true) is not { } configured) return false;
 
@@ -262,11 +289,25 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
             context.Status.Report(context.Texts.Format("save.target.open.question", Path.GetFileName(path), holder), NotificationSeverity.Error);
             return false;
         }
+        if (await context.Conflicts.AskAsync(document, path, ct).ConfigureAwait(true) != SaveConflictAnswer.Proceed) return false;
         if (!await context.SignedSave.ConfirmOverwriteAsync(path, ct).ConfigureAwait(true)) return false;
         if (await ConfigureWriterAsync(writer, path, false, ct).ConfigureAwait(true) is not { } configured) return false;
 
         await GuardedAsync(path, () => WriteAndReportAsync(configured, model, buffer => context.Files.ReplaceAsync(path, buffer, ct), document, path, Path.GetFileName(path), ct)).ConfigureAwait(true);
         return string.Equals(document.Path, path, StringComparison.Ordinal) && !document.IsModified;
+    }
+
+    private async Task ReloadAsync(OpenDocument stale, string path, CancellationToken ct)
+    {
+        var before = context.Workspace.Documents.ToHashSet();
+        var position = context.Workspace.Documents.ToList().IndexOf(stale);
+        await OpenStreamAsync(_ => Task.FromResult(OpenShared(path)), path, Path.GetFileName(path), ct).ConfigureAwait(true);
+        if (context.Workspace.Documents.FirstOrDefault(document => !document.IsLoading && !before.Contains(document)
+                && string.Equals(document.Path, path, StringComparison.Ordinal)) is not { } reloaded) return;
+
+        foreach (var window in context.Workspace.Documents.Where(document => ReferenceEquals(document.History, stale.History)).ToList())
+            context.Workspace.Close(window);
+        if (position >= 0) context.Workspace.Move(reloaded, position);
     }
 
     private Task OpenStreamAsync(Func<CancellationToken, Task<Stream>> open, string path, string name, CancellationToken ct) =>
@@ -298,9 +339,13 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
 
     private async Task<Decoded?> DecodeFileAsync(Func<CancellationToken, Task<Stream>> open, string path, string name, IDocumentLoadSession session)
     {
+        var written = context.Stamps.WrittenAt(path);
         if (await BufferAsync(open, name, session).ConfigureAwait(true) is not { } buffer) return null;
         using (buffer)
-            return await DecodeAsync(buffer, path, name, session).ConfigureAwait(true);
+        {
+            var stamp = written is { } moment ? await Task.Run(() => context.Stamps.Of(moment, buffer)).ConfigureAwait(true) : null;
+            return await DecodeAsync(buffer, path, name, session).ConfigureAwait(true) is { } decoded ? decoded with { Stamp = stamp } : null;
+        }
     }
 
     private async Task<MemoryStream?> BufferAsync(Func<CancellationToken, Task<Stream>> open, string name, IDocumentLoadSession session)
@@ -317,7 +362,10 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
     private static Stream OpenShared(string path) =>
         new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
-    private sealed record Decoded(OperationResult<TModel> Result, PulseOffice.Formats.Packaging.Encryption.OdfProtection? Protection);
+    private sealed record Decoded(OperationResult<TModel> Result, PulseOffice.Formats.Packaging.Encryption.OdfProtection? Protection)
+    {
+        public FileStamp? Stamp { get; init; }
+    }
 
     private async Task<Decoded?> DecodeAsync(MemoryStream buffer, string path, string name, IDocumentLoadSession session)
     {
@@ -383,6 +431,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         session.Report(new DocumentLoadProgress(DocumentLoadStage.Presenting, DocumentLoadProgress.Unknown));
         var document = present(name);
         document.Protection = decoded.Protection;
+        document.Stamp = decoded.Stamp;
         document.MarkSaved(path, name);
         session.Present(document);
         context.Recent.Remember(path, name);
@@ -412,6 +461,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
         IModuleWriter<TModel> writer, TModel model, Func<MemoryStream, Task> commit,
         OpenDocument document, string path, string fileName, CancellationToken ct, bool adopt = true)
     {
+        document.PrepareSave();
         var unstamp = Stamp(model, fileName);
         var kept = false;
         try
@@ -465,10 +515,16 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
             }
         }
 
-        var protectedAsAsked = await context.Passwords.CommitAsync(buffer, document.Protection, commit).ConfigureAwait(true);
+        FileStamp? written = null;
+        var protectedAsAsked = await context.Passwords.CommitAsync(buffer, document.Protection, async package =>
+        {
+            written = await Task.Run(() => context.Stamps.Of(default, package)).ConfigureAwait(false);
+            await commit(package).ConfigureAwait(false);
+        }).ConfigureAwait(true);
+        var moved = !string.Equals(document.Path, path, StringComparison.Ordinal);
+        if (adopt || !moved) document.Stamp = context.Stamps.WrittenAt(path) is { } moment && written is not null ? written with { WrittenUtc = moment } : null;
         if (adopt)
         {
-            var moved = !string.Equals(document.Path, path, StringComparison.Ordinal);
             document.MarkSaved(path, fileName, point);
             if (moved) document.IsReadOnly = false;
             if (fidelity.Losses.Any(loss => loss.DestroysContent)) document.MarkModified();

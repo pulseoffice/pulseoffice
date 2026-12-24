@@ -1,4 +1,6 @@
 using PulseOffice.Documents.Editing;
+using PulseOffice.Documents.Layout.Queries;
+using PulseOffice.Documents.Layout.Tree;
 using PulseOffice.Documents.Objects;
 using PulseOffice.Foundation.Units;
 
@@ -25,23 +27,21 @@ public interface IFolioObjectMover
     bool Resize(FolioEditor editor, string objectId, double dWidth, double dHeight);
 }
 
-public sealed class FolioObjectMover(IObjectArrangement arrangement, IFolioObjectHits hits) : IFolioObjectMover
+public sealed class FolioObjectMover(IObjectArrangement arrangement, IFolioObjectHits hits, IStoryPlaces places) : IFolioObjectMover
 {
     public bool Reanchor(FolioEditor editor, string objectId, ObjectAnchorKind kind)
     {
         if (editor.ReadOnly() || editor.Document.Objects.Find(objectId) is not { } item || Kind(item.Anchor) == kind || editor.Objects.Locked(item)) return false;
         var layout = editor.Layout;
         var queries = editor.Services.Queries;
-        var box = hits.Find(layout, objectId, out var page);
+        var box = hits.Find(layout, objectId, out var page, editor.ObjectPage);
         var at = box is null ? editor.Caret : queries.HitTest(layout, page, box.Bounds.X + 1, box.Bounds.Y + 1) ?? editor.Caret;
         var current = item.Anchor.Accept(new AnchorParagraph());
         var host = current is null ? editor.Document.Body : editor.Services.Stories.Find(editor.Document, current).Story;
-        if (!ReferenceEquals(editor.Services.Stories.Find(editor.Document, at.ParagraphId).Story, host))
+        if (!SameStory(editor, at.ParagraphId, host))
             at = current is null ? editor.Caret : new DocumentPosition(current, 0);
         if (kind != ObjectAnchorKind.Page && editor.RefusesEdit(at.ParagraphId)) return false;
-        var left = box?.Bounds.X ?? 0;
-        var top = box?.Bounds.Y ?? 0;
-        var paragraphTop = box is null ? (double?)null : queries.Caret(layout, at with { Offset = 0 }) is { } start && start.Page == page ? start.Y : null;
+        var shown = box?.Bounds ?? default;
         ObjectAnchor anchor = kind switch
         {
             ObjectAnchorKind.Page => new PageAnchor(Math.Max(1, page + 1)),
@@ -51,13 +51,9 @@ public sealed class FolioObjectMover(IObjectArrangement arrangement, IFolioObjec
         };
         var placement = kind switch
         {
-            ObjectAnchorKind.Page => new ObjectPlacement(Points(left), Points(top)) { Horizontal = HorizontalRelation.Page, Vertical = VerticalRelation.Page },
+            ObjectAnchorKind.Page => new ObjectPlacement(Points(shown.X), Points(shown.Y)) { Horizontal = HorizontalRelation.Page, Vertical = VerticalRelation.Page },
             ObjectAnchorKind.AsCharacter => new ObjectPlacement(Twip.Zero, Twip.Zero),
-            _ => new ObjectPlacement(Points(left), Points(paragraphTop is { } y ? top - y : top))
-            {
-                Horizontal = HorizontalRelation.Page,
-                Vertical = paragraphTop is null ? VerticalRelation.Page : VerticalRelation.Paragraph,
-            },
+            _ => box is null ? new ObjectPlacement(Twip.Zero, Twip.Zero) : Placed(layout, item, page, at.ParagraphId, shown),
         };
         arrangement.Reanchor(editor.Document, editor.History, objectId, anchor, placement, kind is ObjectAnchorKind.Character or ObjectAnchorKind.AsCharacter ? at : null);
         editor.Normalize();
@@ -94,28 +90,44 @@ public sealed class FolioObjectMover(IObjectArrangement arrangement, IFolioObjec
                 Change(editor, objectId, target => target.Anchor = new AsCharacterAnchor(inline.ParagraphId), inline);
                 return true;
             default:
-                if (queries.HitTest(layout, drop.Page, drop.PointerX, drop.PointerY) is not { } at || editor.RefusesEdit(at.ParagraphId)) return false;
-                var top = queries.Caret(layout, at with { Offset = 0 }) is { } start && start.Page == drop.Page ? start.Y : (double?)null;
-                var placement = new ObjectPlacement(Points(drop.Left), Points(top is { } y ? drop.Top - y : drop.Top))
-                {
-                    Horizontal = HorizontalRelation.Page,
-                    Vertical = top is null ? VerticalRelation.Page : VerticalRelation.Paragraph,
-                };
+                if (item.Anchor.Accept(new AnchorParagraph()) is not { } current) return false;
+                var home = editor.Services.Stories.Find(editor.Document, current).Story;
+                if (queries.HitTest(layout, drop.Page, drop.PointerX, drop.PointerY) is not { } at || !SameStory(editor, at.ParagraphId, home)) at = new DocumentPosition(current, 0);
+                if (editor.RefusesEdit(at.ParagraphId)) return false;
+                var size = hits.Find(layout, objectId, out _, editor.ObjectPage)?.Bounds ?? new LayoutRect(0, 0, item.Size.Width.ToPoints(), item.Size.Height.ToPoints());
+                var placement = Placed(layout, item, drop.Page, at.ParagraphId, size with { X = drop.Left, Y = drop.Top });
                 var character = item.Anchor is CharacterAnchor;
                 Change(editor, objectId, target =>
                 {
                     target.Anchor = character ? new CharacterAnchor(at.ParagraphId) : new ParagraphAnchor(at.ParagraphId);
                     target.Placement = placement;
                 }, character ? at : null);
+                editor.SelectObject(objectId, drop.Page);
                 return true;
         }
+    }
+
+    private bool SameStory(FolioEditor editor, string paragraphId, PulseOffice.Documents.Blocks.BlockContainer story) =>
+        ReferenceEquals(editor.Services.Stories.Find(editor.Document, paragraphId).Story, story);
+
+    private ObjectPlacement Placed(DocumentLayout layout, AnchoredObject item, int page, string paragraphId, LayoutRect shown)
+    {
+        if (places.Find(layout, page, paragraphId) is not { } place)
+            return new ObjectPlacement(Points(shown.X), Points(shown.Y)) { Horizontal = HorizontalRelation.Page, Vertical = VerticalRelation.Page };
+        if (!place.Contained || place.Line.Story == StoryKind.Cell && !item.LayoutInCell)
+            return new ObjectPlacement(Points(shown.X), Points(shown.Y - place.Line.Top)) { Horizontal = HorizontalRelation.Page, Vertical = VerticalRelation.Paragraph };
+        var local = place.Local(shown);
+        return new ObjectPlacement(Points(local.X - place.Line.ColumnLeft), Points(local.Y - place.Line.Top)) { Horizontal = HorizontalRelation.Column, Vertical = VerticalRelation.Paragraph };
     }
 
     public bool Nudge(FolioEditor editor, string objectId, double dx, double dy)
     {
         if (editor.ReadOnly() || editor.Document.Objects.Find(objectId) is not { Anchor: not AsCharacterAnchor } item || editor.Objects.Locked(item)) return false;
-        var bounds = hits.Find(editor.Layout, objectId, out _)?.Bounds;
-        Change(editor, objectId, target => target.Placement = Nudged(target.Placement, bounds, dx, dy), null);
+        var bounds = hits.Find(editor.Layout, objectId, out var page, editor.ObjectPage)?.Bounds;
+        var aligned = item.Placement is not { HorizontalAlign: ObjectAlignment.None, VerticalAlign: ObjectAlignment.None };
+        var settled = aligned && bounds is { } shown && item.Anchor.Accept(new AnchorParagraph()) is { } anchor && places.Find(editor.Layout, page, anchor) is { Contained: true }
+            ? Placed(editor.Layout, item, page, anchor, shown.Offset(dx, dy)) : null;
+        Change(editor, objectId, target => target.Placement = settled ?? Nudged(target.Placement, bounds, dx, dy), null);
         return true;
     }
 
@@ -128,7 +140,7 @@ public sealed class FolioObjectMover(IObjectArrangement arrangement, IFolioObjec
         return true;
     }
 
-    private ObjectPlacement Nudged(ObjectPlacement placement, PulseOffice.Documents.Layout.Tree.LayoutRect? bounds, double dx, double dy)
+    private ObjectPlacement Nudged(ObjectPlacement placement, LayoutRect? bounds, double dx, double dy)
     {
         var nudged = placement with { X = Points(placement.X.ToPoints() + dx), Y = Points(placement.Y.ToPoints() + dy) };
         if (bounds is not { } box) return nudged;

@@ -43,7 +43,7 @@ public sealed class PictureCompression(IDialogService dialogs, IRasterImageFiles
         };
         if (pictureCount > 1) fields.Add(new CheckField("all", texts.Format("dialog.compress.allPictures", pictureCount), false));
         var form = new FormPromptView(
-            texts.Format("dialog.compress.resolutionExplanation", raster.PixelWidth, raster.PixelHeight, raster.Data.Length / 1024, Effective(selected)),
+            texts.Format("dialog.compress.resolutionExplanation", raster.PixelWidth, raster.PixelHeight, Kilobytes.Of(raster.Data.Length), Effective(selected)),
             fields,
             texts);
         var values = await dialogs.ShowAsync<Dictionary<string, object>>(
@@ -99,7 +99,7 @@ public sealed class PictureCompression(IDialogService dialogs, IRasterImageFiles
             status.Report(texts["status.image.notCompressed"], NotificationSeverity.Warning);
             return null;
         }
-        status.Report(texts.Format("status.image.compressedMany", batch.Changed.Count, batch.BytesBefore / 1024, batch.BytesAfter / 1024), NotificationSeverity.Success);
+        status.Report(texts.Format("status.image.compressedMany", batch.Changed.Count, Kilobytes.Of(batch.BytesBefore), Kilobytes.Of(batch.BytesAfter)), NotificationSeverity.Success);
         return batch.Changed;
     }
 

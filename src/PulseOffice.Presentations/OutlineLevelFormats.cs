@@ -29,9 +29,9 @@ public sealed class OutlineLevelFormats : IOutlineLevelFormats
 
     public string Glyph(int level) => Glyphs[Clamp(level)];
 
-    public double MarginPoints(int level) => Clamp(level) * TextParagraph.LevelStepPoints;
+    public double MarginPoints(int level) => Clamp(level) * TextParagraph.LevelStepPoints + TextParagraph.BulletHangingPoints;
 
-    public double IndentPoints(int level) => 0;
+    public double IndentPoints(int level) => -TextParagraph.BulletHangingPoints;
 
     public TextParagraph AtLevel(TextParagraph paragraph, int level)
     {

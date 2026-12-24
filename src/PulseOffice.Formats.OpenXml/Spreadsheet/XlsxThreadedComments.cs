@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text;
 using DocumentFormat.OpenXml.Packaging;
 using PulseOffice.Sheets;
@@ -15,6 +14,7 @@ internal sealed class XlsxThreadedComments(OoxmlTextEscape escape) : IXlsxSheetP
     public const string LegacyAuthorPrefix = "tc=";
 
     private readonly CommentMentions _mentions = new();
+    private readonly RecordedMoments _moments = new();
 
     public void Read(WorksheetPart part, Sheet sheet, XlsxReadContext context)
     {
@@ -43,32 +43,49 @@ internal sealed class XlsxThreadedComments(OoxmlTextEscape escape) : IXlsxSheetP
             {
                 Text = Text(root),
                 Kind = CommentKind.Thread,
-                Author = Author(root, people),
+                Id = root.Id?.Value,
+                Author = Person(root, people)?.AuthorName,
+                Account = Person(root, people),
                 Mentions = Mentions(root, people),
                 CreatedAt = Created(root),
                 IsAlwaysVisible = legacy?.IsAlwaysVisible ?? false,
                 Box = legacy?.Box,
                 IsResolved = root.Done?.Value == true,
-                Replies = [.. replies.Select(reply => new CommentReply { Text = Text(reply), Author = Author(reply, people), CreatedAt = Created(reply), Mentions = Mentions(reply, people) })],
+                Replies =
+                [
+                    .. replies.Select(reply => new CommentReply
+                    {
+                        Text = Text(reply),
+                        Id = reply.Id?.Value,
+                        Author = Person(reply, people)?.AuthorName,
+                        Account = Person(reply, people),
+                        CreatedAt = Created(reply),
+                        Mentions = Mentions(reply, people),
+                    }),
+                ],
             };
         }
     }
 
-    public void Write(WorksheetPart part, Sheet sheet, int sheetIndex)
+    public void Write(WorksheetPart part, Sheet sheet, ICommentIdentities identities)
     {
         var threads = sheet.Comments.Where(pair => pair.Value.IsThread).OrderBy(pair => pair.Key.Row).ThenBy(pair => pair.Key.Column).ToList();
         if (threads.Count == 0) return;
 
-        var persons = Persons(part, threads.SelectMany(pair => new[] { pair.Value.Author }.Concat(pair.Value.Replies.Select(reply => reply.Author)).Concat(pair.Value.Mentions.Concat(pair.Value.Replies.SelectMany(reply => reply.Mentions)).Select(mention => mention.Person))).Select(author => author ?? string.Empty).Distinct(StringComparer.Ordinal));
+        WritePeople(part, identities);
         var entries = new List<Tc.ThreadedComment>();
         foreach (var (address, comment) in threads)
         {
-            var rootId = ThreadId(sheetIndex, address);
-            entries.Add(Entry(address, rootId, null, comment.Text, comment.Author, comment.CreatedAt, persons, comment.IsResolved, comment.Mentions));
+            var thread = identities.ThreadOf(sheet, address);
+            var root = Entry(address, thread.Id, comment.Text, identities.PersonOf(comment.Author, comment.Account), comment.CreatedAt, comment.Mentions, identities);
+            if (comment.IsResolved) root.Done = true;
+            entries.Add(root);
             for (var index = 0; index < comment.Replies.Count; index++)
             {
                 var reply = comment.Replies[index];
-                entries.Add(Entry(address, Identifier($"{sheetIndex}:{address.ToA1()}:{index}"), rootId, reply.Text, reply.Author, reply.CreatedAt, persons, null, reply.Mentions));
+                var entry = Entry(address, thread.Replies[index], reply.Text, identities.PersonOf(reply.Author, reply.Account), reply.CreatedAt, reply.Mentions, identities);
+                entry.ParentId = thread.Id;
+                entries.Add(entry);
             }
         }
 
@@ -76,8 +93,6 @@ internal sealed class XlsxThreadedComments(OoxmlTextEscape escape) : IXlsxSheetP
         threadsPart.ThreadedComments = new Tc.ThreadedComments(entries);
         threadsPart.ThreadedComments.Save();
     }
-
-    public string ThreadId(int sheetIndex, CellAddress address) => Identifier($"{sheetIndex}:{address.ToA1()}");
 
     public string LegacyText(CellComment comment)
     {
@@ -87,75 +102,63 @@ internal sealed class XlsxThreadedComments(OoxmlTextEscape escape) : IXlsxSheetP
         return text.ToString();
     }
 
-    private Tc.ThreadedComment Entry(CellAddress address, string id, string? parent, string text, string? author, DateTimeOffset created, Dictionary<string, string> persons, bool? done, IEnumerable<CommentMention> mentions)
+    private Tc.ThreadedComment Entry(CellAddress address, string id, string text, CommentPerson author, DateTimeOffset? created, IEnumerable<CommentMention> mentions, ICommentIdentities identities)
     {
         var entry = new Tc.ThreadedComment(new Tc.ThreadedCommentText(escape.Encode(text)))
         {
             Ref = address.ToA1(),
             Id = id,
-            PersonId = persons[author ?? string.Empty],
-            DT = created.UtcDateTime,
+            PersonId = author.Id,
         };
-        if (parent is not null) entry.ParentId = parent;
-        if (done == true) entry.Done = true;
+        if (created is { } moment) entry.DT = moment.UtcDateTime;
         var kept = _mentions.Kept(text, mentions);
         if (kept.Count > 0)
             entry.ThreadedCommentMentions = new Tc.ThreadedCommentMentions(kept.Select((mention, index) => new Tc.Mention
             {
-                MentionpersonId = persons[mention.Person],
-                MentionId = Identifier($"{id}:mention:{index}"),
+                MentionpersonId = identities.PersonOf(mention.Person, mention.Account).Id,
+                MentionId = identities.MentionId(id, index),
                 StartIndex = (uint)mention.Start,
                 Length = (uint)mention.Length,
             }));
         return entry;
     }
 
-    private Dictionary<string, string> Persons(WorksheetPart part, IEnumerable<string> authors)
+    private void WritePeople(WorksheetPart part, ICommentIdentities identities)
     {
         var workbook = part.GetParentParts().OfType<WorkbookPart>().First();
-        var personPart = workbook.WorkbookPersonParts.FirstOrDefault() ?? workbook.AddNewPart<WorkbookPersonPart>();
-        personPart.PersonList ??= new Tc.PersonList();
-        var known = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var person in personPart.PersonList.Elements<Tc.Person>())
-            if (person.DisplayName?.Value is { } name && person.Id?.Value is { } id) known.TryAdd(name, id);
-
-        foreach (var author in authors)
+        if (workbook.WorkbookPersonParts.Any()) return;
+        var people = workbook.AddNewPart<WorkbookPersonPart>();
+        people.PersonList = new Tc.PersonList(identities.People.Select(person => new Tc.Person
         {
-            if (known.ContainsKey(author)) continue;
-            var id = Identifier("person:" + author);
-            personPart.PersonList.Append(new Tc.Person { DisplayName = author.Length == 0 ? "?" : author, Id = id, UserId = author, ProviderId = "None" });
-            known[author] = id;
-        }
-
-        personPart.PersonList.Save();
-        return known;
+            DisplayName = person.Name,
+            Id = person.Id,
+            UserId = person.UserId,
+            ProviderId = person.ProviderId,
+        }));
+        people.PersonList.Save();
     }
 
-    private string Identifier(string seed)
+    private Dictionary<string, CommentPerson> People(WorksheetPart part)
     {
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(seed));
-        return new Guid(hash.AsSpan(0, 16)).ToString("B").ToUpperInvariant();
-    }
-
-    private Dictionary<string, string> People(WorksheetPart part)
-    {
-        var people = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var people = new Dictionary<string, CommentPerson>(StringComparer.OrdinalIgnoreCase);
         foreach (var workbook in part.GetParentParts().OfType<WorkbookPart>())
             foreach (var person in workbook.WorkbookPersonParts.SelectMany(persons => persons.PersonList?.Elements<Tc.Person>() ?? []))
-                if (person.Id?.Value is { Length: > 0 } id && person.DisplayName?.Value is { Length: > 0 } name) people.TryAdd(id, name);
+                if (person.Id?.Value is { Length: > 0 } id && person.DisplayName?.Value is { Length: > 0 } name)
+                    people.TryAdd(id, new CommentPerson(id, name, person.UserId?.Value ?? name, person.ProviderId?.Value ?? CommentPerson.LocalProvider));
         return people;
     }
 
-    private DateTimeOffset Created(Tc.ThreadedComment comment) =>
-        comment.DT?.Value is { } created ? new DateTimeOffset(DateTime.SpecifyKind(created, DateTimeKind.Utc)) : DateTimeOffset.Now;
+    private DateTimeOffset? Created(Tc.ThreadedComment comment) =>
+        comment.DT?.InnerText is { } created ? _moments.ReadUniversal(created) : null;
 
-    private string? Author(Tc.ThreadedComment comment, Dictionary<string, string> people) =>
-        comment.PersonId?.Value is { } id && people.TryGetValue(id, out var name) ? name : null;
+    private CommentPerson? Person(Tc.ThreadedComment comment, Dictionary<string, CommentPerson> people) =>
+        comment.PersonId?.Value is { } id ? people.GetValueOrDefault(id) : null;
 
-    private IReadOnlyList<CommentMention> Mentions(Tc.ThreadedComment comment, Dictionary<string, string> people) =>
+    private IReadOnlyList<CommentMention> Mentions(Tc.ThreadedComment comment, Dictionary<string, CommentPerson> people) =>
         _mentions.Kept(Text(comment), (comment.ThreadedCommentMentions?.Elements<Tc.Mention>() ?? [])
             .Where(mention => mention.StartIndex?.Value is not null && mention.Length?.Value is not null && mention.MentionpersonId?.Value is { } person && people.ContainsKey(person))
-            .Select(mention => new CommentMention((int)Math.Min(mention.StartIndex!.Value, (uint)int.MaxValue), (int)Math.Min(mention.Length!.Value, (uint)int.MaxValue), people[mention.MentionpersonId!.Value!])));
+            .Select(mention => (Mention: mention, Person: people[mention.MentionpersonId!.Value!]))
+            .Select(found => new CommentMention((int)Math.Min(found.Mention.StartIndex!.Value, (uint)int.MaxValue), (int)Math.Min(found.Mention.Length!.Value, (uint)int.MaxValue), found.Person.Name, found.Person)));
 
     private string Text(Tc.ThreadedComment comment) => escape.Decode(comment.ThreadedCommentText?.Text ?? string.Empty);
 }

@@ -46,7 +46,7 @@ public sealed class X4bShellTests
     {
         var naming = new PortalRequestNaming();
         Assert.Equal("/org/freedesktop/portal/desktop/request/1_42/tok", naming.RequestPath(":1.42", "tok"));
-        Assert.Equal(["*.odt", "*.docx"], naming.Patterns(new FileFilter("Text", ["odt", ".docx"])));
+        Assert.Equal(["[!~]*.odt", "~[!$]*.odt", "[!~]*.docx", "~[!$]*.docx"], naming.Patterns(new FileFilter("Text", ["odt", ".docx"])));
         var answer = naming.Answer(0, ["file:///tmp/a%20b.odt"], writable: false);
         Assert.Equal("/tmp/a b.odt", Assert.Single(answer!.Paths));
         Assert.True(answer.ReadOnly);

@@ -29,6 +29,8 @@ public sealed record Cell
 
     public bool IsSpilled { get => _details?.IsSpilled == true; init => _details = Detailed(Details with { IsSpilled = value }); }
 
+    public bool IsForeignFormula { get => _details?.IsForeignFormula == true; init => _details = Detailed(Details with { IsForeignFormula = value }); }
+
     public bool ImplicitIntersection { get; init; }
 
     public bool UsesArrays { get; init; }
@@ -64,6 +66,8 @@ public sealed record Cell
         public CellRange? SpillRange { get; init; }
 
         public bool IsSpilled { get; init; }
+
+        public bool IsForeignFormula { get; init; }
     }
 }
 
@@ -165,8 +169,11 @@ public sealed class Worksheet
             Revision++;
             CellTouched?.Invoke(this, address);
             if (previous.Value != value.Value || previous.Formula != value.Formula) ContentChanged?.Invoke(this, address);
+            if (previous.StyleId != value.StyleId) StyleChanged?.Invoke(this, address, previous.StyleId);
         }
     }
+
+    public event Action<Worksheet, CellAddress, int>? StyleChanged;
 
     public event Action<Worksheet, CellAddress>? ContentChanged;
 
@@ -318,6 +325,9 @@ public sealed class Worksheet
         var formatId = styles.Get(StyleIdAt(address)).NumberFormatId;
         return formatId == 0 && TryGetCell(address, out var cell) && cell.HasFormula ? cell.InferredFormatId : formatId;
     }
+
+    public CellAddress FormulaHolder(CellAddress address) =>
+        this[address] is { HasFormula: false, ArrayFormulaRange: { } area } ? area.Start : address;
 
     public IEnumerable<KeyValuePair<CellAddress, Cell>> NonEmptyCells() =>
     _cells.OrderBy(kv => kv.Key);

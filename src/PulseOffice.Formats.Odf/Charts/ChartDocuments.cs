@@ -95,8 +95,10 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
                 definition.ExplicitSeriesName(index) is { } explicitName
                     ? new XAttribute(Loext + "label-string", explicitName)
                     : LabelAddress(definition, data, index) is { Length: > 0 } label ? new XAttribute(Chart + "label-cell-address", label) : null,
-                new XAttribute(Chart + "class", definition.Type == ChartType.ColumnLine && lanes is null ? vocabulary.ClassOf(definition.SeriesType(index, data.Series.Count)) : chartClass),
+                new XAttribute(Chart + "class", definition.Type == ChartType.ColumnLine && lanes is null ? definition.IsScatterSeries(index, data.Series.Count) ? "chart:line" : vocabulary.ClassOf(definition.SeriesType(index, data.Series.Count)) : chartClass),
                 definition.Type == ChartType.ColumnLine && lanes is null ? new XAttribute(PulseChart + "series-type", definition.SeriesType(index, data.Series.Count).ToString()) : null,
+                definition.IsScatterSeries(index, data.Series.Count) ? Across(definition, data, index) : null,
+                SourceFormat(data, index),
                 domains.Select(domain => new XElement(Chart + "domain", new XAttribute(Table + "cell-range-address", domain))),
                 _formats.Children(SeriesStyleName(index), definition.SeriesFormat(index, data), extraStyles,
                     definition.SeriesColor(index, (IChartPalette?)data.Palette ?? _palette))));
@@ -164,6 +166,10 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
                 yield return (plotted.Series, y, x is null ? [] : [x]);
         }
     }
+
+    protected virtual XAttribute? Across(ChartDefinition definition, ChartData data, int index) => null;
+
+    protected virtual XAttribute? SourceFormat(ChartData data, int index) => null;
 
     protected virtual string? XAddress(ChartDefinition definition, ChartData data) => CategoriesAddress(definition, data);
 
@@ -241,7 +247,7 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
         if (vocabulary.PieOffsetOf(definition.Type) is > 0 and var offset)
             properties.Add(new XAttribute(Chart + "pie-offset", offset.ToString(CultureInfo.InvariantCulture)));
 
-        var lined = definition.IsLineSeries(index, count) || vocabulary.ClassOf(definition.Type) == "chart:line";
+        var lined = definition.IsPlottedLine(index, count) || vocabulary.ClassOf(definition.Type) == "chart:line";
         if ((lined || vocabulary.ScatterLinesOf(definition.Type) is not null) && properties.Attribute(Chart + "symbol-type") is null)
             properties.Add(new XAttribute(Chart + "symbol-type", "automatic"));
 
@@ -250,7 +256,7 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
             graphic.Add(new XAttribute(Draw + "fill", "solid"),
                 new XAttribute(Draw + "fill-color", colour.ToLowerInvariant()),
                 new XAttribute(Svg + "stroke-color", colour.ToLowerInvariant()));
-        if (vocabulary.ScatterLinesOf(definition.Type) is false)
+        if (vocabulary.ScatterLinesOf(definition.IsScatterSeries(index, count) ? definition.SeriesType(index, count) : definition.Type) is false)
             graphic.Add(new XAttribute(Draw + "stroke", "none"));
         graphic.Add(_formats.LineProperties(format));
         if (lined && graphic.Attribute(Svg + "stroke-width") is null)
@@ -317,6 +323,9 @@ internal sealed class SheetChartDocumentBuilder(OdfChartVocabulary vocabulary, O
     protected override string? CategoriesAddress(ChartDefinition definition, ChartData data) =>
         definition.HasSeriesSources ? _sources.Categories(definition) : _fit.Fit(definition) is var fitted && (fitted.SeriesInColumns ? fitted.FirstColumnIsCategory : fitted.FirstRowIsHeader) ? new SourceRange(fitted).Categories() : null;
 
+    protected override XAttribute? Across(ChartDefinition definition, ChartData data, int index) =>
+        definition.HasSeriesSources && _sources.Categories(definition, index) is { } address ? new XAttribute(PulseChart + "across-range", address) : null;
+
     private readonly ChartLabelFit _fit = new();
 
     private sealed class SourceRange(ChartDefinition source)
@@ -363,6 +372,14 @@ internal sealed class InlineChartDocumentBuilder(OdfChartVocabulary vocabulary, 
     protected override IEnumerable<XAttribute> PlotAttributes(ChartDefinition definition) => [];
 
     private readonly ChartInlineErrorValues _errors = new();
+
+    protected override XAttribute? Across(ChartDefinition definition, ChartData data, int index) =>
+        data.Series[index].Across is { } across
+            ? new XAttribute(PulseChart + "across-values", string.Join(' ', across.Select(value => value.ToString("R", CultureInfo.InvariantCulture))))
+            : null;
+
+    protected override XAttribute? SourceFormat(ChartData data, int index) =>
+        data.Series[index].FormatCode is { Length: > 0 } code ? new XAttribute(PulseChart + "source-format", code) : null;
 
     protected override ChartDefinition Prepared(ChartDefinition definition, ChartData data)
     {

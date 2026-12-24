@@ -45,8 +45,11 @@ internal sealed class OoxmlLabelRanges
     }
 
     public bool Shows(OpenXmlElement? labels) =>
-        labels is not null && labels.Descendants().Any(element => element.LocalName == "showDataLabelsRange" && element.NamespaceUri == Chart2012
+        labels is not null && labels.Descendants().Any(element => IsCellField(element) || element.LocalName == "showDataLabelsRange" && element.NamespaceUri == Chart2012
             && element.GetAttributes().FirstOrDefault(attribute => attribute.LocalName == "val").Value is "1" or "true");
+
+    private bool IsCellField(OpenXmlElement element) =>
+        element is DocumentFormat.OpenXml.Drawing.Field field && field.Type?.Value == "CELLRANGE";
 
     public ChartLabelCells? Read(OpenXmlCompositeElement series)
     {

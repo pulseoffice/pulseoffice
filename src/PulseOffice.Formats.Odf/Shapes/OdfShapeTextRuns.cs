@@ -10,7 +10,7 @@ public interface IOdfTextStyleSink
 {
     string Register(XElement properties);
 
-    string RegisterParagraph(XElement properties);
+    string RegisterParagraph(XElement properties, XElement? characters = null);
 
     string RegisterList(XElement listStyle);
 }
@@ -19,9 +19,9 @@ public sealed class OdfTextStyleSink(Func<string> next, Action<XElement> add) : 
 {
     private readonly Dictionary<string, string> _known = new(StringComparer.Ordinal);
 
-    public string Register(XElement properties) => Registered(properties, "text");
+    public string Register(XElement properties) => Registered("text", [properties]);
 
-    public string RegisterParagraph(XElement properties) => Registered(properties, "paragraph");
+    public string RegisterParagraph(XElement properties, XElement? characters = null) => Registered("paragraph", characters is null ? [properties] : [properties, characters]);
 
     public string RegisterList(XElement listStyle)
     {
@@ -37,9 +37,9 @@ public sealed class OdfTextStyleSink(Func<string> next, Action<XElement> add) : 
         return name;
     }
 
-    private string Registered(XElement properties, string family)
+    private string Registered(string family, IReadOnlyList<XElement> properties)
     {
-        var key = family + properties.ToString(SaveOptions.DisableFormatting);
+        var key = family + string.Concat(properties.Select(part => part.ToString(SaveOptions.DisableFormatting)));
         if (_known.TryGetValue(key, out var existing)) return existing;
         var name = next();
         add(new XElement(OdfPackage.Namespaces.Style + "style",
@@ -62,6 +62,8 @@ internal sealed class OdfShapeTextRuns(IOdfParagraphText paragraphs, IShapeTextE
     private readonly XNamespace _style = OdfPackage.Namespaces.Style;
     private readonly XNamespace _fo = OdfPackage.Namespaces.Fo;
 
+    private readonly ShapeTextPropertiesBuilder _characters = new(new OdfMeasure());
+
     public OdfShapeTextRuns(IOdfParagraphText paragraphs) : this(paragraphs, new ShapeTextEditing(), new ShapeTextLists(), new OdfShapeTextLists()) { }
 
     public bool Formatted(ShapeObject shape) => editing.Formatted(shape) || lists.Listed(shape) || lists.Directed(shape) || lists.Aligned(shape);
@@ -73,6 +75,7 @@ internal sealed class OdfShapeTextRuns(IOdfParagraphText paragraphs, IShapeTextE
     {
         var directions = lists.Directions(shape);
         var alignments = lists.Alignments(shape);
+        var characters = _characters.Build(shape.Style.Text);
         var paragraphIndex = 0;
         XElement Paragraph()
         {
@@ -84,9 +87,7 @@ internal sealed class OdfShapeTextRuns(IOdfParagraphText paragraphs, IShapeTextE
             var properties = new XElement(_style + "paragraph-properties");
             if (alignment is not null) properties.Add(new XAttribute(_fo + "text-align", alignment));
             if (direction is { } written) properties.Add(new XAttribute(_style + "writing-mode", written == PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft ? "rl-tb" : "lr-tb"));
-            return properties.HasAttributes
-                ? new XElement(_text + "p", new XAttribute(_text + "style-name", styles.RegisterParagraph(properties)))
-                : new XElement(_text + "p");
+            return new XElement(_text + "p", new XAttribute(_text + "style-name", styles.RegisterParagraph(properties, new XElement(characters))));
         }
         var current = Paragraph();
         var built = new List<XElement> { current };

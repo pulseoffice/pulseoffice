@@ -143,6 +143,7 @@ public sealed class TransitionThumbnail : UserControl
         _outgoing.IsVisible = true;
         _incoming.IsVisible = true;
         var frame = _effect.At(Progress);
+        _layers.Background = _stage.Veil(frame);
         _stage.Apply(_outgoing, frame.Outgoing, _size);
         _stage.Apply(_incoming, frame.Incoming, _size);
         _outgoing.ZIndex = frame.OutgoingOnTop ? 1 : 0;

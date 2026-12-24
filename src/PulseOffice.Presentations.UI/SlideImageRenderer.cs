@@ -52,7 +52,7 @@ public sealed class SlideImageRenderer(ISlideRenderer renderer, PulseOffice.UI.C
         {
             if (request is { Transition: { } frame, Outgoing: { } outgoing })
             {
-                context.FillRectangle(Brushes.Black, area);
+                context.FillRectangle(_transitions.Veil(frame) ?? Brushes.Black, area);
                 var leaving = (Slide: outgoing, Visuals: request.OutgoingVisuals, State: frame.Outgoing);
                 var entering = (Slide: request.Slide, Visuals: request.Visuals, State: frame.Incoming);
                 var (below, above) = frame.OutgoingOnTop ? (entering, leaving) : (leaving, entering);

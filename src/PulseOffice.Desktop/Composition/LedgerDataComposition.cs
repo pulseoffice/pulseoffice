@@ -201,7 +201,7 @@ internal static class LedgerDataComposition
         services.AddSingleton<PulseOffice.Shell.IFileFailureClassifier, PulseOffice.Shell.FileFailureClassifier>();
         services.AddSingleton<PulseOffice.Shell.IFileErrorTexts, PulseOffice.Shell.FileErrorTexts>();
         services.AddSingleton<PulseOffice.Shell.IFileWriteAccess, PulseOffice.Shell.FileWriteAccess>();
-        services.AddSingleton<PulseOffice.Shell.ReadOnlyOnOpen>();
+        services.AddSingleton<PulseOffice.Shell.IReadOnlyOnOpen, PulseOffice.Shell.ReadOnlyOnOpen>();
         services.TryAddSingleton<PulseOffice.Document.Forms.IFormControlInteraction, PulseOffice.Document.Forms.FormControlInteraction>();
         services.AddSingleton<PulseOffice.Document.Forms.IOptionGroups, PulseOffice.Document.Forms.OptionGroups>();
         services.AddSingleton<PulseOffice.Sheets.UI.INameBoxResolver, PulseOffice.Sheets.UI.NameBoxResolver>();

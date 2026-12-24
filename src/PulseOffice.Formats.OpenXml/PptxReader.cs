@@ -56,7 +56,7 @@ public sealed class PptxReader : IPresentationReader
         var colourReader = new RunColorReader(values, schemes, new PresetColors());
         _theme = new PptxThemeReader(themes, values, maps, new OoxmlThemeEffectReader(new DrawingShapeColourNormalizer(colourReader, colourModifiers), schemes, new XlsxShapeStyleMapper()));
         var backgrounds = new PptxBackgroundFillReader(colourReader, colourModifiers, new DrawingDuotone(colourModifiers, new PresetColors(), colourReader));
-        var normalizer = new DrawingShapeColourNormalizer(colourReader, colourModifiers);
+        var normalizer = new DrawingShapeColourNormalizer(colourReader, colourModifiers, schemes);
         var identities = new PptxLayoutIdentity(layouts);
         _master = new PptxMasterReader(masters, values, classifier, schemes, inheritance, frames, maps, shapes, backgrounds, normalizer, identities);
         var paragraphReader = new DrawingParagraphReader(new DrawingRunReader(new DrawingFieldTypes(), styles, new RunColorReader(values, schemes, new PresetColors())), styles, new DrawingParagraphLevels());

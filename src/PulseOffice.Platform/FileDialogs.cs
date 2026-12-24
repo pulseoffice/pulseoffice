@@ -32,6 +32,10 @@ public interface IFileDialogService
     Task<ChosenFile?> OpenFileAsync(
         string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default);
 
+    Task<ChosenFile?> OpenDocumentAsync(
+        string title, IReadOnlyList<FileFilter> filters, CancellationToken ct = default) =>
+        OpenFileAsync(title, filters, ct);
+
     Task<ChosenFile?> OpenFileInAsync(
         string title, IReadOnlyList<FileFilter> filters, string startFolder, CancellationToken ct = default) =>
         OpenFileAsync(title, filters, ct);

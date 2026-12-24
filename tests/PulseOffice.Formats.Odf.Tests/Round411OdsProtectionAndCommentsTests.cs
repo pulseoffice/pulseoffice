@@ -131,7 +131,7 @@ public class Round411OdsProtectionAndCommentsTests
     }
 
     [Fact]
-    public void A_foreign_threaded_comment_is_read_as_its_thread()
+    public void A_thread_with_paragraphs_in_its_texts_is_still_read()
     {
         var workbook = Workbook.CreateDefault();
         workbook.Sheets[0].Comments[CellAddress.First] = new CellComment { Text = "placeholder" };
@@ -149,6 +149,6 @@ public class Round411OdsProtectionAndCommentsTests
         Assert.True(comment.IsResolved);
         Assert.Equal(CommentKind.Thread, comment.Kind);
         Assert.Equal("Reply one", Assert.Single(comment.Replies).Text);
-        Assert.Equal(2026, comment.CreatedAt.Year);
+        Assert.Equal(2026, comment.CreatedAt?.Year);
     }
 }

@@ -17,8 +17,10 @@ internal sealed class OoxmlAxisScales
         return scaling;
     }
 
-    public IEnumerable<OpenXmlElement> NumberFormat(ChartAxisScale scale) =>
-        scale.NumberFormat is { Length: > 0 } code ? [new C.NumberingFormat { FormatCode = code, SourceLinked = false }] : [];
+    public IEnumerable<OpenXmlElement> NumberFormat(ChartAxisScale scale, string? source) =>
+        scale.NumberFormat is { Length: > 0 } code ? [new C.NumberingFormat { FormatCode = code, SourceLinked = false }]
+        : source is { Length: > 0 } ? [new C.NumberingFormat { FormatCode = source, SourceLinked = true }]
+        : [];
 
     public OpenXmlElement Crossing(ChartAxisScale crossed) => crossed.Crossing switch
     {
@@ -85,10 +87,11 @@ internal sealed class OoxmlDataLabels
 
     private readonly OoxmlLabelRanges _ranges = new();
 
-    public C.DataLabels Write(ChartDataLabelOptions options, OpenXmlCompositeElement series)
+    public C.DataLabels Write(ChartDataLabelOptions options, OpenXmlCompositeElement series, string? source)
     {
         var labels = new C.DataLabels();
         if (options.NumberFormat is { Length: > 0 } code) labels.AppendChild(new C.NumberingFormat { FormatCode = code, SourceLinked = false });
+        else if (source is { Length: > 0 }) labels.AppendChild(new C.NumberingFormat { FormatCode = source, SourceLinked = true });
         if (options.Placement != DataLabelPlacement.Automatic && Allows(series, options.Placement))
             labels.AppendChild(new C.DataLabelPosition { Val = _placements.First(pair => pair.Placement == options.Placement).Value });
         labels.Append(

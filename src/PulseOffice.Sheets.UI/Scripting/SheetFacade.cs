@@ -32,7 +32,8 @@ public sealed class SheetFacade(
     IScriptColors colors,
     PulseOffice.Sheets.Engine.Parsing.IFormulaExpressionParser parser,
     IScriptProtection protection,
-    ISheetEditGuard guard) : ScriptFacade(dispatcher)
+    ISheetEditGuard guard,
+    ICellDisclosure disclosure) : ScriptFacade(dispatcher)
 {
     private const double UnclippedWidth = 255;
 
@@ -48,7 +49,7 @@ public sealed class SheetFacade(
 
     public int ObjectCount => Read(() => Sheet()?.Objects.Count ?? 0);
 
-    public string? Read(string reference) => Read(() => Cell(reference) is { } cell ? Shown(cell) : null);
+    public string? Read(string reference) => Read(() => Disclosed(reference) is { } cell ? Shown(cell) : null);
 
     private string? Shown(Cell cell) =>
         context.Workbook is not { } workbook ? null
@@ -56,12 +57,12 @@ public sealed class SheetFacade(
         : presenter.Present(cell, workbook.Styles, workbook.NumberFormats, UnclippedWidth).Text;
 
     public double Number(string reference) => Read(() =>
-        Cell(reference)?.Value is { Kind: ValueKind.Number } value ? value.AsNumber() : double.NaN);
+        Disclosed(reference)?.Value is { Kind: ValueKind.Number } value ? value.AsNumber() : double.NaN);
 
-    public string? Formula(string reference) => Read(() => Cell(reference)?.Formula);
+    public string? Formula(string reference) => Read(() => Disclosed(reference)?.Formula);
 
     public string? FormulaLocal(string reference) => Read(() =>
-        Cell(reference)?.Formula is { } formula ? localization.ToDisplay(formula, texts.Language.ToCode()) : null);
+        Disclosed(reference)?.Formula is { } formula ? localization.ToDisplay(formula, texts.Language.ToCode()) : null);
 
     public void SetFormulaLocal(string reference, string formula)
     {
@@ -105,7 +106,7 @@ public sealed class SheetFacade(
             var line = new string?[range.End.Column - range.Start.Column + 1];
 
             for (var column = range.Start.Column; column <= range.End.Column; column++)
-                line[column - range.Start.Column] = Shown(sheet[new CellAddress(row, column)]);
+                line[column - range.Start.Column] = Shown(disclosure.Disclosed(sheet, new CellAddress(row, column)));
 
             rows.Add(line);
         }
@@ -127,7 +128,7 @@ public sealed class SheetFacade(
 
             for (var column = range.Start.Column; column <= range.End.Column; column++)
             {
-                var value = sheet[new CellAddress(row, column)].Value;
+                var value = disclosure.Disclosed(sheet, new CellAddress(row, column)).Value;
 
                 line[column - range.Start.Column] =
                     value.Kind == ValueKind.Number ? value.AsNumber() : double.NaN;
@@ -379,8 +380,9 @@ public sealed class SheetFacade(
 
         var found = new List<string>();
 
-        foreach (var (address, cell) in sheet.NonEmptyCells())
+        foreach (var (address, _) in sheet.NonEmptyCells())
         {
+            var cell = disclosure.Disclosed(sheet, address);
             var haystack = inFormulas && cell.HasFormula ? cell.Formula! : cell.Value.ToString();
 
             if (haystack?.Contains(text, Comparison(matchCase)) == true)
@@ -537,6 +539,12 @@ public sealed class SheetFacade(
     {
         var address = references.Address(reference);
         return Sheet() is { } sheet ? sheet[address] : null;
+    }
+
+    private Cell? Disclosed(string reference)
+    {
+        var address = references.Address(reference);
+        return Sheet() is { } sheet ? disclosure.Disclosed(sheet, address) : null;
     }
 
     private void WriteCore(string reference, object? value)
