@@ -14,7 +14,7 @@ public sealed class CountAndQuoteTextsTests
         "solver.status.ErrorValue", "status.sheet.nameTaken", "deck.export.video.perSecond", "dialog.compress.allPictures",
         "ribbon.keyTip.options", "diagnostic.cloud030", "status.scenarios.badName", "diagnostic.fmt011",
         "redact.folio.auto.done", "conditional.describe.icons", "prompt.rule.styleTaken", "goalSeek.found",
-        "styles.rename.invalid", "session.reopen.explanation", "diagnostic.csv006",
+        "styles.rename.invalid", "session.reopen.explanation", "diagnostic.csv006", "database.resized",
     };
 
     private static readonly Dictionary<UiLanguage, (string Open, string Close)> Quotes = new()

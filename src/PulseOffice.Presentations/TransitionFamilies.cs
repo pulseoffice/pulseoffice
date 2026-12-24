@@ -79,18 +79,18 @@ public sealed class TransitionFamilies : ITransitionFamilies
             new(TransitionDirection.RightDown, "p:strips dir=rd", "waterfallWipe verticalRight"),
             new(TransitionDirection.RightUp, "p:strips dir=ru", "waterfallWipe verticalRight reverse"),
         ]),
-        new(TransitionKind.FallOver, TransitionGroup.Exciting, Preset("fallOver", "spinWipe")),
-        new(TransitionKind.Drape, TransitionGroup.Exciting, Preset("drape", "barnDoorWipe")),
-        new(TransitionKind.Curtains, TransitionGroup.Exciting, Preset("curtains", "barnDoorWipe")),
-        new(TransitionKind.Wind, TransitionGroup.Exciting, Preset("wind", "pushWipe")),
-        new(TransitionKind.Prestige, TransitionGroup.Exciting, Preset("prestige", "zoom")),
+        new(TransitionKind.FallOver, TransitionGroup.Exciting, Preset("fallOver", "miscShapeWipe leftToRight")),
+        new(TransitionKind.Drape, TransitionGroup.Exciting, Preset("drape", "barnDoorWipe vertical")),
+        new(TransitionKind.Curtains, TransitionGroup.Exciting, Preset("curtains", "barnDoorWipe vertical")),
+        new(TransitionKind.Wind, TransitionGroup.Exciting, Preset("wind", "pushWipe fromRight")),
+        new(TransitionKind.Prestige, TransitionGroup.Exciting, Preset("prestige", "zoom rotateIn")),
         new(TransitionKind.Fracture, TransitionGroup.Exciting, Preset("fracture", "dissolve")),
-        new(TransitionKind.Crush, TransitionGroup.Exciting, Preset("crush", "zoom")),
-        new(TransitionKind.PeelOff, TransitionGroup.Exciting, Preset("peelOff", "slideWipe")),
-        new(TransitionKind.PageCurlDouble, TransitionGroup.Exciting, Preset("pageCurlDouble", "slideWipe")),
-        new(TransitionKind.PageCurlSingle, TransitionGroup.Exciting, Preset("pageCurlSingle", "slideWipe")),
-        new(TransitionKind.Airplane, TransitionGroup.Exciting, Preset("airplane", "pushWipe")),
-        new(TransitionKind.Origami, TransitionGroup.Exciting, Preset("origami", "spinWipe")),
+        new(TransitionKind.Crush, TransitionGroup.Exciting, Preset("crush", "zoom rotateIn")),
+        new(TransitionKind.PeelOff, TransitionGroup.Exciting, Preset("peelOff", "slideWipe fromRight")),
+        new(TransitionKind.PageCurlDouble, TransitionGroup.Exciting, Preset("pageCurlDouble", "slideWipe fromRight")),
+        new(TransitionKind.PageCurlSingle, TransitionGroup.Exciting, Preset("pageCurlSingle", "slideWipe fromRight")),
+        new(TransitionKind.Airplane, TransitionGroup.Exciting, Preset("airplane", "pushWipe fromRight")),
+        new(TransitionKind.Origami, TransitionGroup.Exciting, Preset("origami", "miscShapeWipe leftToRight")),
         new(TransitionKind.Dissolve, TransitionGroup.Exciting, [new(TransitionDirection.None, "p:dissolve", "dissolve dissolve")]),
         new(TransitionKind.Checkerboard, TransitionGroup.Exciting, Oriented("p:checker", "checkerBoardWipe across", "checkerBoardWipe down")),
         new(TransitionKind.Blinds, TransitionGroup.Exciting, Oriented("p:blinds", "blindsWipe horizontal", "blindsWipe vertical")),
@@ -117,8 +117,8 @@ public sealed class TransitionFamilies : ITransitionFamilies
             new(TransitionDirection.In, "p14:shred pattern=strip dir=in", "dissolve dissolve"),
             new(TransitionDirection.Out, "p14:shred pattern=strip dir=out", "dissolve dissolve reverse"),
         ]),
-        new(TransitionKind.Switch, TransitionGroup.Exciting, Lateral("p14:switch", "spinWipe")),
-        new(TransitionKind.Flip, TransitionGroup.Exciting, Lateral("p14:flip", "turnAround")),
+        new(TransitionKind.Switch, TransitionGroup.Exciting, Lateral("p14:switch", "miscShapeWipe topToBottom")),
+        new(TransitionKind.Flip, TransitionGroup.Exciting, Lateral("p14:flip", "miscShapeWipe topToBottom")),
         new(TransitionKind.Gallery, TransitionGroup.Exciting, Lateral("p14:gallery", "pushWipe")),
         new(TransitionKind.Cube, TransitionGroup.Exciting, Sides("p14:prism", "miscShapeWipe cornersOut")),
         new(TransitionKind.Doors, TransitionGroup.Exciting, Oriented("p14:doors", "barnDoorWipe horizontal", "barnDoorWipe vertical")),
@@ -132,11 +132,11 @@ public sealed class TransitionFamilies : ITransitionFamilies
         ]),
         new(TransitionKind.Random, TransitionGroup.Exciting, [new(TransitionDirection.None, "p:random", "random default")]),
         new(TransitionKind.Pan, TransitionGroup.Dynamic, Sides("p14:pan", "pushWipe")),
-        new(TransitionKind.FerrisWheel, TransitionGroup.Dynamic, Lateral("p14:ferris", "spinWipe")),
+        new(TransitionKind.FerrisWheel, TransitionGroup.Dynamic, Lateral("p14:ferris", "clockWipe clockwiseTwelve")),
         new(TransitionKind.Conveyor, TransitionGroup.Dynamic, Lateral("p14:conveyor", "pushWipe")),
-        new(TransitionKind.Rotate, TransitionGroup.Dynamic, Sides("p14:prism", "spinWipe", extra: " isContent=1")),
+        new(TransitionKind.Rotate, TransitionGroup.Dynamic, Sides("p14:prism", "miscShapeWipe cornersOut", extra: " isContent=1")),
         new(TransitionKind.Window, TransitionGroup.Dynamic, Oriented("p14:window", "barnDoorWipe horizontal", "barnDoorWipe vertical")),
-        new(TransitionKind.Orbit, TransitionGroup.Dynamic, Sides("p14:prism", "spinWipe", extra: " isContent=1 isInverted=1")),
+        new(TransitionKind.Orbit, TransitionGroup.Dynamic, Sides("p14:prism", "miscShapeWipe cornersIn", extra: " isContent=1 isInverted=1")),
         new(TransitionKind.FlyThrough, TransitionGroup.Dynamic,
         [
             new(TransitionDirection.In, "p14:flythrough dir=in", "zoom rotateIn"),
@@ -184,13 +184,16 @@ public sealed class TransitionFamilies : ITransitionFamilies
 
     private static TransitionForm[] Lateral(string element, string smil) =>
     [
-        new(TransitionDirection.Right, $"{element} dir=r", smil == "pushWipe" ? "pushWipe fromLeft" : $"{smil} vertical"),
-        new(TransitionDirection.Left, $"{element} dir=l", smil == "pushWipe" ? "pushWipe fromRight" : $"{smil} vertical reverse"),
+        new(TransitionDirection.Right, $"{element} dir=r", smil == "pushWipe" ? "pushWipe fromLeft" : smil.Contains(' ') ? smil : $"{smil} vertical"),
+        new(TransitionDirection.Left, $"{element} dir=l", smil == "pushWipe" ? "pushWipe fromRight" : smil.Contains(' ') ? $"{smil} reverse" : $"{smil} vertical reverse"),
     ];
 
     private static TransitionForm[] Preset(string preset, string smil) =>
     [
-        new(TransitionDirection.Right, $"p15:prstTrans prst={preset}", $"{smil} {(smil == "dissolve" ? "dissolve" : "vertical")}"),
-        new(TransitionDirection.Left, $"p15:prstTrans prst={preset} invX=1", $"{smil} {(smil == "dissolve" ? "dissolve" : "vertical")} reverse"),
+        new(TransitionDirection.Right, $"p15:prstTrans prst={preset}", Fallback(smil)),
+        new(TransitionDirection.Left, $"p15:prstTrans prst={preset} invX=1", $"{Fallback(smil)} reverse"),
     ];
+
+    private static string Fallback(string smil) =>
+        smil.Contains(' ') ? smil : $"{smil} {(smil == "dissolve" ? "dissolve" : "vertical")}";
 }

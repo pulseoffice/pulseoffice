@@ -269,6 +269,7 @@ public sealed class ShellComposition(IServiceProvider services)
         registry.RegisterRange(_services.GetRequiredService<LedgerTailCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerPartialCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerDatabaseRangeCommands>().GetCommands());
+        registry.RegisterRange(_services.GetRequiredService<LedgerTableResizeCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerTableInsertCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerObjectCommands>().GetCommands());
         registry.RegisterRange(_services.GetRequiredService<LedgerObjectCommands>().GetDialogCommands());

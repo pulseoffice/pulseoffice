@@ -233,7 +233,7 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
     private readonly IReadOnlySet<ValueDisplayMode> _percentModes = new HashSet<ValueDisplayMode>
     {
         ValueDisplayMode.PercentOfTotal, ValueDisplayMode.PercentOfRow, ValueDisplayMode.PercentOfColumn,
-        ValueDisplayMode.PercentOfParent, ValueDisplayMode.PercentOfParentColumn, ValueDisplayMode.PercentDifferenceFrom, ValueDisplayMode.PercentRunningTotal,
+        ValueDisplayMode.PercentOfParent, ValueDisplayMode.PercentOfParentRow, ValueDisplayMode.PercentOfParentColumn, ValueDisplayMode.PercentDifferenceFrom, ValueDisplayMode.PercentRunningTotal,
     };
 
     private readonly IReadOnlySet<PivotAggregation> _sourceShaped = new HashSet<PivotAggregation>
@@ -313,6 +313,9 @@ public sealed class PivotDateLabels
     {
         if (field is null) return null;
         var culture = labels.Culture ?? System.Globalization.CultureInfo.CurrentCulture;
+        if (field is { DateGrouping: not DateGrouping.None, GroupBounds: not null } && key.Length > 1 && key[0] is '<' or '>'
+            && DateTime.TryParseExact(key[1..], "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var bound))
+            return key[0] + bound.ToString("d", culture);
         if (field.DatePartOnly) return PartLabel(key, field.DateGrouping, labels, culture);
         return field.DateGrouping switch
         {

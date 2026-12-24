@@ -224,6 +224,8 @@ internal sealed class OdtStylesWriter(
         if (table.FirstBandAxes is { } firstAxes) element.Add(new XAttribute(Pt + "first-band-axes", firstAxes.ToString().ToLowerInvariant()));
         if (table.CellPadding is { } padding) element.Add(new XAttribute(Pt + "cell-padding", measure.Points(padding)));
         if (table.VerticalCellPadding is { } vertical) element.Add(new XAttribute(Pt + "cell-padding-vertical", measure.Points(vertical)));
+        if (table.EndCellPadding is { } end) element.Add(new XAttribute(Pt + "cell-padding-end", measure.Points(end)));
+        if (table.BottomCellPadding is { } bottom) element.Add(new XAttribute(Pt + "cell-padding-bottom", measure.Points(bottom)));
         if (table.HeaderColor is { } ink) element.Add(new XAttribute(Pt + "header-color", measure.Fill(ink)));
         if (table.InnerLines is { } inner) element.Add(new XAttribute(Pt + "inner-lines", inner ? "true" : "false"));
         foreach (var region in Enum.GetValues<TableRegion>())

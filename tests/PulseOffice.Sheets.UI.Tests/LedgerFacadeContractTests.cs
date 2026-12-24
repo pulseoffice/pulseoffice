@@ -171,6 +171,7 @@ public sealed class LedgerFacadeContractTests
                 .AddSingleton<PulseOffice.Localization.ITextCatalog>(new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English))
                 .AddSingleton<IActiveSheetContext>(_context)
                 .AddSingleton<IScriptDispatcher>(new ReadOnlyGuardedDispatcher(new DirectDispatcher(), () => IsReadOnly))
+                .AddSingleton<ISheetScriptDispatcher, SheetScriptDispatcher>()
                 .BuildServiceProvider();
 
             Engine = _provider.GetRequiredService<ICalculationEngineFactory>().Create(Workbook);

@@ -1382,7 +1382,7 @@ preview at once.
 
 ## Audit count
 Audits completed since the last automatic patch release (user rule, 2026-12-22: release every 20, see CLAUDE.md
-rule 2-quater): 20 since release 0.23.3 (rounds 378-397, 2026-12-23): patch release due. Next release after 20.
+rule 2-quater): 4 since release 0.23.4 (rounds 399-402, 2026-12-24). Next release after 20.
 - ~~Windows: dragging a tab of an inactive window activates it but does not tear it off~~: done 2026-12-22, log "0.23.1
   fixes (2026-12-22)".
 - ~~Windows: Ctrl+Shift+0 (the "=" key on the Italian keyboard) does nothing in Folio~~: done 2026-12-22, same log.
@@ -1511,3 +1511,30 @@ rule 2-quater): 20 since release 0.23.3 (rounds 378-397, 2026-12-23): patch rele
 - 395-2/395-4/395-9 follow-up: section note properties, note reference runs in note bodies and file merge sources (`textFile`/`spreadsheet`, `mailingLabels`) not yet opened in Word; check with the second OOXML reader too.
 - 395-3 remainder: ODT note citations restarting per page are written as a running count (pages are known only to the layout).
 - Deck: entering text editing in a placeholder on the first key is slow (Debug), so the first typed character can be lost to the X11 keymap race with xdotool; measure in Release and make the first key cheap (2026-12-23).
+
+## Not covered by rounds 399-402 (2026-12-23): give to the next cycle
+- Ledger: XLSX without page setup and ODS diagnostics texts (round 394 re-checks); pivot report filters, number grouping, filter by colour and Top 10 live.
+- Folio: labels page count, merge preview, merge file sources, forms-only paragraph commands (round 395 re-checks); vertical text directions other than bottom-to-top.
+- Deck: master view and new layout re-checks; theme shadow from PPTX; PPTX slides following later master edits in other suites; with-previous and until-end-of-slide timing in the show; keyboard on section headers; audio; macro call cost in Release (70 ms per call in Debug made a 77-slide macro hit the 30 s cap).
+- Cross-cutting: Folio .dotx templates; CPython; the agent's files level; the palette in French.
+
+## Left open by round 399 (2026-12-24)
+- Ledger pivots: the values axis is in the model and crosses both formats (round 399-4), but our renderer still lays
+  value fields out in columns when `ValuesAxis` is `Row`; drawing them as an innermost row level (geometry, item
+  lookups, chart links, XLSX row items) is still to do.
+- Ledger sort dialog: colour and icon levels list the marks found with the header guess at opening; a level whose mark
+  list changes after toggling "Data has headers" keeps its index.
+## Open after round 401 (2026-12-24)
+- 401-4 rest: a motion path cannot yet be resized, rotated or moved as an object (frame handles on the path), nor its start moved apart from the object; the custom path is drawn only with the polygon pen (no curve or scribble pen for paths).
+- 401-11: the Turn around and Rochade subtypes the reference suite uses could not be confirmed from the external reference clone; Switch and Flip write `miscShapeWipe topToBottom`. Check in the reference suite which one it shows.
+- 401-5/401-2: macro-api.md was edited by hand in the generated format; if `The_macro_api_reference_matches_the_catalog` fails, regenerate it with the write variable of that test.
+## Round 402 open points (2026-12-24)
+- Per-macro entries in the shortcut editor (a key for one document macro): today the key goes to "Run macro…"
+  (`*.macro.run`, Alt+F8) and the palette finds each macro by name; per-macro bindings need dynamic shortcut targets.
+- Startup (402-14): move the OOXML format descriptors (extensions, names, filters) from Formats.OpenXml to
+  PulseOffice.Formats so the composition no longer loads Formats.OpenXml before the first frame; give the Data.UI and
+  Scripting.Editor command dependencies `Lazy`/factory form; split the agent service registrations so neither Agent
+  assembly loads before the first frame. Count the first-frame assemblies live after the round 402 deferrals.
+- 402-7: check in real Excel, Word and PowerPoint that the `urn:pulseoffice:macros` custom XML part is kept on save.
+- Deck ODP reader: a plain SMIL transition pair that round 401 uses as a fallback (e.g. clockWipe clockwiseTwelve) is read as our kind (Ferris wheel) and written to PPTX as p14:ferris; match fallback pairs only when our pulsetransition:kind is present (fidelity regression from round 401, 2026-12-24).
+- Startup assembly check: the xUnit runner preloads System.Runtime.Numerics and others, so the in-process check ignores them; run the composition in a child process to catch early loads of those too (2026-12-24).

@@ -32,8 +32,9 @@ public sealed class XlsxPivotGroupReader
         return index;
     }
 
-    public PivotField Grouped(PivotField field, IReadOnlyList<CacheField> cacheFields, int index, Func<OpenXmlElement, string> keyOf)
+    public PivotField Grouped(PivotField field, IReadOnlyList<CacheField> cacheFields, int index, Func<OpenXmlElement, string> keyOf, PulseOffice.Sheets.CalculationSettings calendar)
     {
+        ArgumentNullException.ThrowIfNull(calendar);
         ArgumentNullException.ThrowIfNull(field);
         ArgumentNullException.ThrowIfNull(cacheFields);
         ArgumentNullException.ThrowIfNull(keyOf);
@@ -41,11 +42,23 @@ public sealed class XlsxPivotGroupReader
         if (RangeOf(cacheFields[index]) is not { } range) return field;
         var by = range.GroupBy?.Value ?? GroupByValues.Range;
         if (by == GroupByValues.Range)
-            return range.GroupInterval?.Value is { } interval and > 0 ? field with { NumericGroupInterval = interval } : field;
+            return range.GroupInterval?.Value is { } interval and > 0
+                ? field with { NumericGroupInterval = interval, GroupBounds = Bounds(range.AutoStart?.Value == false ? range.StartNumber?.Value : null, range.AutoEnd?.Value == false ? range.EndNum?.Value : null) }
+                : field;
         foreach (var (value, grouping) in _dateParts)
-            if (value == by) return field with { DateGrouping = grouping, DatePartOnly = true };
+            if (value == by)
+                return field with
+                {
+                    DateGrouping = grouping,
+                    DatePartOnly = true,
+                    GroupBounds = Bounds(
+                        range.AutoStart?.Value == false && range.StartDate?.Value is { } first ? calendar.SerialOf(first) : null,
+                        range.AutoEnd?.Value == false && range.EndDate?.Value is { } last ? calendar.SerialOf(last) : null),
+                };
         return field;
     }
+
+    private PivotGroupBounds? Bounds(double? start, double? end) => start is null && end is null ? null : new PivotGroupBounds(start, end);
 
     public IReadOnlyList<string?> KeysOf(IReadOnlyList<CacheField> cacheFields, int index, Func<OpenXmlElement, string> keyOf)
     {
@@ -61,12 +74,17 @@ public sealed class XlsxPivotGroupReader
             var count = cacheField.FieldGroup!.GetFirstChild<GroupItems>()?.ChildElements.Count ?? 0;
             var start = range.StartNumber?.Value ?? 0;
             var interval = range.GroupInterval?.Value ?? 1;
-            return [.. Enumerable.Range(0, count).Select(at => at == 0 || at == count - 1 ? null : Format(start + (at - 1) * interval) + "-" + Format(start + at * interval))];
+            string? below = range.AutoStart?.Value == false ? PivotGrouping.Below + Format(start) : null;
+            string? above = range.AutoEnd?.Value == false && range.EndNum?.Value is { } end ? PivotGrouping.Above + Format(end) : null;
+            return [.. Enumerable.Range(0, count).Select(at => at == 0 ? below : at == count - 1 ? above : Format(start + (at - 1) * interval) + "-" + Format(start + at * interval))];
         }
 
         var part = _dateParts.First(entry => entry.By == by).Grouping;
         var first = range.StartDate?.Value ?? new DateTime(1900, 1, 1);
-        return [null, .. _writer.ItemsOf(part, first, range.EndDate?.Value ?? first.AddDays(1)).Select(item => (string?)item.Key), null];
+        var last = range.EndDate?.Value ?? first.AddDays(1);
+        string? before = range.AutoStart?.Value == false ? PivotGrouping.Below + first.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null;
+        string? after = range.AutoEnd?.Value == false ? PivotGrouping.Above + last.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null;
+        return [before, .. _writer.ItemsOf(part, first, last).Select(item => (string?)item.Key), after];
     }
 
     private RangeProperties? RangeOf(CacheField cacheField) => cacheField.FieldGroup?.GetFirstChild<RangeProperties>();

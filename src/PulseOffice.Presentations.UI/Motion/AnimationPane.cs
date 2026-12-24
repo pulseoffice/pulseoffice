@@ -36,7 +36,8 @@ public sealed record AnimationPaneServices(
     ITextIterationReveal? Iteration = null,
     IFileDialogService? Files = null,
     IAnimationParagraphGrouping? Grouping = null,
-    IMediaLengths? Lengths = null);
+    IMediaLengths? Lengths = null,
+    ISoundFileImport? SoundFiles = null);
 
 public sealed record AnimationPaneContext(
     Slide Slide,

@@ -343,8 +343,7 @@ public sealed class FlowBuilder(IBlockTree tree, IParagraphEntries entries, ILis
     {
         var properties = appearance.Style(context.Document.Styles, table);
         var style = new TableStyleValues(
-            properties.CellPadding ?? options.TableCellPadding,
-            properties.VerticalCellPadding ?? properties.CellPadding ?? options.TableCellPadding,
+            properties.DefaultCellPadding(options.TableCellPadding),
             properties.BorderWidth ?? 0,
             properties.BorderColor,
             properties.Background,

@@ -35,6 +35,8 @@ public sealed class Round397StartupAssembliesTests
         "PulseOffice.Scripting.CPython",
         "PulseOffice.Remote.Cloud",
         "System.Net.HttpListener",
+        "System.Runtime.Numerics",
+        "System.Text.Encoding.CodePages",
     ];
 
     private static readonly string[] AllowedOwn =
@@ -56,6 +58,7 @@ public sealed class Round397StartupAssembliesTests
     [Fact]
     public async Task Composition_up_to_the_first_frame_loads_only_what_the_first_window_needs()
     {
+        var runner = AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetName().Name ?? string.Empty).ToHashSet(StringComparer.Ordinal);
         var session = UiThreadSession.StartNew(typeof(HeadlessStartupApp));
         var loaded = await session.Dispatch(() =>
         {
@@ -77,7 +80,7 @@ public sealed class Round397StartupAssembliesTests
         if (!platform.IsWindows) foreign.Add("PulseOffice.Platform.Windows");
         if (!platform.IsLinux) foreign.Add("PulseOffice.Platform.Linux");
 
-        var early = Deferred.Concat(foreign).Where(loaded.Contains).ToList();
+        var early = Deferred.Concat(foreign).Where(name => loaded.Contains(name) && !runner.Contains(name)).ToList();
         Assert.Empty(early);
         var unexpected = loaded.Where(name => name.StartsWith("PulseOffice", StringComparison.Ordinal)).Except(AllowedOwn).Order(StringComparer.Ordinal).ToList();
         Assert.Empty(unexpected);

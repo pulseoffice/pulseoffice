@@ -202,7 +202,11 @@ internal sealed class AnimationEffectOptions(AnimationPane pane, AnimationPaneCo
             if (services.Files is not { } files) return;
             await using var picked = await files.OpenFileAsync(Texts["deck.motion.browseSound"],
                 [new FileFilter(Texts["deck.motion.soundFiles"], SoundExtensions)]).ConfigureAwait(true);
-            if (picked is not null) pane.Edit(effect with { SoundPath = picked.Path });
+            if (picked is null) return;
+            var path = services.SoundFiles is { } import && context.Deck is { } deck
+                ? await import.ImportAsync(deck, picked).ConfigureAwait(true)
+                : picked.Path;
+            if (path is not null) pane.Edit(effect with { SoundPath = path });
         };
         return new StackPanel { Children = { box, browse } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
     }

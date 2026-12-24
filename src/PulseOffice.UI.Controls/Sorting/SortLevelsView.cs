@@ -229,19 +229,55 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
             }.Sized(ComboBox.MinWidthProperty, m => 13 * m.FontSize);
             AutomationProperties.SetName(Column, $"{label.Text} – {texts["sort.levels.column"]}");
 
+            var marked = view._request.SortOnChoices.Count > 0 && level.SortOn > 0;
             Order = new IconChoiceGroup(
                 [
-                    new IconChoice("ascending", "sort.ascending", texts["sort.levels.ascending"]),
-                    new IconChoice("descending", "sort.descending", texts["sort.levels.descending"]),
+                    new IconChoice("ascending", "sort.ascending", texts[marked ? "sort.levels.onTop" : "sort.levels.ascending"]),
+                    new IconChoice("descending", "sort.descending", texts[marked ? "sort.levels.onBottom" : "sort.levels.descending"]),
                 ],
                 view._icons, texts["sort.levels.order"], level.Descending ? 1 : 0, showLabels: true);
 
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
             grid.Children.Add(label);
             Grid.SetColumn(Column, 1);
             grid.Children.Add(Column);
-            Grid.SetColumn(Order, 2);
+            Grid.SetColumn(Order, 4);
             grid.Children.Add(Order);
+
+            if (view._request.SortOnChoices.Count > 0)
+            {
+                SortOn = new ComboBox
+                {
+                    ItemsSource = view._request.SortOnChoices,
+                    SelectedIndex = Math.Clamp(level.SortOn, 0, view._request.SortOnChoices.Count - 1),
+                    VerticalAlignment = VerticalAlignment.Center,
+                };
+                AutomationProperties.SetName(SortOn, texts["sort.levels.sortOn"]);
+                ToolTip.SetTip(SortOn, texts["sort.levels.sortOn"]);
+                Grid.SetColumn(SortOn, 2);
+                grid.Children.Add(SortOn);
+                SortOn.SelectionChanged += (_, _) =>
+                {
+                    Store(view, index);
+                    view.Rebuild();
+                };
+
+                if (marked)
+                {
+                    var marks = view._request.Marks?.Invoke(level.Column, level.SortOn) ?? [];
+                    Mark = new ComboBox
+                    {
+                        ItemsSource = marks.Count > 0 ? marks.Select(MarkItem).ToList() : [new TextBlock { Text = texts["sort.levels.noMarks"] }],
+                        SelectedIndex = Math.Clamp(level.Mark, 0, Math.Max(marks.Count - 1, 0)),
+                        IsEnabled = marks.Count > 0,
+                        VerticalAlignment = VerticalAlignment.Center,
+                    }.Sized(ComboBox.MinWidthProperty, m => 8 * m.FontSize);
+                    AutomationProperties.SetName(Mark, texts["sort.levels.mark"]);
+                    Grid.SetColumn(Mark, 3);
+                    grid.Children.Add(Mark);
+                    Mark.SelectionChanged += (_, _) => Store(view, index);
+                }
+            }
 
             if (view._request.CustomOrders.Count > 0)
             {
@@ -253,7 +289,7 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
                 }.Sized(ComboBox.MaxWidthProperty, m => 15 * m.FontSize);
                 AutomationProperties.SetName(Custom, texts["sort.levels.customOrder"]);
                 ToolTip.SetTip(Custom, texts["sort.levels.customOrder"]);
-                Grid.SetColumn(Custom, 3);
+                Grid.SetColumn(Custom, 5);
                 grid.Children.Add(Custom);
                 Custom.SelectionChanged += (_, _) => Store(view, index);
             }
@@ -268,7 +304,7 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
                 };
                 AutomationProperties.SetName(KeyType, texts["sort.levels.keyType"]);
                 ToolTip.SetTip(KeyType, texts["sort.levels.keyType"]);
-                Grid.SetColumn(KeyType, 4);
+                Grid.SetColumn(KeyType, 6);
                 grid.Children.Add(KeyType);
                 KeyType.SelectionChanged += (_, _) => Store(view, index);
             }
@@ -283,9 +319,28 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
 
             Frame.AddHandler(InputElement.PointerPressedEvent, (_, _) => view.Model.Select(index), RoutingStrategies.Tunnel);
             Frame.AddHandler(InputElement.GotFocusEvent, (_, _) => view.Model.Select(index), RoutingStrategies.Bubble);
-            Column.SelectionChanged += (_, _) => Store(view, index);
+            Column.SelectionChanged += (_, _) =>
+            {
+                Store(view, index);
+                if (Mark is not null) view.Rebuild();
+            };
             Order.SelectionChanged += (_, _) => Store(view, index);
         }
+
+        private static Control MarkItem(SortMarkChoice choice)
+        {
+            var text = new TextBlock { Text = choice.Label, VerticalAlignment = VerticalAlignment.Center };
+            if (choice.ColorHex is not { } hex || !Color.TryParse(hex, out var color)) return text;
+            var swatch = new Border { Background = new SolidColorBrush(color), BorderThickness = new Thickness(1) }
+                .Sized(Border.WidthProperty, m => m.FontSize)
+                .Sized(Border.HeightProperty, m => m.FontSize)
+                .Themed(Border.BorderBrushProperty, Palette.Keys.Border);
+            return new StackPanel { Orientation = Orientation.Horizontal, Children = { swatch, text } }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        }
+
+        public ComboBox? SortOn { get; }
+
+        public ComboBox? Mark { get; }
 
         public Border Frame { get; }
 
@@ -297,12 +352,21 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
 
         public ComboBox? KeyType { get; }
 
-        private void Store(SortLevelsView view, int index) =>
+        private void Store(SortLevelsView view, int index)
+        {
+            var sortOn = SortOn is null ? 0 : Math.Max(SortOn.SelectedIndex, 0);
+            var previous = view.Model.Levels[index];
+            var sameMarks = sortOn == previous.SortOn && Math.Max(Column.SelectedIndex, 0) == previous.Column;
             view.Model.Set(index, new SortLevel(
                 Math.Max(Column.SelectedIndex, 0),
                 Order.SelectedIndex == 1,
                 Custom is null ? -1 : Math.Max(Custom.SelectedIndex, 0) - 1,
-                KeyType is null ? 0 : Math.Max(KeyType.SelectedIndex, 0)));
+                KeyType is null ? 0 : Math.Max(KeyType.SelectedIndex, 0))
+            {
+                SortOn = sortOn,
+                Mark = sameMarks && Mark is not null ? Math.Max(Mark.SelectedIndex, 0) : 0,
+            });
+        }
     }
 }
 

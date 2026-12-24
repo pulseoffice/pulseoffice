@@ -23,6 +23,17 @@ public abstract class LedgerCommandSet(IActiveSheetContext context)
         else change();
     }
 
+    protected PulseOffice.Sheets.Pivot.PivotDefinition? PivotUnderCursor()
+    {
+        if (!Context.HasTarget || Context.Workbook is not { } workbook) return null;
+        if (Context.SheetIndex < 0 || Context.SheetIndex >= workbook.Sheets.Count) return null;
+        var sheet = workbook.Sheets[Context.SheetIndex].Name;
+        var cursor = Context.Selection.Start;
+        return workbook.Pivots.FirstOrDefault(pivot => pivot.DestinationSheet == sheet && pivot.OutputRange is { } output && output.Contains(cursor));
+    }
+
+    protected string? NoPivotUnderCursorReason() => PivotUnderCursor() is null ? "palette.unavailable.noPivotUnderCursor" : null;
+
     protected bool ObjectsEditable => SheetUnprotected;
 
     protected bool SheetUnprotected => Context.Workbook is { } workbook

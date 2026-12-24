@@ -70,23 +70,16 @@ public sealed class LedgerPivotCommands(
             Surface = CommandSurface.Common | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Context.HasTarget && Context.Workbook is { } workbook && PivotUnderCursor(workbook) is not null,
+            EnabledWhen = _ => PivotUnderCursor() is not null,
+            UnavailableReasonKeyWhen = _ => NoPivotUnderCursorReason(),
             Execute = (_, _) => { Edit(); return Task.CompletedTask; },
         },
     ];
 
-    private PivotDefinition? PivotUnderCursor(Workbook workbook)
-    {
-        if (Context.SheetIndex < 0 || Context.SheetIndex >= workbook.Sheets.Count) return null;
-        var sheet = workbook.Sheets[Context.SheetIndex].Name;
-        var cursor = Context.Selection.Start;
-        return workbook.Pivots.FirstOrDefault(pivot => pivot.DestinationSheet == sheet && pivot.OutputRange is { } output && output.Contains(cursor));
-    }
-
     private void Edit()
     {
         if (Context.Workbook is not { } workbook) return;
-        if (PivotUnderCursor(workbook) is not { } definition)
+        if (PivotUnderCursor() is not { } definition)
         {
             status.Report(texts["pivot.edit.notUnderCursor"], NotificationSeverity.Warning);
             return;
@@ -183,6 +176,7 @@ public sealed class LedgerPivotCommands(
     private string? SourceReference(Workbook workbook, PivotDefinition definition) =>
         definition.IsExternal || workbook.FindSheet(definition.SourceSheet) is not { } sheet
             ? null
+            : definition.SourceTable is { } table && workbook.DatabaseRanges.Find(table) is { } found ? found.Name
             : _references.Qualify(workbook, workbook.IndexOf(sheet), definition.SourceRange.ToString(), -1);
 
     string? IPivotPanelTarget.ChangeSource(string pivotId, string reference)
@@ -191,18 +185,20 @@ public sealed class LedgerPivotCommands(
             return texts["pivot.panel.gone"];
         if (workbook.FindSheet(current.DestinationSheet)?.Protection.PermitsPivotTables == false) return texts["status.protection.locked"];
         var home = workbook.FindSheet(current.SourceSheet) is { } homeSheet ? workbook.IndexOf(homeSheet) : Context.SheetIndex;
-        if (current.IsExternal || _references.Parse(workbook, reference, home) is not { } parsed
-            || parsed.Range.End.Row <= parsed.Range.Start.Row)
+        var named = workbook.DatabaseRanges.Find(reference.Trim()) is { HasHeader: true } table && table.SheetIndex >= 0 && table.SheetIndex < workbook.Sheets.Count ? table : null;
+        (int SheetIndex, CellRange Range)? parsed = named is not null ? (named.SheetIndex, named.RangeWithoutTotals)
+            : _references.Parse(workbook, reference, home) is { } typed ? (typed.SheetIndex, typed.Range) : null;
+        if (current.IsExternal || parsed is not { } chosen || chosen.Range.End.Row <= chosen.Range.Start.Row)
             return texts["pivot.panel.badSource"];
 
-        var sheet = workbook.Sheets[parsed.SheetIndex];
-        var headers = new RangePivotSource(sheet, parsed.Range).Headers;
+        var sheet = workbook.Sheets[chosen.SheetIndex];
+        var headers = new RangePivotSource(sheet, chosen.Range).Headers;
         var oldHeaders = _pivotSources.Open(workbook, current)?.Headers ?? [];
         var fields = current.Fields
             .Select(field => field.IsCalculated ? field : Remapped(field, oldHeaders, headers))
             .OfType<PivotField>()
             .ToList();
-        var updated = current with { SourceSheet = sheet.Name, SourceRange = parsed.Range, Fields = fields };
+        var updated = current with { SourceSheet = sheet.Name, SourceRange = chosen.Range, SourceTable = named?.Name, Fields = fields };
         if (!updated.IsValid) return texts["pivot.needValue"];
 
         _applying = true;
@@ -357,6 +353,7 @@ public sealed class LedgerPivotCommands(
             Name = destinationSheet,
             SourceSheet = sheet.Name,
             SourceRange = range,
+            SourceTable = workbook.DatabaseRanges.All.FirstOrDefault(table => table.SheetIndex == workbook.IndexOf(sheet) && table.HasHeader && table.RangeWithoutTotals == range)?.Name,
             DestinationSheet = destinationSheet,
             Destination = CellAddress.First,
             Fields = fields,
@@ -381,6 +378,8 @@ public sealed class LedgerPivotCommands(
     private CellRange? SourceRange(Worksheet sheet)
     {
         var selection = Context.Selection;
+        if (selection.Start == selection.End && Context.Workbook?.DatabaseRanges.At(Context.SheetIndex, selection.Start) is { HasHeader: true } table)
+            return table.RangeWithoutTotals;
 
         return selection.Start == selection.End
             ? BoundedToUsed(sheet, _regions.CurrentRegion(sheet, selection.Start))

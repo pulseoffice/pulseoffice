@@ -189,6 +189,20 @@ public sealed class PresentationController
         Plan is not { } plan ? ElementVisual.Shown
             : plan.VisualAt(elementId, mainTimeMs, trigger => string.Equals(trigger, liveTrigger, StringComparison.Ordinal) ? liveTimeMs : TriggeredTimeMs(trigger), loopElapsedMs);
 
+    public Func<string, ElementVisual> VisualsAt(int mainTimeMs, string? liveTrigger = null, int liveTimeMs = -1, int loopElapsedMs = 0)
+    {
+        if (Plan is not { } plan) return _ => ElementVisual.Shown;
+        var steps = new Dictionary<string, int>(_triggerSteps, StringComparer.Ordinal);
+        int Triggered(string trigger)
+        {
+            if (string.Equals(trigger, liveTrigger, StringComparison.Ordinal)) return liveTimeMs;
+            if (!steps.TryGetValue(trigger, out var step)) return -1;
+            var groups = plan.TriggerGroups(trigger);
+            return step < groups.Count ? groups[step].EndMs : -1;
+        }
+        return id => plan.VisualAt(id, mainTimeMs, Triggered, loopElapsedMs);
+    }
+
     public IReadOnlyList<string> SoundsIn((int StartMs, int EndMs) window) =>
         Plan is not { } plan ? []
             : [.. plan.Main.Where(scheduled => scheduled.StartMs >= window.StartMs && scheduled.StartMs <= window.EndMs)

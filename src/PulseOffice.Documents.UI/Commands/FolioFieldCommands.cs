@@ -110,6 +110,7 @@ public sealed class FolioFieldCommands(
         {
             Surface = CommandSurface.Advanced,
             EnabledWhen = _ => Editor is { } editor && !editor.Gate.ContentLocked() && Selected(editor).Count > 0,
+            UnavailableReasonKeyWhen = _ => Editor is { } editor && Selected(editor).Count == 0 ? "palette.unavailable.needsField" : null,
         }, editor => refresh.UpdateFields(editor, Selected(editor).Select(hit => hit.ParagraphId).ToHashSet(StringComparer.Ordinal))),
         Action(Editing("folio.tools.updateAll") with { DefaultGesture = "Ctrl+Shift+F9" }, editor => Refreshed(refresh.UpdateAll(editor))),
         Action(Editing("folio.tools.fieldToText") with

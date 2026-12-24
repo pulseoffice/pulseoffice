@@ -457,7 +457,7 @@ public sealed partial class FolioFacade(IScriptDispatcher dispatcher, IActiveFol
         var index = Whole(number, "paragraph") - 1;
         return index >= 0 && index < all.Count
             ? all[index]
-            : throw new ArgumentOutOfRangeException("paragraph", $"There is no paragraph {Number(number)}: the document has {all.Count} paragraphs, numbered from 1.");
+            : throw new ArgumentOutOfRangeException("paragraph", $"There is no paragraph {Number(number)}: {(all.Count == 1 ? "the document has 1 paragraph" : $"the document has {all.Count} paragraphs")}, numbered from 1.");
     }
 
     private string Number(double value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);

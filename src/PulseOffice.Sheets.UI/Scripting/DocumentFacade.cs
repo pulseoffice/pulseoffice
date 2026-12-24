@@ -4,7 +4,7 @@ using PulseOffice.Shell;
 namespace PulseOffice.Sheets.UI.Scripting;
 
 public sealed class DocumentFacade(
-    IScriptDispatcher dispatcher,
+    ISheetScriptDispatcher dispatcher,
     IActiveSheetContext context,
     IDocumentWorkspace workspace,
     PulseOffice.Sheets.Engine.Operations.ISheetRenaming renaming,
@@ -15,11 +15,14 @@ public sealed class DocumentFacade(
     IWorksheetTabPolicy tabs,
     PulseOffice.Sheets.Engine.Operations.IChartSheetReferences charts) : ScriptFacade(dispatcher)
 {
-    public string Name => Read(() => workspace.Active?.Title ?? string.Empty);
+    public string Name => Read(() => Owner()?.Path is { Length: > 0 } path ? System.IO.Path.GetFileName(path) : string.Empty);
 
-    public string Path => Read(() => workspace.Active?.Path ?? string.Empty);
+    public string Path => Read(() => Owner()?.Path ?? string.Empty);
 
-    public bool IsModified => Read(() => workspace.Active?.IsModified ?? false);
+    public bool IsModified => Read(() => Owner()?.IsModified ?? false);
+
+    private OpenDocument? Owner() =>
+        workspace.Documents.FirstOrDefault(document => ReferenceEquals(document.Model, context.Workbook));
 
     public int SheetCount => Read(() => context.Workbook?.Sheets.Count ?? 0);
 

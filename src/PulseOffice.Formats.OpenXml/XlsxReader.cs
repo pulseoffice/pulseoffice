@@ -170,6 +170,7 @@ public sealed class XlsxReader
             _themeColours.Resolve(workbookPart);
             var workbook = new Workbook();
             new OoxmlCorePropertiesMapper().Read(document, workbook.Properties);
+            workbook.MacroSignature = new OoxmlMacroPart().Read(workbookPart, workbook.Macros);
 
             var stylesheet = workbookPart.WorkbookStylesPart?.Stylesheet;
             var numberCodes = NumberCodes(stylesheet);

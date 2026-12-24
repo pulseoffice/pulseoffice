@@ -391,6 +391,7 @@ public class LedgerCommandsRound6Tests
             ],
         }, new Pivot.PivotLabels("Total", "Subtotal"));
         Assert.True(result.Succeeded);
+        Assert.True(scene.Workbook.MoveSheet(scene.Workbook.Sheets.Count - 1, 0));
         return (scene, real);
     }
 
@@ -416,6 +417,19 @@ public class LedgerCommandsRound6Tests
 
         Assert.Equal(2, scene.Workbook.Pivots[0].Fields.Count);
         Assert.False(scene.History.CanUndo);
+    }
+
+    [Fact]
+    public async Task Round399PivotCommandsNeedThePivotAtTheCursor()
+    {
+        var (scene, real) = PivotScene();
+        Assert.True(scene.Workbook.MoveSheet(0, 1));
+        var command = CalculatedField(scene, real);
+
+        Assert.False(command.EnabledWhen!(CommandContext.Empty));
+        Assert.Equal("palette.unavailable.noPivotUnderCursor", command.UnavailableReasonKeyWhen!(CommandContext.Empty));
+        await command.Execute(null!, CancellationToken.None);
+        Assert.Equal(2, scene.Workbook.Pivots[0].Fields.Count);
     }
 
     [Fact]

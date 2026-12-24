@@ -9,7 +9,7 @@ using PulseOffice.Sheets.Engine.Operations;
 namespace PulseOffice.Sheets.UI.Scripting;
 
 public sealed class PrintFacade(
-    IScriptDispatcher dispatcher,
+    ISheetScriptDispatcher dispatcher,
     IActiveSheetContext context,
     ISheetPrintDocumentBuilder documents,
     IPdfExporter exporter,

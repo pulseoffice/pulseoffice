@@ -11,6 +11,7 @@ public sealed class OdpWriter : IPresentationWriter
     private readonly OdpPackageWriter _package = new();
     private readonly OdpFidelityRules _fidelity = new();
     private readonly OdpFirstSlideNumber _firstNumber = new();
+    private readonly OdpReferenceIds _ids = new();
     private readonly VectorFallback _vectors;
     private readonly PulseOffice.Text.Rich.ITextCultures _cultures;
 
@@ -99,6 +100,7 @@ public sealed class OdpWriter : IPresentationWriter
         var content = _content.Build(session);
         var styles = _styles.Build(deck, session);
         _firstNumber.AdjustFields(deck, content, styles);
+        _ids.Settle(content, styles);
         _package.Write(package, session, content, styles, Format.MimeType);
         return OperationResult<bool>.Ok(true);
     }

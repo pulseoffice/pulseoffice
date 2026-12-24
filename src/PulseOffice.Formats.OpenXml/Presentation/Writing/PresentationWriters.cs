@@ -322,7 +322,7 @@ internal sealed class PptxFidelityRules
         new FidelityRule<PulseOffice.Presentations.Presentation>(deck => deck.DefaultLanguages.Complex is not null,
             Diagnostic.Info("PPTX038", "PowerPoint has no default language for complex scripts (Arabic, Hebrew, Hindi...): the presentation's default complex-script language is lost in PPTX. ODP keeps it.")),
         new FidelityRule<PulseOffice.Presentations.Presentation>(deck => deck.Macros.All.Count > 0,
-            Diagnostic.Warning("PPTX016", "JavaScript and Python macros and their signature cannot be stored in PPTX, which only accepts VBA in .pptm; they are kept in ODP.")),
+            Diagnostic.Info("PPTX016", "JavaScript and Python macros and their signature are kept in PPTX in a PulseOffice part: PowerPoint does not run them and may drop them when it saves the file. ODP keeps them too.")),
         new FidelityRule<PulseOffice.Presentations.Presentation>(deck => deck.Slides.SelectMany(slide => slide.Elements).OfType<ObjectElement>()
                 .Any(element => element.Content is PulseOffice.Drawing.Assets.RasterImageObject { Map.IsEmpty: false }),
             Diagnostic.Warning("PPTX017", "Image maps have no OOXML equivalent; the clickable areas are dropped in PPTX and kept in ODP.")),

@@ -15,11 +15,19 @@ public sealed class LedgerMacroCommands(
     IActiveSheetContext context,
     IScriptApiProvider api,
     IScriptGlobals facades,
-    IMacroEditorLauncher editor) : LedgerCommandSet(context)
+    IMacroEditorLauncher editor,
+    IDocumentMacroLauncher launcher) : LedgerCommandSet(context)
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Macro("ledger.macro.editor") with { DefaultGesture = "Alt+F11" },
+        Macro("ledger.macro.run") with
+        {
+            DefaultGesture = "Alt+F8",
+            Execute = (_, ct) => Context.Workbook is { } workbook
+                ? launcher.ChooseAndRunAsync(new MacroRunTarget(ModuleKind.Sheets, workbook, workbook.Macros, facades.Globals), ct)
+                : Task.CompletedTask,
+        },
     ];
 
     private CommandDefinition Macro(string id) =>

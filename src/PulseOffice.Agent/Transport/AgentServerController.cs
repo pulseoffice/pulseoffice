@@ -10,11 +10,25 @@ public interface IAgentServerController
     void Start();
 }
 
-public sealed class AgentServerController(
-    IAgentPreferences preferences,
-    IAgentServer server,
-    ILogger<AgentServerController> logger) : IAgentServerController
+public sealed class AgentServerController : IAgentServerController
 {
+    private readonly IAgentPreferences _preferences;
+    private readonly Lazy<IAgentServer> _server;
+    private readonly ILogger<AgentServerController> _logger;
+
+    public AgentServerController(IAgentPreferences preferences, IAgentServer server, ILogger<AgentServerController> logger)
+        : this(preferences, () => server, logger)
+    {
+    }
+
+    public AgentServerController(IAgentPreferences preferences, Func<IAgentServer> server, ILogger<AgentServerController> logger)
+    {
+        _preferences = preferences ?? throw new ArgumentNullException(nameof(preferences));
+        ArgumentNullException.ThrowIfNull(server);
+        _server = new Lazy<IAgentServer>(server);
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+    }
+
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly Lock _state = new();
     private bool _started;
@@ -37,7 +51,7 @@ public sealed class AgentServerController(
             _started = true;
         }
 
-        preferences.Changed += (_, _) => Apply();
+        _preferences.Changed += (_, _) => Apply();
         Apply();
     }
 
@@ -52,22 +66,24 @@ public sealed class AgentServerController(
         await _gate.WaitAsync().ConfigureAwait(false);
         try
         {
-            if (!preferences.Enabled)
+            if (!_preferences.Enabled)
             {
-                if (!server.IsRunning) return;
-                logger.LogInformation("Agent access switched off");
+                if (!_server.IsValueCreated || !_server.Value.IsRunning) return;
+                var server = _server.Value;
+                _logger.LogInformation("Agent access switched off");
                 await server.StopAsync().ConfigureAwait(false);
                 return;
             }
 
-            if (server.IsRunning && _port == preferences.Port) return;
-            await server.StopAsync().ConfigureAwait(false);
-            _port = preferences.Port;
-            server.Start(_port);
+            var running = _server.Value;
+            if (running.IsRunning && _port == _preferences.Port) return;
+            await running.StopAsync().ConfigureAwait(false);
+            _port = _preferences.Port;
+            running.Start(_port);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            logger.LogError(ex, "The agent preferences could not be applied");
+            _logger.LogError(ex, "The agent preferences could not be applied");
         }
         finally
         {

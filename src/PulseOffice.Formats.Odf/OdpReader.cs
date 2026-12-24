@@ -106,6 +106,7 @@ public sealed class OdpReader : IPresentationReader
 
     private readonly Formats.Packaging.Encryption.OdfPackageEncryption _encryption = new();
     private readonly Formats.Packaging.FlatOdfUnpacker _flat = new();
+    private readonly OdpReferenceIds _ids = new();
     private readonly Formats.Packaging.Legacy.LegacyOdfUpgrader _legacy = new();
 
     public OperationResult<Presentation> Read(Stream stream)
@@ -154,6 +155,7 @@ public sealed class OdpReader : IPresentationReader
                 return OperationResult<Presentation>.Fail(Diagnostic.Error("ODP100", "content.xml is missing or empty."));
 
             var styles = package.ReadXml("styles.xml");
+            _ids.Restore(content.Document, styles);
             _sounds.Unpack(content.Document);
             _sounds.Unpack(styles);
             _pictures.Inline(content.Document, package.ReadBytes);

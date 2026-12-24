@@ -115,7 +115,7 @@ public sealed class PresentationWindow : Window, IShowSteering
         _front = NewCanvas();
         _back = NewCanvas();
         _back.IsVisible = false;
-        _media = new ShowMediaStage(options.Media, _front.BoundsOf, _front.ElementAt);
+        _media = new ShowMediaStage(options.Media, _front.BoundsOf, _front.ShownElementAt);
         _media.TriggersOthers = media => !_withoutAnimation && _controller.TriggersPassOver(media.Id);
         _media.Changed += (_, _) => _front.InvalidateVisual();
         _front.SizeChanged += (_, _) => _media.Relayout();
@@ -233,9 +233,9 @@ public sealed class PresentationWindow : Window, IShowSteering
         else
         {
             var frozen = _controller.FrozenTimeMs();
-            Look(frozen < 0 && _controller.Plan is not { NeedsVisuals: true } ? null : id => _controller.VisualAt(id, frozen));
+            Look(frozen < 0 && _controller.Plan is not { NeedsVisuals: true } ? null : _controller.VisualsAt(frozen));
             _front.InvalidateVisual();
-            if (_controller.LoopsAt(frozen)) _animator.Loop(elapsed => { Look(id => _controller.VisualAt(id, frozen, loopElapsedMs: elapsed)); _front.InvalidateVisual(); });
+            if (_controller.LoopsAt(frozen)) _animator.Loop(elapsed => { Look(_controller.VisualsAt(frozen, loopElapsedMs: elapsed)); _front.InvalidateVisual(); });
         }
     }
 
@@ -536,7 +536,7 @@ public sealed class PresentationWindow : Window, IShowSteering
         if (_animator.IsRunning) return;
 
         var point = e.GetPosition(_front);
-        var element = _front.ElementAt(point);
+        var element = _front.ShownElementAt(point);
 
         if (element is ObjectElement { Content: PulseOffice.Drawing.Assets.RasterImageObject { Map.IsEmpty: false } image }
             && _links.MapTarget(image, _front.BoundsOf(element), point) is { } mapped && Follow(mapped))
@@ -735,7 +735,7 @@ public sealed class PresentationWindow : Window, IShowSteering
             return;
         }
 
-        Look(id => _controller.VisualAt(id, window.StartMs));
+        Look(_controller.VisualsAt(window.StartMs));
         _front.InvalidateVisual();
         _steps.PlayWindow(window);
     }

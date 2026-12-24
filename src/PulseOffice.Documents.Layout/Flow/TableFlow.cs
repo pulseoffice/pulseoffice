@@ -264,7 +264,7 @@ internal sealed class TableFlow(PaginationRun run, ITableComposer tables, PageSt
     }
 
     private double RowPadding(TablePlacement placement, int row) =>
-        placement.Rows[row].Cells.Select(cell => Padding(placement, cell)).DefaultIfEmpty(2 * tables.Inset(placement.Table)).Max();
+        placement.Rows[row].Cells.Select(cell => Padding(placement, cell)).DefaultIfEmpty(tables.Insets(placement.Table).Top + tables.Insets(placement.Table).Bottom).Max();
 
     private bool Splittable(TablePlacement placement, TableItem item, int row, int end) =>
         end - row == 1 && placement.Table.Rows[row].Row.AllowBreakAcrossPages && !placement.Table.Rows[row].Exact;

@@ -13,6 +13,8 @@ public sealed record SortKey(int ColumnOffset, bool Ascending = true)
     public bool CaseSensitive { get; init; }
 
     public bool Natural { get; init; }
+
+    public SortMark? Mark { get; init; }
 }
 
 public interface ISheetSort
@@ -31,14 +33,20 @@ public sealed class SheetSorter : ISheetSort
 {
     private readonly FormulaTranslator _translator = new();
     private readonly ISpreadsheetLocale _locale;
+    private readonly ISortAppearance _appearance;
 
     public SheetSorter() : this(new SystemSpreadsheetLocale())
     {
     }
 
-    public SheetSorter(ISpreadsheetLocale locale)
+    public SheetSorter(ISpreadsheetLocale locale) : this(locale, new SortAppearance(null))
+    {
+    }
+
+    public SheetSorter(ISpreadsheetLocale locale, ISortAppearance appearance)
     {
         _locale = locale ?? throw new ArgumentNullException(nameof(locale));
+        _appearance = appearance ?? throw new ArgumentNullException(nameof(appearance));
     }
 
     public void Sort(
@@ -69,7 +77,13 @@ public sealed class SheetSorter : ISheetSort
             lines.Add((line, cells));
         }
 
-        var sorted = lines.OrderBy(r => r, new RowComparer(keys, _locale.Culture.CompareInfo)).ToList();
+        var marked = new HashSet<(int Line, int Key)>();
+        for (var key = 0; key < keys.Count; key++)
+            if (keys[key].Mark is { } mark && keys[key].ColumnOffset >= 0 && keys[key].ColumnOffset < width)
+                foreach (var (line, _) in lines)
+                    if (_appearance.Matches(sheet, axis.At(range, line, keys[key].ColumnOffset), mark)) marked.Add((line, key));
+
+        var sorted = lines.OrderBy(r => r, new RowComparer(keys, _locale.Culture.CompareInfo, marked)).ToList();
 
         if (sorted.Select(r => r.OriginalRow).SequenceEqual(lines.Select(r => r.OriginalRow))) return;
 
@@ -214,14 +228,22 @@ public sealed class SheetSorter : ISheetSort
         return translated is null ? cell : cell with { Formula = translated };
     }
 
-    private sealed class RowComparer(IReadOnlyList<SortKey> keys, CompareInfo compare)
+    private sealed class RowComparer(IReadOnlyList<SortKey> keys, CompareInfo compare, HashSet<(int Line, int Key)> marked)
     : IComparer<(int OriginalRow, Cell[] Cells)>
     {
         public int Compare((int OriginalRow, Cell[] Cells) x, (int OriginalRow, Cell[] Cells) y)
         {
-            foreach (var key in keys)
+            for (var index = 0; index < keys.Count; index++)
             {
+                var key = keys[index];
                 if (key.ColumnOffset < 0 || key.ColumnOffset >= x.Cells.Length) continue;
+
+                if (key.Mark is not null)
+                {
+                    var left = marked.Contains((x.OriginalRow, index));
+                    if (left == marked.Contains((y.OriginalRow, index))) continue;
+                    return (left ? -1 : 1) * (key.Ascending ? 1 : -1);
+                }
 
                 var first = x.Cells[key.ColumnOffset].Value;
                 var second = y.Cells[key.ColumnOffset].Value;

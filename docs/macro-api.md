@@ -10,16 +10,16 @@ Markers: **reads** (no change to the document), **destructive** (asks for confir
 
 The application: log, status bar and clipboard. The same in every module of the suite.
 
-- `Name: string: string`: The name of the suite.
+- `Name: string`: The name of the suite.
   - Example: `app.Name`
 
-- `Module: string: string`: The module the script runs in.
+- `Module: string`: The module the script runs in.
   - Example: `app.Module`
 
-- `Version: string: string`: The application version.
+- `Version: string`: The application version.
   - Example: `app.Version`
 
-- `Language: string: string`: The interface language, as two letters.
+- `Language: string`: The interface language, as two letters.
   - Example: `app.Language`
 
 - `Log(message): void`: Writes into the editor's output pane.
@@ -30,7 +30,7 @@ The application: log, status bar and clipboard. The same in every module of the 
   - `message`: Any value: it is rendered as text
   - Example: `app.Status(message)`
 
-- `HasClipboard: boolean: boolean`: Whether the internal clipboard holds anything.
+- `HasClipboard: boolean`: Whether the internal clipboard holds anything.
   - Example: `app.HasClipboard`
 
 - `Copy(): void`: Copies the selection to the clipboard.
@@ -53,7 +53,7 @@ The application: log, status bar and clipboard. The same in every module of the 
 
 Text files in the macro folder. Works only if you granted the macro file writing from the editor.
 
-- `Folder: string: string`: The path of the macro folder.
+- `Folder: string`: The path of the macro folder.
   - Example: `files.Folder`
 
 - `WriteText(name, text): string`: Writes (or replaces) a text file in the macro folder and returns its path.
@@ -76,34 +76,34 @@ Text files in the macro folder. Works only if you granted the macro file writing
 
 The open document: sheets, properties, defined names and history.
 
-- `Name: string: string`: The document's name.
+- `Name: string`: The document's file name, empty if it has not been saved yet.
   - Example: `doc.Name`
 
-- `Path: string: string`: The file path, empty when it has never been saved.
+- `Path: string`: The file path, empty when it has never been saved.
   - Example: `doc.Path`
 
-- `IsModified: boolean: boolean`: Whether there are unsaved changes.
+- `IsModified: boolean`: Whether there are unsaved changes.
   - Example: `doc.IsModified`
 
-- `SheetCount: number: number`: How many sheets the document holds.
+- `SheetCount: number`: How many sheets the document holds.
   - Example: `doc.SheetCount`
 
-- `SheetNames: string[]: string[]`: The sheet names, in the order they appear.
+- `SheetNames: string[]`: The sheet names, in the order they appear.
   - Example: `doc.SheetNames`
 
-- `ActiveSheet: string: string`: The name of the active sheet.
+- `ActiveSheet: string`: The name of the active sheet.
   - Example: `doc.ActiveSheet`
 
-- `Title: string: string`: The title among the document properties.
+- `Title: string`: The title among the document properties.
   - Example: `doc.Title`
 
-- `Author: string: string`: The author among the document properties.
+- `Author: string`: The author among the document properties.
   - Example: `doc.Author`
 
-- `Subject: string: string`: The subject among the document properties.
+- `Subject: string`: The subject among the document properties.
   - Example: `doc.Subject`
 
-- `Keywords: string: string`: The keywords, separated by commas.
+- `Keywords: string`: The keywords, separated by commas.
   - Example: `doc.Keywords`
 
 - `AddSheet(name): boolean`: Adds a sheet; false when the name is taken.
@@ -132,7 +132,7 @@ The open document: sheets, properties, defined names and history.
 - `Recalculate(): void`: Recalculates the whole document.
   - Example: `doc.Recalculate()`
 
-- `Names: string[]: string[]`: The names defined in the document.
+- `Names: string[]`: The names defined in the document.
   - Example: `doc.Names`
 
 - `DefineName(name, reference): boolean`: Defines a name for a range or an expression.
@@ -140,26 +140,26 @@ The open document: sheets, properties, defined names and history.
   - `reference`: The reference
   - Example: `doc.DefineName(name, reference)`
 
-- `MacroCount: number: number`: How many macros the document keeps.
+- `MacroCount: number`: How many macros the document keeps.
   - Example: `doc.MacroCount`
 
 ### `sheet` (Sheet)
 
 The active sheet: cells, formats, structure, data and objects.
 
-- `Name: string: string`: The name of the active sheet.
+- `Name: string`: The name of the active sheet.
   - Example: `sheet.Name`
 
-- `Index: number: number`: The sheet's position, counted from zero.
+- `Index: number`: The sheet's position, counted from zero.
   - Example: `sheet.Index`
 
-- `Selection: string: string`: The range currently selected.
+- `Selection: string`: The range currently selected.
   - Example: `sheet.Selection`
 
-- `UsedRange: string: string`: The range enclosing everything written so far.
+- `UsedRange: string`: The range enclosing everything written so far.
   - Example: `sheet.UsedRange`
 
-- `ObjectCount: number: number`: How many objects — charts, shapes, images — sit on the sheet.
+- `ObjectCount: number`: How many objects — charts, shapes, images — sit on the sheet.
   - Example: `sheet.ObjectCount`
 
 - `Read(reference): string`: A cell's content as text, exactly as it is shown.
@@ -384,10 +384,10 @@ The active sheet: cells, formats, structure, data and objects.
 
 The document's pivot tables: create, refresh and remove them.
 
-- `Names: string[]: string[]`: The names of the document's pivot tables.
+- `Names: string[]`: The names of the document's pivot tables.
   - Example: `pivot.Names`
 
-- `Count: number: number`: How many pivot tables there are.
+- `Count: number`: How many pivot tables there are.
   - Example: `pivot.Count`
 
 - `Create(name, sourceRange, destination, rowFields, columnFields, valueFields, aggregation): string`: Creates a pivot table, taking the field names from the range's header, and returns its identifier. Subtotals are computed from the data, not by adding the totals below.
@@ -511,7 +511,7 @@ The document's pivot tables: create, refresh and remove them.
 
 Slicers and timelines: buttons on the sheet that filter pivot tables and tables.
 
-- `Names: string[]: string[]`: The names of the slicers and timelines of the workbook.
+- `Names: string[]`: The names of the slicers and timelines of the workbook.
   - Example: `slicers.Names`
 
 - `Add(source, field, anchor): string`: Adds a slicer for a field of a pivot table or table on the current sheet and returns its name.
@@ -576,13 +576,13 @@ Slicers and timelines: buttons on the sheet that filter pivot tables and tables.
 
 Page and printing of the active sheet: paper, orientation, margins, headers, print area and PDF export.
 
-- `Papers: string[]: string[]`: The available paper sizes.
+- `Papers: string[]`: The available paper sizes.
   - Example: `page.Papers`
 
-- `Paper: string: string`: The paper size, for example A4.
+- `Paper: string`: The paper size, for example A4.
   - Example: `page.Paper`
 
-- `Orientation: string: string`: Portrait or Landscape.
+- `Orientation: string`: Portrait or Landscape.
   - Example: `page.Orientation`
 
 - `Margins(millimetres): void`: Sets the four margins to the same measure.
@@ -625,19 +625,19 @@ Page and printing of the active sheet: paper, orientation, margins, headers, pri
   - `right`: Right text
   - Example: `page.EvenFooter(left, centre, right)`
 
-- `DifferentFirstPage: boolean: boolean`: Whether the first page has its own header and footer.
+- `DifferentFirstPage: boolean`: Whether the first page has its own header and footer.
   - Example: `page.DifferentFirstPage`
 
-- `DifferentOddEven: boolean: boolean`: Whether even pages have their own header and footer.
+- `DifferentOddEven: boolean`: Whether even pages have their own header and footer.
   - Example: `page.DifferentOddEven`
 
-- `FirstPageNumber: number: number`: The number of the sheet's first page; 0 for automatic numbering.
+- `FirstPageNumber: number`: The number of the sheet's first page; 0 for automatic numbering.
   - Example: `page.FirstPageNumber`
 
-- `GridLines: boolean: boolean`: Whether to print the grid lines.
+- `GridLines: boolean`: Whether to print the grid lines.
   - Example: `page.GridLines`
 
-- `Headings: boolean: boolean`: Whether to print the row and column headings.
+- `Headings: boolean`: Whether to print the row and column headings.
   - Example: `page.Headings`
 
 - `PrintArea(reference): void`: Limits printing to a range; without a reference it removes the limit.
@@ -657,10 +657,10 @@ Page and printing of the active sheet: paper, orientation, margins, headers, pri
   - `columns`: Columns that repeat at the left, for example $A:$B; empty for none
   - Example: `page.PrintTitles(rows, columns)`
 
-- `PageCount: number: number`: How many pages would be printed right now.
+- `PageCount: number`: How many pages would be printed right now.
   - Example: `page.PageCount`
 
-- `Printers: string[]: string[]`: The printers the system knows about.
+- `Printers: string[]`: The printers the system knows about.
   - Example: `page.Printers`
 
 - `ExportPdf(path): boolean`: Writes the PDF to the given path and says whether it worked.
@@ -676,7 +676,7 @@ Page and printing of the active sheet: paper, orientation, margins, headers, pri
 
 The conditional formatting of the active sheet. Rules do not change the cells: they change only how they look.
 
-- `Count: number: number`: How many conditional rules the sheet has.
+- `Count: number`: How many conditional rules the sheet has.
   - Example: `rules.Count`
 
 - `AddCondition(reference, comparison, value, backgroundHex, colorHex, bold): boolean`: Adds a rule on the cell's value: background colour, text colour and bold.
@@ -726,7 +726,7 @@ The conditional formatting of the active sheet. Rules do not change the cells: t
 
 The data validation of the active sheet. Only the «Stop» alert really blocks writing: the other two warn and let the user decide.
 
-- `Count: number: number`: How many validations the sheet has.
+- `Count: number`: How many validations the sheet has.
   - Example: `validation.Count`
 
 - `AddList(reference, values, allowBlank, alert): boolean`: Allows only the values of a list, with the dropdown in the cell.
@@ -796,13 +796,13 @@ The data validation of the active sheet. Only the «Stop» alert really blocks w
 
 The autofilter of the active sheet. The model says which rows fail, the view hides them.
 
-- `IsActive: boolean: boolean`: Whether the autofilter is on.
+- `IsActive: boolean`: Whether the autofilter is on.
   - Example: `filter.IsActive`
 
-- `Range: string: string`: The range the filter works on.
+- `Range: string`: The range the filter works on.
   - Example: `filter.Range`
 
-- `HiddenRows: number: number`: How many rows fail the current filters.
+- `HiddenRows: number`: How many rows fail the current filters.
   - Example: `filter.HiddenRows`
 
 - `Activate(reference, hasHeader): boolean`: Switches the autofilter on over a range.
@@ -848,10 +848,10 @@ The autofilter of the active sheet. The model says which rows fail, the view hid
 
 The scenarios of the active sheet: named snapshots of a group of cells.
 
-- `Names: string[]: string[]`: The names of the sheet's scenarios.
+- `Names: string[]`: The names of the sheet's scenarios.
   - Example: `scenarios.Names`
 
-- `Count: number: number`: How many scenarios there are.
+- `Count: number`: How many scenarios there are.
   - Example: `scenarios.Count`
 
 - `Capture(name, reference, comment): boolean`: Records the range's current values under a name.
@@ -1192,7 +1192,7 @@ Charts, shapes, images and other objects placed on the active sheet. Identifiers
 
 Comments and comment threads of the active sheet. Readers return JSON text.
 
-- `Count: number: number`: How many cells have a comment.
+- `Count: number`: How many cells have a comment.
   - Example: `comments.Count`
 
 - `List(): json` (reads): Every comment as JSON: cell, text, author, date, replies, resolved and visible state.
@@ -1235,31 +1235,31 @@ Comments and comment threads of the active sheet. Readers return JSON text.
 
 The open text document: paragraphs, styles, tables, bookmarks, fields and tracked changes. Paragraphs, tables, rows and columns are counted from 1; a number, style, field or bookmark that does not exist is an error, and so is any change to a read-only document or to protected text.
 
-- `Name: string: string`: The document's file name, empty if it has not been saved yet.
+- `Name: string`: The document's file name, empty if it has not been saved yet.
   - Example: `doc.Name`
 
-- `Text: string: string`: The whole body text, one paragraph per line.
+- `Text: string`: The whole body text, one paragraph per line.
   - Example: `doc.Text`
 
-- `ParagraphCount: number: number`: How many paragraphs the document body has, outside tables.
+- `ParagraphCount: number`: How many paragraphs the document body has, outside tables.
   - Example: `doc.ParagraphCount`
 
-- `WordCount: number: number`: How many words the document body has.
+- `WordCount: number`: How many words the document body has.
   - Example: `doc.WordCount`
 
-- `TableCount: number: number`: How many tables the document has.
+- `TableCount: number`: How many tables the document has.
   - Example: `doc.TableCount`
 
-- `MacroCount: number: number`: How many macros the document has.
+- `MacroCount: number`: How many macros the document has.
   - Example: `doc.MacroCount`
 
-- `SelectedText: string: string`: The selected text, empty when nothing is selected.
+- `SelectedText: string`: The selected text, empty when nothing is selected.
   - Example: `doc.SelectedText`
 
-- `TrackChanges: boolean: boolean`: True when change tracking is on.
+- `TrackChanges: boolean`: True when change tracking is on.
   - Example: `doc.TrackChanges`
 
-- `ChangeCount: number: number`: How many tracked changes the document has.
+- `ChangeCount: number`: How many tracked changes the document has.
   - Example: `doc.ChangeCount`
 
 - `Paragraph(paragraph): string`: The text of the given paragraph.
@@ -1368,13 +1368,13 @@ The open text document: paragraphs, styles, tables, bookmarks, fields and tracke
 - `RejectAll(): number` (destructive): Rejects all tracked changes and returns how many.
   - Example: `doc.RejectAll()`
 
-- `CommentCount: number: number`: Number of comments, replies included.
+- `CommentCount: number`: Number of comments, replies included.
   - Example: `doc.CommentCount`
 
-- `NoteCount: number: number`: Number of footnotes and endnotes.
+- `NoteCount: number`: Number of footnotes and endnotes.
   - Example: `doc.NoteCount`
 
-- `ObjectCount: number: number`: Number of anchored objects: images, shapes, charts, text boxes.
+- `ObjectCount: number`: Number of anchored objects: images, shapes, charts, text boxes.
   - Example: `doc.ObjectCount`
 
 - `Objects(): string` (reads): Returns JSON: every image, shape, chart (type and series), text box and table frame with anchor, wrap, position and size (cm), crop and tone.
@@ -1509,16 +1509,16 @@ The open text document: paragraphs, styles, tables, bookmarks, fields and tracke
 
 The open presentation: slides, titles, text and notes. Slides are counted from 1; a slide that does not exist is an error, and so is any change to a read-only presentation.
 
-- `Name: string: string`: The presentation file name, empty if not saved yet.
+- `Name: string`: The presentation file name, empty if not saved yet.
   - Example: `deck.Name`
 
-- `SlideCount: number: number`: How many slides the presentation has.
+- `SlideCount: number`: How many slides the presentation has.
   - Example: `deck.SlideCount`
 
-- `CurrentSlide: number: number`: The number of the slide open in the editor.
+- `CurrentSlide: number`: The number of the slide open in the editor.
   - Example: `deck.CurrentSlide`
 
-- `MacroCount: number: number`: How many macros the presentation has.
+- `MacroCount: number`: How many macros the presentation has.
   - Example: `deck.MacroCount`
 
 - `GoTo(slide): boolean`: Opens the given slide; an error if it does not exist.
@@ -1604,6 +1604,9 @@ The open presentation: slides, titles, text and notes. Slides are counted from 1
 
 - `ShowSettings(): string` (reads): Returns JSON: show kind, loop, range, advance, custom shows, slide size (cm), first slide number and headers and footers.
   - Example: `deck.ShowSettings()`
+
+- `Sounds(): string` (reads): Lists the sounds stored in the presentation, as JSON; transitions and animations can use them.
+  - Example: `deck.Sounds()`
 
 - `MoveSlide(slide, to): boolean`: Moves a slide to another position, numbered from 1.
   - `slide`: The slide number, starting from 1.
@@ -1701,6 +1704,43 @@ The open presentation: slides, titles, text and notes. Slides are counted from 1
   - `animation`: Animation number on the slide, from 1, as listed by Animations()
   - `level`: 0 to animate the text as one object, or the outline level (1 to 5) down to which paragraphs start on their own click
   - Example: `deck.GroupAnimationText(slide, animation, level)`
+
+- `SetAnimationTiming(slide, animation, delayMs, durationMs, repeat, repeatUntil, rewind): boolean`: Sets delay, duration, repetitions and rewinding of an animation, as the effect options do.
+  - `slide`: The slide number, starting from 1.
+  - `animation`: Animation number on the slide, from 1, as listed by Animations()
+  - `delayMs`: A time in milliseconds
+  - `durationMs`: A time in milliseconds
+  - `repeat`: How many times the effect plays, from 1
+  - `repeatUntil`: Count, NextClick or EndOfSlide
+  - `rewind`: True to switch on, false to switch off
+  - Example: `deck.SetAnimationTiming(slide, animation, delayMs, durationMs, repeat, repeatUntil, rewind)`
+
+- `SetAnimationOptions(slide, animation, subtype, textBy, sound): boolean`: Sets the effect option (direction), how text is animated and the sound of an animation.
+  - `slide`: The slide number, starting from 1.
+  - `animation`: Animation number on the slide, from 1, as listed by Animations()
+  - `subtype`: Effect option, such as from-left or in, or empty for the default
+  - `textBy`: Letter, Word or Paragraph, or empty to animate the text at once
+  - `sound`: A sound listed by Sounds(), or empty for none
+  - Example: `deck.SetAnimationOptions(slide, animation, subtype, textBy, sound)`
+
+- `SetMotionPath(slide, animation, path): boolean`: Replaces the path a motion path animation follows.
+  - `slide`: The slide number, starting from 1.
+  - `animation`: Animation number on the slide, from 1, as listed by Animations()
+  - `path`: SVG path in fractions of the slide size from the shape's centre, such as M 0 0 L 0.25 0.1 E
+  - Example: `deck.SetMotionPath(slide, animation, path)`
+
+- `MoveAnimation(slide, animation, to): boolean`: Moves an animation to another place in the slide's animation order.
+  - `slide`: The slide number, starting from 1.
+  - `animation`: Animation number on the slide, from 1, as listed by Animations()
+  - `to`: Animation number on the slide, from 1, as listed by Animations()
+  - Example: `deck.MoveAnimation(slide, animation, to)`
+
+- `SetTransitionSound(slide, sound, loop, stopPrevious): boolean`: Sets the sound played when the slide arrives, whether it loops until the next sound, or stops the previous sound.
+  - `slide`: The slide number, starting from 1.
+  - `sound`: A sound listed by Sounds(), or empty for none
+  - `loop`: True to switch on, false to switch off
+  - `stopPrevious`: True to switch on, false to switch off
+  - Example: `deck.SetTransitionSound(slide, sound, loop, stopPrevious)`
 
 - `SetMediaStart(slide, shape, start, delayMs): boolean`: Chooses how an audio or video starts in the slide show, with a delay.
   - `slide`: The slide number, starting from 1.

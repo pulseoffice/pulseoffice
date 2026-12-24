@@ -152,7 +152,9 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         IDeckPaneSizes? paneSizes = null,
         PulseOffice.UI.Controls.Tables.ITableEdgeChrome? tableEdges = null,
         IOutlineLevelFormats? outlineLevels = null,
-        PulseOffice.UI.Commands.IGuardedEdits? guardedEdits = null)
+        PulseOffice.UI.Commands.IGuardedEdits? guardedEdits = null,
+        IAnimationPainting? painting = null,
+        IMotionPaths? motionPaths = null)
     {
         Avalonia.Automation.AutomationProperties.SetControlTypeOverride(this, Avalonia.Automation.Peers.AutomationControlType.Pane);
         _masters = masters;
@@ -190,9 +192,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _proofing = new DeckProofing(_state, spelling, autoSpell, userWords);
         var stillImages = new PulseOffice.UI.Controls.Objects.StillImageProbe();
         var stripLayout = new SlideStripLayout();
-        var sizes = paneSizes ?? new SessionDeckPaneSizes();
-        _paneSizes = sizes;
-        _filmstrip = new DeckFilmstrip(_state, this, renderer, keyNavigation, contextMenus, stillImages, new DeckSectionHeaders(actions, texts, stripLayout, _deck), stripLayout, sizes);
+        _paneSizes = paneSizes ?? new SessionDeckPaneSizes();
+        _filmstrip = new DeckFilmstrip(_state, this, renderer, keyNavigation, contextMenus, stillImages, new DeckSectionHeaders(actions, texts, stripLayout, _deck), stripLayout, _paneSizes);
         var richShapes = shapeRichText ?? new PulseOffice.Drawing.Shapes.ShapeRichText();
         _shapes = new DeckShapeTextEditing(_state, this, _filmstrip,
             new PulseOffice.UI.Controls.Shapes.ShapeTextEditor(shapeTextEditing ?? new PulseOffice.Drawing.Shapes.ShapeTextEditing(), new PulseOffice.Drawing.Shapes.ShapeTextInk(), new PulseOffice.UI.Controls.Shapes.ShapeBrushes(), focus, word),
@@ -203,7 +204,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _navigation = new DeckStageNavigation(_state, this, zoomLadder ?? new PulseOffice.UI.Controls.Zoom.ZoomLadder());
         _menus = new DeckCanvasMenus(_state, this, _text, _shapes, _filmstrip, _ancestry, contextMenus, contextChooser,
             menuKey ?? new PulseOffice.UI.Controls.Services.ContextMenuKey(), drawing) { Spelling = spelling };
-        _canvasEditing = new DeckCanvasEditing(_state, this, connectors);
+        _canvasEditing = new DeckCanvasEditing(_state, this, connectors, drawing, painting ?? new AnimationPainting(), motionPaths ?? new MotionPaths());
         var tableKeys = new DeckTableKeys(new PulseOffice.Document.Embedding.TableStructure(new PulseOffice.Document.Tables.TableSpans(), new PulseOffice.Document.Tables.ColumnWidths()));
         var cellEditor = new DeckTableCellEditor(_state, tableKeys, _shapes, new DeckTableCellShapes(), richShapes);
         _cellEditor = cellEditor;
@@ -219,7 +220,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _modes = new DeckModeViews(_state, this, renderer,
             new DeckMasterViews(_state, this, renderer, handoutLayout ?? new HandoutLayout(), masterSlides ?? new SlideFactory(), new DeckChoiceNames(_state.Texts),
                 new Design.LayoutChoices(new DeckChoiceNames(_state.Texts))), _correction, stillImages, new DeckOutlineText(), new OutlineSlideMatching(), new OutlineBlockMove(new DeckOutlineText()), new OutlineBlockTransfer(new DeckOutlineText()),
-            new DeckSectionHeaders(actions, texts, stripLayout, _deck), stripLayout, sizes, text.Field);
+            new DeckSectionHeaders(actions, texts, stripLayout, _deck), stripLayout, _paneSizes, text.Field);
         _insertion = new DeckObjectInsertion(_state, this, new DeckImagePlacement(images, extents ?? new PulseOffice.Drawing.Assets.ImageExtents()), new PicturePlaceholders());
 
         AddHandler(KeyDownEvent, _menus.OnMenuKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);

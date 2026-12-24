@@ -7,7 +7,7 @@ using PulseOffice.Sheets.Styling;
 
 namespace PulseOffice.Sheets.UI.Scripting;
 
-public sealed class FormatRuleFacade(IScriptDispatcher dispatcher, IActiveSheetContext context, IScriptReferences references, IScriptColors palette, IScriptProtection protection, PulseOffice.Scripting.IScriptModelDescription description) : ScriptFacade(dispatcher)
+public sealed class FormatRuleFacade(ISheetScriptDispatcher dispatcher, IActiveSheetContext context, IScriptReferences references, IScriptColors palette, IScriptProtection protection, PulseOffice.Scripting.IScriptModelDescription description) : ScriptFacade(dispatcher)
 {
     public int Count => Read(() => Sheet()?.ConditionalRules.Count ?? 0);
 

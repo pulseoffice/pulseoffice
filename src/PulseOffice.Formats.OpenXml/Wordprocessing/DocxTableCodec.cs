@@ -124,14 +124,13 @@ public sealed class DocxTableStyleCodec(DocxValues values, DocxBorders borders)
 
     public W.TableCellMarginDefault? Margins(TableProperties table)
     {
-        if (table.CellPadding is null && table.VerticalCellPadding is null) return null;
-        var side = (short)Math.Round((table.CellPadding ?? table.VerticalCellPadding ?? 0) * 20);
-        var vertical = ((int)Math.Round((table.VerticalCellPadding ?? table.CellPadding ?? 0) * 20)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if (table is { CellPadding: null, VerticalCellPadding: null, EndCellPadding: null, BottomCellPadding: null }) return null;
+        var sides = table.DefaultCellPadding(table.VerticalCellPadding ?? table.EndCellPadding ?? table.BottomCellPadding ?? 0);
         return new W.TableCellMarginDefault(
-            new W.TopMargin { Width = vertical, Type = W.TableWidthUnitValues.Dxa },
-            new W.TableCellLeftMargin { Width = side, Type = W.TableWidthValues.Dxa },
-            new W.BottomMargin { Width = vertical, Type = W.TableWidthUnitValues.Dxa },
-            new W.TableCellRightMargin { Width = side, Type = W.TableWidthValues.Dxa });
+            new W.TopMargin { Width = Twips(sides.Top), Type = W.TableWidthUnitValues.Dxa },
+            new W.TableCellLeftMargin { Width = (short)Math.Round(sides.Left * 20), Type = W.TableWidthValues.Dxa },
+            new W.BottomMargin { Width = Twips(sides.Bottom), Type = W.TableWidthUnitValues.Dxa },
+            new W.TableCellRightMargin { Width = (short)Math.Round(sides.Right * 20), Type = W.TableWidthValues.Dxa });
     }
 
     public TableProperties Padding(W.TableCellMarginDefault? margins)
@@ -139,11 +138,14 @@ public sealed class DocxTableStyleCodec(DocxValues values, DocxBorders borders)
         if (margins is null) return TableProperties.None;
         var left = margins.GetFirstChild<W.TableCellLeftMargin>()?.Width?.Value
                    ?? (margins.GetFirstChild<W.StartMargin>()?.Width?.Value is { } start && short.TryParse(start, out var parsed) ? parsed : null);
-        var top = margins.GetFirstChild<W.TopMargin>()?.Width?.Value is { } text && int.TryParse(text, out var twips) ? twips : (int?)null;
+        var right = margins.GetFirstChild<W.TableCellRightMargin>()?.Width?.Value
+                    ?? (margins.GetFirstChild<W.EndMargin>()?.Width?.Value is { } end && short.TryParse(end, out var ending) ? ending : null);
         return new TableProperties
         {
             CellPadding = left is { } horizontal ? horizontal / 20.0 : null,
-            VerticalCellPadding = top is { } vertical ? vertical / 20.0 : left is null ? 0 : null,
+            VerticalCellPadding = Points(margins.GetFirstChild<W.TopMargin>()?.Width?.Value),
+            EndCellPadding = right is { } trailing ? trailing / 20.0 : null,
+            BottomCellPadding = Points(margins.GetFirstChild<W.BottomMargin>()?.Width?.Value),
         };
     }
 
@@ -173,6 +175,8 @@ public sealed class DocxTableStyleCodec(DocxValues values, DocxBorders borders)
             InnerLines = lines.InnerLines,
             CellPadding = padding.CellPadding,
             VerticalCellPadding = padding.VerticalCellPadding,
+            EndCellPadding = padding.EndCellPadding,
+            BottomCellPadding = padding.BottomCellPadding,
             Background = Fill(element.GetFirstChild<W.StyleTableCellProperties>()?.GetFirstChild<W.Shading>()?.Fill?.Value),
             HeaderBackground = Fill(header?.GetFirstChild<W.TableStyleConditionalFormattingTableCellProperties>()?.GetFirstChild<W.Shading>()?.Fill?.Value),
             HeaderColor = Ink(run?.GetFirstChild<W.Color>()?.Val?.Value),
@@ -230,6 +234,10 @@ public sealed class DocxTableStyleCodec(DocxValues values, DocxBorders borders)
     }
 
     private W.Shading Shading(uint color) => new() { Val = W.ShadingPatternValues.Clear, Color = "auto", Fill = color >> 24 == 0 ? "auto" : values.Color(color) };
+
+    private string Twips(double points) => ((int)Math.Round(points * 20)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private double? Points(string? twips) => int.TryParse(twips, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value / 20.0 : null;
 }
 
 public sealed class DocxCellFormulas(ITableFormulaParser parser, ITableFormulaSyntax canonical)

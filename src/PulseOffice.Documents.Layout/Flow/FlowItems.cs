@@ -128,7 +128,7 @@ public sealed class EndnotesItem(string? pageStyle) : FlowItem
     public override T Accept<T>(IFlowItemVisitor<T> visitor) => visitor.VisitEndnotes(this);
 }
 
-public sealed record TableStyleValues(double Padding, double VerticalPadding, double BorderWidth, uint? BorderColor, uint? Background, uint? HeaderBackground, uint? BandBackground);
+public sealed record TableStyleValues(PulseOffice.Documents.Blocks.CellPadding Padding, double BorderWidth, uint? BorderColor, uint? Background, uint? HeaderBackground, uint? BandBackground);
 
 public sealed class TableCellItem(TableCell cell, int column, IReadOnlyList<FlowItem> items)
 {

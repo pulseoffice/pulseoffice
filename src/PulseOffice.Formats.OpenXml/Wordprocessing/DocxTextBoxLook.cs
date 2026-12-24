@@ -15,7 +15,7 @@ public sealed class DocxTextBoxLook(XlsxShapeStyleMapper styles)
     public IEnumerable<OpenXmlElement> Write(FrameProperties? look)
     {
         yield return look?.Background is { } background ? styles.Fill(ShapeFill.Default with { ColorHex = Hex(background) }) : new A.NoFill();
-        yield return look is { BorderWidth: not null } or { BorderColor: not null }
+        yield return look is { BorderWidth: not null } or { BorderColor: not null } && (look.BorderWidth ?? 0.5) > 0
             ? styles.Line(ShapeLine.Default with { ColorHex = Hex(look.BorderColor ?? 0xFF000000), Width = Twip.FromPoints(LineWidth(look.BorderWidth ?? 0.5)) })
             : new A.Outline(new A.NoFill());
     }

@@ -41,6 +41,13 @@ public sealed class LedgerCellShiftCommands(
         if (Context.Workbook is not { } workbook) return;
         if (Context.Engine is not { } engine) return;
 
+        var shift = shifts.ImpliedShift(Context.Selection) ?? await PromptAsync(id, insert, ct).ConfigureAwait(true);
+        if (shift is not { } chosen) return;
+        Apply(id, insert, workbook, engine, chosen);
+    }
+
+    private async Task<CellShift?> PromptAsync(string id, bool insert, CancellationToken ct)
+    {
         IReadOnlyList<PulseOffice.UI.Controls.Choices.IconChoice> choices = insert
             ?
             [
@@ -67,11 +74,14 @@ public sealed class LedgerCellShiftCommands(
             new DialogOptions { TitleKey = $"command.{id}.title" },
             ct).ConfigureAwait(true);
 
-        if (values is null) return;
+        if (values is null) return null;
 
-        var shift = (CellShift)(int)Convert.ToInt64(
+        return (CellShift)(int)Convert.ToInt64(
             values["shift"], System.Globalization.CultureInfo.InvariantCulture);
+    }
 
+    private void Apply(string id, bool insert, PulseOffice.Sheets.Workbook workbook, PulseOffice.Sheets.Engine.Recalculation.CalculationEngine engine, CellShift shift)
+    {
         var sheetIndex = Context.SheetIndex;
         var selection = Context.Selection;
 

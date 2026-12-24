@@ -458,7 +458,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
 
     public void ClaimActiveContext()
     {
-        if (IsLoaded) _sheetContext.Attach(this, CurrentTarget());
+        if (TopLevel.GetTopLevel(this) is not null) _sheetContext.Attach(this, CurrentTarget());
     }
 
     protected override void OnUnloaded(Avalonia.Interactivity.RoutedEventArgs e)

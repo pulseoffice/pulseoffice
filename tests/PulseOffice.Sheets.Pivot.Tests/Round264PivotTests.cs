@@ -60,7 +60,7 @@ public sealed class Round264PivotTests
     [Fact]
     public void Percent_of_parent_divides_by_the_parent_row_total()
     {
-        var table = Engine.Build(Definition(Region, Year, Amount(ValueDisplayMode.PercentOfParent)), Sales);
+        var table = Engine.Build(Definition(Region, Year, Amount(ValueDisplayMode.PercentOfParentRow)), Sales);
 
         Assert.Equal(0.25, ValueOf(table, PivotNodeKind.Item, "North", "2023"));
         Assert.Equal(40.0 / 60, ValueOf(table, PivotNodeKind.Item, "South", "2024"));

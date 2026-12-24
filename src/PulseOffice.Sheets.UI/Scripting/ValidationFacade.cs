@@ -3,7 +3,7 @@ using PulseOffice.Sheets.Addressing;
 
 namespace PulseOffice.Sheets.UI.Scripting;
 
-public sealed class ValidationFacade(IScriptDispatcher dispatcher, IActiveSheetContext context, IScriptSheetEdits edits, IScriptReferences references, IScriptProtection protection, PulseOffice.Sheets.Engine.Operations.IValidationPlacement placement, PulseOffice.Scripting.IScriptModelDescription description) : ScriptFacade(dispatcher)
+public sealed class ValidationFacade(ISheetScriptDispatcher dispatcher, IActiveSheetContext context, IScriptSheetEdits edits, IScriptReferences references, IScriptProtection protection, PulseOffice.Sheets.Engine.Operations.IValidationPlacement placement, PulseOffice.Scripting.IScriptModelDescription description) : ScriptFacade(dispatcher)
 {
     public int Count => Read(() => Sheet()?.Validations.Count ?? 0);
 

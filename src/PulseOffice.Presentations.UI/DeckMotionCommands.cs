@@ -11,7 +11,10 @@ public sealed class DeckMotionCommands(
     IAnimationPresetRegistry presets,
     Motion.IAnimationLooks looks,
     IGalleryAnimations gallery,
-    ITextCatalog texts) : DeckCommandSet(context)
+    ITextCatalog texts,
+    IDeckDrawingState drawing,
+    IAnimationPainting painting,
+    IMotionPaths motionPaths) : DeckCommandSet(context)
 {
 
     public IEnumerable<CommandDefinition> GetCommands() =>
@@ -48,7 +51,66 @@ public sealed class DeckMotionCommands(
             },
             Execute = (ctx, _) => ApplyAnimation(ctx.Argument as string),
         },
+        Prototype("deck.anim.painter") with
+        {
+            Surface = CommandSurface.Ribbon | CommandSurface.Palette | CommandSurface.ContextMenu,
+            RequiredState = DocumentState.DocumentOpen,
+            ForbiddenState = DocumentState.ReadOnly,
+            AcceptsDoubleClick = true,
+            EnabledWhen = _ => drawing.Painter is not null || SelectedAnimated() is not null,
+            CheckedWhen = _ => drawing.Painter is not null,
+            Execute = (ctx, _) => { ArmPainter(ctx.Argument is DoubleClickInvocation); return Task.CompletedTask; },
+        },
+        Prototype("deck.anim.reversePath") with
+        {
+            Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
+            RequiredState = DocumentState.DocumentOpen,
+            ForbiddenState = DocumentState.ReadOnly,
+            EnabledWhen = _ => SelectedMotionPaths() is { Effects.Count: > 0 },
+            Execute = (_, _) => { ReversePaths(); return Task.CompletedTask; },
+        },
+        Prototype("deck.anim.drawPath") with
+        {
+            Surface = CommandSurface.Advanced | CommandSurface.Palette,
+            RequiredState = DocumentState.DocumentOpen,
+            ForbiddenState = DocumentState.ReadOnly,
+            EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is not null && t.Selected() is not null,
+            CheckedWhen = _ => drawing.MotionPathTarget is not null,
+            Execute = (_, _) =>
+            {
+                if (Context.Target?.Selected() is { } element) drawing.DrawMotionPath(element.Id);
+                return Task.CompletedTask;
+            },
+        },
     ];
+
+    private (Slide Slide, SlideElement Element)? SelectedAnimated() =>
+        Context.Target is { } t && t.CurrentSlide() is { } slide && t.Selected() is { } element && painting.Sample(slide, element.Id).Count > 0
+            ? (slide, element)
+            : null;
+
+    private void ArmPainter(bool sticky)
+    {
+        if (drawing.Painter is not null && !sticky)
+        {
+            drawing.ArmPainter(null);
+            return;
+        }
+        if (SelectedAnimated() is not { } source) return;
+        drawing.ArmPainter(new AnimationPainterSample(source.Element.Id, painting.Sample(source.Slide, source.Element.Id), sticky));
+    }
+
+    private (Slide Slide, IReadOnlyList<AnimationEffect> Effects)? SelectedMotionPaths() =>
+        Context.Target is { } t && t.CurrentSlide() is { } slide && t.Selected() is { } element
+            ? (slide, [.. slide.Animations.Where(effect => effect.TargetId == element.Id && effect.Category == AnimationCategory.MotionPath)])
+            : null;
+
+    private void ReversePaths()
+    {
+        if (Context.Target is not { } t || SelectedMotionPaths() is not { Effects.Count: > 0 } chosen) return;
+        var ids = chosen.Effects.Select(effect => effect.Id).ToHashSet(StringComparer.Ordinal);
+        t.Actions.ReplaceAnimations(chosen.Slide, [.. chosen.Slide.Animations.Select(effect => ids.Contains(effect.Id) ? effect with { MotionPath = motionPaths.Reversed(effect) } : effect)]);
+    }
 
     public IReadOnlyList<RibbonChoice> AnimationChoices() =>
     [
@@ -79,7 +141,7 @@ public sealed class DeckMotionCommands(
             Category = category,
             Preset = preset,
             Trigger = index > 0 ? AnimationTrigger.WithPrevious
-                : slide.Animations.Count == 0 ? AnimationTrigger.OnClick : AnimationTrigger.AfterPrevious,
+                : slide.NewEffectTrigger(),
         })];
     }
 

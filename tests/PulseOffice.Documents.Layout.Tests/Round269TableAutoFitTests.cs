@@ -11,7 +11,7 @@ public sealed class Round269TableAutoFitTests
     {
         var row = new TableRow([new TableCell(new BlockContainer([new ParagraphBlock("a", "a")])), new TableCell(new BlockContainer([new ParagraphBlock("b", "b")]))]);
         var table = new TableBlock("t", [row], [new Twip(1000), new Twip(1000)]) { AutoWidth = true };
-        return new TableItem(table, [50, 50], [], new TableStyleValues(0, 0, 0, null, null, null, null))
+        return new TableItem(table, [50, 50], [], new TableStyleValues(new CellPadding(0, 0, 0, 0), 0, null, null, null, null))
         {
             AutoMinimum = [20, 40],
             AutoMaximum = [100, 300],

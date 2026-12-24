@@ -11,7 +11,7 @@ public interface ICommandPaletteSource
 }
 
 public sealed class CommandPaletteSource(
-    CommandRegistry registry, IRecentCommands recent, ITextCatalog texts, ISettingsPaletteEntries? settings = null) : ICommandPaletteSource
+    CommandRegistry registry, IRecentCommands recent, ITextCatalog texts, ISettingsPaletteEntries? settings = null, IDocumentPaletteEntries? documentEntries = null) : ICommandPaletteSource
 {
     private const int ResultLimit = 50;
 
@@ -55,9 +55,11 @@ public sealed class CommandPaletteSource(
         var found = (settings?.Matching(query) ?? []).OrderByDescending(entry => registry.Relevance(entry, query)).ToList();
         var commands = new CommandPaletteSection(null, [.. matches.Select(command => registry.Present(command, context))]);
         var settingEntries = new CommandPaletteSection(texts["palette.settings"], [.. found.Select(entry => registry.Present(entry, context))]);
+        var macros = documentEntries?.Matching(query, context) ?? [];
         var settingsFirst = found.Count > 0 && registry.Relevance(found[0], query) > Best(matches, query);
         foreach (var section in settingsFirst ? new[] { settingEntries, commands } : [commands, settingEntries])
             if (section.Items.Count > 0) sections.Add(section);
+        if (macros.Count > 0) sections.Insert(0, new CommandPaletteSection(texts["palette.macros"], [.. macros.Select(entry => registry.Present(entry, context))]));
         return sections.Count > 0 ? sections : [new CommandPaletteSection(null, [])];
     }
 

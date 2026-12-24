@@ -93,8 +93,8 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
 
         Footer = new DialogFooter()
             .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
-            .WithAction(Texts["shortcuts.editor.export"], () => _ = ExportAsync())
-            .WithAction(Texts["shortcuts.editor.import"], () => _ = ImportAsync())
+            .WithAction(Texts["shortcuts.editor.export"], () => _ = ObserveAsync(ExportAsync()))
+            .WithAction(Texts["shortcuts.editor.import"], () => _ = ObserveAsync(ImportAsync()))
             .WithAction(Texts["shortcuts.editor.restoreAll"], () =>
             {
                 ClearMessage();
@@ -238,11 +238,13 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         var listFrame = new RoundedFrame(new Panel { Children = { _list, _empty } }, m => m.RadiusSoft)
             .Sized(RoundedFrame.MarginProperty, m => new Thickness(0, m.SpacingMedium));
 
-        var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto") };
+        var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto,Auto") };
         Place(grid, _heading, 0);
         Place(grid, searchRow, 1);
         Place(grid, listFrame, 2);
         Place(grid, Detail(), 3);
+        _message.Sized(Border.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
+        Place(grid, _message, 4);
 
         return grid;
     }
@@ -309,7 +311,6 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         _detail.Children.Add(header);
         _detail.Children.Add(Caption(Texts["shortcuts.editor.shortcut"]));
         _detail.Children.Add(captureRow);
-        _detail.Children.Add(_message);
 
         _detail.IsVisible = false;
         _detailHint.Text = Texts["shortcuts.editor.selectHint"];
@@ -562,7 +563,21 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         }
 
         var applied = _draft.Load(customizations);
-        Warn(Texts.Format("shortcuts.editor.imported", applied, customizations.Count), offerReassign: false);
+        var summary = Texts.Format("shortcuts.editor.imported", applied, customizations.Count);
+        var clashing = _draft.Entries.Where(entry => customizations.ContainsKey(entry.Id) && _draft.ConflictsOf(entry.Id).Count > 0).ToList();
+        Warn(clashing.Count == 0 ? summary : summary + " " + Texts.Format("shortcuts.editor.importConflicts", Describe(clashing)), offerReassign: false);
+    }
+
+    private async Task ObserveAsync(Task operation)
+    {
+        try
+        {
+            await operation.ConfigureAwait(true);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            Fail(Texts.Format("shortcuts.editor.fileFailed", exception.Message));
+        }
     }
 
     private void Reassign()

@@ -4,7 +4,7 @@ using PulseOffice.Sheets.Engine.Operations;
 
 namespace PulseOffice.Sheets.UI.Scripting;
 
-public sealed class ScenarioFacade(IScriptDispatcher dispatcher, IActiveSheetContext context, IScenarioManager scenarios, IScriptSheetEdits edits, IScriptReferences references, IScriptProtection protection) : ScriptFacade(dispatcher)
+public sealed class ScenarioFacade(ISheetScriptDispatcher dispatcher, IActiveSheetContext context, IScenarioManager scenarios, IScriptSheetEdits edits, IScriptReferences references, IScriptProtection protection) : ScriptFacade(dispatcher)
 {
     public string[] Names => Read<string[]>(() =>
         Sheet() is { } sheet ? [.. sheet.Scenarios.Select(scenario => scenario.Name)] : []);

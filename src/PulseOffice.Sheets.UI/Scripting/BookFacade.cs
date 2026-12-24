@@ -6,7 +6,7 @@ using PulseOffice.Scripting.Editor.Facades;
 namespace PulseOffice.Sheets.UI.Scripting;
 
 public sealed class BookFacade(
-    IScriptDispatcher dispatcher,
+    ISheetScriptDispatcher dispatcher,
     IActiveSheetContext context,
     IScriptReferences references,
     IScriptProtection protection,

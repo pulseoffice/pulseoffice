@@ -83,9 +83,9 @@ public sealed class PresentationsSilentLossAuditTests
     public void UnaTransizioneDiImpressSenzaTipoNostroSopravviveInOdpEInPptxEDichiarata()
     {
         var deck = Deck();
-        deck.Slides[0].Transition = new PulseOffice.Formats.SmilTransitionMapper().FromSmil("clockWipe", "clockwiseTwelve", false);
+        deck.Slides[0].Transition = new PulseOffice.Formats.SmilTransitionMapper().FromSmil("clockWipe", "clockwiseNine", false);
 
-        Assert.Equal("clockWipe clockwiseTwelve", ThroughOdp(deck).Slides[0].Transition.CurrentNative?.Payload);
+        Assert.Equal("clockWipe clockwiseNine", ThroughOdp(deck).Slides[0].Transition.CurrentNative?.Payload);
         Assert.Contains("PPTX033", new PptxWriter().CheckFidelity(deck).Losses.Select(loss => loss.Code));
         Assert.DoesNotContain("ODP023", new OdpWriter().CheckFidelity(deck).Losses.Select(loss => loss.Code));
     }

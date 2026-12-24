@@ -53,7 +53,8 @@ public sealed class ScriptFacadeTests
         .AddSingleton<IActiveSheetContext>(_context)
         .AddSingleton<PulseOffice.Document.Forms.IFormControlCatalog, PulseOffice.Document.Forms.FormControlCatalog>()
         .AddSingleton<PulseOffice.UI.Controls.Forms.IFormControlNaming, PulseOffice.UI.Controls.Forms.FormControlNaming>()
-        .AddSingleton<IScriptDispatcher>(new ReadOnlyGuardedDispatcher(new DirectDispatcher(), () => _readOnly));
+        .AddSingleton<IScriptDispatcher>(new ReadOnlyGuardedDispatcher(new DirectDispatcher(), () => _readOnly))
+        .AddSingleton<ISheetScriptDispatcher, SheetScriptDispatcher>();
 
     private readonly PulseOffice.Localization.TextCatalog _texts = new(PulseOffice.Localization.UiLanguage.English);
     private readonly Workbook _workbook = Workbook.CreateDefault();

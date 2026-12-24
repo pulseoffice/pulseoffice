@@ -10,7 +10,7 @@ using PulseOffice.Sheets.Values;
 namespace PulseOffice.Sheets.UI.Scripting;
 
 public sealed class SolverFacade(
-    IScriptDispatcher dispatcher, IActiveSheetContext context, ISheetReferenceReader reader, ISheetRangeReferences references,
+    ISheetScriptDispatcher dispatcher, IActiveSheetContext context, ISheetReferenceReader reader, ISheetRangeReferences references,
     ISolverRequests requests, ISolverSandbox sandbox, IScriptSheetEdits edits, ISheetEditGuard guard, IScriptExecutionPermissions run) : ScriptFacade(dispatcher)
 {
     private readonly Dictionary<string, ConstraintOperator> _relations = new(StringComparer.OrdinalIgnoreCase)

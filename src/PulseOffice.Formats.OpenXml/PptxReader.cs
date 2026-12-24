@@ -136,6 +136,7 @@ public sealed class PptxReader : IPresentationReader
             };
 
             new OoxmlCorePropertiesMapper().Read(document, deck.Properties);
+            deck.MacroSignature = new OoxmlMacroPart().Read(part, deck.Macros);
             var fontLosses = new List<Diagnostic>();
             deck.Fonts = new PptxEmbeddedFonts().Read(part, fontLosses);
             (deck.DefaultLanguages, deck.DefaultScriptFonts) = new PptxTextDefaults().Read(part);

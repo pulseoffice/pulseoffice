@@ -20,6 +20,7 @@ public sealed class SaveTargetResolver(ISaveNameCorrection names) : ISaveTargetR
 
         var initial = request.Filters[0];
         var selected = chosen.Filter ?? (request.Filters.Count == 1 || chosen.ExtensionPending ? initial : null);
+        if (MacroFreeSibling(chosen.Path, request.Filters) is { } sibling) return new SaveTarget(sibling, false);
         if (chosen.ExtensionPending) return new SaveTarget(chosen.Path + Preferred(selected!), false);
 
         var path = names.Corrected(chosen.Path, request.Filters);
@@ -31,6 +32,16 @@ public sealed class SaveTargetResolver(ISaveNameCorrection names) : ISaveTargetR
         return Same(selected, initial)
             ? new SaveTarget(path, confirmed)
             : new SaveTarget(path, confirmed, selected);
+    }
+
+    private string? MacroFreeSibling(string path, IReadOnlyList<FileFilter> filters)
+    {
+        var extension = Path.GetExtension(path);
+        if (extension.Length != 5 || char.ToLowerInvariant(extension[^1]) != 'm') return null;
+        var sibling = extension[..^1] + "x";
+        return filters.Any(filter => Holds(filter, extension)) || !filters.Any(filter => Holds(filter, sibling))
+            ? null
+            : Path.ChangeExtension(path, sibling);
     }
 
     public string WithFilter(string path, FileFilter filter) => Path.ChangeExtension(path, Preferred(filter));

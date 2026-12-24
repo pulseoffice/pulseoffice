@@ -54,7 +54,9 @@ internal static class LedgerDataComposition
         services.AddSingleton<IPivotFormulas, PivotFormulas>();
         services.AddSingleton<IPivotEngine, PivotEngine>();
         services.AddSingleton<IPivotRenderer, PivotRenderer>();
-        services.AddSingleton<IPivotSources>(_ => new SnapshotPivotSources(new PivotSources()));
+        services.AddSingleton<IPivotSourceBinding, PivotSourceBinding>();
+        services.AddSingleton<IPivotSources>(provider => new SnapshotPivotSources(
+            new PivotSources(provider.GetRequiredService<IPivotSourceBinding>()), provider.GetRequiredService<IPivotSourceBinding>()));
         services.AddSingleton<IPivotKeyColumns, PivotKeyColumns>();
         services.AddSingleton<IPivotLevels, PivotLevels>();
         services.AddSingleton<IPivotChartLinks>(provider => new PivotChartLinks(
@@ -85,7 +87,9 @@ internal static class LedgerDataComposition
 
         services.AddSingleton<ISheetStructure, SheetStructure>();
         services.AddSingleton<ISheetOutline, SheetOutline>();
-        services.AddSingleton<ISheetSort, SheetSorter>();
+        services.AddSingleton<ISortAppearance>(provider => new SortAppearance(provider.GetRequiredService<ConditionalFormattingEvaluator>()));
+        services.AddSingleton<ISheetSort>(provider => new SheetSorter(
+            provider.GetRequiredService<PulseOffice.Sheets.Formatting.ISpreadsheetLocale>(), provider.GetRequiredService<ISortAppearance>()));
         services.AddSingleton<IFillLists, PulseOffice.Sheets.UI.DataDialogs.UserFillLists>();
         services.AddSingleton<ISheetFill, SheetFill>();
         services.AddSingleton<PulseOffice.Sheets.Engine.Operations.ISheetAutoSum, PulseOffice.Sheets.Engine.Operations.SheetAutoSum>();

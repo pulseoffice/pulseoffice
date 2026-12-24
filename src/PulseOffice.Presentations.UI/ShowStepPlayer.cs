@@ -49,12 +49,12 @@ public sealed class ShowStepPlayer(
         {
             var time = fromMs + (int)(progress * span);
             _timeMs = time;
-            look(id => trigger is null ? controller.VisualAt(id, time) : controller.VisualAt(id, frozen, trigger, time));
+            look(trigger is null ? controller.VisualsAt(time) : controller.VisualsAt(frozen, trigger, time));
             media.Perform(cues.Due(time));
         }, () =>
         {
             if (trigger is null) freeze();
-            else look(id => controller.VisualAt(id, frozen));
+            else look(controller.VisualsAt(frozen));
         });
         _run = animator.Runs;
     }

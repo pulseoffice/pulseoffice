@@ -1,4 +1,3 @@
-using System.Numerics;
 using PulseOffice.Sheets.Engine.Evaluation.Functions.Numerics;
 using PulseOffice.Sheets.Values;
 using M = System.Math;
@@ -17,8 +16,7 @@ public sealed class EngineeringFunctions : IFunctionProvider
         var builder = new FunctionBuilder(Category);
 
         RegisterBaseConversions(builder);
-        RegisterComplexArithmetic(builder);
-        RegisterComplexFunctions(builder);
+        RegisterComplex(builder);
         RegisterBessel(builder);
 
         builder
@@ -125,80 +123,19 @@ public sealed class EngineeringFunctions : IFunctionProvider
         return CellValue.Text(text.PadLeft(places.Value, '0'));
     }
 
-    private static void RegisterComplexArithmetic(FunctionBuilder builder)
+    private static readonly (string Name, int Minimum, int Maximum)[] ComplexSignatures =
+    [
+        ("COMPLEX", 2, 3), ("IMSUM", 1, int.MaxValue), ("IMPRODUCT", 1, int.MaxValue), ("IMSUB", 2, 2), ("IMDIV", 2, 2), ("IMPOWER", 2, 2),
+        ("IMREAL", 1, 1), ("IMAGINARY", 1, 1), ("IMABS", 1, 1), ("IMARGUMENT", 1, 1),
+        ("IMCONJUGATE", 1, 1), ("IMEXP", 1, 1), ("IMLN", 1, 1), ("IMLOG10", 1, 1), ("IMLOG2", 1, 1), ("IMSQRT", 1, 1),
+        ("IMSIN", 1, 1), ("IMCOS", 1, 1), ("IMTAN", 1, 1), ("IMSINH", 1, 1), ("IMCOSH", 1, 1),
+        ("IMCOT", 1, 1), ("IMSEC", 1, 1), ("IMCSC", 1, 1), ("IMSECH", 1, 1), ("IMCSCH", 1, 1),
+    ];
+
+    private static void RegisterComplex(FunctionBuilder builder)
     {
-        builder.Raw("COMPLEX", 2, 3, r =>
-        {
-            var real = r.Number(0);
-            var imaginary = r.Number(1);
-            var suffix = r.Text(2, "i");
-            if (r.HasError) return r.Error;
-            if (suffix is not ("i" or "j")) return F.Invalid();
-            return CellValue.Text(ComplexNotation.Format(new Complex(real, imaginary), suffix));
-        });
-
-        builder.Raw("IMSUM", 1, int.MaxValue, r => Accumulate(r, (a, b) => a + b, Complex.Zero));
-        builder.Raw("IMPRODUCT", 1, int.MaxValue, r => Accumulate(r, (a, b) => a * b, Complex.One));
-
-        builder.Raw("IMSUB", 2, 2, r => Binary(r, (a, b) => a - b));
-        builder.Raw("IMDIV", 2, 2, r => Binary(r, (a, b) => b == Complex.Zero ? Complex.NaN : a / b));
-        builder.Raw("IMPOWER", 2, 2, r =>
-        {
-            var value = ParseArgument(r, 0);
-            var exponent = r.Number(1);
-            if (r.HasError || value is null) return r.HasError ? r.Error : F.Invalid();
-            if (value.Value.Value == Complex.Zero && exponent <= 0) return F.OutOfDomain();
-            return Shown(Complex.Pow(value.Value.Value, exponent), value.Value.Suffix);
-        });
-    }
-
-    private static void RegisterComplexFunctions(FunctionBuilder builder)
-    {
-        (string Name, Func<Complex, double> Body)[] scalars =
-        [
-            ("IMREAL", z => z.Real),
-            ("IMAGINARY", z => z.Imaginary),
-            ("IMABS", Complex.Abs),
-            ("IMARGUMENT", z => z == Complex.Zero ? double.NaN : z.Phase),
-        ];
-
-        foreach (var (name, body) in scalars)
-            builder.Raw(name, 1, 1, r =>
-            {
-                var value = ParseArgument(r, 0);
-                if (r.HasError) return r.Error;
-                return value is null ? F.OutOfDomain() : F.Number(body(value.Value.Value));
-            });
-
-        (string Name, Func<Complex, Complex> Body)[] transforms =
-        [
-            ("IMCONJUGATE", Complex.Conjugate),
-            ("IMEXP", Complex.Exp),
-            ("IMLN", Complex.Log),
-            ("IMLOG10", z => new Complex(M.Log10(Complex.Abs(z)), z.Phase / M.Log(10))),
-            ("IMLOG2", z => new Complex(M.Log2(Complex.Abs(z)), z.Phase / M.Log(2))),
-            ("IMSQRT", Complex.Sqrt),
-            ("IMSIN", Complex.Sin),
-            ("IMCOS", Complex.Cos),
-            ("IMTAN", Complex.Tan),
-            ("IMSINH", Complex.Sinh),
-            ("IMCOSH", Complex.Cosh),
-            ("IMCOT", z => Complex.Cos(z) / Complex.Sin(z)),
-            ("IMSEC", z => Complex.One / Complex.Cos(z)),
-            ("IMCSC", z => Complex.One / Complex.Sin(z)),
-            ("IMSECH", z => Complex.One / Complex.Cosh(z)),
-            ("IMCSCH", z => Complex.One / Complex.Sinh(z)),
-        ];
-
-        foreach (var (name, body) in transforms)
-            builder.Raw(name, 1, 1, r =>
-            {
-                var value = ParseArgument(r, 0);
-                if (r.HasError) return r.Error;
-                if (value is null) return F.OutOfDomain();
-                var result = body(value.Value.Value);
-                return Shown(result, value.Value.Suffix);
-            });
+        foreach (var (name, minimum, maximum) in ComplexSignatures)
+            builder.Raw(name, minimum, maximum, r => ComplexFunctionBodies.Invoke(name, r));
     }
 
     private static void RegisterBessel(FunctionBuilder builder)
@@ -217,52 +154,5 @@ public sealed class EngineeringFunctions : IFunctionProvider
                 if (order < 0) return F.OutOfDomain();
                 return F.Number(body(x, (int)M.Floor(order)));
             });
-    }
-
-    private static ComplexText? ParseArgument(ArgumentReader r, int index)
-    {
-        var text = r.Text(index);
-        return r.HasError ? null : ComplexNotation.Parse(text);
-    }
-
-    private static CellValue Accumulate(ArgumentReader r, Func<Complex, Complex, Complex> combine, Complex seed)
-    {
-        var result = seed;
-        char? suffix = null;
-        for (var i = 0; i < r.Count; i++)
-            foreach (var item in r.Values(i))
-            {
-                if (item.IsError) return item;
-                if (item.IsEmpty) continue;
-                if (ComplexNotation.Parse(r.TextOf(item)) is not { } value) return F.OutOfDomain();
-                if (!Agree(ref suffix, value.Suffix)) return F.Invalid();
-                result = combine(result, value.Value);
-            }
-        return Shown(result, suffix);
-    }
-
-    private static bool Agree(ref char? suffix, char? other)
-    {
-        if (other is null) return true;
-        if (suffix is not null && suffix != other) return false;
-        suffix = other;
-        return true;
-    }
-
-    private static CellValue Shown(Complex value, char? suffix) =>
-        double.IsFinite(value.Real) && double.IsFinite(value.Imaginary)
-            ? CellValue.Text(ComplexNotation.Format(value, suffix == 'j' ? "j" : "i"))
-            : F.OutOfDomain();
-
-    private static CellValue Binary(ArgumentReader r, Func<Complex, Complex, Complex> combine)
-    {
-        var left = ParseArgument(r, 0);
-        var right = ParseArgument(r, 1);
-        if (r.HasError) return r.Error;
-        if (left is null || right is null) return F.OutOfDomain();
-
-        char? suffix = null;
-        if (!Agree(ref suffix, left.Value.Suffix) || !Agree(ref suffix, right.Value.Suffix)) return F.Invalid();
-        return Shown(combine(left.Value.Value, right.Value.Value), suffix);
     }
 }

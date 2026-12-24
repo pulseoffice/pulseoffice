@@ -15,7 +15,7 @@ using PulseOffice.Sheets.Values;
 namespace PulseOffice.Sheets.UI.Scripting;
 
 public sealed class SheetFacade(
-    IScriptDispatcher dispatcher,
+    ISheetScriptDispatcher dispatcher,
     IActiveSheetContext context,
     IScriptOutput output,
     IScriptValueText values,

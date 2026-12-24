@@ -63,7 +63,7 @@ public sealed class FolioCommandTests
             .. new FolioDrawCommands(active, services.GetRequiredService<IFolioDrawingTools>()).GetCommands(),
             .. new FolioCellCommands(active, services.GetRequiredService<PulseOffice.Documents.Editing.Tables.ICellNumberFormatting>(), services.GetRequiredService<IFolioNumberRecognition>(), null!, null!).GetCommands(),
             .. new FolioMasterCommands(active, services.GetRequiredService<PulseOffice.Documents.Editing.ISubdocuments>(), null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, services.GetRequiredService<IFolioRangeLinks>(), null!, null!).GetCommands(),
-            .. new PulseOffice.Documents.UI.Scripting.FolioMacroCommands(active, null!, null!, null!, null!, null!, null!).GetCommands(),
+            .. new PulseOffice.Documents.UI.Scripting.FolioMacroCommands(active, null!, null!, null!, null!, null!, null!, null!).GetCommands(),
             .. new FolioContentControlCommands(active, services.GetRequiredService<IFolioContentControls>()).GetCommands(),
         ];
     }

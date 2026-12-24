@@ -180,7 +180,7 @@ public sealed class XlsxSpreadsheetWriter(SignatureLineImage signatureImages, Ve
             losses.Add(Diagnostic.Info("XLSX243", $"{notes} cell comments keep their creation date only in ODS: Excel notes have no date, so XLSX keeps text, author and visibility and the date becomes the time the file is opened again.").With(notes));
 
         if (workbook.Macros.All.Count > 0)
-            losses.Add(Diagnostic.Warning("XLSX011", $"{workbook.Macros.All.Count} macros cannot be stored in XLSX: the format accepts only VBA, and only in .xlsm.").With(workbook.Macros.All.Count));
+            losses.Add(Diagnostic.Info("XLSX011", $"{workbook.Macros.All.Count} macros are kept in XLSX in a PulseOffice part: Excel does not run them and may drop them when it saves the file.").With(workbook.Macros.All.Count));
 
         if (workbook.FormSettings != new Document.Forms.FormDocumentSettings())
             losses.Add(Diagnostic.Info("XLSX026", "Open in design mode, automatic focus and the data source of form controls do not exist in XLSX."));
@@ -207,9 +207,6 @@ public sealed class XlsxSpreadsheetWriter(SignatureLineImage signatureImages, Ve
 
         if (workbook.Calculation.AutomaticFindLabels)
             losses.Add(Diagnostic.Info("XLSX062", "Excel does not find column and row labels automatically: formulas that refer to a label by its text give #NAME? in XLSX. ODS keeps the setting."));
-
-        if (workbook.MacroSignature is not null)
-            losses.Add(Diagnostic.Warning("XLSX012", "The macro signature is not kept."));
 
         if (workbook.DefaultLanguage is not null && workbook.Properties.Language is not null
                 && !string.Equals(workbook.DefaultLanguage, workbook.Properties.Language, StringComparison.OrdinalIgnoreCase)

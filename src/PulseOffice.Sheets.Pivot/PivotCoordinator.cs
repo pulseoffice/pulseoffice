@@ -17,8 +17,9 @@ public interface IPivotCoordinator
     PulseOffice.Charts.ChartDefinition LinkChart(Workbook workbook, PivotDefinition definition, PulseOffice.Charts.ChartDefinition chart);
 }
 
-public sealed class PivotCoordinator(IPivotEngine engine, IPivotRenderer renderer, IPivotSources? sources = null, IPivotChartLinks? charts = null, Slicers.ISlicerFollower? slicers = null) : IPivotCoordinator
+public sealed class PivotCoordinator(IPivotEngine engine, IPivotRenderer renderer, IPivotSources? sources = null, IPivotChartLinks? charts = null, Slicers.ISlicerFollower? slicers = null, IPivotSourceBinding? binding = null) : IPivotCoordinator
 {
+    private readonly IPivotSourceBinding _binding = binding ?? new PivotSourceBinding();
     private readonly IPivotSources _sources = sources ?? new PivotSources();
     private readonly IPivotChartLinks _charts = charts ?? new PivotChartLinks();
 
@@ -26,6 +27,7 @@ public sealed class PivotCoordinator(IPivotEngine engine, IPivotRenderer rendere
     {
         ArgumentNullException.ThrowIfNull(workbook);
         ArgumentNullException.ThrowIfNull(definition);
+        definition = _binding.Bind(workbook, definition);
 
         if (!definition.IsValid)
             return OperationResult<CellRange>.Fail(Diagnostic.Error("PVT001", "The pivot table has no value fields."));

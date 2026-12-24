@@ -345,6 +345,8 @@ internal sealed class OdtStylesReader(
                 FirstBandAxes = Enum.TryParse<TableBandAxes>((string?)element.Attribute(Pt + "first-band-axes"), true, out var firstAxes) ? firstAxes : null,
                 CellPadding = measure.Points((string?)element.Attribute(Pt + "cell-padding")),
                 VerticalCellPadding = measure.Points((string?)element.Attribute(Pt + "cell-padding-vertical")),
+            EndCellPadding = measure.Points((string?)element.Attribute(Pt + "cell-padding-end")),
+            BottomCellPadding = measure.Points((string?)element.Attribute(Pt + "cell-padding-bottom")),
                 HeaderColor = measure.Fill((string?)element.Attribute(Pt + "header-color")),
                 InnerLines = (string?)element.Attribute(Pt + "inner-lines") is { } inner ? inner == "true" : null,
             }),

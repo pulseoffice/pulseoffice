@@ -68,7 +68,7 @@ public sealed class DeckMasterEditing(IDeckScriptArguments arguments) : IDeckMas
         var template = Custom(target, found, Layout(found, layout), "deleted");
         var users = Users(target.Deck, found, template);
         if (users > 0)
-            throw new InvalidOperationException($"Layout '{template.Name}' is used by {users} slides: apply another layout to them first.");
+            throw new InvalidOperationException($"Layout '{template.Name}' is used by {users} {(users == 1 ? "slide" : "slides")}: apply another layout to them first.");
         target.Actions.Layouts.DeleteLayout(found, template.Id);
     };
 
@@ -93,7 +93,7 @@ public sealed class DeckMasterEditing(IDeckScriptArguments arguments) : IDeckMas
             throw new InvalidOperationException("The first master cannot be deleted: every presentation keeps it.");
         var users = target.Deck.Slides.Count(slide => ReferenceEquals(target.Deck.MasterOf(slide), found));
         if (users > 0)
-            throw new InvalidOperationException($"Master '{found.Name}' is used by {users} slides: apply a layout of another master to them first.");
+            throw new InvalidOperationException($"Master '{found.Name}' is used by {users} {(users == 1 ? "slide" : "slides")}: apply a layout of another master to them first.");
         target.Actions.Layouts.DeleteMaster(found);
     };
 

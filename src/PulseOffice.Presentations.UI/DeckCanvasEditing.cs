@@ -15,8 +15,11 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
-internal sealed class DeckCanvasEditing(DeckViewState state, IDeckViewHost host, IDeckConnectors connectors)
+internal sealed class DeckCanvasEditing(DeckViewState state, IDeckViewHost host, IDeckConnectors connectors, IDeckDrawingState drawing, IAnimationPainting painting, IMotionPaths motionPaths)
 {
+    private readonly IDeckDrawingState _drawing = drawing;
+    private readonly IAnimationPainting _painting = painting;
+    private readonly IMotionPaths _motionPaths = motionPaths;
     private readonly DeckViewState _state = state;
     private readonly IDeckViewHost _host = host;
     private readonly DeckActions _actions = state.Actions;
@@ -37,6 +40,7 @@ internal sealed class DeckCanvasEditing(DeckViewState state, IDeckViewHost host,
         _canvas.SelectionChanged += (_, element) =>
         {
             if (_options.TableCells is { } cells && element?.Id != cells.ElementId) _options.SetTableCells(null);
+            if (element is not null) PaintAnimations(element);
         };
         _canvas.ElementChangeRequested += OnElementChangeRequested;
         _canvas.ElementsMoveRequested += OnElementsMoveRequested;
@@ -99,9 +103,21 @@ internal sealed class DeckCanvasEditing(DeckViewState state, IDeckViewHost host,
     private void OnElementsMoveRequested(object? sender, (IReadOnlyList<string> Ids, int Dx, int Dy) move) =>
         MoveBy(move.Ids, move.Dx, move.Dy);
 
+    private void PaintAnimations(SlideElement target)
+    {
+        if (_drawing.Painter is not { } sample || _state.Current is not { } slide || target.Id == sample.SourceId || slide.Find(target.Id) is null) return;
+        _actions.ReplaceAnimations(slide, _painting.Painted(slide, sample.Effects, target.Id));
+        if (!sample.Sticky) _drawing.ArmPainter(null);
+    }
+
     private void OnFreeformCompleted(object? sender, FreeformReady ready)
     {
         if (_state.Current is null) return;
+        if (_drawing.MotionPathTarget is { } targetId)
+        {
+            AddDrawnMotionPath(_state.Current, targetId, ready);
+            return;
+        }
 
         var freeform = new PulseOffice.Drawing.Freeform.FreeformObject
         {
@@ -115,6 +131,30 @@ internal sealed class DeckCanvasEditing(DeckViewState state, IDeckViewHost host,
         var element = new ObjectElement { Id = freeform.Id, Bounds = ready.Bounds, ZOrder = _state.Current.Elements.Count, Content = freeform };
         _actions.InsertObject(_state.Current, element);
         _host.SelectElements([element]);
+    }
+
+    private void AddDrawnMotionPath(Slide slide, string targetId, FreeformReady ready)
+    {
+        _drawing.Finish();
+        if (slide.Find(targetId) is not { } target) return;
+        var width = Math.Max(1, _state.Deck.Size.Width.Value);
+        var height = Math.Max(1, _state.Deck.Size.Height.Value);
+        var box = ready.Bounds;
+        var nodes = ready.Path.Figures.SelectMany(figure => figure.Nodes)
+            .Select(node => (X: box.Left.Value + node.Point.X * box.Width.Value, Y: box.Top.Value + node.Point.Y * box.Height.Value)).ToList();
+        if (nodes.Count < 2) return;
+        var points = nodes.Select(node => new MotionPoint((node.X - nodes[0].X) / width, (node.Y - nodes[0].Y) / height)).ToList();
+        _actions.AddAnimation(slide, new AnimationEffect
+        {
+            Id = slide.NextAnimationId(),
+            TargetId = targetId,
+            Category = AnimationCategory.MotionPath,
+            Preset = MotionPathPresets.Custom,
+            Trigger = slide.NewEffectTrigger(),
+            DurationMs = 2000,
+            MotionPath = _motionPaths.Polyline(points),
+        });
+        _host.SelectElements([target]);
     }
 
     public void MoveBy(IReadOnlyList<string> ids, int dx, int dy)

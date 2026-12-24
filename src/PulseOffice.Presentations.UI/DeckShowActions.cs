@@ -47,7 +47,7 @@ public sealed class DeckShowActions(Presentation deck, ITextCatalog texts, DeckA
             TargetId = element.Id,
             Category = AnimationCategory.Entrance,
             Preset = "fade",
-            Trigger = slide.Animations.Count == 0 ? AnimationTrigger.OnClick : AnimationTrigger.AfterPrevious,
+            Trigger = slide.NewEffectTrigger(),
             DurationMs = 500,
         });
 

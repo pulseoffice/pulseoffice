@@ -38,7 +38,7 @@ internal sealed class XlsxAutoFilterCodec
     {
         if (sheet.AutoFilter.Range is not { } range) return null;
         var filter = Build(range, sheet.AutoFilter.Filters, formats, new XlsxFilterSource(workbook, sheet, sheet.AutoFilter.HasHeader));
-        if (_sorts.Build(range, sheet.AutoFilter.HasHeader, sheet.AutoFilter.Sort) is { } sort) filter.Append(sort);
+        if (_sorts.Build(range, sheet.AutoFilter.HasHeader, sheet.AutoFilter.Sort, formats) is { } sort) filter.Append(sort);
         return filter;
     }
 

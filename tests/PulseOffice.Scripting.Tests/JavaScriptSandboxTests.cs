@@ -156,7 +156,7 @@ public sealed class JavaScriptSandboxTests
 
     public sealed class RefusingProbe
     {
-        public void Write() => throw new ScriptPermissionException(ScriptCapability.MacroFolderWrite);
+        public void Write() => throw new ScriptPermissionException(ScriptCapability.Network);
     }
 
     [Theory]

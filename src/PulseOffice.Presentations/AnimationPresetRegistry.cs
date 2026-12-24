@@ -80,7 +80,7 @@ public sealed class AnimationPresetRegistry(INativeAnimationPresetTable natives)
         new(AnimationCategory.Exit, "zoom", 23, "ooo-exit-zoom"),
 
         new(AnimationCategory.MotionPath, "line", 42, "ooo-motionpath-down"),
-        new(AnimationCategory.MotionPath, "curve", 23, "ooo-motionpath-curvy-star"),
+        new(AnimationCategory.MotionPath, "curve", 58, "ooo-motionpath-arc-right"),
         new(AnimationCategory.MotionPath, "left", 35, "ooo-motionpath-left"),
         new(AnimationCategory.MotionPath, "right", 63, "ooo-motionpath-right"),
         new(AnimationCategory.MotionPath, "up", 64, "ooo-motionpath-up"),

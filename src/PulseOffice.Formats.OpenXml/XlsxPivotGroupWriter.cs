@@ -141,8 +141,8 @@ public sealed class XlsxPivotGroupWriter
     {
         var interval = field.NumericGroupInterval!.Value;
         var bins = new NumericRangeBins();
-        var start = bins.StartOf(numbers.Min(), interval);
-        var end = numbers.Max();
+        var start = field.GroupBounds?.Start ?? bins.StartOf(numbers.Min(), interval);
+        var end = field.GroupBounds?.End ?? numbers.Max();
         var count = (int)Math.Floor((end - start) / interval + 1e-9) + 1;
         var items = new List<string> { "<" + Format(start) };
         for (var bin = 0; bin < count; bin++)
@@ -153,13 +153,16 @@ public sealed class XlsxPivotGroupWriter
             StartNumber = start,
             EndNum = end,
             GroupInterval = interval,
+            AutoStart = field.GroupBounds?.Start is null ? null : false,
+            AutoEnd = field.GroupBounds?.End is null ? null : false,
         }, items, items, column));
     }
 
     private void PlanDates(XlsxPivotGroups groups, int column, List<PivotField> fields, bool plain, List<double> numbers, PulseOffice.Sheets.CalculationSettings calendar, HashSet<string> names)
     {
-        var first = calendar.DateOf(Math.Floor(numbers.Min()));
-        var last = calendar.DateOf(Math.Floor(numbers.Max()) + 1);
+        var bounds = fields.Select(field => field.GroupBounds).FirstOrDefault(bound => bound is not null);
+        var first = calendar.DateOf(bounds?.Start ?? Math.Floor(numbers.Min()));
+        var last = calendar.DateOf(bounds?.End ?? Math.Floor(numbers.Max()) + 1);
         var parts = fields.SelectMany(Levels).Distinct().Order().ToList();
         foreach (var part in parts)
         {
@@ -167,7 +170,12 @@ public sealed class XlsxPivotGroupWriter
             var own = fields.FirstOrDefault(field => field.DatePartOnly && field.DateGrouping == part)?.DisplayName;
             groups.Add(column, new XlsxPivotGroupLevel(
                 !plain && part == parts[0] ? null : Unique(own is { Length: > 0 } ? own : NameOf(part), names),
-                new RangeProperties { GroupBy = _dateParts[part], StartDate = first, EndDate = last },
+                new RangeProperties
+                {
+                    GroupBy = _dateParts[part], StartDate = first, EndDate = last,
+                    AutoStart = bounds?.Start is null ? null : false,
+                    AutoEnd = bounds?.End is null ? null : false,
+                },
                 [Bound('<', first), .. items.Select(item => item.Text), Bound('>', last)],
                 [null, .. items.Select(item => item.Key), null],
                 column) { Part = part });

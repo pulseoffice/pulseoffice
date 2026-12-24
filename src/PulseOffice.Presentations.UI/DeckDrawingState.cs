@@ -2,8 +2,18 @@ namespace PulseOffice.Presentations.UI;
 
 public enum DeckPen { None, Polygon, PolygonConstrained, Curve, Freehand }
 
+public sealed record AnimationPainterSample(string SourceId, IReadOnlyList<AnimationEffect> Effects, bool Sticky);
+
 public interface IDeckDrawingState
 {
+    AnimationPainterSample? Painter { get; }
+
+    void ArmPainter(AnimationPainterSample? sample);
+
+    string? MotionPathTarget { get; }
+
+    void DrawMotionPath(string elementId);
+
     DeckPen Pen { get; }
 
     bool Filled { get; }
@@ -33,6 +43,34 @@ public interface IDeckDrawingState
 
 public sealed class DeckDrawingState : IDeckDrawingState
 {
+    public AnimationPainterSample? Painter { get; private set; }
+
+    public void ArmPainter(AnimationPainterSample? sample)
+    {
+        Painter = sample;
+        if (sample is not null)
+        {
+            Pen = DeckPen.None;
+            MotionPathTarget = null;
+            GluePoints = false;
+            EditingPoints = false;
+        }
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public string? MotionPathTarget { get; private set; }
+
+    public void DrawMotionPath(string elementId)
+    {
+        Painter = null;
+        GluePoints = false;
+        EditingPoints = false;
+        Pen = DeckPen.Polygon;
+        Filled = false;
+        MotionPathTarget = elementId;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     public DeckPen Pen { get; private set; } = DeckPen.None;
 
     public bool Filled { get; private set; }
@@ -41,6 +79,8 @@ public sealed class DeckDrawingState : IDeckDrawingState
 
     public void Choose(DeckPen pen, bool filled)
     {
+        MotionPathTarget = null;
+        Painter = null;
         Pen = pen;
         Filled = filled;
         Changed?.Invoke(this, EventArgs.Empty);
@@ -86,12 +126,14 @@ public sealed class DeckDrawingState : IDeckDrawingState
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    public bool Active => Pen != DeckPen.None || GluePoints || EditingPoints;
+    public bool Active => Pen != DeckPen.None || GluePoints || EditingPoints || Painter is not null;
 
     public void Leave()
     {
         if (!Active) return;
         Pen = DeckPen.None;
+        MotionPathTarget = null;
+        Painter = null;
         GluePoints = false;
         GlueStart = null;
         EditingPoints = false;
@@ -103,6 +145,7 @@ public sealed class DeckDrawingState : IDeckDrawingState
     {
         if (Pen == DeckPen.None) return;
         Pen = DeckPen.None;
+        MotionPathTarget = null;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 }

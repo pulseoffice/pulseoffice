@@ -66,7 +66,10 @@ public static class AgentServiceCollectionExtensions
         services.AddSingleton<IMcpMethod, ToolsCallMethod>();
         services.AddSingleton<IMcpEndpoint, McpEndpoint>();
         services.AddSingleton<IAgentServer, AgentHttpServer>();
-        services.AddSingleton<IAgentServerController, AgentServerController>();
+        services.AddSingleton<IAgentServerController>(provider => new AgentServerController(
+            provider.GetRequiredService<IAgentPreferences>(),
+            () => provider.GetRequiredService<IAgentServer>(),
+            provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<AgentServerController>>()));
 
         services.AddSingleton<AgentConnectionServices>();
         services.AddSingleton<PulseOffice.UI.Controls.Settings.ISettingEditor, AgentConnectionSettingEditor>();

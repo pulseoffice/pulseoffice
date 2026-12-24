@@ -426,6 +426,23 @@ public sealed class DocxBlockReader(IDirectFormatting formatting, DocxParagraphC
             foreach (var cell in row.Cells.Where(cell => !cell.Covered && cell.Content.Count == 0))
                 cell.Content.Add(new ParagraphBlock(context.Document.NextId("p"), string.Empty, DefaultStyleNames.Standard));
 
+        return Assembled(element, new TableParts(rows, columns, width, headerRows, cellWidths, own, closings, skipped, margins), context);
+    }
+
+    private sealed record TableParts(
+        List<TableRow> Rows,
+        List<Twip> Columns,
+        int Width,
+        int HeaderRows,
+        List<(int Column, int Span, W.TableCellWidth Width)> CellWidths,
+        List<(TableCell Cell, W.TableCellBorders Element)> Own,
+        List<(TableCell Origin, W.TableCellBorders Element)> Closings,
+        List<TableCell> Skipped,
+        List<(TableCell Cell, W.TableCellMargin Element)> Margins);
+
+    private TableBlock Assembled(W.Table element, TableParts parts, DocxReadContext context)
+    {
+        var (rows, columns, width, headerRows, cellWidths, own, closings, skipped, margins) = parts;
         var tableProperties = element.GetFirstChild<W.TableProperties>();
         var table = new TableBlock(context.Document.NextId("t"), rows, columns.Take(width))
         {
@@ -450,6 +467,8 @@ public sealed class DocxBlockReader(IDirectFormatting formatting, DocxParagraphC
         {
             CellPadding = styled.CellPadding is null ? 5.4 : table.Direct.CellPadding,
             VerticalCellPadding = styled.VerticalCellPadding is null ? 0 : table.Direct.VerticalCellPadding,
+            EndCellPadding = styled.EndCellPadding is null ? 5.4 : table.Direct.EndCellPadding,
+            BottomCellPadding = styled.BottomCellPadding is null ? 0 : table.Direct.BottomCellPadding,
         };
         Edges(table, own, tableStyles.Borders(tableProperties?.GetFirstChild<W.TableBorders>()), context);
         Closings(table, closings, context);
@@ -457,8 +476,8 @@ public sealed class DocxBlockReader(IDirectFormatting formatting, DocxParagraphC
         if (margins.Count > 0)
         {
             var padded = appearance.Style(context.Document.Styles, table);
-            var side = padded.CellPadding ?? 5.4;
-            foreach (var (cell, margin) in margins) cell.Padding = geometry.Padding(margin, side, padded.VerticalCellPadding ?? side);
+            var shared = padded.DefaultCellPadding(5.4);
+            foreach (var (cell, margin) in margins) cell.Padding = geometry.Padding(margin, shared);
         }
         return table;
     }

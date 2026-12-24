@@ -140,7 +140,7 @@ internal sealed class XlsxTableWriter(XlsxAutoFilterCodec filters, XlsxFormulaSy
             table.AppendChild(filters.Build(range.RangeWithoutTotals, sheet.AutoFilter.Filters, context.Conditionals, new XlsxFilterSource(context.Workbook, sheet, range.HasHeader)));
         else if (range.HasHeader && _rangeFilters.TableColumns(range) is { } stored && (range.ShowsFilterButtons || stored.Count > 0))
             table.AppendChild(filters.Build(range.RangeWithoutTotals, stored, context.Conditionals, new XlsxFilterSource(context.Workbook, sheet, range.HasHeader)));
-        if (_sorts.Build(range.RangeWithoutTotals, range.HasHeader, planned.CarriesSheetFilter ? sheet.AutoFilter.Sort : range.Sort) is { } sort)
+        if (_sorts.Build(range.RangeWithoutTotals, range.HasHeader, planned.CarriesSheetFilter ? sheet.AutoFilter.Sort : range.Sort, context.Conditionals) is { } sort)
             table.AppendChild(sort);
 
         var columns = new TableColumns { Count = (uint)planned.Columns.Count };

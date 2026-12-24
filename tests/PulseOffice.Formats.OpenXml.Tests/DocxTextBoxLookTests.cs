@@ -42,14 +42,21 @@ public sealed class DocxTextBoxLookTests
         });
     }
 
-    [Theory]
-    [InlineData(1e9, 1584)]
-    [InlineData(-3, 0)]
-    public void An_out_of_range_border_width_is_written_as_a_valid_outline(double width, double expected)
+    [Fact]
+    public void An_out_of_range_border_width_is_written_as_a_valid_outline()
     {
-        var outline = new DocxTextBoxLook(new XlsxShapeStyleMapper()).Write(new FrameProperties { BorderWidth = width })
+        var outline = new DocxTextBoxLook(new XlsxShapeStyleMapper()).Write(new FrameProperties { BorderWidth = 1e9 })
             .OfType<DocumentFormat.OpenXml.Drawing.Outline>().Single();
 
-        Assert.Equal(expected * 12700, outline.Width!.Value);
+        Assert.Equal(1584 * 12700, outline.Width!.Value);
+    }
+
+    [Fact]
+    public void A_negative_border_width_is_written_as_no_outline()
+    {
+        var outline = new DocxTextBoxLook(new XlsxShapeStyleMapper()).Write(new FrameProperties { BorderWidth = -3 })
+            .OfType<DocumentFormat.OpenXml.Drawing.Outline>().Single();
+
+        Assert.NotNull(outline.GetFirstChild<DocumentFormat.OpenXml.Drawing.NoFill>());
     }
 }

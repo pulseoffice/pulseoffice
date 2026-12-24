@@ -110,7 +110,10 @@ internal static class DeckDesignComposition
             provider.GetRequiredService<IIconCatalog>(),
             provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
             provider.GetRequiredService<PulseOffice.UI.Controls.Galleries.IGalleryNavigator>(),
-            provider.GetService<IFileDialogService>()));
+            provider.GetService<IFileDialogService>(),
+            provider.GetRequiredService<PulseOffice.Presentations.UI.Motion.ISoundFileImport>()));
+        services.AddSingleton<PulseOffice.Presentations.ISoundImport>(_ => new PulseOffice.Presentations.SoundImport(new PulseOffice.Presentations.SoundTypes()));
+        services.AddSingleton<PulseOffice.Presentations.UI.Motion.ISoundFileImport, PulseOffice.Presentations.UI.Motion.SoundFileImport>();
         services.AddSingleton(provider => new PulseOffice.Presentations.UI.Motion.AnimationPaneServices(
             provider.GetRequiredService<PulseOffice.Presentations.IAnimationPresetRegistry>(),
             provider.GetRequiredService<PulseOffice.Presentations.IAnimationTimeline>(),
@@ -126,7 +129,8 @@ internal static class DeckDesignComposition
             provider.GetRequiredService<PulseOffice.Presentations.ITextIterationReveal>(),
             provider.GetService<IFileDialogService>(),
             provider.GetRequiredService<PulseOffice.Presentations.IAnimationParagraphGrouping>(),
-            provider.GetRequiredService<PulseOffice.Presentations.UI.IMediaLengths>()));
+            provider.GetRequiredService<PulseOffice.Presentations.UI.IMediaLengths>(),
+            provider.GetRequiredService<PulseOffice.Presentations.UI.Motion.ISoundFileImport>()));
         services.AddSingleton<PulseOffice.Presentations.IAnimationParagraphGrouping, PulseOffice.Presentations.AnimationParagraphGrouping>();
         services.AddSingleton<PulseOffice.Presentations.IAnimationSubtypeTable, PulseOffice.Presentations.AnimationSubtypeTable>();
         services.AddSingleton<PulseOffice.Presentations.ITextIterationReveal, PulseOffice.Presentations.TextIterationReveal>();
@@ -189,6 +193,8 @@ internal static class DeckDesignComposition
         services.AddSingleton<PulseOffice.UI.Controls.Ribbon.IRibbonThumbnailPainter, PulseOffice.Presentations.UI.Motion.AnimationRibbonThumbnailPainter>();
         services.AddSingleton<PulseOffice.Presentations.IAnimationScheduler, PulseOffice.Presentations.AnimationScheduler>();
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckPaneSizes, PulseOffice.Presentations.UI.RememberedDeckPaneSizes>();
+        services.AddSingleton<PulseOffice.Presentations.IAnimationPainting, PulseOffice.Presentations.AnimationPainting>();
+        services.AddSingleton<PulseOffice.Presentations.IMotionPaths>(_ => new PulseOffice.Presentations.MotionPaths());
         services.AddSingleton<PulseOffice.Presentations.UI.DeckDocumentFactory>();
         services.AddSingleton<PulseOffice.Presentations.UI.IDeckDocumentFactory>(
             provider => provider.GetRequiredService<PulseOffice.Presentations.UI.DeckDocumentFactory>());

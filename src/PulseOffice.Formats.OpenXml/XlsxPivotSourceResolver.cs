@@ -4,7 +4,10 @@ using PulseOffice.Sheets.Addressing;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal sealed record XlsxPivotSource(string Sheet, CellRange Range);
+internal sealed record XlsxPivotSource(string Sheet, CellRange Range)
+{
+    public string? Table { get; init; }
+}
 
 internal sealed class XlsxPivotSourceResolver
 {
@@ -21,7 +24,7 @@ internal sealed class XlsxPivotSourceResolver
             foreach (var table in part.TableDefinitionParts.Select(table => table.Table).OfType<Table>())
                 if (table.Reference?.Value is { } reference && CellRange.TryParseA1(reference, out var range))
                     foreach (var name in new[] { table.DisplayName?.Value, table.Name?.Value }.OfType<string>())
-                        _named.TryAdd(name, new XlsxPivotSource(sheetName, range));
+                        _named.TryAdd(name, new XlsxPivotSource(sheetName, WithoutTotals(table, range)) { Table = table.DisplayName?.Value ?? table.Name?.Value });
         }
 
         foreach (var defined in workbookPart.Workbook?.DefinedNames?.Elements<DefinedName>() ?? [])
@@ -43,6 +46,11 @@ internal sealed class XlsxPivotSourceResolver
             return new XlsxPivotSource(source.Sheet?.Value ?? pivotSheet, range);
         return source.Name?.Value is { } name && _named.TryGetValue(name, out var named) ? named : null;
     }
+
+    private CellRange WithoutTotals(Table table, CellRange range) =>
+        table.TotalsRowCount?.Value is > 0 and var totals && range.RowCount > totals
+            ? new CellRange(range.Start, new CellAddress(range.End.Row - (int)totals, range.End.Column))
+            : range;
 
     private XlsxPivotSource? Area(string? text)
     {

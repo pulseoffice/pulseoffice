@@ -83,8 +83,10 @@ internal static class FontComposition
             [
                 provider.GetRequiredService<PulseOffice.Typography.Sources.DocumentFontSource>(),
                 provider.GetRequiredService<PulseOffice.Typography.Sources.SystemFontSource>(),
-                Cached(provider.GetRequiredService<PulseOffice.Typography.Sources.GoogleFontsSource>()),
-                Cached(provider.GetRequiredService<PulseOffice.Typography.Sources.FontsourceSource>()),
+                Cached(new PulseOffice.Typography.Sources.DeferredFontSource(PulseOffice.Typography.Sources.GoogleFontsSource.SourceId, PulseOffice.Typography.Catalog.FontOrigin.Online,
+                    () => provider.GetRequiredService<PulseOffice.Typography.Sources.GoogleFontsSource>())),
+                Cached(new PulseOffice.Typography.Sources.DeferredFontSource(PulseOffice.Typography.Sources.FontsourceSource.SourceId, PulseOffice.Typography.Catalog.FontOrigin.Online,
+                    () => provider.GetRequiredService<PulseOffice.Typography.Sources.FontsourceSource>())),
             ]);
         });
         services.AddSingleton<IWorkbookFontNames, WorkbookFontNames>();

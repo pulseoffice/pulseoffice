@@ -354,6 +354,7 @@ Functions: every one of the 432 appears in the `functions` category (GETPIVOTDAT
 | `ledger.data.statistics` | — | — | — | — | not file-based | dialog or action |
 | `ledger.data.textToColumns` | — | — | — | — | not file-based | dialog or action |
 | `ledger.database.rename` | — | — | — | — | not file-based | action |
+| `ledger.database.resize` | — | — | — | — | not file-based | dialog or action |
 | `ledger.database.select` | — | — | — | — | not file-based | action |
 | `ledger.draw.editPoints` | — | — | — | — | not file-based | editing aid |
 | `ledger.draw.helplines` | — | — | — | — | not file-based | editing aid |

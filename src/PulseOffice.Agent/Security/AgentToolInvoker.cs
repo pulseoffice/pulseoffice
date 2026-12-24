@@ -43,6 +43,7 @@ public sealed class AgentToolInvoker(
         var parsed = new AgentArguments(arguments);
         try
         {
+            RefuseUnknownArguments(tool, arguments);
             if (await tool.ConfirmationAsync(parsed, ct).ConfigureAwait(true) is { } need)
                 return await WithdrawableAsync(tool, parsed, need, arguments, client, ct).ConfigureAwait(true);
             return await RunAsync(tool, parsed, arguments, client, ct).ConfigureAwait(true);
@@ -67,6 +68,18 @@ public sealed class AgentToolInvoker(
             Record(client, tool, AgentOperationOutcome.Failed, ex.GetType().Name);
             return AgentToolResult.Failure($"The tool '{tool.Name}' failed: {ex.Message}");
         }
+    }
+
+    private static void RefuseUnknownArguments(AgentTool tool, JsonObject arguments)
+    {
+        var schema = tool.InputSchema();
+        if (schema["additionalProperties"] is not JsonValue closed || !closed.TryGetValue<bool>(out var allowed) || allowed) return;
+        var known = schema["properties"] as JsonObject;
+        var unknown = arguments.Select(pair => pair.Key).Where(name => known is null || !known.ContainsKey(name)).ToList();
+        if (unknown.Count == 0) return;
+        var expected = known is null || known.Count == 0 ? "none" : string.Join(", ", known.Select(pair => pair.Key));
+        throw new AgentArgumentException(
+            $"The tool '{tool.Name}' has no argument {string.Join(", ", unknown.Select(name => $"'{name}'"))}. Its arguments are: {expected}.");
     }
 
     private readonly Lock _queue = new();

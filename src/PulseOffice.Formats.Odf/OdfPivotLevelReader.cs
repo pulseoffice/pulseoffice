@@ -1,18 +1,22 @@
 using System.Globalization;
 using System.Xml.Linq;
 using PulseOffice.Sheets.Pivot;
+using PulseOffice.Sheets;
 using static PulseOffice.Formats.Packaging.OdfPackage;
 
 namespace PulseOffice.Formats.Odf;
 
-internal sealed record OdfPivotGrouping(DateGrouping DateGrouping, bool DatePartOnly, double? NumericGroupInterval, IReadOnlyList<PivotItemGroup> ManualGroups);
+internal sealed record OdfPivotGrouping(DateGrouping DateGrouping, bool DatePartOnly, double? NumericGroupInterval, IReadOnlyList<PivotItemGroup> ManualGroups)
+{
+    public PivotGroupBounds? Bounds { get; init; }
+}
 
-internal sealed class OdfPivotLevelReader(XElement table, IReadOnlyList<string> headers, XNamespace extension)
+internal sealed class OdfPivotLevelReader(XElement table, IReadOnlyList<string> headers, XNamespace extension, CalculationSettings calendar)
 {
     private readonly TokenMap<DateGrouping> _dateParts = CreateDateParts();
 
     private readonly Dictionary<string, XElement> _fields = table.Elements(Namespaces.Table + "data-pilot-field")
-        .Where(field => field.Attribute(Namespaces.Table + "orientation")?.Value != "data" && field.Attribute(Namespaces.Table + "source-field-name") is not null)
+        .Where(field => field.Attribute(Namespaces.Table + "orientation")?.Value != "data" && field.Attribute(Namespaces.Table + "is-data-layout-field")?.Value != "true" && field.Attribute(Namespaces.Table + "source-field-name") is not null)
         .GroupBy(field => field.Attribute(Namespaces.Table + "source-field-name")!.Value, StringComparer.Ordinal)
         .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
 
@@ -35,11 +39,21 @@ internal sealed class OdfPivotLevelReader(XElement table, IReadOnlyList<string> 
     {
         if (GroupsOf(field) is not { } groups) return null;
         var dates = _dateParts.Value(groups.Attribute(Namespaces.Table + "grouped-by")?.Value);
-        if (dates != DateGrouping.None) return new OdfPivotGrouping(dates, PartOnly(groups), null, []);
+        if (dates != DateGrouping.None)
+            return new OdfPivotGrouping(dates, PartOnly(groups), null, []) { Bounds = Bounds(DateBound(groups, "date-start"), DateBound(groups, "date-end")) };
         var name = field.Attribute(Namespaces.Table + "source-field-name")!.Value;
         if (groups.Elements(Namespaces.Table + "data-pilot-group").Any()) return new OdfPivotGrouping(DateGrouping.None, false, null, Flattened(name, _fields.Count));
-        return new OdfPivotGrouping(DateGrouping.None, false, Interval(groups), []);
+        return new OdfPivotGrouping(DateGrouping.None, false, Interval(groups), []) { Bounds = Bounds(NumberBound(groups, "start"), NumberBound(groups, "end")) };
     }
+
+    private PivotGroupBounds? Bounds(double? start, double? end) => start is null && end is null ? null : new PivotGroupBounds(start, end);
+
+    private double? NumberBound(XElement groups, string name) =>
+        double.TryParse(groups.Attribute(Namespaces.Table + name)?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value) ? value : null;
+
+    private double? DateBound(XElement groups, string name) =>
+        DateTime.TryParseExact(groups.Attribute(Namespaces.Table + name)?.Value, ["yyyy-MM-dd", "yyyy-MM-ddTHH:mm:ss"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+            ? calendar.SerialOf(date) : null;
 
     public IReadOnlyList<PivotDateRange> DateRanges() =>
         [.. table.Elements(extension + "date-range")

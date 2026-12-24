@@ -13,7 +13,7 @@ public enum ScriptCapability
 public sealed class ScriptPermissionException(ScriptCapability capability)
     : UnauthorizedAccessException($"The macro is not allowed this operation ({capability}): macros run in a sandbox."), IScriptRefusal
 {
-    public ScriptMessage Refusal { get; } = new($"The macro is not allowed this operation ({capability}): macros run in a sandbox.", ScriptRefusals.SandboxKey);
+    public ScriptMessage Refusal { get; } = ScriptRefusals.Sandbox(capability);
 
     public ScriptCapability Capability { get; } = capability;
 }

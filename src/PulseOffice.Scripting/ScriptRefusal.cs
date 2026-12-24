@@ -8,6 +8,7 @@ public interface IScriptRefusal
 public static class ScriptRefusals
 {
     public const string SandboxKey = "macro.refusal.sandbox";
+    public const string SandboxWriteKey = "macro.refusal.sandboxWrite";
     public const string EmptyNameKey = "macro.refusal.file.empty";
     public const string OutsideKey = "macro.refusal.file.outside";
     public const string InvalidNameKey = "macro.refusal.file.name";
@@ -19,7 +20,29 @@ public static class ScriptRefusals
     public const string ColourKey = "macro.refusal.colour";
 
     public static readonly IReadOnlyList<string> Keys =
-        [SandboxKey, EmptyNameKey, OutsideKey, InvalidNameKey, FileTypeKey, LinkKey, UnsafeKey, ReferenceKey, RangeKey, ColourKey];
+        [SandboxKey, SandboxWriteKey, EmptyNameKey, OutsideKey, InvalidNameKey, FileTypeKey, LinkKey, UnsafeKey, ReferenceKey, RangeKey, ColourKey,
+            .. Enum.GetValues<ScriptCapability>().Select(CapabilityKey)];
+
+    public static string CapabilityKey(ScriptCapability capability) =>
+        "macro.capability." + char.ToLowerInvariant(capability.ToString()[0]) + capability.ToString()[1..];
+
+    public static ScriptMessage Sandbox(ScriptCapability capability)
+    {
+        var operation = new ScriptMessage(CapabilityFallback(capability), CapabilityKey(capability));
+        return capability is ScriptCapability.FileSystemWrite or ScriptCapability.MacroFolderWrite
+            ? new ScriptMessage($"The macro is not allowed to {operation.Fallback}, because macros run in a sandbox: in the macro editor, “File writing” lets this macro write text files into the macro folder.", SandboxWriteKey, operation)
+            : new ScriptMessage($"The macro is not allowed to {operation.Fallback}, because macros run in a sandbox.", SandboxKey, operation);
+    }
+
+    private static string CapabilityFallback(ScriptCapability capability) => capability switch
+    {
+        ScriptCapability.FileSystemRead => "read files",
+        ScriptCapability.FileSystemWrite => "write files",
+        ScriptCapability.MacroFolderWrite => "write files into the macro folder",
+        ScriptCapability.Network => "use the network",
+        ScriptCapability.LaunchProcesses => "start programs",
+        _ => "connect to databases",
+    };
 
     public static ScriptMessage? In(Exception? failure)
     {

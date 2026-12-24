@@ -23,7 +23,8 @@ public sealed class TableMeasure(IParagraphEntries entries, IBlockTree tree, ITa
     public IReadOnlyList<double> Widths(TextDocument document, TableBlock table, TableMeasureKind kind)
     {
         var style = appearance.Style(document.Styles, table);
-        var inset = 2 * (style.CellPadding ?? options.TableCellPadding) + (style.BorderWidth ?? 0);
+        var padding = style.DefaultCellPadding(options.TableCellPadding);
+        var inset = padding.Left + padding.Right + (style.BorderWidth ?? 0);
         var widths = table.Columns.Select(column => column.ToPoints()).ToList();
         var wanted = new double?[widths.Count];
         var spanning = new List<(int Column, int Span, double Natural)>();

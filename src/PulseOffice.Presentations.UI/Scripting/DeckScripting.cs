@@ -32,7 +32,8 @@ public sealed partial class DeckFacade(IScriptDispatcher dispatcher, IActiveDeck
     PulseOffice.Exchange.Description.IRangeLinkDescriber rangeLinkText,
     ISlideSections sections,
     IAnimationParagraphGrouping grouping,
-    IDeckElementDescription elements) : ScriptFacade(dispatcher)
+    IDeckElementDescription elements,
+    IDeckOverviewDescription overview) : ScriptFacade(dispatcher)
 {
     public string Name => Read(() => Target()?.Deck.FileName ?? string.Empty);
 
@@ -134,7 +135,7 @@ public sealed partial class DeckFacade(IScriptDispatcher dispatcher, IActiveDeck
         return index >= 0 && index < count
             ? target.Deck.Slides[index]
             : throw new ArgumentOutOfRangeException("slide",
-                $"There is no slide {Number(number)}: the presentation has {count} slides, numbered from 1.");
+                $"There is no slide {Number(number)}: the presentation has {count} {(count == 1 ? "slide" : "slides")}, numbered from 1.");
     }
 
     private string Number(double value) => arguments.Number(value);
@@ -194,6 +195,7 @@ public sealed class DeckScriptApi : IScriptApiSection
             new("Masters", "string", "Masters()", [], Reads: true),
             new("Sections", "string", "Sections()", [], Reads: true),
             new("ShowSettings", "string", "ShowSettings()", [], Reads: true),
+            new("Sounds", "string", "Sounds()", [], Reads: true),
             new("MoveSlide", "boolean", "MoveSlide(slide, to)", ["slide:slideNumber", "to:slideNumber"]),
             new("DuplicateSlide", "number", "DuplicateSlide(slide)", ["slide:slideNumber"]),
             new("SetLayout", "boolean", "SetLayout(slide, layout)", ["slide:slideNumber", "layout:slideLayout"]),
@@ -210,6 +212,11 @@ public sealed class DeckScriptApi : IScriptApiSection
             new("AddAnimation", "number", "AddAnimation(slide, shape, category, preset, trigger, delayMs, durationMs)", ["slide:slideNumber", "shape:shapeNumber", "category:animationCategory", "preset:animationPreset", "trigger:animationTrigger", "delayMs:milliseconds", "durationMs:milliseconds"]),
             new("SetAnimationTrigger", "boolean", "SetAnimationTrigger(slide, animation, shape)", ["slide:slideNumber", "animation:animationNumber", "shape:triggerShapeNumber"]),
             new("GroupAnimationText", "boolean", "GroupAnimationText(slide, animation, level)", ["slide:slideNumber", "animation:animationNumber", "level:textGroupLevel"]),
+            new("SetAnimationTiming", "boolean", "SetAnimationTiming(slide, animation, delayMs, durationMs, repeat, repeatUntil, rewind)", ["slide:slideNumber", "animation:animationNumber", "delayMs:milliseconds", "durationMs:milliseconds", "repeat:animationRepeat", "repeatUntil:animationRepeatEnd", "rewind:flag"]),
+            new("SetAnimationOptions", "boolean", "SetAnimationOptions(slide, animation, subtype, textBy, sound)", ["slide:slideNumber", "animation:animationNumber", "subtype:animationSubtype", "textBy:textIteration", "sound:deckSound"]),
+            new("SetMotionPath", "boolean", "SetMotionPath(slide, animation, path)", ["slide:slideNumber", "animation:animationNumber", "path:motionPathData"]),
+            new("MoveAnimation", "boolean", "MoveAnimation(slide, animation, to)", ["slide:slideNumber", "animation:animationNumber", "to:animationNumber"]),
+            new("SetTransitionSound", "boolean", "SetTransitionSound(slide, sound, loop, stopPrevious)", ["slide:slideNumber", "sound:deckSound", "loop:flag", "stopPrevious:flag"]),
             new("SetMediaStart", "boolean", "SetMediaStart(slide, shape, start, delayMs)", ["slide:slideNumber", "shape:shapeNumber", "start:mediaStart", "delayMs:milliseconds"]),
             new("SetMediaPlayback", "boolean", "SetMediaPlayback(slide, shape, loop, stopAfterSlides, hideWhenStopped, rewind, fullScreen)", ["slide:slideNumber", "shape:shapeNumber", "loop:flag", "stopAfterSlides:slideSpan", "hideWhenStopped:flag", "rewind:flag", "fullScreen:flag"]),
             new("RemoveAnimation", "boolean", "RemoveAnimation(slide, animation)", ["slide:slideNumber", "animation:animationNumber"]),

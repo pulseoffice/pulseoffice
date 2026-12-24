@@ -29,13 +29,13 @@ public sealed class DocxCellGeometry
         _ => null,
     };
 
-    public CellPadding? Padding(W.TableCellMargin? margins, double left, double vertical)
+    public CellPadding? Padding(W.TableCellMargin? margins, CellPadding table)
     {
         if (margins is null) return null;
-        var top = Points(margins.TopMargin?.Width?.Value) ?? vertical;
-        var bottom = Points(margins.BottomMargin?.Width?.Value) ?? vertical;
-        var start = Points(margins.LeftMargin?.Width?.Value) ?? Points(margins.StartMargin?.Width?.Value) ?? left;
-        var end = Points(margins.RightMargin?.Width?.Value) ?? Points(margins.EndMargin?.Width?.Value) ?? left;
+        var top = Points(margins.TopMargin?.Width?.Value) ?? table.Top;
+        var bottom = Points(margins.BottomMargin?.Width?.Value) ?? table.Bottom;
+        var start = Points(margins.LeftMargin?.Width?.Value) ?? Points(margins.StartMargin?.Width?.Value) ?? table.Left;
+        var end = Points(margins.RightMargin?.Width?.Value) ?? Points(margins.EndMargin?.Width?.Value) ?? table.Right;
         return new CellPadding(top, bottom, start, end);
     }
 

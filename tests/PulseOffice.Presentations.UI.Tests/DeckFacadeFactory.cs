@@ -52,6 +52,7 @@ internal sealed class DeckFacadeFactory
             new PulseOffice.Exchange.Description.RangeLinkDescriber(),
             new SlideSections(),
             new AnimationParagraphGrouping(),
-            new DeckElementDescription(describer, new MediaStarts()));
+            new DeckElementDescription(describer, new MediaStarts()),
+            new DeckOverviewDescription(describer));
     }
 }

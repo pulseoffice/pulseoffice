@@ -106,7 +106,7 @@ public sealed class FolioMacroTests
         doc.AppendParagraph("primo");
 
         Assert.Equal("primo", doc.Paragraph(1));
-        Assert.Contains("1 paragraphs", Assert.Throws<ArgumentOutOfRangeException>(() => doc.Paragraph(0)).Message);
+        Assert.Contains("the document has 1 paragraph,", Assert.Throws<ArgumentOutOfRangeException>(() => doc.Paragraph(0)).Message);
         Assert.Throws<ArgumentOutOfRangeException>(() => doc.Style(9));
         Assert.Throws<ArgumentOutOfRangeException>(() => doc.Cell(1, 1, 1));
         return Task.CompletedTask;

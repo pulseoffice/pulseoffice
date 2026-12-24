@@ -229,6 +229,17 @@ public sealed record TableProperties
 
     public double? VerticalCellPadding { get; init; }
 
+    public double? EndCellPadding { get; init; }
+
+    public double? BottomCellPadding { get; init; }
+
+    public Blocks.CellPadding DefaultCellPadding(double fallback)
+    {
+        var start = CellPadding ?? fallback;
+        var top = VerticalCellPadding ?? CellPadding ?? fallback;
+        return new Blocks.CellPadding(top, BottomCellPadding ?? top, start, EndCellPadding ?? start);
+    }
+
     public uint? HeaderColor { get; init; }
 
     public bool? InnerLines { get; init; }
@@ -310,6 +321,8 @@ public sealed record TableProperties
         FirstBandAxes = FirstBandBackground is null ? FirstBandAxes ?? under.FirstBandAxes : FirstBandAxes,
         CellPadding = CellPadding ?? under.CellPadding,
         VerticalCellPadding = VerticalCellPadding ?? under.VerticalCellPadding,
+        EndCellPadding = EndCellPadding ?? under.EndCellPadding,
+        BottomCellPadding = BottomCellPadding ?? under.BottomCellPadding,
     };
 }
 

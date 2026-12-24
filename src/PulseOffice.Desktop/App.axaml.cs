@@ -87,7 +87,7 @@ public partial class App : Application
             progress.Enter(StartupStep.FirstFrame);
             await Launch.YieldAsync();
             desktop.MainWindow = window;
-            WatchFirstFrame(window, progress);
+            WatchFirstFrame(window, progress, startup);
             if (Launch.Stepped) window.Show();
         }
         catch (Exception ex)
@@ -104,13 +104,14 @@ public partial class App : Application
         progress.Abandon();
     }
 
-    private void WatchFirstFrame(Avalonia.Controls.Window window, IStartupProgress progress)
+    private void WatchFirstFrame(Avalonia.Controls.Window window, IStartupProgress progress, ShellStartup startup)
     {
         window.Opened += (_, _) => window.RequestAnimationFrame(_ => window.RequestAnimationFrame(_ =>
         {
             progress.Finish();
             var loaded = AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetName().Name).Order(StringComparer.Ordinal).ToList();
             StartupLogger.LogInformation("Assemblies loaded at the first frame: {Count}: {Names}", loaded.Count, string.Join(", ", loaded));
+            startup.StartAfterFirstFrame();
             window.Activate();
         }));
     }

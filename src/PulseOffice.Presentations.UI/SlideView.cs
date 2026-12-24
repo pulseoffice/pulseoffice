@@ -430,6 +430,28 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
         return null;
     }
 
+    public SlideElement? ShownElementAt(Point point)
+    {
+        if (PlaybackVisual is not { } visuals) return ElementAt(point);
+        if (Slide is null || _scale <= 0) return null;
+
+        foreach (var element in Slide.InZOrder().Where(element => !element.Hidden).Reverse())
+        {
+            var visual = visuals(element.Id);
+            if (visual.Opacity <= 0.001) continue;
+            var bounds = BoundsOf(element);
+            var probe = point;
+            if (visual.Moves)
+            {
+                if (!new ElementPlacement(bounds, _scale, _target.Size).Animated(visual).TryInvert(out var back)) continue;
+                probe = back.Transform(point);
+            }
+            if (bounds.Contains(probe) && StrokeHit(element, bounds, probe)) return element;
+        }
+
+        return null;
+    }
+
     private bool StrokeHit(SlideElement element, Rect bounds, Point point) =>
         element is not ObjectElement { Content: var content }
         || _strokes.Hits(content, new StrokeFrame(bounds.X, bounds.Y, bounds.Width, bounds.Height), point.X, point.Y, new StrokeHolder(false, false, element.RotationDegrees));
@@ -495,9 +517,9 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
         if (BeginPointEdit(point, e)) return;
         if (PressGlue(point, e)) return;
 
-        if (_motionPaths.EndAt(DrawnMotionPaths(), point) is { } path)
+        if (_motionPaths.GripAt(DrawnMotionPaths(), point) is { } motionGrip)
         {
-            _gesture = new MotionPathGesture(this, path);
+            _gesture = new MotionPathGesture(this, motionGrip);
             e.Pointer.Capture(this);
             e.Handled = true;
             return;
@@ -1268,26 +1290,26 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
 
     private sealed class MotionPathGesture : CanvasGesture
     {
-        private readonly DrawnMotionPath _original;
+        private readonly MotionPathGrip _grip;
 
-        public MotionPathGesture(SlideView view, DrawnMotionPath original) : base(view)
+        public MotionPathGesture(SlideView view, MotionPathGrip grip) : base(view)
         {
-            _original = original;
-            Drawn = original;
+            _grip = grip;
+            Drawn = grip.Path;
         }
 
         public DrawnMotionPath Drawn { get; private set; }
 
         public override void Move(Point point, KeyModifiers modifiers)
         {
-            Drawn = Drawn with { Points = [Drawn.Points[0], point] };
+            Drawn = View._motionPaths.Dragged(_grip, point);
             View.InvalidateVisual();
         }
 
         public override void Release()
         {
-            if (Drawn.Points.Count == 2 && !ReferenceEquals(Drawn, _original))
-                View.MotionPathMoved?.Invoke(View, (_original.Effect, View._motionPaths.Moved(_original, Drawn.Points[1], View._target)));
+            if (!ReferenceEquals(Drawn, _grip.Path))
+                View.MotionPathMoved?.Invoke(View, (_grip.Path.Effect, View._motionPaths.PathOf(Drawn)));
         }
     }
 

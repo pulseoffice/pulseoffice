@@ -39,6 +39,8 @@ public interface IStyleResolver
 
     FrameProperties ResolveFrameStyle(StyleSheet sheet, string? name);
 
+    FrameProperties ResolveFrame(StyleSheet sheet, Objects.AnchoredObject item);
+
     TableProperties ResolveTableStyle(StyleSheet sheet, string? name);
 
     TextParagraph EffectiveParagraph(StyleSheet sheet, TextParagraph paragraph);
@@ -76,6 +78,12 @@ public sealed class StyleResolver(IStyleChain chain, IDirectFormatting direct) :
 
     public FrameProperties ResolveFrameStyle(StyleSheet sheet, string? name) =>
         chain.RootFirst(sheet.Frame, name).Aggregate(FrameProperties.None, (under, style) => style.Frame.Over(under));
+
+    public FrameProperties ResolveFrame(StyleSheet sheet, Objects.AnchoredObject item)
+    {
+        var frame = ResolveFrameStyle(sheet, item.StyleName);
+        return item.Content is Objects.TextBoxContent { Look: { } look } ? look.Over(frame) : frame;
+    }
 
     public TableProperties ResolveTableStyle(StyleSheet sheet, string? name) =>
         chain.RootFirst(sheet.Table, name).Aggregate(TableProperties.None, (under, style) => style.Table.Over(under));

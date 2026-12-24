@@ -405,6 +405,7 @@ public static class PulseRibbonLayout
         ("ledger.pivot.edit", "pivot/pivot"),
         ("ledger.database.define", "insert/tables"),
         ("ledger.database.rename", "table/table"),
+        ("ledger.database.resize", "table/table"),
         ("ledger.data.form", "insert/tables"),
 
         ("ledger.chart.gallery", "insert/charts"),
@@ -663,11 +664,14 @@ public static class PulseRibbonLayout
 
         ("shell.tools.recordMacro@Sheets", "tools/macros"),
         ("ledger.macro.editor", "tools/macros"),
+        ("ledger.macro.run", "tools/macros"),
         ("ledger.sheet.events", "tools/macros"),
         ("shell.tools.recordMacro@Documents", "tools/macros"),
         ("folio.macro.editor", "tools/macros"),
+        ("folio.macro.run", "tools/macros"),
         ("shell.tools.recordMacro@Presentations", "tools/macros"),
         ("deck.macro.editor", "tools/macros"),
+        ("deck.macro.run", "tools/macros"),
 
         ("ledger.form.tabOrder", "tools/forms"),
         ("shell.form.automaticFocus@Sheets", "tools/forms"),

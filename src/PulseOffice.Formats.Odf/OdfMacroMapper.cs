@@ -13,6 +13,7 @@ public sealed class OdfMacroMapper
     private const string Folder = "Scripts/pulseoffice/";
     private const string PythonFolder = "Scripts/python/";
     private static readonly XNamespace Signed = "urn:pulseoffice:macro-signature";
+    private readonly MacroSignatureXml _signatures = new();
 
     public IReadOnlyList<(string Path, string MediaType)> Write(OdfPackage package, IMacroLibrary macros, MacroSignature? signature = null)
     {
@@ -105,48 +106,9 @@ public sealed class OdfMacroMapper
             : Diagnostic.Warning("ODF041", "The document contains Basic macros: PulseOffice does not run Basic and discards them, together with their signature, so formulas and events calling Basic do nothing or return an error.");
     }
 
-    private XElement SignatureElement(MacroSignature signature) =>
-        new(Signed + "signature",
-            new XAttribute("signer", signature.Signer.Name),
-            new XAttribute("issuer", signature.Signer.Issuer),
-            new XAttribute("thumbprint", signature.Signer.Thumbprint),
-            new XAttribute("not-after", signature.Signer.NotAfter.ToString("O", CultureInfo.InvariantCulture)),
-            new XAttribute("signed-on", signature.SignedOn.ToString("O", CultureInfo.InvariantCulture)),
-            new XAttribute("value", signature.Value),
-            signature.Certificate is { } certificate ? new XAttribute("certificate", certificate) : null);
+    private XElement SignatureElement(MacroSignature signature) => _signatures.Element(Signed + "signature", signature);
 
-    private MacroSignature? SignatureFrom(XElement element)
-    {
-        if (element.Attribute("value")?.Value is not { Length: > 0 } value) return null;
-
-        var signer = new SignerIdentity(
-            element.Attribute("signer")?.Value ?? string.Empty,
-            element.Attribute("issuer")?.Value ?? string.Empty,
-            element.Attribute("thumbprint")?.Value ?? string.Empty,
-            Moment(element.Attribute("not-after")?.Value));
-
-        if (element.Attribute("certificate")?.Value is { Length: > 0 } raw)
-        {
-            try
-            {
-                using var certificate = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadCertificate(Convert.FromBase64String(raw));
-                signer = SignerIdentity.From(certificate);
-            }
-            catch (Exception ex) when (ex is FormatException or System.Security.Cryptography.CryptographicException)
-            {
-            }
-        }
-
-        return new MacroSignature(signer, Moment(element.Attribute("signed-on")?.Value), value)
-        {
-            Certificate = element.Attribute("certificate")?.Value,
-        };
-    }
-
-    private DateTimeOffset Moment(string? text) =>
-        DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var value)
-            ? value
-            : DateTimeOffset.MinValue;
+    private MacroSignature? SignatureFrom(XElement element) => _signatures.From(element);
 
     private string Extension(MacroLanguage language) =>
         language == MacroLanguage.Python ? "py" : "js";

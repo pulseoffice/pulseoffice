@@ -294,6 +294,7 @@ internal sealed class ValueDisplays
         new ShareOfColumn(),
         new ShareOfRow(),
         new ShareOfParent(),
+        new ShareOfParentRow(),
         new ShareOfParentColumn(),
         new RunningTotal(),
         new PercentRunningTotal(),
@@ -382,6 +383,17 @@ internal sealed class DisplayPass
         var sum = 0.0;
         for (var r = 0; r < Rows.Count; r++)
             if (IsItem(r) && Cells[r, Column].IsNumeric && StartsWith(Rows[r].Path, parent)) sum += Cells[r, Column].AsNumber();
+        return sum;
+    }
+
+    public double BaseParentTotal(int row)
+    {
+        var node = Rows[row];
+        if (node.Kind == PivotNodeKind.GrandTotal || node.Path.Count == 0) return Total;
+        IReadOnlyList<string> scope = [.. node.Path.Take(Math.Min(BaseLevel + 1, node.Path.Count))];
+        var sum = 0.0;
+        for (var r = 0; r < Rows.Count; r++)
+            if (IsItem(r) && Cells[r, Column].IsNumeric && StartsWith(Rows[r].Path, scope)) sum += Cells[r, Column].AsNumber();
         return sum;
     }
 
@@ -537,6 +549,11 @@ internal sealed class ShareOfRow() : ValueDisplay(ValueDisplayMode.PercentOfRow)
 }
 
 internal sealed class ShareOfParent() : ValueDisplay(ValueDisplayMode.PercentOfParent)
+{
+    public override CellValue? Show(DisplayPass pass, int row, double number) => Ratio(number, pass.BaseParentTotal(row));
+}
+
+internal sealed class ShareOfParentRow() : ValueDisplay(ValueDisplayMode.PercentOfParentRow)
 {
     public override CellValue? Show(DisplayPass pass, int row, double number) => Ratio(number, pass.ParentTotal(row));
 }

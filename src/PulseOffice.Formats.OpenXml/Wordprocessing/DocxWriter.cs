@@ -82,7 +82,7 @@ public sealed class DocxFidelityRules(DocxDrawingCodec drawings, DocxBibliograph
         new(document => document.Protection is { IsActive: true, Key: { } key } && key.ForWord is null || !document.Protection.IsActive && document.Changes.ProtectionKey is not null && document.Changes.WordProtectionKey is null,
             Diagnostic.Warning("DOCX026", "The password of document or tracked-change protection is not written to DOCX: the protection is kept, Word removes it without a password.")),
         new(document => document.Macros.All.Any(),
-            Diagnostic.Warning("DOCX004", "JavaScript and Python macros and their signature cannot be stored in DOCX, which only accepts VBA in .docm; they are kept in ODT.")),
+            Diagnostic.Info("DOCX004", "JavaScript and Python macros and their signature are kept in DOCX in a PulseOffice part: Word does not run them and may drop them when it saves the file. ODT keeps them too.")),
         new(document => document.FormSettings with { OpenInDesignMode = false } != new PulseOffice.Document.Forms.FormDocumentSettings(),
             Diagnostic.Warning("DOCX013", "Automatic focus and the data source of forms have no Word equivalent; they are dropped in DOCX and kept in ODT. Open in design mode is kept.")),
         new(document => document.Versions.Count > 0,
@@ -364,6 +364,7 @@ public sealed class DocxWriter : ITextDocumentWriter
                 _characters.Watch(package);
                 var main = package.AddMainDocumentPart();
                 var context = new DocxWriteContext(document, main);
+                new OoxmlMacroPart().Write(main, document.Macros, document.MacroSignature);
                 var numbering = main.AddNewPart<NumberingDefinitionsPart>();
                 _styles.Bind(document.Styles, context.Styles);
                 numbering.Numbering = _numbering.Write(numbering, document.Styles.List.All, document.Styles.Outline, context.Lists,

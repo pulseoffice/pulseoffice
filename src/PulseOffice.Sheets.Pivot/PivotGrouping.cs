@@ -8,6 +8,8 @@ public interface IPivotGrouping
     string KeyOf(CellValue value, PivotField field);
 
     double? OrderOf(string key, PivotField field);
+
+    int CatchAllOf(string key, PivotField field);
 }
 
 public sealed class PivotGrouping(Func<double, DateTime>? serialToDate = null) : IPivotGrouping
@@ -29,14 +31,19 @@ public sealed class PivotGrouping(Func<double, DateTime>? serialToDate = null) :
     {
 
         if (field.DateGrouping != DateGrouping.None && value.TryCoerceToNumber(out var serial) && serial is > MinimumSerial and < MaximumSerial)
-            return field.DatePartOnly
+            return field.GroupBounds?.Start is { } first && serial < first ? Below + DateKey(_serialToDate(first), DateGrouping.Days)
+                : field.GroupBounds?.End is { } last && serial > last ? Above + DateKey(_serialToDate(last), DateGrouping.Days)
+                : field.DatePartOnly
                 ? DatePartKey(_serialToDate(serial), field.DateGrouping)
                 : DateKey(_serialToDate(serial), field.DateGrouping);
 
         if (field.NumericGroupInterval is { } interval && interval > 0
             && value.TryCoerceToNumber(out var number))
         {
-            var start = _bins.StartOf(number, interval);
+            var origin = field.GroupBounds?.Start;
+            if (origin is { } low && number < low) return Below + _bins.Format(low);
+            if (field.GroupBounds?.End is { } high && number > high) return Above + _bins.Format(high);
+            var start = origin is { } from ? from + _bins.StartOf(number - from, interval) : _bins.StartOf(number, interval);
             return string.Create(CultureInfo.InvariantCulture,
                 $"{_bins.Format(start)}{BinSeparator}{_bins.Format(start + interval)}");
         }
@@ -57,6 +64,19 @@ public sealed class PivotGrouping(Func<double, DateTime>? serialToDate = null) :
                 ? start
                 : null;
     }
+
+    public int CatchAllOf(string key, PivotField field)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentNullException.ThrowIfNull(field);
+        if (field.GroupBounds is null || key.Length < 2) return 0;
+        if (field.NumericGroupInterval is null && field.DateGrouping == DateGrouping.None) return 0;
+        return key.StartsWith(Below, StringComparison.Ordinal) ? -1 : key.StartsWith(Above, StringComparison.Ordinal) ? 1 : 0;
+    }
+
+    public const string Below = "<";
+
+    public const string Above = ">";
 
     private const string BinSeparator = "-";
     private const double MinimumSerial = -657435;

@@ -1,6 +1,13 @@
 namespace PulseOffice.UI.Controls.Sorting;
 
-public sealed record SortLevel(int Column, bool Descending = false, int CustomOrder = -1, int KeyType = 0);
+public sealed record SortLevel(int Column, bool Descending = false, int CustomOrder = -1, int KeyType = 0)
+{
+    public int SortOn { get; init; }
+
+    public int Mark { get; init; }
+}
+
+public sealed record SortMarkChoice(string Label, string? ColorHex = null);
 
 public sealed record SortLevelsRequest(string TitleKey, IReadOnlyList<string> Headers, IReadOnlyList<string> Letters)
 {
@@ -19,6 +26,10 @@ public sealed record SortLevelsRequest(string TitleKey, IReadOnlyList<string> He
     public IReadOnlyList<string> CustomOrders { get; init; } = [];
 
     public IReadOnlyList<string> KeyTypes { get; init; } = [];
+
+    public IReadOnlyList<string> SortOnChoices { get; init; } = [];
+
+    public Func<int, int, IReadOnlyList<SortMarkChoice>>? Marks { get; init; }
 
     public IReadOnlyList<SortLevel> Initial { get; init; } = [];
 
@@ -125,7 +136,7 @@ public sealed class SortLevelsModel
 
     public void MoveDown() => Move(1);
 
-    public bool HasDuplicates => _levels.GroupBy(level => level.Column).Any(group => group.Count() > 1);
+    public bool HasDuplicates => _levels.GroupBy(level => (level.Column, level.SortOn, level.SortOn == 0 ? 0 : level.Mark)).Any(group => group.Count() > 1);
 
     private void Insert(SortLevel level)
     {

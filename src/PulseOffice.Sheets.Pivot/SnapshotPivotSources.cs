@@ -43,8 +43,10 @@ public sealed class SnapshotPivotSource : IPivotSource
     }
 }
 
-public sealed class SnapshotPivotSources(IPivotSources live) : IPivotSources
+public sealed class SnapshotPivotSources(IPivotSources live, IPivotSourceBinding? binding = null) : IPivotSources
 {
+    private readonly IPivotSourceBinding _binding = binding ?? new PivotSourceBinding();
+
     private const int KeptPerSheet = 4;
 
     private readonly ConditionalWeakTable<Worksheet, List<Entry>> _entries = [];
@@ -55,6 +57,7 @@ public sealed class SnapshotPivotSources(IPivotSources live) : IPivotSources
     {
         ArgumentNullException.ThrowIfNull(workbook);
         ArgumentNullException.ThrowIfNull(definition);
+        definition = _binding.Bind(workbook, definition);
 
         if (live.Open(workbook, definition) is not { } source) return null;
         if (definition.ExternalSource is { } external) return _external.GetValue(external.Cache, _ => new SnapshotPivotSource(source));

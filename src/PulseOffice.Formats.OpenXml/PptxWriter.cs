@@ -125,6 +125,7 @@ public sealed class PptxWriter : IPresentationWriter
         part.Presentation.AddNamespaceDeclaration("r", "http://schemas.openxmlformats.org/officeDocument/2006/relationships");
 
         var session = new PptxWriteSession(document, part, deck);
+        new OoxmlMacroPart().Write(part, deck.Macros, deck.MacroSignature);
         _master.Reset();
         var masters = new List<(SlideMaster Master, SlideMasterPart Part, uint Id)>();
         for (var index = 0; index < deck.Masters.Count; index++)

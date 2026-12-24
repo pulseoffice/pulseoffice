@@ -57,31 +57,15 @@ public sealed partial class DeckFacade
         });
     });
 
+    public string Sounds() => Read(() => Json(Open().Deck.Sounds.All.Select(sound => sound.Path).Order(StringComparer.Ordinal).ToList()));
+
     public string Animations(double number) => Read(() =>
     {
         var slide = Existing(number);
-        var shapes = Ordered(slide);
-        return Json(slide.Animations.Select((effect, index) => new Dictionary<string, object?>
-        {
-            ["number"] = index + 1,
-            ["id"] = effect.Id,
-            ["shape"] = shapes.FindIndex(element => element.Id == effect.TargetId) + 1,
-            ["paragraph"] = effect.Paragraph is { } paragraph ? paragraph + 1 : null,
-            ["category"] = effect.Category.ToString(),
-            ["preset"] = effect.Preset,
-            ["subtype"] = effect.Subtype,
-            ["trigger"] = effect.Trigger.ToString(),
-            ["triggerShape"] = effect.TriggerShapeId is { } trigger ? shapes.FindIndex(element => element.Id == trigger) + 1 : null,
-            ["delayMs"] = effect.DelayMs,
-            ["durationMs"] = effect.DurationMs,
-            ["repeat"] = effect.Repeat,
-            ["repeatUntil"] = effect.RepeatUntil.ToString(),
-            ["rewind"] = effect.Rewind,
-            ["motionPath"] = effect.MotionPath,
-            ["sound"] = effect.SoundPath,
-            ["nativeFormat"] = effect.CurrentNative?.Format,
-        }).ToList());
+        return Json(overview.Animations(slide, Ordered(slide)));
     });
+
+    public string Masters() => Read(() => Json(overview.Masters(Open().Deck)));
 
     public string Groups(double number) => Read(() =>
     {
@@ -112,28 +96,6 @@ public sealed partial class DeckFacade
         ["yCm"] = describer.Centimeters(comment.Y),
     }).ToList()));
 
-    public string Masters() => Read(() => Json(Open().Deck.Masters.Select(master => new Dictionary<string, object?>
-    {
-        ["id"] = master.Id,
-        ["name"] = master.Name,
-        ["theme"] = master.Theme.Name,
-        ["objects"] = master.Objects.Count,
-        ["layouts"] = master.Layouts.Select(layout => new Dictionary<string, object?>
-        {
-            ["id"] = layout.Id,
-            ["name"] = layout.Name,
-            ["kind"] = layout.Kind.ToString(),
-            ["placeholders"] = layout.Placeholders.Select(placeholder => new Dictionary<string, object?>
-            {
-                ["role"] = placeholder.Role.ToString(),
-                ["xCm"] = describer.Centimeters(placeholder.Bounds.Left),
-                ["yCm"] = describer.Centimeters(placeholder.Bounds.Top),
-                ["widthCm"] = describer.Centimeters(placeholder.Bounds.Width),
-                ["heightCm"] = describer.Centimeters(placeholder.Bounds.Height),
-            }).ToList(),
-        }).ToList(),
-    }).ToList()));
-
     public string Sections() => Read(() =>
     {
         var deck = Open().Deck;
@@ -144,41 +106,7 @@ public sealed partial class DeckFacade
         }).ToList());
     });
 
-    public string ShowSettings() => Read(() =>
-    {
-        var deck = Open().Deck;
-        var setup = deck.Setup;
-        var footer = deck.HeaderFooter;
-        return Json(new Dictionary<string, object?>
-        {
-            ["kind"] = setup.Kind.ToString(),
-            ["loop"] = setup.Loops,
-            ["fromSlide"] = setup.FromSlide,
-            ["toSlide"] = setup.ToSlide,
-            ["customShow"] = setup.CustomShowName,
-            ["advance"] = setup.Advance.ToString(),
-            ["withoutAnimation"] = setup.WithoutAnimation,
-            ["penColor"] = setup.PenColor,
-            ["firstSlideNumber"] = deck.FirstSlideNumber,
-            ["slideWidthCm"] = describer.Centimeters(deck.Size.Width),
-            ["slideHeightCm"] = describer.Centimeters(deck.Size.Height),
-            ["customShows"] = deck.CustomShows.Select(show => new Dictionary<string, object?>
-            {
-                ["name"] = show.Name,
-                ["slides"] = show.SlideIds.Select(id => deck.Slides.ToList().FindIndex(slide => slide.Id == id) + 1).ToList(),
-            }).ToList(),
-            ["headerFooter"] = new Dictionary<string, object?>
-            {
-                ["showDate"] = footer.ShowDate,
-                ["dateIsFixed"] = footer.DateIsFixed,
-                ["fixedDate"] = footer.FixedDate,
-                ["showFooter"] = footer.ShowFooter,
-                ["footerText"] = footer.FooterText,
-                ["showSlideNumber"] = footer.ShowSlideNumber,
-                ["showOnTitleSlide"] = footer.ShowOnTitleSlide,
-            },
-        });
-    });
+    public string ShowSettings() => Read(() => Json(overview.ShowSettings(Open().Deck)));
 
     public bool MoveSlide(double number, double to)
     {
@@ -386,6 +314,89 @@ public sealed partial class DeckFacade
         });
         return true;
     }
+
+    public bool SetAnimationTiming(double number, double animation, double delayMs, double durationMs, double repeat, string repeatUntil, bool rewind)
+    {
+        var delay = Milliseconds(delayMs, nameof(delayMs), AnimationEffect.LongestTimingMs);
+        var duration = Milliseconds(durationMs, nameof(durationMs), AnimationEffect.LongestTimingMs);
+        var times = Whole(repeat, nameof(repeat), MostAnimationRepeats);
+        var until = Parse<AnimationRepeatEnd>(repeatUntil, nameof(repeatUntil));
+        EditAnimation(number, animation, effect => effect with { DelayMs = delay, DurationMs = duration, Repeat = times, RepeatUntil = until, Rewind = rewind });
+        return true;
+    }
+
+    public bool SetAnimationOptions(double number, double animation, string subtype, string textBy, string sound)
+    {
+        TextIterationUnit? unit = string.IsNullOrEmpty(textBy) ? null : Parse<TextIterationUnit>(textBy, nameof(textBy));
+        EditAnimation(number, animation, effect => effect with
+        {
+            Subtype = string.IsNullOrEmpty(subtype) ? null : subtype,
+            TextBy = unit is TextIterationUnit.None ? null : unit,
+            SoundPath = Sound(sound, nameof(sound)),
+        });
+        return true;
+    }
+
+    public bool SetMotionPath(double number, double animation, string path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !path.TrimStart().StartsWith('M'))
+            throw new ArgumentException("A motion path is an SVG path in slide fractions that starts with M, such as M 0 0 L 0.25 0.1 E.", nameof(path));
+        EditAnimation(number, animation, effect => effect.Category == AnimationCategory.MotionPath
+            ? effect with { MotionPath = path.Trim() }
+            : throw new ArgumentException("The animation is not a motion path.", nameof(animation)));
+        return true;
+    }
+
+    public bool MoveAnimation(double number, double animation, double to)
+    {
+        Change(() =>
+        {
+            var target = Writable();
+            var slide = Existing(number);
+            var from = Whole(animation, nameof(animation), slide.Animations.Count) - 1;
+            var into = Whole(to, nameof(to), slide.Animations.Count) - 1;
+            var list = slide.Animations.ToList();
+            var moved = list[from];
+            list.RemoveAt(from);
+            list.Insert(into, moved);
+            target.Actions.ReplaceAnimations(slide, list);
+        });
+        return true;
+    }
+
+    public bool SetTransitionSound(double number, string sound, bool loop, bool stopPrevious)
+    {
+        Change(() =>
+        {
+            var target = Writable();
+            var slide = Existing(number);
+            var path = Sound(sound, nameof(sound));
+            target.Actions.SetTransition(slide, slide.Transition with
+            {
+                SoundPath = path,
+                LoopSoundUntilNext = path is not null && loop,
+                StopPreviousSound = path is null && stopPrevious,
+            });
+        });
+        return true;
+    }
+
+    private const int MostAnimationRepeats = 9999;
+
+    private void EditAnimation(double number, double animation, Func<AnimationEffect, AnimationEffect> change) =>
+        Change(() =>
+        {
+            var target = Writable();
+            var slide = Existing(number);
+            var index = Whole(animation, nameof(animation), slide.Animations.Count) - 1;
+            var changed = change(slide.Animations[index]);
+            target.Actions.ReplaceAnimations(slide, [.. slide.Animations.Select((effect, at) => at == index ? changed : effect)]);
+        });
+
+    private string? Sound(string sound, string name) =>
+        string.IsNullOrEmpty(sound) ? null
+            : Open().Deck.Sounds.Find(sound) is { } found ? found.Path
+            : throw new ArgumentException($"'{sound}' is not a sound of this presentation: use one listed by Sounds(), or an empty text for no sound.", name);
 
     public bool SetAnimationTrigger(double number, double animation, double shape)
     {

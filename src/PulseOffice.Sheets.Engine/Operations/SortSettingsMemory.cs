@@ -22,7 +22,7 @@ public sealed class SortSettingsMemory : ISortSettingsMemory
 
         var settings = new SortSettings
         {
-            Fields = [.. keys.Select(key => new SortField(key.ColumnOffset, key.Ascending) { CustomOrder = key.CustomOrder })],
+            Fields = [.. keys.Select(key => new SortField(key.ColumnOffset, key.Ascending) { CustomOrder = key.CustomOrder, Mark = key.Mark })],
             CaseSensitive = keys.Any(key => key.CaseSensitive),
             Natural = keys.Any(key => key.Natural),
             Orientation = orientation,

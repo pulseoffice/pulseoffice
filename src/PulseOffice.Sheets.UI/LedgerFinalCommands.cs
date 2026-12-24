@@ -57,17 +57,17 @@ public sealed class LedgerFinalCommands(
         Command("ledger.format.tableStyles", "format/styles", ct => TableStylesAsync(ct)),
         Command("ledger.format.theme", "format/styles", ct => ThemeAsync(ct)),
 
-        Command("ledger.pivot.calculatedField", "data/pivot", ct => CalculatedFieldAsync(ct)) with { EnabledWhen = _ => HasPivot, UnavailableReasonKeyWhen = _ => HasPivot ? null : "palette.unavailable.noPivot" },
+        Command("ledger.pivot.calculatedField", "data/pivot", ct => CalculatedFieldAsync(ct)) with { EnabledWhen = _ => PivotUnderCursor() is not null, UnavailableReasonKeyWhen = _ => NoPivotUnderCursorReason() },
         Command("ledger.pivot.delete", "data/pivot", _ =>
         {
             DeletePivot();
             return Task.CompletedTask;
-        }) with { Irreversible = true, EnabledWhen = _ => HasPivot, UnavailableReasonKeyWhen = _ => HasPivot ? null : "palette.unavailable.noPivot" },
+        }) with { Irreversible = true, EnabledWhen = _ => PivotUnderCursor() is not null, UnavailableReasonKeyWhen = _ => NoPivotUnderCursorReason() },
         Command("ledger.pivot.chart", "data/pivot", _ =>
         {
             InsertPivotChart();
             return Task.CompletedTask;
-        }) with { EnabledWhen = _ => HasPivot, UnavailableReasonKeyWhen = _ => HasPivot ? null : "palette.unavailable.noPivot" },
+        }) with { EnabledWhen = _ => PivotUnderCursor() is not null, UnavailableReasonKeyWhen = _ => NoPivotUnderCursorReason() },
 
         Command("ledger.object.enterGroup", "format/arrange", _ =>
         {
@@ -320,18 +320,13 @@ public sealed class LedgerFinalCommands(
     private async Task CalculatedFieldAsync(CancellationToken ct)
     {
         if (Context.Workbook is not { } workbook) return;
-        if (workbook.Pivots.Count == 0)
+        if (PivotUnderCursor() is not { } definition)
         {
-            status.Report(texts["pivot.none"], NotificationSeverity.Warning);
+            status.Report(texts["pivot.edit.notUnderCursor"], NotificationSeverity.Warning);
             return;
         }
 
-        var current = CurrentPivot(workbook);
-        var definition = workbook.Pivots[Math.Max(current, 0)];
-
         var fields = new List<FormField>();
-        if (workbook.Pivots.Count > 1)
-            fields.Add(new ChoiceField("pivot", texts["pivot.calculated.pivot"], [.. workbook.Pivots.Select(pivot => pivot.Name)], Math.Max(current, 0)));
 
         if (_pivotSources.Open(workbook, definition) is not { } source)
         {
@@ -352,13 +347,6 @@ public sealed class LedgerFinalCommands(
             .ConfigureAwait(true);
 
         if (values is null) return;
-
-        if (values.TryGetValue("pivot", out var chosen))
-        {
-            definition = workbook.Pivots[(int)Convert.ToInt64(chosen, System.Globalization.CultureInfo.InvariantCulture)];
-            if (_pivotSources.Open(workbook, definition) is not { } other) return;
-            headers = other.Headers;
-        }
 
         var name = (values["name"] as string ?? string.Empty).Trim();
         var formula = (values["formula"] as string ?? string.Empty).Trim();
@@ -418,25 +406,10 @@ public sealed class LedgerFinalCommands(
         }
     }
 
-    private int CurrentPivot(Workbook workbook) =>
-        workbook.Pivots.FindIndex(pivot => pivot.DestinationSheet == workbook.Sheets[Context.SheetIndex].Name
-            && pivot.OutputRange is { } output && output.Contains(Context.Selection.Start));
-
-    private bool HasPivot => Context.HasTarget && Context.Workbook is { Pivots.Count: > 0 };
-
     private void DeletePivot()
     {
         if (Context.Workbook is not { } workbook) return;
-        if (workbook.Pivots.Count == 0)
-        {
-            status.Report(texts["pivot.none"], NotificationSeverity.Warning);
-            return;
-        }
-
-        var sheetName = workbook.Sheets[Context.SheetIndex].Name;
-        var cursor = Context.Selection.Start;
-        if (workbook.Pivots.FirstOrDefault(pivot => pivot.DestinationSheet == sheetName
-                && pivot.OutputRange is { } output && output.Contains(cursor)) is not { } removed)
+        if (PivotUnderCursor() is not { } removed)
         {
             status.Report(texts["pivot.notUnderCursor"], NotificationSeverity.Warning);
             return;
@@ -454,14 +427,7 @@ public sealed class LedgerFinalCommands(
     private void InsertPivotChart()
     {
         if (Context.Workbook is not { } workbook) return;
-        if (workbook.Pivots.Count == 0)
-        {
-            status.Report(texts["pivot.none"], NotificationSeverity.Warning);
-            return;
-        }
-
-        var index = CurrentPivot(workbook);
-        if (index < 0 || workbook.Pivots[index] is not { OutputRange: { } output } pivot)
+        if (PivotUnderCursor() is not { OutputRange: { } output } pivot)
         {
             status.Report(texts["pivot.chart.notUnderCursor"], NotificationSeverity.Warning);
             return;

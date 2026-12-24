@@ -8,9 +8,21 @@ public enum SortOrientation
     LeftToRight,
 }
 
+public enum SortBasis
+{
+    Values,
+    CellColor,
+    FontColor,
+    Icon,
+}
+
+public sealed record SortMark(SortBasis Basis, string? ColorHex = null, Formatting.ConditionalIconChoice? Icon = null);
+
 public sealed record SortField(int ColumnOffset, bool Ascending = true)
 {
     public IReadOnlyList<string>? CustomOrder { get; init; }
+
+    public SortMark? Mark { get; init; }
 }
 
 public sealed record SortSettings

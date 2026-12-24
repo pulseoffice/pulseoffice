@@ -43,7 +43,7 @@ public sealed class DocumentMacroRunner(
             return null;
         }
 
-        var allowed = policy.For(language, macro.Source, ScriptPermissions.Sandboxed);
+        var allowed = policy.For(language, macro.Source, ScriptPermissions.Sandboxed with { AllowsUnsandboxedEngines = true });
         using var scope = permissions.Enter(allowed);
         var result = await engine.ExecuteAsync(
             macro.Source,

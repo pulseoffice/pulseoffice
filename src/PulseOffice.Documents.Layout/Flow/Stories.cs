@@ -159,9 +159,7 @@ public interface ITableComposer
 
     TablePlacement Place(TableItem table, double available, double turnedLimit);
 
-    double Inset(TableItem table);
-
-    double HorizontalInset(TableItem table);
+    CellPadding Insets(TableItem table);
 
     CellPadding Insets(TableItem table, TableCellItem cell);
 
@@ -362,13 +360,11 @@ public sealed class BlockStacker(IParagraphDecorator decorator) : IStoryComposer
         return boxes;
     }
 
-    public double Inset(TableItem table) => table.Style.VerticalPadding + table.Style.BorderWidth / 2;
+    public CellPadding Insets(TableItem table) => Widened(table.Style.Padding, table.Style.BorderWidth / 2);
 
-    public double HorizontalInset(TableItem table) => table.Style.Padding + table.Style.BorderWidth / 2;
+    public CellPadding Insets(TableItem table, TableCellItem cell) => cell.Cell.Padding is { } own ? Widened(own, table.Style.BorderWidth / 2) : Insets(table);
 
-    public CellPadding Insets(TableItem table, TableCellItem cell) => cell.Cell.Padding is { } own
-        ? new CellPadding(own.Top + table.Style.BorderWidth / 2, own.Bottom + table.Style.BorderWidth / 2, own.Left + table.Style.BorderWidth / 2, own.Right + table.Style.BorderWidth / 2)
-        : new CellPadding(Inset(table), Inset(table), HorizontalInset(table), HorizontalInset(table));
+    private CellPadding Widened(CellPadding padding, double half) => new(padding.Top + half, padding.Bottom + half, padding.Left + half, padding.Right + half);
 
     public TablePlacement Place(TableItem table, double available) => Place(table, available, LongestTurnedLine);
 

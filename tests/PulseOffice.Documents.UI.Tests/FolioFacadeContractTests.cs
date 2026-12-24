@@ -82,7 +82,7 @@ public sealed class FolioFacadeContractTests
         {
             f.Doc.AppendParagraph("primo");
             Assert.Equal("primo", f.Doc.Paragraph(1));
-            Assert.Contains("1 paragraphs", Assert.Throws<ArgumentOutOfRangeException>(() => f.Doc.Paragraph(2)).Message);
+            Assert.Contains("the document has 1 paragraph,", Assert.Throws<ArgumentOutOfRangeException>(() => f.Doc.Paragraph(2)).Message);
             Assert.Throws<ArgumentOutOfRangeException>(() => f.Doc.Paragraph(0));
             Assert.Throws<ArgumentException>(() => f.Doc.Paragraph(double.NaN));
         },

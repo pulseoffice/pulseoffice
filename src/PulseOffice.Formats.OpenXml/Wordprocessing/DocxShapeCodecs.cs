@@ -25,7 +25,7 @@ namespace PulseOffice.Formats.OpenXml.Wordprocessing;
 
 
 
-public sealed class DocxShapeCodec(XlsxShapeStyleMapper styles, IShapePresets presets, IFrameChains chains, DocxTextBoxLook looks) : DocxGraphicCodec
+public sealed class DocxShapeCodec(XlsxShapeStyleMapper styles, IShapePresets presets, IFrameChains chains, DocxTextBoxLook looks, PulseOffice.Documents.Styles.IStyleResolver resolver) : DocxGraphicCodec
 {
     private readonly DrawingPresetGeometry _presetGeometry = new(presets);
     private readonly DrawingDimensionLines _dimensions = new();
@@ -44,15 +44,16 @@ public sealed class DocxShapeCodec(XlsxShapeStyleMapper styles, IShapePresets pr
                 var shape = new WPS.WordprocessingShape(new WPS.NonVisualDrawingShapeProperties { TextBox = true });
                 var boxProperties = new WPS.ShapeProperties(transform,
                     new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle });
-                boxProperties.Append(looks.Write(box.Look));
+                var look = resolver.ResolveFrame(context.Document.Styles, item);
+                boxProperties.Append(looks.Write(look));
                 shape.Append(boxProperties);
                 var chain = chains.Chained(context.Document, item) ? chains.Chain(context.Document, item) : [];
                 var position = chain.Select((member, index) => (member, index)).FirstOrDefault(pair => ReferenceEquals(pair.member, item)).index;
                 var link = chain.Count == 0 ? (ushort)0 : (ushort)context.Drawings[chain[0].Id];
                 if (chain.Count > 0 && position > 0) shape.Append(new WPS.LinkedTextBox { Id = link, Sequence = (ushort)position });
                 else shape.Append(new WPS.TextBoxInfo2(new W.TextBoxContent(blocks(box.Content))) { Id = chain.Count > 0 ? link : null });
-                var padding = (int)Math.Round((box.Look?.Padding ?? 0) * 12700);
-                var body = new WPS.TextBodyProperties { LeftInset = padding, TopInset = padding / 2, RightInset = padding, BottomInset = padding / 2 };
+                var padding = (int)Math.Round((look.Padding ?? 0) * 12700);
+                var body = new WPS.TextBodyProperties { LeftInset = padding, TopInset = padding, RightInset = padding, BottomInset = padding };
                 if (box.AutoGrowHeight) body.Append(new A.ShapeAutoFit());
                 else body.Append(new A.NoAutoFit());
                 shape.Append(body);

@@ -541,9 +541,9 @@ public static class PulseMenuLayout
         ("ledger.pivot.", "data/pivot"),
         ("ledger.slicer.", "data/slicers"),
         ("ledger.data.pivot*", "data/pivot"),
-        ("ledger.outline.group*", "data/pivot/group"),
-        ("ledger.outline.ungroup*", "data/pivot/group"),
-        ("ledger.outline.", "data/pivot/outline"),
+        ("ledger.outline.group*", "data/outline/group"),
+        ("ledger.outline.ungroup*", "data/outline/group"),
+        ("ledger.outline.", "data/outline/outline"),
 
         ("ledger.data.textToColumns", "data/tools"),
         ("ledger.data.flashFill", "data/tools"),

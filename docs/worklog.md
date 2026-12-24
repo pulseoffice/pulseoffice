@@ -20609,3 +20609,200 @@ Storing a keystroke dropped from about 25 ms to 0.3 ms and the live typing keeps
 words. Test: `Round398DeckNotesTypingTests` (text input of accented characters through the composed notes field; no
 `Presentation.Changed`, undo by word). The first keystroke into an empty Deck placeholder can still lose an xdotool
 accent, because entering text editing is slow in Debug; that is the tool's race, not a lost input.
+
+## Round 399 (2026-12-24): Ledger fixes
+Fixes of the round 399 audit (pivots, tables, sort, menus). Tests written and compiled, not run (the join runs them).
+- **399-1** Ctrl+Minus/Ctrl+Plus on whole rows or whole columns act on rows or columns at once: `ISheetCellShift.ImpliedShift`
+  reads the selection shape and the prompt shows only for a block of cells. Test `Round399CellShiftWholeLineTests`.
+- **399-2** every value display mode and layout has its text in five languages (`pivot.showAs.percentOfParentRow`,
+  `percentOfParentColumn`); `Round399PivotEnumTextsTests` checks every enum-built pivot choice.
+- **399-3** "% of parent total" honours the base field: the total of the base field's item containing the row
+  (`DisplayPass.BaseParentTotal`). The former behaviour, the immediate parent row, became its own mode
+  `PercentOfParentRow`. XLSX maps them to x14 `percentOfParent` (with `baseField`) and `percentOfParentRow`; ODS writes
+  `parent-percentage` and `parent-row-percentage` in our extension with the base field. Tests
+  `Round399PivotParentTests`, `Round399XlsxPivotParentTests`, `Round399OdsPivotParentTests`.
+- **399-4** the model has the values axis (`PivotDefinition.ValuesAxis`, `ValuesPosition`). ODS writes the data-layout
+  field (`table:is-data-layout-field`, orientation and position among the fields of that orientation) whenever there
+  are two value fields, as other suites expect, and reads it; XLSX writes the -2 field into `rowFields` or `colFields`
+  at its position and reads it back (a pivot with values in rows is written without row and column items, so Excel
+  lays it out on refresh). Our own rendering still places value fields in columns; drawing them in rows is queued.
+  Tests `Round399OdsPivotDataLayoutTests`, `Round399XlsxPivotDataLayoutTests`.
+- **399-5** sort by cell colour, font colour or icon: `SortField.Mark`/`SortKey.Mark` (`SortMark`: basis, colour, icon
+  choice), `ISortAppearance` (cell style under conditional formatting, icon sets included) and the sorter put matching
+  lines on top or at the bottom, keeping the order of the rest. The shared sort dialog gained "Sort on" and a colour or
+  icon list per level (`SortLevelsRequest.SortOnChoices`, `Marks`), offered by Ledger. XLSX writes `sortBy`, `dxfId`,
+  `iconSet` and `iconId` plus the exact mark in our sort extension and reads both; ODS has no colour sort, so
+  `table:sort-by` carries our `urn:pulseoffice:sort` attributes and other readers see a value sort. A colour condition
+  that cannot be resolved is no longer read as a value sort. Tests `Round399ColourSortTests` (engine and both formats).
+- **399-6** a table grows when a value is typed in the row right below it (no totals row) or in the column right of
+  it: `ITableResize` (Engine) extends the range, copies the banding from the line two before, fills calculated columns
+  and names a new header; the cell writer records it as a separate undo step after the entry. New command
+  `ledger.database.resize` (Resize table, five languages, icon, Table ribbon tab) with refusals for a moved header,
+  overlap with another table, merged cells or external data. Tests `Round399TableResizeTests`,
+  `Round399TableAutoExpansionTests`.
+- **399-7** a pivot created from a table keeps the table as its source (`PivotDefinition.SourceTable`);
+  `IPivotSourceBinding` resolves it on every apply and source open, so refresh follows the table's size; renaming the
+  table renames the source; the field panel shows and accepts the table name. XLSX writes `worksheetSource@name` when
+  the table is written as a table part and reads it back; ODS keeps the cell range and adds our
+  `pulsepivot:source-table`. Tests `Round399PivotTableSourceTests`, `Round399XlsxPivotTableSourceTests`,
+  `Round399OdsPivotTableSourceTests`.
+- **399-8** the sheet outline commands moved from Data > Pivot table to their own Data > Group and outline submenu.
+  Test `Round399MenuOutlineTests`.
+- **399-9** Delete pivot table, Pivot chart and Calculated field are enabled only with the cursor in a pivot, with an
+  unavailable reason (`palette.unavailable.noPivotUnderCursor`); the calculated field goes to the pivot at the cursor
+  (the chooser of the first pivot is gone). The shared `PivotUnderCursor` lives in `LedgerCommandSet`. Test in
+  `LedgerCommandsRound6Tests`.
+- **399-10** grouping bounds are in the model (`PivotField.GroupBounds`): bins start at the given start, values outside
+  go to "<start" and ">end" items sorted first and last; XLSX reads and writes `startNum/endNum` or
+  `startDate/endDate` with `autoStart/autoEnd`, ODS `table:start/table:end` and `table:date-start/table:date-end`; the
+  field settings offer "Starting at" and "Ending at" for numeric grouping. Tests `Round399PivotGroupBoundsTests`,
+  `Round399XlsxPivotGroupBoundsTests`, `Round399OdsPivotGroupBoundsTests`.
+## Round 400 fixes (2026-12-23)
+
+- 400-1: Folio tables carry four default cell margins. `TableProperties` gained `EndCellPadding` and `BottomCellPadding`
+  (falling back to start and top), `DefaultCellPadding` gives the four sides, and `TableStyleValues` carries a
+  `CellPadding` used by layout, measuring and the clipboard. DOCX reads and writes `w:tblCellMar` per side; sides Word
+  leaves out take its defaults (0 pt top and bottom, 5.4 pt start and end) instead of copying the opposite side. ODT
+  writes the four `fo:padding-*` of the cells and reads them back; table styles store `pt:cell-padding-end` and
+  `pt:cell-padding-bottom`.
+- 400-2: ODT cell directions go through the shared `OdfTextLayouts`: bottom-to-top cells write
+  `loext:writing-mode="bt-lr"` (what the reference suite writes and reads) beside our own attributes, and a cell with
+  only that attribute reads back bottom-to-top.
+- 400-3: Folio's text frame command has palette keywords with the text box name of each language.
+- 400-4: `IStyleResolver.ResolveFrame` resolves an object's frame look (style under direct look) for both the layout
+  and the DOCX writer, so a frame's style border, background and padding are written to DOCX as direct formatting
+  (padding on all four insets) as DOCX040 says.
+- Tests: `Round400FolioTableFrameTests`, `Round400TextFrameKeywordsTests` (written and compiled; run at the join).
+## Round 401 (2026-12-24): Deck animations and transitions, fixes
+Fixes of the Deck audit of round 401 (animations, motion paths, transitions, sounds).
+- **401-7** ODP element ids carried dots (placeholders `slide.title0`, imported and cloned shapes), and the SMIL event
+  syntax `id.click` splits at the first dot, so the reference suite dropped every interactive trigger. `OdpReferenceIds`
+  runs after the content and styles are built: every `xml:id`/`draw:id` with a dot or that is no NCName gets a dot-free
+  id (dots become dashes, numbered on clashes), every attribute naming it (single ids, id lists, `smil:begin`/`smil:end`
+  events) follows, and the element keeps the model id in our `pulseid:original-id` attribute. The reader restores the
+  model ids from that attribute before parsing; files of other applications and older files read as before.
+- **401-8** the show hit-tested clicks on the editor geometry. `SlideView.ShownElementAt` applies the playback visual
+  of each element (skips invisible ones, inverts the motion transform of `ElementPlacement`, now a shared type of the
+  renderer and the view); the show window and its media stage use it for triggers, actions and media toggles.
+- **401-9** the outgoing slide of a transition jumped back to its editor look: the window's visuals were live closures
+  over the controller, which had already moved to the next slide. `PresentationController.VisualsAt` returns a frozen
+  function (plan and trigger steps captured), used by the window and the step player.
+- **401-3/401-4** dragging the end of a motion path kept only a two-point line. `IMotionPaths.EndingAt` turns and
+  scales an open path so that it ends at the dropped point (similarity about the start) and resizes a closed path by its
+  bounding box; `Polyline` writes the result. The overlay now grips every vertex of paths with at most 32 points (moved
+  alone), the end grip uses `EndingAt` and the drag previews the whole path. New commands `deck.anim.reversePath`
+  (reverses the selected object's paths) and `deck.anim.drawPath` (clicks the points of a custom path with the polygon
+  pen; the drawn figure becomes a motion path of the selected object, preset `ooxml-0`, PowerPoint's custom path id 0,
+  "Custom path" in the five languages). A path as a resizable or rotatable object stays open (queued).
+- **401-1** Animation painter: `deck.anim.painter` (ribbon, palette, context menu; double click keeps it armed) takes
+  the selected object's effects into `IDeckDrawingState.Painter`; the next selected object gets copies through
+  `IAnimationPainting.Painted` (new ids, its own effects replaced, triggers on itself or on missing shapes dropped), one
+  undo step.
+- **401-5** sounds chosen with Browse were stored as paths of this machine. `ISoundImport` (core) stores the bytes in
+  `deck.Sounds` (64 MB cap, identical sounds reused, named after the file); `ISoundFileImport` reads the chosen file for
+  the transition editor and the effect options. An unreferenced library entry is not written, so undo needs no step.
+- **401-6** `curve` was written as the curvy star preset; it is now arc right (PowerPoint 58, `ooo-motionpath-arc-right`),
+  which is the shape it draws (a bow to the right while moving down).
+- **401-11** seven transitions wrote invalid SMIL pairs. Fall over and Origami write `miscShapeWipe leftToRight` (the
+  reference suite's own Fall), Switch and Flip `miscShapeWipe topToBottom`, Ferris wheel `clockWipe clockwiseTwelve`,
+  Rotate and Orbit `miscShapeWipe cornersOut`/`cornersIn` (its turning cubes); the exact kind stays in our
+  `pulsetransition:kind`. The other preset transitions with an invalid `vertical` subtype (Wind, Prestige, Crush, Peel
+  off, Page curls, Airplane, Drape, Curtains) got valid ones too. Researched: the reference suite's own test expectations
+  in the external reference clone (Fall, cubes, Vortex, Ripple, Glitter, Honeycomb); the Turn around and Rochade
+  subtypes could not be confirmed there.
+- **401-2** macro and agent API: `Sounds()`, `SetAnimationTiming`, `SetAnimationOptions`, `SetMotionPath`,
+  `MoveAnimation`, `SetTransitionSound` (sounds must be in the presentation: macros reach no files); macro-api.md
+  updated by hand in the generated format.
+- **401-10** PPTX sound names are URL-decoded before they become part names (`Cortázar.wav`).
+- **401-12** new effects start on click while the slide has only triggered effects (`Slide.NewEffectTrigger`, shared by
+  the gallery and the add-animation action).
+- Tests (written, not run): `Round401AnimationModelTests`, `Round401DeckFileTests`, `Round401ShowAndEditorTests`, new
+  rows of `DeckFacadeContractTests`.
+## Round 402 (2026-12-24), cross-cutting fixes
+
+Fixes for the round 402 audit (macros, MCP agent, startup, round 397 rechecks). No test runs in this phase; the new
+tests are compiled and run at the join.
+
+- 402-1 (serious) agent writes lost after switching document: `LedgerView` attached its sheet context only in
+  `OnLoaded` (posted after layout), so a Ledger call made right after `Hold` activated the document read the previous
+  window slot and `SheetFacade` returned quietly on a null engine. `ShellAgentWorkspace.Holding` now makes the held
+  view claim its module context (`IActiveContextClaim`) before the work runs, and `LedgerView.ClaimActiveContext`
+  accepts a view that is in a visual tree but not yet loaded. Every Ledger facade now goes through
+  `SheetScriptDispatcher` (`ISheetScriptDispatcher`), which throws "No spreadsheet is active" when no workbook is
+  attached, so neither a macro nor the agent can get success for a dropped write. Folio and Deck facades already threw
+  ("No text document is open", "No presentation is open").
+- 402-2 Ledger `doc.Name`, `Path` and `IsModified` read the workspace document whose model is the attached workbook,
+  not the active tab of any module; `Name` is the file name, empty when unsaved, as in Folio and Deck.
+- 402-3 property signatures: `ScriptApiComposition` writes `Member: Type` for properties; docs/macro-api.md
+  regenerated by hand for the 60 doubled lines.
+- 402-4 singular "1 paragraph", "1 slide", "1 page" in agent and macro errors.
+- 402-5 every generated input schema says `additionalProperties: false`, and `AgentToolInvoker` refuses unknown
+  argument names with the list of the tool's arguments before running or confirming anything.
+- 402-6 the sandbox refusal names the operation (`macro.capability.*`, five languages) through a nested message, and a
+  refused file write points to "File writing" in the macro editor (`macro.refusal.sandboxWrite`). The column of a
+  failing call is the start of the call expression as Jint reports it: not a defect.
+- 402-7 macros in OOXML: researched where a non-VBA script can live. ECMA-376 has no place for scripts other than the
+  VBA project (`vbaProject.bin`, only in macro-enabled packages, binary format MS-OVBA that would also make Office ask
+  about macros it cannot run); extension lists hold XML inside existing elements and are not meant for blobs of code.
+  Custom XML data parts are standard parts that Word, Excel and PowerPoint keep when they save a file, and that other
+  readers ignore. `OoxmlMacroPart` (Formats.OpenXml, one component for XLSX, DOCX and PPTX) writes a custom XML part
+  with a data-store item whose root is `urn:pulseoffice:macros`: one `macro` element per macro (name, language, source
+  in CDATA) and the signature (`MacroSignatureXml`, now shared with the ODF mapper). The readers restore library and
+  signature, so the bound-macro gate asks on opening exactly as for ODF. XLSX011, DOCX004 and PPTX016 became Info
+  messages saying the macros are kept but not run by Office; XLSX012 (signature not kept) was removed.
+- 402-8 the save target resolver replaces a typed macro-enabled OOXML extension (`.xlsm`, `.docm`, `.pptm`, and the
+  template variants) by its macro-free sibling when the dialog offers it, instead of appending it; XLSX011 no longer
+  points to `.xlsm`.
+- 402-9 run a document macro: `ledger|folio|deck.macro.run` ("Run macro…", Alt+F8, Tools > Macros, assignable in the
+  shortcut editor) list the document's macros through the shared `DocumentMacroLauncher` (Scripting.Editor), which
+  runs them through `IDocumentMacroRunner` and so through the security gate. The command palette finds each macro of
+  the active document by name (`MacroPaletteEntries` over one `IModuleMacroRunTarget` per module, shown through the
+  Shell's `IDocumentPaletteEntries`). Per-macro shortcut entries are left for a later round (queued).
+- 402-10 bound macros run with the same permissions as from the editor once the gate has allowed them
+  (`AllowsUnsandboxedEngines`), so a Python macro bound to a sheet event, form control or show action runs after
+  consent instead of failing.
+- 402-11 `folio.object.selectNext` and `folio.tools.updateField` give "The document has no objects." and "Put the
+  cursor on a field." (five languages).
+- 402-12 and 402-13 shortcut import: `ShortcutFile` parses with `AllowDuplicateProperties = false`, so a duplicate
+  command is "not a shortcut file"; import and export run through an observed task; the message bar sits under the
+  detail panel at dialog level, so results show with no command selected; the result also lists imported shortcuts
+  that share a key. `ShortcutDraft.Load` already validated the whole set without order dependence (the conflict check
+  is not part of `Load`); a test now pins a swap.
+- 402-14 startup deferrals. Done: the agent status indicator and server controller start after the first frame
+  (`ShellStartup.StartAfterFirstFrame`, called by `App` after the first-frame log line), and the controller builds the
+  HTTP server and tool catalog only when the agent is enabled (`AgentServerController` takes a factory); the online
+  font sources are `DeferredFontSource` proxies, so no `HttpClient` exists until the first online query;
+  `CodePages` takes the code-pages provider lazily and `DeclaredEncodingText` registers it on the first declared
+  encoding; the engineering provider registers the complex-number functions by name and their bodies live in
+  `ComplexFunctionBodies` (static, pure computations), so `System.Runtime.Numerics` loads on the first IM* call. The
+  startup test now also forbids `System.Runtime.Numerics` and `System.Text.Encoding.CodePages` before the first frame.
+  Before: the audit's live list at the first frame contained Agent, Agent.UI, Data.UI, Formats.OpenXml, Scripting,
+  Scripting.Editor, System.Net.Http, System.Net.Security, System.Runtime.Numerics, System.Text.Encoding.CodePages.
+  After (expected, to be counted live at the join): Numerics, CodePages, Net.Http and Net.Security leave the list; the
+  Agent and Agent.UI assemblies still load because their service registrations name their types, but no agent object
+  is built before the first frame. Left open: moving the OOXML format descriptors to PulseOffice.Formats and lazy
+  dependencies for the Data.UI and Scripting.Editor commands touch every composition file and the module command
+  sets; queued for the next cycle.
+
+Tests (compiled, not run): Round402AgentDocumentSwitchTests, Round402ShortcutImportTests, Round402MacroCommandTests
+(Desktop.Tests), Round402ShortcutFileTests (UI.Commands.Tests), Round402OoxmlMacroTests (Formats.OpenXml.Tests),
+Round402SaveTargetTests (Shell.Tests), Round402BoundPythonMacroTests (Sheets.UI.Tests), Round402SandboxRefusalTests
+(Scripting.Tests), Round402AgentDeferralTests (Agent.Tests), ScriptApiCatalogTests.Round402_property_signatures_name_their_type_once
+(Architecture.Tests), Round397StartupAssembliesTests (extended).
+
+## Join of rounds 399-402: fixes (2026-12-24)
+- Ledger facades take `ISheetScriptDispatcher` since round 402; the app registers it, the hand-built test compositions
+  (`LedgerFacadeContractTests`, `ScriptFacadeTests`) now do too.
+- Nested DOCX tables overflowed a 1 MB stack at the trim depth: `DocxBlockReader.TableWithDefaults` grew its frame in
+  round 400; the table assembly after the rows moved to `Assembled` (`TableParts`), off the recursive path.
+- `TableResize.FillCalculated` compared a rewritten formula (with `=`) to the raw stored one, so a calculated column
+  never extended; both sides now go through the rewriter.
+- Deck: `DeckFacade` over the line ceiling; the animation, master and show-settings descriptions moved to
+  `IDeckOverviewDescription`. `DeckView` lost a redundant local.
+- Tests changed because rounds changed behaviour on purpose: singular "1 paragraph" (Folio errors); a negative text box
+  border writes no outline (round 400); `clockWipe clockwiseTwelve` is now Ferris wheel's fallback (round 401), so the
+  silent-loss test uses `clockwiseNine`, still without a kind of ours; the old percent-of-parent test means the
+  immediate parent, now `PercentOfParentRow` (round 399); `database.resized` names a table, not a count.
+- `Round402ShortcutImportTests`: the bare provider has no commands, so the import applied nothing; the test registers
+  its own command. `Round397StartupAssembliesTests`: the xUnit runner itself loads `System.Runtime.Numerics` before the
+  test starts, so assemblies already loaded by the runner are excluded from the deferred check.

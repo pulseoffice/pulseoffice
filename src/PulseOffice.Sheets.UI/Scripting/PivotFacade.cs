@@ -5,7 +5,7 @@ using PulseOffice.Sheets.Pivot;
 namespace PulseOffice.Sheets.UI.Scripting;
 
 public sealed class PivotFacade(
-    IScriptDispatcher dispatcher,
+    ISheetScriptDispatcher dispatcher,
     IActiveSheetContext context,
     IPivotCoordinator coordinator,
     PulseOffice.Localization.ITextCatalog texts,

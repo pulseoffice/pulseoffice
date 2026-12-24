@@ -42,6 +42,10 @@ internal sealed class LedgerCellWriter(
 
     public PulseOffice.Shell.ICommandRecorder? Recorder { get; set; }
 
+    public Engine.Operations.ITableResize Tables { get; set; } = new Engine.Operations.TableResize();
+
+    public Engine.Operations.IWorkbookCheckpoints Checkpoints { get; set; } = new Engine.Operations.WorkbookCheckpoints(new Engine.Operations.SheetSnapshots());
+
     private string FormulaLanguage => texts.Language.ToCode();
 
     public string Language => FormulaLanguage;
@@ -162,10 +166,25 @@ internal sealed class LedgerCellWriter(
         Restore(engine, target, content);
         RecordWrite(target, previous, workbook.Sheets[target.SheetIndex][target.Address]);
         NoteEntry(target, workbook.Sheets[target.SheetIndex][target.Address], previousFormat);
+        if (content.HasFormula || !content.Value.IsEmpty) GrowTable(target);
         grid.Refresh();
 
         var value = engine.GetValue(target);
         if (value.IsError) status.Report($"{target.Address.ToA1()}: {EditTexts.Value(value, "General")}");
+    }
+
+    private void GrowTable(SheetCell target)
+    {
+        if (Tables.GrownBy(workbook, target.SheetIndex, target.Address) is not { } grown || workbook.DatabaseRanges.Find(grown.Name) is not { } table) return;
+        var owner = engine;
+        var sheet = workbook.Sheets[target.SheetIndex];
+        var before = Checkpoints.Capture(workbook, [sheet]);
+        Tables.Resize(owner, table, grown.Range, column => texts.Format("table.insert.ledger.column", column));
+        var after = Checkpoints.Capture(workbook, [sheet]);
+        history.Push(new PulseOffice.Document.Commands.DelegateAction(
+            texts.Format("history.table.autoExpand", table.Name),
+            redo: () => Checkpoints.Restore(owner, workbook, after),
+            undo: () => Checkpoints.Restore(owner, workbook, before)));
     }
 
     private int FormatAt(SheetCell target) =>

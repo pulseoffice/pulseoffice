@@ -2,7 +2,10 @@ using System.Globalization;
 
 namespace PulseOffice.Presentations;
 
-public readonly record struct MotionPoint(double X, double Y);
+public readonly record struct MotionPoint(double X, double Y)
+{
+    public static (double X, double Y) operator -(MotionPoint left, MotionPoint right) => (left.X - right.X, left.Y - right.Y);
+}
 
 public interface IMotionPaths
 {
@@ -11,6 +14,12 @@ public interface IMotionPaths
     MotionPoint At(AnimationEffect effect, double progress);
 
     string Line(MotionPoint end);
+
+    string Polyline(IReadOnlyList<MotionPoint> points);
+
+    IReadOnlyList<MotionPoint> EndingAt(IReadOnlyList<MotionPoint> points, MotionPoint end);
+
+    string Reversed(AnimationEffect effect);
 }
 
 public sealed class MotionPaths(IMotionPathShapes shapes) : IMotionPaths
@@ -52,6 +61,51 @@ public sealed class MotionPaths(IMotionPathShapes shapes) : IMotionPaths
 
     public string Line(MotionPoint end) =>
         string.Create(CultureInfo.InvariantCulture, $"M 0 0 L {Math.Round(end.X, 5)} {Math.Round(end.Y, 5)} E");
+
+    public string Polyline(IReadOnlyList<MotionPoint> points)
+    {
+        ArgumentNullException.ThrowIfNull(points);
+        if (points.Count == 0) return Line(new MotionPoint(0, 0));
+        var text = new System.Text.StringBuilder();
+        for (var index = 0; index < points.Count; index++)
+            text.Append(CultureInfo.InvariantCulture, $"{(index == 0 ? "M" : "L")} {Math.Round(points[index].X, 5)} {Math.Round(points[index].Y, 5)} ");
+        return text.Append('E').ToString();
+    }
+
+    public IReadOnlyList<MotionPoint> EndingAt(IReadOnlyList<MotionPoint> points, MotionPoint end)
+    {
+        ArgumentNullException.ThrowIfNull(points);
+        if (points.Count < 2) return [points.Count == 1 ? points[0] : new MotionPoint(0, 0), end];
+        var start = points[0];
+        var last = points[^1];
+        var (left, top, right, bottom) = (points.Min(p => p.X), points.Min(p => p.Y), points.Max(p => p.X), points.Max(p => p.Y));
+        var extent = Math.Max(right - left, bottom - top);
+        if (Distance(start, last) <= extent * ClosedTolerance) return Resized(points, start, end - last, (left, top, right, bottom));
+        var (fromX, fromY) = (last.X - start.X, last.Y - start.Y);
+        var (toX, toY) = (end.X - start.X, end.Y - start.Y);
+        var squared = fromX * fromX + fromY * fromY;
+        var cos = (fromX * toX + fromY * toY) / squared;
+        var sin = (fromX * toY - fromY * toX) / squared;
+        return [.. points.Select(point => (point.X - start.X, point.Y - start.Y))
+            .Select(offset => new MotionPoint(start.X + offset.Item1 * cos - offset.Item2 * sin, start.Y + offset.Item1 * sin + offset.Item2 * cos))];
+    }
+
+    public string Reversed(AnimationEffect effect) => Polyline([.. Points(effect).Reverse()]);
+
+    private const double ClosedTolerance = 0.02;
+
+    private List<MotionPoint> Resized(IReadOnlyList<MotionPoint> points, MotionPoint anchor, (double X, double Y) drag, (double Left, double Top, double Right, double Bottom) box)
+    {
+        double Factor(double low, double high, double origin, double delta)
+        {
+            var far = Math.Abs(high - origin) >= Math.Abs(low - origin) ? high : low;
+            var span = far - origin;
+            return Math.Abs(span) < 1e-9 ? 1 : Math.Max(0.05, (span + delta) / span);
+        }
+        var scaleX = Factor(box.Left, box.Right, anchor.X, drag.X);
+        var scaleY = Factor(box.Top, box.Bottom, anchor.Y, drag.Y);
+        return [.. points.Select(point => new MotionPoint(anchor.X + (point.X - anchor.X) * scaleX, anchor.Y + (point.Y - anchor.Y) * scaleY))];
+    }
 
     private static double Distance(MotionPoint a, MotionPoint b) => Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y));
 
@@ -100,4 +154,9 @@ public sealed class MotionPaths(IMotionPathShapes shapes) : IMotionPaths
         }
         return points;
     }
+}
+
+public static class MotionPathPresets
+{
+    public const string Custom = "ooxml-0";
 }

@@ -287,6 +287,55 @@ public sealed class DeckFacadeContractTests
             f.Facade.SetSection(2, "Fine");
             Assert.Contains("Fine", f.Facade.Sections());
         },
+        ["Sounds"] = f =>
+        {
+            f.Deck.Sounds.Add(new EmbeddedSound("Media/beep.wav", "audio/wav", [1, 2]));
+            Assert.Contains("Media/beep.wav", f.Facade.Sounds(), StringComparison.Ordinal);
+        },
+        ["SetAnimationTiming"] = f =>
+        {
+            f.Facade.AddAnimation(2, 1, "Entrance", "fade", "OnClick", 0, 500);
+            Assert.True(f.Facade.SetAnimationTiming(2, 1, 100, 700, 3, "Count", true));
+            var effect = f.Deck.Slides[1].Animations[0];
+            Assert.Equal((100, 700, 3, true), (effect.DelayMs, effect.DurationMs, effect.Repeat, effect.Rewind));
+            Assert.Throws<ArgumentException>(() => f.Facade.SetAnimationTiming(2, 1, 0, 500, 1, "Sometimes", false));
+            f.ReadOnly(() => f.Facade.SetAnimationTiming(2, 1, 0, 500, 1, "Count", false));
+        },
+        ["SetAnimationOptions"] = f =>
+        {
+            f.Deck.Sounds.Add(new EmbeddedSound("Media/beep.wav", "audio/wav", [1, 2]));
+            f.Facade.AddAnimation(2, 1, "Entrance", "fly-in", "OnClick", 0, 500);
+            Assert.True(f.Facade.SetAnimationOptions(2, 1, "from-left", "Word", "Media/beep.wav"));
+            var effect = f.Deck.Slides[1].Animations[0];
+            Assert.Equal(("from-left", TextIterationUnit.Word, "Media/beep.wav"), (effect.Subtype, effect.TextBy, effect.SoundPath));
+            Assert.Throws<ArgumentException>(() => f.Facade.SetAnimationOptions(2, 1, "", "", "/elsewhere/beep.wav"));
+            f.ReadOnly(() => f.Facade.SetAnimationOptions(2, 1, "", "", ""));
+        },
+        ["SetMotionPath"] = f =>
+        {
+            f.Facade.AddAnimation(2, 1, "MotionPath", "line", "OnClick", 0, 500);
+            Assert.True(f.Facade.SetMotionPath(2, 1, "M 0 0 L 0.2 0.1 E"));
+            Assert.Equal("M 0 0 L 0.2 0.1 E", f.Deck.Slides[1].Animations[0].MotionPath);
+            Assert.Throws<ArgumentException>(() => f.Facade.SetMotionPath(2, 1, "L 1 1"));
+            f.ReadOnly(() => f.Facade.SetMotionPath(2, 1, "M 0 0 L 0.1 0 E"));
+        },
+        ["MoveAnimation"] = f =>
+        {
+            f.Facade.AddAnimation(2, 1, "Entrance", "fade", "OnClick", 0, 500);
+            f.Facade.AddAnimation(2, 1, "Exit", "fade", "OnClick", 0, 500);
+            Assert.True(f.Facade.MoveAnimation(2, 2, 1));
+            Assert.Equal(AnimationCategory.Exit, f.Deck.Slides[1].Animations[0].Category);
+            f.ReadOnly(() => f.Facade.MoveAnimation(2, 1, 2));
+        },
+        ["SetTransitionSound"] = f =>
+        {
+            f.Deck.Sounds.Add(new EmbeddedSound("Media/beep.wav", "audio/wav", [1, 2]));
+            Assert.True(f.Facade.SetTransitionSound(2, "Media/beep.wav", true, false));
+            Assert.Equal(("Media/beep.wav", true), (f.Deck.Slides[1].Transition.SoundPath, f.Deck.Slides[1].Transition.LoopSoundUntilNext));
+            Assert.True(f.Facade.SetTransitionSound(2, "", false, true));
+            Assert.True(f.Deck.Slides[1].Transition.StopPreviousSound);
+            f.ReadOnly(() => f.Facade.SetTransitionSound(2, "", false, false));
+        },
         ["ShowSettings"] = f =>
         {
             using var settings = System.Text.Json.JsonDocument.Parse(f.Facade.ShowSettings());

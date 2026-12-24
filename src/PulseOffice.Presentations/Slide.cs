@@ -196,6 +196,9 @@ public sealed class Slide
         return true;
     }
 
+    public AnimationTrigger NewEffectTrigger() =>
+        _animations.Any(effect => !effect.IsTriggered) ? AnimationTrigger.AfterPrevious : AnimationTrigger.OnClick;
+
     public string NextAnimationId()
     {
         var index = _animations.Count;

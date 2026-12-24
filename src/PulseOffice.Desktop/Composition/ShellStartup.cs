@@ -70,8 +70,6 @@ public sealed class ShellStartup(IServiceProvider services)
         window.UpdateForContext(new CommandContext(ModuleKind.Shell, SelectionKind.None, DocumentState.None));
         _services.GetRequiredService<IRunMarker>().Begin();
         _ = _services.GetRequiredService<AutosaveCoordinator>();
-        _services.GetRequiredService<PulseOffice.Agent.UI.IAgentStatusIndicator>().Start();
-        _services.GetRequiredService<PulseOffice.Agent.Transport.IAgentServerController>().Start();
         _services.GetRequiredService<IInterfaceFaultGuard>().Attach(Avalonia.Threading.Dispatcher.UIThread);
         _services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IScrollBarAutomationNames>().Attach();
         _services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IContentAutomationNames>().Attach();
@@ -80,6 +78,12 @@ public sealed class ShellStartup(IServiceProvider services)
         _ = _services.GetRequiredService<RecoveryCoordinator>();
         _services.GetRequiredService<IShellWindowWiring>().Attach(window);
         _services.GetRequiredService<WindowPlacementCoordinator>().Attach(window);
+    }
+
+    public void StartAfterFirstFrame()
+    {
+        _services.GetRequiredService<PulseOffice.Agent.UI.IAgentStatusIndicator>().Start();
+        _services.GetRequiredService<PulseOffice.Agent.Transport.IAgentServerController>().Start();
     }
 
     private void ApplyLogDetail(PulseOffice.Diagnostics.ILogDetail detail)

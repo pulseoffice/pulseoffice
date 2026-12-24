@@ -70,8 +70,14 @@ internal sealed class PptxSounds(SoundTypes types)
     private string? Named(string? name, string extension)
     {
         if (string.IsNullOrWhiteSpace(name)) return null;
-        var stem = new string([.. Path.GetFileNameWithoutExtension(name).Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '_')]);
+        var stem = new string([.. Path.GetFileNameWithoutExtension(Unescaped(name)).Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '_')]);
         return stem.Length == 0 ? null : $"Media/{stem}.{extension}";
+    }
+
+    private string Unescaped(string name)
+    {
+        try { return Uri.UnescapeDataString(name); }
+        catch (UriFormatException) { return name; }
     }
 }
 

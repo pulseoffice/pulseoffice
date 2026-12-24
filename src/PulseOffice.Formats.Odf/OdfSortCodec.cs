@@ -24,9 +24,17 @@ internal sealed class OdfSortCodec
                 new XAttribute(Namespaces.Table + "field-number", field.ColumnOffset.ToString(CultureInfo.InvariantCulture)),
                 new XAttribute(Namespaces.Table + "data-type", "automatic"),
                 new XAttribute(Namespaces.Table + "order", field.Ascending ? "ascending" : "descending"));
+            if (field.CustomOrder is { Count: > 0 } || field.Mark is not null)
+                by.Add(new XAttribute(XNamespace.Xmlns + "pulseoffice-sort", Namespace.NamespaceName));
             if (field.CustomOrder is { Count: > 0 } order)
-                by.Add(new XAttribute(XNamespace.Xmlns + "pulseoffice-sort", Namespace.NamespaceName),
-                    new XAttribute(Namespace + "custom-order", string.Join(OrderSeparator, order)));
+                by.Add(new XAttribute(Namespace + "custom-order", string.Join(OrderSeparator, order)));
+            if (field.Mark is { } mark)
+            {
+                by.Add(new XAttribute(Namespace + "basis", mark.Basis.ToString()));
+                if (mark.ColorHex is { } color) by.Add(new XAttribute(Namespace + "color", color));
+                if (mark.Icon is { } icon)
+                    by.Add(new XAttribute(Namespace + "icon-set", icon.Set), new XAttribute(Namespace + "icon-index", icon.Index.ToString(CultureInfo.InvariantCulture)));
+            }
             element.Add(by);
         }
         return element;
@@ -47,6 +55,13 @@ internal sealed class OdfSortCodec
             var field = new SortField(offset, (string?)by.Attribute(Namespaces.Table + "order") != "descending");
             if ((string?)by.Attribute(Namespace + "custom-order") is { Length: > 0 } order)
                 field = field with { CustomOrder = order.Split(OrderSeparator) };
+            if (Enum.TryParse<SortBasis>((string?)by.Attribute(Namespace + "basis"), out var basis) && basis != SortBasis.Values)
+                field = field with
+                {
+                    Mark = new SortMark(basis, (string?)by.Attribute(Namespace + "color"),
+                        (string?)by.Attribute(Namespace + "icon-set") is { } set && int.TryParse((string?)by.Attribute(Namespace + "icon-index"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var index)
+                            ? new Sheets.Formatting.ConditionalIconChoice(set, index) : null),
+                };
             fields.Add(field);
         }
         return fields.Count == 0 ? null : new SortSettings

@@ -22,7 +22,11 @@ public sealed class DeclaredEncodingText : IDeclaredEncodingText
         ["microsoft-cp1251"] = "windows-1251",
     };
 
-    public DeclaredEncodingText() => Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+    private static readonly Lazy<bool> CodePagesRegistered = new(() =>
+    {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        return true;
+    });
 
     public IReadOnlyList<string> ReadLines(string path)
     {
@@ -62,6 +66,7 @@ public sealed class DeclaredEncodingText : IDeclaredEncodingText
 
         try
         {
+            _ = CodePagesRegistered.Value;
             return Encoding.GetEncoding(name);
         }
         catch (ArgumentException)

@@ -107,8 +107,10 @@ public sealed class LedgerToolCommands(
             RowHeaders = RowHeaders(sheet, bounded),
             RowLetters = rowLetters,
             LeftToRight = leftToRight,
-            Initial = InitialLevels(remembered, orders, start, fromActiveCell: true),
+            Initial = InitialLevels(remembered, orders, start, fromActiveCell: true, sheet, bounded),
             ExplanationKey = "tools.sort.explanation",
+            SortOnChoices = [.. SortBases.Select(basis => texts["sort.on." + char.ToLowerInvariant(basis.ToString()[0]) + basis.ToString()[1..]])],
+            Marks = (column, sortOn) => [.. MarksOf(sheet, bounded, column, sortOn).Select(MarkChoice)],
         }, ct).ConfigureAwait(true);
 
         if (choice is null) return;
@@ -122,6 +124,8 @@ public sealed class LedgerToolCommands(
                 CaseSensitive = choice.CaseSensitive,
                 Natural = choice.Natural,
                 CustomOrder = level.CustomOrder >= 0 && level.CustomOrder < orders.Count ? orders[level.CustomOrder].Items : null,
+                Mark = level.SortOn > 0 && MarksOf(sheet, bounded, level.Column, level.SortOn, choice.LeftToRight, choice.HasHeader) is { Count: > 0 } marks
+                    ? marks[Math.Clamp(level.Mark, 0, marks.Count - 1)] : null,
             })
             .ToList();
 
@@ -139,11 +143,35 @@ public sealed class LedgerToolCommands(
             : texts.Format("status.tools.sorted", sortedRows, keys.Count), NotificationSeverity.Success);
     }
 
+    private static readonly SortBasis[] SortBases = Enum.GetValues<SortBasis>();
+
+    private IReadOnlyList<SortMark> MarksOf(Worksheet sheet, CellRange range, int line, int sortOn, bool? leftToRight = null, bool? hasHeader = null)
+    {
+        if (sortOn <= 0 || sortOn >= SortBases.Length) return [];
+        var across = leftToRight ?? sorting.Memory.Recall(sheet.Owner!, sheet.Owner!.IndexOf(sheet), range)?.LeftToRight == true;
+        var header = hasHeader ?? sorting.Headers.LooksLikeHeader(sheet, range);
+        var cells = across
+            ? new CellRange(new CellAddress(range.Start.Row + line, range.Start.Column + (header ? 1 : 0)), new CellAddress(range.Start.Row + line, range.End.Column))
+            : new CellRange(new CellAddress(range.Start.Row + (header ? 1 : 0), range.Start.Column + line), new CellAddress(range.End.Row, range.Start.Column + line));
+        return sorting.Appearance.MarksIn(sheet, cells, SortBases[sortOn]);
+    }
+
+    private PulseOffice.UI.Controls.Sorting.SortMarkChoice MarkChoice(SortMark mark) => mark.Basis switch
+    {
+        SortBasis.Icon when mark.Icon is { } icon => new(texts.Format("sort.mark.icon", icon.Set, icon.Index + 1)),
+        SortBasis.CellColor when mark.ColorHex is null => new(texts["sort.mark.noFill"]),
+        _ => new(mark.ColorHex ?? string.Empty, mark.ColorHex),
+    };
+
     private IReadOnlyList<PulseOffice.UI.Controls.Sorting.SortLevel> InitialLevels(
-        SortSettings? remembered, IReadOnlyList<DataDialogs.CustomSortOrder> orders, int start, bool fromActiveCell)
+        SortSettings? remembered, IReadOnlyList<DataDialogs.CustomSortOrder> orders, int start, bool fromActiveCell, Worksheet sheet, CellRange range)
     {
         var stored = remembered?.Fields
-            .Select(field => new PulseOffice.UI.Controls.Sorting.SortLevel(field.ColumnOffset, !field.Ascending, CustomOrderIndex(orders, field.CustomOrder)))
+            .Select(field => new PulseOffice.UI.Controls.Sorting.SortLevel(field.ColumnOffset, !field.Ascending, CustomOrderIndex(orders, field.CustomOrder))
+            {
+                SortOn = field.Mark is { } mark ? Array.IndexOf(SortBases, mark.Basis) : 0,
+                Mark = field.Mark is { } chosen ? Math.Max(0, MarksOf(sheet, range, field.ColumnOffset, Array.IndexOf(SortBases, chosen.Basis), remembered.LeftToRight).ToList().IndexOf(chosen)) : 0,
+            })
             .ToList() ?? [];
         if (stored.Count == 0) return [new PulseOffice.UI.Controls.Sorting.SortLevel(start)];
         if (!fromActiveCell || stored[0].Column == start) return stored;

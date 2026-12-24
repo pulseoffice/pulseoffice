@@ -112,7 +112,7 @@ public sealed class XlsxWriter
             new ElementSection((sheet, context) => context.Tables.CarriesSheetFilter(IndexOf(context.Workbook, sheet)) ? null
                 : _autoFilter.Build(context.Workbook, sheet, context.Conditionals)
                     ?? (_rangeFilters.SheetAutoFilter(context.Workbook, sheet) is { } stored ? _autoFilter.Build(stored.Range, stored.Columns, context.Conditionals, new XlsxFilterSource(context.Workbook, sheet, true)) : null)),
-            new ElementSection((sheet, _) => _sorts.Build(sheet.RangeSort)),
+            new ElementSection((sheet, context) => _sorts.Build(sheet.RangeSort, context.Conditionals)),
             new ElementSection((sheet, context) => _consolidation.Build(context.Workbook, sheet)),
             new MergesSection(),
             new ElementsSection((sheet, context) => context.Conditionals.Build(context.TableRules.Rules(sheet))),
@@ -160,6 +160,7 @@ public sealed class XlsxWriter
         var workbookPart = document.AddWorkbookPart();
         workbookPart.Workbook = new DocumentFormat.OpenXml.Spreadsheet.Workbook();
         _theme.Write(workbookPart, workbook);
+        new OoxmlMacroPart().Write(workbookPart, workbook.Macros, workbook.MacroSignature);
         if (new XlsxDateEpochs().Writes1904(workbook.Calculation.DateEpoch))
             workbookPart.Workbook.AppendChild(new WorkbookProperties { Date1904 = true });
 
@@ -225,7 +226,7 @@ public sealed class XlsxWriter
 
         _formulas.Write(workbookPart, workbook);
         _queries.Write(workbookPart, workbook, parts);
-        _slicers.Write(workbookPart, workbook, parts, _pivots.Write(workbookPart, workbook, parts, context.Styles));
+        _slicers.Write(workbookPart, workbook, parts, _pivots.Write(workbookPart, workbook, parts, context.Styles, context.Tables.Writes));
         if (context.UsesDynamicArrays) new XlsxDynamicArrays().Write(workbookPart);
 
         var sharedStringPart = workbookPart.AddNewPart<SharedStringTablePart>();

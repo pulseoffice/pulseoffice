@@ -29,7 +29,7 @@ public sealed class OdfPivotMapper
         (ValueDisplayMode.PercentDifferenceFrom, "member-percentage-difference"), (ValueDisplayMode.Index, "index"));
     private readonly XNamespace _pivot = "urn:pulseoffice:pivot";
     private readonly TokenMap<ValueDisplayMode> _extendedReferences = new(ValueDisplayMode.Normal, "none",
-        (ValueDisplayMode.PercentOfParent, "parent-percentage"), (ValueDisplayMode.PercentOfParentColumn, "parent-column-percentage"),
+        (ValueDisplayMode.PercentOfParent, "parent-percentage"), (ValueDisplayMode.PercentOfParentRow, "parent-row-percentage"), (ValueDisplayMode.PercentOfParentColumn, "parent-column-percentage"),
         (ValueDisplayMode.PercentRunningTotal, "running-total-percentage"),
         (ValueDisplayMode.RankAscending, "rank-ascending"), (ValueDisplayMode.RankDescending, "rank-descending"));
     private readonly TokenMap<PivotLabelFilterKind> _labelKinds = new(PivotLabelFilterKind.Equal, "equal",
@@ -61,7 +61,7 @@ public sealed class OdfPivotMapper
         ValueDisplayMode.PercentOfColumn, ValueDisplayMode.RunningTotal, ValueDisplayMode.DifferenceFrom,
         ValueDisplayMode.PercentDifferenceFrom, ValueDisplayMode.Index, ValueDisplayMode.PercentOfParent,
         ValueDisplayMode.PercentRunningTotal, ValueDisplayMode.RankAscending, ValueDisplayMode.RankDescending,
-        ValueDisplayMode.PercentOfParentColumn,
+        ValueDisplayMode.PercentOfParentColumn, ValueDisplayMode.PercentOfParentRow,
     };
 
     public XElement? Build(Workbook workbook)
@@ -83,7 +83,10 @@ public sealed class OdfPivotMapper
                 new XAttribute(Namespaces.Table + "drill-down-on-double-click", "false"),
                 pivot.ExternalSource is null
                     ? new XElement(Namespaces.Table + "source-cell-range",
-                        new XAttribute(Namespaces.Table + "cell-range-address", _ranges.Write(pivot.SourceSheet, pivot.SourceRange)))
+                        new XAttribute(Namespaces.Table + "cell-range-address", _ranges.Write(pivot.SourceSheet, pivot.SourceRange)),
+                        pivot.SourceTable is { } table
+                            ? new object[] { new XAttribute(XNamespace.Xmlns + "pulsepivot", _pivot.NamespaceName), new XAttribute(_pivot + "source-table", table) }
+                            : null)
                     : _external.BuildSource(pivot));
 
             var placed = pivot.Fields
@@ -92,7 +95,8 @@ public sealed class OdfPivotMapper
                 .ThenBy(field => field.AreaOrder);
 
             var names = new OdfPivotLevelNames(pivot);
-            foreach (var field in placed) element.Add(BuildField(pivot, field, BaseFieldOf(pivot, field) is { } baseField ? names.Of(baseField) : null, names));
+            foreach (var field in placed) element.Add(BuildField(pivot, field, BaseFieldOf(pivot, field) is { } baseField ? names.Of(baseField) : null, names, workbook.Calculation));
+            AddDataLayoutField(element, pivot);
             foreach (var range in pivot.DateRanges)
                 element.Add(new XElement(_pivot + "date-range",
                     new XAttribute(XNamespace.Xmlns + "pulsepivot", _pivot.NamespaceName),
@@ -106,6 +110,24 @@ public sealed class OdfPivotMapper
         }
 
         return container;
+    }
+
+    private void AddDataLayoutField(XElement element, PivotDefinition pivot)
+    {
+        if (pivot.In(PivotArea.Value).Count() < 2) return;
+        var area = pivot.ValuesAxis == PivotValuesAxis.Row ? PivotArea.Row : PivotArea.Column;
+        var layout = new XElement(Namespaces.Table + "data-pilot-field",
+            new XAttribute(Namespaces.Table + "source-field-name", string.Empty),
+            new XAttribute(Namespaces.Table + "is-data-layout-field", "true"),
+            new XAttribute(Namespaces.Table + "orientation", _areas.Token(area)),
+            new XAttribute(Namespaces.Table + "function", "auto"));
+        var fields = element.Elements(Namespaces.Table + "data-pilot-field").ToList();
+        var same = fields.Where(field => field.Attribute(Namespaces.Table + "orientation")?.Value == _areas.Token(area)).ToList();
+        var position = pivot.ValuesPositionIn(area);
+        if (position < same.Count) same[position].AddBeforeSelf(layout);
+        else if (same.Count > 0) same[^1].AddAfterSelf(layout);
+        else if (fields.Count > 0) fields[^1].AddAfterSelf(layout);
+        else element.Add(layout);
     }
 
     private IEnumerable<XElement> BuildCalculated(PivotDefinition pivot)
@@ -167,7 +189,7 @@ public sealed class OdfPivotMapper
         return [.. result, .. added, .. calculated.Where(entry => entry.Field.Area != PivotArea.Value).Select(entry => entry.Field)];
     }
 
-    private XElement BuildField(PivotDefinition pivot, PivotField field, string? baseField, OdfPivotLevelNames names)
+    private XElement BuildField(PivotDefinition pivot, PivotField field, string? baseField, OdfPivotLevelNames names, CalculationSettings calendar)
     {
         var isValue = field.Area == PivotArea.Value;
         var element = new XElement(Namespaces.Table + "data-pilot-field",
@@ -201,7 +223,7 @@ public sealed class OdfPivotMapper
             element.Add(reference);
         }
 
-        if (!isValue && Grouping(pivot, field, names) is { } groups) element.Add(groups);
+        if (!isValue && Grouping(pivot, field, names, calendar) is { } groups) element.Add(groups);
 
         return element;
     }
@@ -309,7 +331,7 @@ public sealed class OdfPivotMapper
         return level;
     }
 
-    private XElement? Grouping(PivotDefinition pivot, PivotField field, OdfPivotLevelNames names)
+    private XElement? Grouping(PivotDefinition pivot, PivotField field, OdfPivotLevelNames names, CalculationSettings calendar)
     {
         var over = names.BaseOf(field) is { } known ? new XAttribute(Namespaces.Table + "source-field-name", known) : null;
         if (field.DateGrouping != DateGrouping.None)
@@ -317,8 +339,8 @@ public sealed class OdfPivotMapper
                 over,
                 new XAttribute(XNamespace.Xmlns + "pulsepivot", _pivot.NamespaceName),
                 new XAttribute(_pivot + "date-items", field.DatePartOnly ? "part" : "calendar"),
-                new XAttribute(Namespaces.Table + "date-start", "auto"),
-                new XAttribute(Namespaces.Table + "date-end", "auto"),
+                new XAttribute(Namespaces.Table + "date-start", field.GroupBounds?.Start is { } first ? calendar.DateOf(first).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : "auto"),
+                new XAttribute(Namespaces.Table + "date-end", field.GroupBounds?.End is { } last ? calendar.DateOf(last).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : "auto"),
                 new XAttribute(Namespaces.Table + "step", "0"),
                 new XAttribute(Namespaces.Table + "grouped-by", _dateParts.Token(field.DateGrouping)));
 
@@ -333,8 +355,8 @@ public sealed class OdfPivotMapper
         return field.NumericGroupInterval is { } interval and > 0
             ? new XElement(Namespaces.Table + "data-pilot-groups",
                 over,
-                new XAttribute(Namespaces.Table + "start", "auto"),
-                new XAttribute(Namespaces.Table + "end", "auto"),
+                new XAttribute(Namespaces.Table + "start", field.GroupBounds?.Start is { } start ? start.ToString("R", CultureInfo.InvariantCulture) : "auto"),
+                new XAttribute(Namespaces.Table + "end", field.GroupBounds?.End is { } end ? end.ToString("R", CultureInfo.InvariantCulture) : "auto"),
                 new XAttribute(Namespaces.Table + "step", interval.ToString("R", CultureInfo.InvariantCulture)))
             : null;
     }
@@ -372,15 +394,24 @@ public sealed class OdfPivotMapper
 
             var fields = new List<PivotField>();
             var placed = new List<XElement>();
-            var levels = new OdfPivotLevelReader(element, headers, _pivot);
+            var levels = new OdfPivotLevelReader(element, headers, _pivot, workbook.Calculation);
             var order = new Dictionary<PivotArea, int>();
             var layout = PivotLayout.Tabular;
             var repeat = false;
             var blankRows = false;
+            var valuesAxis = PivotValuesAxis.Column;
+            int? valuesAt = null;
 
             foreach (var field in element.Elements(Namespaces.Table + "data-pilot-field"))
             {
-                if (field.Attribute(Namespaces.Table + "is-data-layout-field")?.Value == "true") continue;
+                if (field.Attribute(Namespaces.Table + "is-data-layout-field")?.Value == "true")
+                {
+                    var layoutArea = _areas.Value(field.Attribute(Namespaces.Table + "orientation")?.Value);
+                    if (layoutArea is not (PivotArea.Row or PivotArea.Column)) continue;
+                    valuesAxis = layoutArea == PivotArea.Row ? PivotValuesAxis.Row : PivotValuesAxis.Column;
+                    valuesAt = order.TryGetValue(layoutArea, out var before) ? before : 0;
+                    continue;
+                }
 
                 var name = field.Attribute(Namespaces.Table + "source-field-name")?.Value;
                 if (name is null) continue;
@@ -429,6 +460,7 @@ public sealed class OdfPivotMapper
                     DateGrouping = grouped?.DateGrouping ?? DateGrouping.None,
                     DatePartOnly = grouped?.DatePartOnly == true,
                     NumericGroupInterval = grouped?.NumericGroupInterval,
+                    GroupBounds = grouped?.Bounds,
                     ManualGroups = grouped?.ManualGroups ?? [],
                     LabelFilter = LabelFilterOf(level),
                 });
@@ -447,6 +479,7 @@ public sealed class OdfPivotMapper
                 Name = element.Attribute(Namespaces.Table + "name")?.Value ?? "Pivot",
                 SourceSheet = sourceRange.Sheet,
                 SourceRange = sourceRange.Range,
+                SourceTable = external is null ? element.Element(Namespaces.Table + "source-cell-range")?.Attribute(_pivot + "source-table")?.Value : null,
                 ExternalSource = external?.Source,
                 DestinationSheet = targetRange.Sheet,
                 Destination = targetRange.Range.Start,
@@ -455,6 +488,8 @@ public sealed class OdfPivotMapper
                 Layout = layout,
                 RepeatItemLabels = repeat,
                 InsertBlankRows = blankRows,
+                ValuesAxis = valuesAxis,
+                ValuesPosition = valuesAt is { } at && at < fields.Count(field => field.Area == (valuesAxis == PivotValuesAxis.Row ? PivotArea.Row : PivotArea.Column)) ? at : null,
                 DateRanges = levels.DateRanges(),
                 ShowGrandTotalRows = grand is "both" or "column",
                 ShowGrandTotalColumns = grand is "both" or "row",

@@ -84,6 +84,7 @@ internal static class LedgerToolsComposition
         services.AddSingleton<ISheetValueWrites, SheetValueWrites>();
         services.AddSingleton<LedgerPartialCommands>();
         services.AddSingleton<LedgerDatabaseRangeCommands>();
+        services.AddSingleton<LedgerTableResizeCommands>();
         services.AddSingleton<LedgerTableInsertCommands>();
         services.AddSingleton<ILedgerTableLooks, LedgerTableLooks>();
         services.AddSingleton<LedgerObjectCommands>();
@@ -162,6 +163,7 @@ internal static class LedgerToolsComposition
         services.AddSingleton<INamesFromLabels, NamesFromLabels>();
         services.AddSingleton<PulseOffice.Sheets.UI.INameLabelPrompt, PulseOffice.Sheets.UI.NameLabelPrompt>();
         services.AddSingleton<ITableRenaming, TableRenaming>();
+        services.AddSingleton<ITableResize, TableResize>();
         services.AddSingleton<IDefinedNameRenaming, DefinedNameRenaming>();
         services.AddSingleton<PulseOffice.Document.Embedding.ITableStructure, PulseOffice.Document.Embedding.TableStructure>();
         services.AddSingleton<PulseOffice.Document.Embedding.ITableCellMerging, PulseOffice.Document.Embedding.TableCellMerging>();

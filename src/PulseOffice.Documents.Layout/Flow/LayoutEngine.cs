@@ -112,11 +112,7 @@ public sealed class DocumentLayoutEngine(
         return (frame.Padding ?? 0) + (frame.BorderWidth ?? 0);
     }
 
-    private PulseOffice.Documents.Styles.FrameProperties Look(TextDocument document, AnchoredObject item)
-    {
-        var frame = resolver.ResolveFrameStyle(document.Styles, item.StyleName);
-        return item.Content is TextBoxContent { Look: { } look } ? look.Over(frame) : frame;
-    }
+    private PulseOffice.Documents.Styles.FrameProperties Look(TextDocument document, AnchoredObject item) => resolver.ResolveFrame(document.Styles, item);
 
     public DocumentLayout Relayout(TextDocument document, DocumentLayout previous)
     {

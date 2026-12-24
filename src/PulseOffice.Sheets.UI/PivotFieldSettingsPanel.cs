@@ -100,7 +100,7 @@ public sealed class PivotFieldSettingsPanel : UserControl
         if (SelectedColumn is not { } column) return "none|" + values;
         var field = _model.SettingsOf(column);
         return string.Join("|", column, _model.AreaOf(column), values, rowsAndColumns, field.DateGrouping,
-            field.NumericGroupInterval?.ToString(CultureInfo.InvariantCulture), field.TopFilter?.Count);
+            field.NumericGroupInterval?.ToString(CultureInfo.InvariantCulture), field.TopFilter?.Count, field.GroupBounds);
     }
 
     private void BuildEditor()
@@ -255,6 +255,7 @@ public sealed class PivotFieldSettingsPanel : UserControl
                 DateGrouping = chosen,
                 DatePartOnly = chosen != DateGrouping.None && current.DatePartOnly,
                 NumericGroupInterval = chosen == DateGrouping.None ? current.NumericGroupInterval : null,
+                GroupBounds = chosen == current.DateGrouping ? current.GroupBounds : null,
                 ExcludedValues = [],
             });
         };
@@ -265,11 +266,30 @@ public sealed class PivotFieldSettingsPanel : UserControl
             {
                 NumericGroupInterval = size,
                 DateGrouping = size is null ? current.DateGrouping : DateGrouping.None,
+                GroupBounds = size is null || current.DateGrouping != DateGrouping.None ? null : current.GroupBounds,
                 ExcludedValues = size == current.NumericGroupInterval ? current.ExcludedValues : [],
             });
         });
         _editor.Children.Add(grouping.Row);
         _editor.Children.Add(interval);
+        if (field.NumericGroupInterval is null) return;
+        _editor.Children.Add(Bound("pivot.settings.groupStart", field.GroupBounds?.Start, (bounds, value) => bounds with { Start = value }));
+        _editor.Children.Add(Bound("pivot.settings.groupEnd", field.GroupBounds?.End, (bounds, value) => bounds with { End = value }));
+
+        Control Bound(string key, double? shown, Func<PivotGroupBounds, double?, PivotGroupBounds> change) =>
+            Text(key, shown?.ToString(CultureInfo.CurrentCulture), text =>
+            {
+                double? value = double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var parsed) && double.IsFinite(parsed) ? parsed : null;
+                _model.Configure(column, current =>
+                {
+                    var bounds = change(current.GroupBounds ?? new PivotGroupBounds(null, null), value);
+                    return current with
+                    {
+                        GroupBounds = bounds is { Start: null, End: null } ? null : bounds,
+                        ExcludedValues = bounds == current.GroupBounds ? current.ExcludedValues : [],
+                    };
+                });
+            });
     }
 
     private void BuildSorting(int column, PivotField field)

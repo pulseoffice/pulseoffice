@@ -39,7 +39,7 @@ public sealed class Round351FolioLayoutTests
     public void A_table_inside_a_cell_shrinks_to_the_cell()
     {
         var table = new TableBlock("t", [], [Twip.FromPoints(150), Twip.FromPoints(150)]);
-        var style = new TableStyleValues(5.4, 0, 0, null, null, null, null);
+        var style = new TableStyleValues(new CellPadding(0, 0, 5.4, 5.4), 0, null, null, null, null);
 
         Assert.Equal(200, new TableItem(table, [150, 150], [], style) { Story = StoryKind.Cell }.Width(200), 6);
         Assert.Equal(300, new TableItem(table, [150, 150], [], style).Width(200), 6);

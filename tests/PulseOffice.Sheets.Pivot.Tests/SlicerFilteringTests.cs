@@ -24,6 +24,8 @@ public sealed class SlicerFilteringTests
         }
 
         public double? OrderOf(string key, PivotField field) => _inner.OrderOf(key, field);
+
+        public int CatchAllOf(string key, PivotField field) => _inner.CatchAllOf(key, field);
     }
 
     private readonly CountingGrouping _grouping = new();

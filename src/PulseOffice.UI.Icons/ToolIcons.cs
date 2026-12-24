@@ -9,6 +9,8 @@ public sealed class ToolIcons() : DictionaryIconCatalog(Shapes)
         ("shell.tools.macroSignature", "M8 4l-4 4 4 4 M16 4l4 4-4 4 M4 19c3-4 5 1 7-2s3 2 5 0 M18 19h2"),
         ("ledger.macro.editor", "M8 8l-4 4 4 4 M16 8l4 4-4 4 M13 5l-2 14"),
         ("deck.macro.editor", "M8 8l-4 4 4 4 M16 8l4 4-4 4 M13 5l-2 14"),
+        ("ledger.macro.run", "M7 5l12 7-12 7z"),
+        ("deck.macro.run", "M7 5l12 7-12 7z"),
         ("ledger.sheet.events", "M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6z M10 19a2 2 0 0 0 4 0"),
         ("ledger.form.tabOrder", "M4 5h6v6H4z M14 5h6v6h-6z M4 13h6v6H4z M14 13h6v6h-6z M10 8h4 M17 11v2 M14 16h-4"),
         ("shell.form.automaticFocus", "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M4 8V4h4 M20 8V4h-4 M4 16v4h4 M20 16v4h-4"),

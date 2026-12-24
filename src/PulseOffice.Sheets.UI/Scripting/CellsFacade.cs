@@ -8,7 +8,7 @@ using PulseOffice.Sheets.Addressing;
 namespace PulseOffice.Sheets.UI.Scripting;
 
 public sealed class CellsFacade(
-    IScriptDispatcher dispatcher,
+    ISheetScriptDispatcher dispatcher,
     IActiveSheetContext context,
     IScriptSheetEdits edits,
     IScriptReferences references,

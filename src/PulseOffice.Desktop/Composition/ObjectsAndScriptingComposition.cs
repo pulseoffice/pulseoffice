@@ -100,6 +100,9 @@ internal static class ObjectsAndScriptingComposition
                     () => provider.GetRequiredService<IDocumentWorkspace>().Active?.IsReadOnly == true),
                 provider.GetRequiredService<PulseOffice.Scripting.IScriptExecutionPermissions>()));
         services.AddSingleton<Sheets.UI.Scripting.LedgerScriptHost>();
+        services.AddSingleton<Sheets.UI.Scripting.ISheetScriptDispatcher>(provider => new Sheets.UI.Scripting.SheetScriptDispatcher(
+            provider.GetRequiredService<PulseOffice.Scripting.Editor.Facades.IScriptDispatcher>(),
+            provider.GetRequiredService<Sheets.UI.IActiveSheetContext>()));
         services.TryAddSingleton<PulseOffice.Scripting.IScriptExecutionPermissions, PulseOffice.Scripting.ScriptExecutionPermissions>();
         services.TryAddSingleton<PulseOffice.Scripting.IScriptValueText, PulseOffice.Scripting.ScriptValueText>();
         services.TryAddSingleton<PulseOffice.Scripting.IScriptFileReader, PulseOffice.Scripting.ScriptFileReader>();
@@ -118,6 +121,12 @@ internal static class ObjectsAndScriptingComposition
         services.AddSingleton<PulseOffice.Scripting.Editor.IBoundMacroNotices, PulseOffice.Scripting.Editor.BoundMacroNotices>();
         services.AddSingleton<PulseOffice.Scripting.Editor.IMacroEditorSessions, PulseOffice.Scripting.Editor.MacroEditorSessions>();
         services.AddSingleton<PulseOffice.Scripting.Editor.IMacroEditorLauncher, PulseOffice.Scripting.Editor.MacroEditorLauncher>();
+        services.AddSingleton<PulseOffice.Scripting.Editor.IDocumentMacroLauncher, PulseOffice.Scripting.Editor.DocumentMacroLauncher>();
+        services.AddSingleton<PulseOffice.Scripting.Editor.IModuleMacroRunTarget, Sheets.UI.Scripting.LedgerMacroRunTarget>();
+        services.AddSingleton<PulseOffice.Scripting.Editor.IModuleMacroRunTarget, Documents.UI.Scripting.FolioMacroRunTarget>();
+        services.AddSingleton<PulseOffice.Scripting.Editor.IModuleMacroRunTarget, Presentations.UI.Scripting.DeckMacroRunTarget>();
+        services.AddSingleton<PulseOffice.Scripting.Editor.IMacroPaletteEntries, PulseOffice.Scripting.Editor.MacroPaletteEntries>();
+        services.AddSingleton<PulseOffice.Shell.IDocumentPaletteEntries, MacroDocumentPaletteEntries>();
         services.AddSingleton<Sheets.UI.Scripting.DocumentFacade>();
         services.AddSingleton<Sheets.UI.Scripting.IScriptReferences, Sheets.UI.Scripting.ScriptReferences>();
         services.AddSingleton<Sheets.UI.Scripting.IScriptColors, Sheets.UI.Scripting.ScriptColors>();

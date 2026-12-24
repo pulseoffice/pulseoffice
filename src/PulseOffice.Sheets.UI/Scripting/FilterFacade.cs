@@ -4,7 +4,7 @@ using PulseOffice.Sheets.Engine.Operations;
 
 namespace PulseOffice.Sheets.UI.Scripting;
 
-public sealed class FilterFacade(IScriptDispatcher dispatcher, IActiveSheetContext context, ISheetFilter filter, IScriptSheetEdits edits, IScriptReferences references, IScriptProtection protection, ISheetRangeFilters rangeFilters, PulseOffice.Scripting.IScriptModelDescription description) : ScriptFacade(dispatcher)
+public sealed class FilterFacade(ISheetScriptDispatcher dispatcher, IActiveSheetContext context, ISheetFilter filter, IScriptSheetEdits edits, IScriptReferences references, IScriptProtection protection, ISheetRangeFilters rangeFilters, PulseOffice.Scripting.IScriptModelDescription description) : ScriptFacade(dispatcher)
 {
     public bool IsActive => Read(() => Sheet()?.AutoFilter.IsActive ?? false);
 

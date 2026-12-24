@@ -267,4 +267,14 @@ public sealed class ScriptApiCatalogTests
 
         Assert.Equal(expected, File.Exists(path) ? File.ReadAllText(path) : string.Empty);
     }
+
+    [Fact]
+    public void Round402_property_signatures_name_their_type_once()
+    {
+        var doubled = Catalog(UiLanguage.English).Roots.SelectMany(root => root.Members)
+            .Where(member => member.Kind == PulseOffice.Scripting.ApiSymbolKind.Property && member.Signature != $"{member.Name}: {member.TypeName}")
+            .Select(member => member.Signature).ToList();
+
+        Assert.Empty(doubled);
+    }
 }

@@ -32,7 +32,8 @@ public sealed record TransitionEditorServices(
     IIconCatalog Icons,
     ITextCatalog Texts,
     IGalleryNavigator Navigator,
-    IFileDialogService? Files = null);
+    IFileDialogService? Files = null,
+    ISoundFileImport? SoundFiles = null);
 
 public sealed record TransitionEditorContext(Presentation Deck, ITransitionSamples Samples);
 
@@ -301,7 +302,8 @@ public sealed class TransitionEditor : UserControl
         await using var chosen = await files.OpenFileAsync(Texts["deck.motion.browseSound"],
             [new FileFilter(Texts["deck.motion.soundFiles"], SoundExtensions)]).ConfigureAwait(true);
         if (chosen is null) return;
-        ChooseSound(chosen.Path);
+        var path = _services.SoundFiles is { } import ? await import.ImportAsync(_context.Deck, chosen).ConfigureAwait(true) : chosen.Path;
+        if (path is not null) ChooseSound(path);
     }
 
     private void OnSoundChosen()

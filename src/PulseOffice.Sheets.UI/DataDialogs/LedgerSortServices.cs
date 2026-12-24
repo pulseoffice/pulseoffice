@@ -39,4 +39,5 @@ public sealed record LedgerSortServices(
     ILocaleSortOrders Orders,
     IHeaderRowDetector Headers,
     IQuickSortPlanner QuickSort,
-    ISortSettingsMemory Memory);
+    ISortSettingsMemory Memory,
+    ISortAppearance Appearance);

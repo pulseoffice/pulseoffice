@@ -36,7 +36,8 @@ public sealed class ShortcutFile : IShortcutFile
         JsonNode? root;
         try
         {
-            root = JsonNode.Parse(text);
+            using var parsed = JsonDocument.Parse(text, new JsonDocumentOptions { AllowDuplicateProperties = false });
+            root = JsonNode.Parse(parsed.RootElement.GetRawText());
         }
         catch (JsonException)
         {

@@ -27,6 +27,7 @@ public sealed class PivotItemOrder(IPivotGrouping grouping)
 
     private ItemSortKey SortKeyOf(string item, PivotField field)
     {
+        if (grouping.CatchAllOf(item, field) is var side and not 0) return new ItemSortKey(side < 0 ? ItemSortKey.BelowRank : ItemSortKey.AboveRank, 0);
         if (grouping.OrderOf(item, field) is { } start) return new ItemSortKey(ItemSortKey.GroupRank, start);
         return double.TryParse(item, NumberStyles.Any, CultureInfo.InvariantCulture, out var number)
             ? new ItemSortKey(ItemSortKey.NumberRank, number)
@@ -35,7 +36,9 @@ public sealed class PivotItemOrder(IPivotGrouping grouping)
 
     private readonly record struct ItemSortKey(int Rank, double Number)
     {
+        public const int BelowRank = -1;
         public const int GroupRank = 0;
+        public const int AboveRank = 3;
         public const int NumberRank = 1;
         public const int TextRank = 2;
     }

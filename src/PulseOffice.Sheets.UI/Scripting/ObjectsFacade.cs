@@ -12,7 +12,7 @@ using PulseOffice.Sheets.Engine.Operations;
 namespace PulseOffice.Sheets.UI.Scripting;
 
 public sealed class ObjectsFacade(
-    IScriptDispatcher dispatcher,
+    ISheetScriptDispatcher dispatcher,
     IActiveSheetContext context,
     IScriptSheetEdits edits,
     IScriptReferences references,

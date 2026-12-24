@@ -9,11 +9,11 @@ public interface IPivotKeyColumns
 
 public sealed class PivotKeyColumns(IPivotGrouping grouping) : IPivotKeyColumns
 {
-    private sealed record ColumnKey(int Column, DateGrouping Dates, bool PartOnly, double? Interval, IReadOnlyList<PivotItemGroup> Groups)
+    private sealed record ColumnKey(int Column, DateGrouping Dates, bool PartOnly, double? Interval, IReadOnlyList<PivotItemGroup> Groups, PivotGroupBounds? Bounds)
     {
         public bool Equals(ColumnKey? other) =>
             other is not null && Column == other.Column && Dates == other.Dates && PartOnly == other.PartOnly
-            && Interval == other.Interval && Groups.SequenceEqual(other.Groups);
+            && Interval == other.Interval && Bounds == other.Bounds && Groups.SequenceEqual(other.Groups);
 
         public override int GetHashCode() => HashCode.Combine(Column, Dates, PartOnly, Interval, Groups.Count);
     }
@@ -27,7 +27,7 @@ public sealed class PivotKeyColumns(IPivotGrouping grouping) : IPivotKeyColumns
         if (source is not SnapshotPivotSource) return Keys(source, field);
 
         var known = _columns.GetOrCreateValue(source);
-        var key = new ColumnKey(field.SourceColumnIndex, field.DateGrouping, field.DatePartOnly, field.NumericGroupInterval, field.ManualGroups);
+        var key = new ColumnKey(field.SourceColumnIndex, field.DateGrouping, field.DatePartOnly, field.NumericGroupInterval, field.ManualGroups, field.GroupBounds);
         lock (known)
         {
             if (!known.TryGetValue(key, out var keys)) known[key] = keys = Keys(source, field);

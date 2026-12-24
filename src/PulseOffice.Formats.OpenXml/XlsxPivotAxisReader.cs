@@ -84,7 +84,7 @@ internal sealed class XlsxPivotAxisReader
             SortDescending = pivotField?.SortType?.Value == FieldSortValues.Descending,
             ExcludedValues = Marked(cacheFields, pivotField, index, item => item.Hidden?.Value == true),
             CollapsedItems = Marked(cacheFields, pivotField, index, item => item.HideDetails?.Value == false),
-        }, cacheFields, index, SharedKey);
+        }, cacheFields, index, SharedKey, _calendar);
     }
 
     private HashSet<string> Marked(List<CacheField> cacheFields, FilePivotField? pivotField, int index, Func<Item, bool> mark)

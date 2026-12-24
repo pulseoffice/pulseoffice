@@ -32,6 +32,9 @@ public sealed class TableRenaming : ITableRenaming
             _owners.Rename(workbook, renames);
             workbook.DatabaseRanges.Remove(existing.Name);
             workbook.DatabaseRanges.Define(existing with { Name = newName });
+            for (var index = 0; index < workbook.Pivots.Count; index++)
+                if (string.Equals(workbook.Pivots[index].SourceTable, existing.Name, StringComparison.OrdinalIgnoreCase))
+                    workbook.Pivots[index] = workbook.Pivots[index] with { SourceTable = newName };
         });
         engine.RecalculateAll();
         return true;

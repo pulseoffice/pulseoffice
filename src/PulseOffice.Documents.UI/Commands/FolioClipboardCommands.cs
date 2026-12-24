@@ -74,9 +74,8 @@ public sealed class FolioClipboardCommands(
         var width = at.Table.Columns.Skip(at.Column).Take(span).Sum(column => column.Value);
         var style = new PulseOffice.Documents.Styles.TableAppearance(editor.Services.Styles).Style(editor.Document.Styles, at.Table);
         var border = style.BorderWidth ?? 0;
-        var inset = cell.Padding is { } padding
-            ? padding.Left + padding.Right + border
-            : 2 * (style.CellPadding ?? DefaultFlow.TableCellPadding) + border;
+        var sides = cell.Padding ?? style.DefaultCellPadding(DefaultFlow.TableCellPadding);
+        var inset = sides.Left + sides.Right + border;
         return new PulseOffice.Foundation.Units.Twip(Math.Max(0, width - PulseOffice.Foundation.Units.Twip.FromPoints(inset).Value));
     }
 

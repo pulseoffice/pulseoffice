@@ -103,11 +103,10 @@ internal sealed class OdtTableWriter(OdtMeasure measure, OdtStyleNames names, Od
             new XAttribute(Style + "vertical-align", vocabulary.VerticalAlign.Token(cell.VerticalAlign)));
         if (resolved.Background is { } background) properties.Add(new XAttribute(Fo + "background-color", measure.Hex(background)));
         if (resolved.Background is not null && !resolved.OwnBackground) inherited.Add("background");
-        var padding = look.CellPadding ?? 2.8;
-        var vertical = look.VerticalCellPadding ?? padding;
+        var padding = cell.Padding ?? look.DefaultCellPadding(2.8);
+        borders.Write(properties, resolved.Borders with { PaddingTop = padding.Top, PaddingBottom = padding.Bottom, PaddingLeft = padding.Left, PaddingRight = padding.Right });
         var own = cell.Padding;
-        borders.Write(properties, resolved.Borders with { PaddingTop = own?.Top ?? vertical, PaddingBottom = own?.Bottom ?? vertical, PaddingLeft = own?.Left ?? padding, PaddingRight = own?.Right ?? padding });
-        if (table.Direct.CellPadding is null && table.Direct.VerticalCellPadding is null) inherited.Add("padding");
+        if (table.Direct is { CellPadding: null, VerticalCellPadding: null, EndCellPadding: null, BottomCellPadding: null }) inherited.Add("padding");
         if (own is not null) inherited.Add(OwnPadding);
         properties.Add(directions.Write(cell.TextDirection));
         if (!resolved.OwnBorders) inherited.Add("borders");

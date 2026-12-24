@@ -51,6 +51,7 @@ public sealed class FolioObjectCommands(
         {
             DefaultGesture = "Ctrl+Alt+Shift+O",
             EnabledWhen = _ => Editor is { } editor && (editor.Document.Objects.All.Count > 1 || editor.Document.Objects.All.Count == 1 && editor.SelectedObjectId is null),
+            UnavailableReasonKeyWhen = _ => Editor is { } editor && editor.Document.Objects.All.Count == 0 ? "palette.unavailable.noObjects" : null,
         }, editor => cycle.Step(editor, 1)),
         Action(Contextual("folio.object.delete", _ => true) with { Irreversible = true, DefaultGesture = null }, editor => editor.Objects.Delete()),
         Action(Contextual("folio.object.originalSize", item => item.Content is EmbeddedContent embedded && embedded.Value.NaturalSize != item.Size), editor =>

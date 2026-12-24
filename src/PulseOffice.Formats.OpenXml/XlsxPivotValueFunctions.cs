@@ -37,7 +37,8 @@ public sealed class XlsxPivotValueFunctions
     public IReadOnlyDictionary<ValueDisplayMode, DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues> ExtendedModes { get; } =
         new Dictionary<ValueDisplayMode, DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues>
         {
-            [ValueDisplayMode.PercentOfParent] = DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues.PercentOfParentRow,
+            [ValueDisplayMode.PercentOfParent] = DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues.PercentOfParent,
+            [ValueDisplayMode.PercentOfParentRow] = DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues.PercentOfParentRow,
             [ValueDisplayMode.PercentOfParentColumn] = DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues.PercentOfParentColumn,
             [ValueDisplayMode.PercentRunningTotal] = DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues.PercentOfRunningTotal,
             [ValueDisplayMode.RankAscending] = DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues.RankAscending,
@@ -69,7 +70,6 @@ public sealed class XlsxPivotValueFunctions
         if (showAs is not { } shown) return null;
         foreach (var (mode, value) in ExtendedModes)
             if (value == shown) return mode;
-        return shown == DocumentFormat.OpenXml.Office2010.Excel.PivotShowAsValues.PercentOfParent
-            ? ValueDisplayMode.PercentOfParent : null;
+        return null;
     }
 }

@@ -192,12 +192,16 @@ public sealed class ShellAgentWorkspace(ShellAgentServices services) : IAgentWor
                 printable = operations.BuildPages(document) ?? throw new AgentHostException("The document has no page to draw.");
             }
 
-            if (page > printable.PageCount) throw new AgentHostException($"There is no page {page}: the document has {printable.PageCount} pages.");
+            if (page > printable.PageCount) throw new AgentHostException($"There is no page {page}: the document has {printable.PageCount} {(printable.PageCount == 1 ? "page" : "pages")}.");
             return Task.FromResult(new AgentRendering(services.Renderer.Render(printable, page - 1, width), printable.PageCount, page));
         }), ct);
 
     private Task<T> Holding<T>(OpenDocument document, Func<OpenDocument, Task<T>> work) =>
-        services.Gate.HoldingAsync(document, () => work(document));
+        services.Gate.HoldingAsync(document, () =>
+        {
+            if (document.View is IActiveContextClaim claim) claim.ClaimActiveContext();
+            return work(document);
+        });
 
     private OpenDocument Find(string documentId) =>
         Ready.FirstOrDefault(document => services.Ids.IdOf(document) == documentId)

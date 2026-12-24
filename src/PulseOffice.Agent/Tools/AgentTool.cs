@@ -141,7 +141,7 @@ public sealed class SchemaBuilder
 
     public JsonObject Build()
     {
-        var schema = new JsonObject { ["type"] = "object", ["properties"] = _properties.DeepClone() };
+        var schema = new JsonObject { ["type"] = "object", ["properties"] = _properties.DeepClone(), ["additionalProperties"] = false };
         if (_required.Count > 0) schema["required"] = _required.DeepClone();
         return schema;
     }

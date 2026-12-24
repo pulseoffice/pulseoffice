@@ -23,12 +23,15 @@ public interface IPivotSources
     long RevisionOf(Workbook workbook, PivotDefinition definition);
 }
 
-public sealed class PivotSources : IPivotSources
+public sealed class PivotSources(IPivotSourceBinding? binding = null) : IPivotSources
 {
+    private readonly IPivotSourceBinding _binding = binding ?? new PivotSourceBinding();
+
     public IPivotSource? Open(Workbook workbook, PivotDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(workbook);
         ArgumentNullException.ThrowIfNull(definition);
+        definition = _binding.Bind(workbook, definition);
 
         if (definition.ExternalSource is { } external)
             return external.Cache.HasRecords ? new CachedPivotSource(external.Cache) : null;
@@ -42,6 +45,7 @@ public sealed class PivotSources : IPivotSources
         ArgumentNullException.ThrowIfNull(definition);
 
         if (definition.IsExternal) return 0;
+        definition = _binding.Bind(workbook, definition);
         return workbook.FindSheet(definition.SourceSheet)?.Revision ?? -1;
     }
 }

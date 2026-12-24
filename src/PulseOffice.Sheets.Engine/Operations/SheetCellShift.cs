@@ -14,10 +14,19 @@ public interface ISheetCellShift
     void Insert(CalculationEngine engine, int sheetIndex, CellRange range, CellShift shift);
 
     void Delete(CalculationEngine engine, int sheetIndex, CellRange range, CellShift shift);
+
+    CellShift? ImpliedShift(CellRange range);
 }
 
 public sealed class SheetCellShift(ISheetStructure structure) : ISheetCellShift
 {
+    public CellShift? ImpliedShift(CellRange range) => (range.IsWholeRows, range.IsWholeColumns) switch
+    {
+        (true, false) => CellShift.EntireRow,
+        (false, true) => CellShift.EntireColumn,
+        _ => null,
+    };
+
     public bool CanInsert(Worksheet sheet, CellRange range, CellShift shift)
     {
         ArgumentNullException.ThrowIfNull(sheet);

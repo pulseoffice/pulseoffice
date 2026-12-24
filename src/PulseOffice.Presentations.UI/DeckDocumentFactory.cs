@@ -65,7 +65,9 @@ public sealed class DeckDocumentFactory(
     PulseOffice.UI.Controls.Spelling.ISpellingMenu? spellingMenu = null,
     ICommandRecorder? recorder = null,
     IDeckPosterFill? posters = null,
-    IDeckFileInsertion? fileInsertion = null) : IDeckDocumentFactory, IDocumentViewSource
+    IDeckFileInsertion? fileInsertion = null,
+    IAnimationPainting? painting = null,
+    IMotionPaths? motionPaths = null) : IDeckDocumentFactory, IDocumentViewSource
 {
     public PulseOffice.Foundation.Modules.ModuleKind Module => PulseOffice.Foundation.Modules.ModuleKind.Presentations;
 
@@ -112,7 +114,7 @@ public sealed class DeckDocumentFactory(
     {
         var actions = new DeckActions(deck, history, slides, texts, readOnly, optionGroups: optionGroups, fitting: fitting, groupEditing: groupEditing, tableFrames: tableFrames);
         var renderer = new SlideRenderer(objectRenderer, texts);
-        var view = new DeckView(deck, actions, renderer, masters, scheduler, texts, contextMenus, deckContext, connectors, drawing, images, contextChooser, autoCorrect, autoCorrectSettings, spelling, autoSpell, userWords, design, forms, editing, formatter, zoomLadder, nudges: nudges, extents: extents, linkTips: linkTips, paneSizes: paneSizes, guardedEdits: guardedEdits)
+        var view = new DeckView(deck, actions, renderer, masters, scheduler, texts, contextMenus, deckContext, connectors, drawing, images, contextChooser, autoCorrect, autoCorrectSettings, spelling, autoSpell, userWords, design, forms, editing, formatter, zoomLadder, nudges: nudges, extents: extents, linkTips: linkTips, paneSizes: paneSizes, guardedEdits: guardedEdits, painting: painting, motionPaths: motionPaths)
         {
             RibbonState = ribbonState,
             FieldEditor = fieldEditor,

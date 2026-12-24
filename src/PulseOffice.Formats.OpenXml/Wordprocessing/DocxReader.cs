@@ -140,6 +140,7 @@ public sealed class DocxReader : ITextDocumentReader
             _rangeMarks.Place(main);
             _utcDates.Settle(main);
             var document = new TextDocument(_defaults.Create());
+            document.MacroSignature = new OoxmlMacroPart().Read(main, document.Macros);
             var context = new DocxReadContext(document, main);
             foreach (var list in _numbering.Read(main.NumberingDefinitionsPart?.Numbering, context.Lists)) document.Styles.List.Replace(list);
             if (_numbering.LosesPictures(main.NumberingDefinitionsPart?.Numbering)) context.Losses.Add("DOCX173");
@@ -538,7 +539,7 @@ public sealed class DocxComposer
             new DocxPictureCodec(new OoxmlImageTypes(), new PulseOffice.Drawing.Assets.ImageHeader(), _vectors),
             new DocxFontworkCodec(new FontworkWarps()),
             new DocxFreeformCodec(shapeStyles, vectorPaths),
-            new DocxShapeCodec(shapeStyles, new PulseOffice.Drawing.Shapes.ShapePresets(), new PulseOffice.Documents.Objects.FrameChains(), new DocxTextBoxLook(shapeStyles)),
+            new DocxShapeCodec(shapeStyles, new PulseOffice.Drawing.Shapes.ShapePresets(), new PulseOffice.Documents.Objects.FrameChains(), new DocxTextBoxLook(shapeStyles), new StyleResolver()),
             new DocxChartCodec(new InlineChartParts(false, _characters)),
         ];
         var vmlStyles = new VmlStyle();

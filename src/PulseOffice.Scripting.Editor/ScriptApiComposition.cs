@@ -79,7 +79,7 @@ public sealed class ApiRootFactory(ITextCatalog texts)
         QualifiedName = $"{root.Name}.{member.Member}",
         Module = root.Module,
         TypeName = member.Type,
-        Signature = member.Signature + ": " + member.Type,
+        Signature = (member.Signature.Contains('(') ? member.Signature : member.Member) + ": " + member.Type,
         Documentation = texts[$"api.{type}.{member.Member}.summary"],
         Title = texts[$"api.{type}.{member.Member}.title"],
         Parameters = [.. member.Parameters.Select(Parameter)],

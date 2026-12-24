@@ -8,7 +8,7 @@ using PulseOffice.Sheets.UI.Slicers;
 
 namespace PulseOffice.Sheets.UI.Scripting;
 
-public sealed class SlicerFacade(IScriptDispatcher dispatcher, IActiveSheetContext context, ILedgerSlicerActions actions, IScriptReferences references) : ScriptFacade(dispatcher)
+public sealed class SlicerFacade(ISheetScriptDispatcher dispatcher, IActiveSheetContext context, ILedgerSlicerActions actions, IScriptReferences references) : ScriptFacade(dispatcher)
 {
     private const int MaximumColumns = 20;
 

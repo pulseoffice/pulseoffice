@@ -52,7 +52,7 @@ public sealed class XlsxPivotMapper
         return _groupWriter.CanWrite(field, sourceValues);
     }
 
-    public XlsxWrittenPivots Write(WorkbookPart workbookPart, Workbook workbook, IReadOnlyDictionary<Worksheet, WorksheetPart> parts, XlsxStyleMapper? styles = null)
+    public XlsxWrittenPivots Write(WorkbookPart workbookPart, Workbook workbook, IReadOnlyDictionary<Worksheet, WorksheetPart> parts, XlsxStyleMapper? styles = null, Func<string, bool>? writesTable = null)
     {
         ArgumentNullException.ThrowIfNull(workbookPart);
         ArgumentNullException.ThrowIfNull(workbook);
@@ -88,11 +88,13 @@ public sealed class XlsxPivotMapper
             cachePart.PivotCacheDefinition = new PivotCacheDefinition(
                 source is null
                     ? _external.Source(pivot, cachePart, workbookPart)
-                    : new CacheSource(new WorksheetSource
-                    {
-                        Reference = pivot.SourceRange.ToString(),
-                        Sheet = pivot.SourceSheet,
-                    }) { Type = SourceValues.Worksheet },
+                    : new CacheSource(pivot.SourceTable is { } table && writesTable?.Invoke(table) == true
+                        ? new WorksheetSource { Name = table }
+                        : new WorksheetSource
+                        {
+                            Reference = pivot.SourceRange.ToString(),
+                            Sheet = pivot.SourceSheet,
+                        }) { Type = SourceValues.Worksheet },
                 new CacheFields(columns.Select((column, index) => CacheField(column, groups, index, formats)).Concat(groups.DerivedFields()).Concat(_calculated.CacheFields(pivot)))
                 { Count = (uint)(columns.Count + groups.DerivedCount + _calculated.Of(pivot).Count) })
             {
@@ -331,11 +333,18 @@ public sealed class XlsxPivotMapper
         var rows = Axis(pivot, groups, PivotArea.Row);
         var columnAxis = Axis(pivot, groups, PivotArea.Column);
         var values = pivot.In(PivotArea.Value).ToList();
-        if (values.Count > 1) columnAxis.Add(DataLayoutField);
+        var valuesOnRows = values.Count > 1 && pivot.ValuesAxis == PivotValuesAxis.Row;
+        if (rows.Count != pivot.In(PivotArea.Row).Count() || columnAxis.Count != pivot.In(PivotArea.Column).Count() || valuesOnRows) table = null;
+        if (values.Count > 1)
+        {
+            var area = valuesOnRows ? PivotArea.Row : PivotArea.Column;
+            var axis = valuesOnRows ? rows : columnAxis;
+            var before = pivot.In(area).Where(field => !field.IsCalculated).Take(pivot.ValuesPositionIn(area)).Sum(field => groups.Expand(field).Count());
+            axis.Insert(Math.Min(before, axis.Count), DataLayoutField);
+        }
 
         if (rows.Count > 0)
             definition.AppendChild(new RowFields(rows.Select(index => new Field { Index = index })) { Count = (uint)rows.Count });
-        if (rows.Count != pivot.In(PivotArea.Row).Count() || columnAxis.Count - (values.Count > 1 ? 1 : 0) != pivot.In(PivotArea.Column).Count()) table = null;
         if (table is not null && _items.RowItems(table, pivot.In(PivotArea.Row).ToList(), ItemIndexer(columns, groups, rows), pivot.SubtotalsAtTop) is { } rowItems)
             definition.AppendChild(rowItems);
         if (columnAxis.Count > 0)
@@ -578,7 +587,7 @@ public sealed class XlsxPivotMapper
                 }
                 else if (cachePart?.PivotCacheDefinition?.CacheSource?.WorksheetSource is { } local
                     && sources.Resolve(local, sheetName) is { } resolved
-                    && ReadOne(tablePart, formatCodes, sheetName, (resolved.Sheet, resolved.Range), null) is { } pivot) workbook.Pivots.Add(pivot);
+                    && ReadOne(tablePart, formatCodes, sheetName, (resolved.Sheet, resolved.Range), null) is { } pivot) workbook.Pivots.Add(pivot with { SourceTable = resolved.Table });
             }
         }
         return external;
@@ -646,6 +655,7 @@ public sealed class XlsxPivotMapper
 
         var compact = definition.Compact?.Value != false;
         var outline = definition.Outline?.Value == true;
+        var (valuesAxis, valuesPosition) = ValuesPlacement(definition, fields);
 
         return new PivotDefinition
         {
@@ -666,7 +676,27 @@ public sealed class XlsxPivotMapper
             EmptyCellText = definition.ShowMissing?.Value != false ? definition.MissingCaption?.Value : null,
             AutoRefreshOnOpen = cache.RefreshOnLoad?.Value == true,
             RepeatItemLabels = repeat,
+            ValuesAxis = valuesAxis,
+            ValuesPosition = valuesPosition,
         };
+    }
+
+    private (PivotValuesAxis Axis, int? Position) ValuesPlacement(PivotTableDefinition definition, List<PivotField> fields)
+    {
+        foreach (var (entries, axis, area) in new[]
+        {
+            (definition.RowFields?.Elements<Field>(), PivotValuesAxis.Row, PivotArea.Row),
+            (definition.ColumnFields?.Elements<Field>(), PivotValuesAxis.Column, PivotArea.Column),
+        })
+        {
+            var indices = entries?.Select(field => field.Index?.Value ?? -1).ToList() ?? [];
+            var at = indices.IndexOf(DataLayoutField);
+            if (at < 0) continue;
+            var before = indices.Take(at).Count(index => index >= 0);
+            var placed = fields.Count(field => field.Area == area);
+            return (axis, before >= indices.Count(index => index >= 0) ? null : Math.Min(before, placed));
+        }
+        return (PivotValuesAxis.Column, null);
     }
 
     private CellAddress PageOrigin(CellRange location, List<PivotField> fields)

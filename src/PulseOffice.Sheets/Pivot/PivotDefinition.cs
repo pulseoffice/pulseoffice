@@ -21,6 +21,7 @@ public enum ValueDisplayMode
     RankAscending, RankDescending,
     Index,
     PercentOfParentColumn,
+    PercentOfParentRow,
 }
 
 public enum PivotBaseItemKind { Previous, Next, Named }
@@ -57,6 +58,8 @@ public sealed record PivotField
 
     public double? NumericGroupInterval { get; init; }
 
+    public PivotGroupBounds? GroupBounds { get; init; }
+
     public bool ShowSubtotals { get; init; } = true;
     public bool ShowItemsWithNoData { get; init; }
     public bool SortDescending { get; init; }
@@ -80,6 +83,8 @@ public sealed record PivotField
 
     public string Label => DisplayName ?? SourceName;
 }
+
+public sealed record PivotGroupBounds(double? Start, double? End);
 
 public sealed record PivotTopFilter(int Count, int ValueField, bool FromBottom = false);
 
@@ -110,6 +115,8 @@ public sealed record PivotDateRange(string SourceName, DateOnly First, DateOnly 
 
 public enum PivotLayout { Compact, Outline, Tabular }
 
+public enum PivotValuesAxis { Column, Row }
+
 public sealed record PivotDefinition
 {
     public required string Id { get; init; }
@@ -119,6 +126,8 @@ public sealed record PivotDefinition
     public required CellRange SourceRange { get; init; }
 
     public string? SourceQueryBindingId { get; init; }
+
+    public string? SourceTable { get; init; }
 
     public PivotExternalSource? ExternalSource { get; init; }
 
@@ -132,6 +141,13 @@ public sealed record PivotDefinition
     public IReadOnlyList<PivotDateRange> DateRanges { get; init; } = [];
 
     public PivotLayout Layout { get; init; } = PivotLayout.Compact;
+
+    public PivotValuesAxis ValuesAxis { get; init; } = PivotValuesAxis.Column;
+
+    public int? ValuesPosition { get; init; }
+
+    public int ValuesPositionIn(PivotArea area) =>
+        Math.Clamp(ValuesPosition ?? int.MaxValue, 0, In(area).Count(field => !field.IsCalculated));
 
     public bool SubtotalsAtTop => Layout != PivotLayout.Tabular;
 

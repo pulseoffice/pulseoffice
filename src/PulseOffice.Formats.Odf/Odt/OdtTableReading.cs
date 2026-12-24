@@ -118,6 +118,8 @@ internal sealed class OdtTableReader(OdtMeasure measure, OdtStyleNames names, Od
         {
             CellPadding = measure.Points((string?)properties?.Attribute(Fo + "padding-left")) ?? all ?? 0,
             VerticalCellPadding = measure.Points((string?)properties?.Attribute(Fo + "padding-top")) ?? all ?? 0,
+            EndCellPadding = measure.Points((string?)properties?.Attribute(Fo + "padding-right")) ?? all ?? 0,
+            BottomCellPadding = measure.Points((string?)properties?.Attribute(Fo + "padding-bottom")) ?? all ?? 0,
         };
     }
 
@@ -138,8 +140,8 @@ internal sealed class OdtTableReader(OdtMeasure measure, OdtStyleNames names, Od
 
     private void Unpadded(TableBlock table)
     {
-        if (table.Direct.CellPadding is not { } side || table.Direct.VerticalCellPadding is not { } vertical) return;
-        var shared = new CellPadding(vertical, vertical, side, side);
+        if (table.Direct.CellPadding is null || table.Direct.VerticalCellPadding is null) return;
+        var shared = table.Direct.DefaultCellPadding(0);
         foreach (var cell in table.Rows.SelectMany(row => row.Cells))
             if (cell.Padding is { } own && Same(own, shared)) cell.Padding = null;
     }

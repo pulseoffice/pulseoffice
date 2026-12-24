@@ -43,6 +43,7 @@ public sealed class FolioMacroCommands(
     IActiveFolioContext context,
     FolioMacroEventsSource source,
     IMacroEditorLauncher editor,
+    IDocumentMacroLauncher launcher,
     IFolioObjectEditing objects,
     IFormControlDialogs dialogs,
     IFolioForms forms,
@@ -51,6 +52,13 @@ public sealed class FolioMacroCommands(
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Macro("folio.macro.editor") with { DefaultGesture = "Alt+F11" },
+        Macro("folio.macro.run") with
+        {
+            DefaultGesture = "Alt+F8",
+            Execute = (_, ct) => Editor is { } target && source.Request() is { } request
+                ? launcher.ChooseAndRunAsync(new MacroRunTarget(ModuleKind.Documents, target.Document, target.Document.Macros, request.Globals), ct)
+                : Task.CompletedTask,
+        },
         Editing("folio.form.properties") with { Surface = CommandSurface.Advanced, Execute = (_, ct) => FormPropertiesAsync(ct) },
         Editing("folio.form.controlProperties") with
         {
