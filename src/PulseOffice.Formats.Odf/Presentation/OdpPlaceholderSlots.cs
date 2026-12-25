@@ -26,6 +26,9 @@ internal sealed class OdpPlaceholderSlots
         return kind is null && index is null && size is null && !vertical ? null : new PlaceholderSlot(kind, index, size, vertical);
     }
 
+    public PlaceholderSlot? Chrome(string? presentationObject) =>
+        KindOf(presentationObject) is "dt" or "ftr" or "sldNum" ? new PlaceholderSlot(KindOf(presentationObject)) : null;
+
     public string? ClassOf(PlaceholderSlot? slot, PlaceholderRole role, bool empty) => (slot?.Kind, role) switch
     {
         (_, PlaceholderRole.Free) => null,

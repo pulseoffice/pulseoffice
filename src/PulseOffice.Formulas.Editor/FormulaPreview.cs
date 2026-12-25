@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using PulseOffice.Formulas;
 using PulseOffice.UI.Controls.Formulas;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Formulas.Editor;
 
@@ -22,6 +23,7 @@ public sealed class FormulaPreview : PulseOffice.UI.Controls.Theming.ThemedSurfa
 
     public FormulaPreview(IFormulaRenderer? renderer = null)
     {
+        this.KeepsLeftToRight();
         Focusable = false;
         _renderer = renderer ?? new FormulaRenderer();
     }

@@ -61,6 +61,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
 
     public FolioView(FolioEditor editor, FolioViewServices services)
     {
+        this.KeepsLeftToRight();
         _editor = editor;
         _services = services;
         var scroll = new ScrollViewer

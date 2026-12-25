@@ -1,3 +1,5 @@
+using PulseOffice.Foundation.Text;
+
 namespace PulseOffice.Sheets.Engine.Operations;
 
 public readonly record struct FunctionCall(string Name, int Argument);
@@ -6,7 +8,7 @@ public interface IFormulaCompletion
 {
     string? Complete(string text, int caret, IEnumerable<string> names);
 
-    IReadOnlyList<string> Matches(string text, int caret, IEnumerable<string> names);
+    IReadOnlyList<string> Matches(string text, int caret, IEnumerable<string> names, IWordMatch? match = null);
 
     int NameStart(string text, int caret);
 
@@ -17,6 +19,8 @@ public interface IFormulaCompletion
 
 public sealed class FormulaCompletion : IFormulaCompletion
 {
+    private readonly IWordMatch _caseOnly = new WordMatching().For(null);
+
     public string? Complete(string text, int caret, IEnumerable<string> names)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -31,15 +35,16 @@ public sealed class FormulaCompletion : IFormulaCompletion
         return match is null ? null : text + match[typed.Length..];
     }
 
-    public IReadOnlyList<string> Matches(string text, int caret, IEnumerable<string> names)
+    public IReadOnlyList<string> Matches(string text, int caret, IEnumerable<string> names, IWordMatch? match = null)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(names);
         var start = NameStart(text, caret);
         if (start < 0) return [];
         var typed = text[start..caret];
+        var letters = match ?? _caseOnly;
         return [.. names
-            .Where(name => name.StartsWith(typed, StringComparison.OrdinalIgnoreCase))
+            .Where(name => name.Length >= typed.Length && letters.StartsAt(name, 0, typed))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Order(StringComparer.OrdinalIgnoreCase)];
     }

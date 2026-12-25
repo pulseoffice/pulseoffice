@@ -57,7 +57,7 @@ public sealed class WorksheetTabPolicy : IWorksheetTabPolicy
     public string UniqueName(Workbook workbook, string name, bool keepWhenFree = true)
     {
         ArgumentNullException.ThrowIfNull(workbook);
-        var taken = workbook.Sheets.Select(sheet => sheet.Name).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
+        var taken = workbook.Sheets.Select(sheet => sheet.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var stem = Fit(name.Trim(), MaxNameLength);
 
         if (keepWhenFree && stem.Length > 0 && !taken.Contains(stem)) return stem;

@@ -67,7 +67,11 @@ internal static class DeckDesignComposition
         services.AddSingleton<PulseOffice.Presentations.Decorations.IThemeDecoration, PulseOffice.Presentations.Decorations.OrbsDecoration>();
         services.AddSingleton<PulseOffice.Presentations.Decorations.IThemeDecoration, PulseOffice.Presentations.Decorations.SliceDecoration>();
         services.AddSingleton<PulseOffice.Presentations.Decorations.IThemeDecorations, PulseOffice.Presentations.Decorations.ThemeDecorations>();
+        services.AddSingleton<PulseOffice.Presentations.ISlideChromePlaces, PulseOffice.Presentations.SlideChromePlaces>();
+        services.AddSingleton<PulseOffice.Presentations.IMasterDirection>(provider =>
+            new PulseOffice.Presentations.MasterDirection(provider.GetRequiredService<PulseOffice.Presentations.ISlideChromePlaces>()));
         services.AddSingleton<PulseOffice.Presentations.IMasterFactory, PulseOffice.Presentations.MasterFactory>();
+        services.AddSingleton<PulseOffice.Presentations.UI.INewMasters, PulseOffice.Presentations.UI.NewMasters>();
         services.AddSingleton<PulseOffice.Presentations.UI.Themes.IThemeNames, PulseOffice.Presentations.UI.Themes.ThemeNames>();
         services.AddSingleton<PulseOffice.Presentations.UI.Themes.IThemePreviews>(provider => new PulseOffice.Presentations.UI.Themes.ThemePreviews(
             new PulseOffice.Presentations.UI.SlideRenderer(
@@ -160,7 +164,8 @@ internal static class DeckDesignComposition
         services.AddSingleton(provider => new PulseOffice.Presentations.UI.Design.MasterElementsServices(
             provider.GetRequiredService<PulseOffice.Presentations.UI.Motion.IDeckSlidePictures>(),
             provider.GetRequiredService<PulseOffice.Presentations.ISlideFactory>(),
-            provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
+            provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
+            provider.GetRequiredService<PulseOffice.Presentations.ISlideChromePlaces>()));
         services.AddSingleton(provider => new PulseOffice.Presentations.UI.Design.ShowSetupServices(
             provider.GetRequiredService<PulseOffice.Presentations.UI.Motion.IDeckSlidePictures>(),
             provider.GetRequiredService<PulseOffice.UI.Controls.Fields.IMeasureUnits>(),
@@ -181,7 +186,8 @@ internal static class DeckDesignComposition
             provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>(),
             provider.GetRequiredService<PulseOffice.UI.Controls.Galleries.IGalleryNavigator>(),
             provider.GetRequiredService<PulseOffice.Presentations.IHeaderFooterDateFormats>(),
-            provider.GetRequiredService<PulseOffice.Text.Rich.ITextCultures>()));
+            provider.GetRequiredService<PulseOffice.Text.Rich.ITextCultures>(),
+            provider.GetRequiredService<PulseOffice.Presentations.ISlideChromePlaces>()));
         services.AddSingleton<PulseOffice.Presentations.IHeaderFooterDateFormats, PulseOffice.Presentations.HeaderFooterDateFormats>();
         services.AddSingleton(provider => new PulseOffice.Presentations.UI.Design.SlideBackgroundServices(
             provider.GetRequiredService<PulseOffice.UI.Controls.Fills.IFillEditors>(),

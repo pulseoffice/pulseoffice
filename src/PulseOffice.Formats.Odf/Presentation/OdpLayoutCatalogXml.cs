@@ -113,16 +113,25 @@ internal sealed class OdpLayoutCatalogXml
     {
         if (!Enum.TryParse<PlaceholderRole>((string?)entry.Attribute(Pulse + "role"), out var role) || !Enum.IsDefined(role)) return null;
         var occurrence = seen[role] = seen.GetValueOrDefault(role) + 1;
+        var slot = _slots.Read(entry, null);
+        if (_places.KindOf(slot) is { } chrome)
+            return (basis.Placeholders.FirstOrDefault(placeholder => _places.KindOf(placeholder.Slot) == chrome) ?? _places.Standard(chrome, SlideSize.Widescreen)) with
+            {
+                Role = role, Bounds = Bounds(entry), Slot = slot,
+            };
         var model = basis.Placeholders.Where(placeholder => placeholder.Role == role).ElementAtOrDefault(occurrence - 1)
             ?? basis.Placeholders.FirstOrDefault(placeholder => placeholder.Role == role);
-        var bounds = new DocumentRect(Twips(entry, "x"), Twips(entry, "y"), Twips(entry, "width"), Twips(entry, "height"));
-        var slot = _slots.Read(entry, null);
+        var bounds = Bounds(entry);
         return model is null
             ? new PlaceholderTemplate(role, bounds, new PulseOffice.Text.Rich.TextParagraph(string.Empty)) { Slot = slot }
             : model with { Bounds = bounds, Slot = slot };
     }
 
+    private DocumentRect Bounds(XElement entry) => new(Twips(entry, "x"), Twips(entry, "y"), Twips(entry, "width"), Twips(entry, "height"));
+
     private readonly OdpPlaceholderSlots _slots = new();
+
+    private readonly SlideChromePlaces _places = new();
 
     private Twip Twips(XElement entry, string name) =>
         int.TryParse((string?)entry.Attribute(Pulse + name), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? new Twip(value) : Twip.Zero;

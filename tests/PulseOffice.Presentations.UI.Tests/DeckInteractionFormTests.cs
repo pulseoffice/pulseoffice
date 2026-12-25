@@ -75,11 +75,11 @@ public sealed class DeckInteractionFormTests
     }
 
     [Theory]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("it")]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void Le_voci_dell_azione_sono_tradotte_in_ogni_lingua(UiLanguage language)
     {
         var keys = new TextCatalog(language).KeysIn(language);

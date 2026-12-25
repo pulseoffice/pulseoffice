@@ -116,7 +116,7 @@ public abstract class LedgerDialogView : UserControl, IDialogContent, IDialogFoo
         Text = Kit.ShowNumber(value),
         HorizontalAlignment = HorizontalAlignment.Left,
         HorizontalContentAlignment = HorizontalAlignment.Right,
-    }.Sized(TextBox.WidthProperty, m => m.Scaled(width));
+    }.Sized(TextBox.WidthProperty, m => m.Scaled(width)).HoldsCode();
 
     protected double? ReadNumber(TextBox box) => Kit.ReadNumber(box?.Text);
 

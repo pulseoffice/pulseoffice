@@ -104,7 +104,7 @@ public sealed class PaneGrip : Border
         e.Handled = true;
     }
 
-    private double Position(PointerEventArgs e) => e.GetPosition(TopLevel.GetTopLevel(this)).X;
+    private double Position(PointerEventArgs e) => e.GetPosition(TopLevel.GetTopLevel(this)).X * (this.IsMirrored() ? -1 : 1);
 
     private void Light(bool on)
     {

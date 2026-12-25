@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -60,6 +61,8 @@ public interface INavigatorSource
 
 public sealed class NavigatorPanel : UserControl
 {
+    private readonly SearchFolding _folding = new();
+
     private const double DragThreshold = 6;
 
     private readonly INavigatorSource _source;
@@ -245,9 +248,9 @@ public sealed class NavigatorPanel : UserControl
 
     private void Refill()
     {
-        var filter = _filter.Text.Trim();
+        var filter = _folding.Query(_filter.Text);
         var keep = _source.Current(_category) ?? Selected()?.Id;
-        List<NavigatorItem> items = [.. _source.Items(_category).Where(entry => filter.Length == 0 || entry.Title.Contains(filter, StringComparison.CurrentCultureIgnoreCase))];
+        List<NavigatorItem> items = [.. _source.Items(_category).Where(entry => filter.Finds(entry.Title))];
         if (_list.ItemsSource is not IReadOnlyList<NavigatorItem> shown || !shown.SequenceEqual(items)) _list.ItemsSource = items;
         _empty.IsVisible = items.Count == 0;
         if (items.FirstOrDefault(entry => entry.Id == keep) is { } selected) _list.SelectedItem = selected;

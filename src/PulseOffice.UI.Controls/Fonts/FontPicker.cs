@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using Avalonia;
 using Avalonia.Controls;
@@ -103,6 +104,7 @@ public sealed class FontPicker : UserControl
             Classes = { "fieldFace" },
             Content = faceLayout,
             HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
         }
             .Sized(Button.MinHeightProperty, m => m.ControlHeight)
@@ -320,7 +322,7 @@ public sealed class FontPicker : UserControl
         {
             return new TextBlock
             {
-                Text = row.Title.ToUpperInvariant(),
+                Text = HeadingCase.Capitals(row.Title),
                 FontWeight = FontWeight.SemiBold,
                 LetterSpacing = 0.6,
                 IsHitTestVisible = false,

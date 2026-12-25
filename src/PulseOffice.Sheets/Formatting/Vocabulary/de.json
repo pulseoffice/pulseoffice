@@ -1,0 +1,40 @@
+{
+  "true": "WAHR",
+  "false": "FALSCH",
+  "general": "Standard",
+  "errors": {
+    "null": "#NULL!",
+    "divideByZero": "#DIV/0!",
+    "value": "#WERT!",
+    "reference": "#BEZUG!",
+    "name": "#NAME?",
+    "number": "#ZAHL!",
+    "notAvailable": "#NV",
+    "spill": "#ÜBERLAUF!",
+    "calc": "#BERECHNUNG!"
+  },
+  "colors": {
+    "BLACK": "SCHWARZ",
+    "BLUE": "BLAU",
+    "CYAN": "ZYAN",
+    "GREEN": "GRÜN",
+    "MAGENTA": "MAGENTA",
+    "RED": "ROT",
+    "WHITE": "WEISS",
+    "YELLOW": "GELB"
+  },
+  "colorAliases": {
+    "GRUEN": "GREEN",
+    "WEIß": "WHITE"
+  },
+  "dayMonth": "dd\\. mmm",
+  "dayMonthYear": "dd\\. mmm yyyy",
+  "dateLetters": {
+    "day": "t",
+    "month": "m",
+    "year": "j",
+    "hour": "h",
+    "minute": "m",
+    "second": "s"
+  }
+}

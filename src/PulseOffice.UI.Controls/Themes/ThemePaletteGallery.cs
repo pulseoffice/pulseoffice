@@ -7,6 +7,7 @@ using PulseOffice.Document.Themes;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls.Galleries;
 using PulseOffice.UI.Controls.Services;
+using PulseOffice.UI.Controls.Theming;
 
 namespace PulseOffice.UI.Controls.Themes;
 
@@ -49,7 +50,7 @@ public sealed class ThemePalettePainter : IThumbnailPainter<ThemePalette>
     public void Repaint(Control thumbnail, ThemePalette item) => thumbnail.InvalidateVisual();
 }
 
-public sealed class ThemePaletteThumbnail(ThemePalette palette) : Control
+public sealed class ThemePaletteThumbnail(ThemePalette palette) : PictureSurface
 {
     private static readonly IBrush Paper = new ImmutableSolidColorBrush(Colors.White);
     private static readonly IPen Edge = new ImmutablePen(new ImmutableSolidColorBrush(Color.FromRgb(0xE5, 0xE7, 0xEB)), 1);

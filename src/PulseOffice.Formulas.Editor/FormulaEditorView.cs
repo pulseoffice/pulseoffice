@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -17,6 +18,8 @@ namespace PulseOffice.Formulas.Editor;
 
 public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFooterOwner, IDialogInitialFocus, PulseOffice.UI.Controls.Text.ITextEditingTarget
 {
+    private readonly SearchFolding _folding = new();
+
     private readonly IFormulaParser _parser;
     private readonly IFormulaDiagnostics _diagnostics;
     private readonly IFormulaCatalog _catalog;
@@ -70,6 +73,7 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
         _editor.Text = expression;
         _editor.ShowLineNumbers = true;
         _editor.WordWrap = true;
+        _editor.HoldsCode();
         _editor.FontFamily = new FontFamily("Menlo, Consolas, monospace");
         _editor.Sized(TextEditor.FontSizeProperty, m => m.FontSize + 1);
         _editor.Options.AllowScrollBelowDocument = false;
@@ -275,9 +279,10 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
     private void Reload()
     {
         var query = _search.Text ?? string.Empty;
+        var wanted = _folding.Query(query);
         var matched = _catalog.Search(query).ToHashSet();
         _shown = [.. _catalog.All.Where(entry => matched.Contains(entry)
-            || (query.Length > 0 && ItemName(entry).Contains(query, StringComparison.CurrentCultureIgnoreCase)))];
+            || (query.Length > 0 && wanted.Finds(ItemName(entry))))];
 
         _entries.ItemsSource = _shown;
 

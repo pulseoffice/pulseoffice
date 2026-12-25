@@ -119,13 +119,18 @@ public sealed class SlideResize : ISlideResize
             : Math.Min((double)to.Width.Value / from.Width.Value, (double)to.Height.Value / from.Height.Value);
         return master with
         {
+            Chrome = [.. master.Chrome.Select(Edge)],
             Objects = [.. master.Objects.Select(element => element with { Bounds = Stretch(element.Bounds, from, to) })],
             Layouts = [.. master.Layouts.Select(layout => layout with
             {
-                Placeholders = [.. layout.Placeholders.Select(p => p with { Bounds = Fit(p.Bounds, from, to), Seed = Math.Abs(factor - 1) < 1e-6 ? p.Seed : Scaled(p.Seed, factor) })],
+                Placeholders = [.. layout.Placeholders.Select(p => p.IsChrome ? Edge(p) : p with { Bounds = Fit(p.Bounds, from, to), Seed = Sized(p.Seed) })],
                 Objects = [.. layout.Objects.Select(element => element with { Bounds = Stretch(element.Bounds, from, to) })],
             })],
         };
+
+        TextParagraph Sized(TextParagraph seed) => Math.Abs(factor - 1) < 1e-6 ? seed : Scaled(seed, factor);
+
+        PlaceholderTemplate Edge(PlaceholderTemplate chrome) => chrome with { Bounds = Stretch(chrome.Bounds, from, to), Seed = Sized(chrome.Seed) };
     }
 
     public DocumentRect Stretch(DocumentRect bounds, SlideSize from, SlideSize to)

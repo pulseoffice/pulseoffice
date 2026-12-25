@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using Avalonia;
 using Avalonia.Controls;
@@ -109,7 +110,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
 
     private Control Section(string title) => new TextBlock
     {
-        Text = title.ToUpperInvariant(),
+        Text = HeadingCase.Capitals(title),
         FontWeight = FontWeight.SemiBold,
         LetterSpacing = 0.6,
     }

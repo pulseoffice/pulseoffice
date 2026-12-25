@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.Platform;
 using PulseOffice.Presentations;
@@ -101,7 +102,7 @@ public sealed class AnimationPane : UserControl
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         var caption = new TextBlock
         {
-            Text = Texts["deck.animations"].ToUpperInvariant(),
+            Text = HeadingCase.Capitals(Texts["deck.animations"]),
             LetterSpacing = 0.6,
             VerticalAlignment = VerticalAlignment.Center,
         }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
@@ -273,7 +274,7 @@ public sealed class AnimationPane : UserControl
         var number = new TextBlock
         {
             Text = row.ClickNumber?.ToString(CultureInfo.CurrentCulture) ?? string.Empty,
-            TextAlignment = TextAlignment.Right,
+            TextAlignment = TextAlignment.End,
             VerticalAlignment = VerticalAlignment.Center,
         }.Sized(TextBlock.WidthProperty, m => m.Scaled(16)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         var category = Icon(looks.IconKey(effect.Category), looks.ColorKey(effect.Category));
@@ -378,8 +379,8 @@ public sealed class AnimationPane : UserControl
 
     private static (int Columns, double Height) Room(Control? target)
     {
-        if (target is null || TopLevel.GetTopLevel(target) is not { } top || target.TranslatePoint(default, top) is not { } at) return (MostColumns, MostHeight);
-        return RoomFor(at.X, at.Y + target.Bounds.Height, top.Bounds.Height);
+        if (target is null || TopLevel.GetTopLevel(target) is not { } top || target.AreaIn(top) is not { } at) return (MostColumns, MostHeight);
+        return RoomFor(top.IsMirrored() ? top.Bounds.Width - at.Right : at.X, at.Bottom, top.Bounds.Height);
     }
 
     public ThumbnailGallery<AnimationPresetChoice> EffectGallery(AnimationEffect? current, int columns = MostColumns, double maxHeight = MostHeight)

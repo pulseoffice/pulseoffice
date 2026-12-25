@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls.Theming;
@@ -160,7 +161,7 @@ public sealed class RibbonBuildContext(RibbonServices services, Action<RibbonInv
 
     public TextBlock Caption(string text) => new TextBlock
     {
-        Text = text.ToUpperInvariant(),
+        Text = HeadingCase.Capitals(text),
         FontSize = Metrics.FontSizeTiny,
         LetterSpacing = 0.6,
         Margin = new Thickness(0, Metrics.SpacingSmall / 2, 0, 2),

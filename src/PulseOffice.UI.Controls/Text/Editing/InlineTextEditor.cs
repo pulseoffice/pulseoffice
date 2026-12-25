@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using PulseOffice.UI.Controls.Text.Rich;
 using PulseOffice.Text.Input;
 using PulseOffice.Text.Rich;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Text.Editing;
 
@@ -34,6 +35,7 @@ public sealed class InlineTextEditor : Decorator, IInlineImeSurface
         ICaretRowNavigation navigation, IPreeditComposer composer, ICaretWord words)
     {
         ArgumentNullException.ThrowIfNull(box);
+        this.KeepsLeftToRight();
         Box = box;
         _geometry = geometry;
         _positions = positions;

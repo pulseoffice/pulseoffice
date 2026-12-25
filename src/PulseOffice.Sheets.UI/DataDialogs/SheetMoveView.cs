@@ -55,7 +55,7 @@ public sealed class SheetMovePlan
         var trimmed = copy ? name.Trim() : Arriving!;
         if (trimmed.Length == 0) return null;
         if (!_names.NameAllowed(trimmed)) return "sheet.name.invalid";
-        return Sheets.Contains(trimmed, StringComparer.CurrentCultureIgnoreCase) ? "sheet.name.taken" : null;
+        return Sheets.Contains(trimmed, StringComparer.OrdinalIgnoreCase) ? "sheet.name.taken" : null;
     }
 }
 

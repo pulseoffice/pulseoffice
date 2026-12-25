@@ -46,7 +46,7 @@ public sealed class RemoteBrowserView : UserControl, IDialogContent, IDialogFoot
     private readonly Grid _layout = new();
 
     private readonly ComboBox _protocol = new();
-    private readonly TextBox _url = new();
+    private readonly TextBox _url = new TextBox().HoldsCode();
     private readonly TextBox _user = new();
     private readonly TextBox _password = new() { PasswordChar = '•' };
     private readonly TextBox _title = new();

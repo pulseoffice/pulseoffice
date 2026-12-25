@@ -155,12 +155,16 @@ internal sealed class SeedStyleBuilder(OdfUnits units, OdfTextFrameWriter frames
                         new XAttribute(Text + "min-label-width", units.Pt(TextParagraph.BulletHangingPoints)))));
     }
 
+    private readonly PulseOffice.Text.Rich.Bidi.AlignMirroring _aligns = new();
+
     private XElement SeedStyle(string name, PlaceholderTemplate placeholder, Theme theme)
     {
         var seed = placeholder.Seed;
-        var layout = new XElement(Style + "paragraph-properties", new XAttribute(Fo + "text-align", units.Align(seed.Align)));
+        var mirrored = seed.Direction == PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft;
+        var layout = new XElement(Style + "paragraph-properties", new XAttribute(Fo + "text-align", units.Align(_aligns.Physical(seed.Align, seed.Direction))));
+        if (seed.Direction is not null) layout.Add(new XAttribute(Style + "writing-mode", mirrored ? "rl-tb" : "lr-tb"));
         if (seed.Bullet) layout.Add(new XAttribute(Style + "list-style-name", Bullet));
-        layout.Add(frames.Indents(seed));
+        layout.Add(frames.Indents(seed).Select(indent => mirrored && indent.Name == Fo + "margin-left" ? new XAttribute(Fo + "margin-right", indent.Value) : indent));
 
         return new XElement(Style + "style",
             new XAttribute(Style + "name", name),
@@ -172,7 +176,7 @@ internal sealed class SeedStyleBuilder(OdfUnits units, OdfTextFrameWriter frames
                 new XAttribute(Fo + "font-weight", seed.Bold ? "bold" : "normal"),
                 new XAttribute(Fo + "font-style", seed.Italic ? "italic" : "normal"),
                 new XAttribute(Fo + "font-family", seed.MajorFont ? theme.Fonts.Major : theme.Fonts.Minor),
-                new XAttribute(Fo + "color", units.Hex(seed.Color ?? theme.Colors.Resolve(seed.ColorRole ?? ColorRole.Text))),
+                placeholder.IsChrome && seed is { Color: null, ColorRole: null } ? null : new XAttribute(Fo + "color", units.Hex(seed.Color ?? theme.Colors.Resolve(seed.ColorRole ?? ColorRole.Text))),
                 seed.Color is null && seed.ColorRole is { } role ? new XAttribute(SeedRole, role.ToString()) : null));
     }
 

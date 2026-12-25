@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using PulseOffice.Foundation.Text;
 
 namespace PulseOffice.Text;
 
@@ -11,53 +12,57 @@ public interface ITextCaseTransform
 
     string Apply(string text);
 
-    bool Describes(string sample);
+    string Apply(string text, string? language);
+
+    bool Describes(string sample, string? language = null);
 }
 
 public abstract class TextCaseTransform : ITextCaseTransform
 {
     public abstract TextCaseKind Kind { get; }
 
-    protected CultureInfo Culture => CultureInfo.CurrentCulture;
+    private readonly LanguageCultures _cultures = new();
 
-    public string Apply(string text) => string.IsNullOrEmpty(text) ? text ?? string.Empty : Convert(text);
+    public string Apply(string text) => Apply(text, null);
 
-    public virtual bool Describes(string sample) => sample.Any(char.IsLetter) && Apply(sample) == sample;
+    public string Apply(string text, string? language) => string.IsNullOrEmpty(text) ? text ?? string.Empty : Convert(text, _cultures.Of(language));
 
-    protected abstract string Convert(string text);
+    public virtual bool Describes(string sample, string? language = null) => sample.Any(char.IsLetter) && Apply(sample, language) == sample;
+
+    protected abstract string Convert(string text, CultureInfo culture);
 }
 
 public sealed class UpperCase : TextCaseTransform
 {
     public override TextCaseKind Kind => TextCaseKind.Upper;
 
-    protected override string Convert(string text) => text.ToUpper(Culture);
+    protected override string Convert(string text, CultureInfo culture) => text.ToUpper(culture);
 }
 
 public sealed class LowerCase : TextCaseTransform
 {
     public override TextCaseKind Kind => TextCaseKind.Lower;
 
-    protected override string Convert(string text) => text.ToLower(Culture);
+    protected override string Convert(string text, CultureInfo culture) => text.ToLower(culture);
 }
 
 public sealed class SentenceCase : TextCaseTransform
 {
     public override TextCaseKind Kind => TextCaseKind.Sentence;
 
-    protected override string Convert(string text)
+    protected override string Convert(string text, CultureInfo culture)
     {
         var builder = new System.Text.StringBuilder(text.Length);
         var start = true;
         var afterStop = false;
 
-        foreach (var rune in text.ToLower(Culture).EnumerateRunes())
+        foreach (var rune in text.ToLower(culture).EnumerateRunes())
         {
             var written = rune;
 
             if (Rune.IsLetter(rune))
             {
-                if (start) written = Rune.ToUpper(rune, Culture);
+                if (start) written = Rune.ToUpper(rune, culture);
                 start = false;
                 afterStop = false;
             }
@@ -91,26 +96,26 @@ public sealed class TitleCase : TextCaseTransform
 {
     public override TextCaseKind Kind => TextCaseKind.Title;
 
-    protected override string Convert(string text) => Culture.TextInfo.ToTitleCase(text.ToLower(Culture));
+    protected override string Convert(string text, CultureInfo culture) => culture.TextInfo.ToTitleCase(text.ToLower(culture));
 }
 
 public sealed class ToggleCase : TextCaseTransform
 {
     public override TextCaseKind Kind => TextCaseKind.Toggle;
 
-    public override bool Describes(string sample) => false;
+    public override bool Describes(string sample, string? language = null) => false;
 
-    protected override string Convert(string text) =>
+    protected override string Convert(string text, CultureInfo culture) =>
         string.Concat(text.EnumerateRunes().Select(rune => (Rune.IsUpper(rune)
-            ? Rune.ToLower(rune, Culture)
-            : Rune.ToUpper(rune, Culture)).ToString()));
+            ? Rune.ToLower(rune, culture)
+            : Rune.ToUpper(rune, culture)).ToString()));
 }
 
 public abstract class CharacterMapping : TextCaseTransform
 {
-    public override bool Describes(string sample) => false;
+    public override bool Describes(string sample, string? language = null) => false;
 
-    protected override string Convert(string text) => new([.. text.Select(Map)]);
+    protected override string Convert(string text, CultureInfo culture) => new([.. text.Select(Map)]);
 
     protected abstract char Map(char character);
 }
@@ -124,9 +129,9 @@ public sealed class HalfWidth(PulseOffice.Text.Scripts.IWidthConversion widths) 
 
     public override TextCaseKind Kind => TextCaseKind.HalfWidth;
 
-    public override bool Describes(string sample) => false;
+    public override bool Describes(string sample, string? language = null) => false;
 
-    protected override string Convert(string text) => widths.ToHalfWidth(text);
+    protected override string Convert(string text, CultureInfo culture) => widths.ToHalfWidth(text);
 }
 
 public sealed class FullWidth : CharacterMapping
@@ -159,7 +164,7 @@ public interface ITextCases
 {
     ITextCaseTransform this[TextCaseKind kind] { get; }
 
-    ITextCaseTransform NextInCycle(string sample);
+    ITextCaseTransform NextInCycle(string sample, string? language = null);
 }
 
 public sealed class TextCases : ITextCases
@@ -189,18 +194,18 @@ public sealed class TextCases : ITextCases
 
     public ITextCaseTransform this[TextCaseKind kind] => _transforms[kind];
 
-    public ITextCaseTransform NextInCycle(string sample)
+    public ITextCaseTransform NextInCycle(string sample, string? language = null)
     {
         var text = sample ?? string.Empty;
         var current = -1;
 
         for (var i = 0; i < _cycle.Count && current < 0; i++)
-            if (_transforms[_cycle[i]].Describes(text)) current = i;
+            if (_transforms[_cycle[i]].Describes(text, language)) current = i;
 
         for (var step = 1; step <= _cycle.Count; step++)
         {
             var candidate = _transforms[_cycle[(Math.Max(current, -1) + step + _cycle.Count) % _cycle.Count]];
-            if (candidate.Apply(text) != text) return candidate;
+            if (candidate.Apply(text, language) != text) return candidate;
         }
 
         return _transforms[TextCaseKind.Upper];

@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using PulseOffice.Foundation.Modules;
 using PulseOffice.Localization;
 using PulseOffice.UI.Commands;
@@ -18,14 +19,17 @@ public interface IMacroPaletteEntries
 
 public sealed class MacroPaletteEntries(IEnumerable<IModuleMacroRunTarget> targets, IDocumentMacroLauncher launcher, ITextCatalog texts) : IMacroPaletteEntries
 {
+    private readonly SearchFolding _folding = new();
+
     private const int Limit = 8;
 
     public IReadOnlyList<CommandDefinition> Matching(string query, ModuleKind module)
     {
         if (string.IsNullOrWhiteSpace(query)) return [];
         if (targets.FirstOrDefault(candidate => candidate.Module == module)?.Current() is not { } target) return [];
+        var wanted = _folding.Query(query);
         return [.. target.Library.All
-            .Where(macro => macro.Name.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase))
+            .Where(macro => wanted.Finds(macro.Name))
             .Take(Limit)
             .Select(macro => new CommandDefinition
             {

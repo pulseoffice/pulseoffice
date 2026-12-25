@@ -1,0 +1,538 @@
+ABS|Atgriež skaitļa absolūto vērtību.
+ACCRINT|Atgriež uzkrātos procentus vērtspapīram, par kuru procentus maksā periodiski.
+ACCRINTM|Atgriež uzkrātos procentus vērtspapīram, par kuru procentus maksā dzēšanas brīdī.
+ACOS|Atgriež skaitļa arkkosinusu radiānos.
+ACOSH|Atgriež skaitļa inverso hiperbolisko kosinusu.
+ACOT|Atgriež skaitļa arkkotangensu radiānos.
+ACOTH|Atgriež skaitļa inverso hiperbolisko kotangensu.
+ADDRESS|Atgriež šūnas atsauci kā tekstu no rindas un kolonnas numura.
+AGGREGATE|Lieto diapazonam apkopojuma funkciju, pēc izvēles ignorējot paslēptās rindas un kļūdas.
+AMORDEGRC|Atgriež aktīva nolietojumu katrā periodā, lietojot nolietojuma koeficientu.
+AMORLINC|Atgriež aktīva lineāro nolietojumu katrā periodā.
+AND|Atgriež TRUE, ja visi argumenti ir patiesi.
+ARABIC|Pārvērš romiešu skaitli par skaitli.
+AREAS|Atgriež apgabalu skaitu atsaucē.
+ARRAYTOTEXT|Atgriež masīva vērtības kā tekstu.
+ASC|Pārvērš pilna platuma rakstzīmes par pusplatuma rakstzīmēm.
+ASIN|Atgriež skaitļa arksinusu radiānos.
+ASINH|Atgriež skaitļa inverso hiperbolisko sinusu.
+ATAN|Atgriež skaitļa arktangensu radiānos.
+ATAN2|Atgriež x un y koordinātu arktangensu radiānos.
+ATANH|Atgriež skaitļa inverso hiperbolisko tangensu.
+AVEDEV|Atgriež absolūto noviržu no vidējā vidējo vērtību.
+AVERAGE|Atgriež argumentu vidējo aritmētisko.
+AVERAGEA|Atgriež vērtību vidējo, tekstu skaitot kā 0 un TRUE kā 1.
+AVERAGEIF|Atgriež nosacījumam atbilstošo šūnu vidējo vērtību.
+AVERAGEIFS|Atgriež vairākiem kritērijiem atbilstošo šūnu vidējo vērtību.
+B|Atgriež binomiāla mēģinājuma varbūtību.
+BAHTTEXT|Pārvērš skaitli par tekstu taju valodā ar bata valūtu.
+BASE|Pārvērš skaitli par tekstu citā skaitīšanas sistēmā.
+BESSELI|Atgriež modificēto Beseļa funkciju In(x).
+BESSELJ|Atgriež Beseļa funkciju Jn(x).
+BESSELK|Atgriež modificēto Beseļa funkciju Kn(x).
+BESSELY|Atgriež Beseļa funkciju Yn(x).
+BETA.DIST|Atgriež beta sadalījumu.
+BETA.INV|Atgriež kumulatīvā beta sadalījuma inverso vērtību.
+BETADIST|Atgriež kumulatīvo beta sadalījumu.
+BETAINV|Atgriež kumulatīvā beta sadalījuma inverso vērtību.
+BIN2DEC|Pārvērš bināru skaitli par decimālu.
+BIN2HEX|Pārvērš bināru skaitli par heksadecimālu.
+BIN2OCT|Pārvērš bināru skaitli par oktālu.
+BINOM.DIST|Atgriež binomiālā sadalījuma varbūtību.
+BINOM.INV|Atgriež mazāko vērtību, kuras kumulatīvais binomiālais sadalījums sasniedz kritēriju.
+BINOMDIST|Atgriež binomiālā sadalījuma varbūtību.
+BITAND|Atgriež divu skaitļu bitu AND.
+BITLSHIFT|Pārbīda skaitli pa kreisi par norādīto bitu skaitu.
+BITOR|Atgriež divu skaitļu bitu OR.
+BITRSHIFT|Pārbīda skaitli pa labi par norādīto bitu skaitu.
+BITXOR|Atgriež divu skaitļu bitu izslēdzošo OR.
+BYCOL|Lieto LAMBDA katrai kolonnai un atgriež rezultātu masīvu.
+BYROW|Lieto LAMBDA katrai rindai un atgriež rezultātu masīvu.
+CEILING|Noapaļo skaitli uz augšu līdz tuvākajam norādītā skaitļa daudzkārtnim.
+CEILING.MATH|Noapaļo skaitli uz augšu līdz tuvākajam veselajam skaitlim vai daudzkārtnim.
+CEILING.PRECISE|Noapaļo skaitli uz augšu līdz tuvākajam daudzkārtnim neatkarīgi no zīmes.
+CEILING.XCL|Noapaļo skaitli virzienā prom no nulles līdz tuvākajam daudzkārtnim, tāpat kā Excel.
+CELL|Atgriež informāciju par šūnas formatējumu, atrašanās vietu vai saturu.
+CHAR|Atgriež koda numuram atbilstošo rakstzīmi.
+CHIDIST|Atgriež hī kvadrāta labās puses varbūtību.
+CHIINV|Atgriež hī kvadrāta labās puses varbūtības inverso vērtību.
+CHISQ.DIST|Atgriež hī kvadrāta sadalījumu.
+CHISQ.DIST.RT|Atgriež hī kvadrāta labās puses varbūtību.
+CHISQ.INV|Atgriež hī kvadrāta kreisās puses varbūtības inverso vērtību.
+CHISQ.INV.RT|Atgriež hī kvadrāta labās puses varbūtības inverso vērtību.
+CHISQ.TEST|Atgriež hī kvadrāta neatkarības testa rezultātu.
+CHISQDIST|Atgriež hī kvadrāta sadalījumu.
+CHISQINV|Atgriež hī kvadrāta sadalījuma inverso vērtību.
+CHITEST|Atgriež hī kvadrāta neatkarības testa rezultātu.
+CHOOSE|Atgriež vērtību no saraksta pēc tās indeksa.
+CHOOSECOLS|Atgriež izvēlētās masīva kolonnas.
+CHOOSEROWS|Atgriež izvēlētās masīva rindas.
+CLEAN|Noņem no teksta nedrukājamās rakstzīmes.
+CODE|Atgriež teksta pirmās rakstzīmes koda numuru.
+COLOR|Atgriež krāsas skaitlisko vērtību no sarkanās, zaļās, zilās un alfa vērtības.
+COLUMN|Atgriež atsauces kolonnas numuru.
+COLUMNS|Atgriež kolonnu skaitu atsaucē vai masīvā.
+COMBIN|Atgriež kombināciju skaitu bez atkārtojumiem.
+COMBINA|Atgriež kombināciju skaitu ar atkārtojumiem.
+COMPLEX|Izveido kompleksu skaitli no reālās un imaginārās daļas.
+CONCAT|Savieno vairākus tekstus vienā.
+CONCATENATE|Savieno vairākus tekstus vienā.
+CONFIDENCE|Atgriež populācijas vidējā ticamības intervālu (normālais sadalījums).
+CONFIDENCE.NORM|Atgriež populācijas vidējā ticamības intervālu (normālais sadalījums).
+CONFIDENCE.T|Atgriež populācijas vidējā ticamības intervālu (Stjūdenta t sadalījums).
+CONVERT|Pārvērš vērtību no vienas mērvienības citā.
+CONVERT_OOO|Konvertē vērtību starp Eiropas valūtām, izmantojot tabulu.
+CORREL|Atgriež divu datu kopu korelācijas koeficientu.
+COS|Atgriež radiānos dota leņķa kosinusu.
+COSH|Atgriež skaitļa hiperbolisko kosinusu.
+COT|Atgriež radiānos dota leņķa kotangensu.
+COTH|Atgriež skaitļa hiperbolisko kotangensu.
+COUNT|Saskaita šūnas, kurās ir skaitļi.
+COUNTA|Saskaita šūnas, kas nav tukšas.
+COUNTBLANK|Saskaita tukšās šūnas diapazonā.
+COUNTIF|Saskaita šūnas, kas atbilst nosacījumam.
+COUNTIFS|Saskaita šūnas, kas atbilst vairākiem nosacījumiem.
+COUPDAYBS|Atgriež dienu skaitu no kupona perioda sākuma līdz norēķinam.
+COUPDAYS|Atgriež dienu skaitu kupona periodā, kurā ir norēķins.
+COUPDAYSNC|Atgriež dienu skaitu no norēķina līdz nākamajam kupona datumam.
+COUPNCD|Atgriež nākamo kupona datumu pēc norēķina.
+COUPNUM|Atgriež kuponu skaitu starp norēķinu un dzēšanu.
+COUPPCD|Atgriež iepriekšējo kupona datumu pirms norēķina.
+COVAR|Atgriež populācijas kovariāciju.
+COVARIANCE.P|Atgriež populācijas kovariāciju.
+COVARIANCE.S|Atgriež izlases kovariāciju.
+CRITBINOM|Atgriež mazāko vērtību, kuras kumulatīvais binomiālais sadalījums sasniedz kritēriju.
+CSC|Atgriež radiānos dota leņķa kosekansu.
+CSCH|Atgriež skaitļa hiperbolisko kosekansu.
+CUMIPMT|Atgriež starp diviem periodiem samaksāto kumulatīvo procentu summu.
+CUMPRINC|Atgriež starp diviem periodiem samaksāto kumulatīvo pamatsummu.
+CURRENT|Atgriež aprēķināmās formulas pašreizējo vērtību.
+DATE|Atgriež gadam, mēnesim un dienai atbilstošo datumu.
+DATEDIF|Atgriež divu datumu starpību dienās, mēnešos vai gados.
+DATEVALUE|Pārvērš tekstā rakstītu datumu par kārtas numuru.
+DAVERAGE|Atgriež kritērijiem atbilstošo datu bāzes ierakstu vidējo vērtību.
+DAY|Atgriež datuma mēneša dienu.
+DAYS|Atgriež dienu skaitu starp diviem datumiem.
+DAYS360|Atgriež dienu skaitu starp diviem datumiem 360 dienu gadā.
+DAYSINMONTH|Atgriež dienu skaitu datuma mēnesī.
+DAYSINYEAR|Atgriež dienu skaitu datuma gadā.
+DB|Atgriež nolietojumu pēc fiksētās degresīvās metodes.
+DCOUNT|Saskaita kritērijiem atbilstošās datu bāzes šūnas ar skaitļiem.
+DCOUNTA|Saskaita kritērijiem atbilstošās datu bāzes šūnas, kas nav tukšas.
+DDB|Atgriež nolietojumu pēc dubultās degresīvās metodes.
+DDE|Atgriež dinamiskās datu apmaiņas saites rezultātu.
+DEC2BIN|Pārvērš decimālu skaitli par bināru.
+DEC2HEX|Pārvērš decimālu skaitli par heksadecimālu.
+DEC2OCT|Pārvērš decimālu skaitli par oktālu.
+DECIMAL|Pārvērš tekstu norādītajā skaitīšanas sistēmā par decimālu skaitli.
+DEGREES|Pārvērš radiānus par grādiem.
+DELTA|Pārbauda, vai divi skaitļi ir vienādi.
+DEVSQ|Atgriež kvadrātisko noviržu no vidējā summu.
+DGET|Atgriež vienīgo kritērijiem atbilstošo datu bāzes ierakstu.
+DISC|Atgriež vērtspapīra diskonta likmi.
+DMAX|Atgriež lielāko kritērijiem atbilstošo datu bāzes ierakstu.
+DMIN|Atgriež mazāko kritērijiem atbilstošo datu bāzes ierakstu.
+DOLLAR|Pārvērš skaitli par tekstu valūtas formātā.
+DOLLARDE|Pārvērš cenu daļskaitļa veidā par decimālu cenu.
+DOLLARFR|Pārvērš decimālu cenu par cenu daļskaitļa veidā.
+DPRODUCT|Sareizina kritērijiem atbilstošos datu bāzes ierakstus.
+DROP|Noņem rindas vai kolonnas no masīva sākuma vai beigām.
+DSTDEV|Novērtē kritērijiem atbilstošo datu bāzes ierakstu standartnovirzi.
+DSTDEVP|Atgriež kritērijiem atbilstošo datu bāzes ierakstu populācijas standartnovirzi.
+DSUM|Saskaita kopā kritērijiem atbilstošos datu bāzes ierakstus.
+DURATION|Atgriež vērtspapīra Makolija ilgumu.
+DVAR|Novērtē kritērijiem atbilstošo datu bāzes ierakstu dispersiju.
+DVARP|Atgriež kritērijiem atbilstošo datu bāzes ierakstu populācijas dispersiju.
+EASTERSUNDAY|Atgriež gada Lieldienu svētdienas datumu.
+EDATE|Atgriež datumu norādīto mēnešu skaitu pirms vai pēc datuma.
+EFFECT|Atgriež faktisko gada procentu likmi.
+ENCODEURL|Kodē tekstu lietošanai URL adresē.
+EOMONTH|Atgriež mēneša pēdējo dienu pēc norādītā mēnešu skaita.
+ERF|Atgriež kļūdas funkciju.
+ERF.PRECISE|Atgriež kļūdas funkciju.
+ERFC|Atgriež papildu kļūdas funkciju.
+ERFC.PRECISE|Atgriež papildu kļūdas funkciju.
+ERROR.TYPE|Atgriež kļūdas vērtības tipam atbilstošo skaitli.
+ERRORTYPE|Atgriež kļūdas vērtības tipam atbilstošo skaitli.
+EUROCONVERT|Konvertē starp eirozonas dalībvalstu valūtām.
+EVEN|Noapaļo skaitli uz augšu līdz tuvākajam veselajam pāra skaitlim.
+EXACT|Pārbauda, vai divi teksti ir pilnīgi vienādi.
+EXP|Atgriež e, kāpinātu pakāpē.
+EXPAND|Izvērš masīvu līdz norādītajam rindu un kolonnu skaitam.
+EXPON.DIST|Atgriež eksponenciālo sadalījumu.
+EXPONDIST|Atgriež eksponenciālo sadalījumu.
+F.DIST|Atgriež F varbūtības sadalījumu.
+F.DIST.RT|Atgriež F labās puses varbūtības sadalījumu.
+F.INV|Atgriež F varbūtības sadalījuma inverso vērtību.
+F.INV.RT|Atgriež F labās puses sadalījuma inverso vērtību.
+F.TEST|Atgriež F testa rezultātu.
+FACT|Atgriež skaitļa faktoriālu.
+FACTDOUBLE|Atgriež skaitļa dubultfaktoriālu.
+FALSE|Atgriež loģisko vērtību FALSE.
+FDIST|Atgriež F labās puses varbūtības sadalījumu.
+FILTER|Atgriež nosacījumam atbilstošās masīva rindas.
+FILTERXML|Atgriež vērtības no XML teksta, kas atlasītas ar XPath izteiksmi.
+FIND|Atgriež teksta pozīciju citā tekstā, šķirojot lielos un mazos burtus.
+FINDB|Atgriež teksta pozīciju citā tekstā, skaitot baitos.
+FINV|Atgriež F labās puses sadalījuma inverso vērtību.
+FISHER|Atgriež Fišera transformāciju.
+FISHERINV|Atgriež Fišera transformācijas inverso vērtību.
+FIXED|Formatē skaitli kā tekstu ar fiksētu decimālzīmju skaitu.
+FLOOR|Noapaļo skaitli uz leju līdz tuvākajam norādītā skaitļa daudzkārtnim.
+FLOOR.MATH|Noapaļo skaitli uz leju līdz tuvākajam veselajam skaitlim vai daudzkārtnim.
+FLOOR.PRECISE|Noapaļo skaitli uz leju līdz tuvākajam daudzkārtnim neatkarīgi no zīmes.
+FLOOR.XCL|Noapaļo skaitli virzienā uz nulli līdz tuvākajam daudzkārtnim, tāpat kā Excel.
+FORECAST|Prognozē vērtību ar lineāro regresiju.
+FORECAST.ETS.ADD|Prognozē vērtību ar aditīvo eksponenciālo izlīdzināšanu.
+FORECAST.ETS.MULT|Prognozē vērtību ar multiplikatīvo eksponenciālo izlīdzināšanu.
+FORECAST.ETS.PI.ADD|Atgriež aditīvās eksponenciālās izlīdzināšanas prognozes intervālu.
+FORECAST.ETS.PI.MULT|Atgriež multiplikatīvās eksponenciālās izlīdzināšanas prognozes intervālu.
+FORECAST.ETS.SEASONALITY|Atgriež laikrindā atrastā sezonālā raksta garumu.
+FORECAST.ETS.STAT.ADD|Atgriež aditīvās eksponenciālās izlīdzināšanas prognozes statistisko rādītāju.
+FORECAST.ETS.STAT.MULT|Atgriež multiplikatīvās eksponenciālās izlīdzināšanas prognozes statistisko rādītāju.
+FORECAST.LINEAR|Prognozē vērtību ar lineāro regresiju.
+FORMULA|Atgriež šūnas formulu kā tekstu.
+FOURIER|Atgriež masīva diskrēto Furjē transformāciju.
+FREQUENCY|Atgriež katrā intervālā ietilpstošo vērtību skaitu.
+FTEST|Atgriež F testa rezultātu.
+FV|Atgriež ieguldījuma nākotnes vērtību.
+FVSCHEDULE|Atgriež pamatsummas nākotnes vērtību pēc vairākām likmēm.
+GAMMA|Atgriež gamma funkcijas vērtību.
+GAMMA.DIST|Atgriež gamma sadalījumu.
+GAMMA.INV|Atgriež kumulatīvā gamma sadalījuma inverso vērtību.
+GAMMADIST|Atgriež gamma sadalījumu.
+GAMMAINV|Atgriež kumulatīvā gamma sadalījuma inverso vērtību.
+GAMMALN|Atgriež gamma funkcijas naturālo logaritmu.
+GAMMALN.PRECISE|Atgriež gamma funkcijas naturālo logaritmu.
+GAUSS|Atgriež vērtību, kas par 0,5 mazāka nekā standarta normālais kumulatīvais sadalījums.
+GCD|Atgriež lielāko kopīgo dalītāju.
+GEOMEAN|Atgriež vidējo ģeometrisko.
+GESTEP|Pārbauda, vai skaitlis ir lielāks par sliekšņa vērtību vai vienāds ar to.
+GETPIVOTDATA|Atgriež rakurstabulā glabātos datus.
+GOALSEEK|Atgriež ievades vērtību, ar kuru formula sasniedz mērķi.
+GROWTH|Atgriež vērtības uz eksponenciālās tendences līknes.
+HARMEAN|Atgriež vidējo harmonisko.
+HEX2BIN|Pārvērš heksadecimālu skaitli par bināru.
+HEX2DEC|Pārvērš heksadecimālu skaitli par decimālu.
+HEX2OCT|Pārvērš heksadecimālu skaitli par oktālu.
+HLOOKUP|Uzmeklē vērtību pirmajā rindā un atgriež vērtību no citas rindas.
+HOUR|Atgriež laika vērtības stundu.
+HSTACK|Novieto masīvus blakus citu citam.
+HYPERLINK|Izveido saiti, kas atver dokumentu vai adresi.
+HYPGEOM.DIST|Atgriež hiperģeometrisko sadalījumu.
+HYPGEOMDIST|Atgriež hiperģeometrisko sadalījumu.
+IF|Atgriež vienu vērtību, ja nosacījums ir patiess, un citu, ja tas ir aplams.
+IFERROR|Atgriež vērtību vai, ja tā ir kļūda, tās aizstājēju.
+IFNA|Atgriež izvēlēto vērtību, ja izteiksme ir #N/A.
+IFS|Atgriež pirmā patiesā nosacījuma vērtību.
+IMABS|Atgriež kompleksa skaitļa absolūto vērtību.
+IMAGINARY|Atgriež kompleksa skaitļa imagināro daļu.
+IMARGUMENT|Atgriež kompleksa skaitļa argumentu radiānos.
+IMCONJUGATE|Atgriež kompleksi saistīto skaitli.
+IMCOS|Atgriež kompleksa skaitļa kosinusu.
+IMCOSH|Atgriež kompleksa skaitļa hiperbolisko kosinusu.
+IMCOT|Atgriež kompleksa skaitļa kotangensu.
+IMCSC|Atgriež kompleksa skaitļa kosekansu.
+IMCSCH|Atgriež kompleksa skaitļa hiperbolisko kosekansu.
+IMDIV|Atgriež divu kompleksu skaitļu dalījumu.
+IMEXP|Atgriež kompleksa skaitļa eksponenti.
+IMLN|Atgriež kompleksa skaitļa naturālo logaritmu.
+IMLOG10|Atgriež kompleksa skaitļa logaritmu ar bāzi 10.
+IMLOG2|Atgriež kompleksa skaitļa logaritmu ar bāzi 2.
+IMPOWER|Kāpina kompleksu skaitli pakāpē.
+IMPRODUCT|Atgriež kompleksu skaitļu reizinājumu.
+IMREAL|Atgriež kompleksa skaitļa reālo daļu.
+IMSEC|Atgriež kompleksa skaitļa sekansu.
+IMSECH|Atgriež kompleksa skaitļa hiperbolisko sekansu.
+IMSIN|Atgriež kompleksa skaitļa sinusu.
+IMSINH|Atgriež kompleksa skaitļa hiperbolisko sinusu.
+IMSQRT|Atgriež kompleksa skaitļa kvadrātsakni.
+IMSUB|Atgriež divu kompleksu skaitļu starpību.
+IMSUM|Atgriež kompleksu skaitļu summu.
+IMTAN|Atgriež kompleksa skaitļa tangensu.
+INDEX|Atgriež vērtību diapazona norādītajā rindā un kolonnā.
+INDIRECT|Atgriež tekstā norādīto atsauci.
+INFO|Atgriež informāciju par darba vidi.
+INT|Noapaļo skaitli uz leju līdz tuvākajam veselajam skaitlim.
+INTERCEPT|Atgriež lineārās regresijas taisnes krustpunktu ar asi.
+INTRATE|Atgriež pilnībā ieguldīta vērtspapīra procentu likmi.
+IPMT|Atgriež perioda procentu maksājumu.
+IRR|Atgriež naudas plūsmu iekšējo ienesīguma likmi.
+ISBLANK|Pārbauda, vai šūna ir tukša.
+ISERR|Pārbauda, vai vērtība ir kļūda, kas nav #N/A.
+ISERROR|Pārbauda, vai vērtība ir jebkāda kļūda.
+ISEVEN|Pārbauda, vai skaitlis ir pāra skaitlis.
+ISFORMULA|Pārbauda, vai šūnā ir formula.
+ISLEAPYEAR|Pārbauda, vai datuma gads ir garais gads.
+ISLOGICAL|Pārbauda, vai vērtība ir loģiska vērtība.
+ISNA|Pārbauda, vai vērtība ir #N/A.
+ISNONTEXT|Pārbauda, vai vērtība nav teksts.
+ISNUMBER|Pārbauda, vai vērtība ir skaitlis.
+ISO.CEILING|Noapaļo skaitli uz augšu līdz tuvākajam daudzkārtnim neatkarīgi no zīmes.
+ISODD|Pārbauda, vai skaitlis ir nepāra skaitlis.
+ISOMITTED|Pārbauda, vai LAMBDA arguments ir izlaists.
+ISOWEEKNUM|Atgriež datuma ISO nedēļas numuru.
+ISPMT|Atgriež periodā samaksātos procentus, ja pamatsummu atmaksā vienādās daļās.
+ISREF|Pārbauda, vai vērtība ir atsauce.
+ISTEXT|Pārbauda, vai vērtība ir teksts.
+JIS|Pārvērš pusplatuma rakstzīmes par pilna platuma rakstzīmēm.
+KURT|Atgriež datu kopas ekscesu.
+LAMBDA|Izveido atkārtoti lietojamu funkciju no parametriem un formulas.
+LARGE|Atgriež k-to lielāko vērtību.
+LCM|Atgriež mazāko kopīgo daudzkārtni.
+LEFT|Atgriež teksta pirmās rakstzīmes.
+LEFTB|Atgriež teksta pirmās rakstzīmes, skaitot baitos.
+LEN|Atgriež teksta rakstzīmju skaitu.
+LENB|Atgriež teksta garumu baitos.
+LET|Piešķir nosaukumus starprezultātiem lietošanai formulā.
+LINEST|Atgriež lineārās tendences statistiku.
+LN|Atgriež skaitļa naturālo logaritmu.
+LOG|Atgriež skaitļa logaritmu ar norādīto bāzi.
+LOG10|Atgriež skaitļa logaritmu ar bāzi 10.
+LOGEST|Atgriež eksponenciālās tendences statistiku.
+LOGINV|Atgriež logaritmiski normālā sadalījuma inverso vērtību.
+LOGNORM.DIST|Atgriež logaritmiski normālo sadalījumu.
+LOGNORM.INV|Atgriež logaritmiski normālā sadalījuma inverso vērtību.
+LOGNORMDIST|Atgriež kumulatīvo logaritmiski normālo sadalījumu.
+LOOKUP|Uzmeklē vērtību vektorā vai masīvā.
+LOWER|Pārvērš tekstu par mazajiem burtiem.
+MAKEARRAY|Izveido masīvu, lietojot LAMBDA katrai rindai un kolonnai.
+MAP|Lieto LAMBDA katrai masīvu vērtībai.
+MATCH|Atgriež vērtības pozīciju diapazonā.
+MAX|Atgriež lielāko argumentu vērtību.
+MAXA|Atgriež lielāko vērtību, tekstu skaitot kā 0 un TRUE kā 1.
+MAXIFS|Atgriež lielāko vērtību starp kritērijiem atbilstošajām šūnām.
+MDETERM|Atgriež matricas determinantu.
+MDURATION|Atgriež vērtspapīra modificēto ilgumu.
+MEDIAN|Atgriež argumentu mediānu.
+MID|Atgriež rakstzīmes no teksta vidus.
+MIDB|Atgriež rakstzīmes no teksta vidus, skaitot baitos.
+MIN|Atgriež mazāko argumentu vērtību.
+MINA|Atgriež mazāko vērtību, tekstu skaitot kā 0 un TRUE kā 1.
+MINIFS|Atgriež mazāko vērtību starp kritērijiem atbilstošajām šūnām.
+MINUTE|Atgriež laika vērtības minūti.
+MINVERSE|Atgriež inverso matricu.
+MIRR|Atgriež modificēto iekšējo ienesīguma likmi.
+MMULT|Atgriež divu matricu reizinājumu.
+MOD|Atgriež dalījuma atlikumu.
+MODE|Atgriež visbiežāk sastopamo vērtību.
+MODE.MULT|Atgriež visas visbiežāk sastopamās vērtības kā vertikālu masīvu.
+MODE.SNGL|Atgriež visbiežāk sastopamo vērtību.
+MONTH|Atgriež datuma mēnesi.
+MONTHS|Atgriež mēnešu skaitu starp diviem datumiem.
+MROUND|Noapaļo skaitli līdz tuvākajam daudzkārtnim.
+MULTINOMIAL|Atgriež skaitļu kopas multinomiālo koeficientu.
+MULTIPLE.OPERATIONS|Pārrēķina formulu ar citām vērtībām tās ievades šūnās.
+MULTIRANGE|Atgriež no vairākiem diapazoniem veidotu atsauci.
+MUNIT|Atgriež norādītā izmēra vienības matricu.
+MVALUE|Atgriež lineārās regresijas matricu.
+N|Pārvērš vērtību par skaitli.
+NA|Atgriež kļūdas vērtību #N/A.
+NEG|Atgriež skaitli ar pretēju zīmi.
+NEGBINOM.DIST|Atgriež negatīvo binomiālo sadalījumu.
+NEGBINOMDIST|Atgriež negatīvo binomiālo sadalījumu.
+NETWORKDAYS|Atgriež darbdienu skaitu starp diviem datumiem.
+NETWORKDAYS.INTL|Atgriež darbdienu skaitu starp diviem datumiem ar pielāgotām nedēļas nogalēm.
+NOMINAL|Atgriež nominālo gada procentu likmi.
+NORM.DIST|Atgriež normālo sadalījumu.
+NORM.INV|Atgriež normālā sadalījuma inverso vērtību.
+NORM.S.DIST|Atgriež standarta normālo sadalījumu.
+NORM.S.INV|Atgriež standarta normālā sadalījuma inverso vērtību.
+NORMDIST|Atgriež normālo sadalījumu.
+NORMINV|Atgriež normālā sadalījuma inverso vērtību.
+NORMSDIST|Atgriež kumulatīvo standarta normālo sadalījumu.
+NORMSINV|Atgriež standarta normālā sadalījuma inverso vērtību.
+NOT|Maina loģisko vērtību uz pretējo.
+NOW|Atgriež pašreizējo datumu un laiku.
+NPER|Atgriež ieguldījuma periodu skaitu.
+NPV|Atgriež naudas plūsmu neto pašreizējo vērtību ar norādīto likmi.
+NUMBERVALUE|Pārvērš tekstu par skaitli, izmantojot izvēlētos atdalītājus.
+OCT2BIN|Pārvērš oktālu skaitli par bināru.
+OCT2DEC|Pārvērš oktālu skaitli par decimālu.
+OCT2HEX|Pārvērš oktālu skaitli par heksadecimālu.
+ODD|Noapaļo skaitli uz augšu līdz tuvākajam veselajam nepāra skaitlim.
+ODDFPRICE|Atgriež cenu vērtspapīram ar nestandarta pirmo periodu.
+ODDFYIELD|Atgriež ienesīgumu vērtspapīram ar nestandarta pirmo periodu.
+ODDLPRICE|Atgriež cenu vērtspapīram ar nestandarta pēdējo periodu.
+ODDLYIELD|Atgriež ienesīgumu vērtspapīram ar nestandarta pēdējo periodu.
+OFFSET|Atgriež atsauci, kas nobīdīta no sākuma atsauces.
+OPT_BARRIER|Atgriež barjeras opcijas cenu.
+OPT_PROB_HIT|Atgriež varbūtību, ka aktīvs sasniegs barjeru.
+OPT_PROB_INMONEY|Atgriež varbūtību, ka aktīvs beigās būs starp divām barjerām.
+OPT_TOUCH|Atgriež pieskāriena vai nepieskāriena opcijas cenu.
+OR|Atgriež TRUE, ja kāds arguments ir patiess.
+PDURATION|Atgriež periodu skaitu, kas nepieciešams, lai ieguldījums sasniegtu vērtību.
+PEARSON|Atgriež Pīrsona korelācijas koeficientu.
+PERCENTILE|Atgriež vērtību k-to procentili.
+PERCENTILE.EXC|Atgriež k-to procentili, kur k ir starp 0 un 1, tos neieskaitot.
+PERCENTILE.INC|Atgriež k-to procentili, kur k ir starp 0 un 1, tos ieskaitot.
+PERCENTRANK|Atgriež vērtības procentuālo rangu datu kopā.
+PERCENTRANK.EXC|Atgriež vērtības procentuālo rangu, neieskaitot 0 un 1.
+PERCENTRANK.INC|Atgriež vērtības procentuālo rangu, ieskaitot 0 un 1.
+PERMUT|Atgriež permutāciju skaitu bez atkārtojumiem.
+PERMUTATIONA|Atgriež permutāciju skaitu ar atkārtojumiem.
+PHI|Atgriež standarta normālā sadalījuma blīvumu.
+PI|Atgriež skaitļa pī vērtību.
+PMT|Atgriež aizdevuma periodisko maksājumu.
+POISSON|Atgriež Puasona sadalījumu.
+POISSON.DIST|Atgriež Puasona sadalījumu.
+POWER|Kāpina skaitli pakāpē.
+PPMT|Atgriež perioda pamatsummas maksājumu.
+PRICE|Atgriež cenu par 100 nominālvērtības vienībām vērtspapīram, par kuru procentus maksā periodiski.
+PRICEDISC|Atgriež diskontēta vērtspapīra cenu par 100 nominālvērtības vienībām.
+PRICEMAT|Atgriež cenu par 100 nominālvērtības vienībām vērtspapīram, par kuru procentus maksā dzēšanas brīdī.
+PROB|Atgriež varbūtību, ka vērtības ir starp divām robežām.
+PRODUCT|Sareizina argumentus.
+PROPER|Katra vārda pirmo burtu pārvērš par lielo.
+PV|Atgriež ieguldījuma pašreizējo vērtību.
+QUARTILE|Atgriež datu kopas kvartili.
+QUARTILE.EXC|Atgriež datu kopas kvartili, neieskaitot procentili 0 un 1.
+QUARTILE.INC|Atgriež datu kopas kvartili, ieskaitot procentili 0 un 1.
+QUOTIENT|Atgriež dalījuma veselo daļu.
+RADIANS|Pārvērš grādus par radiāniem.
+RAND|Atgriež nejaušu skaitli no 0 līdz 1.
+RAND.NV|Atgriež nejaušu skaitli, kas pārrēķinot nemainās.
+RANDARRAY|Atgriež nejaušu skaitļu masīvu.
+RANDBETWEEN|Atgriež nejaušu veselu skaitli starp diviem skaitļiem.
+RANDBETWEEN.NV|Atgriež nejaušu veselu skaitli starp diviem skaitļiem, kas pārrēķinot nemainās.
+RANK|Atgriež skaitļa rangu sarakstā.
+RANK.AVG|Atgriež skaitļa rangu, vienādiem skaitļiem piešķirot vidējo rangu.
+RANK.EQ|Atgriež skaitļa rangu sarakstā.
+RATE|Atgriež anuitātes procentu likmi vienam periodam.
+RAWSUBTRACT|Atņem skaitļus, nenoapaļojot rezultātu.
+RECEIVED|Atgriež dzēšanas brīdī saņemamo summu par pilnībā ieguldītu vērtspapīru.
+REDUCE|Samazina masīvu līdz vienai vērtībai, lietojot LAMBDA.
+REGEX|Atrod, izvelk vai aizstāj tekstu ar regulāro izteiksmi.
+REGEXEXTRACT|Izvelk tekstu, kas atbilst regulārajai izteiksmei.
+REGEXREPLACE|Aizstāj tekstu, kas atbilst regulārajai izteiksmei.
+REGEXTEST|Pārbauda, vai teksts atbilst regulārajai izteiksmei.
+REPLACE|Aizstāj daļu teksta ar citu tekstu.
+REPLACEB|Aizstāj daļu teksta, skaitot baitos.
+REPT|Atkārto tekstu norādīto reižu skaitu.
+RIGHT|Atgriež teksta pēdējās rakstzīmes.
+RIGHTB|Atgriež teksta pēdējās rakstzīmes, skaitot baitos.
+ROMAN|Pārvērš skaitli par romiešu skaitli.
+ROT13|Kodē tekstu, pārbīdot burtus par 13 vietām.
+ROUND|Noapaļo skaitli līdz norādītajam ciparu skaitam.
+ROUNDDOWN|Noapaļo skaitli virzienā uz nulli.
+ROUNDSIG|Noapaļo skaitli līdz zīmīgajiem cipariem.
+ROUNDUP|Noapaļo skaitli virzienā prom no nulles.
+ROW|Atgriež atsauces rindas numuru.
+ROWS|Atgriež rindu skaitu atsaucē vai masīvā.
+RRI|Atgriež ieguldījuma pieaugumam līdzvērtīgu procentu likmi.
+RSQ|Atgriež Pīrsona korelācijas koeficienta kvadrātu.
+SCAN|Atgriež starprezultātus, kas iegūti, masīvam lietojot LAMBDA.
+SEARCH|Atgriež teksta pozīciju citā tekstā, nešķirojot lielos un mazos burtus.
+SEARCHB|Atgriež teksta pozīciju citā tekstā, skaitot baitos.
+SEC|Atgriež radiānos dota leņķa sekansu.
+SECH|Atgriež skaitļa hiperbolisko sekansu.
+SECOND|Atgriež laika vērtības sekundes.
+SEQUENCE|Atgriež secīgu skaitļu masīvu.
+SERIESSUM|Atgriež pakāpju rindas summu.
+SHEET|Atgriež atsauces vai nosaukuma lapas numuru.
+SHEETS|Atgriež lapu skaitu atsaucē.
+SIGN|Atgriež skaitļa zīmi.
+SIN|Atgriež radiānos dota leņķa sinusu.
+SINH|Atgriež skaitļa hiperbolisko sinusu.
+SKEW|Atgriež sadalījuma asimetriju.
+SKEWP|Atgriež sadalījuma populācijas asimetriju.
+SLN|Atgriež viena perioda lineāro nolietojumu.
+SLOPE|Atgriež lineārās regresijas taisnes slīpumu.
+SMALL|Atgriež k-to mazāko vērtību.
+SORT|Kārto masīva saturu.
+SORTBY|Kārto masīvu pēc citu masīvu vērtībām.
+SQRT|Atgriež skaitļa kvadrātsakni.
+SQRTPI|Atgriež skaitļa un pī reizinājuma kvadrātsakni.
+STANDARDIZE|Atgriež normalizētu vērtību.
+STDEV|Novērtē izlases standartnovirzi.
+STDEV.P|Atgriež populācijas standartnovirzi.
+STDEV.S|Novērtē izlases standartnovirzi.
+STDEVA|Novērtē standartnovirzi, tekstu skaitot kā 0 un TRUE kā 1.
+STDEVP|Atgriež populācijas standartnovirzi.
+STDEVPA|Atgriež populācijas standartnovirzi, tekstu skaitot kā 0 un TRUE kā 1.
+STEYX|Atgriež regresijā prognozētās y vērtības standartkļūdu.
+STYLE|Lieto formulas šūnai šūnas stilu.
+SUBSTITUTE|Aizstāj teksta gadījumus ar jaunu tekstu.
+SUBTOTAL|Atgriež starpsummu, kas ignorē citas starpsummas.
+SUM|Saskaita kopā argumentus.
+SUMIF|Saskaita kopā šūnas, kas atbilst nosacījumam.
+SUMIFS|Saskaita kopā šūnas, kas atbilst vairākiem nosacījumiem.
+SUMPRODUCT|Atgriež atbilstošo ierakstu reizinājumu summu.
+SUMSQ|Atgriež argumentu kvadrātu summu.
+SUMX2MY2|Atgriež divu masīvu kvadrātu starpību summu.
+SUMX2PY2|Atgriež divu masīvu kvadrātu summu summu.
+SUMXMY2|Atgriež divu masīvu starpību kvadrātu summu.
+SWITCH|Salīdzina vērtību ar sarakstu un atgriež atbilstošo rezultātu.
+SYD|Atgriež nolietojumu pēc gada ciparu summas metodes.
+T|Atgriež vērtības tekstu vai tukšu tekstu.
+T.DIST|Atgriež Stjūdenta t sadalījumu.
+T.DIST.2T|Atgriež Stjūdenta t divpusējo sadalījumu.
+T.DIST.RT|Atgriež Stjūdenta t labās puses sadalījumu.
+T.INV|Atgriež Stjūdenta t kreisās puses sadalījuma inverso vērtību.
+T.INV.2T|Atgriež Stjūdenta t divpusējā sadalījuma inverso vērtību.
+T.TEST|Atgriež Stjūdenta t testa varbūtību.
+TAKE|Atgriež rindas vai kolonnas no masīva sākuma vai beigām.
+TAN|Atgriež radiānos dota leņķa tangensu.
+TANH|Atgriež skaitļa hiperbolisko tangensu.
+TBILLEQ|Atgriež valsts parādzīmes ienesīgumu, kas līdzvērtīgs obligācijas ienesīgumam.
+TBILLPRICE|Atgriež valsts parādzīmes cenu par 100 nominālvērtības vienībām.
+TBILLYIELD|Atgriež valsts parādzīmes ienesīgumu.
+TDIST|Atgriež Stjūdenta t sadalījumu.
+TEXT|Formatē skaitli kā tekstu ar formāta kodu.
+TEXTAFTER|Atgriež tekstu pēc norobežotāja.
+TEXTBEFORE|Atgriež tekstu pirms norobežotāja.
+TEXTJOIN|Savieno tekstus ar norobežotāju.
+TEXTSPLIT|Sadala tekstu rindās un kolonnās pēc norobežotājiem.
+TIME|Atgriež laiku no stundām, minūtēm un sekundēm.
+TIMEVALUE|Pārvērš tekstā rakstītu laiku par kārtas numuru.
+TINV|Atgriež Stjūdenta t divpusējā sadalījuma inverso vērtību.
+TOCOL|Atgriež masīvu kā vienu kolonnu.
+TODAY|Atgriež pašreizējo datumu.
+TOROW|Atgriež masīvu kā vienu rindu.
+TRANSPOSE|Apmaina masīva rindas un kolonnas vietām.
+TREND|Atgriež vērtības uz lineārās tendences taisnes.
+TRIM|Noņem no teksta liekās atstarpes.
+TRIMMEAN|Atgriež vidējo vērtību, neieskaitot daļu galējo vērtību.
+TRUE|Atgriež loģisko vērtību TRUE.
+TRUNC|Nošķeļ skaitli līdz veselajam skaitlim vai norādītajām decimālzīmēm.
+TTEST|Atgriež Stjūdenta t testa varbūtību.
+TYPE|Atgriež vērtības datu tipam atbilstošo skaitli.
+UNICHAR|Atgriež koda punktam atbilstošo unikoda rakstzīmi.
+UNICODE|Atgriež pirmās rakstzīmes koda punktu.
+UNIQUE|Atgriež masīva unikālās vērtības.
+UPPER|Pārvērš tekstu par lielajiem burtiem.
+VALUE|Pārvērš tekstu par skaitli.
+VAR|Novērtē izlases dispersiju.
+VAR.P|Atgriež populācijas dispersiju.
+VAR.S|Novērtē izlases dispersiju.
+VARA|Novērtē dispersiju, tekstu skaitot kā 0 un TRUE kā 1.
+VARP|Atgriež populācijas dispersiju.
+VARPA|Atgriež populācijas dispersiju, tekstu skaitot kā 0 un TRUE kā 1.
+VDB|Atgriež jebkura perioda nolietojumu pēc degresīvās metodes.
+VLOOKUP|Uzmeklē vērtību diapazona pirmajā kolonnā un atgriež vērtību no tās pašas rindas.
+VSTACK|Novieto masīvus citu zem cita.
+WEBSERVICE|Atgriež datus no tīmekļa pakalpojuma.
+WEEKDAY|Atgriež datuma nedēļas dienu.
+WEEKNUM|Atgriež datuma nedēļas numuru.
+WEEKNUM_OOO|Atgriež datuma nedēļas numuru pēc vecākas konvencijas.
+WEEKS|Atgriež nedēļu skaitu starp diviem datumiem.
+WEEKSINYEAR|Atgriež nedēļu skaitu datuma gadā.
+WEIBULL|Atgriež Veibula sadalījumu.
+WEIBULL.DIST|Atgriež Veibula sadalījumu.
+WORKDAY|Atgriež datumu pēc norādītā darbdienu skaita.
+WORKDAY.INTL|Atgriež datumu pēc norādītā darbdienu skaita ar pielāgotām nedēļas nogalēm.
+WRAPCOLS|Sadala rindu vai kolonnu kolonnās.
+WRAPROWS|Sadala rindu vai kolonnu rindās.
+XIRR|Atgriež neregulāru naudas plūsmu iekšējo ienesīguma likmi.
+XLOOKUP|Uzmeklē vērtību diapazonā un atgriež atbilstošo cita diapazona vienumu.
+XMATCH|Atgriež vērtības pozīciju masīvā.
+XNPV|Atgriež neregulāru naudas plūsmu neto pašreizējo vērtību.
+XOR|Atgriež TRUE, ja patieso argumentu skaits ir nepāra.
+YEAR|Atgriež datuma gadu.
+YEARFRAC|Atgriež gada daļu starp diviem datumiem.
+YEARS|Atgriež gadu skaitu starp diviem datumiem.
+YIELD|Atgriež ienesīgumu vērtspapīram, par kuru procentus maksā periodiski.
+YIELDDISC|Atgriež diskontēta vērtspapīra gada ienesīgumu.
+YIELDMAT|Atgriež gada ienesīgumu vērtspapīram, par kuru procentus maksā dzēšanas brīdī.
+Z.TEST|Atgriež z testa vienpusējo varbūtību.
+ZTEST|Atgriež z testa vienpusējo varbūtību.

@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -21,6 +22,8 @@ public sealed record HyperlinkServices(ILinkAddresses Addresses, ITextCatalog Te
 
 public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
 {
+    private readonly SearchFolding _folding = new();
+
     private readonly LinkRequest _request;
     private readonly HyperlinkServices _services;
     private readonly ITextCatalog _texts;
@@ -59,10 +62,10 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         var initialKind = addresses.Classify(request.Address, request.Places);
         if (!request.OfferedKinds.Contains(initialKind)) initialKind = request.OfferedKinds[0];
 
-        _web = new TextBox { PlaceholderText = "https://", Text = initialKind == LinkKind.Web ? request.Address : string.Empty };
-        _file = new TextBox { PlaceholderText = _texts["link.file.placeholder"], Text = initialKind == LinkKind.File ? addresses.ReadFile(request.Address) : string.Empty };
+        _web = new TextBox { PlaceholderText = "https://", Text = initialKind == LinkKind.Web ? request.Address : string.Empty }.HoldsCode();
+        _file = new TextBox { PlaceholderText = _texts["link.file.placeholder"], Text = initialKind == LinkKind.File ? addresses.ReadFile(request.Address) : string.Empty }.HoldsCode();
         var mail = initialKind == LinkKind.Mail ? addresses.ReadMail(request.Address) : new MailAddress(string.Empty, string.Empty);
-        _mailTo = new TextBox { PlaceholderText = _texts["link.mail.placeholder"], Text = mail.To };
+        _mailTo = new TextBox { PlaceholderText = _texts["link.mail.placeholder"], Text = mail.To }.HoldsCode();
         _mailSubject = new TextBox { Text = mail.Subject };
         _newDocument = new TextBox { IsReadOnly = true, PlaceholderText = _texts["link.newDocument.placeholder"] };
         AutomationProperties.SetName(_newDocument, _texts["link.newDocument.path"]);
@@ -79,7 +82,7 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         });
         _placesEmpty = new TextBlock { Text = _texts["link.place.none"], TextWrapping = TextWrapping.Wrap, IsVisible = false, MinHeight = 200 }.Sized(TextBlock.FontSizeProperty, m => m.FontSize)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        _reference = new TextBox { Text = "A1" };
+        _reference = new TextBox { Text = "A1" }.HoldsCode();
         AutomationProperties.SetName(_reference, _texts["link.place.reference"]);
         _referenceRow = new StackPanel { IsVisible = false, Children = { new TextBlock { Text = _texts["link.place.reference"] }.Sized(TextBlock.FontSizeProperty, m => m.FontSize), _reference } }
             .Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
@@ -281,7 +284,7 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
         return string.Empty;
     }
 
-    private bool ShowsPlaces() => Filter(_request.Places, (_search.Text ?? string.Empty).Trim()).Count > 0;
+    private bool ShowsPlaces() => Filter(_request.Places, _folding.Query(_search.Text)).Count > 0;
 
     private string TypedAddress() =>
         _request.TypedPlace((_search.Text ?? string.Empty).Trim()) is { } typed ? typed.Place.AddressFor(typed.Reference) : string.Empty;
@@ -360,21 +363,21 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
 
     private void ShowPlaces(string filter)
     {
-        var shown = Filter(_request.Places, filter.Trim());
+        var shown = Filter(_request.Places, _folding.Query(filter));
         _places.ItemsSource = shown;
         _placesEmpty.IsVisible = shown.Count == 0;
         _places.IsVisible = shown.Count > 0;
         _placesEmpty.Text = shown.Count == 0 && TypedAddress().Length > 0 ? _texts.Format("link.place.typed", filter.Trim()) : _texts["link.place.none"];
     }
 
-    private IReadOnlyList<LinkPlace> Filter(IReadOnlyList<LinkPlace> places, string filter)
+    private IReadOnlyList<LinkPlace> Filter(IReadOnlyList<LinkPlace> places, ISearchQuery filter)
     {
-        if (filter.Length == 0) return places;
+        if (filter.IsEmpty) return places;
         var kept = new List<LinkPlace>();
         foreach (var place in places)
         {
             var children = Filter(place.Children, filter);
-            if (place.Label.Contains(filter, StringComparison.CurrentCultureIgnoreCase)) kept.Add(place);
+            if (filter.Finds(place.Label)) kept.Add(place);
             else if (children.Count > 0) kept.Add(place with { Children = children });
         }
         return kept;

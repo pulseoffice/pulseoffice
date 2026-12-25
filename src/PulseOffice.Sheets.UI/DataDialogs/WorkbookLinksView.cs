@@ -35,7 +35,7 @@ public sealed class WorkbookLinksView : LedgerDialogView
         KeepButton.Click += (_, _) => Complete(_choice = Chosen(WorkbookLinkAction.KeepUpdates, string.Empty));
         Updates.SelectionChanged += (_, _) => KeepButton.IsEnabled = Updates.SelectedIndex != (int)updates;
         List = new ListBox { MaxHeight = 200, ItemsSource = uses.Select(Describe).ToList(), SelectedIndex = uses.Count > 0 ? 0 : -1 };
-        Source = new TextBox { HorizontalAlignment = HorizontalAlignment.Stretch };
+        Source = new TextBox { HorizontalAlignment = HorizontalAlignment.Stretch }.HoldsCode();
         ChangeButton = new Button { Content = kit["workbookLinks.changeSource"] };
         BreakButton = new Button { Content = kit["workbookLinks.break"] };
         UpdateAllButton = new Button { Content = kit["workbookLinks.updateAll"], IsEnabled = uses.Count > 0 };

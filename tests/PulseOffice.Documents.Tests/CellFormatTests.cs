@@ -79,4 +79,17 @@ public sealed class CellFormatTests
 
         Assert.False(table.Rows[0].Cells[0].Protected);
     }
+
+    [Theory]
+    [InlineData("tr-TR", "%50")]
+    [InlineData("it-IT", "50%")]
+    public void A_percentage_stands_where_the_culture_puts_the_sign(string name, string text)
+    {
+        var culture = CultureInfo.GetCultureInfo(name);
+        var values = new CellValueText();
+
+        Assert.Equal(text, values.Format(0.5, new CellNumberFormat(CellValueKind.Percent, 0), culture));
+        Assert.True(values.TryValue(text, null, culture, out var value));
+        Assert.Equal(0.5, value);
+    }
 }

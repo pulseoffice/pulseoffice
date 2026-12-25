@@ -263,7 +263,7 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
         }
     }
 
-    private sealed class ShapeThumbnail(IShapeGeometry geometry, ShapeKind kind) : Control
+    private sealed class ShapeThumbnail(IShapeGeometry geometry, ShapeKind kind) : PictureSurface
     {
         public override void Render(DrawingContext context)
         {

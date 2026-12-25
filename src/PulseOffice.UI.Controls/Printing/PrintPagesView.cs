@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Foundation.Units;
 using PulseOffice.Printing;
+using PulseOffice.UI.Controls.Theming;
 
 namespace PulseOffice.UI.Controls.Printing;
 
@@ -72,7 +73,7 @@ public sealed class PreviewSpreads : IPreviewSpreads
     };
 }
 
-public sealed class PrintPagesView : Control
+public sealed class PrintPagesView : PictureSurface
 {
     private const double Gap = 18;
     private const double Shadow = 3;

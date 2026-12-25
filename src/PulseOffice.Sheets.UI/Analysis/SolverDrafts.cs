@@ -52,7 +52,7 @@ public sealed class SolverDrafts(
             [.. model.Constraints.Select(constraint => new SolverConstraintRow(Shown(constraint.Left), constraint.Operator, constraint.Right switch
             {
                 { Area: { } area } => Shown(area),
-                { Expression: { } expression } => formulas.ToDisplay("=" + expression, texts.Language.ToCode()),
+                { Expression: { } expression } => formulas.ToDisplay("=" + expression, texts.Language.Tag),
                 { Number: { } number } => number.ToString(CultureInfo.CurrentCulture),
                 _ => string.Empty,
             }))],
@@ -120,7 +120,7 @@ public sealed class SolverDrafts(
             || double.TryParse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out number)) return double.IsFinite(number) ? SolverOperand.Of(number) : null;
         if (Areas(workbook, sheetIndex, trimmed.TrimStart('='), ReferenceShape.Range) is [var area]) return SolverOperand.Of(area);
         if (trimmed.Length < 2 || trimmed[0] != '=') return null;
-        var canonical = formulas.ToCanonical(trimmed, texts.Language.ToCode());
+        var canonical = formulas.ToCanonical(trimmed, texts.Language.Tag);
         try
         {
             _ = new Engine.Parsing.FormulaParser().Parse(canonical);

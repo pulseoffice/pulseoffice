@@ -1,4 +1,6 @@
 using System.Globalization;
+using PulseOffice.Foundation.Languages;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 
 namespace PulseOffice.UI.Controls.Text;
@@ -10,16 +12,16 @@ public interface ILanguageChoices
     IReadOnlyList<LanguageChoice> For(string? current);
 }
 
-public sealed class LanguageChoices(ITextCatalog texts, ILanguageNames names) : ILanguageChoices
+public sealed class LanguageChoices(ITextCatalog texts, ILanguageNames names, ILanguageTable languages) : ILanguageChoices
 {
+    public LanguageChoices(ITextCatalog texts, ILanguageNames names) : this(texts, names, LanguageTable.Shared)
+    {
+    }
+
     public const string NoLanguage = "zxx";
 
     private readonly IReadOnlyList<string> _common =
-    [
-        "it-IT", "en-US", "en-GB", "de-DE", "de-CH", "fr-FR", "es-ES", "pt-PT", "pt-BR", "nl-NL", "ca-ES", "sv-SE", "da-DK",
-        "nb-NO", "fi-FI", "pl-PL", "cs-CZ", "sk-SK", "sl-SI", "hr-HR", "hu-HU", "ro-RO", "el-GR", "ru-RU", "uk-UA", "tr-TR",
-        "ar-SA", "he-IL", "ja-JP", "zh-CN", "zh-TW", "ko-KR", "la",
-    ];
+        [.. languages.All.Select(language => language.Region).Union(["en-GB", "de-CH", "ar-SA", "la"], StringComparer.OrdinalIgnoreCase)];
 
     public IReadOnlyList<LanguageChoice> For(string? current)
     {
@@ -30,5 +32,5 @@ public sealed class LanguageChoices(ITextCatalog texts, ILanguageNames names) : 
     }
 
     private string Title(string tag) =>
-        names.Localized(tag) is { Length: > 0 } name ? char.ToUpper(name[0], CultureInfo.CurrentCulture) + name[1..] : tag;
+        names.Localized(tag) is { Length: > 0 } name ? HeadingCase.Sentence(name) : tag;
 }

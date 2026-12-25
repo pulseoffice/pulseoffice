@@ -17,9 +17,9 @@ public sealed class SidePanelIconTabsTests(HeadlessDesktopSession desktop)
     private static DesignTokens.Metrics Metrics => DesignTokens.For(InterfaceDensity.Compact);
 
     [Theory]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("it")]
+    [InlineData("de")]
+    [InlineData("fr")]
     public Task Side_panel_tabs_show_the_selected_name_whole_and_the_others_as_icons(UiLanguage language) => desktop.Session.Dispatch(() =>
     {
         var texts = new TextCatalog(language);

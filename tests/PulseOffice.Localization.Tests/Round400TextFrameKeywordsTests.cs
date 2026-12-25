@@ -1,17 +1,10 @@
-using System.Text.Json;
 using Xunit;
 
 namespace PulseOffice.Localization.Tests;
 
 public sealed class Round400TextFrameKeywordsTests
 {
-    private static Dictionary<string, string> Texts(string language)
-    {
-        var assembly = typeof(TextCatalog).Assembly;
-        var name = assembly.GetManifestResourceNames().Single(resource => resource.EndsWith($".{language}.json", StringComparison.Ordinal));
-        using var stream = assembly.GetManifestResourceStream(name)!;
-        return JsonSerializer.Deserialize<Dictionary<string, string>>(stream)!;
-    }
+    private static IReadOnlyDictionary<string, string> Texts(string language) => new EmbeddedTextCatalogSource().Read(UiLanguage.Of(language));
 
     [Theory]
     [InlineData("en")]

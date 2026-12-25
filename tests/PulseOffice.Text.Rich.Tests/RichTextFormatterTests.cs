@@ -190,3 +190,19 @@ public sealed class RichTextFormatterTests
         Assert.Equal(expected, back.Paragraphs[0].LineSpacing);
     }
 }
+
+public sealed class PhysicalAlignmentTests
+{
+    [Fact]
+    public void Aligning_to_a_side_of_the_page_does_not_depend_on_the_reading_direction()
+    {
+        var formatter = new RichTextFormatter();
+        var text = new RichText(PlaceholderRole.Body, [new TextParagraph("a"), new TextParagraph("b") { Direction = Bidi.TextDirection.RightToLeft }]);
+
+        var left = formatter.SetPhysicalAlign(text, null, TextAlign.Left);
+
+        Assert.Equal([TextAlign.Left, TextAlign.Right], left.Paragraphs.Select(paragraph => paragraph.Align));
+        Assert.Equal(TextAlign.Left, formatter.ReadParagraph(left, null).PhysicalAlign);
+        Assert.Null(formatter.ReadParagraph(text, null).PhysicalAlign);
+    }
+}

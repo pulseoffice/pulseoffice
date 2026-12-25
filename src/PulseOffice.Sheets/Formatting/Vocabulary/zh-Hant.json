@@ -1,0 +1,17 @@
+{
+  "colors": {
+    "BLACK": "黑色",
+    "BLUE": "藍色",
+    "CYAN": "青色",
+    "GREEN": "綠色",
+    "MAGENTA": "洋紅色",
+    "RED": "紅色",
+    "WHITE": "白色",
+    "YELLOW": "黃色"
+  },
+  "colorAliases": {
+    "洋紅": "MAGENTA"
+  },
+  "dayMonth": "m\"月\"d\"日\"",
+  "dayMonthYear": "yyyy\"年\"m\"月\"d\"日\""
+}

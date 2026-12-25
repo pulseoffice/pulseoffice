@@ -52,9 +52,9 @@ internal sealed class FormControlRelinker(IReferenceMap map)
         if (map.Map(reference.Sheet ?? ownSheet, range) is not { } mapped) return text;
         if (mapped.Range is not { } moved) return null;
 
-        var sheet = reference.Sheet is null && string.Equals(mapped.Sheet, ownSheet, StringComparison.CurrentCultureIgnoreCase)
+        var sheet = reference.Sheet is null && string.Equals(mapped.Sheet, ownSheet, StringComparison.OrdinalIgnoreCase)
             ? null
-            : reference.Sheet is { } own && string.Equals(own, mapped.Sheet, StringComparison.CurrentCultureIgnoreCase) ? own : mapped.Sheet;
+            : reference.Sheet is { } own && string.Equals(own, mapped.Sheet, StringComparison.OrdinalIgnoreCase) ? own : mapped.Sheet;
         return _references.Join(sheet, single ? moved.Start.ToA1() : moved.ToString());
     }
 }
@@ -71,7 +71,7 @@ internal sealed class StructureReferenceMap(StructureChange change) : IReference
     private readonly StructureShift _shift = new(change);
 
     public MappedReference? Map(string sheet, CellRange range) =>
-        !string.Equals(sheet, change.SheetName, StringComparison.CurrentCultureIgnoreCase) || !change.InBand(range.Start) || !change.InBand(range.End)
+        !string.Equals(sheet, change.SheetName, StringComparison.OrdinalIgnoreCase) || !change.InBand(range.Start) || !change.InBand(range.End)
             ? null
             : new MappedReference(sheet, _shift.Move(range));
 }

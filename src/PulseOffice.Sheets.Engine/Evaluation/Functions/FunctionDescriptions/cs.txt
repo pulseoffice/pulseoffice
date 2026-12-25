@@ -1,0 +1,538 @@
+ABS|Vrátí absolutní hodnotu čísla.
+ACCRINT|Vrátí nahromaděný úrok z cenného papíru s pravidelnou výplatou úroků.
+ACCRINTM|Vrátí nahromaděný úrok z cenného papíru s výplatou úroku k datu splatnosti.
+ACOS|Vrátí arkuskosinus čísla v radiánech.
+ACOSH|Vrátí hyperbolický arkuskosinus čísla.
+ACOT|Vrátí arkuskotangens čísla v radiánech.
+ACOTH|Vrátí hyperbolický arkuskotangens čísla.
+ADDRESS|Vrátí odkaz na buňku jako text z čísla řádku a sloupce.
+AGGREGATE|Použije na oblast agregační funkci a může přitom ignorovat skryté řádky a chyby.
+AMORDEGRC|Vrátí odpis majetku za každé období s použitím koeficientu odepisování.
+AMORLINC|Vrátí lineární odpis majetku za každé období.
+AND|Vrátí hodnotu PRAVDA, pokud mají všechny argumenty hodnotu PRAVDA.
+ARABIC|Převede římskou číslici na číslo.
+AREAS|Vrátí počet oblastí v odkazu.
+ARRAYTOTEXT|Vrátí hodnoty matice jako text.
+ASC|Převede znaky s plnou šířkou na znaky s poloviční šířkou.
+ASIN|Vrátí arkussinus čísla v radiánech.
+ASINH|Vrátí hyperbolický arkussinus čísla.
+ATAN|Vrátí arkustangens čísla v radiánech.
+ATAN2|Vrátí arkustangens souřadnic x a y v radiánech.
+ATANH|Vrátí hyperbolický arkustangens čísla.
+AVEDEV|Vrátí průměr absolutních odchylek od střední hodnoty.
+AVERAGE|Vrátí aritmetický průměr argumentů.
+AVERAGEA|Vrátí průměr hodnot, přičemž text počítá jako 0 a hodnotu PRAVDA jako 1.
+AVERAGEIF|Vrátí průměr buněk, které splňují podmínku.
+AVERAGEIFS|Vrátí průměr buněk, které splňují několik kritérií.
+B|Vrátí pravděpodobnost pokusu s binomickým rozdělením.
+BAHTTEXT|Převede číslo na thajský text s měnou baht.
+BASE|Převede číslo na text v jiné číselné soustavě.
+BESSELI|Vrátí modifikovanou Besselovu funkci In(x).
+BESSELJ|Vrátí Besselovu funkci Jn(x).
+BESSELK|Vrátí modifikovanou Besselovu funkci Kn(x).
+BESSELY|Vrátí Besselovu funkci Yn(x).
+BETA.DIST|Vrátí hodnotu rozdělení beta.
+BETA.INV|Vrátí inverzní hodnotu distribuční funkce rozdělení beta.
+BETADIST|Vrátí hodnotu distribuční funkce rozdělení beta.
+BETAINV|Vrátí inverzní hodnotu distribuční funkce rozdělení beta.
+BIN2DEC|Převede binární číslo na desítkové.
+BIN2HEX|Převede binární číslo na šestnáctkové.
+BIN2OCT|Převede binární číslo na osmičkové.
+BINOM.DIST|Vrátí pravděpodobnost binomického rozdělení.
+BINOM.INV|Vrátí nejmenší hodnotu, pro kterou distribuční funkce binomického rozdělení dosáhne kritéria.
+BINOMDIST|Vrátí pravděpodobnost binomického rozdělení.
+BITAND|Vrátí bitový součin (AND) dvou čísel.
+BITLSHIFT|Posune číslo doleva o zadaný počet bitů.
+BITOR|Vrátí bitový součet (OR) dvou čísel.
+BITRSHIFT|Posune číslo doprava o zadaný počet bitů.
+BITXOR|Vrátí bitový výhradní součet (XOR) dvou čísel.
+BYCOL|Použije funkci LAMBDA na každý sloupec a vrátí matici výsledků.
+BYROW|Použije funkci LAMBDA na každý řádek a vrátí matici výsledků.
+CEILING|Zaokrouhlí číslo nahoru na nejbližší násobek zadané hodnoty.
+CEILING.MATH|Zaokrouhlí číslo nahoru na nejbližší celé číslo nebo násobek.
+CEILING.PRECISE|Zaokrouhlí číslo nahoru na nejbližší násobek bez ohledu na znaménko.
+CEILING.XCL|Zaokrouhlí číslo směrem od nuly na nejbližší násobek, jako v Excelu.
+CELL|Vrátí informace o formátování, umístění nebo obsahu buňky.
+CHAR|Vrátí znak s daným číselným kódem.
+CHIDIST|Vrátí pravostrannou pravděpodobnost rozdělení chí-kvadrát.
+CHIINV|Vrátí inverzní hodnotu pravostranné pravděpodobnosti rozdělení chí-kvadrát.
+CHISQ.DIST|Vrátí hodnotu rozdělení chí-kvadrát.
+CHISQ.DIST.RT|Vrátí pravostrannou pravděpodobnost rozdělení chí-kvadrát.
+CHISQ.INV|Vrátí inverzní hodnotu levostranné pravděpodobnosti rozdělení chí-kvadrát.
+CHISQ.INV.RT|Vrátí inverzní hodnotu pravostranné pravděpodobnosti rozdělení chí-kvadrát.
+CHISQ.TEST|Vrátí výsledek testu nezávislosti chí-kvadrát.
+CHISQDIST|Vrátí hodnotu rozdělení chí-kvadrát.
+CHISQINV|Vrátí inverzní hodnotu rozdělení chí-kvadrát.
+CHITEST|Vrátí výsledek testu nezávislosti chí-kvadrát.
+CHOOSE|Vrátí hodnotu ze seznamu podle jejího pořadí.
+CHOOSECOLS|Vrátí zvolené sloupce matice.
+CHOOSEROWS|Vrátí zvolené řádky matice.
+CLEAN|Odebere z textu netisknutelné znaky.
+CODE|Vrátí číselný kód prvního znaku textu.
+COLOR|Vrátí číselnou hodnotu barvy ze složek červená, zelená, modrá a alfa.
+COLUMN|Vrátí číslo sloupce odkazu.
+COLUMNS|Vrátí počet sloupců v odkazu nebo matici.
+COMBIN|Vrátí počet kombinací bez opakování.
+COMBINA|Vrátí počet kombinací s opakováním.
+COMPLEX|Vytvoří komplexní číslo z reálné a imaginární části.
+CONCAT|Spojí několik textů do jednoho.
+CONCATENATE|Spojí několik textů do jednoho.
+CONFIDENCE|Vrátí interval spolehlivosti pro střední hodnotu základního souboru (normální rozdělení).
+CONFIDENCE.NORM|Vrátí interval spolehlivosti pro střední hodnotu základního souboru (normální rozdělení).
+CONFIDENCE.T|Vrátí interval spolehlivosti pro střední hodnotu základního souboru (Studentovo t-rozdělení).
+CONVERT|Převede hodnotu z jedné měrné jednotky na jinou.
+CONVERT_OOO|Převede hodnotu mezi evropskými měnami podle tabulky.
+CORREL|Vrátí korelační koeficient dvou množin dat.
+COS|Vrátí kosinus úhlu v radiánech.
+COSH|Vrátí hyperbolický kosinus čísla.
+COT|Vrátí kotangens úhlu v radiánech.
+COTH|Vrátí hyperbolický kotangens čísla.
+COUNT|Spočítá buňky, které obsahují čísla.
+COUNTA|Spočítá buňky, které nejsou prázdné.
+COUNTBLANK|Spočítá prázdné buňky v oblasti.
+COUNTIF|Spočítá buňky, které splňují podmínku.
+COUNTIFS|Spočítá buňky, které splňují několik podmínek.
+COUPDAYBS|Vrátí počet dnů od začátku kupónového období do data vypořádání.
+COUPDAYS|Vrátí počet dnů v kupónovém období, které obsahuje datum vypořádání.
+COUPDAYSNC|Vrátí počet dnů od data vypořádání do následujícího data kupónu.
+COUPNCD|Vrátí následující datum kupónu po datu vypořádání.
+COUPNUM|Vrátí počet kupónů mezi datem vypořádání a datem splatnosti.
+COUPPCD|Vrátí předchozí datum kupónu před datem vypořádání.
+COVAR|Vrátí kovarianci základního souboru.
+COVARIANCE.P|Vrátí kovarianci základního souboru.
+COVARIANCE.S|Vrátí kovarianci výběru.
+CRITBINOM|Vrátí nejmenší hodnotu, pro kterou distribuční funkce binomického rozdělení dosáhne kritéria.
+CSC|Vrátí kosekans úhlu v radiánech.
+CSCH|Vrátí hyperbolický kosekans čísla.
+CUMIPMT|Vrátí kumulativní úrok zaplacený mezi dvěma obdobími.
+CUMPRINC|Vrátí kumulativní jistinu splacenou mezi dvěma obdobími.
+CURRENT|Vrátí aktuální hodnotu právě vyhodnocovaného vzorce.
+DATE|Vrátí datum pro zadaný rok, měsíc a den.
+DATEDIF|Vrátí rozdíl mezi dvěma daty ve dnech, měsících nebo rocích.
+DATEVALUE|Převede datum zapsané jako text na pořadové číslo.
+DAVERAGE|Vrátí průměr položek databáze, které splňují kritéria.
+DAY|Vrátí den v měsíci z data.
+DAYS|Vrátí počet dnů mezi dvěma daty.
+DAYS360|Vrátí počet dnů mezi dvěma daty při roce s 360 dny.
+DAYSINMONTH|Vrátí počet dnů v měsíci daného data.
+DAYSINYEAR|Vrátí počet dnů v roce daného data.
+DB|Vrátí odpis vypočtený degresivní metodou s pevnou sazbou.
+DCOUNT|Spočítá buňky databáze s čísly, které splňují kritéria.
+DCOUNTA|Spočítá neprázdné buňky databáze, které splňují kritéria.
+DDB|Vrátí odpis vypočtený dvojitou degresivní metodou.
+DDE|Vrátí výsledek propojení s dynamickou výměnou dat (DDE).
+DEC2BIN|Převede desítkové číslo na binární.
+DEC2HEX|Převede desítkové číslo na šestnáctkové.
+DEC2OCT|Převede desítkové číslo na osmičkové.
+DECIMAL|Převede text v dané číselné soustavě na desítkové číslo.
+DEGREES|Převede radiány na stupně.
+DELTA|Zjistí, zda se dvě čísla rovnají.
+DEVSQ|Vrátí součet čtverců odchylek od střední hodnoty.
+DGET|Vrátí jedinou položku databáze, která splňuje kritéria.
+DISC|Vrátí diskontní sazbu cenného papíru.
+DMAX|Vrátí největší položku databáze, která splňuje kritéria.
+DMIN|Vrátí nejmenší položku databáze, která splňuje kritéria.
+DOLLAR|Převede číslo na text ve formátu měny.
+DOLLARDE|Převede cenu vyjádřenou zlomkem na desetinné číslo.
+DOLLARFR|Převede cenu vyjádřenou desetinným číslem na zlomek.
+DPRODUCT|Vynásobí položky databáze, které splňují kritéria.
+DROP|Odebere řádky nebo sloupce ze začátku nebo konce matice.
+DSTDEV|Odhadne směrodatnou odchylku položek databáze, které splňují kritéria.
+DSTDEVP|Vrátí směrodatnou odchylku základního souboru položek databáze, které splňují kritéria.
+DSUM|Sečte položky databáze, které splňují kritéria.
+DURATION|Vrátí Macaulayho duraci cenného papíru.
+DVAR|Odhadne rozptyl položek databáze, které splňují kritéria.
+DVARP|Vrátí rozptyl základního souboru položek databáze, které splňují kritéria.
+EASTERSUNDAY|Vrátí datum velikonoční neděle v daném roce.
+EDATE|Vrátí datum o zadaný počet měsíců před daným datem nebo po něm.
+EFFECT|Vrátí efektivní roční úrokovou sazbu.
+ENCODEURL|Zakóduje text pro použití v adrese URL.
+EOMONTH|Vrátí poslední den měsíce vzdáleného o zadaný počet měsíců.
+ERF|Vrátí hodnotu chybové funkce.
+ERF.PRECISE|Vrátí hodnotu chybové funkce.
+ERFC|Vrátí hodnotu doplňkové chybové funkce.
+ERFC.PRECISE|Vrátí hodnotu doplňkové chybové funkce.
+ERROR.TYPE|Vrátí číslo odpovídající typu chybové hodnoty.
+ERRORTYPE|Vrátí číslo odpovídající typu chybové hodnoty.
+EUROCONVERT|Převádí mezi měnami členských zemí eurozóny.
+EVEN|Zaokrouhlí číslo nahoru na nejbližší sudé celé číslo.
+EXACT|Zjistí, zda jsou dva texty přesně shodné.
+EXP|Vrátí číslo e umocněné na zadanou hodnotu.
+EXPAND|Rozšíří matici na zadaný počet řádků a sloupců.
+EXPON.DIST|Vrátí hodnotu exponenciálního rozdělení.
+EXPONDIST|Vrátí hodnotu exponenciálního rozdělení.
+F.DIST|Vrátí hodnotu rozdělení pravděpodobnosti F.
+F.DIST.RT|Vrátí pravostrannou hodnotu rozdělení pravděpodobnosti F.
+F.INV|Vrátí inverzní hodnotu rozdělení pravděpodobnosti F.
+F.INV.RT|Vrátí inverzní hodnotu pravostranného rozdělení F.
+F.TEST|Vrátí výsledek F-testu.
+FACT|Vrátí faktoriál čísla.
+FACTDOUBLE|Vrátí dvojitý faktoriál čísla.
+FALSE|Vrátí logickou hodnotu NEPRAVDA.
+FDIST|Vrátí pravostrannou hodnotu rozdělení pravděpodobnosti F.
+FILTER|Vrátí řádky matice, které splňují podmínku.
+FILTERXML|Vrátí hodnoty z textu XML vybrané výrazem XPath.
+FIND|Vrátí pozici textu v jiném textu s rozlišením velikosti písmen.
+FINDB|Vrátí pozici textu v jiném textu počítanou v bajtech.
+FINV|Vrátí inverzní hodnotu pravostranného rozdělení F.
+FISHER|Vrátí hodnotu Fisherovy transformace.
+FISHERINV|Vrátí hodnotu inverzní Fisherovy transformace.
+FIXED|Zformátuje číslo jako text s pevným počtem desetinných míst.
+FLOOR|Zaokrouhlí číslo dolů na nejbližší násobek zadané hodnoty.
+FLOOR.MATH|Zaokrouhlí číslo dolů na nejbližší celé číslo nebo násobek.
+FLOOR.PRECISE|Zaokrouhlí číslo dolů na nejbližší násobek bez ohledu na znaménko.
+FLOOR.XCL|Zaokrouhlí číslo směrem k nule na nejbližší násobek, jako v Excelu.
+FORECAST|Předpoví hodnotu pomocí lineární regrese.
+FORECAST.ETS.ADD|Předpoví hodnotu pomocí aditivního exponenciálního vyrovnání.
+FORECAST.ETS.MULT|Předpoví hodnotu pomocí multiplikativního exponenciálního vyrovnání.
+FORECAST.ETS.PI.ADD|Vrátí interval předpovědi pro prognózu s aditivním exponenciálním vyrovnáním.
+FORECAST.ETS.PI.MULT|Vrátí interval předpovědi pro prognózu s multiplikativním exponenciálním vyrovnáním.
+FORECAST.ETS.SEASONALITY|Vrátí délku sezónního vzorce nalezeného v časové řadě.
+FORECAST.ETS.STAT.ADD|Vrátí statistickou hodnotu prognózy s aditivním exponenciálním vyrovnáním.
+FORECAST.ETS.STAT.MULT|Vrátí statistickou hodnotu prognózy s multiplikativním exponenciálním vyrovnáním.
+FORECAST.LINEAR|Předpoví hodnotu pomocí lineární regrese.
+FORMULA|Vrátí vzorec buňky jako text.
+FOURIER|Vrátí diskrétní Fourierovu transformaci matice.
+FREQUENCY|Vrátí počet hodnot, které spadají do jednotlivých intervalů.
+FTEST|Vrátí výsledek F-testu.
+FV|Vrátí budoucí hodnotu investice.
+FVSCHEDULE|Vrátí budoucí hodnotu jistiny po použití řady úrokových sazeb.
+GAMMA|Vrátí hodnotu funkce gama.
+GAMMA.DIST|Vrátí hodnotu rozdělení gama.
+GAMMA.INV|Vrátí inverzní hodnotu distribuční funkce rozdělení gama.
+GAMMADIST|Vrátí hodnotu rozdělení gama.
+GAMMAINV|Vrátí inverzní hodnotu distribuční funkce rozdělení gama.
+GAMMALN|Vrátí přirozený logaritmus funkce gama.
+GAMMALN.PRECISE|Vrátí přirozený logaritmus funkce gama.
+GAUSS|Vrátí hodnotu o 0,5 menší než distribuční funkce standardního normálního rozdělení.
+GCD|Vrátí největší společný dělitel.
+GEOMEAN|Vrátí geometrický průměr.
+GESTEP|Zjistí, zda je číslo větší než mezní hodnota nebo je jí rovno.
+GETPIVOTDATA|Vrátí data uložená v kontingenční tabulce.
+GOALSEEK|Vrátí vstupní hodnotu, při které vzorec dosáhne cílové hodnoty.
+GROWTH|Vrátí hodnoty podle exponenciálního trendu.
+HARMEAN|Vrátí harmonický průměr.
+HEX2BIN|Převede šestnáctkové číslo na binární.
+HEX2DEC|Převede šestnáctkové číslo na desítkové.
+HEX2OCT|Převede šestnáctkové číslo na osmičkové.
+HLOOKUP|Vyhledá hodnotu v prvním řádku a vrátí hodnotu z jiného řádku.
+HOUR|Vrátí hodinu z časové hodnoty.
+HSTACK|Spojí matice vedle sebe.
+HYPERLINK|Vytvoří odkaz, který otevře dokument nebo adresu.
+HYPGEOM.DIST|Vrátí hodnotu hypergeometrického rozdělení.
+HYPGEOMDIST|Vrátí hodnotu hypergeometrického rozdělení.
+IF|Vrátí jednu hodnotu, pokud je podmínka splněna, a jinou, pokud splněna není.
+IFERROR|Vrátí hodnotu, nebo náhradní hodnotu, pokud jde o chybu.
+IFNA|Vrátí zvolenou hodnotu, pokud je výsledkem výrazu #NENÍ_K_DISPOZICI.
+IFS|Vrátí hodnotu první splněné podmínky.
+IMABS|Vrátí absolutní hodnotu komplexního čísla.
+IMAGINARY|Vrátí imaginární část komplexního čísla.
+IMARGUMENT|Vrátí argument komplexního čísla v radiánech.
+IMCONJUGATE|Vrátí komplexně sdružené číslo.
+IMCOS|Vrátí kosinus komplexního čísla.
+IMCOSH|Vrátí hyperbolický kosinus komplexního čísla.
+IMCOT|Vrátí kotangens komplexního čísla.
+IMCSC|Vrátí kosekans komplexního čísla.
+IMCSCH|Vrátí hyperbolický kosekans komplexního čísla.
+IMDIV|Vrátí podíl dvou komplexních čísel.
+IMEXP|Vrátí exponenciální hodnotu komplexního čísla.
+IMLN|Vrátí přirozený logaritmus komplexního čísla.
+IMLOG10|Vrátí dekadický logaritmus komplexního čísla.
+IMLOG2|Vrátí logaritmus komplexního čísla při základu 2.
+IMPOWER|Umocní komplexní číslo.
+IMPRODUCT|Vrátí součin komplexních čísel.
+IMREAL|Vrátí reálnou část komplexního čísla.
+IMSEC|Vrátí sekans komplexního čísla.
+IMSECH|Vrátí hyperbolický sekans komplexního čísla.
+IMSIN|Vrátí sinus komplexního čísla.
+IMSINH|Vrátí hyperbolický sinus komplexního čísla.
+IMSQRT|Vrátí druhou odmocninu komplexního čísla.
+IMSUB|Vrátí rozdíl dvou komplexních čísel.
+IMSUM|Vrátí součet komplexních čísel.
+IMTAN|Vrátí tangens komplexního čísla.
+INDEX|Vrátí hodnotu v daném řádku a sloupci oblasti.
+INDIRECT|Vrátí odkaz zadaný textem.
+INFO|Vrátí informace o pracovním prostředí.
+INT|Zaokrouhlí číslo dolů na nejbližší celé číslo.
+INTERCEPT|Vrátí průsečík přímky lineární regrese s osou y.
+INTRATE|Vrátí úrokovou sazbu plně investovaného cenného papíru.
+IPMT|Vrátí platbu úroku za dané období.
+IRR|Vrátí vnitřní výnosové procento peněžních toků.
+ISBLANK|Zjistí, zda je buňka prázdná.
+ISERR|Zjistí, zda je hodnota jiná chyba než #NENÍ_K_DISPOZICI.
+ISERROR|Zjistí, zda je hodnota libovolná chyba.
+ISEVEN|Zjistí, zda je číslo sudé.
+ISFORMULA|Zjistí, zda buňka obsahuje vzorec.
+ISLEAPYEAR|Zjistí, zda je rok daného data přestupný.
+ISLOGICAL|Zjistí, zda je hodnota logická.
+ISNA|Zjistí, zda je hodnota #NENÍ_K_DISPOZICI.
+ISNONTEXT|Zjistí, zda hodnota není text.
+ISNUMBER|Zjistí, zda je hodnota číslo.
+ISO.CEILING|Zaokrouhlí číslo nahoru na nejbližší násobek bez ohledu na znaménko.
+ISODD|Zjistí, zda je číslo liché.
+ISOMITTED|Zjistí, zda byl argument funkce LAMBDA vynechán.
+ISOWEEKNUM|Vrátí číslo týdne daného data podle normy ISO.
+ISPMT|Vrátí úrok zaplacený v daném období při rovnoměrném splácení jistiny.
+ISREF|Zjistí, zda je hodnota odkaz.
+ISTEXT|Zjistí, zda je hodnota text.
+JIS|Převede znaky s poloviční šířkou na znaky s plnou šířkou.
+KURT|Vrátí špičatost množiny dat.
+LAMBDA|Vytvoří opakovaně použitelnou funkci z parametrů a vzorce.
+LARGE|Vrátí k-tou největší hodnotu.
+LCM|Vrátí nejmenší společný násobek.
+LEFT|Vrátí první znaky textu.
+LEFTB|Vrátí první znaky textu počítané v bajtech.
+LEN|Vrátí počet znaků v textu.
+LENB|Vrátí délku textu v bajtech.
+LET|Pojmenuje mezivýsledky pro použití ve vzorci.
+LINEST|Vrátí statistiku lineárního trendu.
+LN|Vrátí přirozený logaritmus čísla.
+LOG|Vrátí logaritmus čísla při zadaném základu.
+LOG10|Vrátí dekadický logaritmus čísla.
+LOGEST|Vrátí statistiku exponenciálního trendu.
+LOGINV|Vrátí inverzní hodnotu logaritmicko-normálního rozdělení.
+LOGNORM.DIST|Vrátí hodnotu logaritmicko-normálního rozdělení.
+LOGNORM.INV|Vrátí inverzní hodnotu logaritmicko-normálního rozdělení.
+LOGNORMDIST|Vrátí hodnotu distribuční funkce logaritmicko-normálního rozdělení.
+LOOKUP|Vyhledá hodnotu ve vektoru nebo matici.
+LOWER|Převede text na malá písmena.
+MAKEARRAY|Vytvoří matici použitím funkce LAMBDA na každý řádek a sloupec.
+MAP|Použije funkci LAMBDA na každou hodnotu matic.
+MATCH|Vrátí pozici hodnoty v oblasti.
+MAX|Vrátí největší hodnotu z argumentů.
+MAXA|Vrátí největší hodnotu, přičemž text počítá jako 0 a hodnotu PRAVDA jako 1.
+MAXIFS|Vrátí největší hodnotu z buněk, které splňují kritéria.
+MDETERM|Vrátí determinant matice.
+MDURATION|Vrátí modifikovanou duraci cenného papíru.
+MEDIAN|Vrátí medián argumentů.
+MID|Vrátí znaky z prostředku textu.
+MIDB|Vrátí znaky z prostředku textu počítané v bajtech.
+MIN|Vrátí nejmenší hodnotu z argumentů.
+MINA|Vrátí nejmenší hodnotu, přičemž text počítá jako 0 a hodnotu PRAVDA jako 1.
+MINIFS|Vrátí nejmenší hodnotu z buněk, které splňují kritéria.
+MINUTE|Vrátí minutu z časové hodnoty.
+MINVERSE|Vrátí inverzní matici.
+MIRR|Vrátí modifikované vnitřní výnosové procento.
+MMULT|Vrátí součin dvou matic.
+MOD|Vrátí zbytek po dělení.
+MODE|Vrátí nejčastější hodnotu.
+MODE.MULT|Vrátí všechny nejčastější hodnoty jako svislou matici.
+MODE.SNGL|Vrátí nejčastější hodnotu.
+MONTH|Vrátí měsíc z data.
+MONTHS|Vrátí počet měsíců mezi dvěma daty.
+MROUND|Zaokrouhlí číslo na nejbližší násobek.
+MULTINOMIAL|Vrátí multinomický koeficient skupiny čísel.
+MULTIPLE.OPERATIONS|Přepočítá vzorec s jinými hodnotami ve vstupních buňkách.
+MULTIRANGE|Vrátí odkaz složený z několika oblastí.
+MUNIT|Vrátí jednotkovou matici zadané velikosti.
+MVALUE|Vrátí matici lineární regrese.
+N|Převede hodnotu na číslo.
+NA|Vrátí chybovou hodnotu #NENÍ_K_DISPOZICI.
+NEG|Vrátí číslo s opačným znaménkem.
+NEGBINOM.DIST|Vrátí hodnotu negativního binomického rozdělení.
+NEGBINOMDIST|Vrátí hodnotu negativního binomického rozdělení.
+NETWORKDAYS|Vrátí počet pracovních dnů mezi dvěma daty.
+NETWORKDAYS.INTL|Vrátí počet pracovních dnů mezi dvěma daty s vlastními víkendy.
+NOMINAL|Vrátí nominální roční úrokovou sazbu.
+NORM.DIST|Vrátí hodnotu normálního rozdělení.
+NORM.INV|Vrátí inverzní hodnotu normálního rozdělení.
+NORM.S.DIST|Vrátí hodnotu standardního normálního rozdělení.
+NORM.S.INV|Vrátí inverzní hodnotu standardního normálního rozdělení.
+NORMDIST|Vrátí hodnotu normálního rozdělení.
+NORMINV|Vrátí inverzní hodnotu normálního rozdělení.
+NORMSDIST|Vrátí hodnotu distribuční funkce standardního normálního rozdělení.
+NORMSINV|Vrátí inverzní hodnotu standardního normálního rozdělení.
+NOT|Obrátí logickou hodnotu.
+NOW|Vrátí aktuální datum a čas.
+NPER|Vrátí počet období investice.
+NPV|Vrátí čistou současnou hodnotu peněžních toků při dané sazbě.
+NUMBERVALUE|Převede text na číslo se zvolenými oddělovači.
+OCT2BIN|Převede osmičkové číslo na binární.
+OCT2DEC|Převede osmičkové číslo na desítkové.
+OCT2HEX|Převede osmičkové číslo na šestnáctkové.
+ODD|Zaokrouhlí číslo nahoru na nejbližší liché celé číslo.
+ODDFPRICE|Vrátí cenu cenného papíru s odlišným prvním obdobím.
+ODDFYIELD|Vrátí výnos cenného papíru s odlišným prvním obdobím.
+ODDLPRICE|Vrátí cenu cenného papíru s odlišným posledním obdobím.
+ODDLYIELD|Vrátí výnos cenného papíru s odlišným posledním obdobím.
+OFFSET|Vrátí odkaz posunutý vzhledem k výchozímu odkazu.
+OPT_BARRIER|Vrátí cenu bariérové opce.
+OPT_PROB_HIT|Vrátí pravděpodobnost, že aktivum dosáhne bariéry.
+OPT_PROB_INMONEY|Vrátí pravděpodobnost, že aktivum skončí mezi dvěma bariérami.
+OPT_TOUCH|Vrátí cenu dotykové nebo bezdotykové opce.
+OR|Vrátí hodnotu PRAVDA, pokud má alespoň jeden argument hodnotu PRAVDA.
+PDURATION|Vrátí počet období potřebných k tomu, aby investice dosáhla zadané hodnoty.
+PEARSON|Vrátí Pearsonův korelační koeficient.
+PERCENTILE|Vrátí k-tý percentil hodnot.
+PERCENTILE.EXC|Vrátí k-tý percentil, kde k je mezi 0 a 1 bez krajních hodnot.
+PERCENTILE.INC|Vrátí k-tý percentil, kde k je mezi 0 a 1 včetně krajních hodnot.
+PERCENTRANK|Vrátí procentuální pořadí hodnoty v množině dat.
+PERCENTRANK.EXC|Vrátí procentuální pořadí hodnoty bez krajních hodnot 0 a 1.
+PERCENTRANK.INC|Vrátí procentuální pořadí hodnoty včetně krajních hodnot 0 a 1.
+PERMUT|Vrátí počet permutací bez opakování.
+PERMUTATIONA|Vrátí počet permutací s opakováním.
+PHI|Vrátí hustotu standardního normálního rozdělení.
+PI|Vrátí hodnotu čísla pí.
+PMT|Vrátí pravidelnou splátku půjčky.
+POISSON|Vrátí hodnotu Poissonova rozdělení.
+POISSON.DIST|Vrátí hodnotu Poissonova rozdělení.
+POWER|Umocní číslo.
+PPMT|Vrátí splátku jistiny za dané období.
+PRICE|Vrátí cenu za 100 jednotek nominální hodnoty cenného papíru s pravidelnou výplatou úroků.
+PRICEDISC|Vrátí cenu za 100 jednotek nominální hodnoty diskontovaného cenného papíru.
+PRICEMAT|Vrátí cenu za 100 jednotek nominální hodnoty cenného papíru s výplatou úroku k datu splatnosti.
+PROB|Vrátí pravděpodobnost, že hodnoty leží mezi dvěma mezemi.
+PRODUCT|Vynásobí argumenty.
+PROPER|Převede první písmeno každého slova na velké.
+PV|Vrátí současnou hodnotu investice.
+QUARTILE|Vrátí kvartil množiny dat.
+QUARTILE.EXC|Vrátí kvartil množiny dat bez percentilů 0 a 1.
+QUARTILE.INC|Vrátí kvartil množiny dat včetně percentilů 0 a 1.
+QUOTIENT|Vrátí celočíselnou část podílu.
+RADIANS|Převede stupně na radiány.
+RAND|Vrátí náhodné číslo mezi 0 a 1.
+RAND.NV|Vrátí náhodné číslo, které se při přepočtu nemění.
+RANDARRAY|Vrátí matici náhodných čísel.
+RANDBETWEEN|Vrátí náhodné celé číslo mezi dvěma čísly.
+RANDBETWEEN.NV|Vrátí náhodné celé číslo mezi dvěma čísly, které se při přepočtu nemění.
+RANK|Vrátí pořadí čísla v seznamu.
+RANK.AVG|Vrátí pořadí čísla, u shodných hodnot průměrné.
+RANK.EQ|Vrátí pořadí čísla v seznamu.
+RATE|Vrátí úrokovou sazbu anuity za období.
+RAWSUBTRACT|Odečte čísla bez zaokrouhlení výsledku.
+RECEIVED|Vrátí částku přijatou k datu splatnosti za plně investovaný cenný papír.
+REDUCE|Zredukuje matici na jednu hodnotu použitím funkce LAMBDA.
+REGEX|Porovná, extrahuje nebo nahradí text pomocí regulárního výrazu.
+REGEXEXTRACT|Extrahuje text, který odpovídá regulárnímu výrazu.
+REGEXREPLACE|Nahradí text, který odpovídá regulárnímu výrazu.
+REGEXTEST|Zjistí, zda text odpovídá regulárnímu výrazu.
+REPLACE|Nahradí část textu jiným textem.
+REPLACEB|Nahradí část textu počítanou v bajtech.
+REPT|Zopakuje text zadaný početkrát.
+RIGHT|Vrátí poslední znaky textu.
+RIGHTB|Vrátí poslední znaky textu počítané v bajtech.
+ROMAN|Převede číslo na římskou číslici.
+ROT13|Zakóduje text posunutím písmen o 13 míst.
+ROUND|Zaokrouhlí číslo na zadaný počet číslic.
+ROUNDDOWN|Zaokrouhlí číslo směrem k nule.
+ROUNDSIG|Zaokrouhlí číslo na platné číslice.
+ROUNDUP|Zaokrouhlí číslo směrem od nuly.
+ROW|Vrátí číslo řádku odkazu.
+ROWS|Vrátí počet řádků v odkazu nebo matici.
+RRI|Vrátí ekvivalentní úrokovou sazbu pro růst investice.
+RSQ|Vrátí druhou mocninu Pearsonova korelačního koeficientu.
+SCAN|Vrátí průběžné výsledky použití funkce LAMBDA na matici.
+SEARCH|Vrátí pozici textu v jiném textu bez rozlišení velikosti písmen.
+SEARCHB|Vrátí pozici textu v jiném textu počítanou v bajtech.
+SEC|Vrátí sekans úhlu v radiánech.
+SECH|Vrátí hyperbolický sekans čísla.
+SECOND|Vrátí sekundy z časové hodnoty.
+SEQUENCE|Vrátí matici po sobě jdoucích čísel.
+SERIESSUM|Vrátí součet mocninné řady.
+SHEET|Vrátí číslo listu odkazu nebo názvu.
+SHEETS|Vrátí počet listů v odkazu.
+SIGN|Vrátí znaménko čísla.
+SIN|Vrátí sinus úhlu v radiánech.
+SINH|Vrátí hyperbolický sinus čísla.
+SKEW|Vrátí šikmost rozdělení.
+SKEWP|Vrátí šikmost rozdělení základního souboru.
+SLN|Vrátí lineární odpis za jedno období.
+SLOPE|Vrátí směrnici přímky lineární regrese.
+SMALL|Vrátí k-tou nejmenší hodnotu.
+SORT|Seřadí obsah matice.
+SORTBY|Seřadí matici podle hodnot jiných matic.
+SQRT|Vrátí druhou odmocninu čísla.
+SQRTPI|Vrátí druhou odmocninu čísla vynásobeného pí.
+STANDARDIZE|Vrátí normalizovanou hodnotu.
+STDEV|Odhadne směrodatnou odchylku výběru.
+STDEV.P|Vrátí směrodatnou odchylku základního souboru.
+STDEV.S|Odhadne směrodatnou odchylku výběru.
+STDEVA|Odhadne směrodatnou odchylku, přičemž text počítá jako 0 a hodnotu PRAVDA jako 1.
+STDEVP|Vrátí směrodatnou odchylku základního souboru.
+STDEVPA|Vrátí směrodatnou odchylku základního souboru, přičemž text počítá jako 0 a hodnotu PRAVDA jako 1.
+STEYX|Vrátí standardní chybu předpovězené hodnoty y v regresi.
+STYLE|Použije na buňku se vzorcem styl buňky.
+SUBSTITUTE|Nahradí výskyty textu novým textem.
+SUBTOTAL|Vrátí souhrn, který ignoruje ostatní souhrny.
+SUM|Sečte argumenty.
+SUMIF|Sečte buňky, které splňují podmínku.
+SUMIFS|Sečte buňky, které splňují několik podmínek.
+SUMPRODUCT|Vrátí součet součinů odpovídajících položek.
+SUMSQ|Vrátí součet čtverců argumentů.
+SUMX2MY2|Vrátí součet rozdílů čtverců dvou matic.
+SUMX2PY2|Vrátí součet součtů čtverců dvou matic.
+SUMXMY2|Vrátí součet čtverců rozdílů dvou matic.
+SWITCH|Porovná hodnotu se seznamem a vrátí odpovídající výsledek.
+SYD|Vrátí odpis vypočtený metodou součtu čísel let.
+T|Vrátí text hodnoty, nebo prázdný text.
+T.DIST|Vrátí hodnotu Studentova t-rozdělení.
+T.DIST.2T|Vrátí oboustrannou hodnotu Studentova t-rozdělení.
+T.DIST.RT|Vrátí pravostrannou hodnotu Studentova t-rozdělení.
+T.INV|Vrátí levostrannou inverzní hodnotu Studentova t-rozdělení.
+T.INV.2T|Vrátí oboustrannou inverzní hodnotu Studentova t-rozdělení.
+T.TEST|Vrátí pravděpodobnost Studentova t-testu.
+TAKE|Vrátí řádky nebo sloupce ze začátku nebo konce matice.
+TAN|Vrátí tangens úhlu v radiánech.
+TANH|Vrátí hyperbolický tangens čísla.
+TBILLEQ|Vrátí výnos státní pokladniční poukázky ekvivalentní výnosu obligace.
+TBILLPRICE|Vrátí cenu za 100 jednotek nominální hodnoty státní pokladniční poukázky.
+TBILLYIELD|Vrátí výnos státní pokladniční poukázky.
+TDIST|Vrátí hodnotu Studentova t-rozdělení.
+TEXT|Zformátuje číslo jako text podle formátovacího kódu.
+TEXTAFTER|Vrátí text za oddělovačem.
+TEXTBEFORE|Vrátí text před oddělovačem.
+TEXTJOIN|Spojí texty s oddělovačem.
+TEXTSPLIT|Rozdělí text do řádků a sloupců podle oddělovačů.
+TIME|Vrátí čas z hodin, minut a sekund.
+TIMEVALUE|Převede čas zapsaný jako text na pořadové číslo.
+TINV|Vrátí oboustrannou inverzní hodnotu Studentova t-rozdělení.
+TOCOL|Vrátí matici jako jeden sloupec.
+TODAY|Vrátí aktuální datum.
+TOROW|Vrátí matici jako jeden řádek.
+TRANSPOSE|Zamění řádky a sloupce matice.
+TREND|Vrátí hodnoty podle lineárního trendu.
+TRIM|Odebere z textu nadbytečné mezery.
+TRIMMEAN|Vrátí průměr po vyloučení podílu krajních hodnot.
+TRUE|Vrátí logickou hodnotu PRAVDA.
+TRUNC|Zkrátí číslo na celé číslo nebo na zadaný počet desetinných míst.
+TTEST|Vrátí pravděpodobnost Studentova t-testu.
+TYPE|Vrátí číslo odpovídající datovému typu hodnoty.
+UNICHAR|Vrátí znak Unicode s daným kódem.
+UNICODE|Vrátí kód Unicode prvního znaku.
+UNIQUE|Vrátí jedinečné hodnoty matice.
+UPPER|Převede text na velká písmena.
+VALUE|Převede text na číslo.
+VAR|Odhadne rozptyl výběru.
+VAR.P|Vrátí rozptyl základního souboru.
+VAR.S|Odhadne rozptyl výběru.
+VARA|Odhadne rozptyl, přičemž text počítá jako 0 a hodnotu PRAVDA jako 1.
+VARP|Vrátí rozptyl základního souboru.
+VARPA|Vrátí rozptyl základního souboru, přičemž text počítá jako 0 a hodnotu PRAVDA jako 1.
+VDB|Vrátí odpis za libovolné období vypočtený degresivní metodou.
+VLOOKUP|Vyhledá hodnotu v prvním sloupci oblasti a vrátí hodnotu ze stejného řádku.
+VSTACK|Spojí matice pod sebou.
+WEBSERVICE|Vrátí data z webové služby.
+WEEKDAY|Vrátí den v týdnu z data.
+WEEKNUM|Vrátí číslo týdne daného data.
+WEEKNUM_OOO|Vrátí číslo týdne daného data podle starší konvence.
+WEEKS|Vrátí počet týdnů mezi dvěma daty.
+WEEKSINYEAR|Vrátí počet týdnů v roce daného data.
+WEIBULL|Vrátí hodnotu Weibullova rozdělení.
+WEIBULL.DIST|Vrátí hodnotu Weibullova rozdělení.
+WORKDAY|Vrátí datum vzdálené o zadaný počet pracovních dnů.
+WORKDAY.INTL|Vrátí datum vzdálené o zadaný počet pracovních dnů s vlastními víkendy.
+WRAPCOLS|Rozdělí řádek nebo sloupec do více sloupců.
+WRAPROWS|Rozdělí řádek nebo sloupec do více řádků.
+XIRR|Vrátí vnitřní výnosové procento nepravidelných peněžních toků.
+XLOOKUP|Vyhledá hodnotu v oblasti a vrátí odpovídající položku z jiné oblasti.
+XMATCH|Vrátí pozici hodnoty v matici.
+XNPV|Vrátí čistou současnou hodnotu nepravidelných peněžních toků.
+XOR|Vrátí hodnotu PRAVDA, pokud má lichý počet argumentů hodnotu PRAVDA.
+YEAR|Vrátí rok z data.
+YEARFRAC|Vrátí zlomek roku mezi dvěma daty.
+YEARS|Vrátí počet let mezi dvěma daty.
+YIELD|Vrátí výnos cenného papíru s pravidelnou výplatou úroků.
+YIELDDISC|Vrátí roční výnos diskontovaného cenného papíru.
+YIELDMAT|Vrátí roční výnos cenného papíru s výplatou úroku k datu splatnosti.
+Z.TEST|Vrátí jednostrannou pravděpodobnost z-testu.
+ZTEST|Vrátí jednostrannou pravděpodobnost z-testu.

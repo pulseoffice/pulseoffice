@@ -268,7 +268,7 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
                 {
                     Text = path.Initial,
                     PlaceholderText = path.Placeholder ?? string.Empty,
-                };
+                }.HoldsCode();
                 var browse = new Button { Content = _texts["form.browse"], VerticalAlignment = VerticalAlignment.Stretch };
                 browse.Click += async (_, _) =>
                 {

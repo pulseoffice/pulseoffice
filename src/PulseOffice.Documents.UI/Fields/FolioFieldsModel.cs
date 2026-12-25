@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using PulseOffice.Documents.Blocks;
 using PulseOffice.Documents.Editing;
 using PulseOffice.Documents.Fields;
@@ -46,6 +47,8 @@ public sealed record FolioFieldsServices(
 
 public sealed class FolioFieldsModel
 {
+    private readonly SearchFolding _folding = new();
+
     private readonly FolioEditor _editor;
     private readonly FolioFieldsServices _services;
     private readonly IReadOnlyList<FolioReferenceFormat> _formats;
@@ -82,9 +85,9 @@ public sealed class FolioFieldsModel
 
     public IReadOnlyList<FolioFieldChoice> Fields(FolioFieldCategory category, string filter)
     {
-        var trimmed = filter.Trim();
-        return [.. _services.Catalog.Choices.Where(choice => trimmed.Length > 0
-            ? Title(choice).Contains(trimmed, StringComparison.CurrentCultureIgnoreCase)
+        var wanted = _folding.Query(filter);
+        return [.. _services.Catalog.Choices.Where(choice => !wanted.IsEmpty
+            ? wanted.Finds(Title(choice))
             : choice.Category == category.Key)];
     }
 
@@ -148,11 +151,11 @@ public sealed class FolioFieldsModel
     public IReadOnlyList<ReferenceTarget> Targets(FolioReferenceKind kind, string filter)
     {
         ArgumentNullException.ThrowIfNull(kind);
-        var trimmed = filter.Trim();
+        var wanted = _folding.Query(filter);
         var facts = kind.Kind == ReferenceTargetKind.Headings ? SafeFacts() : null;
         return [.. _services.Targets.Targets(_editor.Document, kind.Kind, kind.Sequence)
             .Select(target => facts?.ListLabel(target.Key)?.Trim() is { Length: > 0 } label ? Numbered(target, label) : target)
-            .Where(target => trimmed.Length == 0 || target.Title.Contains(trimmed, StringComparison.CurrentCultureIgnoreCase))];
+            .Where(target => wanted.Finds(target.Title))];
     }
 
     private static ReferenceTarget Numbered(ReferenceTarget target, string label)

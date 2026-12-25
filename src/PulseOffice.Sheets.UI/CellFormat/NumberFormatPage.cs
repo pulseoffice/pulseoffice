@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
@@ -188,7 +189,7 @@ public sealed class NumberFormatPage : UserControl
         _sampleSource.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _sampleSource.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var caption = new TextBlock { Text = _texts["format.sample"].ToUpper(CultureInfo.CurrentCulture), FontWeight = FontWeight.SemiBold, LetterSpacing = 0.6 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 0.5)
+        var caption = new TextBlock { Text = HeadingCase.Capitals(_texts["format.sample"]), FontWeight = FontWeight.SemiBold, LetterSpacing = 0.6 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 0.5)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
@@ -388,7 +389,7 @@ public sealed class NumberFormatPage : UserControl
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingLarge);
         grid.Children.Add(text);
         var codeText = new TextBlock { Text = _services.Codes.Shown(code), FontFamily = new FontFamily("Menlo, Consolas, monospace"), VerticalAlignment = VerticalAlignment.Center }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
-            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary).HoldsCode();
         Grid.SetColumn(codeText, 1);
         grid.Children.Add(codeText);
         AutomationProperties.SetName(grid, (sample.Valid ? sample.Text : string.Empty) + " " + _services.Codes.Shown(code));
@@ -403,7 +404,7 @@ public sealed class NumberFormatPage : UserControl
             ? new SolidColorBrush(parsed)
             : new SolidColorBrush(Color.FromRgb(0x11, 0x18, 0x27));
         _sampleSource.Text = UsesCellValue ? _texts.Format("format.sample.fromCell", _cellName) : _texts["format.sample.typical"];
-        _codeMessage.Text = sample.Valid ? _texts["format.code.explanation"] : _texts["format.code.invalid"];
+        _codeMessage.Text = sample.Valid ? _texts.Format("format.code.explanation", _texts["format.code.example"]) : _texts["format.code.invalid"];
         _codeMessage.Themed(TextBlock.ForegroundProperty, sample.Valid ? Palette.Keys.TextSecondary : Palette.Keys.Danger);
     }
 

@@ -54,7 +54,7 @@ public sealed class CsvUnattendedOptions(ICodePages codePages) : ICsvUnattendedO
     {
         try
         {
-            return CultureInfo.GetCultureInfo(value);
+            return new PlainCultures().Of(CultureInfo.GetCultureInfo(value));
         }
         catch (CultureNotFoundException)
         {

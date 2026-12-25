@@ -14,7 +14,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Presentations.UI;
 
-public sealed class PresenterWindow : Window
+public sealed class PresenterWindow : Window, PulseOffice.UI.Controls.Services.IPhysicalArrowKeys
 {
     private readonly PresentationWindow _show;
     private readonly ITextCatalog _texts;

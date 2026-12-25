@@ -79,7 +79,7 @@ public sealed class CharacterSampleLayout(Fonts.IDisplayFonts? fonts) : ICharact
         string.IsNullOrEmpty(font) ? FontFamily.Default : fonts?.Resolve(font) ?? new FontFamily(font);
 }
 
-public sealed class CharacterSampleView : Control
+public sealed class CharacterSampleView : PictureSurface
 {
     private const double OutlineReach = 0.7;
 
@@ -210,7 +210,7 @@ public sealed class CharacterSampleView : Control
     }
 
     private FormattedText Format(string text, double size, IBrush brush) =>
-        new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+        new(text, CultureInfo.CurrentCulture, ReadingDirection.Of(text),
             new Typeface(
                 _layout.Family(_state.Font),
                 _state.Italic ? FontStyle.Italic : FontStyle.Normal,

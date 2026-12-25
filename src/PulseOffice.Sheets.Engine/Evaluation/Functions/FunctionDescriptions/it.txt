@@ -1,0 +1,538 @@
+ABS|Restituisce il valore assoluto di un numero.
+ACCRINT|Restituisce l'interesse maturato di un titolo con interessi periodici.
+ACCRINTM|Restituisce l'interesse maturato di un titolo con interessi alla scadenza.
+ACOS|Restituisce l'arcocoseno di un numero, in radianti.
+ACOSH|Restituisce il coseno iperbolico inverso di un numero.
+ACOT|Restituisce l'arcocotangente di un numero, in radianti.
+ACOTH|Restituisce la cotangente iperbolica inversa di un numero.
+ADDRESS|Restituisce come testo un riferimento di cella a partire da riga e colonna.
+AGGREGATE|Applica una funzione di aggregazione a un intervallo, ignorando a scelta righe nascoste ed errori.
+AMORDEGRC|Restituisce l'ammortamento di un bene per ogni periodo, con un coefficiente.
+AMORLINC|Restituisce l'ammortamento lineare di un bene per ogni periodo.
+AND|Restituisce VERO se tutti gli argomenti sono veri.
+ARABIC|Converte un numero romano in numero.
+AREAS|Restituisce il numero di aree di un riferimento.
+ARRAYTOTEXT|Restituisce come testo i valori di una matrice.
+ASC|Converte i caratteri a larghezza intera in caratteri a mezza larghezza.
+ASIN|Restituisce l'arcoseno di un numero, in radianti.
+ASINH|Restituisce il seno iperbolico inverso di un numero.
+ATAN|Restituisce l'arcotangente di un numero, in radianti.
+ATAN2|Restituisce l'arcotangente delle coordinate x e y, in radianti.
+ATANH|Restituisce la tangente iperbolica inversa di un numero.
+AVEDEV|Restituisce la media degli scarti assoluti dalla media.
+AVERAGE|Restituisce la media aritmetica degli argomenti.
+AVERAGEA|Restituisce la media dei valori, contando il testo come 0 e VERO come 1.
+AVERAGEIF|Restituisce la media delle celle che soddisfano una condizione.
+AVERAGEIFS|Restituisce la media delle celle che soddisfano più criteri.
+B|Restituisce la probabilità di una prova binomiale.
+BAHTTEXT|Converte un numero in testo thailandese con la valuta baht.
+BASE|Converte un numero in testo in un'altra base.
+BESSELI|Restituisce la funzione di Bessel modificata In(x).
+BESSELJ|Restituisce la funzione di Bessel Jn(x).
+BESSELK|Restituisce la funzione di Bessel modificata Kn(x).
+BESSELY|Restituisce la funzione di Bessel Yn(x).
+BETA.DIST|Restituisce la distribuzione beta.
+BETA.INV|Restituisce l'inversa della distribuzione beta cumulativa.
+BETADIST|Restituisce la distribuzione beta cumulativa.
+BETAINV|Restituisce l'inversa della distribuzione beta cumulativa.
+BIN2DEC|Converte un numero binario in decimale.
+BIN2HEX|Converte un numero binario in esadecimale.
+BIN2OCT|Converte un numero binario in ottale.
+BINOM.DIST|Restituisce la probabilità della distribuzione binomiale.
+BINOM.INV|Restituisce il valore minimo per cui la binomiale cumulativa raggiunge un criterio.
+BINOMDIST|Restituisce la probabilità della distribuzione binomiale.
+BITAND|Restituisce l'AND bit a bit di due numeri.
+BITLSHIFT|Sposta un numero a sinistra di un numero di bit.
+BITOR|Restituisce l'OR bit a bit di due numeri.
+BITRSHIFT|Sposta un numero a destra di un numero di bit.
+BITXOR|Restituisce l'OR esclusivo bit a bit di due numeri.
+BYCOL|Applica una LAMBDA a ogni colonna e restituisce una matrice dei risultati.
+BYROW|Applica una LAMBDA a ogni riga e restituisce una matrice dei risultati.
+CEILING|Arrotonda un numero per eccesso al multiplo più vicino.
+CEILING.MATH|Arrotonda un numero per eccesso all'intero o multiplo più vicino.
+CEILING.PRECISE|Arrotonda un numero per eccesso al multiplo più vicino, a prescindere dal segno.
+CEILING.XCL|Arrotonda un numero allontanandolo da zero al multiplo più vicino, come in Excel.
+CELL|Restituisce informazioni su formato, posizione o contenuto di una cella.
+CHAR|Restituisce il carattere corrispondente a un codice.
+CHIDIST|Restituisce la probabilità a una coda destra del chi quadrato.
+CHIINV|Restituisce l'inversa della probabilità a una coda destra del chi quadrato.
+CHISQ.DIST|Restituisce la distribuzione chi quadrato.
+CHISQ.DIST.RT|Restituisce la probabilità a una coda destra del chi quadrato.
+CHISQ.INV|Restituisce l'inversa della probabilità a coda sinistra del chi quadrato.
+CHISQ.INV.RT|Restituisce l'inversa della probabilità a coda destra del chi quadrato.
+CHISQ.TEST|Restituisce il test chi quadrato di indipendenza.
+CHISQDIST|Restituisce la distribuzione chi quadrato.
+CHISQINV|Restituisce l'inversa della distribuzione chi quadrato.
+CHITEST|Restituisce il test chi quadrato di indipendenza.
+CHOOSE|Restituisce un valore da un elenco in base all'indice.
+CHOOSECOLS|Restituisce le colonne scelte di una matrice.
+CHOOSEROWS|Restituisce le righe scelte di una matrice.
+CLEAN|Rimuove dal testo i caratteri non stampabili.
+CODE|Restituisce il codice del primo carattere di un testo.
+COLOR|Restituisce un valore numerico di colore da rosso, verde, blu e alfa.
+COLUMN|Restituisce il numero di colonna di un riferimento.
+COLUMNS|Restituisce il numero di colonne di un riferimento o matrice.
+COMBIN|Restituisce il numero di combinazioni senza ripetizione.
+COMBINA|Restituisce il numero di combinazioni con ripetizione.
+COMPLEX|Crea un numero complesso da parte reale e immaginaria.
+CONCAT|Unisce più testi in uno.
+CONCATENATE|Unisce più testi in uno.
+CONFIDENCE|Restituisce l'intervallo di confidenza della media di una popolazione (normale).
+CONFIDENCE.NORM|Restituisce l'intervallo di confidenza della media di una popolazione (normale).
+CONFIDENCE.T|Restituisce l'intervallo di confidenza della media di una popolazione (t di Student).
+CONVERT|Converte un valore da un'unità di misura a un'altra.
+CONVERT_OOO|Converte un valore tra valute europee secondo una tabella.
+CORREL|Restituisce il coefficiente di correlazione di due insiemi di dati.
+COS|Restituisce il coseno di un angolo in radianti.
+COSH|Restituisce il coseno iperbolico di un numero.
+COT|Restituisce la cotangente di un angolo in radianti.
+COTH|Restituisce la cotangente iperbolica di un numero.
+COUNT|Conta le celle che contengono numeri.
+COUNTA|Conta le celle non vuote.
+COUNTBLANK|Conta le celle vuote di un intervallo.
+COUNTIF|Conta le celle che soddisfano una condizione.
+COUNTIFS|Conta le celle che soddisfano più condizioni.
+COUPDAYBS|Restituisce i giorni dall'inizio del periodo cedolare alla liquidazione.
+COUPDAYS|Restituisce i giorni del periodo cedolare che contiene la liquidazione.
+COUPDAYSNC|Restituisce i giorni dalla liquidazione alla cedola successiva.
+COUPNCD|Restituisce la data della cedola successiva alla liquidazione.
+COUPNUM|Restituisce il numero di cedole tra liquidazione e scadenza.
+COUPPCD|Restituisce la data della cedola precedente alla liquidazione.
+COVAR|Restituisce la covarianza della popolazione.
+COVARIANCE.P|Restituisce la covarianza della popolazione.
+COVARIANCE.S|Restituisce la covarianza del campione.
+CRITBINOM|Restituisce il valore minimo per cui la binomiale cumulativa raggiunge un criterio.
+CSC|Restituisce la cosecante di un angolo in radianti.
+CSCH|Restituisce la cosecante iperbolica di un numero.
+CUMIPMT|Restituisce gli interessi cumulativi pagati tra due periodi.
+CUMPRINC|Restituisce il capitale cumulativo rimborsato tra due periodi.
+CURRENT|Restituisce il valore attuale della formula in calcolo.
+DATE|Restituisce la data per anno, mese e giorno.
+DATEDIF|Restituisce la differenza tra due date in giorni, mesi o anni.
+DATEVALUE|Converte una data scritta come testo in numero seriale.
+DAVERAGE|Restituisce la media delle voci di un database che soddisfano i criteri.
+DAY|Restituisce il giorno del mese di una data.
+DAYS|Restituisce il numero di giorni tra due date.
+DAYS360|Restituisce i giorni tra due date su un anno di 360 giorni.
+DAYSINMONTH|Restituisce il numero di giorni del mese di una data.
+DAYSINYEAR|Restituisce il numero di giorni dell'anno di una data.
+DB|Restituisce l'ammortamento a quote fisse decrescenti.
+DCOUNT|Conta le celle numeriche di un database che soddisfano i criteri.
+DCOUNTA|Conta le celle non vuote di un database che soddisfano i criteri.
+DDB|Restituisce l'ammortamento a doppie quote decrescenti.
+DDE|Restituisce il risultato di un collegamento DDE.
+DEC2BIN|Converte un numero decimale in binario.
+DEC2HEX|Converte un numero decimale in esadecimale.
+DEC2OCT|Converte un numero decimale in ottale.
+DECIMAL|Converte un testo in una data base in numero decimale.
+DEGREES|Converte i radianti in gradi.
+DELTA|Verifica se due numeri sono uguali.
+DEVSQ|Restituisce la somma dei quadrati degli scarti dalla media.
+DGET|Restituisce l'unica voce di un database che soddisfa i criteri.
+DISC|Restituisce il tasso di sconto di un titolo.
+DMAX|Restituisce la voce massima di un database che soddisfa i criteri.
+DMIN|Restituisce la voce minima di un database che soddisfa i criteri.
+DOLLAR|Converte un numero in testo con formato valuta.
+DOLLARDE|Converte un prezzo frazionario in prezzo decimale.
+DOLLARFR|Converte un prezzo decimale in prezzo frazionario.
+DPRODUCT|Moltiplica le voci di un database che soddisfano i criteri.
+DROP|Rimuove righe o colonne dall'inizio o dalla fine di una matrice.
+DSTDEV|Stima la deviazione standard delle voci di un database che soddisfano i criteri.
+DSTDEVP|Restituisce la deviazione standard della popolazione delle voci che soddisfano i criteri.
+DSUM|Somma le voci di un database che soddisfano i criteri.
+DURATION|Restituisce la durata di Macaulay di un titolo.
+DVAR|Stima la varianza delle voci di un database che soddisfano i criteri.
+DVARP|Restituisce la varianza della popolazione delle voci che soddisfano i criteri.
+EASTERSUNDAY|Restituisce la data della domenica di Pasqua di un anno.
+EDATE|Restituisce la data a un numero di mesi prima o dopo una data.
+EFFECT|Restituisce il tasso di interesse annuo effettivo.
+ENCODEURL|Codifica un testo per l'uso in un URL.
+EOMONTH|Restituisce l'ultimo giorno del mese a un numero di mesi di distanza.
+ERF|Restituisce la funzione d'errore.
+ERF.PRECISE|Restituisce la funzione d'errore.
+ERFC|Restituisce la funzione d'errore complementare.
+ERFC.PRECISE|Restituisce la funzione d'errore complementare.
+ERROR.TYPE|Restituisce un numero per il tipo di un valore di errore.
+ERRORTYPE|Restituisce un numero per il tipo di un valore di errore.
+EUROCONVERT|Converte tra le valute dei paesi dell'euro.
+EVEN|Arrotonda un numero per eccesso al numero pari più vicino.
+EXACT|Verifica se due testi sono identici.
+EXP|Restituisce e elevato a una potenza.
+EXPAND|Espande una matrice alle righe e colonne indicate.
+EXPON.DIST|Restituisce la distribuzione esponenziale.
+EXPONDIST|Restituisce la distribuzione esponenziale.
+F.DIST|Restituisce la distribuzione di probabilità F.
+F.DIST.RT|Restituisce la distribuzione F a coda destra.
+F.INV|Restituisce l'inversa della distribuzione F.
+F.INV.RT|Restituisce l'inversa della distribuzione F a coda destra.
+F.TEST|Restituisce il risultato di un test F.
+FACT|Restituisce il fattoriale di un numero.
+FACTDOUBLE|Restituisce il semifattoriale di un numero.
+FALSE|Restituisce il valore logico FALSO.
+FDIST|Restituisce la distribuzione F a coda destra.
+FILTER|Restituisce le righe di una matrice che soddisfano una condizione.
+FILTERXML|Restituisce i valori di un testo XML scelti da un'espressione XPath.
+FIND|Restituisce la posizione di un testo in un altro, distinguendo le maiuscole.
+FINDB|Restituisce la posizione di un testo in un altro, contata in byte.
+FINV|Restituisce l'inversa della distribuzione F a coda destra.
+FISHER|Restituisce la trasformazione di Fisher.
+FISHERINV|Restituisce l'inversa della trasformazione di Fisher.
+FIXED|Formatta un numero come testo con decimali fissi.
+FLOOR|Arrotonda un numero per difetto al multiplo più vicino.
+FLOOR.MATH|Arrotonda un numero per difetto all'intero o multiplo più vicino.
+FLOOR.PRECISE|Arrotonda un numero per difetto al multiplo più vicino, a prescindere dal segno.
+FLOOR.XCL|Arrotonda un numero verso zero al multiplo più vicino, come in Excel.
+FORECAST|Prevede un valore con la regressione lineare.
+FORECAST.ETS.ADD|Prevede un valore con lo smorzamento esponenziale additivo.
+FORECAST.ETS.MULT|Prevede un valore con lo smorzamento esponenziale moltiplicativo.
+FORECAST.ETS.PI.ADD|Restituisce l'intervallo di previsione dello smorzamento esponenziale additivo.
+FORECAST.ETS.PI.MULT|Restituisce l'intervallo di previsione dello smorzamento esponenziale moltiplicativo.
+FORECAST.ETS.SEASONALITY|Restituisce la lunghezza del ciclo stagionale trovato in una serie temporale.
+FORECAST.ETS.STAT.ADD|Restituisce una statistica dello smorzamento esponenziale additivo.
+FORECAST.ETS.STAT.MULT|Restituisce una statistica dello smorzamento esponenziale moltiplicativo.
+FORECAST.LINEAR|Prevede un valore con la regressione lineare.
+FORMULA|Restituisce come testo la formula di una cella.
+FOURIER|Restituisce la trasformata di Fourier discreta di una matrice.
+FREQUENCY|Restituisce quanti valori cadono in ogni intervallo.
+FTEST|Restituisce il risultato di un test F.
+FV|Restituisce il valore futuro di un investimento.
+FVSCHEDULE|Restituisce il valore futuro di un capitale dopo una serie di tassi.
+GAMMA|Restituisce il valore della funzione gamma.
+GAMMA.DIST|Restituisce la distribuzione gamma.
+GAMMA.INV|Restituisce l'inversa della distribuzione gamma cumulativa.
+GAMMADIST|Restituisce la distribuzione gamma.
+GAMMAINV|Restituisce l'inversa della distribuzione gamma cumulativa.
+GAMMALN|Restituisce il logaritmo naturale della funzione gamma.
+GAMMALN.PRECISE|Restituisce il logaritmo naturale della funzione gamma.
+GAUSS|Restituisce la normale standard cumulativa meno 0,5.
+GCD|Restituisce il massimo comun divisore.
+GEOMEAN|Restituisce la media geometrica.
+GESTEP|Verifica se un numero è maggiore o uguale a una soglia.
+GETPIVOTDATA|Restituisce dati memorizzati in una tabella pivot.
+GOALSEEK|Restituisce il valore di ingresso che porta una formula a un obiettivo.
+GROWTH|Restituisce valori lungo una tendenza esponenziale.
+HARMEAN|Restituisce la media armonica.
+HEX2BIN|Converte un numero esadecimale in binario.
+HEX2DEC|Converte un numero esadecimale in decimale.
+HEX2OCT|Converte un numero esadecimale in ottale.
+HLOOKUP|Cerca un valore nella prima riga e restituisce un valore da un'altra riga.
+HOUR|Restituisce l'ora di un valore orario.
+HSTACK|Affianca le matrici orizzontalmente.
+HYPERLINK|Crea un collegamento che apre un documento o un indirizzo.
+HYPGEOM.DIST|Restituisce la distribuzione ipergeometrica.
+HYPGEOMDIST|Restituisce la distribuzione ipergeometrica.
+IF|Restituisce un valore se una condizione è vera e un altro se è falsa.
+IFERROR|Restituisce il valore, o un'alternativa se il valore è un errore.
+IFNA|Restituisce un valore scelto se l'espressione è #N/D.
+IFS|Restituisce il valore della prima condizione vera.
+IMABS|Restituisce il modulo di un numero complesso.
+IMAGINARY|Restituisce la parte immaginaria di un numero complesso.
+IMARGUMENT|Restituisce l'argomento di un numero complesso, in radianti.
+IMCONJUGATE|Restituisce il complesso coniugato.
+IMCOS|Restituisce il coseno di un numero complesso.
+IMCOSH|Restituisce il coseno iperbolico di un numero complesso.
+IMCOT|Restituisce la cotangente di un numero complesso.
+IMCSC|Restituisce la cosecante di un numero complesso.
+IMCSCH|Restituisce la cosecante iperbolica di un numero complesso.
+IMDIV|Restituisce il quoziente di due numeri complessi.
+IMEXP|Restituisce l'esponenziale di un numero complesso.
+IMLN|Restituisce il logaritmo naturale di un numero complesso.
+IMLOG10|Restituisce il logaritmo in base 10 di un numero complesso.
+IMLOG2|Restituisce il logaritmo in base 2 di un numero complesso.
+IMPOWER|Eleva un numero complesso a una potenza.
+IMPRODUCT|Restituisce il prodotto di numeri complessi.
+IMREAL|Restituisce la parte reale di un numero complesso.
+IMSEC|Restituisce la secante di un numero complesso.
+IMSECH|Restituisce la secante iperbolica di un numero complesso.
+IMSIN|Restituisce il seno di un numero complesso.
+IMSINH|Restituisce il seno iperbolico di un numero complesso.
+IMSQRT|Restituisce la radice quadrata di un numero complesso.
+IMSUB|Restituisce la differenza di due numeri complessi.
+IMSUM|Restituisce la somma di numeri complessi.
+IMTAN|Restituisce la tangente di un numero complesso.
+INDEX|Restituisce il valore a una riga e colonna di un intervallo.
+INDIRECT|Restituisce il riferimento indicato da un testo.
+INFO|Restituisce informazioni sull'ambiente di lavoro.
+INT|Arrotonda un numero per difetto all'intero più vicino.
+INTERCEPT|Restituisce l'intercetta della retta di regressione lineare.
+INTRATE|Restituisce il tasso di interesse di un titolo interamente investito.
+IPMT|Restituisce la quota interessi di un periodo.
+IRR|Restituisce il tasso di rendimento interno di flussi di cassa.
+ISBLANK|Verifica se una cella è vuota.
+ISERR|Verifica se un valore è un errore diverso da #N/D.
+ISERROR|Verifica se un valore è un errore.
+ISEVEN|Verifica se un numero è pari.
+ISFORMULA|Verifica se una cella contiene una formula.
+ISLEAPYEAR|Verifica se l'anno di una data è bisestile.
+ISLOGICAL|Verifica se un valore è un valore logico.
+ISNA|Verifica se un valore è #N/D.
+ISNONTEXT|Verifica se un valore non è testo.
+ISNUMBER|Verifica se un valore è un numero.
+ISO.CEILING|Arrotonda un numero per eccesso al multiplo più vicino, a prescindere dal segno.
+ISODD|Verifica se un numero è dispari.
+ISOMITTED|Verifica se un argomento di LAMBDA è stato omesso.
+ISOWEEKNUM|Restituisce il numero di settimana ISO di una data.
+ISPMT|Restituisce l'interesse di un periodo con rimborso del capitale costante.
+ISREF|Verifica se un valore è un riferimento.
+ISTEXT|Verifica se un valore è testo.
+JIS|Converte i caratteri a mezza larghezza in caratteri a larghezza intera.
+KURT|Restituisce la curtosi di un insieme di dati.
+LAMBDA|Crea una funzione riutilizzabile da parametri e una formula.
+LARGE|Restituisce il k-esimo valore più grande.
+LCM|Restituisce il minimo comune multiplo.
+LEFT|Restituisce i primi caratteri di un testo.
+LEFTB|Restituisce i primi caratteri di un testo, contati in byte.
+LEN|Restituisce il numero di caratteri di un testo.
+LENB|Restituisce la lunghezza di un testo in byte.
+LET|Assegna nomi a risultati intermedi da usare in una formula.
+LINEST|Restituisce le statistiche di una tendenza lineare.
+LN|Restituisce il logaritmo naturale di un numero.
+LOG|Restituisce il logaritmo di un numero in una base.
+LOG10|Restituisce il logaritmo in base 10 di un numero.
+LOGEST|Restituisce le statistiche di una tendenza esponenziale.
+LOGINV|Restituisce l'inversa della distribuzione lognormale.
+LOGNORM.DIST|Restituisce la distribuzione lognormale.
+LOGNORM.INV|Restituisce l'inversa della distribuzione lognormale.
+LOGNORMDIST|Restituisce la distribuzione lognormale cumulativa.
+LOOKUP|Cerca un valore in un vettore o una matrice.
+LOWER|Converte un testo in minuscolo.
+MAKEARRAY|Crea una matrice applicando una LAMBDA a ogni riga e colonna.
+MAP|Applica una LAMBDA a ogni valore delle matrici.
+MATCH|Restituisce la posizione di un valore in un intervallo.
+MAX|Restituisce il valore più grande tra gli argomenti.
+MAXA|Restituisce il valore massimo, contando il testo come 0 e VERO come 1.
+MAXIFS|Restituisce il valore massimo tra le celle che soddisfano i criteri.
+MDETERM|Restituisce il determinante di una matrice.
+MDURATION|Restituisce la durata modificata di un titolo.
+MEDIAN|Restituisce la mediana degli argomenti.
+MID|Restituisce caratteri dal centro di un testo.
+MIDB|Restituisce caratteri dal centro di un testo, contati in byte.
+MIN|Restituisce il valore più piccolo tra gli argomenti.
+MINA|Restituisce il valore minimo, contando il testo come 0 e VERO come 1.
+MINIFS|Restituisce il valore minimo tra le celle che soddisfano i criteri.
+MINUTE|Restituisce i minuti di un valore orario.
+MINVERSE|Restituisce l'inversa di una matrice.
+MIRR|Restituisce il tasso di rendimento interno modificato.
+MMULT|Restituisce il prodotto di due matrici.
+MOD|Restituisce il resto di una divisione.
+MODE|Restituisce il valore più frequente.
+MODE.MULT|Restituisce tutti i valori più frequenti come matrice verticale.
+MODE.SNGL|Restituisce il valore più frequente.
+MONTH|Restituisce il mese di una data.
+MONTHS|Restituisce il numero di mesi tra due date.
+MROUND|Arrotonda un numero al multiplo più vicino.
+MULTINOMIAL|Restituisce il coefficiente multinomiale di un insieme di numeri.
+MULTIPLE.OPERATIONS|Ricalcola una formula con altri valori nelle sue celle di ingresso.
+MULTIRANGE|Restituisce un riferimento composto da più intervalli.
+MUNIT|Restituisce la matrice identità della dimensione indicata.
+MVALUE|Restituisce la matrice di una regressione lineare.
+N|Converte un valore in numero.
+NA|Restituisce il valore di errore #N/D.
+NEG|Restituisce il valore negato di un numero.
+NEGBINOM.DIST|Restituisce la distribuzione binomiale negativa.
+NEGBINOMDIST|Restituisce la distribuzione binomiale negativa.
+NETWORKDAYS|Restituisce i giorni lavorativi tra due date.
+NETWORKDAYS.INTL|Restituisce i giorni lavorativi tra due date con fine settimana personalizzati.
+NOMINAL|Restituisce il tasso di interesse annuo nominale.
+NORM.DIST|Restituisce la distribuzione normale.
+NORM.INV|Restituisce l'inversa della distribuzione normale.
+NORM.S.DIST|Restituisce la distribuzione normale standard.
+NORM.S.INV|Restituisce l'inversa della distribuzione normale standard.
+NORMDIST|Restituisce la distribuzione normale.
+NORMINV|Restituisce l'inversa della distribuzione normale.
+NORMSDIST|Restituisce la distribuzione normale standard cumulativa.
+NORMSINV|Restituisce l'inversa della distribuzione normale standard.
+NOT|Inverte un valore logico.
+NOW|Restituisce la data e l'ora correnti.
+NPER|Restituisce il numero di periodi di un investimento.
+NPV|Restituisce il valore attuale netto di flussi di cassa a un tasso.
+NUMBERVALUE|Converte un testo in numero con i separatori scelti.
+OCT2BIN|Converte un numero ottale in binario.
+OCT2DEC|Converte un numero ottale in decimale.
+OCT2HEX|Converte un numero ottale in esadecimale.
+ODD|Arrotonda un numero per eccesso al numero dispari più vicino.
+ODDFPRICE|Restituisce il prezzo di un titolo con primo periodo irregolare.
+ODDFYIELD|Restituisce il rendimento di un titolo con primo periodo irregolare.
+ODDLPRICE|Restituisce il prezzo di un titolo con ultimo periodo irregolare.
+ODDLYIELD|Restituisce il rendimento di un titolo con ultimo periodo irregolare.
+OFFSET|Restituisce un riferimento spostato rispetto a un riferimento di partenza.
+OPT_BARRIER|Restituisce il prezzo di un'opzione con barriera.
+OPT_PROB_HIT|Restituisce la probabilità che un titolo tocchi una barriera.
+OPT_PROB_INMONEY|Restituisce la probabilità che un titolo termini tra due barriere.
+OPT_TOUCH|Restituisce il prezzo di un'opzione touch o no-touch.
+OR|Restituisce VERO se almeno un argomento è vero.
+PDURATION|Restituisce i periodi necessari perché un investimento raggiunga un valore.
+PEARSON|Restituisce il coefficiente di correlazione di Pearson.
+PERCENTILE|Restituisce il k-esimo percentile dei valori.
+PERCENTILE.EXC|Restituisce il k-esimo percentile, con k tra 0 e 1 esclusi.
+PERCENTILE.INC|Restituisce il k-esimo percentile, con k tra 0 e 1 inclusi.
+PERCENTRANK|Restituisce il rango percentuale di un valore in un insieme di dati.
+PERCENTRANK.EXC|Restituisce il rango percentuale di un valore, 0 e 1 esclusi.
+PERCENTRANK.INC|Restituisce il rango percentuale di un valore, 0 e 1 inclusi.
+PERMUT|Restituisce il numero di permutazioni senza ripetizione.
+PERMUTATIONA|Restituisce il numero di permutazioni con ripetizione.
+PHI|Restituisce la densità della distribuzione normale standard.
+PI|Restituisce il valore di pi greco.
+PMT|Restituisce la rata periodica di un prestito.
+POISSON|Restituisce la distribuzione di Poisson.
+POISSON.DIST|Restituisce la distribuzione di Poisson.
+POWER|Eleva un numero a una potenza.
+PPMT|Restituisce la quota capitale di un periodo.
+PRICE|Restituisce il prezzo per 100 di valore nominale di un titolo con interessi periodici.
+PRICEDISC|Restituisce il prezzo per 100 di valore nominale di un titolo scontato.
+PRICEMAT|Restituisce il prezzo per 100 di valore nominale di un titolo con interessi alla scadenza.
+PROB|Restituisce la probabilità che i valori cadano tra due limiti.
+PRODUCT|Moltiplica gli argomenti.
+PROPER|Rende maiuscola l'iniziale di ogni parola.
+PV|Restituisce il valore attuale di un investimento.
+QUARTILE|Restituisce il quartile di un insieme di dati.
+QUARTILE.EXC|Restituisce il quartile di un insieme di dati, percentile 0 e 1 esclusi.
+QUARTILE.INC|Restituisce il quartile di un insieme di dati, percentile 0 e 1 inclusi.
+QUOTIENT|Restituisce la parte intera di una divisione.
+RADIANS|Converte i gradi in radianti.
+RAND|Restituisce un numero casuale tra 0 e 1.
+RAND.NV|Restituisce un numero casuale che non cambia al ricalcolo.
+RANDARRAY|Restituisce una matrice di numeri casuali.
+RANDBETWEEN|Restituisce un intero casuale tra due numeri.
+RANDBETWEEN.NV|Restituisce un intero casuale tra due numeri che non cambia al ricalcolo.
+RANK|Restituisce il rango di un numero in un elenco.
+RANK.AVG|Restituisce il rango di un numero, con media per i pari merito.
+RANK.EQ|Restituisce il rango di un numero in un elenco.
+RATE|Restituisce il tasso di interesse per periodo di una rendita.
+RAWSUBTRACT|Sottrae numeri senza arrotondare il risultato.
+RECEIVED|Restituisce l'importo ricevuto alla scadenza di un titolo interamente investito.
+REDUCE|Riduce una matrice a un valore applicando una LAMBDA.
+REGEX|Trova, estrae o sostituisce testo con un'espressione regolare.
+REGEXEXTRACT|Estrae il testo che corrisponde a un'espressione regolare.
+REGEXREPLACE|Sostituisce il testo che corrisponde a un'espressione regolare.
+REGEXTEST|Verifica se un testo corrisponde a un'espressione regolare.
+REPLACE|Sostituisce parte di un testo con un altro testo.
+REPLACEB|Sostituisce parte di un testo, contata in byte.
+REPT|Ripete un testo un certo numero di volte.
+RIGHT|Restituisce gli ultimi caratteri di un testo.
+RIGHTB|Restituisce gli ultimi caratteri di un testo, contati in byte.
+ROMAN|Converte un numero in numero romano.
+ROT13|Codifica un testo spostando le lettere di 13 posizioni.
+ROUND|Arrotonda un numero a un numero di cifre.
+ROUNDDOWN|Arrotonda un numero verso zero.
+ROUNDSIG|Arrotonda un numero a cifre significative.
+ROUNDUP|Arrotonda un numero allontanandolo da zero.
+ROW|Restituisce il numero di riga di un riferimento.
+ROWS|Restituisce il numero di righe di un riferimento o matrice.
+RRI|Restituisce il tasso equivalente per la crescita di un investimento.
+RSQ|Restituisce il quadrato del coefficiente di correlazione di Pearson.
+SCAN|Restituisce i risultati progressivi di una LAMBDA applicata a una matrice.
+SEARCH|Restituisce la posizione di un testo in un altro, senza distinguere le maiuscole.
+SEARCHB|Restituisce la posizione di un testo in un altro, contata in byte.
+SEC|Restituisce la secante di un angolo in radianti.
+SECH|Restituisce la secante iperbolica di un numero.
+SECOND|Restituisce i secondi di un valore orario.
+SEQUENCE|Restituisce una matrice di numeri in sequenza.
+SERIESSUM|Restituisce la somma di una serie di potenze.
+SHEET|Restituisce il numero di foglio di un riferimento o nome.
+SHEETS|Restituisce il numero di fogli di un riferimento.
+SIGN|Restituisce il segno di un numero.
+SIN|Restituisce il seno di un angolo in radianti.
+SINH|Restituisce il seno iperbolico di un numero.
+SKEW|Restituisce l'asimmetria di una distribuzione.
+SKEWP|Restituisce l'asimmetria della popolazione di una distribuzione.
+SLN|Restituisce l'ammortamento costante per un periodo.
+SLOPE|Restituisce la pendenza della retta di regressione lineare.
+SMALL|Restituisce il k-esimo valore più piccolo.
+SORT|Ordina il contenuto di una matrice.
+SORTBY|Ordina una matrice in base ai valori di altre matrici.
+SQRT|Restituisce la radice quadrata di un numero.
+SQRTPI|Restituisce la radice quadrata di un numero moltiplicato per pi greco.
+STANDARDIZE|Restituisce un valore normalizzato.
+STDEV|Stima la deviazione standard di un campione.
+STDEV.P|Restituisce la deviazione standard di una popolazione.
+STDEV.S|Stima la deviazione standard di un campione.
+STDEVA|Stima la deviazione standard, contando il testo come 0 e VERO come 1.
+STDEVP|Restituisce la deviazione standard di una popolazione.
+STDEVPA|Restituisce la deviazione standard della popolazione, contando il testo come 0 e VERO come 1.
+STEYX|Restituisce l'errore standard della y prevista in una regressione.
+STYLE|Applica uno stile di cella alla cella della formula.
+SUBSTITUTE|Sostituisce le occorrenze di un testo con un nuovo testo.
+SUBTOTAL|Restituisce un subtotale che ignora gli altri subtotali.
+SUM|Somma gli argomenti.
+SUMIF|Somma le celle che soddisfano una condizione.
+SUMIFS|Somma le celle che soddisfano più condizioni.
+SUMPRODUCT|Restituisce la somma dei prodotti degli elementi corrispondenti.
+SUMSQ|Restituisce la somma dei quadrati degli argomenti.
+SUMX2MY2|Restituisce la somma delle differenze dei quadrati di due matrici.
+SUMX2PY2|Restituisce la somma delle somme dei quadrati di due matrici.
+SUMXMY2|Restituisce la somma dei quadrati delle differenze di due matrici.
+SWITCH|Confronta un valore con un elenco e restituisce il risultato corrispondente.
+SYD|Restituisce l'ammortamento a somma degli anni.
+T|Restituisce il testo di un valore, o un testo vuoto.
+T.DIST|Restituisce la distribuzione t di Student.
+T.DIST.2T|Restituisce la distribuzione t di Student a due code.
+T.DIST.RT|Restituisce la distribuzione t di Student a coda destra.
+T.INV|Restituisce l'inversa a coda sinistra della distribuzione t di Student.
+T.INV.2T|Restituisce l'inversa a due code della distribuzione t di Student.
+T.TEST|Restituisce la probabilità di un test t di Student.
+TAKE|Restituisce righe o colonne dall'inizio o dalla fine di una matrice.
+TAN|Restituisce la tangente di un angolo in radianti.
+TANH|Restituisce la tangente iperbolica di un numero.
+TBILLEQ|Restituisce il rendimento equivalente obbligazionario di un buono del Tesoro.
+TBILLPRICE|Restituisce il prezzo per 100 di valore nominale di un buono del Tesoro.
+TBILLYIELD|Restituisce il rendimento di un buono del Tesoro.
+TDIST|Restituisce la distribuzione t di Student.
+TEXT|Formatta un numero come testo con un codice di formato.
+TEXTAFTER|Restituisce il testo dopo un delimitatore.
+TEXTBEFORE|Restituisce il testo prima di un delimitatore.
+TEXTJOIN|Unisce testi con un delimitatore.
+TEXTSPLIT|Divide un testo in righe e colonne in base ai delimitatori.
+TIME|Restituisce un orario da ore, minuti e secondi.
+TIMEVALUE|Converte un orario scritto come testo in numero seriale.
+TINV|Restituisce l'inversa a due code della distribuzione t di Student.
+TOCOL|Restituisce una matrice come colonna singola.
+TODAY|Restituisce la data corrente.
+TOROW|Restituisce una matrice come riga singola.
+TRANSPOSE|Scambia righe e colonne di una matrice.
+TREND|Restituisce valori lungo una tendenza lineare.
+TRIM|Rimuove gli spazi in eccesso da un testo.
+TRIMMEAN|Restituisce la media escludendo una quota di valori estremi.
+TRUE|Restituisce il valore logico VERO.
+TRUNC|Tronca un numero a intero o ai decimali indicati.
+TTEST|Restituisce la probabilità di un test t di Student.
+TYPE|Restituisce un numero per il tipo di dato di un valore.
+UNICHAR|Restituisce il carattere Unicode di un codice.
+UNICODE|Restituisce il codice Unicode del primo carattere.
+UNIQUE|Restituisce i valori univoci di una matrice.
+UPPER|Converte un testo in maiuscolo.
+VALUE|Converte un testo in numero.
+VAR|Stima la varianza di un campione.
+VAR.P|Restituisce la varianza di una popolazione.
+VAR.S|Stima la varianza di un campione.
+VARA|Stima la varianza, contando il testo come 0 e VERO come 1.
+VARP|Restituisce la varianza di una popolazione.
+VARPA|Restituisce la varianza della popolazione, contando il testo come 0 e VERO come 1.
+VDB|Restituisce l'ammortamento di qualsiasi periodo a quote decrescenti.
+VLOOKUP|Cerca un valore nella prima colonna di un intervallo e restituisce un valore della stessa riga.
+VSTACK|Impila le matrici una sotto l'altra.
+WEBSERVICE|Restituisce dati da un servizio web.
+WEEKDAY|Restituisce il giorno della settimana di una data.
+WEEKNUM|Restituisce il numero di settimana di una data.
+WEEKNUM_OOO|Restituisce il numero di settimana di una data, secondo la vecchia convenzione.
+WEEKS|Restituisce il numero di settimane tra due date.
+WEEKSINYEAR|Restituisce il numero di settimane dell'anno di una data.
+WEIBULL|Restituisce la distribuzione di Weibull.
+WEIBULL.DIST|Restituisce la distribuzione di Weibull.
+WORKDAY|Restituisce la data a un numero di giorni lavorativi di distanza.
+WORKDAY.INTL|Restituisce la data a un numero di giorni lavorativi di distanza, con fine settimana personalizzati.
+WRAPCOLS|Distribuisce una riga o colonna in colonne.
+WRAPROWS|Distribuisce una riga o colonna in righe.
+XIRR|Restituisce il tasso di rendimento interno di flussi irregolari.
+XLOOKUP|Cerca un valore in un intervallo e restituisce l'elemento corrispondente di un altro intervallo.
+XMATCH|Restituisce la posizione di un valore in una matrice.
+XNPV|Restituisce il valore attuale netto di flussi irregolari.
+XOR|Restituisce VERO se un numero dispari di argomenti è vero.
+YEAR|Restituisce l'anno di una data.
+YEARFRAC|Restituisce la frazione di anno tra due date.
+YEARS|Restituisce il numero di anni tra due date.
+YIELD|Restituisce il rendimento di un titolo con interessi periodici.
+YIELDDISC|Restituisce il rendimento annuo di un titolo scontato.
+YIELDMAT|Restituisce il rendimento annuo di un titolo con interessi alla scadenza.
+Z.TEST|Restituisce la probabilità a una coda di un test z.
+ZTEST|Restituisce la probabilità a una coda di un test z.

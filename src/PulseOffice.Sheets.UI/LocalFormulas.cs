@@ -16,10 +16,10 @@ public interface ILocalFormulas
 public sealed class LocalFormulas(IFormulaLocalization localization, IFormulaExpressionParser parser, ITextCatalog texts) : ILocalFormulas
 {
     public string Canonical(string typed) =>
-        Convert(typed, written => localization.ToCanonical(written, texts.Language.ToCode()));
+        Convert(typed, written => localization.ToCanonical(written, texts.Language.Tag));
 
     public string Shown(string canonical) =>
-        Convert(canonical, written => localization.ToDisplay(written, texts.Language.ToCode()));
+        Convert(canonical, written => localization.ToDisplay(written, texts.Language.Tag));
 
     public bool Parses(string typed)
     {

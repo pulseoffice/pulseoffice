@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -11,7 +12,7 @@ public enum PrintMasterKind { Notes, Handout }
 
 public enum NotesMasterBox { Slide, Notes }
 
-public sealed class PrintMasterView(ISlideRenderer renderer, IHandoutLayout layout, string notesSample, IObjectManipulator? manipulator = null) : PulseOffice.UI.Controls.Theming.ThemedSurface
+public sealed class PrintMasterView(ISlideRenderer renderer, IHandoutLayout layout, string notesSample, IObjectManipulator? manipulator = null) : PulseOffice.UI.Controls.Theming.ThemedPictureSurface
 {
     private const double PageRatio = 297.0 / 210.0;
 
@@ -79,7 +80,7 @@ public sealed class PrintMasterView(ISlideRenderer renderer, IHandoutLayout layo
         var notes = BoxRect(NotesMasterBox.Notes);
         context.DrawRectangle(null, _notesEdge, notes);
         var scale = _page.Height / (297.0 / 25.4 * 72);
-        var text = new FormattedText(notesSample, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default,
+        var text = new FormattedText(notesSample, CultureInfo.CurrentCulture, ReadingDirection.Of(notesSample), Typeface.Default,
             Math.Max(4, master.FontSize * scale), Brushes.DimGray) { MaxTextWidth = Math.Max(1, notes.Width - 8), MaxTextHeight = Math.Max(1, notes.Height - 8) };
         context.DrawText(text, notes.TopLeft + new Vector(4, 4));
 
@@ -118,7 +119,7 @@ public sealed class PrintMasterView(ISlideRenderer renderer, IHandoutLayout layo
         var size = Math.Max(6, _page.Height * 0.014);
         var side = _page.Width * 0.057;
         FormattedText Text(string value, IBrush brush) =>
-            new(value, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, size, brush);
+            new(value, CultureInfo.CurrentCulture, ReadingDirection.Of(value), Typeface.Default, size, brush);
 
         var top = _page.Y + _page.Height * 0.02;
         var bottom = _page.Bottom - _page.Height * 0.04;

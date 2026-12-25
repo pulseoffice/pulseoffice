@@ -260,7 +260,7 @@ public sealed class StartView : UserControl
             Padding = new Thickness(6, 2),
             VerticalAlignment = VerticalAlignment.Center,
             IsVisible = false,
-            Child = _paletteGesture.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+            Child = _paletteGesture.HoldsCode().Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
         }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
         Grid.SetColumn(_paletteChip, 2);
         row.Children.Add(_paletteChip);
@@ -487,10 +487,10 @@ public sealed class StartView : UserControl
 
         var folder = new TextBlock
         {
-            Text = Folder(document),
+            Text = _texts.Isolated(Folder(document)),
             TextTrimming = TextTrimming.LeadingCharacterEllipsis,
         }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        ToolTip.SetTip(folder, document.Path);
+        ToolTip.SetTip(folder, _texts.Isolated(document.Path));
         lines.Children.Add(folder);
 
         Grid.SetColumn(lines, 1);

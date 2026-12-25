@@ -8,6 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using PulseOffice.Foundation.Text;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
@@ -15,6 +16,8 @@ namespace PulseOffice.UI.Controls.Galleries;
 
 public sealed class ThumbnailGallery<T> : UserControl
 {
+    private readonly SearchFolding _folding = new();
+
     private readonly IReadOnlyList<ThumbnailGalleryItem<T>> _items;
     private readonly IThumbnailPainter<T> _painter;
     private readonly IGalleryNavigator _navigator;
@@ -228,7 +231,7 @@ public sealed class ThumbnailGallery<T> : UserControl
 
     private void Rebuild()
     {
-        var filter = FilterText.Trim();
+        var filter = _folding.Query(FilterText);
         var groups = Enumerable.Range(0, _items.Count).Where(index => Matches(_items[index], filter)).GroupBy(index => _items[index].Group).ToList();
         _visible = [.. groups.SelectMany(group => group)];
         _sections = [];
@@ -249,20 +252,19 @@ public sealed class ThumbnailGallery<T> : UserControl
         }
 
         _host.Content = IsVirtualizing ? VirtualLayout() : WrappedLayout();
-        if (filter.Length > 0 && BestMatch(filter) is { } best && best != _selected) Choose(best, focus: false);
+        if (!filter.IsEmpty && BestMatch(FilterText) is { } best && best != _selected) Choose(best, focus: false);
     }
 
     private int? BestMatch(string filter)
     {
+        var first = _folding.Fold(filter) + " ";
         foreach (var index in _visible)
-            if (_items[index].Keywords is { } keywords && keywords.StartsWith(filter + " ", StringComparison.CurrentCultureIgnoreCase)) return index;
+            if (_items[index].Keywords is { } keywords && _folding.Fold(keywords).StartsWith(first, StringComparison.Ordinal)) return index;
         return _visible.Contains(_selected) ? null : _visible[0];
     }
 
-    private bool Matches(ThumbnailGalleryItem<T> item, string filter) =>
-        filter.Length == 0
-        || CultureInfo.CurrentCulture.CompareInfo.IndexOf(item.Caption, filter, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0
-        || (item.Keywords is { } keywords && CultureInfo.CurrentCulture.CompareInfo.IndexOf(keywords, filter, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0);
+    private static bool Matches(ThumbnailGalleryItem<T> item, ISearchQuery filter) =>
+        filter.Finds(item.Caption) || filter.Finds(item.Keywords);
 
     private double Spacing(DesignTokens.Metrics metrics) => _options.Spacing ?? metrics.SpacingSmall;
 
@@ -344,7 +346,7 @@ public sealed class ThumbnailGallery<T> : UserControl
 
     private TextBlock Header(string text) => new TextBlock
     {
-        Text = text.ToUpperInvariant(),
+        Text = HeadingCase.Capitals(text),
         LetterSpacing = 0.6,
     }
         .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
@@ -362,7 +364,7 @@ public sealed class ThumbnailGallery<T> : UserControl
     }
 
     private double WordWidth(string word, double size) => new FormattedText(
-        word, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+        word, CultureInfo.CurrentUICulture, ReadingDirection.Of(word),
         new Typeface(new ThemeInterfaceFont().Family), size, null).WidthIncludingTrailingWhitespace;
 
     private Button Tile(int index)

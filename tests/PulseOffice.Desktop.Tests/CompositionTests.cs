@@ -529,11 +529,11 @@ public sealed class CompositionTests : IDisposable
     }, CancellationToken.None);
 
     [Theory]
-    [InlineData(PulseOffice.Localization.UiLanguage.Italian, "Misura della diapositiva")]
-    [InlineData(PulseOffice.Localization.UiLanguage.English, "slide dimensions")]
-    [InlineData(PulseOffice.Localization.UiLanguage.German, "Folienmaß")]
-    [InlineData(PulseOffice.Localization.UiLanguage.Spanish, "medida de la diapositiva")]
-    [InlineData(PulseOffice.Localization.UiLanguage.French, "dimensions de la diapositive")]
+    [InlineData("it", "Misura della diapositiva")]
+    [InlineData("en", "slide dimensions")]
+    [InlineData("de", "Folienmaß")]
+    [InlineData("es", "medida de la diapositiva")]
+    [InlineData("fr", "dimensions de la diapositive")]
     public Task La_palette_trova_Formato_diapositiva_dai_sinonimi_nelle_cinque_lingue(PulseOffice.Localization.UiLanguage language, string query) => Session.Dispatch(async () =>
     {
         await using var provider = Register().BuildServiceProvider(ServiceConfiguration.ProviderOptions);

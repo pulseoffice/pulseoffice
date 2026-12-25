@@ -145,7 +145,7 @@ public sealed class FolioIndexCommands(
     private string Kind(IndexKind kind) => texts["folio.index.kind." + kind.ToString().ToLowerInvariant()];
 
     private string DocumentKind(IndexKind kind, FolioEditor editor) =>
-        texts.In(UiLanguages.FromCulture(editor.Services.Cultures.For(editor.Document.Language)), "folio.index.kind." + kind.ToString().ToLowerInvariant());
+        texts.In(UiLanguage.Of(editor.Services.Cultures.For(editor.Document.Language)), "folio.index.kind." + kind.ToString().ToLowerInvariant());
 
     private IndexDefinition Defaults(IndexKind kind, FolioEditor editor) => new(kind)
     {

@@ -3,11 +3,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Documents.Editing.Tables;
+using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Documents.UI.Commands;
 
-public sealed class TableGridPreview : Control
+public sealed class TableGridPreview : PictureSurface
 {
     private readonly IBrush _paper = Brushes.White;
     private readonly IPen _line = new Pen(new SolidColorBrush(Color.FromRgb(0x6B, 0x72, 0x80)), 1);
@@ -62,7 +63,7 @@ public sealed class TableGridPreview : Control
                 context.DrawRectangle(_line, cell);
                 var text = column < _rows[row].Count ? _rows[row][column] : string.Empty;
                 if (text.Length == 0) continue;
-                var formatted = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, 10, _ink)
+                var formatted = new FormattedText(text, CultureInfo.CurrentCulture, ReadingDirection.Of(text), Typeface.Default, 10, _ink)
                 {
                     MaxTextWidth = Math.Max(1, cell.Width - 6),
                     MaxLineCount = 1,

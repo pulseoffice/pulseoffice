@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia;
 using Avalonia.Media;
 using PulseOffice.Document.Embedding;
@@ -21,7 +22,7 @@ public sealed class TableCellRichText(ITableCellTextStyles styles) : ITableCellR
         foreach (var paragraph in text.Paragraphs)
         {
             var content = paragraph.Text.Length == 0 ? " " : paragraph.Text;
-            var formatted = new FormattedText(content, culture, FlowDirection.LeftToRight, styles.Typeface(look), size, brush)
+            var formatted = new FormattedText(content, culture, ReadingDirection.Of(content), styles.Typeface(look), size, brush)
             {
                 MaxTextWidth = Math.Max(1, width),
                 Trimming = TextTrimming.None,

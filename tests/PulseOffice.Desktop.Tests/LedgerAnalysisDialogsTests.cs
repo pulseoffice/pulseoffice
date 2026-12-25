@@ -355,7 +355,7 @@ public sealed class LedgerAnalysisDialogsTests(HeadlessDesktopSession headless)
         view.FillArgument(0, "-2");
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal(view.Descriptions.Describe("ABS", PulseOffice.Localization.UiLanguages.ToCode(texts.Language)), view.DescriptionText);
+        Assert.Equal(view.Descriptions.Describe("ABS", texts.Language.Tag), view.DescriptionText);
         Assert.Equal(texts.Format("functions.value", "2"), view.ValueText);
         window.Close();
     }, CancellationToken.None);

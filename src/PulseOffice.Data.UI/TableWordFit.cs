@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
@@ -45,7 +46,7 @@ public sealed class TableWordFit(ITableCellDrafts drafts, ITableCellTextStyles s
         var face = styles.Typeface(cell.Look);
         if (cell.Header) face = new Typeface(face.FontFamily, face.Style, FontWeight.SemiBold);
         return cell.Text.PlainText.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
-            .Select(word => new FormattedText(word, culture, FlowDirection.LeftToRight, face, cell.Size, null).WidthIncludingTrailingWhitespace)
+            .Select(word => new FormattedText(word, culture, ReadingDirection.Of(word), face, cell.Size, null).WidthIncludingTrailingWhitespace)
             .DefaultIfEmpty(0)
             .Max() + Slack;
     }

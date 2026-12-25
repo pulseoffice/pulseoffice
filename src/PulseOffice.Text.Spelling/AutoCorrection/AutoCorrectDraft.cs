@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using System.Globalization;
 
 namespace PulseOffice.Text.Spelling;
@@ -17,17 +18,16 @@ public interface IReplacementQuery
 
 public sealed class ReplacementQuery : IReplacementQuery
 {
-    private const CompareOptions Loose = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
+    private readonly SearchFolding _folding = new();
 
     public IReadOnlyList<ReplacementEntry> Apply(IEnumerable<ReplacementEntry> entries, string? text, ReplacementSort sort)
     {
         ArgumentNullException.ThrowIfNull(entries);
 
-        var compare = CultureInfo.CurrentCulture.CompareInfo;
-        var query = text?.Trim() ?? string.Empty;
-        var matching = query.Length == 0
+        var query = _folding.Query(text);
+        var matching = query.IsEmpty
             ? entries
-            : entries.Where(entry => compare.IndexOf(entry.From, query, Loose) >= 0 || compare.IndexOf(entry.To, query, Loose) >= 0);
+            : entries.Where(entry => query.Finds(entry.From) || query.Finds(entry.To));
 
         var comparer = StringComparer.Create(CultureInfo.CurrentCulture, CompareOptions.IgnoreCase);
 

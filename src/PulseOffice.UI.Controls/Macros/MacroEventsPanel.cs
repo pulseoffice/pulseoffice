@@ -131,7 +131,7 @@ public sealed class MacroEventsPanel : UserControl
     private void OnLibraryChanged(object? sender, EventArgs e) => Refresh();
 
     private string Sample(MacroEventSlot slot) =>
-        _chrome.Texts.Format("macroEvents.sample.javascript", _chrome.Texts[slot.TitleKey]);
+        _chrome.Texts.FormatPlain("macroEvents.sample.javascript", _chrome.Texts[slot.TitleKey]);
 
     private void Refresh()
     {

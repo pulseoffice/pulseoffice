@@ -177,7 +177,7 @@ public sealed class FolioTableDialogs(
             new(texts["folio.table.properties.columns"], texts["folio.table.properties.columns.explanation"],
             [
                 .. Enumerable.Range(0, columnCount).Select(column => (FormField)new NumberField(ColumnKey(column),
-                    string.Format(CultureInfo.CurrentCulture, texts["folio.table.properties.column"], Letters(column)), Centimeters(table.Columns[column].ToPoints()), 0.1, 100, 0.1) { Unit = "cm" }),
+                    texts.Format("folio.table.properties.column", Letters(column)), Centimeters(table.Columns[column].ToPoints()), 0.1, 100, 0.1) { Unit = "cm" }),
             ])
             {
                 LivePreview = feed => PlacementPreview(feed, table, textWidth),
@@ -299,7 +299,7 @@ public sealed class FolioTableDialogs(
     {
         var letter = Letters(column);
         var heading = table.HeaderRows > 0 && !table.Cell(0, column).Covered ? grid.PlainText(table.Cell(0, column)).Trim() : string.Empty;
-        var label = string.Format(CultureInfo.CurrentCulture, texts["folio.table.sort.column"], letter);
+        var label = texts.Format("folio.table.sort.column", letter);
         return heading.Length == 0 ? label : $"{label} — {heading}";
     }
 

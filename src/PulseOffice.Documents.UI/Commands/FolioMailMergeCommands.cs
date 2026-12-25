@@ -214,7 +214,7 @@ public sealed class FolioMailMergeCommands(
         if (target is MergeTarget.SingleDocument or MergeTarget.Print)
         {
             var single = output.Single(template, data, rows);
-            var merged = documents.CreateFrom(single.Document, texts.Format("folio.mailMerge.mergedTitle", stem));
+            var merged = documents.CreateFrom(single.Document, texts.FormatPlain("folio.mailMerge.mergedTitle", stem));
             merged.MarkModified();
             workspace.Open(merged);
             if (target == MergeTarget.Print)

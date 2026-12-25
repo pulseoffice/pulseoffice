@@ -133,7 +133,7 @@ public sealed class XlsxChartMapper
             Id = $"grafico{ordinal}",
             Type = content.Type,
             SourceSheet = sourceSheet,
-            SourceRange = _union.Of([.. formulas.Where(formula => string.Equals(SheetOf(formula), sourceSheet, StringComparison.CurrentCultureIgnoreCase))]),
+            SourceRange = _union.Of([.. formulas.Where(formula => string.Equals(SheetOf(formula), sourceSheet, StringComparison.OrdinalIgnoreCase))]),
         }), Sources(content.Series, pivot)));
         definition = definition with { PivotSource = _pivotLink.Read(space), Style = _styleParts.Read((ChartPart)found, definition.Style) };
         if (_tableSources.Read(space) is { } kept) definition = definition with { SeriesSources = kept };
@@ -209,7 +209,7 @@ public sealed class XlsxChartMapper
             Id = id,
             Type = content.Type,
             SourceSheet = sheet,
-            SourceRange = _union.Of([.. formulas.Where(formula => string.Equals(SheetOf(formula), sheet, StringComparison.CurrentCultureIgnoreCase))]),
+            SourceRange = _union.Of([.. formulas.Where(formula => string.Equals(SheetOf(formula), sheet, StringComparison.OrdinalIgnoreCase))]),
         });
         var sources = content.Series
             .Select(series => new ChartSeriesSource(_rangeFormulas.Model(series.NameFormula), _rangeFormulas.Model(series.Values), _rangeFormulas.Model(series.Categories)))

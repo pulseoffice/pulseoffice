@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
+using PulseOffice.Foundation.Text;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
@@ -129,7 +130,7 @@ public sealed class RibbonGroupView : ContentControl
 
         var label = new TextBlock
         {
-            Text = _group.Title.ToUpperInvariant(),
+            Text = HeadingCase.Capitals(_group.Title),
             FontSize = Context.Metrics.FontSizeTiny,
             LetterSpacing = 0.6,
             Height = _items.GroupLabelHeight,

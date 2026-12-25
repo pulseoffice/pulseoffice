@@ -1628,3 +1628,39 @@ the interface languages come first.
 - Slow tests still over 5 s: ShapeStylePropertyAuditTests PPTX (7.3 s on a busy machine even with a one-layout master: one
   package round trip per property), the first architecture test of a process (it parses the sources), LanguageSwitchTests
   and the first test of each class that starts the app; the density sweep shards are not sized from recorded times.
+## Left open by block RTL (2026-12-24)
+- New sheets stay left to right with a right-to-left interface; the sheet's own property is one command away. Other suites differ
+  by language and version: a choice for the user.
+- Done 2026-12-24 (block RTL-FIX): Deck masters added or re-themed later and text typed into new shapes follow the interface
+  direction.
+- Not seen: Windows and macOS (native menu bar, system file dialogs, caption side), a real translation, a screen reader.
+## Left open by block RTL-FIX (2026-12-24)
+- Deck: a date, footer or slide number moved on a single slide (its own position in the slide, not in master or layout) goes back to
+  the place of the layout; there is also no command to move them in the master view.
+## Found while translating (2026-12-24), to fix after the visual battery of the languages
+- Ledger, right-to-left sheets: `CellValuePainter.Paint` works out left and right before `GridViewport` mirrors the drawing, so numbers
+  and right-to-left text under General sit at the left edge of the cell, and explicit left and right look swapped too (seen in
+  the Persian budget template; same code for Arabic and Hebrew). To check together: overflow into the neighbours, wrapped
+  and rotated text, hashes, in-cell editor, links under the pointer (`GridCellLinkTarget`).
+- Ledger, printing and PDF: `PulseOffice.Sheets.Printing` never reads `Worksheet.RightToLeft`: a right-to-left sheet seems to be printed
+  from left to right. To verify on paper and in the preview.
+- Ribbon titles in Korean break inside a word when they wrap in a narrow window; the density sweep does not report it.
+- Thai (and Lao, Khmer, Burmese) line breaking: interface texts wrap only at spaces and are otherwise cut at any letter (no word
+  dictionary in the text layout); in Folio `IdeographicBreaks` knows only East Asian ranges and `LineBreaker.Choose` cuts at the
+  overflowing character, so a leading vowel can lose its consonant and ะ า ำ can start a line. At the least never cut inside a
+  syllable cluster; word breaks need a dictionary with a compatible licence.
+- Number fields always show Latin unit names ("mm", "cm") because the catalog has no texts for them; translated texts of the same
+  dialog use the local ones (Cyrillic "мм" in the labels dialog, seen in Bulgarian).
+- Turkish: the percent button gives `0.00%` (shown "50,00%") while a typed `%50` gets `%0`; NUMBERVALUE reads the sign only at the end;
+  clipart, font and agent command searches do not fold letters.
+- Smart quotes always type “ and ” whatever the language of the text (`AutoCorrect.cs`): German, Polish, Czech „ “ or „ ”, Finnish and
+  Swedish ” ”, French « » with spaces, Russian and Greek « »... The pair must follow the language of the text, as word processors do;
+  the description of the option in every catalog says what the app does today and must follow.
+- Language tags with a script (read in the code while translating Serbian, not reproduced): `OdtLanguageTag` (OdtFoundation.cs) splits the tag
+  in two, so "sr-Latn-RS" would be written with `fo:country="Latn-RS"`, and ignores `fo:script` on reading; `LanguageProperty` (cell styles)
+  would write `fo:country="LATN"`; `OdfLanguageCodec` drops the script; `LanguageTag.Parse("sr-Latn-RS").Canonical` gives "sr-RS", so Latin
+  text may get the Cyrillic dictionary. Check DOCX, XLSX and PPTX too, and uz, az, bs, zh.
+- View menu: the submenu `menu.view.layout` (normal view, page breaks, full screen) is called "View" inside the View menu, in English and most
+  languages; it needs its own name in every catalog (Estonian already has "view modes").
+- Ribbon large labels (`RibbonLargeLabel`) can leave a lone "…" on the second line in languages that write a space before the ellipsis; the
+  sweep does not report it (Slovenian uses a no-break space).

@@ -2,10 +2,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using PulseOffice.UI.Controls.Theming;
 
 namespace PulseOffice.UI.Controls.Spectrum;
 
-public abstract class SpectrumSurface : Control
+public abstract class SpectrumSurface : PictureSurface
 {
     private static readonly IPen ThumbOuter = new Pen(new SolidColorBrush(Color.FromArgb(160, 0, 0, 0)), 1);
     private static readonly IPen ThumbInner = new Pen(Brushes.White, 2);

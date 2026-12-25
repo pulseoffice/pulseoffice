@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.Presentations;
 using PulseOffice.UI.Controls;
@@ -489,7 +490,7 @@ public sealed class CustomShowsView : UserControl, IDialogContent
 
     private TextBlock SectionLabel(string text) => new TextBlock
     {
-        Text = text.ToUpperInvariant(),
+        Text = HeadingCase.Capitals(text),
         FontWeight = FontWeight.SemiBold,
     }
         .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)

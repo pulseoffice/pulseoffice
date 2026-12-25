@@ -1,4 +1,5 @@
 using System.Globalization;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.Sheets.Pivot;
 
@@ -27,7 +28,7 @@ public sealed class LedgerPivotLabels(ITextCatalog texts)
     {
         try
         {
-            return CultureInfo.GetCultureInfo(language.ToCode());
+            return new PlainCultures().Of(CultureInfo.GetCultureInfo(language.Tag));
         }
         catch (CultureNotFoundException)
         {

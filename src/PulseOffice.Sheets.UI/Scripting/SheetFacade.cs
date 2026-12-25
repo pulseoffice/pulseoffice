@@ -62,12 +62,12 @@ public sealed class SheetFacade(
     public string? Formula(string reference) => Read(() => Disclosed(reference)?.Formula);
 
     public string? FormulaLocal(string reference) => Read(() =>
-        Disclosed(reference)?.Formula is { } formula ? localization.ToDisplay(formula, texts.Language.ToCode()) : null);
+        Disclosed(reference)?.Formula is { } formula ? localization.ToDisplay(formula, texts.Language.Tag) : null);
 
     public void SetFormulaLocal(string reference, string formula)
     {
         ArgumentNullException.ThrowIfNull(formula);
-        SetFormula(reference, localization.ToCanonical(formula.StartsWith('=') ? formula : "=" + formula, texts.Language.ToCode()));
+        SetFormula(reference, localization.ToCanonical(formula.StartsWith('=') ? formula : "=" + formula, texts.Language.Tag));
     }
 
     public bool IsEmpty(string reference) => Read(() =>

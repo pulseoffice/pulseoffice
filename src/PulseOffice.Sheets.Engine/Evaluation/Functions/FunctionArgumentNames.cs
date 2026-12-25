@@ -1,42 +1,36 @@
+using PulseOffice.Foundation.Languages;
+
 namespace PulseOffice.Sheets.Engine.Evaluation.Functions;
 
 public interface IFunctionArgumentNames
 {
-    bool Knows(string argument);
+    bool Knows(string argument, string language);
 
     string Localize(string argument, string language);
 }
 
-public sealed class FunctionArgumentNames : IFunctionArgumentNames
+public sealed class FunctionArgumentNames(ILanguageTable languages) : IFunctionArgumentNames
 {
-    private const string ResourceName = "PulseOffice.Sheets.Engine.FunctionArgumentNames.txt";
-    private static readonly string[] Languages = ["it", "de", "es", "fr"];
+    private readonly LanguageResources<Dictionary<string, string>> _names = new(
+        typeof(FunctionArgumentNames).Assembly, "PulseOffice.Sheets.Engine.FunctionArgumentNames.", ".txt",
+        stream => new KeyedLines().Read(stream).ToDictionary(StringComparer.OrdinalIgnoreCase), languages);
 
-    private readonly Dictionary<string, string[]> _names = new(StringComparer.OrdinalIgnoreCase);
-
-    public FunctionArgumentNames()
+    public FunctionArgumentNames() : this(LanguageTable.Shared)
     {
-        using var stream = typeof(FunctionArgumentNames).Assembly.GetManifestResourceStream(ResourceName)
-            ?? throw new InvalidOperationException($"Missing resource {ResourceName}.");
-        using var reader = new StreamReader(stream);
-        while (reader.ReadLine() is { } line)
-        {
-            var fields = line.Split('|', StringSplitOptions.TrimEntries);
-            if (fields.Length == Languages.Length + 1 && fields[0].Length > 0) _names[fields[0]] = fields[1..];
-        }
     }
 
-    public bool Knows(string argument) => _names.ContainsKey(Stem(argument));
-
-    private static string Stem(string argument) => argument.TrimEnd("0123456789".ToCharArray());
+    public bool Knows(string argument, string language)
+    {
+        ArgumentNullException.ThrowIfNull(argument);
+        return _names.For(language)?.ContainsKey(Stem(argument)) == true;
+    }
 
     public string Localize(string argument, string language)
     {
-        var column = Array.IndexOf(Languages, language);
-        if (column < 0 || argument.Length == 0) return argument;
-        var stemLength = argument.Length;
-        while (stemLength > 0 && char.IsAsciiDigit(argument[stemLength - 1])) stemLength--;
-        if (stemLength == 0 || !_names.TryGetValue(argument[..stemLength], out var names)) return argument;
-        return names[column] + argument[stemLength..];
+        ArgumentNullException.ThrowIfNull(argument);
+        var stem = Stem(argument);
+        return stem.Length > 0 && _names.For(language)?.GetValueOrDefault(stem) is { } name ? name + argument[stem.Length..] : argument;
     }
+
+    private static string Stem(string argument) => argument.TrimEnd("0123456789".ToCharArray());
 }

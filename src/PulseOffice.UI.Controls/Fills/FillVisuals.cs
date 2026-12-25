@@ -10,7 +10,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Fills;
 
-public sealed class FillSwatch : Control
+public sealed class FillSwatch : PictureSurface
 {
     private const double Checker = 6;
 
@@ -51,7 +51,7 @@ public sealed class FillSwatch : Control
     }
 }
 
-public sealed class GradientStopBar : Control
+public sealed class GradientStopBar : PictureSurface
 {
     private const double HandleRadius = 6;
     private const double BarInset = 8;

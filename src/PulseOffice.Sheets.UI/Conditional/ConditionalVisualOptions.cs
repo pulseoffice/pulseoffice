@@ -169,7 +169,7 @@ public sealed class ConditionalVisualOptions(ConditionalPainting painting, IGall
 
     private string Camel(string name) => char.ToLowerInvariant(name[0]) + name[1..];
 
-    private sealed class IconThumbnail(ConditionalPainting painting, ConditionalIconChoice choice) : Control
+    private sealed class IconThumbnail(ConditionalPainting painting, ConditionalIconChoice choice) : PictureSurface
     {
         public override void Render(DrawingContext context) => painting.Icon(context, new Rect(Bounds.Size), choice);
     }

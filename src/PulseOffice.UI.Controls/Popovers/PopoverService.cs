@@ -52,7 +52,7 @@ public sealed class PopoverService(
         }
         if (content is IDialogContent dialogContent) dialogContent.Completed += Completed;
         content.AddHandler(InputElement.KeyDownEvent, Escape, RoutingStrategies.Tunnel);
-        if (anchor.RecentSpot() is { } spot) AtSpot(flyout, spot);
+        if (anchor.RecentSpot() is { } spot) AtSpot(flyout, beside, spot);
         flyout.Closed += (_, _) => completion.TrySetResult(null);
         flyout.ShowAt(beside);
         Dispatcher.UIThread.Post(() => FocusFirstField(content), DispatcherPriority.Loaded);
@@ -87,18 +87,19 @@ public sealed class PopoverService(
         };
     }
 
-    private static void AtSpot(Flyout flyout, Point spot)
+    private static void AtSpot(Flyout flyout, Control beside, Point spot)
     {
         flyout.Placement = PlacementMode.AnchorAndGravity;
         flyout.PlacementAnchor = Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.TopLeft;
         flyout.PlacementGravity = Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomRight;
-        flyout.HorizontalOffset = spot.X;
+        flyout.HorizontalOffset = TopLevel.GetTopLevel(beside)?.IsMirrored() != true ? spot.X
+            : beside.IsMirrored() ? -spot.X : spot.X - beside.Bounds.Width;
         flyout.VerticalOffset = spot.Y;
     }
 
     private static PlacementMode PlacementBeside(Control beside) =>
-        TopLevel.GetTopLevel(beside) is { } window && beside.TranslatePoint(default, window) is { } origin
-            ? PopoverPlacement.For(new Rect(origin, beside.Bounds.Size), window.Bounds.Size)
+        TopLevel.GetTopLevel(beside) is { } window && beside.AreaIn(window) is { } area
+            ? PopoverPlacement.For(window.IsMirrored() ? area.WithX(window.Bounds.Width - area.Right) : area, window.Bounds.Size)
             : PlacementMode.BottomEdgeAlignedLeft;
 
     private Control Frame(Control content, DialogOptions options)

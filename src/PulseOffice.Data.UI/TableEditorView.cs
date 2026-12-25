@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using PulseOffice.Document.Embedding;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Services;
@@ -222,7 +223,7 @@ public sealed class TableEditorView : UserControl, IDialogContent, IDialogFooter
             {
                 new TextBlock
                 {
-                    Text = caption.ToUpperInvariant(),
+                    Text = HeadingCase.Capitals(caption),
                     FontWeight = FontWeight.SemiBold,
                     LetterSpacing = 0.8,
                 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),

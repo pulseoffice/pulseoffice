@@ -69,8 +69,8 @@ public sealed class ValidationCriteriaEditor : UserControl
             SelectedIndex = Math.Max(0, IndexOf(rules.Operators, initial.Operator)),
         }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(180));
 
-        _first = new TextBox { Text = initial.First }.Sized(TextBox.MinWidthProperty, m => m.Scaled(200));
-        _second = new TextBox { Text = initial.Second }.Sized(TextBox.MinWidthProperty, m => m.Scaled(200));
+        _first = new TextBox { Text = initial.First }.HoldsCode().Sized(TextBox.MinWidthProperty, m => m.Scaled(200));
+        _second = new TextBox { Text = initial.Second }.HoldsCode().Sized(TextBox.MinWidthProperty, m => m.Scaled(200));
 
         _listSource = new IconChoiceGroup(
             [

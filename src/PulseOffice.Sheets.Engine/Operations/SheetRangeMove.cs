@@ -19,7 +19,7 @@ public sealed record RangeMove(string SourceSheet, CellRange Source, string Targ
 
     public bool IsIdentity => Same(SourceSheet, TargetSheet) && RowDelta == 0 && ColumnDelta == 0;
 
-    public bool Same(string? first, string? second) => string.Equals(first, second, StringComparison.CurrentCultureIgnoreCase);
+    public bool Same(string? first, string? second) => string.Equals(first, second, StringComparison.OrdinalIgnoreCase);
 
     public bool Moves(string sheet, CellRange range) => Same(sheet, SourceSheet) && Inside(range, Source);
 

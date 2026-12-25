@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.Foundation.Text;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
@@ -127,7 +128,7 @@ public sealed class ColorPaletteView : UserControl
 
     private TextBlock Caption(string text) => new TextBlock
     {
-        Text = text.ToUpperInvariant(),
+        Text = HeadingCase.Capitals(text),
         LetterSpacing = 0.6,
     }
         .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)

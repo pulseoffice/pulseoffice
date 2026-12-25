@@ -7,7 +7,7 @@ internal sealed class ChartStructureOffsets(StructureChange change)
     public StructureAxis Axis => change.Axis;
 
     public bool Affects(string sheet, CellRange range) =>
-        string.Equals(sheet, change.SheetName, StringComparison.CurrentCultureIgnoreCase) && change.InBand(range.Start) && change.InBand(range.End);
+        string.Equals(sheet, change.SheetName, StringComparison.OrdinalIgnoreCase) && change.InBand(range.Start) && change.InBand(range.End);
 
     public int Position(CellAddress address) => change.Axis == StructureAxis.Rows ? address.Row : address.Column;
 

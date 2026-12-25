@@ -123,7 +123,7 @@ public sealed class LivePreviewPane : UserControl, IDisposable
     }
 }
 
-public sealed class CheckerboardBackdrop : Control
+public sealed class CheckerboardBackdrop : PictureSurface
 {
     public static readonly StyledProperty<IBrush?> LightProperty = AvaloniaProperty.Register<CheckerboardBackdrop, IBrush?>(nameof(Light), Brushes.White);
 

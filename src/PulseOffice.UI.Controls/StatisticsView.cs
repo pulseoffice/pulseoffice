@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Theming;
@@ -65,7 +66,7 @@ public sealed class StatisticsView : UserControl, IDialogContent, IDialogFooterO
     {
         var block = new TextBlock
         {
-            Text = text.ToUpperInvariant(),
+            Text = HeadingCase.Capitals(text),
             FontWeight = FontWeight.SemiBold,
             LetterSpacing = 0.6,
             HorizontalAlignment = HorizontalAlignment.Right,

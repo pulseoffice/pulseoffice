@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia;
 using Avalonia.Media;
 using PulseOffice.Drawing.Shapes;
@@ -239,7 +240,7 @@ public sealed class AvaloniaPageCanvas(
         new(
             text,
             System.Globalization.CultureInfo.CurrentCulture,
-            FlowDirection.LeftToRight,
+            ReadingDirection.Of(text),
             new Typeface(
                 fonts.Resolve(font.Family),
                 font.Italic ? FontStyle.Italic : FontStyle.Normal,

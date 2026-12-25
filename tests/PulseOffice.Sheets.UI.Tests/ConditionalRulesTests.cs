@@ -1,5 +1,6 @@
 using System.Globalization;
 using PulseOffice.Localization;
+using PulseOffice.Localization.Languages;
 using PulseOffice.Sheets.Addressing;
 using PulseOffice.Sheets.Engine.Localization;
 using PulseOffice.Sheets.Engine.Parsing;
@@ -88,14 +89,14 @@ public sealed class ConditionalRulesTests
     {
         var rule = Complete(_catalog.Default(ConditionalRuleKind.Average, _range) with { StandardDeviations = 2 }, []);
         Assert.Equal(2, rule!.StandardDeviations);
-        foreach (var language in Enum.GetValues<UiLanguage>())
+        foreach (var language in new InterfaceLanguages().Offered.Select(offered => UiLanguage.Of(offered.Tag)))
             Assert.Contains("2", _catalog.Describe(rule, new TextCatalog(language), formula => formula));
     }
 
     [Fact]
     public void LaDescrizioneEInOgniLingua()
     {
-        foreach (var language in Enum.GetValues<UiLanguage>())
+        foreach (var language in new InterfaceLanguages().Offered.Select(offered => UiLanguage.Of(offered.Tag)))
         {
             var texts = new TextCatalog(language);
             foreach (var kind in _catalog.Kinds)

@@ -50,7 +50,7 @@ public sealed class ChartEditorFields(ITextCatalog texts, CultureInfo culture, I
 
     public TextBox Number(string nameKey, Action changed)
     {
-        var box = new TextBox { PlaceholderText = Texts["chart.scale.automatic"] };
+        var box = new TextBox { PlaceholderText = Texts["chart.scale.automatic"] }.HoldsCode();
         TrimPlaceholder(box);
         box.TextChanged += (_, _) => changed();
         Avalonia.Automation.AutomationProperties.SetName(box, Texts[nameKey]);

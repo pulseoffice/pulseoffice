@@ -70,8 +70,7 @@ public sealed class LedgerFindTarget(
         return matches.Count switch
         {
             0 => texts["find.matches.none"],
-            1 => texts["find.matches.one"],
-            _ => texts.Format("find.matches.many", matches.Count),
+            _ => texts.Format("find.matches", matches.Count),
         };
     }
 
@@ -173,7 +172,7 @@ public sealed class LedgerFindTarget(
     }
 
     private string Place(WorkbookMatch match) =>
-        match.SheetName + _punctuation.For(texts.Language.ToCode()).Sheet + match.Address.ToA1();
+        match.SheetName + _punctuation.For(texts.Language.Tag).Sheet + match.Address.ToA1();
 
     private CellRange? ScopeOf(FindRequest request) =>
         _scopes.For(context.Selection, request.Has(AllSheets) || request.Has(InComments));

@@ -20,7 +20,7 @@ public sealed class StatusZoomButton : Button
         _value = new TextBlock
         {
             VerticalAlignment = VerticalAlignment.Center,
-            TextAlignment = Avalonia.Media.TextAlignment.Right,
+            TextAlignment = Avalonia.Media.TextAlignment.End,
         }.Sized(TextBlock.MinWidthProperty, m => m.Scaled(34)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };

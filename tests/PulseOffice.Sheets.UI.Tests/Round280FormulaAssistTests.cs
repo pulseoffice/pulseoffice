@@ -31,6 +31,8 @@ public sealed class Round280FormulaAssistTests
         public string CanonicalName(string shown) => shown.ToUpperInvariant();
 
         public char ArgumentSeparator => ',';
+
+        public PulseOffice.Foundation.Text.IWordMatch Match { get; } = new PulseOffice.Foundation.Text.WordMatching().For("en");
     }
 
     private sealed class RecordingList : IChoiceListPopup

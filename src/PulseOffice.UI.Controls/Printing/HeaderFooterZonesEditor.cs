@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -35,7 +36,7 @@ public sealed class HeaderFooterZonesEditor : UserControl
         var keys = new[] { "headerFooter.left", "headerFooter.center", "headerFooter.right" };
         var values = new[] { initial.Left, initial.Center, initial.Right };
         _zones = new TextBox[3];
-        var band = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*") }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
+        var band = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*") }.KeepsLeftToRight().Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
         for (var index = 0; index < 3; index++)
         {
             var zone = new TextBox
@@ -78,7 +79,7 @@ public sealed class HeaderFooterZonesEditor : UserControl
 
         var caption = new TextBlock
         {
-            Text = title.ToUpper(System.Globalization.CultureInfo.CurrentCulture),
+            Text = HeadingCase.Capitals(title),
             FontWeight = FontWeight.SemiBold,
             LetterSpacing = 0.6,
             VerticalAlignment = VerticalAlignment.Center,

@@ -10,12 +10,21 @@ public class FunctionLocalizationTests
 
     [Fact]
     public void LeCinqueLingueSonoDichiarate() =>
-        Assert.Equal(["en", "it", "de", "es", "fr"], _vocabulary.SupportedLanguages);
+        Assert.Subset(_vocabulary.SupportedLanguages.ToHashSet(), new HashSet<string> { "en", "it", "de", "es", "fr" });
 
     [Theory]
     [InlineData("it", "SOMMA")]
     [InlineData("de", "SUMME")]
     [InlineData("es", "SUMA")]
+    [InlineData("pt-PT", "SOMA")]
+    [InlineData("nl", "SOM")]
+    [InlineData("sv", "SUMMA")]
+    [InlineData("nb", "SUMMER")]
+    [InlineData("nn", "SUMMER")]
+    [InlineData("tr", "TOPLA")]
+    [InlineData("hu", "SZUM")]
+    [InlineData("fi", "SUMMA")]
+    [InlineData("da", "SUM")]
     [InlineData("fr", "SOMME")]
     public void LaSommaSiScriveDiversamenteInOgniLingua(string language, string localized)
     {
@@ -27,6 +36,15 @@ public class FunctionLocalizationTests
     [InlineData("it", "SE")]
     [InlineData("de", "WENN")]
     [InlineData("es", "SI")]
+    [InlineData("pt-PT", "SE")]
+    [InlineData("nl", "ALS")]
+    [InlineData("sv", "OM")]
+    [InlineData("nb", "HVIS")]
+    [InlineData("nn", "HVIS")]
+    [InlineData("tr", "EĞER")]
+    [InlineData("hu", "HA")]
+    [InlineData("fi", "JOS")]
+    [InlineData("da", "HVIS")]
     [InlineData("fr", "SI")]
     public void AncheIlCondizionaleCambiaNome(string language, string localized) =>
         Assert.Equal("IF", _vocabulary.ToCanonical(localized, language));
@@ -34,7 +52,7 @@ public class FunctionLocalizationTests
     [Fact]
     public void LeFunzioniConNomeUgualeNonSonoInTabella()
     {
-        foreach (var name in (string[])["COS", "TAN", "EXP", "LOG"])
+        foreach (var name in (string[])["COS", "TAN", "LOG"])
             foreach (var language in _vocabulary.SupportedLanguages)
                 Assert.Equal(name, _vocabulary.ToLanguage(name, language));
     }

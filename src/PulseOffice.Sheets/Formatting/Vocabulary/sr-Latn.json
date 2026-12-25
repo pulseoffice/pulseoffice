@@ -1,0 +1,21 @@
+{
+  "general": "Opšte",
+  "colors": {
+    "BLACK": "CRNA",
+    "BLUE": "PLAVA",
+    "CYAN": "CIJAN",
+    "GREEN": "ZELENA",
+    "MAGENTA": "MAGENTA",
+    "RED": "CRVENA",
+    "WHITE": "BELA",
+    "YELLOW": "ŽUTA"
+  },
+  "colorAliases": {
+    "CRNO": "BLACK",
+    "PLAVO": "BLUE",
+    "ZELENO": "GREEN",
+    "CRVENO": "RED",
+    "BELO": "WHITE",
+    "ŽUTO": "YELLOW"
+  }
+}

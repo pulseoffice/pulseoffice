@@ -20,6 +20,8 @@ public sealed record ShapeTextEditStart(string Id, ShapeObject Shape, ShapeTextP
     public string? Placeholder { get; init; }
 
     public string? Name { get; init; }
+
+    public bool StartsRightToLeft { get; init; }
 }
 
 public sealed record ShapeTextEdited(string Id, ShapeObject Original, ShapeObject Edited)
@@ -42,6 +44,7 @@ public sealed class ShapeTextEditor : Decorator
     private readonly TextBox _box;
     private ShapeObject? _original;
     private ShapeObject? _base;
+    private bool _startsRightToLeft;
     private string? _id;
     private bool _committing;
     private PendingShapeFormat? _pending;
@@ -164,8 +167,14 @@ public sealed class ShapeTextEditor : Decorator
 
     private void Follow()
     {
-        if (_base is { } shape) _base = _editing.WithText(shape, _box.Text ?? string.Empty);
+        if (_base is { } shape) _base = Started(_editing.WithText(shape, _box.Text ?? string.Empty));
     }
+
+    private ShapeObject Started(ShapeObject shape) =>
+        _startsRightToLeft && _editing.PlainText(shape).Length == 0 ? shape with { Directions = [PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft] } : shape;
+
+    private ShapeObject Settled(ShapeObject edited, ShapeObject original) =>
+        _startsRightToLeft && _editing.PlainText(edited).Length == 0 ? edited with { Directions = original.Directions } : edited;
 
     public (int Start, int End) Selection =>
         (Math.Min(_box.SelectionStart, _box.SelectionEnd), Math.Max(_box.SelectionStart, _box.SelectionEnd));
@@ -233,7 +242,8 @@ public sealed class ShapeTextEditor : Decorator
         _pending = null;
         _id = start.Id;
         _original = start.Shape;
-        _base = start.Shape;
+        _startsRightToLeft = start.StartsRightToLeft;
+        _base = Started(start.Shape);
         var text = _editing.PlainText(start.Shape);
         Restyle(start.Shape, start.Backdrop);
         Place(start.Placement);
@@ -331,7 +341,7 @@ public sealed class ShapeTextEditor : Decorator
             _base = null;
             IsVisible = false;
             Overlay();
-            var result = new ShapeTextEdited(id, original, edited);
+            var result = new ShapeTextEdited(id, original, Settled(edited, original));
             Committed?.Invoke(this, result);
             return result;
         }

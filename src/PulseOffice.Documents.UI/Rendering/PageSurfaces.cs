@@ -14,6 +14,8 @@ public enum PageStroke
     Dotted,
 }
 
+public sealed record PageLabel(string Text, double Size, bool RightToLeft);
+
 public interface IPageSurface
 {
     void Fill(LayoutRect rect, uint argb);
@@ -30,6 +32,12 @@ public interface IPageSurface
     void Glyphs(LayoutGlyphRun run, double x, double baseline, uint argb);
 
     void RotatedGlyphs(LayoutGlyphRun run, double x, double baseline, uint argb, double degrees);
+
+    double LabelWidth(PageLabel label) => 0;
+
+    void Label(PageLabel label, double left, double baseline, uint argb)
+    {
+    }
 
     void Embedded(PulseOffice.Document.Embedding.EmbeddedObject content, LayoutRect bounds, ObjectTransform transform);
 
@@ -125,6 +133,17 @@ public sealed class DrawingSurface(DrawingContext context, IRunPainting runs, Pu
         using var squeeze = context.PushTransform(Matrix.CreateTranslation(-x, 0) * Matrix.CreateScale(scale, 1) * Matrix.CreateTranslation(x, 0));
         runs.Paint(context, run with { Advances = [.. run.Advances.Select(advance => advance / scale)] }, new Point(x, baseline), Brush(argb));
     }
+
+    public double LabelWidth(PageLabel label) => Laid(label, 0).Width;
+
+    public void Label(PageLabel label, double left, double baseline, uint argb)
+    {
+        var laid = Laid(label, argb);
+        context.DrawText(laid, new Point(left, baseline - laid.Baseline));
+    }
+
+    private FormattedText Laid(PageLabel label, uint argb) =>
+        new(label.Text, System.Globalization.CultureInfo.CurrentUICulture, label.RightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight, Typeface.Default, label.Size, Brush(argb));
 
     private Pen Pen(uint argb, double thickness, PageStroke stroke) => stroke switch
     {

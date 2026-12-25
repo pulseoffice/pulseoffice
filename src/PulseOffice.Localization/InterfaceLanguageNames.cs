@@ -19,7 +19,7 @@ public sealed class InterfaceLanguageNames(ITextCatalog texts) : ILanguageNames
         ArgumentNullException.ThrowIfNull(tag);
         lock (CultureDataGate)
         {
-            var language = texts.Language.Resolve();
+            var language = texts.Language;
             if (_language != language)
             {
                 _names.Clear();
@@ -27,7 +27,7 @@ public sealed class InterfaceLanguageNames(ITextCatalog texts) : ILanguageNames
             }
 
             if (_names.TryGetValue(tag, out var known)) return known;
-            return _names[tag] = Read(tag, CultureInfo.GetCultureInfo(language.ToCode()));
+            return _names[tag] = Read(tag, CultureInfo.GetCultureInfo(language.Tag));
         }
     }
 

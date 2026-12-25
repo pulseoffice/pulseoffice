@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -20,6 +21,8 @@ public sealed class ChecklistItem(string name, bool isChecked)
 
 public sealed class ChecklistModel
 {
+    private readonly SearchFolding _folding = new();
+
     private readonly List<ChecklistItem> _items;
 
     public ChecklistModel(IEnumerable<string> options, IEnumerable<string> checkedOptions)
@@ -43,10 +46,10 @@ public sealed class ChecklistModel
     public void Filter(string? query)
     {
         Query = (query ?? string.Empty).Trim();
+        var wanted = _folding.Query(Query);
         Visible = Query.Length == 0
             ? _items
-            : [.. _items.Where(item => CultureInfo.CurrentCulture.CompareInfo.IndexOf(
-                item.Name, Query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0)];
+            : [.. _items.Where(item => wanted.Finds(item.Name))];
     }
 
     public void SetVisible(bool isChecked)

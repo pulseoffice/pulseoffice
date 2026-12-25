@@ -1,0 +1,21 @@
+{
+  "general": "Опште",
+  "colors": {
+    "BLACK": "ЦРНА",
+    "BLUE": "ПЛАВА",
+    "CYAN": "ЦИЈАН",
+    "GREEN": "ЗЕЛЕНА",
+    "MAGENTA": "МАГЕНТА",
+    "RED": "ЦРВЕНА",
+    "WHITE": "БЕЛА",
+    "YELLOW": "ЖУТА"
+  },
+  "colorAliases": {
+    "ЦРНО": "BLACK",
+    "ПЛАВО": "BLUE",
+    "ЗЕЛЕНО": "GREEN",
+    "ЦРВЕНО": "RED",
+    "БЕЛО": "WHITE",
+    "ЖУТО": "YELLOW"
+  }
+}

@@ -47,7 +47,7 @@ public sealed class LineNumberSampleLayout : ILineNumberSampleLayout
     }
 }
 
-public sealed class LineNumberSampleView : Control
+public sealed class LineNumberSampleView : PictureSurface
 {
     private readonly ResourceBrushes _brushes = new();
     private readonly ILineNumberSampleLayout _layout;

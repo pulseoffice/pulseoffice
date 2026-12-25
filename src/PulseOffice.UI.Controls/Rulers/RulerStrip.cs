@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Rulers;
@@ -46,7 +47,7 @@ public sealed class RulerPress(double position, PointerPressedEventArgs pointer)
     public bool Handled { get; set; }
 }
 
-public sealed class RulerStrip : Control
+public sealed class RulerStrip : PictureSurface
 {
     public const double Thickness = 20;
 

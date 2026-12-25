@@ -203,7 +203,7 @@ public sealed class ChoiceSettingEditor : ISettingEditor
         public Field(SettingEditorContext context) : base(context) =>
             Fill([.. context.Definition.Choices.Select(choice => new SettingChoiceItem(
                 choice.Value,
-                context.Text(context.Definition.ChoiceKey(choice.Value)),
+                choice.Title ?? context.Text(context.Definition.ChoiceKey(choice.Value)),
                 context.Optional(context.Definition.ChoiceDescriptionKey(choice.Value))))]);
     }
 }

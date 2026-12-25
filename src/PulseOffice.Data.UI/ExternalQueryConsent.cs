@@ -83,7 +83,7 @@ public sealed class ExternalQueryConsentView : UserControl, IDialogContent, IDia
             FontFamily = new FontFamily("Menlo, Consolas, DejaVu Sans Mono, monospace"),
             TextWrapping = TextWrapping.Wrap,
             MaxHeight = 160,
-        }.Sized(SelectableTextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Sized(SelectableTextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary).HoldsCode());
 
         return new Border
         {

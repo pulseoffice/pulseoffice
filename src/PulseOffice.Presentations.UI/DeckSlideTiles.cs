@@ -55,7 +55,7 @@ internal sealed class DeckSlideTiles(DeckViewState state, ISlideRenderer rendere
         var number = new TextBlock
         {
             Text = (index + 1).ToString(CultureInfo.CurrentCulture),
-            TextAlignment = TextAlignment.Right,
+            TextAlignment = TextAlignment.End,
             VerticalAlignment = VerticalAlignment.Top,
         }
             .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
@@ -63,10 +63,10 @@ internal sealed class DeckSlideTiles(DeckViewState state, ISlideRenderer rendere
         SlideTile? tile = null;
         var deferred = new PulseOffice.UI.Controls.Panels.ViewportDeferredHost(() => Picture(tile!), (double)deck.Size.Height.Value / deck.Size.Width.Value);
         var veil = new Border { Opacity = VeilOpacity, IsHitTestVisible = false }.Themed(Border.BackgroundProperty, Palette.Keys.Surface);
-        var motion = new TextBlock { Text = "\u2605", TextAlignment = TextAlignment.Right }
+        var motion = new TextBlock { Text = "\u2605", TextAlignment = TextAlignment.End }
             .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
-        var timing = new TextBlock { TextAlignment = TextAlignment.Right }
+        var timing = new TextBlock { TextAlignment = TextAlignment.End }
             .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 1)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         var marks = new StackPanel { Children = { number, motion, timing } }

@@ -21358,3 +21358,111 @@ Cross-cutting fixes of audit round 418 (findings 418-1 to 418-11, owner files, s
   of 1.3-2.2 GB; what is left over 5 s is mostly the first test of a class, which starts the app; the ribbon density test is one test per density; readers take `ImportedTableCaps`, so the cap
   tests use small limits; the architecture tests parse the sources once (`ParsedSources`); the PPTX garbage and shape style
   audits use a master with only the layouts they need (the PPTX style audit is still over 5 s, queued).
+## Language foundation (2026-12-24)
+Preparation for about 60 more interface languages; no catalog translated, no mirroring of the interface (next block).
+- One table, `languages.json` (79 languages), replaces the enum, the two code-to-language switches, the region list, the
+  picker's list, the CSV language list and the text language list. Detection walks the tag (`zh-TW`, `sr-ME`, `no`, `tl`, `iw`)
+  and refuses another script. The picker is a searchable list of native names (native, English and local names match).
+- Plural rules are CLDR conditions kept as data, compared with ICU 78 for 0-1299, millions and one or two decimals (Sanskrit
+  differs only from one million). Counts chosen by hand (find, tracked changes, redaction, rehearsal) go through the
+  catalog. New singulars: filter values, mail merge recipients, selected words, export losses, imported shortcuts, label sheets, filtered
+  autocorrect entries. Texts with several counts became "label: number" (Folio redaction, mail merge). The autocorrect
+  counts were passed as text, so their singular never showed.
+- Keys that looked like plural forms were renamed (`status.undone.steps`, `sparkline.emptyCells.asZero`, `close.unsaved.single`).
+- Formula punctuation follows the decimal separator of the language. Function names moved from code to one file per language; the
+  five-column description and argument files, which dropped a line with a missing column, are split the same way.
+- Date entry accepts year-first order and spaced dots ("24. 12. 2026.") where the culture writes them, and Indian digit
+  grouping. Format codes can have distinct letters for month and minute.
+- CSV: a file with decimal commas takes the interface culture when that one uses them, instead of always Italian.
+- Measured (Debug, one language): reading the catalog 21 ms instead of 43 ms, the language table 27 ms the first time (JIT), so
+  the total is unchanged. `PulseOffice.Localization.dll` 0.97 MB instead of about 3.9; a catalog adds about 0.19 MB, so 65
+  add about 12.5 MB to the package.
+- Seen live on Linux with throwaway pseudo-catalogs built by the tool: language change from the picker to Japanese and Thai,
+  settings and Folio ribbon, fonts and line height right. Not seen on Windows and macOS, nor an installer built.
+## Queue block RTL: right-to-left interface (2026-12-24)
+The interface mirrors for Arabic, Hebrew, Persian, Urdu and Central Kurdish as soon as they have a catalog (decision 48, rules in
+languages.md). None exists yet, so everything was checked with a throwaway pseudo-Arabic catalog, never committed.
+- One switch: `IInterfaceDirection` turns the `direction` of the language table into a resource that the theme sets on every window
+  and popup. Avalonia mirrors a control whose direction differs from its parent's and keeps text and pictures upright, but it
+  also mirrored every control of ours that draws itself: those that draw a picture are `PictureSurface` now, tab
+  strips and icons draw mirrored places with upright content.
+- Avalonia's menus, trees, tabs and sliders move with the logical arrow. `IInterfaceArrowKeys` swaps Left and Right before a mirrored
+  control sees them, text fields excluded (their caret already is visual), and the presenter window too.
+- Popover, paste button, side panel grip, search highlight and animation pane measured from the left corner of a control,
+  which is its right corner when mirrored: they use its area in the window.
+- `ITextCatalog.Format` isolates string arguments when the language is right to left. Some views still called `string.Format`
+  on a catalog text and now go through it, which also gives them plural forms.
+- New Folio documents get right-to-left in the base paragraph style, new presentations in every placeholder. The direction of
+  a layout placeholder was not written to ODP nor PPTX: both keep it now, with alignment and indent on the start side.
+- Deck: align left and align right on a right-to-left paragraph did the opposite of what they say (the model is logical); they
+  act on the side shown, as in Folio, also in the master view.
+- The title bar's inner margin fell on the other side: an element kept left to right takes its margin in the parent's
+  direction.
+- Clipped letters: a fixed line height cut the last line of notifications and function descriptions in Arabic script.
+- Left to right unchanged: twenty captures (start page, three modules, tabs, menu, find, settings, link, print, palette, cell format,
+  function wizard, touch drawer) equal to the previous build, except for the blinking caret in two of them (the previous build shows both states).
+- Density sweep with `PULSEOFFICE_DENSITY_DIRECTION=rtl`: 2,939 surfaces, no finding.
+## Queue block RTL-FIX: defects seen in Arabic (2026-12-24)
+- **Final mark on the wrong side** ("PulseOffice.", "SVG…"): Avalonia's formatter feeds the end of the paragraph to the
+  bidirectional algorithm as the letter "a", so a mark after a Latin word sat between two Latin letters. `DirectedTextFormatter`
+  wraps the formatter through the public `AppBuilder.With` and gives that run a paragraph separator: text blocks, fields and drawn
+  text are all right without touching a view. Texts drawn by hand (30 places: charts, notes, thumbnails, previews, tables, print preview)
+  had a fixed left-to-right base and now follow their first strong letter.
+- **Isolated arguments**: a path shown alone still had its first slash at the far end, because Avalonia resolves a mark
+  at the edge of an isolate in the outer direction. `ITextCatalog.Isolated` puts a directional mark inside each edge.
+- **First letter missing** in the macro manager: not a glyph bearing. On a nearly full wrapped line the space at its end
+  was counted in the width, and the line was pushed out to the right by it (any wrapped right-to-left text at some widths). Such a line
+  is laid again with that space at no width; text length and breaks stay the same. Checked at every width from 60 to 420 px.
+- **Folio field names**: one label per glyph run became one per field, at the start side of the field, laid out by the text engine instead of one
+  letter after another.
+- **Deck date, footer, slide number**: their places were constants in the painter, both writers and the dialog frames, so those of the
+  file were ignored and a save moved them. They are read and written in PPTX and ODP for master and layout (position,
+  alignment, size, direction, colour), and a file saved for a 4:3 slide no longer places them for 16:9. Presentations created
+  right to left, and the Arabic template, have the date on the right and the number on the left. The frames of the header and footer
+  dialog come from the same places and are not mirrored.
+- **Ledger**: numbers with a right-to-left currency keep the dot of "ج.م." with it on screen, in print and in PDF (`ICellReading`), text cells
+  take the reading direction of the cell, and Arabic text under General now prints on the right as it shows. Directional marks are neither
+  measured nor drawn in PDF.
+- New Deck masters (`INewMasters`) and text typed into an empty shape start in the direction of the interface; a new theme gives the layouts it
+  adds the direction of the master.
+- Density sweep in Arabic (the first with a real right-to-left catalog): Arabic lines are taller than Latin ones, so a control beside a taller
+  field or button stretches to it (symbols, gallery, dictionaries, data form, dialog footer); the angle field puts its box under the
+  dial when a long label leaves no room (watermark); a ribbon tile whose two lines do not fit shows its label on one line.
+- Seen live on Linux: settings, link, start page, macro manager, Letter with field names, a PPTX with a number moved in the master and a footer
+  moved in a layout, the header and footer dialog, the Arabic presentation, Ledger cells and print preview in Arabic; the moved PPTX, its dialog and the Arabic budget in
+  Italian. Not seen: Windows and macOS, a PDF opened in a reader (the order is tested), files saved here in other suites.
+
+## Letters of Turkish and its neighbours (2026-12-25)
+Defects brought to light by the Turkish interface; the rules are in [languages.md](languages.md).
+- **Words of the vocabulary files** typed in lower case (`=bilgi(`, `=satır(`, `yanlış`, `#sayı!`): the lookups compared with `OrdinalIgnoreCase`, which
+  folds neither i/İ nor ı/I. One answer, `IWordMatching`, with `WordTable` (exact word first, then the word with any i, only when there is a
+  single candidate). Order for a function name: local exact, English exact, local alike, English alike. Used by formula entry, completion,
+  argument tips, TRUE and FALSE, errors and "General".
+- **"General" inside a longer code** was translated letter by letter ("Genel" gave "Desel"; the same in Dutch, Spanish, Portuguese, Russian,
+  Slovak and others). It is now a word of its own in `FormatCodeVocabulary` and in the TEXT function, "Standard" in a section becomes "General", and a
+  section holding General shows the number (it showed the word).
+- **Capitals**: `HeadingCase` keeps product names Latin in Turkish; nine headings that called `ToUpper` with the interface culture go through it, and an
+  architecture test keeps it so. AutoCorrect, grammar, the capitals of a synonym and the change-case commands follow the language of the text.
+  A repeated word is found also as "İki iki".
+- **Percent before the number**: `%50` was text in Turkish and Basque. It is read where the culture writes it so, with the format `%0`, and
+  such a format is shown as written (it showed `50%`). VALUE and table cells of Folio read it too.
+- **Searches**: "satir" finds "satır", "wylacz" "wyłącz", "storste" "største": `SearchFolding` moved to Foundation and took over the lists,
+  pickers, settings, shortcuts, function wizard and filter menu, which each compared in their own way.
+- **Names of sheets**: some operations (renaming, moving, chart references) compared them with the interface culture and the workbook without: in Turkish
+  a reference to `INDEX` typed as `index` was not followed. All ordinal now.
+- **Not changed**: UPPER, LOWER and PROPER stay invariant. The only first-hand report found says that Excel follows the language of Windows, not of
+  Excel; Microsoft's pages say nothing, and following it would give one file different results on two machines. Text comparisons in
+  lookups, filters and sorts still use the interface culture. NUMBERVALUE takes the percent sign only at the end.
+
+## Interface languages, first half (2026-12-24 and 25)
+- 41 of the 79 languages of the table have a catalog. Added to the first five: pt-BR, pt-PT, nl, sv, nb, nn, da, fi, et, lv, lt, pl, cs, sk, sl, hr, bs,
+  sr-Latn, sr-Cyrl, bg, ro, hu, el, tr, ru, uk, be, ar, he, fa, hi, th, ja, ko, zh-Hans, zh-Hant. Each has plural forms, function descriptions,
+  argument names, five templates, installer sentence and test rows; function names and cell words only where two sources agree.
+  Each passed the density sweep in its language, or was corrected and checked again on what the sweep had found. No native
+  speaker has read them; Windows, macOS and the built installers were not tried.
+- Defects of the interface found on the way and fixed: missing titles of the New and Delete master panels and a missing autocorrect description
+  (the sweep now reports any text missing from the catalog), overlapping controls in the sort dialog (`FillingWrapPanel`), long names in the
+  function wizard and the dictionary manager, wrong format names in chart notices, argument names of COMPLEX, letter case of
+  Turkish and Greek words, right-to-left details. The sweep pictures show the app's own palette and the number formats of the language.
+- Paused by the user until 2026-12-29. Still to do: 38 languages, the visual battery, and the defects listed in docs/audit-queue.md under
+  "Found while translating".

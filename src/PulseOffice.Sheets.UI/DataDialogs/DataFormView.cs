@@ -96,7 +96,7 @@ public sealed class DataFormView : LedgerDialogView
         };
         FindPrevious = Nav("dataForm.findPrevious", "dataForm.nav.previous", () => FindNext(-1));
         FindNextButton = Nav("dataForm.findNext", "dataForm.nav.next", () => FindNext(1));
-        Criteria = new Avalonia.Controls.Primitives.ToggleButton { Content = kit["dataForm.criteria"] };
+        Criteria = new Avalonia.Controls.Primitives.ToggleButton { Content = kit["dataForm.criteria"], VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch };
         ToolTip.SetTip(Criteria, kit["dataForm.criteria.tip"]);
         Avalonia.Automation.AutomationProperties.SetName(Criteria, kit["dataForm.criteria"]);
         Criteria.IsCheckedChanged += (_, _) => Load();
@@ -225,7 +225,7 @@ public sealed class DataFormView : LedgerDialogView
 
     private Button Nav(string tipKey, string icon, Action run)
     {
-        var button = new Button { Content = Kit.Icon(icon, 0.8), Padding = new Thickness(6, 4) }.Sized(Button.MinHeightProperty, m => m.ControlHeight);
+        var button = new Button { Content = Kit.Icon(icon, 0.8), Padding = new Thickness(6, 4), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch }.Sized(Button.MinHeightProperty, m => m.ControlHeight);
         button.Classes.Add("dialogQuiet");
         ToolTip.SetTip(button, Kit[tipKey]);
         Avalonia.Automation.AutomationProperties.SetName(button, Kit[tipKey]);

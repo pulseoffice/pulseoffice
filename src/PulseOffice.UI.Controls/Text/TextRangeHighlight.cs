@@ -48,8 +48,8 @@ public sealed class TextRangeHighlight : Control
 
         foreach (var rect in presenter.TextLayout.HitTestTextRange(range.Start, length))
         {
-            if (presenter.TranslatePoint(rect.TopLeft, this) is not { } origin) continue;
-            context.FillRectangle(HighlightBrush(), new Rect(origin, rect.Size));
+            if (presenter.TranslatePoint(rect.TopLeft, this) is not { } from || presenter.TranslatePoint(rect.BottomRight, this) is not { } to) continue;
+            context.FillRectangle(HighlightBrush(), new Rect(new Point(Math.Min(from.X, to.X), from.Y), rect.Size));
         }
     }
 

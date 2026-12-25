@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.Presentations;
 using PulseOffice.UI.Controls.Theming;
@@ -85,7 +86,7 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
     {
         _inspector.Children.Add(new TextBlock
         {
-            Text = _texts["deck.interactions"].ToUpperInvariant(),
+            Text = HeadingCase.Capitals(_texts["deck.interactions"]),
             LetterSpacing = 0.6,
         }
             .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
@@ -225,7 +226,7 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
     private Control Caption(string text) =>
         new TextBlock
         {
-            Text = text.ToUpperInvariant(),
+            Text = HeadingCase.Capitals(text),
             LetterSpacing = 0.6,
         }
             .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)

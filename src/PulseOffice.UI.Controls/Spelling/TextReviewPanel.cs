@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -15,6 +16,8 @@ namespace PulseOffice.UI.Controls.Spelling;
 
 public sealed class TextReviewPanel : UserControl
 {
+    private readonly SearchFolding _folding = new();
+
     private readonly ITextReviewSession _session;
     private readonly ITextDecorationFactory _decorations;
     private readonly ITextCatalog _texts;
@@ -330,13 +333,14 @@ public sealed class TextReviewPanel : UserControl
         void Fill()
         {
             var query = search.Text.Trim();
+            var wanted = _folding.Query(query);
             list.Items.Clear();
             shown.Clear();
             for (var index = 0; index < request.Choices.Count; index++)
             {
                 var choice = request.Choices[index];
                 if (query.Length > 0
-                    && !choice.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                    && !wanted.Finds(choice.Name)
                     && !choice.Code.Contains(query, StringComparison.OrdinalIgnoreCase)) continue;
 
                 shown.Add(index);
@@ -455,7 +459,7 @@ public sealed class TextReviewPanel : UserControl
         new TextBlock { Text = text.TrimEnd('…'), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1);
 
     private TextBlock Caption(string text) =>
-        new TextBlock { Text = text.ToUpper(System.Globalization.CultureInfo.CurrentCulture), FontWeight = FontWeight.SemiBold, LetterSpacing = 0.5 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+        new TextBlock { Text = HeadingCase.Capitals(text), FontWeight = FontWeight.SemiBold, LetterSpacing = 0.5 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private TextBlock Secondary(string text) =>

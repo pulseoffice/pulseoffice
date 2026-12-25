@@ -177,7 +177,7 @@ public sealed class ShellCommands(
                     if (ctx.Argument is int steps && steps > 1)
                     {
                         document.History.Undo(steps);
-                        status.Report(texts.Format("status.undone.many", steps));
+                        status.Report(texts.Format("status.undone.steps", steps));
                     }
                     else
                     {
@@ -209,7 +209,7 @@ public sealed class ShellCommands(
                     if (ctx.Argument is int steps && steps > 1)
                     {
                         document.History.Redo(steps);
-                        status.Report(texts.Format("status.redone.many", steps));
+                        status.Report(texts.Format("status.redone.steps", steps));
                     }
                     else
                     {

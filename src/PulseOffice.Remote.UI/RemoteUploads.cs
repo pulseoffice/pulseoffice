@@ -93,6 +93,6 @@ public sealed class RemoteUploads(
         var extension = Path.GetExtension(name);
         var stem = name[..^extension.Length];
 
-        return texts.Format("remote.conflict.copyName", stem.Length == 0 ? "document" : stem, extension);
+        return texts.FormatPlain("remote.conflict.copyName", stem.Length == 0 ? "document" : stem, extension);
     }
 }

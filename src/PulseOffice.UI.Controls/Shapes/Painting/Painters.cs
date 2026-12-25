@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia;
 using Avalonia.Media;
 using PulseOffice.Drawing.Assets;
@@ -152,7 +153,8 @@ public sealed class RasterPainter(IPixelFilterCatalog filters, PulseOffice.UI.Co
     {
         var ink = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
         context.DrawRectangle(null, new Pen(ink, 1, new DashStyle([4, 3], 0)), bounds);
-        var label = new FormattedText(System.IO.Path.GetFileName(link), System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+        var name = System.IO.Path.GetFileName(link);
+        var label = new FormattedText(name, System.Globalization.CultureInfo.CurrentCulture, ReadingDirection.Of(name),
             Typeface.Default, Math.Clamp(bounds.Height / 12, 8, 14), ink)
         {
             MaxTextWidth = Math.Max(1, bounds.Width - 8),

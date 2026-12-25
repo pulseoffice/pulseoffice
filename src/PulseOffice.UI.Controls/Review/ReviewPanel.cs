@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -19,6 +20,8 @@ namespace PulseOffice.UI.Controls.Review;
 
 public sealed class ReviewPanel : UserControl
 {
+    private readonly SearchFolding _folding = new();
+
     private readonly IReviewSource _source;
     private readonly OwnWindowRefresh _ownWindow;
     private readonly ITextDecorationFactory _decorations;
@@ -322,11 +325,11 @@ public sealed class ReviewPanel : UserControl
 
         var keep = Selected().ToHashSet(StringComparer.Ordinal);
         if (keep.Count == 0 && _source.Current is { } current) keep.Add(current);
-        var filter = _filter.Text.Trim();
+        var filter = _folding.Query(_filter.Text);
         var since = _days == 0 ? DateTimeOffset.MinValue : new DateTimeOffset(DateTime.Today.AddDays(1 - _days));
         List<ReviewItem> items = [.. all.Where(entry => (_author is null || entry.Author == _author)
             && (_days == 0 || entry.Date >= since)
-            && (filter.Length == 0 || entry.Text.Contains(filter, StringComparison.CurrentCultureIgnoreCase) || entry.Author.Contains(filter, StringComparison.CurrentCultureIgnoreCase)))];
+            && (filter.Finds(entry.Text) || filter.Finds(entry.Author)))];
         if (_list.ItemsSource is not IReadOnlyList<ReviewItem> shown || !shown.SequenceEqual(items))
         {
             _list.ItemsSource = items;

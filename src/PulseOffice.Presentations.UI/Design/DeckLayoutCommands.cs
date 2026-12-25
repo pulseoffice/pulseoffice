@@ -126,7 +126,7 @@ public sealed class DeckLayoutCommands(
     private Task DuplicateAsync(DeckTarget target, SlideLayoutTemplate layout, CancellationToken ct)
     {
         var master = target.EditedMaster();
-        if (target.Actions.Layouts.DuplicateLayout(master, layout.Id, texts.Format("deck.layouts.copyName", layouts.Title(master, layout))) is { } copy)
+        if (target.Actions.Layouts.DuplicateLayout(master, layout.Id, texts.FormatPlain("deck.layouts.copyName", layouts.Title(master, layout))) is { } copy)
             target.SelectMasterLayout(copy.Id);
         return Task.CompletedTask;
     }

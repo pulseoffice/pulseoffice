@@ -107,7 +107,7 @@ public sealed class ExternalLinksView : UserControl, IDialogContent, IDialogFoot
                     new TextBlock { Text = texts[link.Available ? "links.available" : "links.missing"], Foreground = link.Available ? Brushes.SeaGreen : Brushes.IndianRed },
                 },
             }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall),
-            new TextBlock { Text = link.Path, TextTrimming = TextTrimming.PathSegmentEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize - 1)
+            new TextBlock { Text = texts.Isolated(link.Path), TextTrimming = TextTrimming.PathSegmentEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize - 1)
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
         },
     }.Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingSmall, m.SpacingSmall / 2));

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.Sheets.Engine.Evaluation.Functions;
 using PulseOffice.Sheets.Engine.Localization;
@@ -13,6 +14,8 @@ namespace PulseOffice.Sheets.UI;
 
 public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffice.UI.Controls.IDialogFooterOwner
 {
+    private readonly SearchFolding _folding = new();
+
     private readonly IReadOnlyList<FunctionDefinition> _functions;
     private readonly ITextCatalog _texts;
 
@@ -82,6 +85,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         _categories.Classes.Add("compact");
         _categories.SelectionChanged += (_, _) => Reload();
 
+        _list.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<string?>((name, _) => FunctionRow(name ?? string.Empty), supportsRecycling: false);
         _list.Classes.Add("compact");
         _list.SelectionChanged += (_, _) => Describe();
 
@@ -156,6 +160,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
 
         _signature.FontWeight = FontWeight.SemiBold;
         _signature.Sized(TextBlock.FontSizeProperty, m => m.FontSize);
+        _signature.HoldsCode();
         _signature.FontFamily = new FontFamily("Menlo, Consolas, monospace");
 
         var signaturePlate = new Border
@@ -169,12 +174,14 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
 
         _description.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _description.Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
+        _description.ClipToBounds = false;
         _description.Sized(TextBlock.LineHeightProperty, m => m.FontSizeSmall * 1.5);
         _description.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var argumentsCaption = Caption(_texts["functions.arguments"]);
         argumentsCaption.Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, m.SpacingSmall / 2));
 
+        _preview.HoldsCode();
         _preview.FontFamily = new FontFamily("Menlo, Consolas, monospace");
         _preview.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
 
@@ -221,6 +228,13 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         return layout;
     }
 
+    private static Control FunctionRow(string name)
+    {
+        var row = new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis };
+        ToolTip.SetTip(row, name);
+        return row;
+    }
+
     private Control Column(string caption, Control content)
     {
         var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
@@ -259,7 +273,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
     private TextBlock Caption(string text) =>
         new TextBlock
         {
-            Text = text.ToUpperInvariant(),
+            Text = HeadingCase.Capitals(text),
             LetterSpacing = 0.6,
         }
             .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
@@ -268,16 +282,15 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
 
     private void Reload()
     {
-        var query = _search.Text ?? string.Empty;
+        var query = _folding.Query(_search.Text);
 
         var category = (_categories.SelectedItem as FunctionCategoryEntry)?.Category;
 
         _shown = [.. _functions
             .Where(function => category is null || function.Category == category)
-            .Where(function => query.Length == 0
-                || function.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)
-                || Shown(function).Contains(query, StringComparison.CurrentCultureIgnoreCase)
-                || (function.Description?.Contains(query, StringComparison.CurrentCultureIgnoreCase) ?? false))
+            .Where(function => query.Finds(function.Name)
+                || query.Finds(Shown(function))
+                || query.Finds(function.Description))
             .OrderBy(function => Closeness(Shown(function), query))
             .ThenBy(Shown, StringComparer.CurrentCultureIgnoreCase)];
 
@@ -287,11 +300,10 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         Describe();
     }
 
-    private static int Closeness(string name, string query) =>
-        query.Length == 0 ? 0
-        : name.Equals(query, StringComparison.CurrentCultureIgnoreCase) ? 0
-        : name.StartsWith(query, StringComparison.CurrentCultureIgnoreCase) ? 1
-        : name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ? 2
+    private static int Closeness(string name, ISearchQuery query) =>
+        query.IsEmpty || query.Is(name) ? 0
+        : query.Begins(name) ? 1
+        : query.Finds(name) ? 2
         : 3;
 
     private FunctionDefinition? Chosen =>
@@ -323,7 +335,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
 
         for (var index = 0; index < slots; index++)
         {
-            var box = new TextBox().Sized(TextBox.MinHeightProperty, m => m.ControlHeight);
+            var box = new TextBox().Sized(TextBox.MinHeightProperty, m => m.ControlHeight).HoldsCode();
             Avalonia.Automation.AutomationProperties.SetName(box, ArgumentLabel(index));
             box.TextChanged += (_, _) => UpdatePreview();
 
@@ -377,7 +389,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         return $"={Shown(function)}({string.Join(ArgumentSeparator, arguments)})";
     }
 
-    private string Language => _texts.Language.ToCode();
+    private string Language => _texts.Language.Tag;
 
     private string ArgumentSeparator => _localization.Punctuation(Language).Argument + " ";
 

@@ -484,7 +484,7 @@ public sealed class LedgerTailCommands(
 
         var existingRange = workbook.DatabaseRanges.At(Context.SheetIndex, Context.Selection.Start);
         var existing = existingRange is null ? null : workbook.ExternalData.Mappings.FirstOrDefault(mapping =>
-            string.Equals(mapping.DatabaseName, existingRange.Name, StringComparison.CurrentCultureIgnoreCase));
+            string.Equals(mapping.DatabaseName, existingRange.Name, StringComparison.OrdinalIgnoreCase));
         ExternalDataFormat[] kinds = [ExternalDataFormat.Csv, ExternalDataFormat.Html, ExternalDataFormat.Xml];
 
         var values = await dialogs.ShowAsync<Dictionary<string, object>>(
@@ -514,7 +514,7 @@ public sealed class LedgerTailCommands(
         }
 
         if (workbook.DatabaseRanges.Find(name) is { } taken && !ReferenceEquals(taken, existingRange)
-            && !workbook.ExternalData.Mappings.Any(mapping => string.Equals(mapping.DatabaseName, name, StringComparison.CurrentCultureIgnoreCase)))
+            && !workbook.ExternalData.Mappings.Any(mapping => string.Equals(mapping.DatabaseName, name, StringComparison.OrdinalIgnoreCase)))
         {
             status.Report(texts["provider.badName"], NotificationSeverity.Error);
             return;
@@ -542,7 +542,7 @@ public sealed class LedgerTailCommands(
         var sheet = workbook.Sheets[sheetIndex];
         if (!TryWrite(sheet, () => writer.Write(sheet, destination, data.Rows, previous?.SheetIndex == sheetIndex ? previous.Range : null), out var area)) return false;
 
-        if (previous is not null && !string.Equals(previous.Name, mapping.DatabaseName, StringComparison.CurrentCultureIgnoreCase))
+        if (previous is not null && !string.Equals(previous.Name, mapping.DatabaseName, StringComparison.OrdinalIgnoreCase))
             workbook.DatabaseRanges.Remove(previous.Name);
         workbook.DatabaseRanges.Define((workbook.DatabaseRanges.Find(mapping.DatabaseName) ?? new DatabaseRange
         {

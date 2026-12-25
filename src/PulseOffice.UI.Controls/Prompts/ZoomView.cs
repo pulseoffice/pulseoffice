@@ -167,7 +167,7 @@ public sealed class ZoomView : UserControl, IDialogContent, IDialogFooterOwner
     };
 }
 
-public sealed class ZoomGlyph : Control
+public sealed class ZoomGlyph : PulseOffice.UI.Controls.Theming.PictureSurface
 {
     private const double PageAtHundred = 0.62;
 

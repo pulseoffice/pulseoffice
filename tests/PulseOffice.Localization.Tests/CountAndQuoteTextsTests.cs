@@ -40,11 +40,11 @@ public sealed class CountAndQuoteTextsTests
     }
 
     [Theory]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("it")]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void Quoted_names_use_the_quotes_of_the_language(UiLanguage language)
     {
         var catalog = new TextCatalog(language);

@@ -27,7 +27,7 @@ public sealed class SparklineBoundField : UserControl
         {
             Text = manual?.ToString(CultureInfo.CurrentCulture) ?? string.Empty,
             IsVisible = bound == SparklineAxisBound.Custom,
-        }.Sized(TextBox.WidthProperty, m => m.Scaled(90));
+        }.Sized(TextBox.WidthProperty, m => m.Scaled(90)).HoldsCode();
         AutomationProperties.SetName(_value, texts["sparkline.bound.value"]);
         _mode.SelectionChanged += (_, _) =>
         {

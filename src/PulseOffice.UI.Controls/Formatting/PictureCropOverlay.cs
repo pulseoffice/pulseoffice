@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Formatting;
@@ -16,7 +17,7 @@ public enum CropEdges
     Bottom = 8,
 }
 
-public sealed class PictureCropOverlay : Control
+public sealed class PictureCropOverlay : PictureSurface
 {
     private const double HandleSize = 9;
     private const double MinimumFraction = 0.02;

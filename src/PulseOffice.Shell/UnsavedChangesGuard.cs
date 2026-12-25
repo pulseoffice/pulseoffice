@@ -184,7 +184,7 @@ public sealed class UnsavedChangesGuard(
         var view = new ChoicePromptView(
             others.Count switch
             {
-                0 => texts.Format("close.unsaved.one", document.Title),
+                0 => texts.Format("close.unsaved.single", document.Title),
                 1 => texts.Format("close.unsaved.oneOfTwo", document.Title),
                 _ => texts.Format("close.unsaved.oneOfMany", document.Title, others.Count),
             },

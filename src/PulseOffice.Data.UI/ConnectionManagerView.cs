@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Panels;
@@ -48,9 +49,9 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
     {
         var kind = _provider.SelectedIndex >= 0 && _provider.SelectedIndex < _kinds.Count ? _kinds[_provider.SelectedIndex] : DatabaseProviderKind.PostgreSql;
         var example = string.Format(System.Globalization.CultureInfo.InvariantCulture, _examples[kind], _texts["data.connections.string.database"]);
-        return string.Format(System.Globalization.CultureInfo.CurrentCulture, _texts["data.connections.string.hint"], example);
+        return _texts.Format("data.connections.string.hint", example);
     }
-    private readonly TextBox _connectionString = new();
+    private readonly TextBox _connectionString = new TextBox().HoldsCode();
     private readonly TextBox _user = new();
     private readonly TextBox _password = new() { PasswordChar = '•' };
     private readonly IDatabaseProviderTraits _traits;
@@ -143,7 +144,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
 
         var caption = new TextBlock
         {
-            Text = _texts["data.connections.list"].ToUpperInvariant(),
+            Text = HeadingCase.Capitals(_texts["data.connections.list"]),
             LetterSpacing = 0.6,
         }
             .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
@@ -372,7 +373,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         _removing = connection?.Id;
         _removal.IsVisible = connection is not null;
         if (connection is not null)
-            _removalQuestion.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, _texts["data.connections.remove.confirm"], connection.DisplayName);
+            _removalQuestion.Text = _texts.Format("data.connections.remove.confirm", connection.DisplayName);
     }
 
     private async Task RemoveAsync()
@@ -405,7 +406,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         _outcome.Text = test.Reachable
             ? _texts["data.connections.ok"]
             : test.Failure is { Length: > 0 } failure
-                ? string.Format(System.Globalization.CultureInfo.CurrentCulture, _texts["data.connections.failedBecause"], failure)
+                ? _texts.Format("data.connections.failedBecause", failure)
                 : _texts["data.connections.failed"];
     }
 
@@ -439,7 +440,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         }
         catch (Exception failure) when (failure is not OutOfMemoryException and not OperationCanceledException)
         {
-            _outcome.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, _texts["data.connections.error"], failure.Message);
+            _outcome.Text = _texts.Format("data.connections.error", failure.Message);
         }
     }
 }

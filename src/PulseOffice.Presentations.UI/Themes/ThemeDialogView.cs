@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.Presentations;
 using PulseOffice.UI.Controls;
@@ -215,7 +216,7 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
 
     private TextBlock Caption(string text) => new TextBlock
     {
-        Text = text.ToUpperInvariant(),
+        Text = HeadingCase.Capitals(text),
         LetterSpacing = 0.6,
     }
         .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)

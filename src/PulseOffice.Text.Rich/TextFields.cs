@@ -55,7 +55,7 @@ public sealed class FieldClockFormatter : IFieldClockFormatter
                 while (i + run < pattern.Length && pattern[i + run] == c) run++;
                 var value = c == 'Q'
                     ? "Q" + ((moment.Month - 1) / 3 + 1).ToString(culture)
-                    : culture.Calendar.GetWeekOfYear(moment, culture.DateTimeFormat.CalendarWeekRule, culture.DateTimeFormat.FirstDayOfWeek).ToString(run >= 2 ? "00" : "0", culture);
+                    : culture.DateTimeFormat.Calendar.GetWeekOfYear(moment, culture.DateTimeFormat.CalendarWeekRule, culture.DateTimeFormat.FirstDayOfWeek).ToString(run >= 2 ? "00" : "0", culture);
                 builder.Append('\'').Append(value).Append('\'');
                 i += run;
                 continue;

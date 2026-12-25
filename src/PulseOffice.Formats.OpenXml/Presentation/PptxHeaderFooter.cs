@@ -5,42 +5,42 @@ using P = DocumentFormat.OpenXml.Presentation;
 
 namespace PulseOffice.Formats.OpenXml;
 
-internal sealed class PptxHeaderFooter(IHeaderFooterDateFormats formats, PulseOffice.Text.Rich.ITextCultures cultures)
+internal sealed class PptxHeaderFooter(IHeaderFooterDateFormats formats, PulseOffice.Text.Rich.ITextCultures cultures, ISlideChromePlaces places, OoxmlWriteUnits units)
 {
     public PptxHeaderFooter()
-        : this(new HeaderFooterDateFormats(), new PulseOffice.Text.Rich.TextCultures())
+        : this(new HeaderFooterDateFormats(), new PulseOffice.Text.Rich.TextCultures(), new SlideChromePlaces(), new OoxmlWriteUnits(new SchemeRoles()))
     {
     }
 
     private readonly IHeaderFooterDateFormats _formats = formats;
 
-    public IEnumerable<P.Shape> Shapes(HeaderFooterSettings settings, Slide slide, int number, SlideSize size, uint firstId, string? language = null, MasterElements? elements = null, SlideLayoutTemplate? layout = null)
+    public IEnumerable<P.Shape> Shapes(HeaderFooterSettings settings, Slide slide, int number, SlideSize size, uint firstId, SlideMaster master, string? language = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        var shown = elements ?? MasterElements.All;
+        ArgumentNullException.ThrowIfNull(master);
+        var shown = master.Elements;
+        var layout = master.Template(slide);
         if (!settings.Any || !slide.ShowMasterObjects) yield break;
         if (slide.Layout == SlideLayout.TitleSlide && !settings.ShowOnTitleSlide) yield break;
 
-        var width = size.Width.Value * PulseOffice.Foundation.Units.Emu.PerTwip;
-        var height = size.Height.Value * PulseOffice.Foundation.Units.Emu.PerTwip;
         var id = firstId;
 
         if (settings.ShowDate && shown.Date)
-            yield return Shape(id++, "Date Placeholder", P.PlaceholderValues.DateAndTime, Index(layout, "dt", 10), width, height, 0.04, settings.DateIsFixed
+            yield return Shape(id++, "Date Placeholder", P.PlaceholderValues.DateAndTime, Index(layout, "dt", 10), places.Of(master, layout, ChromeKind.Date, size), settings.DateIsFixed
                 ? Run(settings.FixedDate)
                 : Field(_formats.For(settings.DateFormat).PptxType,
                     _formats.Render(settings.DateFormat, DateTime.Now, cultures.For(language))));
 
         if (settings.ShowFooter && shown.Footer)
-            yield return Shape(id++, "Footer Placeholder", P.PlaceholderValues.Footer, Index(layout, "ftr", 11), width, height, 0.36, Run(settings.FooterText));
+            yield return Shape(id++, "Footer Placeholder", P.PlaceholderValues.Footer, Index(layout, "ftr", 11), places.Of(master, layout, ChromeKind.Footer, size), Run(settings.FooterText));
 
         if (settings.ShowSlideNumber && shown.SlideNumber)
-            yield return Shape(id, "Slide Number Placeholder", P.PlaceholderValues.SlideNumber, Index(layout, "sldNum", 12), width, height, 0.72,
+            yield return Shape(id, "Slide Number Placeholder", P.PlaceholderValues.SlideNumber, Index(layout, "sldNum", 12), places.Of(master, layout, ChromeKind.Number, size),
                 Field("slidenum", number.ToString(System.Globalization.CultureInfo.InvariantCulture)));
     }
 
-    private uint Index(SlideLayoutTemplate? layout, string kind, uint standard) =>
-        layout?.Placeholders.Select(placeholder => placeholder.Slot).FirstOrDefault(slot => slot?.Kind == kind)?.Index ?? standard;
+    private uint Index(SlideLayoutTemplate layout, string kind, uint standard) =>
+        layout.Placeholders.Select(placeholder => placeholder.Slot).FirstOrDefault(slot => slot?.Kind == kind)?.Index ?? standard;
 
     public HeaderFooterSettings? Read(IEnumerable<SlidePart> slides)
     {
@@ -87,22 +87,21 @@ internal sealed class PptxHeaderFooter(IHeaderFooterDateFormats formats, PulseOf
             .Select(shape => shape.NonVisualShapeProperties?.ApplicationNonVisualDrawingProperties?.GetFirstChild<P.PlaceholderShape>()?.Type?.Value)
             .Any(type => type == P.PlaceholderValues.DateAndTime || type == P.PlaceholderValues.Footer || type == P.PlaceholderValues.SlideNumber);
 
-    private P.Shape Shape(uint id, string name, P.PlaceholderValues type, uint index, long width, long height, double left, D.Paragraph paragraph) =>
+    private P.Shape Shape(uint id, string name, P.PlaceholderValues type, uint index, PlaceholderTemplate place, D.Paragraph paragraph) =>
         new(new P.NonVisualShapeProperties(
                 new P.NonVisualDrawingProperties { Id = id, Name = name },
                 new P.NonVisualShapeDrawingProperties(new D.ShapeLocks { NoGrouping = true }),
                 new P.ApplicationNonVisualDrawingProperties(new P.PlaceholderShape { Type = type, Size = P.PlaceholderSizeValues.Quarter, Index = index })),
-            new P.ShapeProperties(new D.Transform2D(
-                new D.Offset { X = (long)(left * width), Y = (long)(height * 0.925) },
-                new D.Extents { Cx = (long)(width * 0.24), Cy = (long)(height * 0.053) })),
-            new P.TextBody(new D.BodyProperties(), new D.ListStyle(), Aligned(paragraph, type)));
+            new P.ShapeProperties(units.Transform(place.Bounds)),
+            new P.TextBody(new D.BodyProperties(), new D.ListStyle(), Aligned(paragraph, place.Seed)));
 
-    private D.Paragraph Aligned(D.Paragraph paragraph, P.PlaceholderValues type)
+    private readonly PulseOffice.Text.Rich.Bidi.AlignMirroring _aligns = new();
+
+    private D.Paragraph Aligned(D.Paragraph paragraph, PulseOffice.Text.Rich.TextParagraph seed)
     {
-        var align = type == P.PlaceholderValues.SlideNumber ? D.TextAlignmentTypeValues.Right
-            : type == P.PlaceholderValues.Footer ? D.TextAlignmentTypeValues.Center
-            : D.TextAlignmentTypeValues.Left;
-        paragraph.PrependChild(new D.ParagraphProperties { Alignment = align });
+        var properties = new D.ParagraphProperties { Alignment = units.Align(_aligns.Physical(seed.Align, seed.Direction)) };
+        if (seed.Direction is { } direction) properties.RightToLeft = direction == PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft;
+        paragraph.PrependChild(properties);
         return paragraph;
     }
 

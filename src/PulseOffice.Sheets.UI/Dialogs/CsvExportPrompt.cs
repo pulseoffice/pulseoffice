@@ -81,7 +81,7 @@ public sealed class CsvExportPrompt(IDialogService dialogs, ITextCatalog texts, 
                 OtherSeparators = string.Empty,
                 AlwaysQuote = Index(answers, "quoting", 2) == 1,
             },
-            Culture = CultureInfo.GetCultureInfo(languages[Index(answers, "language", languages.Count)].Culture),
+            Culture = new PlainCultures().Of(CultureInfo.GetCultureInfo(languages[Index(answers, "language", languages.Count)].Culture)),
             Encoding = codePages.Get(encodings[Index(answers, "encoding", encodings.Count)].CodePage),
             GuardFormulas = answers.GetValueOrDefault("guard") is true,
         };

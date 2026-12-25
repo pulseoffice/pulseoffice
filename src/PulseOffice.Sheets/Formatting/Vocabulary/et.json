@@ -1,0 +1,13 @@
+{
+  "general": "Üldine",
+  "colors": {
+    "BLACK": "MUST",
+    "BLUE": "SININE",
+    "CYAN": "TSÜAAN",
+    "GREEN": "ROHELINE",
+    "MAGENTA": "MAGENTA",
+    "RED": "PUNANE",
+    "WHITE": "VALGE",
+    "YELLOW": "KOLLANE"
+  }
+}

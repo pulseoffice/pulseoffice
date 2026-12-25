@@ -1,0 +1,13 @@
+{
+  "general": "Općenito",
+  "colors": {
+    "BLACK": "CRNA",
+    "BLUE": "PLAVA",
+    "CYAN": "CIJAN",
+    "GREEN": "ZELENA",
+    "MAGENTA": "MAGENTA",
+    "RED": "CRVENA",
+    "WHITE": "BIJELA",
+    "YELLOW": "ŽUTA"
+  }
+}

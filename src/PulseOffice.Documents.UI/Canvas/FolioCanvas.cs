@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using PulseOffice.Foundation.Zoom;
 using System.Globalization;
 using Avalonia;
@@ -11,10 +12,11 @@ using PulseOffice.Documents.Layout.Tree;
 using PulseOffice.Documents.UI.Editing;
 using PulseOffice.Documents.UI.Rendering;
 using PulseOffice.UI.Controls.Text.Rich;
+using PulseOffice.UI.Controls.Theming;
 
 namespace PulseOffice.Documents.UI.Canvas;
 
-public sealed class FolioCanvas : Control
+public sealed class FolioCanvas : PictureSurface
 {
     public static readonly StyledProperty<IBrush?> DeskProperty = AvaloniaProperty.Register<FolioCanvas, IBrush?>(nameof(Desk));
 
@@ -231,7 +233,7 @@ public sealed class FolioCanvas : Control
         var last = _arrangement.Pages[^1];
         var band = new Rect(last.X, last.Y + last.Height + 16, last.Width, PendingBand - 32);
         context.DrawRectangle(PaletteBrush(PulseOffice.UI.Theming.Palette.Keys.SurfaceRaised), new Pen(Accent ?? PaletteBrush(PulseOffice.UI.Theming.Palette.Keys.Border), 1, new DashStyle([4, 3], 0)), new RoundedRect(band, 6), _shadow);
-        var text = new FormattedText(caption, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, 14, PaletteBrush(PulseOffice.UI.Theming.Palette.Keys.TextSecondary))
+        var text = new FormattedText(caption, CultureInfo.CurrentUICulture, ReadingDirection.Of(caption), Typeface.Default, 14, PaletteBrush(PulseOffice.UI.Theming.Palette.Keys.TextSecondary))
         {
             MaxTextWidth = Math.Max(1, band.Width - 24),
             TextAlignment = TextAlignment.Center,

@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using System.Reflection;
-using System.Resources;
-using System.Text.Json;
+using System.Globalization;
+using PulseOffice.Foundation.Languages;
+using PulseOffice.Localization.Languages;
 
 namespace PulseOffice.Localization;
 
@@ -12,6 +12,12 @@ public interface ITextCatalog
     string this[string key] { get; }
 
     string Format(string key, params object?[] arguments);
+
+    string FormatPlain(string key, params object?[] arguments) => Format(key, arguments);
+
+    string Isolated(string text) => text;
+
+    bool IsRightToLeft => false;
 
     bool Contains(string key);
 
@@ -24,41 +30,46 @@ public interface ITextCatalog
     event EventHandler? LanguageChanged;
 }
 
-public interface ITextCatalogSource
-{
-    IReadOnlyDictionary<string, string> Read(UiLanguage language);
-}
-
 public sealed class TextCatalog : ITextCatalog
 {
-    private readonly ITextCatalogSource _source;
-    private readonly ConcurrentDictionary<UiLanguage, IReadOnlyDictionary<string, string>> _loaded = new();
-    private IReadOnlyDictionary<string, string> _current = new Dictionary<string, string>();
-    private IReadOnlyDictionary<string, string> _fallback = new Dictionary<string, string>();
+    private const string FirstStrongIsolate = "\u2068";
+    private const string PopIsolate = "\u2069";
+    private const string LeftToRightMark = "\u200E";
+    private const string RightToLeftMark = "\u200F";
 
-    public TextCatalog(UiLanguage language = UiLanguage.System) : this(new EmbeddedTextCatalogSource(), language)
+    private readonly ITextCatalogSource _source;
+    private readonly IInterfaceLanguages _languages;
+    private readonly IPluralKeys _pluralKeys;
+    private readonly ConcurrentDictionary<UiLanguage, Catalog> _loaded = new();
+    private Catalog _current;
+
+    public TextCatalog(UiLanguage language = default) : this(new EmbeddedTextCatalogSource(), language)
     {
     }
 
-    public TextCatalog(ITextCatalogSource source, UiLanguage language)
+    public TextCatalog(ITextCatalogSource source, UiLanguage language) : this(source, new InterfaceLanguages(LanguageTable.Shared, source), new PluralKeys(), language)
+    {
+    }
+
+    public TextCatalog(ITextCatalogSource source, IInterfaceLanguages languages, IPluralKeys pluralKeys, UiLanguage language)
     {
         _source = source ?? throw new ArgumentNullException(nameof(source));
-        Use(language);
+        _languages = languages ?? throw new ArgumentNullException(nameof(languages));
+        _pluralKeys = pluralKeys ?? throw new ArgumentNullException(nameof(pluralKeys));
+        _current = Load(language);
     }
 
-    public UiLanguage Language { get; private set; } = UiLanguage.English;
+    private sealed record Catalog(UiLanguage Language, IReadOnlyDictionary<string, string> Texts, IPluralRule Plural, bool IsRightToLeft);
+
+    public UiLanguage Language => _current.Language;
+
+    public bool IsRightToLeft => _current.IsRightToLeft;
 
     public event EventHandler? LanguageChanged;
 
     public void Use(UiLanguage language)
     {
-        var resolved = language.Resolve();
-
-        Language = resolved;
-        _current = Load(resolved);
-
-        _fallback = resolved == UiLanguage.English ? _current : Load(UiLanguage.English);
-
+        _current = Load(language);
         LanguageChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -67,59 +78,74 @@ public sealed class TextCatalog : ITextCatalog
         get
         {
             ArgumentException.ThrowIfNullOrEmpty(key);
-
-            if (_current.TryGetValue(key, out var text)) return text;
-            if (_fallback.TryGetValue(key, out var english)) return english;
-
-            return $"⟦{key}⟧";
+            return Holding(key)?.Texts[key] ?? $"⟦{key}⟧";
         }
     }
 
-    public string Format(string key, params object?[] arguments) =>
-        string.Format(System.Globalization.CultureInfo.CurrentCulture, this[CountedKey(key, arguments)], arguments);
-
-    private string CountedKey(string key, object?[] arguments)
+    public string Format(string key, params object?[] arguments)
     {
-        var catalog = _current.ContainsKey(key) || !_fallback.ContainsKey(key) ? _current : _fallback;
+        ArgumentNullException.ThrowIfNull(arguments);
+        return FormatPlain(key, _current.IsRightToLeft ? [.. arguments.Select(argument => argument is string text ? Isolated(text) : argument)] : arguments);
+    }
+
+    public string Isolated(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        if (!_current.IsRightToLeft || text.Length == 0) return text;
+        var edge = FirstStrongLetter.IsRightToLeft(text) ? RightToLeftMark : LeftToRightMark;
+        return FirstStrongIsolate + edge + text + edge + PopIsolate;
+    }
+
+    public string FormatPlain(string key, params object?[] arguments)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(key);
+        ArgumentNullException.ThrowIfNull(arguments);
+        var text = Holding(key) is { } catalog ? Counted(catalog, key, arguments) : this[key];
+        return string.Format(CultureInfo.CurrentCulture, text, arguments);
+    }
+
+    private string Counted(Catalog catalog, string key, object?[] arguments)
+    {
         for (var index = 0; index < arguments.Length; index++)
         {
-            var singular = key + ".one" + (index == 0 ? string.Empty : index.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            if (IsOne(arguments[index]) && catalog.ContainsKey(singular)) return singular;
+            var form = catalog.Plural.FormOf(arguments[index]);
+            if (form == PluralForm.Other) continue;
+            if (catalog.Texts.TryGetValue(_pluralKeys.KeyOf(key, form, index), out var text) && Says(text, form, arguments[index], index)) return text;
         }
-        return key;
+        return catalog.Texts[key];
     }
 
-    private static bool IsOne(object? count) => count is 1 or 1L or (short)1 or (byte)1 or 1U or 1UL;
+    private static bool Says(string text, PluralForm form, object? count, int index) =>
+        text.Contains("{" + index.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal) || Convert.ToDecimal(count, CultureInfo.InvariantCulture) == Named(form);
 
-    public bool Contains(string key) =>
-        _current.ContainsKey(key) || _fallback.ContainsKey(key);
+    private static decimal? Named(PluralForm form) => form switch
+    {
+        PluralForm.Zero => 0,
+        PluralForm.One => 1,
+        PluralForm.Two => 2,
+        _ => null,
+    };
+
+    public bool Contains(string key) => Holding(key) is not null;
 
     public string In(UiLanguage language, string key)
     {
         ArgumentException.ThrowIfNullOrEmpty(key);
-        return Load(language.Resolve()).TryGetValue(key, out var text) ? text : this[key];
+        return Load(language).Texts.TryGetValue(key, out var text) ? text : this[key];
     }
 
-    public IReadOnlyCollection<string> KeysIn(UiLanguage language) => Load(language).Keys.ToList();
+    public IReadOnlyCollection<string> KeysIn(UiLanguage language) => Load(language).Texts.Keys.ToList();
 
-    private IReadOnlyDictionary<string, string> Load(UiLanguage language) =>
-        _loaded.GetOrAdd(language, _source.Read);
-}
-
-public sealed class EmbeddedTextCatalogSource : ITextCatalogSource
-{
-    public IReadOnlyDictionary<string, string> Read(UiLanguage language)
+    private Catalog? Holding(string key)
     {
-        var assembly = typeof(TextCatalog).Assembly;
-        var name = $"PulseOffice.Localization.Resources.{language.ToCode()}.json";
+        if (_current.Texts.ContainsKey(key)) return _current;
+        var english = _current.Language == UiLanguage.English ? _current : Load(UiLanguage.English);
+        return english.Texts.ContainsKey(key) ? english : null;
+    }
 
-        using var stream = assembly.GetManifestResourceStream(name)
-            ?? throw new MissingManifestResourceException(
-                $"Missing text catalog for language '{language.ToCode()}'.");
-
-        var parsed = JsonSerializer.Deserialize<Dictionary<string, string>>(stream)
-            ?? throw new InvalidDataException($"Unreadable text catalog: {name}.");
-
-        return parsed;
+    private Catalog Load(UiLanguage language)
+    {
+        var definition = _languages.Definition(language);
+        return _loaded.GetOrAdd(UiLanguage.Of(definition.Tag), chosen => new Catalog(chosen, _source.Read(chosen), definition.Plural, definition.IsRightToLeft));
     }
 }

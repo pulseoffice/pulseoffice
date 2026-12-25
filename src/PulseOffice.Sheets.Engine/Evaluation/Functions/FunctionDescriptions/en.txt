@@ -1,0 +1,538 @@
+ABS|Returns the absolute value of a number.
+ACCRINT|Returns the accrued interest of a security that pays periodic interest.
+ACCRINTM|Returns the accrued interest of a security that pays interest at maturity.
+ACOS|Returns the arccosine of a number, in radians.
+ACOSH|Returns the inverse hyperbolic cosine of a number.
+ACOT|Returns the arccotangent of a number, in radians.
+ACOTH|Returns the inverse hyperbolic cotangent of a number.
+ADDRESS|Returns a cell reference as text from row and column numbers.
+AGGREGATE|Applies an aggregate function to a range, optionally ignoring hidden rows and errors.
+AMORDEGRC|Returns the depreciation of an asset for each period, with a depreciation coefficient.
+AMORLINC|Returns the linear depreciation of an asset for each period.
+AND|Returns TRUE if all arguments are true.
+ARABIC|Converts a Roman numeral to a number.
+AREAS|Returns the number of areas in a reference.
+ARRAYTOTEXT|Returns the values of an array as text.
+ASC|Converts full-width characters to half-width characters.
+ASIN|Returns the arcsine of a number, in radians.
+ASINH|Returns the inverse hyperbolic sine of a number.
+ATAN|Returns the arctangent of a number, in radians.
+ATAN2|Returns the arctangent of x and y coordinates, in radians.
+ATANH|Returns the inverse hyperbolic tangent of a number.
+AVEDEV|Returns the average of the absolute deviations from the mean.
+AVERAGE|Returns the arithmetic mean of the arguments.
+AVERAGEA|Returns the average of values, counting text as 0 and TRUE as 1.
+AVERAGEIF|Returns the mean of the cells that meet a condition.
+AVERAGEIFS|Returns the average of the cells that meet several criteria.
+B|Returns the probability of a binomial trial.
+BAHTTEXT|Converts a number to Thai text with the baht currency.
+BASE|Converts a number to text in another base.
+BESSELI|Returns the modified Bessel function In(x).
+BESSELJ|Returns the Bessel function Jn(x).
+BESSELK|Returns the modified Bessel function Kn(x).
+BESSELY|Returns the Bessel function Yn(x).
+BETA.DIST|Returns the beta distribution.
+BETA.INV|Returns the inverse of the cumulative beta distribution.
+BETADIST|Returns the cumulative beta distribution.
+BETAINV|Returns the inverse of the cumulative beta distribution.
+BIN2DEC|Converts a binary number to decimal.
+BIN2HEX|Converts a binary number to hexadecimal.
+BIN2OCT|Converts a binary number to octal.
+BINOM.DIST|Returns the binomial distribution probability.
+BINOM.INV|Returns the smallest value whose cumulative binomial distribution reaches a criterion.
+BINOMDIST|Returns the binomial distribution probability.
+BITAND|Returns the bitwise AND of two numbers.
+BITLSHIFT|Shifts a number left by a number of bits.
+BITOR|Returns the bitwise OR of two numbers.
+BITRSHIFT|Shifts a number right by a number of bits.
+BITXOR|Returns the bitwise exclusive OR of two numbers.
+BYCOL|Applies a LAMBDA to each column and returns an array of the results.
+BYROW|Applies a LAMBDA to each row and returns an array of the results.
+CEILING|Rounds a number up to the nearest multiple of significance.
+CEILING.MATH|Rounds a number up to the nearest integer or multiple.
+CEILING.PRECISE|Rounds a number up to the nearest multiple, regardless of sign.
+CEILING.XCL|Rounds a number away from zero to the nearest multiple, as in Excel.
+CELL|Returns information about the formatting, location or contents of a cell.
+CHAR|Returns the character for a code number.
+CHIDIST|Returns the right-tailed chi-squared probability.
+CHIINV|Returns the inverse of the right-tailed chi-squared probability.
+CHISQ.DIST|Returns the chi-squared distribution.
+CHISQ.DIST.RT|Returns the right-tailed chi-squared probability.
+CHISQ.INV|Returns the inverse of the left-tailed chi-squared probability.
+CHISQ.INV.RT|Returns the inverse of the right-tailed chi-squared probability.
+CHISQ.TEST|Returns the chi-squared test for independence.
+CHISQDIST|Returns the chi-squared distribution.
+CHISQINV|Returns the inverse of the chi-squared distribution.
+CHITEST|Returns the chi-squared test for independence.
+CHOOSE|Returns a value from a list by its index.
+CHOOSECOLS|Returns the chosen columns of an array.
+CHOOSEROWS|Returns the chosen rows of an array.
+CLEAN|Removes non-printable characters from text.
+CODE|Returns the code number of the first character of text.
+COLOR|Returns a numeric colour value from red, green, blue and alpha.
+COLUMN|Returns the column number of a reference.
+COLUMNS|Returns the number of columns in a reference or array.
+COMBIN|Returns the number of combinations without repetition.
+COMBINA|Returns the number of combinations with repetition.
+COMPLEX|Builds a complex number from real and imaginary parts.
+CONCAT|Joins several texts into one.
+CONCATENATE|Joins several texts into one.
+CONFIDENCE|Returns the confidence interval of a population mean (normal distribution).
+CONFIDENCE.NORM|Returns the confidence interval of a population mean (normal distribution).
+CONFIDENCE.T|Returns the confidence interval of a population mean (Student's t).
+CONVERT|Converts a value from one unit of measure to another.
+CONVERT_OOO|Converts a value between European currencies using a table.
+CORREL|Returns the correlation coefficient of two data sets.
+COS|Returns the cosine of an angle in radians.
+COSH|Returns the hyperbolic cosine of a number.
+COT|Returns the cotangent of an angle in radians.
+COTH|Returns the hyperbolic cotangent of a number.
+COUNT|Counts the cells that contain numbers.
+COUNTA|Counts the cells that are not empty.
+COUNTBLANK|Counts the empty cells in a range.
+COUNTIF|Counts the cells that meet a condition.
+COUNTIFS|Counts the cells that meet several conditions.
+COUPDAYBS|Returns the days from the start of the coupon period to settlement.
+COUPDAYS|Returns the days in the coupon period that contains settlement.
+COUPDAYSNC|Returns the days from settlement to the next coupon date.
+COUPNCD|Returns the next coupon date after settlement.
+COUPNUM|Returns the number of coupons between settlement and maturity.
+COUPPCD|Returns the previous coupon date before settlement.
+COVAR|Returns the population covariance.
+COVARIANCE.P|Returns the population covariance.
+COVARIANCE.S|Returns the sample covariance.
+CRITBINOM|Returns the smallest value whose cumulative binomial distribution reaches a criterion.
+CSC|Returns the cosecant of an angle in radians.
+CSCH|Returns the hyperbolic cosecant of a number.
+CUMIPMT|Returns the cumulative interest paid between two periods.
+CUMPRINC|Returns the cumulative principal paid between two periods.
+CURRENT|Returns the current value of the formula being evaluated.
+DATE|Returns the date for a year, month and day.
+DATEDIF|Returns the difference between two dates in days, months or years.
+DATEVALUE|Converts a date written as text to a serial number.
+DAVERAGE|Returns the average of database entries that meet criteria.
+DAY|Returns the day of the month of a date.
+DAYS|Returns the number of days between two dates.
+DAYS360|Returns the days between two dates on a 360-day year.
+DAYSINMONTH|Returns the number of days in the month of a date.
+DAYSINYEAR|Returns the number of days in the year of a date.
+DB|Returns depreciation by the fixed-declining balance method.
+DCOUNT|Counts the database cells with numbers that meet criteria.
+DCOUNTA|Counts the non-empty database cells that meet criteria.
+DDB|Returns depreciation by the double-declining balance method.
+DDE|Returns the result of a dynamic data exchange link.
+DEC2BIN|Converts a decimal number to binary.
+DEC2HEX|Converts a decimal number to hexadecimal.
+DEC2OCT|Converts a decimal number to octal.
+DECIMAL|Converts text in a given base to a decimal number.
+DEGREES|Converts radians to degrees.
+DELTA|Tests whether two numbers are equal.
+DEVSQ|Returns the sum of squared deviations from the mean.
+DGET|Returns the single database entry that meets criteria.
+DISC|Returns the discount rate of a security.
+DMAX|Returns the largest database entry that meets criteria.
+DMIN|Returns the smallest database entry that meets criteria.
+DOLLAR|Converts a number to text in currency format.
+DOLLARDE|Converts a fractional price to a decimal price.
+DOLLARFR|Converts a decimal price to a fractional price.
+DPRODUCT|Multiplies the database entries that meet criteria.
+DROP|Removes rows or columns from the start or end of an array.
+DSTDEV|Estimates the standard deviation of database entries that meet criteria.
+DSTDEVP|Returns the population standard deviation of database entries that meet criteria.
+DSUM|Adds the database entries that meet criteria.
+DURATION|Returns the Macaulay duration of a security.
+DVAR|Estimates the variance of database entries that meet criteria.
+DVARP|Returns the population variance of database entries that meet criteria.
+EASTERSUNDAY|Returns the date of Easter Sunday in a year.
+EDATE|Returns the date a number of months before or after a date.
+EFFECT|Returns the effective annual interest rate.
+ENCODEURL|Encodes text for use in a URL.
+EOMONTH|Returns the last day of the month a number of months away.
+ERF|Returns the error function.
+ERF.PRECISE|Returns the error function.
+ERFC|Returns the complementary error function.
+ERFC.PRECISE|Returns the complementary error function.
+ERROR.TYPE|Returns a number for the type of an error value.
+ERRORTYPE|Returns a number for the type of an error value.
+EUROCONVERT|Converts between euro member currencies.
+EVEN|Rounds a number up to the nearest even integer.
+EXACT|Checks whether two texts are exactly the same.
+EXP|Returns e raised to a power.
+EXPAND|Expands an array to the given rows and columns.
+EXPON.DIST|Returns the exponential distribution.
+EXPONDIST|Returns the exponential distribution.
+F.DIST|Returns the F probability distribution.
+F.DIST.RT|Returns the right-tailed F probability distribution.
+F.INV|Returns the inverse of the F probability distribution.
+F.INV.RT|Returns the inverse of the right-tailed F distribution.
+F.TEST|Returns the result of an F-test.
+FACT|Returns the factorial of a number.
+FACTDOUBLE|Returns the double factorial of a number.
+FALSE|Returns the logical value FALSE.
+FDIST|Returns the right-tailed F probability distribution.
+FILTER|Returns the rows of an array that meet a condition.
+FILTERXML|Returns values from XML text selected by an XPath expression.
+FIND|Returns the position of text within text, case-sensitive.
+FINDB|Returns the position of text within text, counted in bytes.
+FINV|Returns the inverse of the right-tailed F distribution.
+FISHER|Returns the Fisher transformation.
+FISHERINV|Returns the inverse of the Fisher transformation.
+FIXED|Formats a number as text with fixed decimals.
+FLOOR|Rounds a number down to the nearest multiple of significance.
+FLOOR.MATH|Rounds a number down to the nearest integer or multiple.
+FLOOR.PRECISE|Rounds a number down to the nearest multiple, regardless of sign.
+FLOOR.XCL|Rounds a number toward zero to the nearest multiple, as in Excel.
+FORECAST|Predicts a value by linear regression.
+FORECAST.ETS.ADD|Predicts a value by additive exponential smoothing.
+FORECAST.ETS.MULT|Predicts a value by multiplicative exponential smoothing.
+FORECAST.ETS.PI.ADD|Returns the prediction interval of an additive exponential smoothing forecast.
+FORECAST.ETS.PI.MULT|Returns the prediction interval of a multiplicative exponential smoothing forecast.
+FORECAST.ETS.SEASONALITY|Returns the length of the seasonal pattern found in a time series.
+FORECAST.ETS.STAT.ADD|Returns a statistic of an additive exponential smoothing forecast.
+FORECAST.ETS.STAT.MULT|Returns a statistic of a multiplicative exponential smoothing forecast.
+FORECAST.LINEAR|Predicts a value by linear regression.
+FORMULA|Returns the formula of a cell as text.
+FOURIER|Returns the discrete Fourier transform of an array.
+FREQUENCY|Returns how many values fall within each interval.
+FTEST|Returns the result of an F-test.
+FV|Returns the future value of an investment.
+FVSCHEDULE|Returns the future value of a principal after a series of rates.
+GAMMA|Returns the gamma function value.
+GAMMA.DIST|Returns the gamma distribution.
+GAMMA.INV|Returns the inverse of the cumulative gamma distribution.
+GAMMADIST|Returns the gamma distribution.
+GAMMAINV|Returns the inverse of the cumulative gamma distribution.
+GAMMALN|Returns the natural logarithm of the gamma function.
+GAMMALN.PRECISE|Returns the natural logarithm of the gamma function.
+GAUSS|Returns 0.5 less than the standard normal cumulative distribution.
+GCD|Returns the greatest common divisor.
+GEOMEAN|Returns the geometric mean.
+GESTEP|Tests whether a number is greater than or equal to a threshold.
+GETPIVOTDATA|Returns data stored in a pivot table.
+GOALSEEK|Returns the input value that makes a formula reach a target.
+GROWTH|Returns values along an exponential trend.
+HARMEAN|Returns the harmonic mean.
+HEX2BIN|Converts a hexadecimal number to binary.
+HEX2DEC|Converts a hexadecimal number to decimal.
+HEX2OCT|Converts a hexadecimal number to octal.
+HLOOKUP|Looks up a value in the first row and returns a value from another row.
+HOUR|Returns the hour of a time value.
+HSTACK|Stacks arrays side by side.
+HYPERLINK|Creates a link that opens a document or address.
+HYPGEOM.DIST|Returns the hypergeometric distribution.
+HYPGEOMDIST|Returns the hypergeometric distribution.
+IF|Returns one value if a condition is true and another if it is false.
+IFERROR|Returns the value, or an alternative if the value is an error.
+IFNA|Returns a chosen value if the expression is #N/A.
+IFS|Returns the value of the first condition that is true.
+IMABS|Returns the absolute value of a complex number.
+IMAGINARY|Returns the imaginary part of a complex number.
+IMARGUMENT|Returns the argument of a complex number, in radians.
+IMCONJUGATE|Returns the complex conjugate.
+IMCOS|Returns the cosine of a complex number.
+IMCOSH|Returns the hyperbolic cosine of a complex number.
+IMCOT|Returns the cotangent of a complex number.
+IMCSC|Returns the cosecant of a complex number.
+IMCSCH|Returns the hyperbolic cosecant of a complex number.
+IMDIV|Returns the quotient of two complex numbers.
+IMEXP|Returns the exponential of a complex number.
+IMLN|Returns the natural logarithm of a complex number.
+IMLOG10|Returns the base-10 logarithm of a complex number.
+IMLOG2|Returns the base-2 logarithm of a complex number.
+IMPOWER|Raises a complex number to a power.
+IMPRODUCT|Returns the product of complex numbers.
+IMREAL|Returns the real part of a complex number.
+IMSEC|Returns the secant of a complex number.
+IMSECH|Returns the hyperbolic secant of a complex number.
+IMSIN|Returns the sine of a complex number.
+IMSINH|Returns the hyperbolic sine of a complex number.
+IMSQRT|Returns the square root of a complex number.
+IMSUB|Returns the difference of two complex numbers.
+IMSUM|Returns the sum of complex numbers.
+IMTAN|Returns the tangent of a complex number.
+INDEX|Returns the value at a row and column of a range.
+INDIRECT|Returns the reference given by a text.
+INFO|Returns information about the working environment.
+INT|Rounds a number down to the nearest integer.
+INTERCEPT|Returns the intercept of the linear regression line.
+INTRATE|Returns the interest rate of a fully invested security.
+IPMT|Returns the interest payment for a period.
+IRR|Returns the internal rate of return of cash flows.
+ISBLANK|Checks whether a cell is empty.
+ISERR|Checks whether a value is an error other than #N/A.
+ISERROR|Checks whether a value is any error.
+ISEVEN|Checks whether a number is even.
+ISFORMULA|Checks whether a cell contains a formula.
+ISLEAPYEAR|Checks whether the year of a date is a leap year.
+ISLOGICAL|Checks whether a value is a logical value.
+ISNA|Checks whether a value is #N/A.
+ISNONTEXT|Checks whether a value is not text.
+ISNUMBER|Checks whether a value is a number.
+ISO.CEILING|Rounds a number up to the nearest multiple, regardless of sign.
+ISODD|Checks whether a number is odd.
+ISOMITTED|Checks whether a LAMBDA argument was left out.
+ISOWEEKNUM|Returns the ISO week number of a date.
+ISPMT|Returns the interest paid in a period with straight-line principal.
+ISREF|Checks whether a value is a reference.
+ISTEXT|Checks whether a value is text.
+JIS|Converts half-width characters to full-width characters.
+KURT|Returns the kurtosis of a data set.
+LAMBDA|Creates a reusable function from parameters and a formula.
+LARGE|Returns the k-th largest value.
+LCM|Returns the least common multiple.
+LEFT|Returns the first characters of a text.
+LEFTB|Returns the first characters of text, counted in bytes.
+LEN|Returns the number of characters in a text.
+LENB|Returns the length of text in bytes.
+LET|Names intermediate results for use in a formula.
+LINEST|Returns the statistics of a linear trend.
+LN|Returns the natural logarithm of a number.
+LOG|Returns the logarithm of a number in a base.
+LOG10|Returns the base-10 logarithm of a number.
+LOGEST|Returns the statistics of an exponential trend.
+LOGINV|Returns the inverse of the lognormal distribution.
+LOGNORM.DIST|Returns the lognormal distribution.
+LOGNORM.INV|Returns the inverse of the lognormal distribution.
+LOGNORMDIST|Returns the cumulative lognormal distribution.
+LOOKUP|Looks up a value in a vector or array.
+LOWER|Converts a text to lowercase.
+MAKEARRAY|Builds an array by applying a LAMBDA to each row and column.
+MAP|Applies a LAMBDA to each value of arrays.
+MATCH|Returns the position of a value in a range.
+MAX|Returns the largest value among the arguments.
+MAXA|Returns the largest value, counting text as 0 and TRUE as 1.
+MAXIFS|Returns the largest value among cells that meet criteria.
+MDETERM|Returns the determinant of a matrix.
+MDURATION|Returns the modified duration of a security.
+MEDIAN|Returns the median of the arguments.
+MID|Returns characters from the middle of a text.
+MIDB|Returns characters from the middle of text, counted in bytes.
+MIN|Returns the smallest value among the arguments.
+MINA|Returns the smallest value, counting text as 0 and TRUE as 1.
+MINIFS|Returns the smallest value among cells that meet criteria.
+MINUTE|Returns the minute of a time value.
+MINVERSE|Returns the inverse of a matrix.
+MIRR|Returns the modified internal rate of return.
+MMULT|Returns the product of two matrices.
+MOD|Returns the remainder of a division.
+MODE|Returns the most frequent value.
+MODE.MULT|Returns all the most frequent values as a vertical array.
+MODE.SNGL|Returns the most frequent value.
+MONTH|Returns the month of a date.
+MONTHS|Returns the number of months between two dates.
+MROUND|Rounds a number to the nearest multiple.
+MULTINOMIAL|Returns the multinomial coefficient of a set of numbers.
+MULTIPLE.OPERATIONS|Recalculates a formula with other values in its input cells.
+MULTIRANGE|Returns a reference made of several ranges.
+MUNIT|Returns the identity matrix of a given size.
+MVALUE|Returns the matrix of a linear regression.
+N|Converts a value to a number.
+NA|Returns the error value #N/A.
+NEG|Returns the negated value of a number.
+NEGBINOM.DIST|Returns the negative binomial distribution.
+NEGBINOMDIST|Returns the negative binomial distribution.
+NETWORKDAYS|Returns the working days between two dates.
+NETWORKDAYS.INTL|Returns the working days between two dates with custom weekends.
+NOMINAL|Returns the nominal annual interest rate.
+NORM.DIST|Returns the normal distribution.
+NORM.INV|Returns the inverse of the normal distribution.
+NORM.S.DIST|Returns the standard normal distribution.
+NORM.S.INV|Returns the inverse of the standard normal distribution.
+NORMDIST|Returns the normal distribution.
+NORMINV|Returns the inverse of the normal distribution.
+NORMSDIST|Returns the cumulative standard normal distribution.
+NORMSINV|Returns the inverse of the standard normal distribution.
+NOT|Reverses a logical value.
+NOW|Returns the current date and time.
+NPER|Returns the number of periods of an investment.
+NPV|Returns the net present value of cash flows at a rate.
+NUMBERVALUE|Converts text to a number with chosen separators.
+OCT2BIN|Converts an octal number to binary.
+OCT2DEC|Converts an octal number to decimal.
+OCT2HEX|Converts an octal number to hexadecimal.
+ODD|Rounds a number up to the nearest odd integer.
+ODDFPRICE|Returns the price of a security with an odd first period.
+ODDFYIELD|Returns the yield of a security with an odd first period.
+ODDLPRICE|Returns the price of a security with an odd last period.
+ODDLYIELD|Returns the yield of a security with an odd last period.
+OFFSET|Returns a reference offset from a starting reference.
+OPT_BARRIER|Returns the price of a barrier option.
+OPT_PROB_HIT|Returns the probability that an asset hits a barrier.
+OPT_PROB_INMONEY|Returns the probability that an asset ends between two barriers.
+OPT_TOUCH|Returns the price of a touch or no-touch option.
+OR|Returns TRUE if any argument is true.
+PDURATION|Returns the periods needed for an investment to reach a value.
+PEARSON|Returns the Pearson correlation coefficient.
+PERCENTILE|Returns the k-th percentile of values.
+PERCENTILE.EXC|Returns the k-th percentile, k between 0 and 1 exclusive.
+PERCENTILE.INC|Returns the k-th percentile, k between 0 and 1 inclusive.
+PERCENTRANK|Returns the percentage rank of a value in a data set.
+PERCENTRANK.EXC|Returns the percentage rank of a value, 0 and 1 exclusive.
+PERCENTRANK.INC|Returns the percentage rank of a value, 0 and 1 inclusive.
+PERMUT|Returns the number of permutations without repetition.
+PERMUTATIONA|Returns the number of permutations with repetition.
+PHI|Returns the density of the standard normal distribution.
+PI|Returns the value of pi.
+PMT|Returns the periodic payment of a loan.
+POISSON|Returns the Poisson distribution.
+POISSON.DIST|Returns the Poisson distribution.
+POWER|Raises a number to a power.
+PPMT|Returns the principal payment for a period.
+PRICE|Returns the price per 100 face value of a security that pays periodic interest.
+PRICEDISC|Returns the price per 100 face value of a discounted security.
+PRICEMAT|Returns the price per 100 face value of a security that pays interest at maturity.
+PROB|Returns the probability that values lie between two limits.
+PRODUCT|Multiplies the arguments.
+PROPER|Capitalizes the first letter of each word.
+PV|Returns the present value of an investment.
+QUARTILE|Returns the quartile of a data set.
+QUARTILE.EXC|Returns the quartile of a data set, percentile 0 and 1 exclusive.
+QUARTILE.INC|Returns the quartile of a data set, percentile 0 and 1 inclusive.
+QUOTIENT|Returns the integer part of a division.
+RADIANS|Converts degrees to radians.
+RAND|Returns a random number between 0 and 1.
+RAND.NV|Returns a random number that does not change on recalculation.
+RANDARRAY|Returns an array of random numbers.
+RANDBETWEEN|Returns a random integer between two numbers.
+RANDBETWEEN.NV|Returns a random integer between two numbers that does not change on recalculation.
+RANK|Returns the rank of a number in a list.
+RANK.AVG|Returns the rank of a number, averaging ties.
+RANK.EQ|Returns the rank of a number in a list.
+RATE|Returns the interest rate per period of an annuity.
+RAWSUBTRACT|Subtracts numbers without rounding the result.
+RECEIVED|Returns the amount received at maturity for a fully invested security.
+REDUCE|Reduces an array to one value by applying a LAMBDA.
+REGEX|Matches, extracts or replaces text with a regular expression.
+REGEXEXTRACT|Extracts text that matches a regular expression.
+REGEXREPLACE|Replaces text that matches a regular expression.
+REGEXTEST|Checks whether text matches a regular expression.
+REPLACE|Replaces part of text with other text.
+REPLACEB|Replaces part of text, counted in bytes.
+REPT|Repeats text a number of times.
+RIGHT|Returns the last characters of a text.
+RIGHTB|Returns the last characters of text, counted in bytes.
+ROMAN|Converts a number to a Roman numeral.
+ROT13|Encodes text by shifting letters 13 places.
+ROUND|Rounds a number to a number of digits.
+ROUNDDOWN|Rounds a number toward zero.
+ROUNDSIG|Rounds a number to significant digits.
+ROUNDUP|Rounds a number away from zero.
+ROW|Returns the row number of a reference.
+ROWS|Returns the number of rows in a reference or array.
+RRI|Returns the equivalent interest rate for the growth of an investment.
+RSQ|Returns the square of the Pearson correlation coefficient.
+SCAN|Returns the running results of applying a LAMBDA to an array.
+SEARCH|Returns the position of text within text, ignoring case.
+SEARCHB|Returns the position of text within text, counted in bytes.
+SEC|Returns the secant of an angle in radians.
+SECH|Returns the hyperbolic secant of a number.
+SECOND|Returns the seconds of a time value.
+SEQUENCE|Returns an array of sequential numbers.
+SERIESSUM|Returns the sum of a power series.
+SHEET|Returns the sheet number of a reference or name.
+SHEETS|Returns the number of sheets in a reference.
+SIGN|Returns the sign of a number.
+SIN|Returns the sine of an angle in radians.
+SINH|Returns the hyperbolic sine of a number.
+SKEW|Returns the skewness of a distribution.
+SKEWP|Returns the population skewness of a distribution.
+SLN|Returns straight-line depreciation for one period.
+SLOPE|Returns the slope of the linear regression line.
+SMALL|Returns the k-th smallest value.
+SORT|Sorts the contents of an array.
+SORTBY|Sorts an array by the values of other arrays.
+SQRT|Returns the square root of a number.
+SQRTPI|Returns the square root of a number times pi.
+STANDARDIZE|Returns a normalized value.
+STDEV|Estimates the standard deviation of a sample.
+STDEV.P|Returns the standard deviation of a population.
+STDEV.S|Estimates the standard deviation of a sample.
+STDEVA|Estimates standard deviation, counting text as 0 and TRUE as 1.
+STDEVP|Returns the standard deviation of a population.
+STDEVPA|Returns population standard deviation, counting text as 0 and TRUE as 1.
+STEYX|Returns the standard error of the predicted y in a regression.
+STYLE|Applies a cell style to the formula cell.
+SUBSTITUTE|Replaces occurrences of text with new text.
+SUBTOTAL|Returns a subtotal that ignores other subtotals.
+SUM|Adds the arguments.
+SUMIF|Adds the cells that meet a condition.
+SUMIFS|Adds the cells that meet several conditions.
+SUMPRODUCT|Returns the sum of the products of matching entries.
+SUMSQ|Returns the sum of the squares of the arguments.
+SUMX2MY2|Returns the sum of the differences of squares of two arrays.
+SUMX2PY2|Returns the sum of the sums of squares of two arrays.
+SUMXMY2|Returns the sum of squared differences of two arrays.
+SWITCH|Compares a value with a list and returns the matching result.
+SYD|Returns sum-of-years' digits depreciation.
+T|Returns the text of a value, or empty text.
+T.DIST|Returns Student's t-distribution.
+T.DIST.2T|Returns the two-tailed Student's t-distribution.
+T.DIST.RT|Returns the right-tailed Student's t-distribution.
+T.INV|Returns the left-tailed inverse of Student's t-distribution.
+T.INV.2T|Returns the two-tailed inverse of Student's t-distribution.
+T.TEST|Returns the probability of a Student's t-test.
+TAKE|Returns rows or columns from the start or end of an array.
+TAN|Returns the tangent of an angle in radians.
+TANH|Returns the hyperbolic tangent of a number.
+TBILLEQ|Returns the bond-equivalent yield of a Treasury bill.
+TBILLPRICE|Returns the price per 100 face value of a Treasury bill.
+TBILLYIELD|Returns the yield of a Treasury bill.
+TDIST|Returns Student's t-distribution.
+TEXT|Formats a number as text with a format code.
+TEXTAFTER|Returns the text after a delimiter.
+TEXTBEFORE|Returns the text before a delimiter.
+TEXTJOIN|Joins texts with a delimiter.
+TEXTSPLIT|Splits text into rows and columns by delimiters.
+TIME|Returns a time from hours, minutes and seconds.
+TIMEVALUE|Converts a time written as text to a serial number.
+TINV|Returns the two-tailed inverse of Student's t-distribution.
+TOCOL|Returns an array as a single column.
+TODAY|Returns the current date.
+TOROW|Returns an array as a single row.
+TRANSPOSE|Swaps the rows and columns of an array.
+TREND|Returns values along a linear trend.
+TRIM|Removes extra spaces from a text.
+TRIMMEAN|Returns the mean after excluding a share of extreme values.
+TRUE|Returns the logical value TRUE.
+TRUNC|Truncates a number to an integer or given decimals.
+TTEST|Returns the probability of a Student's t-test.
+TYPE|Returns a number for the data type of a value.
+UNICHAR|Returns the Unicode character for a code point.
+UNICODE|Returns the code point of the first character.
+UNIQUE|Returns the unique values of an array.
+UPPER|Converts a text to uppercase.
+VALUE|Converts text to a number.
+VAR|Estimates the variance of a sample.
+VAR.P|Returns the variance of a population.
+VAR.S|Estimates the variance of a sample.
+VARA|Estimates variance, counting text as 0 and TRUE as 1.
+VARP|Returns the variance of a population.
+VARPA|Returns population variance, counting text as 0 and TRUE as 1.
+VDB|Returns depreciation for any period with a declining balance method.
+VLOOKUP|Looks up a value in the first column of a range and returns a value from the same row.
+VSTACK|Stacks arrays one under another.
+WEBSERVICE|Returns data from a web service.
+WEEKDAY|Returns the day of the week of a date.
+WEEKNUM|Returns the week number of a date.
+WEEKNUM_OOO|Returns the week number of a date, older convention.
+WEEKS|Returns the number of weeks between two dates.
+WEEKSINYEAR|Returns the number of weeks in the year of a date.
+WEIBULL|Returns the Weibull distribution.
+WEIBULL.DIST|Returns the Weibull distribution.
+WORKDAY|Returns the date a number of working days away.
+WORKDAY.INTL|Returns the date a number of working days away, with custom weekends.
+WRAPCOLS|Wraps a row or column into columns.
+WRAPROWS|Wraps a row or column into rows.
+XIRR|Returns the internal rate of return of irregular cash flows.
+XLOOKUP|Looks up a value in a range and returns the matching item of another range.
+XMATCH|Returns the position of a value in an array.
+XNPV|Returns the net present value of irregular cash flows.
+XOR|Returns TRUE if an odd number of arguments are true.
+YEAR|Returns the year of a date.
+YEARFRAC|Returns the fraction of a year between two dates.
+YEARS|Returns the number of years between two dates.
+YIELD|Returns the yield of a security that pays periodic interest.
+YIELDDISC|Returns the annual yield of a discounted security.
+YIELDMAT|Returns the annual yield of a security that pays interest at maturity.
+Z.TEST|Returns the one-tailed probability of a z-test.
+ZTEST|Returns the one-tailed probability of a z-test.

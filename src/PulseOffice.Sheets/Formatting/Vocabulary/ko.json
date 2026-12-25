@@ -1,0 +1,15 @@
+{
+  "general": "G/표준",
+  "colors": {
+    "BLACK": "검정",
+    "BLUE": "파랑",
+    "CYAN": "녹청",
+    "GREEN": "녹색",
+    "MAGENTA": "자홍",
+    "RED": "빨강",
+    "WHITE": "흰색",
+    "YELLOW": "노랑"
+  },
+  "dayMonth": "m\"월\" d\"일\"",
+  "dayMonthYear": "yyyy\"년\" m\"월\" d\"일\""
+}

@@ -295,8 +295,7 @@ public sealed class MeasureField : PulseOffice.UI.Controls.Accessibility.NamedFi
 
     private void Warn(string key)
     {
-        _message.Text = string.Format(CultureInfo.CurrentCulture, _texts[key],
-            _entry.FormatBound(_entry.Bounds.Minimum), _entry.FormatBound(_entry.Bounds.Maximum));
+        _message.Text = _texts.Format(key, _entry.FormatBound(_entry.Bounds.Minimum), _entry.FormatBound(_entry.Bounds.Maximum));
         _message.IsVisible = true;
         AutomationProperties.SetHelpText(_box, _message.Text);
     }

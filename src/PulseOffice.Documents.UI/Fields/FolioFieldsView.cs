@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -433,7 +434,7 @@ public sealed class FolioFieldsView : UserControl, IDialogContent, IDialogFooter
     {
         var caption = new TextBlock
         {
-            Text = text.ToUpper(System.Globalization.CultureInfo.CurrentCulture),
+            Text = HeadingCase.Capitals(text),
             FontWeight = FontWeight.SemiBold,
             LetterSpacing = 0.4,
             Margin = new Thickness(0, 0, 0, 6),

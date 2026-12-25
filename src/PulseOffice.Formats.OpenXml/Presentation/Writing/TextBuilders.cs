@@ -71,6 +71,8 @@ internal sealed class SeedListStyleBuilder(OoxmlWriteUnits units)
 {
     private const int MaximumIndentEmu = 51206400;
 
+    private readonly PulseOffice.Text.Rich.Bidi.AlignMirroring _aligns = new();
+
     public D.ListStyle Build(TextParagraph seed)
     {
         if (seed is { Bullet: false, MarginLeft: null, Indent: null }) seed = seed with { MarginLeft = seed.EffectiveMarginLeft, Indent = seed.EffectiveIndent };
@@ -88,9 +90,16 @@ internal sealed class SeedListStyleBuilder(OoxmlWriteUnits units)
             seed.Bullet ? new D.CharacterBullet { Char = "•" } : new D.NoBullet(),
             defaults)
         {
-            Alignment = units.Align(seed.Align),
+            Alignment = units.Align(_aligns.Physical(seed.Align, seed.Direction)),
         };
-        if (seed.MarginLeft is { } margin && double.IsFinite(margin)) level.LeftMargin = (int)Math.Clamp(Math.Round(margin * 12700), 0, MaximumIndentEmu);
+        var mirrored = seed.Direction == PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft;
+        if (seed.Direction is not null) level.RightToLeft = mirrored;
+        if (seed.MarginLeft is { } margin && double.IsFinite(margin))
+        {
+            var start = (int)Math.Clamp(Math.Round(margin * 12700), 0, MaximumIndentEmu);
+            if (mirrored) (level.LeftMargin, level.RightMargin) = (0, start);
+            else level.LeftMargin = start;
+        }
         if (seed.Indent is { } indent && double.IsFinite(indent)) level.Indent = (int)Math.Clamp(Math.Round(indent * 12700), -MaximumIndentEmu, MaximumIndentEmu);
         return new D.ListStyle(level);
     }

@@ -1,4 +1,3 @@
-using System.Globalization;
 using PulseOffice.Sheets.Engine.Parsing;
 using PulseOffice.Sheets.Formatting;
 
@@ -60,7 +59,7 @@ public sealed class FormulaLocalization(
     private string Canonical(string typed, string local) =>
         translator.ToCanonical(typed, punctuation.For(local), name => vocabulary.ToCanonical(name, local).ToUpperInvariant(), name => CanonicalLogical(name, local), Errors(local));
 
-    private IErrorNames Errors(string local) => new CultureErrorNames(CultureInfo.GetCultureInfo(local));
+    private IErrorNames Errors(string local) => new CultureErrorNames(local);
 
     public string ToDisplay(string canonical, string language)
     {
@@ -87,10 +86,12 @@ public sealed class FormulaLocalization(
     }
 
     private string LocalLogical(string name, string language) =>
-        language != "en" && IsLogical(name.ToUpperInvariant()) ? vocabulary.ToLanguage(name.ToUpperInvariant(), language) : name;
+        !SaysEnglishLogicals(language) && IsLogical(name.ToUpperInvariant()) ? vocabulary.ToLanguage(name.ToUpperInvariant(), language) : name;
+
+    private bool SaysEnglishLogicals(string language) => vocabulary.ToLanguage("TRUE", language) == "TRUE";
 
     private bool IsLogical(string canonicalName) => canonicalName is "TRUE" or "FALSE";
 
     private string Language(string language) =>
-        vocabulary.SupportedLanguages.Contains(language) ? language : "en";
+        string.IsNullOrWhiteSpace(language) ? "en" : language;
 }

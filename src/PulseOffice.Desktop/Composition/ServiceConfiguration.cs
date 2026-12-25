@@ -64,6 +64,8 @@ public static class ServiceConfiguration
         services.AddSingleton<IUserDataPaths>(paths);
         services.AddSingleton(fontMappings);
         services.AddFonts(paths);
+        services.AddSingleton<PulseOffice.UI.Controls.Fonts.IInterfaceFontFallbacks, PulseOffice.UI.Controls.Fonts.InterfaceFontFallbacks>();
+        services.AddSingleton<PulseOffice.UI.Controls.Fonts.IInterfaceFontFollower, PulseOffice.UI.Controls.Fonts.InterfaceFontFollower>();
 
         services.AddSingleton(application);
         services.AddSingleton(loggerFactory);

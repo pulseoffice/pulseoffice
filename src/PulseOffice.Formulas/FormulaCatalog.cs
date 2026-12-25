@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 namespace PulseOffice.Formulas;
 
 public sealed record FormulaEntry(
@@ -21,6 +22,8 @@ public interface IFormulaCatalog
 
 public sealed class FormulaCatalog : IFormulaCatalog
 {
+    private readonly SearchFolding _folding = new();
+
     private readonly List<FormulaEntry> _entries;
 
     public FormulaCatalog() : this(FormulaVocabulary.Default) { }
@@ -44,12 +47,13 @@ public sealed class FormulaCatalog : IFormulaCatalog
     {
         if (string.IsNullOrWhiteSpace(query)) return _entries;
 
+        var wanted = _folding.Query(query);
         return
         [
             .. _entries.Where(entry =>
-                entry.Id.Contains(query, StringComparison.CurrentCultureIgnoreCase)
-                || entry.Snippet.Contains(query, StringComparison.CurrentCultureIgnoreCase)
-                || entry.Label.Contains(query, StringComparison.CurrentCultureIgnoreCase)),
+                wanted.Finds(entry.Id)
+                || entry.Snippet.Contains(query, StringComparison.OrdinalIgnoreCase)
+                || wanted.Finds(entry.Label)),
         ];
     }
 

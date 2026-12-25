@@ -6,7 +6,7 @@ namespace PulseOffice.Sheets.UI;
 
 public interface ICellTextComposer
 {
-    FormattedText Compose(string text, CellFont font, IBrush brush);
+    FormattedText Compose(string text, CellFont font, IBrush brush, bool rightToLeft = false);
 
     bool Wrap(FormattedText text, double available, CellHorizontalAlignment alignment);
 
@@ -21,7 +21,7 @@ public sealed class CellTextComposer(PulseOffice.UI.Controls.Text.ITextDecoratio
     private readonly Dictionary<(string Family, bool Italic, bool Bold), Typeface> _typefaces = [];
     private readonly PulseOffice.UI.Controls.Text.ITextDecorationFactory _decorations = decorations ?? new PulseOffice.UI.Controls.Text.TextDecorationFactory();
 
-    public FormattedText Compose(string text, CellFont font, IBrush brush)
+    public FormattedText Compose(string text, CellFont font, IBrush brush, bool rightToLeft = false)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(font);
@@ -30,7 +30,7 @@ public sealed class CellTextComposer(PulseOffice.UI.Controls.Text.ITextDecoratio
         if (font.Script is CellScript.Superscript or CellScript.Subscript) size *= ScriptScale;
 
         var formatted = new FormattedText(
-            text, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+            text, System.Globalization.CultureInfo.CurrentCulture, rightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
             TypefaceOf(font), size, brush)
         {
             Trimming = TextTrimming.None,

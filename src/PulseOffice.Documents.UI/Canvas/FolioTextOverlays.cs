@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using PulseOffice.Foundation.Zoom;
 using System.Globalization;
 using Avalonia;
@@ -169,8 +170,9 @@ internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices 
         var bodyBottom = footer is not null ? edge : page.Footer is { } under ? under.Bounds.Y : page.Height;
         using (context.PushOpacity(0.45)) context.FillRectangle(OnAccentInk, new Rect(0, bodyTop, page.Width, Math.Max(0, bodyBottom - bodyTop)));
         context.DrawLine(line, new Point(0, edge), new Point(page.Width, edge));
-        var label = new FormattedText(services.Texts[header is not null ? "folio.region.header" : "folio.region.footer"], CultureInfo.CurrentCulture,
-            FlowDirection.LeftToRight, Typeface.Default, 9, OnAccentInk);
+        var region = services.Texts[header is not null ? "folio.region.header" : "folio.region.footer"];
+        var label = new FormattedText(region, CultureInfo.CurrentCulture,
+            ReadingDirection.Of(region), Typeface.Default, 9, OnAccentInk);
         var tag = new Rect(area.Bounds.X, header is not null ? edge : edge - label.Height - 4, label.Width + 10, label.Height + 4);
         context.FillRectangle(accent, tag, 2);
         context.DrawText(label, new Point(tag.X + 5, tag.Y + 2));
@@ -248,7 +250,7 @@ internal sealed class FolioTextOverlays(FolioEditor editor, FolioCanvasServices 
                 if (!range.Active) continue;
                 context.DrawRectangle(null, frame, box, 1.5, 1.5);
                 if (!range.First || range.Title is not { Length: > 0 } title || !titled.Add(line.ParagraphId)) continue;
-                var label = new FormattedText(title, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, 7.5, Brushes.White);
+                var label = new FormattedText(title, System.Globalization.CultureInfo.CurrentUICulture, ReadingDirection.Of(title), Typeface.Default, 7.5, Brushes.White);
                 var tab = new Rect(left, line.Top - label.Height - 2, label.Width + 6, label.Height + 2);
                 context.FillRectangle(new SolidColorBrush(accent, 0.9), tab, 1.5f);
                 context.DrawText(label, new Point(tab.X + 3, tab.Y + 1));

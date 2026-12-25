@@ -109,9 +109,9 @@ public sealed class DeckDesignDialogTests : IDisposable
         view.FooterBox.IsChecked = true;
         view.FooterText.Text = "Riservato";
         view.Number.IsChecked = true;
-        Assert.True(view.Placeholders.Single(box => box.Kind == "footer").Active);
-        Assert.True(view.Placeholders.Single(box => box.Kind == "number").Active);
-        Assert.False(view.Placeholders.Single(box => box.Kind == "date").Active);
+        Assert.True(view.Placeholders.Single(box => box.Kind == ChromeKind.Footer).Active);
+        Assert.True(view.Placeholders.Single(box => box.Kind == ChromeKind.Number).Active);
+        Assert.False(view.Placeholders.Single(box => box.Kind == ChromeKind.Date).Active);
 
         view.Date.IsChecked = true;
         Assert.Equal(13, view.DateFormat.Items.Count);

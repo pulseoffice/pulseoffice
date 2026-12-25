@@ -1,4 +1,5 @@
 using System.Globalization;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Document.Commands;
 using PulseOffice.Document.Tables;
 using PulseOffice.Documents.Blocks;
@@ -18,6 +19,8 @@ public sealed class CellValueText : ICellValueText
 
     private const double MaximumDate = 2958465;
 
+    private readonly PercentNotation _percents = new();
+
     public bool TryValue(string text, CellNumberFormat? format, CultureInfo culture, out double value)
     {
         value = 0;
@@ -29,12 +32,12 @@ public sealed class CellValueText : ICellValueText
             value = date.ToOADate();
             return true;
         }
-        var percent = trimmed.EndsWith('%');
+        var percent = _percents.Read(trimmed, culture);
         var symbol = format?.Symbol ?? culture.NumberFormat.CurrencySymbol;
-        var unmarked = trimmed.TrimEnd('%');
+        var unmarked = (percent?.Number ?? trimmed).TrimEnd('%');
         var plain = (symbol.Length == 0 ? unmarked : unmarked.Replace(symbol, string.Empty, StringComparison.Ordinal)).Replace(' ', ' ').Trim();
         if (!double.TryParse(plain, NumberStyles.Number | NumberStyles.AllowCurrencySymbol, culture, out value) || !double.IsFinite(value)) return false;
-        if (percent) value /= 100;
+        if (percent is not null) value /= 100;
         return true;
     }
 
@@ -44,12 +47,20 @@ public sealed class CellValueText : ICellValueText
         var pattern = (format.Grouping ? "#,##0" : "0") + (decimals > 0 ? "." + new string('0', decimals) : string.Empty);
         return format.Kind switch
         {
-            CellValueKind.Percent => (value * 100).ToString(pattern, culture) + culture.NumberFormat.PercentSymbol,
+            CellValueKind.Percent => Percent(value, pattern, culture),
             CellValueKind.Currency => Currency(value, pattern, format, culture),
             CellValueKind.Date when value is >= MinimumDate and <= MaximumDate => DateTime.FromOADate(value).ToString(format.LongDate ? "D" : "d", culture),
             CellValueKind.Date => value.ToString(pattern, culture),
             _ => value.ToString(pattern, culture),
         };
+    }
+
+    private string Percent(double value, string pattern, CultureInfo culture)
+    {
+        var amount = (value * 100).ToString(pattern, culture);
+        var symbol = culture.NumberFormat.PercentSymbol;
+        if (!_percents.Leads(culture)) return amount + symbol;
+        return amount.StartsWith('-') ? "-" + symbol + amount[1..] : symbol + amount;
     }
 
     private string Currency(double value, string pattern, CellNumberFormat format, CultureInfo culture)

@@ -5,11 +5,11 @@ namespace PulseOffice.Localization.Tests;
 public sealed class Round366HintTextsTests
 {
     [Theory]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("en")]
+    [InlineData("it")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void Solver_and_scenario_hints_match_their_controls(UiLanguage language)
     {
         var texts = new TextCatalog(language);

@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Input;
 using Avalonia.Media;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.Sheets.Engine.Evaluation.Functions;
 using PulseOffice.Sheets.Engine.Operations;
@@ -23,6 +24,8 @@ internal interface IFormulaVocabulary
     string CanonicalName(string shown);
 
     char ArgumentSeparator { get; }
+
+    IWordMatch Match { get; }
 }
 
 internal sealed class LedgerFormulaAssist
@@ -187,7 +190,7 @@ internal sealed class LedgerFormulaAssist
         var labels = new List<string>(slots);
         for (var index = 0; index < slots; index++)
         {
-            var label = ArgumentNames.Localize(Signatures.ArgumentName(canonical, index), _texts.Language.ToCode());
+            var label = ArgumentNames.Localize(Signatures.ArgumentName(canonical, index), _texts.Language.Tag);
             if (label.Length == 0) label = _texts.Format("functions.argument", index + 1);
             if (index >= function.MinArguments) label = "[" + label + "]";
             labels.Add(label);
@@ -222,10 +225,10 @@ internal sealed class LedgerFormulaAssist
         var text = _box.Text ?? string.Empty;
         var caret = _box.CaretIndex;
         IReadOnlyList<string> matches = _box.SelectionStart == _box.SelectionEnd
-            ? Completion.Matches(text, caret, _vocabulary.Names())
+            ? Completion.Matches(text, caret, _vocabulary.Names(), _vocabulary.Match)
             : [];
         if (matches.Count == 1 && Completion.NameStart(text, caret) is var start and >= 0
-            && string.Equals(matches[0], text[start..caret], StringComparison.OrdinalIgnoreCase))
+            && _vocabulary.Match.Equals(matches[0], text[start..caret]))
             matches = [];
         if (matches.Count == 0)
         {

@@ -26,7 +26,7 @@ public sealed class AllowedRangesView : LedgerDialogView
         Remove = new Button { Content = kit["protect.ranges.remove"], IsEnabled = false };
         Remove.Click += (_, _) => RemoveSelected();
         TitleBox = new TextBox { Text = NextTitle(), HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
-        RangeBox = new TextBox { Text = suggestedRange, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
+        RangeBox = new TextBox { Text = suggestedRange, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch }.HoldsCode();
         PasswordBox = new TextBox { PasswordChar = '•', HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
         Save = new Button { Content = kit["protect.ranges.add"] };
         Save.Click += (_, _) => SaveEntry();

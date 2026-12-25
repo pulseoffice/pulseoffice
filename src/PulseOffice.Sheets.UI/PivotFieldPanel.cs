@@ -48,7 +48,7 @@ public sealed class PivotFieldPanel : UserControl
         AutomationProperties.SetName(UpdateButton, kit["pivot.panel.update"]);
         UpdateButton.Click += (_, _) => Commit();
 
-        Source = new TextBox { Text = sourceReference ?? string.Empty, IsVisible = sourceReference is not null };
+        Source = new TextBox { Text = sourceReference ?? string.Empty, IsVisible = sourceReference is not null }.HoldsCode();
         AutomationProperties.SetName(Source, kit["pivot.panel.source"]);
         AutomationProperties.SetHelpText(Source, kit["pivot.panel.sourceHelp"]);
         ToolTip.SetTip(Source, kit["pivot.panel.sourceHelp"]);

@@ -1,0 +1,34 @@
+{
+  "true": "SANT",
+  "false": "FALSKT",
+  "general": "Standard",
+  "errors": {
+    "null": "#SKÄRNING!",
+    "divideByZero": "#DIVISION/0!",
+    "value": "#VÄRDEFEL!",
+    "reference": "#REFERENS!",
+    "name": "#NAMN?",
+    "number": "#OGILTIGT!",
+    "notAvailable": "#SAKNAS!"
+  },
+  "colors": {
+    "BLACK": "SVART",
+    "BLUE": "BLÅ",
+    "CYAN": "CYAN",
+    "GREEN": "GRÖN",
+    "MAGENTA": "MAGENTA",
+    "RED": "RÖD",
+    "WHITE": "VIT",
+    "YELLOW": "GUL"
+  },
+  "dateLetters": {
+    "day": "d",
+    "month": "m",
+    "year": "å",
+    "hour": "t",
+    "minute": "m",
+    "second": "s"
+  },
+  "dayMonth": "dd-mmm",
+  "dayMonthYear": "dd-mmm-yyyy"
+}

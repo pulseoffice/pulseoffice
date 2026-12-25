@@ -1,0 +1,41 @@
+{
+  "ranges": {
+    "Han": "2E80-2FDF,3000-303F,3100-312F,31C0-31EF,3200-33FF,3400-4DBF,4E00-9FFF,F900-FAFF,FE30-FE4F,FF00-FFEF,20000-323AF",
+    "Jpan": "2E80-2FDF,3000-30FF,31F0-31FF,3200-33FF,3400-4DBF,4E00-9FFF,F900-FAFF,FE30-FE4F,FF00-FFEF,20000-323AF",
+    "Kore": "1100-11FF,2E80-2FDF,3000-303F,3130-318F,3200-33FF,3400-4DBF,4E00-9FFF,A960-A97F,AC00-D7FF,F900-FAFF,FF00-FFEF",
+    "Arab": "0600-06FF,0750-077F,0870-08FF,FB50-FDFF,FE70-FEFF",
+    "Hebr": "0590-05FF,FB1D-FB4F",
+    "Thai": "0E00-0E7F",
+    "Deva": "0900-097F,1CD0-1CFF,A8E0-A8FF",
+    "Beng": "0964-0965,0980-09FF",
+    "Guru": "0964-0965,0A00-0A7F",
+    "Gujr": "0964-0965,0A80-0AFF",
+    "Orya": "0964-0965,0B00-0B7F",
+    "Taml": "0964-0965,0B80-0BFF",
+    "Telu": "0964-0965,0C00-0C7F",
+    "Knda": "0964-0965,0C80-0CFF",
+    "Mlym": "0964-0965,0D00-0D7F",
+    "Armn": "0530-058F,FB13-FB17",
+    "Geor": "10A0-10FF,1C90-1CBF,2D00-2D2F"
+  },
+  "fonts": {
+    "Jpan": { "range": "Jpan", "windows": ["Yu Gothic UI", "Meiryo UI", "MS UI Gothic"], "macos": ["Hiragino Sans", "Hiragino Kaku Gothic ProN"], "linux": ["Noto Sans CJK JP", "Noto Sans JP", "IPAexGothic", "VL PGothic"] },
+    "Kore": { "range": "Kore", "windows": ["Malgun Gothic"], "macos": ["Apple SD Gothic Neo"], "linux": ["Noto Sans CJK KR", "Noto Sans KR", "NanumGothic"] },
+    "Hans": { "range": "Han", "windows": ["Microsoft YaHei UI", "Microsoft YaHei", "SimSun"], "macos": ["PingFang SC", "Hiragino Sans GB"], "linux": ["Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans CN", "WenQuanYi Micro Hei"] },
+    "Hant": { "range": "Han", "windows": ["Microsoft JhengHei UI", "Microsoft JhengHei", "PMingLiU"], "macos": ["PingFang TC"], "linux": ["Noto Sans CJK TC", "Noto Sans TC", "Source Han Sans TW", "WenQuanYi Micro Hei"] },
+    "Arab": { "range": "Arab", "windows": ["Segoe UI", "Tahoma"], "macos": ["Geeza Pro"], "linux": ["Noto Sans Arabic", "Noto Naskh Arabic", "DejaVu Sans"] },
+    "Hebr": { "range": "Hebr", "windows": ["Segoe UI", "Tahoma"], "macos": ["Arial Hebrew"], "linux": ["Noto Sans Hebrew", "DejaVu Sans"] },
+    "Thai": { "range": "Thai", "windows": ["Leelawadee UI", "Tahoma"], "macos": ["Thonburi"], "linux": ["Noto Sans Thai", "Noto Sans Thai Looped", "Loma"] },
+    "Deva": { "range": "Deva", "windows": ["Nirmala UI", "Mangal"], "macos": ["Kohinoor Devanagari", "Devanagari MT"], "linux": ["Noto Sans Devanagari", "Lohit Devanagari"] },
+    "Beng": { "range": "Beng", "windows": ["Nirmala UI", "Vrinda"], "macos": ["Kohinoor Bangla", "Bangla MN"], "linux": ["Noto Sans Bengali", "Lohit Bengali"] },
+    "Guru": { "range": "Guru", "windows": ["Nirmala UI", "Raavi"], "macos": ["Gurmukhi MN"], "linux": ["Noto Sans Gurmukhi", "Lohit Gurmukhi"] },
+    "Gujr": { "range": "Gujr", "windows": ["Nirmala UI", "Shruti"], "macos": ["Kohinoor Gujarati", "Gujarati MT"], "linux": ["Noto Sans Gujarati", "Lohit Gujarati"] },
+    "Orya": { "range": "Orya", "windows": ["Nirmala UI", "Kalinga"], "macos": ["Oriya MN"], "linux": ["Noto Sans Oriya", "Lohit Odia"] },
+    "Taml": { "range": "Taml", "windows": ["Nirmala UI", "Latha"], "macos": ["Tamil MN"], "linux": ["Noto Sans Tamil", "Lohit Tamil"] },
+    "Telu": { "range": "Telu", "windows": ["Nirmala UI", "Gautami"], "macos": ["Kohinoor Telugu", "Telugu MN"], "linux": ["Noto Sans Telugu", "Lohit Telugu"] },
+    "Knda": { "range": "Knda", "windows": ["Nirmala UI", "Tunga"], "macos": ["Kannada MN"], "linux": ["Noto Sans Kannada", "Lohit Kannada"] },
+    "Mlym": { "range": "Mlym", "windows": ["Nirmala UI", "Kartika"], "macos": ["Malayalam MN"], "linux": ["Noto Sans Malayalam", "Lohit Malayalam"] },
+    "Armn": { "range": "Armn", "windows": ["Segoe UI", "Sylfaen"], "macos": ["Mshtakan"], "linux": ["Noto Sans Armenian", "DejaVu Sans"] },
+    "Geor": { "range": "Geor", "windows": ["Segoe UI", "Sylfaen"], "macos": ["Helvetica Neue"], "linux": ["Noto Sans Georgian", "DejaVu Sans"] }
+  }
+}

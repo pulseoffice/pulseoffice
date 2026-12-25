@@ -35,6 +35,7 @@ public sealed class MediaView : UserControl, IDisposable
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(texts);
+        this.KeepsLeftToRight();
         _session = session;
         _texts = texts;
 

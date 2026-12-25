@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Galleries;
@@ -221,7 +222,7 @@ public sealed class PhotoAlbumView : UserControl, IDialogContent, IDialogFooterO
 
     private TextBlock Caption(string text) => new TextBlock
     {
-        Text = text.ToUpperInvariant(),
+        Text = HeadingCase.Capitals(text),
         LetterSpacing = 0.6,
     }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 }

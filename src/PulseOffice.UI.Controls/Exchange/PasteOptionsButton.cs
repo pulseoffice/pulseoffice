@@ -85,7 +85,7 @@ public sealed class PasteOptionsButton : Button
         Opacity = inView ? 1 : 0;
         IsHitTestVisible = inView;
         var spot = current is { } place && Parent is Visual parent
-            ? place.Host.TranslatePoint(place.Bounds.BottomRight, parent)
+            ? place.Host.TranslatePoint(this.IsMirrored() == place.Host.IsMirrored() ? place.Bounds.BottomRight : place.Bounds.BottomLeft, parent)
             : null;
         if (spot is not { } at || Parent is not Control area)
         {

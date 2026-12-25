@@ -73,6 +73,7 @@ public sealed class NotificationToastView : Border
         {
             TextWrapping = TextWrapping.Wrap,
             VerticalAlignment = VerticalAlignment.Center,
+            ClipToBounds = false,
         }
             .Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1)
             .Sized(TextBlock.LineHeightProperty, m => m.LineHeight + 2)

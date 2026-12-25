@@ -1,4 +1,4 @@
-using System.Globalization;
+using PulseOffice.Foundation.Text;
 using System.Text;
 
 namespace PulseOffice.UI.Commands;
@@ -12,6 +12,8 @@ public interface IKeyTipAssigner
 
 public sealed class KeyTipAssigner : IKeyTipAssigner
 {
+    private readonly SearchFolding _folding = new();
+
     private const string Singles = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789";
     private const char OverflowPrefix = '0';
 
@@ -51,7 +53,7 @@ public sealed class KeyTipAssigner : IKeyTipAssigner
         return folded.Length == 1 && (Singles.Contains(folded[0]) || folded[0] == OverflowPrefix) ? folded[0] : null;
     }
 
-    private static IEnumerable<char> Candidates(string title)
+    private IEnumerable<char> Candidates(string title)
     {
         var folded = Fold(title);
         var words = folded.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -63,12 +65,12 @@ public sealed class KeyTipAssigner : IKeyTipAssigner
 
     private static IEnumerable<char> Usable(IEnumerable<char> letters) => letters.Where(letter => letter != OverflowPrefix);
 
-    private static string Fold(string text)
+    private string Fold(string text)
     {
-        var builder = new StringBuilder(text.Length);
-        foreach (var character in text.Normalize(NormalizationForm.FormD))
+        var folded = _folding.Fold(text);
+        var builder = new StringBuilder(folded.Length);
+        foreach (var character in folded)
         {
-            if (CharUnicodeInfo.GetUnicodeCategory(character) == UnicodeCategory.NonSpacingMark) continue;
             var upper = char.ToUpperInvariant(character);
             builder.Append(upper is >= 'A' and <= 'Z' or >= '1' and <= '9' ? upper : upper == '0' ? '0' : ' ');
         }

@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia;
 using Microsoft.Extensions.Logging;
 using PulseOffice.Diagnostics;
@@ -34,8 +35,9 @@ internal static class Program
             var arrivals = instances.Listen();
             Log.Information("Instance hand-off checked {Elapsed} ms after Main", Since(startedAt));
             if (!DisplayIsReady()) return;
-            var launch = Launch(loggerFactory, startedAt);
-            BuildAvaloniaApp(loggerFactory, logDetail, new PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable(new PulseOffice.UI.Controls.Fonts.RegularFaceFirst()), arrivals, launch)
+            var fontFallbacks = new PulseOffice.UI.Controls.Fonts.InterfaceFontFallbacks();
+            var launch = Launch(loggerFactory, fontFallbacks, startedAt);
+            BuildAvaloniaApp(loggerFactory, logDetail, new PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable(new PulseOffice.UI.Controls.Fonts.RegularFaceFirst()), fontFallbacks, arrivals, launch)
                 .AfterSetup(_ => Log.Information("Avalonia set up {Elapsed} ms after Main", Since(startedAt)))
                 .StartWithClassicDesktopLifetime(args);
         }
@@ -53,7 +55,7 @@ internal static class Program
 
     private static double Since(long startedAt) => System.Diagnostics.Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds;
 
-    private static Startup.IStartupLaunch Launch(ILoggerFactory loggerFactory, long startedAt)
+    private static Startup.IStartupLaunch Launch(ILoggerFactory loggerFactory, PulseOffice.UI.Controls.Fonts.InterfaceFontFallbacks fontFallbacks, long startedAt)
     {
         var logger = loggerFactory.CreateLogger("PulseOffice.Startup");
         if (!new Startup.SplashPolicy(Environment.GetEnvironmentVariable(Startup.SplashPolicy.Variable)).Shows)
@@ -61,6 +63,7 @@ internal static class Program
         return new Startup.SplashStartupLaunch(
             new Startup.SettingsFileStartupPreferences(
                 new PulseOffice.Settings.UserDataPaths().SettingsFile, PulseOffice.Shell.ShellSettingKeys.Theme, PulseOffice.Shell.ShellSettingKeys.Language),
+            fontFallbacks,
             new PulseOffice.Updates.EntryAssemblyVersion(),
             new Startup.MeasuredStartupStepWeights(),
             logger,
@@ -86,18 +89,19 @@ internal static class Program
     private static readonly TimeSpan DisplayWaitTimeout = TimeSpan.FromMinutes(10);
 
     public static AppBuilder BuildAvaloniaApp() => BuildAvaloniaApp(
-        null, null, new PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable(), null,
+        null, null, new PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable(), new PulseOffice.UI.Controls.Fonts.InterfaceFontFallbacks(), null,
         new Startup.ImmediateStartupLaunch(Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, System.Diagnostics.Stopwatch.GetTimestamp()));
 
     private static AppBuilder BuildAvaloniaApp(
         Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory, ILogDetail? logDetail, PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable fontMappings,
+        PulseOffice.UI.Controls.Fonts.InterfaceFontFallbacks fontFallbacks,
         IInstanceArrivalSink? instanceArrivals, Startup.IStartupLaunch launch)
     {
         fontMappings.Bundle(BundledFontFamily, new Avalonia.Media.FontFamily(BundledFontCollection + "#" + BundledFontFamily));
-        return AppBuilder.Configure(() => new App { LoggerFactory = loggerFactory, LogDetail = logDetail, FontMappings = fontMappings, InstanceArrivals = instanceArrivals, Launch = launch })
+        return AppBuilder.Configure(() => new App { LoggerFactory = loggerFactory, LogDetail = logDetail, FontMappings = fontMappings, FontFallbacks = fontFallbacks, InstanceArrivals = instanceArrivals, Launch = launch })
             .UsePlatformDetect()
-            .WithInterFont()
-            .With(new Avalonia.Media.FontManagerOptions { FontFamilyMappings = fontMappings })
+            .WithInterFont().WithDirectedText()
+            .With(new Avalonia.Media.FontManagerOptions { FontFamilyMappings = fontMappings, FontFallbacks = fontFallbacks })
             .With(new MacOSPlatformOptions { DisableDefaultApplicationMenuItems = true })
             .With(new X11PlatformOptions { EnableDrawnDecorations = true })
             .AfterSetup(builder => new DeveloperTools.ConfiguredDeveloperTools().Attach(builder.Instance!))

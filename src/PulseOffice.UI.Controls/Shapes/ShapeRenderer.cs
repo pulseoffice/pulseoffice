@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
@@ -402,7 +403,7 @@ public sealed class ShapeRenderer : IShapeRenderer
         var size = Legible(style.Size) ?? ShapeTextStyle.Default.Size;
         var brush = new SolidColorBrush(_brushes.Colour(_ink.Resolve(shapeStyle, Behind(shapeStyle.Fill, backdrop).Hex), Colors.White));
 
-        var text = new FormattedText(content, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, typeface, size, brush)
+        var text = new FormattedText(content, System.Globalization.CultureInfo.CurrentUICulture, ReadingDirection.Of(content), typeface, size, brush)
         {
             MaxTextWidth = columns > 1 ? _columns.Width(inner, columns, layout.ColumnSpacing) : style.Wrap ? inner.Width : double.PositiveInfinity,
             TextAlignment = style.Horizontal switch

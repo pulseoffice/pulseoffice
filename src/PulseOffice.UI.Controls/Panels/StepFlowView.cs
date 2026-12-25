@@ -135,8 +135,7 @@ public sealed class StepFlowView : UserControl, IDialogContent, IDialogFooterOwn
         Current = step;
         _strip.Content = new StepStrip([.. _steps.Select(entry => entry.Title)], step, _texts["dialog.step.accessible"], Go, wrap: true);
         _body.Content = _steps[step].Body;
-        AutomationProperties.SetName(this, string.Format(System.Globalization.CultureInfo.CurrentCulture,
-            _texts["dialog.step.accessible"], step + 1, _steps.Count, _steps[step].Title));
+        AutomationProperties.SetName(this, _texts.Format("dialog.step.accessible", step + 1, _steps.Count, _steps[step].Title));
         _back.IsVisible = step > 0;
         _next.IsVisible = step < _steps.Count - 1;
         _done.IsVisible = step == _steps.Count - 1;

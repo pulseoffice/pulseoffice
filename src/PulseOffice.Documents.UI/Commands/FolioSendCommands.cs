@@ -55,7 +55,7 @@ public sealed class FolioSendCommands(IActiveFolioContext context, FolioSendServ
             Report(false);
             return Task.CompletedTask;
         }
-        var created = services.Documents.CreateFrom(services.Abstracts.Document(lines), services.Texts.Format("folio.abstract.name", Title(editor)));
+        var created = services.Documents.CreateFrom(services.Abstracts.Document(lines), services.Texts.FormatPlain("folio.abstract.name", Title(editor)));
         created.MarkModified();
         services.Workspace.Open(created);
         return Task.CompletedTask;

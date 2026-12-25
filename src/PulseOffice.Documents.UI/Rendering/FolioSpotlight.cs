@@ -103,7 +103,7 @@ public sealed class FolioFieldNames(PulseOffice.Localization.ITextCatalog texts,
     public event EventHandler? Changed;
 
     public PageMarks Apply(PageMarks marks) =>
-        Show ? marks with { FieldName = run => Name(run) } : marks;
+        Show ? marks with { FieldName = run => Name(run), LabelsRightToLeft = texts.IsRightToLeft } : marks;
 
     private string Name(TextRun run)
     {

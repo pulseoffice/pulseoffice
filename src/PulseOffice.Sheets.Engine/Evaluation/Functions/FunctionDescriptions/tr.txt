@@ -1,0 +1,538 @@
+ABS|Bir sayının mutlak değerini döndürür.
+ACCRINT|Dönemsel faiz ödeyen bir menkul değerin tahakkuk eden faizini döndürür.
+ACCRINTM|Faizi vadesinde ödeyen bir menkul değerin tahakkuk eden faizini döndürür.
+ACOS|Bir sayının ark kosinüsünü radyan cinsinden döndürür.
+ACOSH|Bir sayının ters hiperbolik kosinüsünü döndürür.
+ACOT|Bir sayının ark kotanjantını radyan cinsinden döndürür.
+ACOTH|Bir sayının ters hiperbolik kotanjantını döndürür.
+ADDRESS|Satır ve sütun numaralarından metin olarak bir hücre başvurusu döndürür.
+AGGREGATE|Bir aralığa toplama işlevi uygular; istenirse gizli satırları ve hataları yok sayar.
+AMORDEGRC|Bir varlığın her dönemdeki amortismanını amortisman katsayısıyla döndürür.
+AMORLINC|Bir varlığın her dönemdeki doğrusal amortismanını döndürür.
+AND|Tüm bağımsız değişkenler doğruysa DOĞRU döndürür.
+ARABIC|Bir Romen rakamını sayıya dönüştürür.
+AREAS|Bir başvurudaki alan sayısını döndürür.
+ARRAYTOTEXT|Bir dizinin değerlerini metin olarak döndürür.
+ASC|Tam genişlikli karakterleri yarım genişlikli karakterlere dönüştürür.
+ASIN|Bir sayının ark sinüsünü radyan cinsinden döndürür.
+ASINH|Bir sayının ters hiperbolik sinüsünü döndürür.
+ATAN|Bir sayının ark tanjantını radyan cinsinden döndürür.
+ATAN2|x ve y koordinatlarının ark tanjantını radyan cinsinden döndürür.
+ATANH|Bir sayının ters hiperbolik tanjantını döndürür.
+AVEDEV|Ortalamadan mutlak sapmaların ortalamasını döndürür.
+AVERAGE|Bağımsız değişkenlerin aritmetik ortalamasını döndürür.
+AVERAGEA|Metni 0, DOĞRU değerini 1 sayarak değerlerin ortalamasını döndürür.
+AVERAGEIF|Bir koşulu karşılayan hücrelerin ortalamasını döndürür.
+AVERAGEIFS|Birden çok ölçütü karşılayan hücrelerin ortalamasını döndürür.
+B|Binom denemesinin olasılığını döndürür.
+BAHTTEXT|Bir sayıyı baht para birimiyle Tayca metne dönüştürür.
+BASE|Bir sayıyı başka bir tabanda metne dönüştürür.
+BESSELI|Değiştirilmiş Bessel fonksiyonu In(x) değerini döndürür.
+BESSELJ|Bessel fonksiyonu Jn(x) değerini döndürür.
+BESSELK|Değiştirilmiş Bessel fonksiyonu Kn(x) değerini döndürür.
+BESSELY|Bessel fonksiyonu Yn(x) değerini döndürür.
+BETA.DIST|Beta dağılımını döndürür.
+BETA.INV|Kümülatif beta dağılımının tersini döndürür.
+BETADIST|Kümülatif beta dağılımını döndürür.
+BETAINV|Kümülatif beta dağılımının tersini döndürür.
+BIN2DEC|İkili bir sayıyı onlu sayıya dönüştürür.
+BIN2HEX|İkili bir sayıyı onaltılı sayıya dönüştürür.
+BIN2OCT|İkili bir sayıyı sekizli sayıya dönüştürür.
+BINOM.DIST|Binom dağılımı olasılığını döndürür.
+BINOM.INV|Kümülatif binom dağılımı bir ölçüte ulaşan en küçük değeri döndürür.
+BINOMDIST|Binom dağılımı olasılığını döndürür.
+BITAND|İki sayının bit düzeyinde VE sonucunu döndürür.
+BITLSHIFT|Bir sayıyı verilen bit sayısı kadar sola kaydırır.
+BITOR|İki sayının bit düzeyinde VEYA sonucunu döndürür.
+BITRSHIFT|Bir sayıyı verilen bit sayısı kadar sağa kaydırır.
+BITXOR|İki sayının bit düzeyinde özel VEYA sonucunu döndürür.
+BYCOL|Her sütuna bir LAMBDA uygular ve sonuçları dizi olarak döndürür.
+BYROW|Her satıra bir LAMBDA uygular ve sonuçları dizi olarak döndürür.
+CEILING|Bir sayıyı yukarı doğru, anlamlılık değerinin en yakın katına yuvarlar.
+CEILING.MATH|Bir sayıyı yukarı doğru en yakın tam sayıya veya kata yuvarlar.
+CEILING.PRECISE|Bir sayıyı işaretine bakmadan yukarı doğru en yakın kata yuvarlar.
+CEILING.XCL|Bir sayıyı Excel'deki gibi sıfırdan uzağa, en yakın kata yuvarlar.
+CELL|Bir hücrenin biçimlendirmesi, konumu veya içeriği hakkında bilgi döndürür.
+CHAR|Bir kod numarasına karşılık gelen karakteri döndürür.
+CHIDIST|Sağ kuyruklu ki-kare olasılığını döndürür.
+CHIINV|Sağ kuyruklu ki-kare olasılığının tersini döndürür.
+CHISQ.DIST|Ki-kare dağılımını döndürür.
+CHISQ.DIST.RT|Sağ kuyruklu ki-kare olasılığını döndürür.
+CHISQ.INV|Sol kuyruklu ki-kare olasılığının tersini döndürür.
+CHISQ.INV.RT|Sağ kuyruklu ki-kare olasılığının tersini döndürür.
+CHISQ.TEST|Bağımsızlık için ki-kare testinin sonucunu döndürür.
+CHISQDIST|Ki-kare dağılımını döndürür.
+CHISQINV|Ki-kare dağılımının tersini döndürür.
+CHITEST|Bağımsızlık için ki-kare testinin sonucunu döndürür.
+CHOOSE|Bir listeden sıra numarasına göre bir değer döndürür.
+CHOOSECOLS|Bir dizinin seçilen sütunlarını döndürür.
+CHOOSEROWS|Bir dizinin seçilen satırlarını döndürür.
+CLEAN|Metinden yazdırılamayan karakterleri kaldırır.
+CODE|Metnin ilk karakterinin kod numarasını döndürür.
+COLOR|Kırmızı, yeşil, mavi ve alfa değerlerinden sayısal bir renk değeri döndürür.
+COLUMN|Bir başvurunun sütun numarasını döndürür.
+COLUMNS|Bir başvuru veya dizideki sütun sayısını döndürür.
+COMBIN|Yinelemesiz kombinasyonların sayısını döndürür.
+COMBINA|Yinelemeli kombinasyonların sayısını döndürür.
+COMPLEX|Gerçek ve sanal bölümlerden bir karmaşık sayı oluşturur.
+CONCAT|Birden çok metni tek metinde birleştirir.
+CONCATENATE|Birden çok metni tek metinde birleştirir.
+CONFIDENCE|Popülasyon ortalamasının güven aralığını (normal dağılım) döndürür.
+CONFIDENCE.NORM|Popülasyon ortalamasının güven aralığını (normal dağılım) döndürür.
+CONFIDENCE.T|Popülasyon ortalamasının güven aralığını (Student t dağılımı) döndürür.
+CONVERT|Bir değeri bir ölçü biriminden diğerine dönüştürür.
+CONVERT_OOO|Bir değeri bir tablo kullanarak Avrupa para birimleri arasında dönüştürür.
+CORREL|İki veri kümesinin korelasyon katsayısını döndürür.
+COS|Radyan cinsinden bir açının kosinüsünü döndürür.
+COSH|Bir sayının hiperbolik kosinüsünü döndürür.
+COT|Radyan cinsinden bir açının kotanjantını döndürür.
+COTH|Bir sayının hiperbolik kotanjantını döndürür.
+COUNT|Sayı içeren hücreleri sayar.
+COUNTA|Boş olmayan hücreleri sayar.
+COUNTBLANK|Bir aralıktaki boş hücreleri sayar.
+COUNTIF|Bir koşulu karşılayan hücreleri sayar.
+COUNTIFS|Birden çok koşulu karşılayan hücreleri sayar.
+COUPDAYBS|Kupon döneminin başından ödeme tarihine kadar olan gün sayısını döndürür.
+COUPDAYS|Ödeme tarihini içeren kupon dönemindeki gün sayısını döndürür.
+COUPDAYSNC|Ödeme tarihinden sonraki kupon tarihine kadar olan gün sayısını döndürür.
+COUPNCD|Ödeme tarihinden sonraki ilk kupon tarihini döndürür.
+COUPNUM|Ödeme tarihi ile vade arasındaki kupon sayısını döndürür.
+COUPPCD|Ödeme tarihinden önceki son kupon tarihini döndürür.
+COVAR|Popülasyon kovaryansını döndürür.
+COVARIANCE.P|Popülasyon kovaryansını döndürür.
+COVARIANCE.S|Örneklem kovaryansını döndürür.
+CRITBINOM|Kümülatif binom dağılımı bir ölçüte ulaşan en küçük değeri döndürür.
+CSC|Radyan cinsinden bir açının kosekantını döndürür.
+CSCH|Bir sayının hiperbolik kosekantını döndürür.
+CUMIPMT|İki dönem arasında ödenen kümülatif faizi döndürür.
+CUMPRINC|İki dönem arasında ödenen kümülatif anaparayı döndürür.
+CURRENT|Hesaplanmakta olan formülün o andaki değerini döndürür.
+DATE|Bir yıl, ay ve günün tarihini döndürür.
+DATEDIF|İki tarih arasındaki farkı gün, ay veya yıl olarak döndürür.
+DATEVALUE|Metin olarak yazılmış bir tarihi seri numarasına dönüştürür.
+DAVERAGE|Ölçütleri karşılayan veritabanı girdilerinin ortalamasını döndürür.
+DAY|Bir tarihin ayın kaçıncı günü olduğunu döndürür.
+DAYS|İki tarih arasındaki gün sayısını döndürür.
+DAYS360|360 günlük yıla göre iki tarih arasındaki gün sayısını döndürür.
+DAYSINMONTH|Bir tarihin bulunduğu aydaki gün sayısını döndürür.
+DAYSINYEAR|Bir tarihin bulunduğu yıldaki gün sayısını döndürür.
+DB|Sabit azalan bakiye yöntemiyle amortismanı döndürür.
+DCOUNT|Ölçütleri karşılayan ve sayı içeren veritabanı hücrelerini sayar.
+DCOUNTA|Ölçütleri karşılayan ve boş olmayan veritabanı hücrelerini sayar.
+DDB|Çift azalan bakiye yöntemiyle amortismanı döndürür.
+DDE|Bir dinamik veri değişimi bağlantısının sonucunu döndürür.
+DEC2BIN|Onlu bir sayıyı ikili sayıya dönüştürür.
+DEC2HEX|Onlu bir sayıyı onaltılı sayıya dönüştürür.
+DEC2OCT|Onlu bir sayıyı sekizli sayıya dönüştürür.
+DECIMAL|Verilen tabandaki bir metni onlu sayıya dönüştürür.
+DEGREES|Radyanı dereceye dönüştürür.
+DELTA|İki sayının eşit olup olmadığını sınar.
+DEVSQ|Ortalamadan sapmaların kareleri toplamını döndürür.
+DGET|Ölçütleri karşılayan tek veritabanı girdisini döndürür.
+DISC|Bir menkul değerin iskonto oranını döndürür.
+DMAX|Ölçütleri karşılayan en büyük veritabanı girdisini döndürür.
+DMIN|Ölçütleri karşılayan en küçük veritabanı girdisini döndürür.
+DOLLAR|Bir sayıyı para birimi biçiminde metne dönüştürür.
+DOLLARDE|Kesirli bir fiyatı ondalık fiyata dönüştürür.
+DOLLARFR|Ondalık bir fiyatı kesirli fiyata dönüştürür.
+DPRODUCT|Ölçütleri karşılayan veritabanı girdilerini çarpar.
+DROP|Bir dizinin başından veya sonundan satır veya sütun kaldırır.
+DSTDEV|Ölçütleri karşılayan veritabanı girdilerinin standart sapmasını tahmin eder.
+DSTDEVP|Ölçütleri karşılayan veritabanı girdilerinin popülasyon standart sapmasını döndürür.
+DSUM|Ölçütleri karşılayan veritabanı girdilerini toplar.
+DURATION|Bir menkul değerin Macaulay süresini döndürür.
+DVAR|Ölçütleri karşılayan veritabanı girdilerinin varyansını tahmin eder.
+DVARP|Ölçütleri karşılayan veritabanı girdilerinin popülasyon varyansını döndürür.
+EASTERSUNDAY|Bir yıldaki Paskalya Pazarı'nın tarihini döndürür.
+EDATE|Bir tarihten verilen ay sayısı kadar önceki veya sonraki tarihi döndürür.
+EFFECT|Etkin yıllık faiz oranını döndürür.
+ENCODEURL|Metni bir URL'de kullanılmak üzere kodlar.
+EOMONTH|Verilen ay sayısı kadar uzaktaki ayın son gününü döndürür.
+ERF|Hata fonksiyonunun değerini döndürür.
+ERF.PRECISE|Hata fonksiyonunun değerini döndürür.
+ERFC|Tamamlayıcı hata fonksiyonunun değerini döndürür.
+ERFC.PRECISE|Tamamlayıcı hata fonksiyonunun değerini döndürür.
+ERROR.TYPE|Bir hata değerinin türünü gösteren bir sayı döndürür.
+ERRORTYPE|Bir hata değerinin türünü gösteren bir sayı döndürür.
+EUROCONVERT|Avro üyesi ülkelerin para birimleri arasında dönüştürür.
+EVEN|Bir sayıyı yukarı doğru en yakın çift tam sayıya yuvarlar.
+EXACT|İki metnin tam olarak aynı olup olmadığını denetler.
+EXP|e sayısının verilen kuvvetini döndürür.
+EXPAND|Bir diziyi verilen satır ve sütun sayısına genişletir.
+EXPON.DIST|Üstel dağılımı döndürür.
+EXPONDIST|Üstel dağılımı döndürür.
+F.DIST|F olasılık dağılımını döndürür.
+F.DIST.RT|Sağ kuyruklu F olasılık dağılımını döndürür.
+F.INV|F olasılık dağılımının tersini döndürür.
+F.INV.RT|Sağ kuyruklu F dağılımının tersini döndürür.
+F.TEST|F testinin sonucunu döndürür.
+FACT|Bir sayının faktöriyelini döndürür.
+FACTDOUBLE|Bir sayının çift faktöriyelini döndürür.
+FALSE|YANLIŞ mantıksal değerini döndürür.
+FDIST|Sağ kuyruklu F olasılık dağılımını döndürür.
+FILTER|Bir dizinin bir koşulu karşılayan satırlarını döndürür.
+FILTERXML|Bir XPath ifadesiyle seçilen değerleri XML metninden döndürür.
+FIND|Bir metnin başka bir metin içindeki konumunu büyük/küçük harfe duyarlı olarak döndürür.
+FINDB|Bir metnin başka bir metin içindeki konumunu bayt olarak sayarak döndürür.
+FINV|Sağ kuyruklu F dağılımının tersini döndürür.
+FISHER|Fisher dönüşümünü döndürür.
+FISHERINV|Fisher dönüşümünün tersini döndürür.
+FIXED|Bir sayıyı sabit ondalıklı metin olarak biçimlendirir.
+FLOOR|Bir sayıyı aşağı doğru, anlamlılık değerinin en yakın katına yuvarlar.
+FLOOR.MATH|Bir sayıyı aşağı doğru en yakın tam sayıya veya kata yuvarlar.
+FLOOR.PRECISE|Bir sayıyı işaretine bakmadan aşağı doğru en yakın kata yuvarlar.
+FLOOR.XCL|Bir sayıyı Excel'deki gibi sıfıra doğru, en yakın kata yuvarlar.
+FORECAST|Doğrusal regresyonla bir değer tahmin eder.
+FORECAST.ETS.ADD|Toplamsal üstel düzleştirmeyle bir değer tahmin eder.
+FORECAST.ETS.MULT|Çarpımsal üstel düzleştirmeyle bir değer tahmin eder.
+FORECAST.ETS.PI.ADD|Toplamsal üstel düzleştirme tahmininin tahmin aralığını döndürür.
+FORECAST.ETS.PI.MULT|Çarpımsal üstel düzleştirme tahmininin tahmin aralığını döndürür.
+FORECAST.ETS.SEASONALITY|Bir zaman serisinde bulunan mevsimsel desenin uzunluğunu döndürür.
+FORECAST.ETS.STAT.ADD|Toplamsal üstel düzleştirme tahmininin bir istatistiğini döndürür.
+FORECAST.ETS.STAT.MULT|Çarpımsal üstel düzleştirme tahmininin bir istatistiğini döndürür.
+FORECAST.LINEAR|Doğrusal regresyonla bir değer tahmin eder.
+FORMULA|Bir hücrenin formülünü metin olarak döndürür.
+FOURIER|Bir dizinin ayrık Fourier dönüşümünü döndürür.
+FREQUENCY|Her aralığa kaç değer düştüğünü döndürür.
+FTEST|F testinin sonucunu döndürür.
+FV|Bir yatırımın gelecekteki değerini döndürür.
+FVSCHEDULE|Bir dizi faiz oranından sonra bir anaparanın gelecekteki değerini döndürür.
+GAMMA|Gama fonksiyonunun değerini döndürür.
+GAMMA.DIST|Gama dağılımını döndürür.
+GAMMA.INV|Kümülatif gama dağılımının tersini döndürür.
+GAMMADIST|Gama dağılımını döndürür.
+GAMMAINV|Kümülatif gama dağılımının tersini döndürür.
+GAMMALN|Gama fonksiyonunun doğal logaritmasını döndürür.
+GAMMALN.PRECISE|Gama fonksiyonunun doğal logaritmasını döndürür.
+GAUSS|Standart normal kümülatif dağılımın 0,5 eksiğini döndürür.
+GCD|En büyük ortak böleni döndürür.
+GEOMEAN|Geometrik ortalamayı döndürür.
+GESTEP|Bir sayının bir eşikten büyük veya ona eşit olup olmadığını sınar.
+GETPIVOTDATA|Bir özet tabloda saklanan verileri döndürür.
+GOALSEEK|Bir formülün hedefe ulaşmasını sağlayan giriş değerini döndürür.
+GROWTH|Üstel bir eğilim boyunca değerler döndürür.
+HARMEAN|Harmonik ortalamayı döndürür.
+HEX2BIN|Onaltılı bir sayıyı ikili sayıya dönüştürür.
+HEX2DEC|Onaltılı bir sayıyı onlu sayıya dönüştürür.
+HEX2OCT|Onaltılı bir sayıyı sekizli sayıya dönüştürür.
+HLOOKUP|İlk satırda bir değer arar ve başka bir satırdaki değeri döndürür.
+HOUR|Bir saat değerinin saatini döndürür.
+HSTACK|Dizileri yan yana yerleştirir.
+HYPERLINK|Bir belgeyi veya adresi açan bir bağlantı oluşturur.
+HYPGEOM.DIST|Hipergeometrik dağılımı döndürür.
+HYPGEOMDIST|Hipergeometrik dağılımı döndürür.
+IF|Koşul doğruysa bir değeri, yanlışsa başka bir değeri döndürür.
+IFERROR|Değeri veya değer hataysa bir seçeneği döndürür.
+IFNA|İfade #YOK ise seçilen bir değeri döndürür.
+IFS|Doğru olan ilk koşulun değerini döndürür.
+IMABS|Karmaşık bir sayının mutlak değerini döndürür.
+IMAGINARY|Karmaşık bir sayının sanal bölümünü döndürür.
+IMARGUMENT|Karmaşık bir sayının argümanını radyan cinsinden döndürür.
+IMCONJUGATE|Karmaşık eşleniği döndürür.
+IMCOS|Karmaşık bir sayının kosinüsünü döndürür.
+IMCOSH|Karmaşık bir sayının hiperbolik kosinüsünü döndürür.
+IMCOT|Karmaşık bir sayının kotanjantını döndürür.
+IMCSC|Karmaşık bir sayının kosekantını döndürür.
+IMCSCH|Karmaşık bir sayının hiperbolik kosekantını döndürür.
+IMDIV|İki karmaşık sayının bölümünü döndürür.
+IMEXP|Karmaşık bir sayının üstelini döndürür.
+IMLN|Karmaşık bir sayının doğal logaritmasını döndürür.
+IMLOG10|Karmaşık bir sayının 10 tabanında logaritmasını döndürür.
+IMLOG2|Karmaşık bir sayının 2 tabanında logaritmasını döndürür.
+IMPOWER|Karmaşık bir sayının kuvvetini alır.
+IMPRODUCT|Karmaşık sayıların çarpımını döndürür.
+IMREAL|Karmaşık bir sayının gerçek bölümünü döndürür.
+IMSEC|Karmaşık bir sayının sekantını döndürür.
+IMSECH|Karmaşık bir sayının hiperbolik sekantını döndürür.
+IMSIN|Karmaşık bir sayının sinüsünü döndürür.
+IMSINH|Karmaşık bir sayının hiperbolik sinüsünü döndürür.
+IMSQRT|Karmaşık bir sayının karekökünü döndürür.
+IMSUB|İki karmaşık sayının farkını döndürür.
+IMSUM|Karmaşık sayıların toplamını döndürür.
+IMTAN|Karmaşık bir sayının tanjantını döndürür.
+INDEX|Bir aralığın verilen satır ve sütunundaki değeri döndürür.
+INDIRECT|Bir metnin gösterdiği başvuruyu döndürür.
+INFO|Çalışma ortamı hakkında bilgi döndürür.
+INT|Bir sayıyı aşağı doğru en yakın tam sayıya yuvarlar.
+INTERCEPT|Doğrusal regresyon doğrusunun kesişim noktasını döndürür.
+INTRATE|Tamamı yatırılmış bir menkul değerin faiz oranını döndürür.
+IPMT|Bir dönemin faiz ödemesini döndürür.
+IRR|Nakit akışlarının iç verim oranını döndürür.
+ISBLANK|Bir hücrenin boş olup olmadığını denetler.
+ISERR|Bir değerin #YOK dışında bir hata olup olmadığını denetler.
+ISERROR|Bir değerin herhangi bir hata olup olmadığını denetler.
+ISEVEN|Bir sayının çift olup olmadığını denetler.
+ISFORMULA|Bir hücrenin formül içerip içermediğini denetler.
+ISLEAPYEAR|Bir tarihin yılının artık yıl olup olmadığını denetler.
+ISLOGICAL|Bir değerin mantıksal değer olup olmadığını denetler.
+ISNA|Bir değerin #YOK olup olmadığını denetler.
+ISNONTEXT|Bir değerin metin dışında bir şey olup olmadığını denetler.
+ISNUMBER|Bir değerin sayı olup olmadığını denetler.
+ISO.CEILING|Bir sayıyı işaretine bakmadan yukarı doğru en yakın kata yuvarlar.
+ISODD|Bir sayının tek olup olmadığını denetler.
+ISOMITTED|Bir LAMBDA bağımsız değişkeninin atlanıp atlanmadığını denetler.
+ISOWEEKNUM|Bir tarihin ISO hafta numarasını döndürür.
+ISPMT|Eşit anapara ödemeli bir kredide bir dönemde ödenen faizi döndürür.
+ISREF|Bir değerin başvuru olup olmadığını denetler.
+ISTEXT|Bir değerin metin olup olmadığını denetler.
+JIS|Yarım genişlikli karakterleri tam genişlikli karakterlere dönüştürür.
+KURT|Bir veri kümesinin basıklığını döndürür.
+LAMBDA|Parametrelerden ve bir formülden yeniden kullanılabilir bir işlev oluşturur.
+LARGE|k. en büyük değeri döndürür.
+LCM|En küçük ortak katı döndürür.
+LEFT|Bir metnin ilk karakterlerini döndürür.
+LEFTB|Metnin ilk karakterlerini bayt olarak sayarak döndürür.
+LEN|Bir metindeki karakter sayısını döndürür.
+LENB|Metnin uzunluğunu bayt olarak döndürür.
+LET|Ara sonuçlara formülde kullanılmak üzere ad verir.
+LINEST|Doğrusal bir eğilimin istatistiklerini döndürür.
+LN|Bir sayının doğal logaritmasını döndürür.
+LOG|Bir sayının verilen tabandaki logaritmasını döndürür.
+LOG10|Bir sayının 10 tabanında logaritmasını döndürür.
+LOGEST|Üstel bir eğilimin istatistiklerini döndürür.
+LOGINV|Lognormal dağılımın tersini döndürür.
+LOGNORM.DIST|Lognormal dağılımı döndürür.
+LOGNORM.INV|Lognormal dağılımın tersini döndürür.
+LOGNORMDIST|Kümülatif lognormal dağılımı döndürür.
+LOOKUP|Bir vektörde veya dizide bir değer arar.
+LOWER|Bir metni küçük harfe dönüştürür.
+MAKEARRAY|Her satır ve sütuna bir LAMBDA uygulayarak bir dizi oluşturur.
+MAP|Dizilerin her değerine bir LAMBDA uygular.
+MATCH|Bir değerin aralıktaki konumunu döndürür.
+MAX|Bağımsız değişkenlerin en büyüğünü döndürür.
+MAXA|Metni 0, DOĞRU değerini 1 sayarak en büyük değeri döndürür.
+MAXIFS|Ölçütleri karşılayan hücreler arasındaki en büyük değeri döndürür.
+MDETERM|Bir matrisin determinantını döndürür.
+MDURATION|Bir menkul değerin değiştirilmiş süresini döndürür.
+MEDIAN|Bağımsız değişkenlerin medyanını döndürür.
+MID|Bir metnin ortasından karakterler döndürür.
+MIDB|Metnin ortasından, bayt olarak sayılan karakterler döndürür.
+MIN|Bağımsız değişkenlerin en küçüğünü döndürür.
+MINA|Metni 0, DOĞRU değerini 1 sayarak en küçük değeri döndürür.
+MINIFS|Ölçütleri karşılayan hücreler arasındaki en küçük değeri döndürür.
+MINUTE|Bir saat değerinin dakikasını döndürür.
+MINVERSE|Bir matrisin tersini döndürür.
+MIRR|Değiştirilmiş iç verim oranını döndürür.
+MMULT|İki matrisin çarpımını döndürür.
+MOD|Bir bölme işleminin kalanını döndürür.
+MODE|En sık görülen değeri döndürür.
+MODE.MULT|En sık görülen tüm değerleri dikey dizi olarak döndürür.
+MODE.SNGL|En sık görülen değeri döndürür.
+MONTH|Bir tarihin ayını döndürür.
+MONTHS|İki tarih arasındaki ay sayısını döndürür.
+MROUND|Bir sayıyı en yakın kata yuvarlar.
+MULTINOMIAL|Bir sayı kümesinin çok terimli katsayısını döndürür.
+MULTIPLE.OPERATIONS|Bir formülü giriş hücrelerindeki başka değerlerle yeniden hesaplar.
+MULTIRANGE|Birden çok aralıktan oluşan bir başvuru döndürür.
+MUNIT|Verilen boyuttaki birim matrisi döndürür.
+MVALUE|Bir doğrusal regresyonun matrisini döndürür.
+N|Bir değeri sayıya dönüştürür.
+NA|#YOK hata değerini döndürür.
+NEG|Bir sayının ters işaretli değerini döndürür.
+NEGBINOM.DIST|Negatif binom dağılımını döndürür.
+NEGBINOMDIST|Negatif binom dağılımını döndürür.
+NETWORKDAYS|İki tarih arasındaki iş günü sayısını döndürür.
+NETWORKDAYS.INTL|Özel hafta sonlarıyla iki tarih arasındaki iş günü sayısını döndürür.
+NOMINAL|Nominal yıllık faiz oranını döndürür.
+NORM.DIST|Normal dağılımı döndürür.
+NORM.INV|Normal dağılımın tersini döndürür.
+NORM.S.DIST|Standart normal dağılımı döndürür.
+NORM.S.INV|Standart normal dağılımın tersini döndürür.
+NORMDIST|Normal dağılımı döndürür.
+NORMINV|Normal dağılımın tersini döndürür.
+NORMSDIST|Kümülatif standart normal dağılımı döndürür.
+NORMSINV|Standart normal dağılımın tersini döndürür.
+NOT|Mantıksal bir değeri tersine çevirir.
+NOW|Geçerli tarihi ve saati döndürür.
+NPER|Bir yatırımın dönem sayısını döndürür.
+NPV|Nakit akışlarının verilen orandaki net bugünkü değerini döndürür.
+NUMBERVALUE|Metni seçilen ayırıcılarla sayıya dönüştürür.
+OCT2BIN|Sekizli bir sayıyı ikili sayıya dönüştürür.
+OCT2DEC|Sekizli bir sayıyı onlu sayıya dönüştürür.
+OCT2HEX|Sekizli bir sayıyı onaltılı sayıya dönüştürür.
+ODD|Bir sayıyı yukarı doğru en yakın tek tam sayıya yuvarlar.
+ODDFPRICE|İlk dönemi düzensiz olan bir menkul değerin fiyatını döndürür.
+ODDFYIELD|İlk dönemi düzensiz olan bir menkul değerin getirisini döndürür.
+ODDLPRICE|Son dönemi düzensiz olan bir menkul değerin fiyatını döndürür.
+ODDLYIELD|Son dönemi düzensiz olan bir menkul değerin getirisini döndürür.
+OFFSET|Başlangıç başvurusundan kaydırılmış bir başvuru döndürür.
+OPT_BARRIER|Bariyer opsiyonunun fiyatını döndürür.
+OPT_PROB_HIT|Bir varlığın bariyere ulaşma olasılığını döndürür.
+OPT_PROB_INMONEY|Bir varlığın iki bariyer arasında sonlanma olasılığını döndürür.
+OPT_TOUCH|Dokunma veya dokunmama opsiyonunun fiyatını döndürür.
+OR|Bağımsız değişkenlerden herhangi biri doğruysa DOĞRU döndürür.
+PDURATION|Bir yatırımın bir değere ulaşması için gereken dönem sayısını döndürür.
+PEARSON|Pearson korelasyon katsayısını döndürür.
+PERCENTILE|Değerlerin k. yüzdebirliğini döndürür.
+PERCENTILE.EXC|k. yüzdebirliği, k 0 ile 1 arasında, sınırlar hariç döndürür.
+PERCENTILE.INC|k. yüzdebirliği, k 0 ile 1 arasında, sınırlar dahil döndürür.
+PERCENTRANK|Bir değerin veri kümesindeki yüzde sırasını döndürür.
+PERCENTRANK.EXC|Bir değerin yüzde sırasını, 0 ve 1 hariç döndürür.
+PERCENTRANK.INC|Bir değerin yüzde sırasını, 0 ve 1 dahil döndürür.
+PERMUT|Yinelemesiz permütasyonların sayısını döndürür.
+PERMUTATIONA|Yinelemeli permütasyonların sayısını döndürür.
+PHI|Standart normal dağılımın yoğunluğunu döndürür.
+PI|Pi sayısının değerini döndürür.
+PMT|Bir kredinin dönemsel ödemesini döndürür.
+POISSON|Poisson dağılımını döndürür.
+POISSON.DIST|Poisson dağılımını döndürür.
+POWER|Bir sayının kuvvetini alır.
+PPMT|Bir dönemin anapara ödemesini döndürür.
+PRICE|Dönemsel faiz ödeyen bir menkul değerin 100 nominal değer başına fiyatını döndürür.
+PRICEDISC|İskontolu bir menkul değerin 100 nominal değer başına fiyatını döndürür.
+PRICEMAT|Faizi vadesinde ödeyen bir menkul değerin 100 nominal değer başına fiyatını döndürür.
+PROB|Değerlerin iki sınır arasında olma olasılığını döndürür.
+PRODUCT|Bağımsız değişkenleri çarpar.
+PROPER|Her sözcüğün ilk harfini büyük yapar.
+PV|Bir yatırımın bugünkü değerini döndürür.
+QUARTILE|Bir veri kümesinin dörttebirliğini döndürür.
+QUARTILE.EXC|Bir veri kümesinin dörttebirliğini, 0 ve 1 yüzdebirlikleri hariç döndürür.
+QUARTILE.INC|Bir veri kümesinin dörttebirliğini, 0 ve 1 yüzdebirlikleri dahil döndürür.
+QUOTIENT|Bir bölme işleminin tam sayı bölümünü döndürür.
+RADIANS|Dereceyi radyana dönüştürür.
+RAND|0 ile 1 arasında rastgele bir sayı döndürür.
+RAND.NV|Yeniden hesaplamada değişmeyen rastgele bir sayı döndürür.
+RANDARRAY|Rastgele sayılardan oluşan bir dizi döndürür.
+RANDBETWEEN|İki sayı arasında rastgele bir tam sayı döndürür.
+RANDBETWEEN.NV|İki sayı arasında, yeniden hesaplamada değişmeyen rastgele bir tam sayı döndürür.
+RANK|Bir sayının listedeki sırasını döndürür.
+RANK.AVG|Bir sayının sırasını, eşitliklerin ortalamasını alarak döndürür.
+RANK.EQ|Bir sayının listedeki sırasını döndürür.
+RATE|Dönemsel ödemeli bir yatırımın dönem başına faiz oranını döndürür.
+RAWSUBTRACT|Sonucu yuvarlamadan sayıları çıkarır.
+RECEIVED|Tamamı yatırılmış bir menkul değer için vadesinde alınan tutarı döndürür.
+REDUCE|Bir LAMBDA uygulayarak bir diziyi tek değere indirger.
+REGEX|Bir normal ifadeyle metni eşleştirir, ayıklar veya değiştirir.
+REGEXEXTRACT|Bir normal ifadeyle eşleşen metni ayıklar.
+REGEXREPLACE|Bir normal ifadeyle eşleşen metni değiştirir.
+REGEXTEST|Metnin bir normal ifadeyle eşleşip eşleşmediğini denetler.
+REPLACE|Metnin bir bölümünü başka bir metinle değiştirir.
+REPLACEB|Metnin bayt olarak sayılan bir bölümünü değiştirir.
+REPT|Metni verilen sayıda yineler.
+RIGHT|Bir metnin son karakterlerini döndürür.
+RIGHTB|Metnin son karakterlerini bayt olarak sayarak döndürür.
+ROMAN|Bir sayıyı Romen rakamına dönüştürür.
+ROT13|Metni harfleri 13 yer kaydırarak kodlar.
+ROUND|Bir sayıyı belirli bir basamak sayısına yuvarlar.
+ROUNDDOWN|Bir sayıyı sıfıra doğru yuvarlar.
+ROUNDSIG|Bir sayıyı anlamlı basamaklara yuvarlar.
+ROUNDUP|Bir sayıyı sıfırdan uzağa yuvarlar.
+ROW|Bir başvurunun satır numarasını döndürür.
+ROWS|Bir başvuru veya dizideki satır sayısını döndürür.
+RRI|Bir yatırımın büyümesi için eşdeğer faiz oranını döndürür.
+RSQ|Pearson korelasyon katsayısının karesini döndürür.
+SCAN|Bir diziye LAMBDA uygulamanın ara sonuçlarını döndürür.
+SEARCH|Bir metnin başka bir metin içindeki konumunu büyük/küçük harfi yok sayarak döndürür.
+SEARCHB|Bir metnin başka bir metin içindeki konumunu bayt olarak sayarak döndürür.
+SEC|Radyan cinsinden bir açının sekantını döndürür.
+SECH|Bir sayının hiperbolik sekantını döndürür.
+SECOND|Bir saat değerinin saniyesini döndürür.
+SEQUENCE|Ardışık sayılardan oluşan bir dizi döndürür.
+SERIESSUM|Bir kuvvet serisinin toplamını döndürür.
+SHEET|Bir başvurunun veya adın sayfa numarasını döndürür.
+SHEETS|Bir başvurudaki sayfa sayısını döndürür.
+SIGN|Bir sayının işaretini döndürür.
+SIN|Radyan cinsinden bir açının sinüsünü döndürür.
+SINH|Bir sayının hiperbolik sinüsünü döndürür.
+SKEW|Bir dağılımın çarpıklığını döndürür.
+SKEWP|Bir dağılımın popülasyon çarpıklığını döndürür.
+SLN|Bir dönemin doğrusal amortismanını döndürür.
+SLOPE|Doğrusal regresyon doğrusunun eğimini döndürür.
+SMALL|k. en küçük değeri döndürür.
+SORT|Bir dizinin içeriğini sıralar.
+SORTBY|Bir diziyi başka dizilerin değerlerine göre sıralar.
+SQRT|Bir sayının karekökünü döndürür.
+SQRTPI|Bir sayının pi ile çarpımının karekökünü döndürür.
+STANDARDIZE|Normalleştirilmiş bir değer döndürür.
+STDEV|Bir örneklemin standart sapmasını tahmin eder.
+STDEV.P|Bir popülasyonun standart sapmasını döndürür.
+STDEV.S|Bir örneklemin standart sapmasını tahmin eder.
+STDEVA|Metni 0, DOĞRU değerini 1 sayarak standart sapmayı tahmin eder.
+STDEVP|Bir popülasyonun standart sapmasını döndürür.
+STDEVPA|Metni 0, DOĞRU değerini 1 sayarak popülasyon standart sapmasını döndürür.
+STEYX|Bir regresyonda tahmin edilen y değerinin standart hatasını döndürür.
+STYLE|Formül hücresine bir hücre stili uygular.
+SUBSTITUTE|Bir metnin geçtiği yerleri yeni metinle değiştirir.
+SUBTOTAL|Diğer alt toplamları yok sayan bir alt toplam döndürür.
+SUM|Bağımsız değişkenleri toplar.
+SUMIF|Bir koşulu karşılayan hücreleri toplar.
+SUMIFS|Birden çok koşulu karşılayan hücreleri toplar.
+SUMPRODUCT|Karşılıklı girdilerin çarpımlarının toplamını döndürür.
+SUMSQ|Bağımsız değişkenlerin kareleri toplamını döndürür.
+SUMX2MY2|İki dizinin kareleri farklarının toplamını döndürür.
+SUMX2PY2|İki dizinin kareleri toplamlarının toplamını döndürür.
+SUMXMY2|İki dizinin farklarının kareleri toplamını döndürür.
+SWITCH|Bir değeri bir listeyle karşılaştırır ve eşleşen sonucu döndürür.
+SYD|Yılların basamakları toplamı yöntemiyle amortismanı döndürür.
+T|Bir değerin metnini veya boş metin döndürür.
+T.DIST|Student t dağılımını döndürür.
+T.DIST.2T|İki kuyruklu Student t dağılımını döndürür.
+T.DIST.RT|Sağ kuyruklu Student t dağılımını döndürür.
+T.INV|Student t dağılımının sol kuyruklu tersini döndürür.
+T.INV.2T|Student t dağılımının iki kuyruklu tersini döndürür.
+T.TEST|Student t testinin olasılığını döndürür.
+TAKE|Bir dizinin başından veya sonundan satırlar veya sütunlar döndürür.
+TAN|Radyan cinsinden bir açının tanjantını döndürür.
+TANH|Bir sayının hiperbolik tanjantını döndürür.
+TBILLEQ|Bir Hazine bonosunun tahvil eşdeğeri getirisini döndürür.
+TBILLPRICE|Bir Hazine bonosunun 100 nominal değer başına fiyatını döndürür.
+TBILLYIELD|Bir Hazine bonosunun getirisini döndürür.
+TDIST|Student t dağılımını döndürür.
+TEXT|Bir sayıyı biçim koduyla metin olarak biçimlendirir.
+TEXTAFTER|Bir ayırıcıdan sonraki metni döndürür.
+TEXTBEFORE|Bir ayırıcıdan önceki metni döndürür.
+TEXTJOIN|Metinleri bir ayırıcıyla birleştirir.
+TEXTSPLIT|Metni ayırıcılara göre satır ve sütunlara böler.
+TIME|Saat, dakika ve saniyeden bir saat değeri döndürür.
+TIMEVALUE|Metin olarak yazılmış bir saati seri numarasına dönüştürür.
+TINV|Student t dağılımının iki kuyruklu tersini döndürür.
+TOCOL|Bir diziyi tek sütun olarak döndürür.
+TODAY|Geçerli tarihi döndürür.
+TOROW|Bir diziyi tek satır olarak döndürür.
+TRANSPOSE|Bir dizinin satırlarını ve sütunlarını yer değiştirir.
+TREND|Doğrusal bir eğilim boyunca değerler döndürür.
+TRIM|Bir metinden fazla boşlukları kaldırır.
+TRIMMEAN|Uç değerlerin bir bölümünü dışlayarak ortalamayı döndürür.
+TRUE|DOĞRU mantıksal değerini döndürür.
+TRUNC|Bir sayıyı tam sayıya veya verilen ondalık basamağa keser.
+TTEST|Student t testinin olasılığını döndürür.
+TYPE|Bir değerin veri türünü gösteren bir sayı döndürür.
+UNICHAR|Bir kod noktasına karşılık gelen Unicode karakterini döndürür.
+UNICODE|İlk karakterin kod noktasını döndürür.
+UNIQUE|Bir dizinin benzersiz değerlerini döndürür.
+UPPER|Bir metni büyük harfe dönüştürür.
+VALUE|Metni sayıya dönüştürür.
+VAR|Bir örneklemin varyansını tahmin eder.
+VAR.P|Bir popülasyonun varyansını döndürür.
+VAR.S|Bir örneklemin varyansını tahmin eder.
+VARA|Metni 0, DOĞRU değerini 1 sayarak varyansı tahmin eder.
+VARP|Bir popülasyonun varyansını döndürür.
+VARPA|Metni 0, DOĞRU değerini 1 sayarak popülasyon varyansını döndürür.
+VDB|Azalan bakiye yöntemiyle herhangi bir dönemin amortismanını döndürür.
+VLOOKUP|Bir aralığın ilk sütununda bir değer arar ve aynı satırdaki değeri döndürür.
+VSTACK|Dizileri alt alta yerleştirir.
+WEBSERVICE|Bir web hizmetinden veri döndürür.
+WEEKDAY|Bir tarihin haftanın hangi günü olduğunu döndürür.
+WEEKNUM|Bir tarihin hafta numarasını döndürür.
+WEEKNUM_OOO|Bir tarihin hafta numarasını eski kurala göre döndürür.
+WEEKS|İki tarih arasındaki hafta sayısını döndürür.
+WEEKSINYEAR|Bir tarihin bulunduğu yıldaki hafta sayısını döndürür.
+WEIBULL|Weibull dağılımını döndürür.
+WEIBULL.DIST|Weibull dağılımını döndürür.
+WORKDAY|Verilen iş günü sayısı kadar uzaktaki tarihi döndürür.
+WORKDAY.INTL|Özel hafta sonlarıyla, verilen iş günü sayısı kadar uzaktaki tarihi döndürür.
+WRAPCOLS|Bir satırı veya sütunu sütunlara böler.
+WRAPROWS|Bir satırı veya sütunu satırlara böler.
+XIRR|Düzensiz nakit akışlarının iç verim oranını döndürür.
+XLOOKUP|Bir aralıkta bir değer arar ve başka bir aralığın eşleşen öğesini döndürür.
+XMATCH|Bir değerin dizideki konumunu döndürür.
+XNPV|Düzensiz nakit akışlarının net bugünkü değerini döndürür.
+XOR|Tek sayıda bağımsız değişken doğruysa DOĞRU döndürür.
+YEAR|Bir tarihin yılını döndürür.
+YEARFRAC|İki tarih arasındaki yıl kesrini döndürür.
+YEARS|İki tarih arasındaki yıl sayısını döndürür.
+YIELD|Dönemsel faiz ödeyen bir menkul değerin getirisini döndürür.
+YIELDDISC|İskontolu bir menkul değerin yıllık getirisini döndürür.
+YIELDMAT|Faizi vadesinde ödeyen bir menkul değerin yıllık getirisini döndürür.
+Z.TEST|z testinin tek kuyruklu olasılığını döndürür.
+ZTEST|z testinin tek kuyruklu olasılığını döndürür.

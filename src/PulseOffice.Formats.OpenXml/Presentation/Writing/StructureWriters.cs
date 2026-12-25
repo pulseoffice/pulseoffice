@@ -70,15 +70,15 @@ internal sealed class PptxMasterWriter(
 
     private readonly XlsxShapeStyleMapper _fills = new();
 
-    public SlideMasterPart Write(PresentationPart presentation, SlideMaster master, Theme theme)
+    public SlideMasterPart Write(PresentationPart presentation, SlideMaster master, Theme theme, SlideSize size)
     {
         var part = presentation.AddNewPart<SlideMasterPart>();
         shapes.Follow(theme);
         var tree = trees.Empty();
         uint shapeId = 2;
-        if (master.Elements.Date) tree.Append(Element(shapeId++, "Date", P.PlaceholderValues.DateAndTime, 2, 0.04, D.TextAlignmentTypeValues.Left));
-        if (master.Elements.Footer) tree.Append(Element(shapeId++, "Footer", P.PlaceholderValues.Footer, 3, 0.36, D.TextAlignmentTypeValues.Center));
-        if (master.Elements.SlideNumber) tree.Append(Element(shapeId++, "SlideNumber", P.PlaceholderValues.SlideNumber, 4, 0.72, D.TextAlignmentTypeValues.Right));
+        if (master.Elements.Date) tree.Append(Element(shapeId++, "Date", 2, _places.OfMaster(master, ChromeKind.Date, size)));
+        if (master.Elements.Footer) tree.Append(Element(shapeId++, "Footer", 3, _places.OfMaster(master, ChromeKind.Footer, size)));
+        if (master.Elements.SlideNumber) tree.Append(Element(shapeId++, "SlideNumber", 4, _places.OfMaster(master, ChromeKind.Number, size)));
         Decorate(tree, master.Objects, ref shapeId);
         var background = master.BackgroundImage is { } image
             ? new P.Background(new P.BackgroundProperties(
@@ -104,15 +104,15 @@ internal sealed class PptxMasterWriter(
             anchor = tree.InsertAfter(shapes.BuildDecoration(element, shapeId++), anchor);
     }
 
-    private P.Shape Element(uint id, string name, P.PlaceholderValues type, uint index, double left, D.TextAlignmentTypeValues align) =>
+    private readonly SlideChromePlaces _places = new();
+
+    private P.Shape Element(uint id, string name, uint index, PlaceholderTemplate place) =>
         new(new P.NonVisualShapeProperties(
                 new P.NonVisualDrawingProperties { Id = id, Name = name },
                 new P.NonVisualShapeDrawingProperties(new D.ShapeLocks { NoGrouping = true }),
-                new P.ApplicationNonVisualDrawingProperties(new P.PlaceholderShape { Type = type, Size = P.PlaceholderSizeValues.Quarter, Index = index })),
-            new P.ShapeProperties(new D.Transform2D(
-                new D.Offset { X = (long)(left * 12192000), Y = 6356350 },
-                new D.Extents { Cx = 2743200, Cy = 365125 })),
-            new P.TextBody(new D.BodyProperties(), textStyles.Chrome(align), new D.Paragraph()));
+                new P.ApplicationNonVisualDrawingProperties(trees.Slot(place.Slot! with { Size = "quarter", Index = index }))),
+            new P.ShapeProperties(units.Transform(place.Bounds), new D.PresetGeometry { Preset = D.ShapeTypeValues.Rectangle }),
+            new P.TextBody(bodies.Build(place.Frame), seeds.Build(place.Seed), new D.Paragraph()));
 
     public SlideLayoutPart Layout(SlideMasterPart master, SlideLayoutTemplate template)
     {

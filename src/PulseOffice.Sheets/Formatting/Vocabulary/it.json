@@ -1,0 +1,34 @@
+{
+  "true": "VERO",
+  "false": "FALSO",
+  "general": "Standard",
+  "errors": {
+    "null": "#NULLO!",
+    "divideByZero": "#DIV/0!",
+    "value": "#VALORE!",
+    "reference": "#RIF!",
+    "name": "#NOME?",
+    "number": "#NUM!",
+    "notAvailable": "#N/D",
+    "spill": "#ESPANDI!",
+    "calc": "#CALC!"
+  },
+  "colors": {
+    "BLACK": "NERO",
+    "BLUE": "BLU",
+    "CYAN": "CIANO",
+    "GREEN": "VERDE",
+    "MAGENTA": "MAGENTA",
+    "RED": "ROSSO",
+    "WHITE": "BIANCO",
+    "YELLOW": "GIALLO"
+  },
+  "dateLetters": {
+    "day": "g",
+    "month": "m",
+    "year": "a",
+    "hour": "h",
+    "minute": "m",
+    "second": "s"
+  }
+}

@@ -99,7 +99,7 @@ internal sealed class PptxMasterReader(
                 layoutPart.SlideLayout?.CommonSlideData?.Background ?? masterPart.SlideMaster?.CommonSlideData?.Background, masterPart.ThemePart));
             var placeholders = (tree?.Elements<P.Shape>() ?? [])
                 .Where(shape => shapes.IsPlaceholder(shape) && !shapes.IsInheritedChrome(shape))
-                .Select(shape => Placeholder(shape, masterPart, template, theme))
+                .Select(shape => _places.KindOf(shapes.Slot(shape)) is { } chrome ? Chrome(shape, masterPart, chrome, theme, size) : Placeholder(shape, masterPart, template, theme))
                 .ToList();
 
             var read = template with
@@ -117,6 +117,7 @@ internal sealed class PptxMasterReader(
             () => backgrounds.FillElement(masterPart.SlideMaster?.CommonSlideData?.Background, masterPart.ThemePart));
         return standard with
         {
+            Chrome = Chrome(masterPart, theme, size),
             Objects = Decoration(masterPart.SlideMaster?.CommonSlideData?.ShapeTree, "deco.m"),
             Background = schemes.Background(masterPart.SlideMaster?.CommonSlideData?.Background) ?? standard.Background,
             BackgroundColor = Modified(masterPart.SlideMaster?.CommonSlideData?.Background, masterPart.ThemePart)
@@ -184,6 +185,27 @@ internal sealed class PptxMasterReader(
             types.Contains(P.PlaceholderValues.SlideNumber));
     }
 
+    private readonly SlideChromePlaces _places = new();
+
+    private IReadOnlyList<PlaceholderTemplate> Chrome(SlideMasterPart masterPart, Theme theme, SlideSize size) =>
+        [.. (masterPart.SlideMaster?.CommonSlideData?.ShapeTree?.Elements<P.Shape>() ?? [])
+            .Select(shape => _places.KindOf(shapes.Slot(shape)) is { } kind ? Chrome(shape, masterPart, kind, theme, size) : null)
+            .OfType<PlaceholderTemplate>()];
+
+    private PlaceholderTemplate Chrome(P.Shape shape, SlideMasterPart masterPart, ChromeKind kind, Theme theme, SlideSize size)
+    {
+        var standard = _places.Standard(kind, size);
+        var chain = inheritance.ForLayout(shape, masterPart);
+        var seed = Seed(chain.Style.At(0), standard.Seed, theme);
+        return standard with
+        {
+            Bounds = inheritance.Bounds(chain) is { Width.Value: > 0, Height.Value: > 0 } bounds ? bounds : standard.Bounds,
+            Seed = (seed.ColorRole is ColorRole.Text ? seed with { ColorRole = null } : seed) with { Bullet = false, MarginLeft = null, Indent = null },
+            Frame = frames.Resolve(chain.Shapes.Select(link => link.TextBody?.BodyProperties), TextFrame.Default),
+            Slot = shapes.Slot(shape),
+        };
+    }
+
     private PlaceholderTemplate Placeholder(P.Shape shape, SlideMasterPart masterPart, SlideLayoutTemplate template, Theme theme)
     {
         var slot = shapes.Slot(shape);
@@ -205,6 +227,8 @@ internal sealed class PptxMasterReader(
             ? PlaceholderRole.Text
             : null;
 
+    private readonly PulseOffice.Text.Rich.Bidi.AlignMirroring _aligns = new();
+
     private TextParagraph Seed(LevelStyle style, TextParagraph fallback, Theme theme)
     {
         var seed = fallback with
@@ -212,9 +236,10 @@ internal sealed class PptxMasterReader(
             FontSize = style.FontSize ?? fallback.FontSize,
             Bold = style.Bold ?? fallback.Bold,
             Italic = style.Italic ?? fallback.Italic,
-            Align = style.Align ?? fallback.Align,
+            Align = style.Align is { } align ? _aligns.Physical(align, style.Direction) : fallback.Align,
+            Direction = style.Direction ?? fallback.Direction,
             Bullet = style.Numbered != true && (style.Bullet ?? fallback.Bullet),
-            MarginLeft = style.MarginLeft ?? fallback.MarginLeft,
+            MarginLeft = (style.Direction == PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft ? style.MarginRight : style.MarginLeft) ?? fallback.MarginLeft,
             Indent = style.Indent ?? fallback.Indent,
         };
 

@@ -93,14 +93,14 @@ public sealed class LedgerFunctionCommands(
 
     private void EditsEmptySum()
     {
-        var shown = localization.ToDisplay("=SUM()", texts.Language.ToCode());
+        var shown = localization.ToDisplay("=SUM()", texts.Language.Tag);
         Context.EditEntry(shown, Math.Max(shown.LastIndexOf(')'), 0), 0);
     }
 
     private bool EditsInPlace(IReadOnlyList<Engine.Operations.AutoSumPlacement> placements)
     {
         if (placements is not [var only] || Context.Selection.Start != Context.Selection.End || only.Target != Context.Selection.Start) return false;
-        var shown = localization.ToDisplay(only.Formula, texts.Language.ToCode());
+        var shown = localization.ToDisplay(only.Formula, texts.Language.Tag);
         var reference = only.Source.ToString();
         var at = shown.LastIndexOf(reference, StringComparison.Ordinal);
         return Context.EditEntry(shown, Math.Max(at, 0), at < 0 ? 0 : reference.Length);
@@ -122,7 +122,7 @@ public sealed class LedgerFunctionCommands(
             ct).ConfigureAwait(true);
 
         if (typed is not { Length: > 1 }) return;
-        var entry = localization.Enter(typed, texts.Language.ToCode());
+        var entry = localization.Enter(typed, texts.Language.Tag);
         if (!entry.Parses)
         {
             status.Report(texts["status.formula.invalid"], NotificationSeverity.Error);
@@ -153,7 +153,7 @@ public sealed class LedgerFunctionCommands(
     {
         try
         {
-            var values = engine.EvaluateExpression(localization.ToCanonical(typed, texts.Language.ToCode()), origin);
+            var values = engine.EvaluateExpression(localization.ToCanonical(typed, texts.Language.Tag), origin);
             return values.Count > 0 ? values[0].ToString() : null;
         }
         catch (Exception exception) when (exception is Engine.Parsing.FormulaSyntaxException or FormatException or ArgumentException or InvalidOperationException)

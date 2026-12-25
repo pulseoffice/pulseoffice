@@ -1,0 +1,34 @@
+{
+  "true": "PRAWDA",
+  "false": "FAŁSZ",
+  "general": "Standardowy",
+  "errors": {
+    "null": "#ZERO!",
+    "divideByZero": "#DZIEL/0!",
+    "value": "#ARG!",
+    "reference": "#ADR!",
+    "name": "#NAZWA?",
+    "number": "#LICZBA!",
+    "notAvailable": "#N/D!",
+    "spill": "#ROZLANIE!",
+    "calc": "#OBL!"
+  },
+  "colors": {
+    "BLACK": "CZARNY",
+    "BLUE": "NIEBIESKI",
+    "CYAN": "BŁĘKITNY",
+    "GREEN": "ZIELONY",
+    "MAGENTA": "AMARANTOWY",
+    "RED": "CZERWONY",
+    "WHITE": "BIAŁY",
+    "YELLOW": "ŻÓŁTY"
+  },
+  "dateLetters": {
+    "day": "d",
+    "month": "m",
+    "year": "r",
+    "hour": "g",
+    "minute": "m",
+    "second": "s"
+  }
+}

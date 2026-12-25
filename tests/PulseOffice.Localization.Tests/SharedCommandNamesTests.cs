@@ -5,11 +5,11 @@ namespace PulseOffice.Localization.Tests;
 public sealed class SharedCommandNamesTests
 {
     [Theory]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("it")]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void The_same_concept_has_one_name_in_every_module(UiLanguage language)
     {
         var texts = new TextCatalog(language);

@@ -130,7 +130,7 @@ public sealed class CommandSlot : RibbonSlot
             content.Children.Add(icon);
         }
 
-        content.Children.Add(new RibbonLargeLabel(Item.Title, Context.Metrics.FontSizeSmall, usualWidth: Context.Metrics.Scaled(TileWidth - 8)));
+        content.Children.Add(new RibbonLargeLabel(Item.Title, Context.Metrics.FontSizeSmall, usualWidth: Context.Metrics.Scaled(TileWidth - 8)) { RoomForLines = Context.ItemHeight * 2 + 4 - Context.Metrics.IconSize * 1.6 - content.Spacing });
 
         var button = Context.Flat(content, height: Context.ItemHeight * 2 + 4);
         button.MinWidth = Context.Metrics.Scaled(TileWidth);

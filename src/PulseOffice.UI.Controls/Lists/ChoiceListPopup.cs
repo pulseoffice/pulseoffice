@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -28,14 +29,16 @@ public interface IChoiceListFilter
 
 public sealed class ContainsChoiceListFilter : IChoiceListFilter
 {
+    private readonly SearchFolding _folding = new();
+
     public IReadOnlyList<string> Filter(IReadOnlyList<string> choices, string query)
     {
         ArgumentNullException.ThrowIfNull(choices);
         var trimmed = query?.Trim() ?? string.Empty;
         if (trimmed.Length == 0) return choices;
-        var starting = choices.Where(choice => choice.StartsWith(trimmed, StringComparison.CurrentCultureIgnoreCase));
-        var containing = choices.Where(choice => !choice.StartsWith(trimmed, StringComparison.CurrentCultureIgnoreCase)
-            && choice.Contains(trimmed, StringComparison.CurrentCultureIgnoreCase));
+        var wanted = _folding.Query(trimmed);
+        var starting = choices.Where(wanted.Begins);
+        var containing = choices.Where(choice => !wanted.Begins(choice) && wanted.Finds(choice));
         return [.. starting, .. containing];
     }
 }

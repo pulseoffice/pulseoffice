@@ -8,7 +8,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Preview;
 
-public sealed class PagePreview : Control
+public sealed class PagePreview : PictureSurface
 {
     private const double Inset = 8;
     private const uint PlainPaper = 0xFFFFFFFF;
@@ -82,7 +82,7 @@ public sealed class PagePreview : Control
     private void Text(DrawingContext context, string? text, Rect area, double size, TextAlignment alignment)
     {
         if (string.IsNullOrEmpty(text)) return;
-        var formatted = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, size, _bandText)
+        var formatted = new FormattedText(text, CultureInfo.CurrentUICulture, ReadingDirection.Of(text), Typeface.Default, size, _bandText)
         {
             MaxTextWidth = Math.Max(1, area.Width / 3),
             MaxLineCount = 1,
@@ -126,7 +126,7 @@ public sealed class PagePreview : Control
         IBrush ink = sketch.WatermarkColor is { } argb
             ? new SolidColorBrush(Color.FromUInt32(argb), Math.Clamp(1 - sketch.WatermarkTransparency / 100, 0.05, 1))
             : _ink;
-        var formatted = new FormattedText(watermark, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, Math.Max(6, page.Width / 8), ink);
+        var formatted = new FormattedText(watermark, CultureInfo.CurrentUICulture, ReadingDirection.Of(watermark), Typeface.Default, Math.Max(6, page.Width / 8), ink);
         using (context.PushTransform(Matrix.CreateTranslation(-formatted.Width / 2, -formatted.Height / 2) * Matrix.CreateRotation(-sketch.WatermarkAngle * Math.PI / 180) * Matrix.CreateTranslation(page.Center.X, page.Center.Y)))
             context.DrawText(formatted, default);
     }

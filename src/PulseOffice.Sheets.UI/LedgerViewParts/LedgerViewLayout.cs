@@ -130,18 +130,19 @@ internal sealed class LedgerViewLayout(PulseOffice.Localization.ITextCatalog tex
         DockPanel.SetDock(sheetBand, Dock.Bottom);
         layout.Children.Add(sheetBand);
 
-        var surface = new Panel();
+        var surface = new Panel().KeepsLeftToRight();
         surface.Children.Add(grid);
         surface.Children.Add(overlay);
 
         ScrollBars = new GridScrollBars(grid, surface, texts);
+        ScrollBars.Host.KeepsLeftToRight();
         layout.Children.Add(ScrollBars.Host);
         return layout;
     }
 
     private Grid TabBand(SheetTabStrip sheetTabs)
     {
-        var band = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,*") };
+        var band = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,Auto,*") }.KeepsLeftToRight();
         var previous = ScrollButton(PulseOffice.UI.Icons.InterfaceGlyphs.ArrowLeft, "sheet.tabs.previousSheet", () => sheetTabs.StepSheet(-1));
         var back = ScrollButton(PulseOffice.UI.Icons.InterfaceGlyphs.ChevronLeft, "sheet.tabs.scrollBack", () => sheetTabs.ScrollTabs(-1));
         var forward = ScrollButton(PulseOffice.UI.Icons.InterfaceGlyphs.ChevronRight, "sheet.tabs.scrollForward", () => sheetTabs.ScrollTabs(1));

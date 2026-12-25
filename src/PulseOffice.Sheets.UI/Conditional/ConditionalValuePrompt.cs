@@ -33,7 +33,7 @@ public sealed class ConditionalValuePrompt : UserControl, ILivePreviewContent, I
         _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
         ArgumentNullException.ThrowIfNull(texts);
         _completion = completion ?? throw new ArgumentNullException(nameof(completion));
-        _language = texts.Language.ToCode();
+        _language = texts.Language.Tag;
         var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         if (entry.Need == ConditionalValueNeed.Period)

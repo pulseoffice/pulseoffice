@@ -1,4 +1,5 @@
 using PulseOffice.Localization;
+using PulseOffice.Localization.Languages;
 using Xunit;
 
 namespace PulseOffice.Shell.Tests;
@@ -14,7 +15,7 @@ public sealed class Round406FileErrorTextsTests
     {
         var failure = new PathTooLongException("The path '/var/data/report.ods' is too long, or a component of the specified path is too long.");
 
-        foreach (var language in Enum.GetValues<UiLanguage>())
+        foreach (var language in new InterfaceLanguages().Offered.Select(offered => UiLanguage.Of(offered.Tag)))
             foreach (var operation in Enum.GetValues<FileOperation>())
             {
                 var text = new FileErrorTexts(new FileFailureClassifier(), new TextCatalog(language)).Describe(failure, Target, operation);
@@ -30,7 +31,7 @@ public sealed class Round406FileErrorTextsTests
     {
         Assert.Equal(FileFailureKind.ReadOnlyVolume, new FileFailureClassifier().Classify(new IOException("Read-only file system", code)));
         Assert.Equal(FileFailureKind.InvalidName, new FileFailureClassifier().Classify(new IOException("bad", unchecked((int)0x8007007B))));
-        foreach (var language in Enum.GetValues<UiLanguage>())
+        foreach (var language in new InterfaceLanguages().Offered.Select(offered => UiLanguage.Of(offered.Tag)))
             Assert.DoesNotContain("file.error", new FileErrorTexts(new FileFailureClassifier(), new TextCatalog(language)).Describe(new IOException("x", code), Target, FileOperation.Save), StringComparison.Ordinal);
     }
 }

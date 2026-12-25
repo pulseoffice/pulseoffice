@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls;
@@ -158,7 +159,7 @@ public sealed class MenuDrawerView : UserControl, IDialogContent, IDialogInitial
     }
 
     private static TextBlock SectionTitle(string title, int depth) =>
-        new TextBlock { Text = title.ToUpperInvariant(), LetterSpacing = 0.6, Classes = { "menuDrawerSection" } }
+        new TextBlock { Text = HeadingCase.Capitals(title), LetterSpacing = 0.6, Classes = { "menuDrawerSection" } }
             .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Sized(TextBlock.MarginProperty, m => new Thickness(Indent(m, depth) + m.SpacingMedium, m.SpacingSmall, 0, m.SpacingSmall))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);

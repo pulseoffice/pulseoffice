@@ -78,7 +78,7 @@ public sealed class FolioIndexThumbnailPainter : IThumbnailPainter<FolioIndexPre
     }
 }
 
-public sealed class FolioIndexThumbnail(FolioIndexPreset preset) : Control
+public sealed class FolioIndexThumbnail(FolioIndexPreset preset) : PictureSurface
 {
     private readonly IBrush _paper = Brushes.White;
     private readonly IBrush _ink = new SolidColorBrush(Color.FromRgb(0x4B, 0x55, 0x63));

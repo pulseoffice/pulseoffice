@@ -198,7 +198,7 @@ public sealed class FolioCommandTests
         var ids = All(scene).Select(command => command.Id.Value).ToList();
         var icons = new PulseOffice.UI.Icons.FolioIcons();
         var resources = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "PulseOffice.Localization", "Resources");
-        foreach (var language in new[] { "it", "en", "de", "es", "fr" })
+        foreach (var language in Directory.EnumerateFiles(resources, "*.json").Select(file => Path.GetFileNameWithoutExtension(file)))
         {
             using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(resources, language + ".json")));
             var missing = ids.Where(id => !json.RootElement.TryGetProperty($"command.{id}.title", out _)).ToList();

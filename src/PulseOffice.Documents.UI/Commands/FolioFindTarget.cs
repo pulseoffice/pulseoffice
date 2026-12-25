@@ -65,8 +65,7 @@ public sealed class FolioFindTarget(
         return commands.Count(editor, query) switch
         {
             0 => texts["find.matches.none"],
-            1 => texts["find.matches.one"],
-            var many => texts.Format("find.matches.many", many),
+            var many => texts.Format("find.matches", many),
         };
     }
 

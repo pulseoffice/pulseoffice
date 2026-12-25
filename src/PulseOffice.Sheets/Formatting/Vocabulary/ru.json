@@ -1,0 +1,40 @@
+{
+  "true": "ИСТИНА",
+  "false": "ЛОЖЬ",
+  "general": "Основной",
+  "errors": {
+    "null": "#ПУСТО!",
+    "divideByZero": "#ДЕЛ/0!",
+    "value": "#ЗНАЧ!",
+    "reference": "#ССЫЛКА!",
+    "name": "#ИМЯ?",
+    "number": "#ЧИСЛО!",
+    "notAvailable": "#Н/Д",
+    "spill": "#ПЕРЕНОС!",
+    "calc": "#ВЫЧИСЛ!"
+  },
+  "colors": {
+    "BLACK": "ЧЕРНЫЙ",
+    "BLUE": "СИНИЙ",
+    "CYAN": "ГОЛУБОЙ",
+    "GREEN": "ЗЕЛЕНЫЙ",
+    "MAGENTA": "ФИОЛЕТОВЫЙ",
+    "RED": "КРАСНЫЙ",
+    "WHITE": "БЕЛЫЙ",
+    "YELLOW": "ЖЕЛТЫЙ"
+  },
+  "colorAliases": {
+    "ПУРПУРНЫЙ": "MAGENTA",
+    "ЧЁРНЫЙ": "BLACK",
+    "ЗЕЛЁНЫЙ": "GREEN",
+    "ЖЁЛТЫЙ": "YELLOW"
+  },
+  "dateLetters": {
+    "day": "д",
+    "month": "м",
+    "year": "г",
+    "hour": "ч",
+    "minute": "м",
+    "second": "с"
+  }
+}

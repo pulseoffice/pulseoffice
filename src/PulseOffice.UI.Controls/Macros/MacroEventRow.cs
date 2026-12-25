@@ -157,7 +157,7 @@ public sealed class MacroEventRow
         Text = _chrome.Texts["form.event.none"],
         VerticalAlignment = VerticalAlignment.Center,
         HorizontalAlignment = HorizontalAlignment.Left,
-        TextAlignment = TextAlignment.Left,
+        TextAlignment = TextAlignment.Start,
     }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextDisabled);
 
     private Control MacroItem(DocumentMacro macro)

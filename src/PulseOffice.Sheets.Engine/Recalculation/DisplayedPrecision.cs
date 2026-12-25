@@ -12,7 +12,7 @@ internal sealed class DisplayedPrecision
     {
         if (!workbook.Calculation.PrecisionAsShown || value.Kind != ValueKind.Number) return value;
         var format = workbook.NumberFormats.Get(workbook.Styles.Get(sheet.StyleIdAt(address)).NumberFormatId);
-        if (format.IsGeneral || Section(format, value.AsNumber()) is not { ValueKind: FormatValueKind.Number } section) return value;
+        if (format.IsGeneral || Section(format, value.AsNumber()) is not { ValueKind: FormatValueKind.Number, ShowsGeneral: false } section) return value;
         return CellValue.Number(Rounded(value.AsNumber(), section));
     }
 

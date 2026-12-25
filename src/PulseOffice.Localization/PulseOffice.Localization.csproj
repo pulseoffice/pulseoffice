@@ -1,7 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <CompressedCatalogs>$(BaseIntermediateOutputPath)catalogs/</CompressedCatalogs>
+  </PropertyGroup>
+
   <ItemGroup>
-    <EmbeddedResource Include="Resources/*.json" />
+    <TextCatalogFile Include="Resources/*.json" />
+    <EmbeddedResource Include="@(TextCatalogFile->'$(CompressedCatalogs)%(Filename).json.gz')" LogicalName="PulseOffice.Localization.Resources.%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
 
   <ItemGroup>
@@ -11,5 +16,35 @@
   <ItemGroup>
     <ProjectReference Include="../PulseOffice.Foundation/PulseOffice.Foundation.csproj" />
   </ItemGroup>
+
+  <UsingTask TaskName="CompressFiles" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Sources ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <Destinations ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.IO.Compression" />
+      <Code Type="Fragment" Language="cs">
+        <![CDATA[
+        for (var index = 0; index < Sources.Length; index++)
+        {
+            var target = Destinations[index].GetMetadata("FullPath");
+            Directory.CreateDirectory(Path.GetDirectoryName(target));
+            using (var source = File.OpenRead(Sources[index].GetMetadata("FullPath")))
+            using (var written = File.Create(target))
+            using (var compressed = new GZipStream(written, CompressionLevel.Optimal))
+            {
+                source.CopyTo(compressed);
+            }
+        }
+        ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="CompressTextCatalogs" BeforeTargets="AssignTargetPaths" Inputs="@(TextCatalogFile)" Outputs="@(TextCatalogFile->'$(CompressedCatalogs)%(Filename).json.gz')">
+    <CompressFiles Sources="@(TextCatalogFile)" Destinations="@(TextCatalogFile->'$(CompressedCatalogs)%(Filename).json.gz')" />
+  </Target>
 
 </Project>

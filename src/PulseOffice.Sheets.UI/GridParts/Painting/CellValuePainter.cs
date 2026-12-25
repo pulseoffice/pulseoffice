@@ -23,8 +23,9 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
     {
         var brush = Ink(presented, style, ink, painted ?? []);
 
-        var shown = services.AsianText.Prepare(presented.Text, style.Asian);
-        var text = Layout(shown, brush, style.Font);
+        var read = services.Reading.Read(presented, style);
+        var shown = services.AsianText.Prepare(read.Text, style.Asian);
+        var text = Layout(shown, brush, style.Font, read.RightToLeft);
 
         var padding = 3.0 + style.Indent * 8;
 
@@ -105,7 +106,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
         {
             if (style.Font.Shadow)
             {
-                var shadow = Layout(shown, services.Paints.Brush(ShadowInk), style.Font);
+                var shadow = Layout(shown, services.Paints.Brush(ShadowInk), style.Font, read.RightToLeft);
                 viewport.DrawText(context, shadow, new Point(x + ShadowOffset, top + ShadowOffset));
             }
 
@@ -192,6 +193,6 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
     public bool Fits(string text, CellStyle style, Rect bounds) =>
         Layout(text, services.Paints.Brush(ShadowInk), style.Font).Width <= bounds.Width - (3.0 + style.Indent * 8) * 2;
 
-    private FormattedText Layout(string text, IBrush brush, CellFont font) =>
-        services.TextComposer.Compose(text, font, brush);
+    private FormattedText Layout(string text, IBrush brush, CellFont font, bool rightToLeft = false) =>
+        services.TextComposer.Compose(text, font, brush, rightToLeft);
 }

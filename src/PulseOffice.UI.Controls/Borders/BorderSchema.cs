@@ -10,7 +10,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Borders;
 
-public sealed class BorderSchema : Control
+public sealed class BorderSchema : PictureSurface
 {
     private const double Inset = 16;
 

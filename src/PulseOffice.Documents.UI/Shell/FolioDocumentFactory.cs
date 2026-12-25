@@ -19,7 +19,7 @@ public interface IFolioDocumentFactory
 
 public sealed class FolioDocumentFactory(
     ITextDocumentFactory documents, FolioEditingServices editing, IFolioWordTally words, Func<FolioViewServices> views, PulseOffice.Localization.IInterfaceCulture culture, INewDocumentNames names,
-    IFolioProgressivePlan? progressive = null, IFolioFieldRefresh? fieldRefresh = null) : IFolioDocumentFactory, IDocumentViewSource
+    IFolioProgressivePlan? progressive = null, IFolioFieldRefresh? fieldRefresh = null, IBlankDocumentModel<TextDocument>? blank = null) : IFolioDocumentFactory, IDocumentViewSource
 {
     public ModuleKind Module => ModuleKind.Documents;
 
@@ -36,7 +36,7 @@ public sealed class FolioDocumentFactory(
 
     public OpenDocument CreateEmpty()
     {
-        var document = documents.Create();
+        var document = blank?.Create() ?? documents.Create();
         if (document.Styles.DefaultCharacter.Language is null)
             document.Styles.DefaultCharacter = document.Styles.DefaultCharacter with { Language = culture.Culture.Name };
         return CreateFrom(document, names.Next(ModuleIdentity.Documents.BrandName));

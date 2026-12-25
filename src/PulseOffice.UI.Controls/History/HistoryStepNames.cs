@@ -1,4 +1,5 @@
 using System.Globalization;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 
 namespace PulseOffice.UI.Controls.History;
@@ -199,7 +200,7 @@ public sealed class HistoryStepNames(ITextCatalog texts) : IHistoryStepNames
     public string Title(string description)
     {
         var phrase = Phrase(description);
-        return phrase.Length == 0 ? phrase : char.ToUpper(phrase[0], CultureInfo.CurrentCulture) + phrase[1..];
+        return HeadingCase.Sentence(phrase);
     }
 
     public string Phrase(string description) => WithoutEllipsis(Named(description));

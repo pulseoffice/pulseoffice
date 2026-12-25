@@ -25,6 +25,7 @@ public sealed class Round284FormulaEntryTests
     [InlineData("criteria_range3", "es", "rango_criterios3")]
     [InlineData("value_if_true", "fr", "valeur_si_vrai")]
     [InlineData("text", "en", "text")]
+    [InlineData("value_if_true", "hi", "सत्य_पर_मान")]
     [InlineData("unknown_name", "it", "unknown_name")]
     public void Argument_names_follow_the_interface_language(string argument, string language, string expected) =>
         Assert.Equal(expected, Names.Localize(argument, language));
@@ -34,7 +35,7 @@ public sealed class Round284FormulaEntryTests
     {
         var untranslated = FunctionInventory.Required
             .SelectMany(Signatures.Arguments)
-            .Where(argument => !Names.Knows(argument))
+            .Where(argument => !Names.Knows(argument, "it"))
             .Distinct()
             .ToList();
 

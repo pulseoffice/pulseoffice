@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia;
 using Avalonia.Media;
 using PulseOffice.Charts;
@@ -48,7 +49,7 @@ public sealed class RadarPlot : ChartPlotBase
         {
             var caption = index < frame.Data.Categories.Count ? frame.Data.Categories[index] : (index + 1).ToString(frame.Formatting);
             var corner = spokes.Corner(radius + 8, index);
-            var layout = new FormattedText(caption, frame.Formatting, FlowDirection.LeftToRight, Typeface.Default, 9, frame.LabelInk);
+            var layout = new FormattedText(caption, frame.Formatting, ReadingDirection.Of(caption), Typeface.Default, 9, frame.LabelInk);
             var x = corner.X < centre.X - 1 ? corner.X - layout.Width : corner.X > centre.X + 1 ? corner.X : corner.X - layout.Width / 2;
             var y = corner.Y < centre.Y - 1 ? corner.Y - layout.Height : corner.Y > centre.Y + 1 ? corner.Y : corner.Y - layout.Height / 2;
             frame.Context.DrawText(layout, new Point(x, y));

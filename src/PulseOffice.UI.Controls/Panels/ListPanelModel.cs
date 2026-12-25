@@ -1,9 +1,12 @@
+using PulseOffice.Foundation.Text;
 using PulseOffice.Document.Commands;
 
 namespace PulseOffice.UI.Controls.Panels;
 
 public sealed class ListPanelModel : IDisposable
 {
+    private readonly SearchFolding _folding = new();
+
     private readonly IListPanelSource _source;
     private UndoStack? _history;
     private IReadOnlyList<ListPanelRow> _all = [];
@@ -126,15 +129,16 @@ public sealed class ListPanelModel : IDisposable
     private void Filter()
     {
         var previous = SelectedIndex;
+        var query = _folding.Query(_search);
         Rows = _search.Length == 0
             ? _all
-            : [.. _all.Where(row => Matches(row.Title) || Matches(row.Detail) || Matches(row.Group))];
+            : [.. _all.Where(row => Matches(query, row.Title) || Matches(query, row.Detail) || Matches(query, row.Group))];
         if (SelectedKey is null || Rows.All(row => row.Key != SelectedKey))
             SelectedKey = Rows.Count == 0 ? null : Rows[Math.Clamp(previous, 0, Rows.Count - 1)].Key;
         Refreshed?.Invoke(this, EventArgs.Empty);
     }
 
-    private bool Matches(string? text) => text is not null && text.Contains(_search, StringComparison.CurrentCultureIgnoreCase);
+    private static bool Matches(ISearchQuery query, string? text) => text is not null && query.Finds(text);
 
     private void OnSourceChanged(object? sender, EventArgs e)
     {

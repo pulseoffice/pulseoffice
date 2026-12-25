@@ -12,8 +12,6 @@ internal sealed class PptxMasterTextStyles(IOutlineLevelFormats levels)
 
     private const double DefaultBodySize = 24;
 
-    private const double ChromeSize = 12;
-
     public P.TextStyles Build(SlideMaster master)
     {
         ArgumentNullException.ThrowIfNull(master);
@@ -34,9 +32,6 @@ internal sealed class PptxMasterTextStyles(IOutlineLevelFormats levels)
         var otherStyle = new P.OtherStyle(Level(0, null, 18, "+mn-lt"));
         return new P.TextStyles(titleStyle, bodyStyle, otherStyle);
     }
-
-    public D.ListStyle Chrome(D.TextAlignmentTypeValues align) =>
-        new(new D.Level1ParagraphProperties(Defaults(ChromeSize, "+mn-lt", false)) { Alignment = align });
 
     public bool Writes(int level, bool bulleted, double? marginPoints, double? indentPoints) =>
         level >= 0 && level < levels.LevelCount

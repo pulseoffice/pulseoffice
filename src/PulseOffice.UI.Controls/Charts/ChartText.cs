@@ -53,7 +53,7 @@ public sealed class ChartText(CultureInfo culture, ChartInk? ink = null, IChartN
     private readonly IChartNumberFormats _formats = formats ?? new ChartNumberFormats();
 
     public FormattedText Layout(string text, IBrush brush, double size, bool bold = false) =>
-        new(text, culture, FlowDirection.LeftToRight,
+        new(text, culture, ReadingDirection.Of(text),
             new Typeface(FontFamily.Default, FontStyle.Normal, bold ? FontWeight.Bold : FontWeight.Normal),
             size, brush);
 

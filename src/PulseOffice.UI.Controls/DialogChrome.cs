@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -15,7 +16,7 @@ public class DialogChrome(IIconCatalog icons)
 
     public TextBlock Caption(string text) => new TextBlock
     {
-        Text = text.ToUpper(CultureInfo.CurrentCulture),
+        Text = HeadingCase.Capitals(text),
         FontWeight = FontWeight.Medium,
         LetterSpacing = 0.6,
         VerticalAlignment = VerticalAlignment.Center,

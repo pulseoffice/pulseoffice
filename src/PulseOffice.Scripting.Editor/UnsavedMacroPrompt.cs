@@ -21,7 +21,7 @@ public sealed class UnsavedMacroPrompt(IDialogService dialogs, ITextCatalog text
     public async Task<UnsavedMacroDecision> AskAsync(string macro)
     {
         var view = new ChoicePromptView(
-            texts.Format("close.unsaved.one", macro),
+            texts.Format("close.unsaved.single", macro),
             texts["macro.unsaved.explanation"],
             [
                 new PromptChoice(texts["close.save"], UnsavedMacroDecision.Save, IsDefault: true),

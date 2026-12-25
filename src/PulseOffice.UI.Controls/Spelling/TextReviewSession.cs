@@ -2,7 +2,7 @@ using PulseOffice.Localization;
 
 namespace PulseOffice.UI.Controls.Spelling;
 
-public sealed record ThesaurusChoice(string Synonym, string PartOfSpeech, string Note = "");
+public sealed record ThesaurusChoice(string Synonym, string PartOfSpeech, string Note = "", string? Language = null);
 
 public sealed record DictionaryLanguage(string Code, string Name);
 
@@ -88,7 +88,7 @@ public sealed class TextReviewSession(ISidePanelHost panel, PulseOffice.Text.Spe
 
     public async Task<string?> AskAsync(string word, IReadOnlyList<ThesaurusChoice> choices, string titleKey, CancellationToken ct) =>
         await WaitAsync(new ThesaurusReviewRequest(word, choices, titleKey), ct).ConfigureAwait(true) is string chosen
-            ? (cases ?? new PulseOffice.Text.Spelling.WordCaseMatch()).Match(word, chosen)
+            ? (cases ?? new PulseOffice.Text.Spelling.WordCaseMatch()).Match(word, chosen, choices.FirstOrDefault(choice => choice.Synonym == chosen)?.Language)
             : null;
 
     public async Task<int?> AskAsync(IReadOnlyList<DictionaryLanguage> choices, int current, string titleKey, CancellationToken ct) =>

@@ -110,14 +110,14 @@ public sealed class RemoteBrowserRedesignTests
     private static void Press(Control target, Key key) =>
         target.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key });
 
-    private static Task Run(bool saving, RemoteConnection[] archives, Storage storage, Action<RemoteBrowserView, Directory> check, UiLanguage language = UiLanguage.English, CultureInfo? system = null) =>
+    private static Task Run(bool saving, RemoteConnection[] archives, Storage storage, Action<RemoteBrowserView, Directory> check, UiLanguage? language = null, CultureInfo? system = null) =>
         MacroEventsViewTests.Session.Dispatch(() =>
         {
             var previous = CultureInfo.CurrentCulture;
             if (system is not null) CultureInfo.CurrentCulture = system;
             try
             {
-                var texts = new TextCatalog(language);
+                var texts = new TextCatalog(language ?? UiLanguage.English);
                 var directory = new Directory(archives);
                 var view = new RemoteBrowserView(directory, new Provider(storage), new Credentials(), new RemoteFileNames(),
                     texts, new DiagnosticTexts(texts), saving, new IconCatalog(), saving ? "a.odt" : null);

@@ -7,6 +7,8 @@ public sealed class Round418PluralFallbackTests
 {
     private sealed class Source : ITextCatalogSource
     {
+        public IReadOnlyCollection<string> Tags => ["en", "de"];
+
         public IReadOnlyDictionary<string, string> Read(UiLanguage language) => language == UiLanguage.English
             ? new Dictionary<string, string> { ["files"] = "{0} files", ["files.one"] = "{0} file", ["only"] = "{0} items", ["only.one"] = "{0} item" }
             : new Dictionary<string, string> { ["files"] = "{0} Dateien" };

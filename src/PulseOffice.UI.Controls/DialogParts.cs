@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.Foundation.Text;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Icons;
 using PulseOffice.UI.Theming;
@@ -89,7 +90,7 @@ public sealed class DialogParts(IIconCatalog? icons) : IDialogParts
     public TextBlock Caption(string text) =>
         new TextBlock
         {
-            Text = text.ToUpperInvariant(),
+            Text = HeadingCase.Capitals(text),
             LetterSpacing = 0.6,
         }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall / 2)).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 

@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -15,6 +16,8 @@ namespace PulseOffice.Sheets.UI;
 
 public sealed class PivotZonesEditor
 {
+    private readonly SearchFolding _folding = new();
+
     private readonly PivotAggregation[] _aggregations =
     [
         PivotAggregation.Sum, PivotAggregation.Count, PivotAggregation.CountNumbers,
@@ -176,9 +179,9 @@ public sealed class PivotZonesEditor
 
     private void Filter()
     {
-        var text = SearchText.Trim();
+        var wanted = _folding.Query(SearchText);
         foreach (var box in FieldBoxes)
-            box.IsVisible = text.Length == 0 || (box.Content as string ?? string.Empty).Contains(text, StringComparison.CurrentCultureIgnoreCase);
+            box.IsVisible = wanted.Finds(box.Content as string ?? string.Empty);
     }
 
     private Control Chip(int column, PivotArea area)

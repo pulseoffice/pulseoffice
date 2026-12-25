@@ -16,10 +16,10 @@ public interface ISheetCellTextPainter
     void Paint(IPageCanvas canvas, SheetCellText cell);
 }
 
-public sealed class SheetCellTextPainter(IPrintTextBlock block, IPrintRotatedText rotated, ICellTextPlacement placement, ICellHashRule hashes) : ISheetCellTextPainter
+public sealed class SheetCellTextPainter(IPrintTextBlock block, IPrintRotatedText rotated, ICellTextPlacement placement, ICellHashRule hashes, ICellReading reading) : ISheetCellTextPainter
 {
     public SheetCellTextPainter()
-        : this(new PrintTextBlock(), new PrintRotatedText(), new CellTextPlacement(), new CellHashRule())
+        : this(new PrintTextBlock(), new PrintRotatedText(), new CellTextPlacement(), new CellHashRule(), new CellReading())
     {
     }
 
@@ -45,7 +45,7 @@ public sealed class SheetCellTextPainter(IPrintTextBlock block, IPrintRotatedTex
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(cell);
-        var text = cell.Formatted.Text;
+        var text = reading.Read(cell.Formatted, cell.Style).Text;
         if (text.Length == 0) return;
 
         var font = FontOf(cell.Style);
@@ -79,7 +79,7 @@ public sealed class SheetCellTextPainter(IPrintTextBlock block, IPrintRotatedTex
 
     private void PaintTurned(IPageCanvas canvas, SheetCellText cell, PrintFont font, TextAlignment alignment, int degrees)
     {
-        var flat = cell.Formatted.Text.Replace("\r\n", " ", StringComparison.Ordinal).Replace('\n', ' ').Replace('\r', ' ');
+        var flat = reading.Read(cell.Formatted, cell.Style).Text.Replace("\r\n", " ", StringComparison.Ordinal).Replace('\n', ' ').Replace('\r', ' ');
         var width = canvas.MeasureText(flat, font).ToPoints();
         var height = block.LineHeightPoints(font);
         var box = new CellBox(cell.Cell.Left.ToPoints(), cell.Cell.Top.ToPoints(), cell.Cell.Width.ToPoints(), cell.Cell.Height.ToPoints());
@@ -98,7 +98,7 @@ public sealed class SheetCellTextPainter(IPrintTextBlock block, IPrintRotatedTex
         CellHorizontalAlignment.Left or CellHorizontalAlignment.Justify or CellHorizontalAlignment.Fill => TextAlignment.Left,
         CellHorizontalAlignment.Center => TextAlignment.Center,
         CellHorizontalAlignment.Right => TextAlignment.Right,
-        _ => formatted.CentredInGeneral ? TextAlignment.Center : formatted.AlignRight ? TextAlignment.Right : TextAlignment.Left,
+        _ => formatted.CentredInGeneral ? TextAlignment.Center : style.GeneralAlignsRight(formatted.AlignRight, formatted.Text) ? TextAlignment.Right : TextAlignment.Left,
     };
 
     private TextBaseline Baseline(CellStyle style) => style.Vertical switch

@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using PulseOffice.Testing;
 using Avalonia;
 using Avalonia.Headless;
@@ -10,7 +11,7 @@ public sealed class HeadlessDesktopApp
     private static readonly string[] ThemeFamilies = ["Arial", "Courier New", "Georgia", "Trebuchet MS", "Verdana"];
 
     public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<App>().UseSkia().WithInterFont()
+        AppBuilder.Configure<App>().UseSkia().WithInterFont().WithDirectedText()
             .With(new Avalonia.Media.FontManagerOptions
             {
                 FontFamilyMappings = ThemeFamilies.ToDictionary(family => family, _ => new Avalonia.Media.FontFamily("fonts:Inter#Inter"), StringComparer.OrdinalIgnoreCase),

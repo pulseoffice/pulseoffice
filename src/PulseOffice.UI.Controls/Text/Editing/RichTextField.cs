@@ -4,6 +4,7 @@ using Avalonia.Media;
 using PulseOffice.Text.Rich;
 using PulseOffice.UI.Controls.Text.Rich;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Text.Editing;
 
@@ -37,6 +38,7 @@ public sealed class RichTextField : Decorator
 
     public RichTextField(RichTextFieldServices services, double pixelsPerPoint)
     {
+        this.KeepsLeftToRight();
         _services = services ?? throw new ArgumentNullException(nameof(services));
         PixelsPerPoint = pixelsPerPoint;
         Box = new TextBox { AcceptsReturn = true, AcceptsTab = false, TextWrapping = TextWrapping.Wrap, ContextFlyout = null, IsUndoEnabled = false };

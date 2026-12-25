@@ -11,7 +11,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Presentations.UI.Remote;
 
-public sealed class QrCodeView(bool[,] matrix) : Control
+public sealed class QrCodeView(bool[,] matrix) : PictureSurface
 {
     public override void Render(DrawingContext context)
     {
@@ -55,7 +55,7 @@ public sealed class RemoteView : UserControl, IDialogContent, IDialogFooterOwner
                     {
                         new TextBlock { Text = texts["remote.explanation"], TextWrapping = TextWrapping.Wrap },
                         new TextBlock { Text = texts["remote.address"] }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
-                        new SelectableTextBlock { Text = endpoint.Url, FontFamily = new FontFamily("Menlo, Consolas, monospace") },
+                        new SelectableTextBlock { Text = endpoint.Url, FontFamily = new FontFamily("Menlo, Consolas, monospace") }.HoldsCode(),
                         new TextBlock { Text = texts["remote.pin"] }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                         new TextBlock { Text = endpoint.Pin, FontWeight = FontWeight.SemiBold, LetterSpacing = 6 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeDisplay + 4),
                         new TextBlock { Text = texts[presenting ? "remote.presenting" : "remote.waiting"], TextWrapping = TextWrapping.Wrap }

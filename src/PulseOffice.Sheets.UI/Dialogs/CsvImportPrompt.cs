@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using PulseOffice.Formats.Interchange;
 using PulseOffice.Formats.Interchange.Text.Plain;
+using PulseOffice.Foundation.Languages;
 using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.Sheets.Addressing;
@@ -30,13 +31,17 @@ public sealed record CsvEncodingChoice(string Key, int CodePage)
 
 public sealed record CsvPreview(IReadOnlyList<string> Lines, bool Cut);
 
-public sealed record CsvLanguageChoice(string Key, string Culture)
-{
-    public string Label { get; init; } = Key;
-}
+public sealed record CsvLanguageChoice(string Label, string Culture);
 
-public sealed class CsvImportPrompt(IDialogService dialogs, ITextCatalog texts, ITextToColumns splitter, ICodePages codePages) : ICsvImportPrompt, ICsvChoiceLists
+public sealed class CsvImportPrompt(
+    IDialogService dialogs, ITextCatalog texts, ITextToColumns splitter, ICodePages codePages, ILanguageTable known, ILanguageNames names, IPlainCultures cultures)
+    : ICsvImportPrompt, ICsvChoiceLists
 {
+    public CsvImportPrompt(IDialogService dialogs, ITextCatalog texts, ITextToColumns splitter, ICodePages codePages)
+        : this(dialogs, texts, splitter, codePages, LanguageTable.Shared, new InterfaceLanguageNames(texts), new PlainCultures())
+    {
+    }
+
     public const int HeadLength = 64 * 1024;
 
     private const int PreviewLines = 12;
@@ -47,15 +52,6 @@ public sealed class CsvImportPrompt(IDialogService dialogs, ITextCatalog texts, 
         new("csvImport.encoding.windows1252", 1252),
         new("csvImport.encoding.iso885915", 28605),
         new("csvImport.encoding.utf16", 1200),
-    ];
-
-    private readonly IReadOnlyList<CsvLanguageChoice> _languages =
-    [
-        new("csvImport.language.en", "en-US"),
-        new("csvImport.language.it", "it-IT"),
-        new("csvImport.language.de", "de-DE"),
-        new("csvImport.language.fr", "fr-FR"),
-        new("csvImport.language.es", "es-ES"),
     ];
 
     public async Task<CsvOptions?> AskAsync(string fileName, byte[] head, CsvOptions detected, CancellationToken ct)
@@ -105,7 +101,7 @@ public sealed class CsvImportPrompt(IDialogService dialogs, ITextCatalog texts, 
         return detected with
         {
             Encoding = codePages.Get(encodings[Choice(answers, "encoding", encodings.Count, encoding)].CodePage),
-            Culture = CultureInfo.GetCultureInfo(languages[Choice(answers, "language", languages.Count, language)].Culture),
+            Culture = cultures.Of(CultureInfo.GetCultureInfo(languages[Choice(answers, "language", languages.Count, language)].Culture)),
             SkipRows = (int)Number(answers, "skip"),
             DetectTypes = choice.DetectNumbers,
             AutoDetect = false,
@@ -168,14 +164,15 @@ public sealed class CsvImportPrompt(IDialogService dialogs, ITextCatalog texts, 
 
     private List<CsvLanguageChoice> Languages(CultureInfo detected)
     {
-        var choices = _languages.Select(choice => choice with { Label = texts[choice.Key] }).ToList();
+        var choices = known.All
+            .Select(language => new CsvLanguageChoice(TitleOf(language.Region) ?? language.NativeName, language.Region))
+            .ToList();
         if (choices.All(choice => !string.Equals(choice.Culture, detected.Name, StringComparison.OrdinalIgnoreCase)))
-            choices.Add(new CsvLanguageChoice(string.Empty, detected.Name)
-            {
-                Label = string.IsNullOrEmpty(detected.Name) ? texts["csvImport.language.invariant"] : detected.NativeName,
-            });
-        return choices;
+            choices.Add(new CsvLanguageChoice(detected.Name.Length == 0 ? texts["csvImport.language.invariant"] : TitleOf(detected.Name) ?? detected.NativeName, detected.Name));
+        return [.. choices.OrderBy(choice => choice.Label, StringComparer.CurrentCultureIgnoreCase)];
     }
+
+    private string? TitleOf(string tag) => names.Localized(tag) is { } name ? HeadingCase.Sentence(name) : null;
 
     private int Choice(IReadOnlyDictionary<string, object> values, string key, int count, int fallback) =>
         values.TryGetValue(key, out var value) && value is int index && index >= 0 && index < count ? index : fallback;

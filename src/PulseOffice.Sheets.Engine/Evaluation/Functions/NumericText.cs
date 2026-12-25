@@ -1,4 +1,5 @@
 using System.Globalization;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Sheets.Formatting;
 
 namespace PulseOffice.Sheets.Engine.Evaluation.Functions;
@@ -18,6 +19,8 @@ public sealed class NumericText(ISpreadsheetLocale locale, IDateEpoch epochs)
 
     private static readonly string[] TimeFormats = [@"h\:mm", @"h\:mm\:ss", @"hh\:mm", @"hh\:mm\:ss", @"h\:mm\:ss\.FFF"];
 
+    private readonly PercentNotation _percents = new();
+
     private readonly ISpreadsheetLocale _locale = locale ?? throw new ArgumentNullException(nameof(locale));
 
     public CultureInfo Culture => _locale.Culture;
@@ -26,8 +29,8 @@ public sealed class NumericText(ISpreadsheetLocale locale, IDateEpoch epochs)
     {
         ArgumentNullException.ThrowIfNull(text);
         var trimmed = text.Trim();
-        var percent = trimmed.EndsWith('%');
-        if (percent) trimmed = trimmed[..^1].TrimEnd();
+        var percent = _percents.Read(trimmed, Culture);
+        if (percent is not null) trimmed = percent.Number;
 
         if (trimmed.Length == 0 || !TryReadPlain(trimmed, out number) || !double.IsFinite(number))
         {
@@ -35,7 +38,7 @@ public sealed class NumericText(ISpreadsheetLocale locale, IDateEpoch epochs)
             return false;
         }
 
-        if (percent) number /= 100;
+        if (percent is not null) number /= 100;
         return true;
     }
 
@@ -46,8 +49,8 @@ public sealed class NumericText(ISpreadsheetLocale locale, IDateEpoch epochs)
         var culture = Culture;
         if (culture.Equals(CultureInfo.InvariantCulture)) return false;
         var trimmed = text.Trim();
-        var percent = trimmed.EndsWith('%');
-        if (percent) trimmed = trimmed[..^1].TrimEnd();
+        var percent = _percents.Read(trimmed, Culture);
+        if (percent is not null) trimmed = percent.Number;
         if (WithoutThousands(trimmed, culture.NumberFormat) is not { } ungrouped
             || !double.TryParse(ungrouped, Styles, culture, out number) || !double.IsFinite(number))
         {
@@ -55,7 +58,7 @@ public sealed class NumericText(ISpreadsheetLocale locale, IDateEpoch epochs)
             return false;
         }
 
-        if (percent) number /= 100;
+        if (percent is not null) number /= 100;
         return true;
     }
 

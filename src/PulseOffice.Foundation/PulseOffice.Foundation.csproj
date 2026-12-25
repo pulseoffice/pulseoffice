@@ -4,4 +4,8 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Languages/languages.json" LogicalName="PulseOffice.Foundation.Languages.json" />
+  </ItemGroup>
+
 </Project>

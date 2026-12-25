@@ -54,7 +54,7 @@ internal sealed class LedgerCellWriter(
 
     public Engine.Operations.IWorkbookCheckpoints Checkpoints { get; set; } = new Engine.Operations.WorkbookCheckpoints(new Engine.Operations.SheetSnapshots());
 
-    private string FormulaLanguage => texts.Language.ToCode();
+    private string FormulaLanguage => texts.Language.Tag;
 
     public string Language => FormulaLanguage;
 

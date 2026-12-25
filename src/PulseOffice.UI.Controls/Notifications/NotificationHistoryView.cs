@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -53,7 +54,7 @@ public sealed class NotificationHistoryView : Border
         }.Sized(Grid.MarginProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall, m.SpacingSmall, m.SpacingSmall));
         header.Children.Add(new TextBlock
         {
-            Text = texts["notification.history.title"].ToUpper(CultureInfo.CurrentCulture),
+            Text = HeadingCase.Capitals(texts["notification.history.title"]),
             FontWeight = FontWeight.SemiBold,
             LetterSpacing = 0.6,
             VerticalAlignment = VerticalAlignment.Center,

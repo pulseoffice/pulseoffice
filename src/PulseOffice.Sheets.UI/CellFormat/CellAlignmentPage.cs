@@ -10,6 +10,7 @@ using PulseOffice.Sheets.Styling;
 using PulseOffice.UI.Controls.Choices;
 using PulseOffice.UI.Controls.Dialogs;
 using PulseOffice.UI.Controls.Fields;
+using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.CellFormat;
@@ -121,7 +122,7 @@ public sealed class CellAlignmentPage : UserControl
     }
 }
 
-public sealed class CellAlignmentPreview(string sample) : Control
+public sealed class CellAlignmentPreview(string sample) : PictureSurface
 {
     public string Sample { get; set; } = sample;
 
@@ -168,7 +169,7 @@ public sealed class CellAlignmentPreview(string sample) : Control
 
         var family = string.IsNullOrWhiteSpace(_style.Font.Family) ? FontFamily.Default : new FontFamily(_style.Font.Family);
         var text = new FormattedText(
-            Sample, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+            Sample, CultureInfo.CurrentCulture, ReadingDirection.Of(Sample),
             new Typeface(family, _style.Font.Italic ? FontStyle.Italic : FontStyle.Normal, _style.Font.Bold ? FontWeight.Bold : FontWeight.Normal),
             Math.Clamp(_style.Font.Size + 2, 9, 18), ink);
         if (CellStyleThumbnail.Decorations(_style.Font) is { Count: > 0 } decorations) text.SetTextDecorations(decorations);

@@ -54,6 +54,8 @@ internal static class SettingsComposition
         services.AddSingleton<IHeaderPalette, ReadableHeaderPalette>();
         services.AddSingleton<IAccentService, AccentService>();
         services.AddSingleton<IDensityService, DensityService>();
+        services.AddSingleton<IInterfaceDirection, InterfaceDirection>();
+        services.AddSingleton<PulseOffice.UI.Controls.Theming.IInterfaceDirectionFollower, PulseOffice.UI.Controls.Theming.InterfaceDirectionFollower>();
 
         services.AddSingleton<ISettingsProvider, ShellSettings>();
         services.AddSingleton<ISettingsProvider, WorkSessionSettings>();
@@ -96,6 +98,7 @@ internal static class SettingsComposition
                 provider.GetRequiredService<IScannerServiceProvider>(), ShellSettingKeys.ScannerDevices));
         services.AddSingleton<PulseOffice.Settings.Navigation.ISettingOptionSources, PulseOffice.Settings.Navigation.SettingOptionSources>();
         services.AddSingleton<PulseOffice.UI.Controls.Settings.ISettingEditor, PulseOffice.Shell.InterfaceModeSettingEditor>();
+        services.AddSingleton<PulseOffice.UI.Controls.Settings.ISettingEditor, PulseOffice.Shell.LanguageSettingEditor>();
         services.AddSingleton<PulseOffice.UI.Controls.Settings.ISettingEditor, PulseOffice.UI.Controls.Settings.OptionSourceSettingEditor>();
         services.AddSingleton<PulseOffice.UI.Controls.Settings.ISettingEditor, PulseOffice.UI.Controls.Settings.SwitchSettingEditor>();
         services.AddSingleton<PulseOffice.UI.Controls.Settings.ISettingEditor, PulseOffice.UI.Controls.Settings.ChoiceSettingEditor>();

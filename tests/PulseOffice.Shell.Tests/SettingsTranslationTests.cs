@@ -23,6 +23,7 @@ public class SettingsTranslationTests
 
         var missing = Schema
             .SelectMany(definition => definition.Choices
+                .Where(choice => choice.Title is null)
                 .Select(choice => definition.ChoiceKey(choice.Value))
                 .Prepend(definition.TitleKey))
             .Where(key => !texts.Contains(key))

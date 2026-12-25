@@ -45,7 +45,7 @@ public sealed class DeckSlidePictures(ISlideRenderer renderer, HeaderFooterResol
 }
 
 public sealed class SlidePicture(
-    ISlideRenderer renderer, Slide slide, SlideSize size, Theme theme, SlideMaster master, SlideChrome chrome, bool framed, PulseOffice.Text.Rich.TextFields fields = default) : Control
+    ISlideRenderer renderer, Slide slide, SlideSize size, Theme theme, SlideMaster master, SlideChrome chrome, bool framed, PulseOffice.Text.Rich.TextFields fields = default) : PulseOffice.UI.Controls.Theming.PictureSurface
 {
     private readonly UniformSlideRendering _uniform = new();
 

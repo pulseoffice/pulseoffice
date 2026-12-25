@@ -31,8 +31,8 @@ public sealed class BuiltInTemplates(BuiltInTemplateFolder folder, ITextCatalog 
 
     public IReadOnlyList<(string Path, ModuleKind Module)> Files()
     {
-        var language = Path.Combine(folder.Path, texts.Language.ToCode());
-        var chosen = Directory.Exists(language) ? language : Path.Combine(folder.Path, UiLanguage.English.ToCode());
+        var language = Path.Combine(folder.Path, texts.Language.Tag);
+        var chosen = Directory.Exists(language) ? language : Path.Combine(folder.Path, UiLanguage.English.Tag);
         if (!Directory.Exists(chosen)) return [];
         return [.. Directory.EnumerateFiles(chosen)
             .Select(path => (Path: path, Module: ModuleOf(path)))

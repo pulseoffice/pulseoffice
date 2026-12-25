@@ -388,7 +388,7 @@ public sealed class DeckInsertCommands(
             Id = NewId(),
             Bounds = FreeArea(t, slide, width, height),
             ZOrder = slide.Elements.Count,
-            Text = new RichText(PlaceholderRole.Free, [new TextParagraph(string.Empty) { FontSize = 18 }])
+            Text = new RichText(PlaceholderRole.Free, [new TextParagraph(string.Empty) { FontSize = 18, Direction = texts.IsRightToLeft ? PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft : null }])
             {
                 Frame = TextFrame.Default with { Autofit = TextAutofit.ResizeShape },
             },

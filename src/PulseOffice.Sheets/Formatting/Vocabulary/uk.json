@@ -1,0 +1,25 @@
+{
+  "general": "Загальний",
+  "colors": {
+    "BLACK": "ЧОРНИЙ",
+    "BLUE": "СИНІЙ",
+    "CYAN": "БЛАКИТНИЙ",
+    "GREEN": "ЗЕЛЕНИЙ",
+    "MAGENTA": "МАЛИНОВИЙ",
+    "RED": "ЧЕРВОНИЙ",
+    "WHITE": "БІЛИЙ",
+    "YELLOW": "ЖОВТИЙ"
+  },
+  "colorAliases": {
+    "ЦІАН": "CYAN",
+    "ПУРПУРОВИЙ": "MAGENTA"
+  },
+  "dateLetters": {
+    "day": "д",
+    "month": "м",
+    "year": "р",
+    "hour": "г",
+    "minute": "х",
+    "second": "с"
+  }
+}

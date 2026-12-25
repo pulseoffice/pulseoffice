@@ -81,6 +81,12 @@ public sealed class NumberFormatter : INumberFormatter
             return new FormattedCell(_general.Render(number, widthInCharacters), null, true);
 
         var value = format.ShowsMagnitude(section) ? Math.Abs(number) : number;
+        if (section.ShowsGeneral)
+        {
+            var shown = section.IsPercentage ? _general.Render(value * 100, widthInCharacters) + "%" : _general.Render(value, widthInCharacters);
+            return new FormattedCell(section.Prefix + shown + section.Suffix, section.ColorName, true);
+        }
+
         var renderer = _renderers.GetValueOrDefault(section.ValueKind, _renderers[FormatValueKind.Number]);
 
         return new FormattedCell(section.Prefix + renderer.Render(value, section) + section.Suffix, section.ColorName, true);

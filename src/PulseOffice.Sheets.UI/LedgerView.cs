@@ -259,7 +259,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             SlicerRenderer = new PulseOffice.UI.Controls.Slicers.SlicerRenderer(_texts),
             ChartData = new Engine.Operations.ChartDataExtractor(new LocalizedSeriesNames(_texts), new Engine.Operations.PresentedChartCellText(presenter)),
             PageLabelFormat = _texts["ledger.pageBreaks.page"],
-            SheetSeparator = () => _punctuation.For(_texts.Language.ToCode()).Sheet,
+            SheetSeparator = () => _punctuation.For(_texts.Language.Tag).Sheet,
         };
         new PulseOffice.UI.Controls.LiveLanguage.LiveTexts(_texts).Name(_grid, catalog => catalog["a11y.sheetGrid"]);
 

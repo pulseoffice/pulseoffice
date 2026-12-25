@@ -24,6 +24,8 @@ internal sealed class OdfMasterPages
 
     private readonly OdpLayoutCatalogXml _catalog = new();
 
+    private readonly OdpChromeFrames _chrome = new();
+
     private readonly OdfDeckShapeMapper _shapes = new();
     private readonly OdpVectorFrame _vectors = new(new OdfDeckShapeMapper());
 
@@ -38,18 +40,19 @@ internal sealed class OdfMasterPages
         var master = deck.MasterOf(slide);
         var name = BaseName(deck, master);
         var layout = master.Template(slide.Layout);
-        return layout.Kind == slide.Layout && HasOwnPage(layout) ? LayoutPageName(name, slide.Layout) : name;
+        return layout.Kind == slide.Layout && HasOwnPage(deck, master, layout) ? LayoutPageName(name, slide.Layout) : name;
     }
 
     public IEnumerable<XElement> NotesStyles(PulseOffice.Presentations.Presentation deck) =>
         _print.NotesStyles(deck.Masters.Select(master => master.Name)
-            .Concat(deck.Masters.SelectMany(master => master.Layouts.DistinctBy(layout => layout.Kind).Where(HasOwnPage).Select(layout => LayoutDisplayName(master, layout))))
+            .Concat(deck.Masters.SelectMany(master => master.Layouts.DistinctBy(layout => layout.Kind).Where(layout => HasOwnPage(deck, master, layout)).Select(layout => LayoutDisplayName(master, layout))))
             .Distinct(StringComparer.Ordinal), deck.NotesMaster);
 
     private string BaseName(PulseOffice.Presentations.Presentation deck, SlideMaster master) =>
         ReferenceEquals(master, deck.Master) ? PrimaryName : master.Id;
 
-    private bool HasOwnPage(SlideLayoutTemplate layout) => layout.HideMasterObjects || layout.Objects.Count > 0 || layout.Background is not null;
+    private bool HasOwnPage(PulseOffice.Presentations.Presentation deck, SlideMaster master, SlideLayoutTemplate layout) =>
+        layout.HideMasterObjects || layout.Objects.Count > 0 || layout.Background is not null || _chrome.HasOwnPlaces(master, layout, deck.Size);
 
     private string LayoutPageName(string master, SlideLayout kind) => $"{master}-{kind}";
 
@@ -60,12 +63,6 @@ internal sealed class OdfMasterPages
     {
         var styles = new XElement(OdfPackage.Namespaces.Office + "master-styles",
             new XAttribute(XNamespace.Xmlns + "qm", Pulse.NamespaceName));
-        automaticStyles.Add(new XElement(Style + "style",
-            new XAttribute(Style + "name", "Mpr1"),
-            new XAttribute(Style + "family", "presentation"),
-            new XElement(Style + "graphic-properties",
-                new XAttribute(Draw + "fill", "none"),
-                new XAttribute(Draw + "stroke", "none"))));
         var masterPages = new List<XElement>();
         for (var index = 0; index < deck.Masters.Count; index++)
         {
@@ -106,9 +103,7 @@ internal sealed class OdfMasterPages
                 new XAttribute(Pulse + "theme", theme.Name),
                 ThemeAttributes(theme),
                     LoextTheme(theme));
-            if (master.Elements.Date) page.Add(Frame("date-time", 1.27, 17.4));
-            if (master.Elements.Footer) page.Add(Frame("footer", 11.6, 17.4));
-            if (master.Elements.SlideNumber) page.Add(Frame("page-number", 24.0, 17.4));
+            page.Add(_chrome.Write(master, null, deck.Size, automaticStyles, session));
             Decorate(page, master.Objects, automaticStyles, session);
             page.Add(_print.Notes(deck.NotesMaster));
             _catalog.Write(page, master, (entry, layout) => Decorate(entry, layout.Objects, automaticStyles, session));
@@ -119,7 +114,7 @@ internal sealed class OdfMasterPages
             var master = deck.Masters[index];
             var theme = index == 0 ? deck.Theme : master.Theme;
             var baseName = index == 0 ? PrimaryName : master.Id;
-            foreach (var layout in master.Layouts.DistinctBy(layout => layout.Kind).Where(HasOwnPage))
+            foreach (var layout in master.Layouts.DistinctBy(layout => layout.Kind).Where(layout => HasOwnPage(deck, master, layout)))
             {
                 var styleName = $"Mdp{index + 1}{layout.Kind}";
                 automaticStyles.Add(new XElement(Style + "style",
@@ -142,9 +137,7 @@ internal sealed class OdfMasterPages
                     ThemeAttributes(theme),
                     LoextTheme(theme));
                 if (layout.Background is { } role) page.Add(new XAttribute(Pulse + "background", role.ToString()));
-                if (master.Elements.Date) page.Add(Frame("date-time", 1.27, 17.4));
-                if (master.Elements.Footer) page.Add(Frame("footer", 11.6, 17.4));
-                if (master.Elements.SlideNumber) page.Add(Frame("page-number", 24.0, 17.4));
+                page.Add(_chrome.Write(master, layout, deck.Size, automaticStyles, session));
                 Decorate(page, layout.HideMasterObjects ? layout.Objects : master.Objects.Concat(layout.Objects), automaticStyles, session);
                 page.Add(_print.Notes(deck.NotesMaster));
                 styles.Add(page);
@@ -399,6 +392,7 @@ internal sealed class OdfMasterPages
         {
             Name = (string?)pages[0].Attribute(Style + "display-name") ?? (primaryName == PrimaryName ? deck.Master.Name : primaryName),
             Elements = ElementsOf(pages[0]),
+            Chrome = _chrome.Read(pages[0], styles.Root!, deck.Size),
             Background = BackgroundOf(pages[0], automatic, deck.Theme) ?? deck.Master.Background,
             BackgroundColor = ExplicitBackground(pages[0], automatic, deck.Theme),
             BackgroundImage = BackgroundImage(pages[0], automatic, definitions, primaryName),
@@ -417,6 +411,7 @@ internal sealed class OdfMasterPages
                 Id = name,
                 Name = (string?)page.Attribute(Style + "display-name") ?? name,
                 Elements = ElementsOf(page),
+                Chrome = _chrome.Read(page, styles.Root!, deck.Size),
                 Background = BackgroundOf(page, automatic, theme) ?? standard.Background,
                 BackgroundColor = ExplicitBackground(page, automatic, theme),
                 BackgroundImage = BackgroundImage(page, automatic, definitions, name),
@@ -454,6 +449,15 @@ internal sealed class OdfMasterPages
         foreach (var page in pages.Skip(1))
             if ((string?)page.Attribute(Style + "name") is { } name && deck.Masters.FirstOrDefault(master => master.Id == name) is { } secondary)
                 deck.ReplaceMaster(_catalog.Read(page, secondary, Own, (style, placeholder) => seeded(style, placeholder, secondary.Theme)));
+
+        foreach (var (page, baseName, kind, _) in layoutPages.Values)
+            if ((baseName == primaryName ? deck.Master : deck.Masters.FirstOrDefault(candidate => candidate.Id == baseName)) is { } owner)
+                deck.ReplaceMaster(owner with
+                {
+                    Layouts = [.. owner.Layouts.Select(layout => ReferenceEquals(layout, owner.Template(kind)) && layout.Kind == kind
+                        ? _chrome.Read(page, styles.Root!, owner, layout, deck.Size)
+                        : layout)],
+                });
 
         var drawPages = body?.Elements(Draw + "page").ToList() ?? [];
         for (var index = 0; index < drawPages.Count && index < deck.Slides.Count; index++)
@@ -517,16 +521,4 @@ internal sealed class OdfMasterPages
                     new XAttribute(loext + "name", entry.Name),
                     new XAttribute(loext + "color", _units.Hex(entry.Value).ToLowerInvariant())))));
     }
-
-    private XElement Frame(string kind, double x, double y) =>
-        new(Draw + "frame",
-            new XAttribute(Presentation + "style-name", "Mpr1"),
-            new XAttribute(Draw + "layer", "backgroundobjects"),
-            new XAttribute(Presentation + "placeholder", "true"),
-            new XAttribute(Presentation + "class", kind),
-            new XAttribute(Svg + "x", $"{x.ToString(System.Globalization.CultureInfo.InvariantCulture)}cm"),
-            new XAttribute(Svg + "y", $"{y.ToString(System.Globalization.CultureInfo.InvariantCulture)}cm"),
-            new XAttribute(Svg + "width", "8.5cm"),
-            new XAttribute(Svg + "height", "1.2cm"),
-            new XElement(Draw + "text-box", new OdfHeaderFooter().FieldFor(kind)));
 }

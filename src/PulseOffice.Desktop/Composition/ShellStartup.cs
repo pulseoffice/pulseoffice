@@ -33,6 +33,8 @@ public sealed class ShellStartup(IServiceProvider services)
         if (logDetail is not null) ApplyLogDetail(logDetail);
         _ = _services.GetRequiredService<LanguageCoordinator>();
         _services.GetRequiredService<IInterfaceCultureFollower>().Start();
+        _services.GetRequiredService<PulseOffice.UI.Controls.Fonts.IInterfaceFontFollower>().Start();
+        _services.GetRequiredService<PulseOffice.UI.Controls.Theming.IInterfaceDirectionFollower>().Start();
         _ = _services.GetRequiredService<PulseOffice.UI.Controls.Services.IAutoCorrectPreferences>();
         _ = _services.GetRequiredService<PulseOffice.UI.Controls.Popovers.IMenuRoom>();
     }
@@ -76,6 +78,7 @@ public sealed class ShellStartup(IServiceProvider services)
         _ = _services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IContentAutomationNames>().Attach();
         _ = _services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IStepButtonAutomationNames>().Attach();
         _ = _services.GetRequiredService<PulseOffice.UI.Controls.Services.IContextMenuKeyRouting>().Attach();
+        _ = _services.GetRequiredService<PulseOffice.UI.Controls.Services.IInterfaceArrowKeys>().Attach();
         _ = _services.GetRequiredService<RecoveryCoordinator>();
         _services.GetRequiredService<IShellWindowWiring>().Attach(window);
         _services.GetRequiredService<WindowPlacementCoordinator>().Attach(window);

@@ -38,6 +38,8 @@ public sealed record FormatSection
 
     public string Body { get; init; } = string.Empty;
 
+    public bool ShowsGeneral { get; init; }
+
     public IReadOnlyList<FormatToken> Tokens { get; init; } = [];
 
     public string? Locale { get; init; }

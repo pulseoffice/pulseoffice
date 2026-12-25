@@ -1,0 +1,538 @@
+ABS|Vrne absolutno vrednost števila.
+ACCRINT|Vrne natečene obresti vrednostnega papirja s periodičnim izplačevanjem obresti.
+ACCRINTM|Vrne natečene obresti vrednostnega papirja z izplačilom obresti ob zapadlosti.
+ACOS|Vrne arkus kosinus števila v radianih.
+ACOSH|Vrne inverzni hiperbolični kosinus števila.
+ACOT|Vrne arkus kotangens števila v radianih.
+ACOTH|Vrne inverzni hiperbolični kotangens števila.
+ADDRESS|Vrne sklic na celico kot besedilo iz številk vrstice in stolpca.
+AGGREGATE|Uporabi zbirno funkcijo za obseg; po želji prezre skrite vrstice in napake.
+AMORDEGRC|Vrne amortizacijo sredstva za vsako obdobje s koeficientom amortizacije.
+AMORLINC|Vrne linearno amortizacijo sredstva za vsako obdobje.
+AND|Vrne TRUE, če so vsi argumenti resnični.
+ARABIC|Pretvori rimsko število v arabsko.
+AREAS|Vrne število območij v sklicu.
+ARRAYTOTEXT|Vrne vrednosti matrike kot besedilo.
+ASC|Pretvori znake polne širine v znake polovične širine.
+ASIN|Vrne arkus sinus števila v radianih.
+ASINH|Vrne inverzni hiperbolični sinus števila.
+ATAN|Vrne arkus tangens števila v radianih.
+ATAN2|Vrne arkus tangens koordinat x in y v radianih.
+ATANH|Vrne inverzni hiperbolični tangens števila.
+AVEDEV|Vrne povprečje absolutnih odklonov od srednje vrednosti.
+AVERAGE|Vrne aritmetično sredino argumentov.
+AVERAGEA|Vrne povprečje vrednosti, pri čemer besedilo šteje kot 0 in TRUE kot 1.
+AVERAGEIF|Vrne povprečje celic, ki izpolnjujejo pogoj.
+AVERAGEIFS|Vrne povprečje celic, ki izpolnjujejo več pogojev.
+B|Vrne verjetnost binomskega poskusa.
+BAHTTEXT|Pretvori število v tajsko besedilo z valuto baht.
+BASE|Pretvori število v besedilo v drugi številski osnovi.
+BESSELI|Vrne modificirano Besslovo funkcijo In(x).
+BESSELJ|Vrne Besslovo funkcijo Jn(x).
+BESSELK|Vrne modificirano Besslovo funkcijo Kn(x).
+BESSELY|Vrne Besslovo funkcijo Yn(x).
+BETA.DIST|Vrne porazdelitev beta.
+BETA.INV|Vrne inverzno kumulativno porazdelitev beta.
+BETADIST|Vrne kumulativno porazdelitev beta.
+BETAINV|Vrne inverzno kumulativno porazdelitev beta.
+BIN2DEC|Pretvori dvojiško število v desetiško.
+BIN2HEX|Pretvori dvojiško število v šestnajstiško.
+BIN2OCT|Pretvori dvojiško število v osmiško.
+BINOM.DIST|Vrne verjetnost binomske porazdelitve.
+BINOM.INV|Vrne najmanjšo vrednost, pri kateri kumulativna binomska porazdelitev doseže merilo.
+BINOMDIST|Vrne verjetnost binomske porazdelitve.
+BITAND|Vrne bitni AND dveh števil.
+BITLSHIFT|Premakne število v levo za dano število bitov.
+BITOR|Vrne bitni OR dveh števil.
+BITRSHIFT|Premakne število v desno za dano število bitov.
+BITXOR|Vrne bitni izključujoči OR dveh števil.
+BYCOL|Uporabi funkcijo LAMBDA za vsak stolpec in vrne matriko rezultatov.
+BYROW|Uporabi funkcijo LAMBDA za vsako vrstico in vrne matriko rezultatov.
+CEILING|Zaokroži število navzgor na najbližji večkratnik osnove.
+CEILING.MATH|Zaokroži število navzgor na najbližje celo število ali večkratnik.
+CEILING.PRECISE|Zaokroži število navzgor na najbližji večkratnik ne glede na predznak.
+CEILING.XCL|Zaokroži število stran od nič na najbližji večkratnik, kot v Excelu.
+CELL|Vrne podatke o obliki, mestu ali vsebini celice.
+CHAR|Vrne znak za kodno številko.
+CHIDIST|Vrne desnorepo verjetnost porazdelitve hi-kvadrat.
+CHIINV|Vrne inverzno desnorepo verjetnost porazdelitve hi-kvadrat.
+CHISQ.DIST|Vrne porazdelitev hi-kvadrat.
+CHISQ.DIST.RT|Vrne desnorepo verjetnost porazdelitve hi-kvadrat.
+CHISQ.INV|Vrne inverzno levorepo verjetnost porazdelitve hi-kvadrat.
+CHISQ.INV.RT|Vrne inverzno desnorepo verjetnost porazdelitve hi-kvadrat.
+CHISQ.TEST|Vrne rezultat preizkusa neodvisnosti hi-kvadrat.
+CHISQDIST|Vrne porazdelitev hi-kvadrat.
+CHISQINV|Vrne inverzno porazdelitev hi-kvadrat.
+CHITEST|Vrne rezultat preizkusa neodvisnosti hi-kvadrat.
+CHOOSE|Vrne vrednost s seznama po njenem indeksu.
+CHOOSECOLS|Vrne izbrane stolpce matrike.
+CHOOSEROWS|Vrne izbrane vrstice matrike.
+CLEAN|Iz besedila odstrani nenatisljive znake.
+CODE|Vrne kodno številko prvega znaka besedila.
+COLOR|Vrne številsko vrednost barve iz rdeče, zelene, modre in alfe.
+COLUMN|Vrne številko stolpca sklica.
+COLUMNS|Vrne število stolpcev v sklicu ali matriki.
+COMBIN|Vrne število kombinacij brez ponavljanja.
+COMBINA|Vrne število kombinacij s ponavljanjem.
+COMPLEX|Sestavi kompleksno število iz realnega in imaginarnega dela.
+CONCAT|Združi več besedil v eno.
+CONCATENATE|Združi več besedil v eno.
+CONFIDENCE|Vrne interval zaupanja za srednjo vrednost populacije (normalna porazdelitev).
+CONFIDENCE.NORM|Vrne interval zaupanja za srednjo vrednost populacije (normalna porazdelitev).
+CONFIDENCE.T|Vrne interval zaupanja za srednjo vrednost populacije (Studentova porazdelitev t).
+CONVERT|Pretvori vrednost iz ene merske enote v drugo.
+CONVERT_OOO|Pretvori vrednost med evropskimi valutami s pomočjo tabele.
+CORREL|Vrne korelacijski koeficient dveh naborov podatkov.
+COS|Vrne kosinus kota v radianih.
+COSH|Vrne hiperbolični kosinus števila.
+COT|Vrne kotangens kota v radianih.
+COTH|Vrne hiperbolični kotangens števila.
+COUNT|Prešteje celice, ki vsebujejo števila.
+COUNTA|Prešteje celice, ki niso prazne.
+COUNTBLANK|Prešteje prazne celice v obsegu.
+COUNTIF|Prešteje celice, ki izpolnjujejo pogoj.
+COUNTIFS|Prešteje celice, ki izpolnjujejo več pogojev.
+COUPDAYBS|Vrne število dni od začetka kuponskega obdobja do poravnave.
+COUPDAYS|Vrne število dni v kuponskem obdobju, ki vsebuje datum poravnave.
+COUPDAYSNC|Vrne število dni od poravnave do naslednjega datuma kupona.
+COUPNCD|Vrne naslednji datum kupona po poravnavi.
+COUPNUM|Vrne število kuponov med poravnavo in zapadlostjo.
+COUPPCD|Vrne prejšnji datum kupona pred poravnavo.
+COVAR|Vrne kovarianco populacije.
+COVARIANCE.P|Vrne kovarianco populacije.
+COVARIANCE.S|Vrne kovarianco vzorca.
+CRITBINOM|Vrne najmanjšo vrednost, pri kateri kumulativna binomska porazdelitev doseže merilo.
+CSC|Vrne kosekans kota v radianih.
+CSCH|Vrne hiperbolični kosekans števila.
+CUMIPMT|Vrne kumulativne obresti, plačane med dvema obdobjema.
+CUMPRINC|Vrne kumulativno glavnico, plačano med dvema obdobjema.
+CURRENT|Vrne trenutno vrednost formule, ki se računa.
+DATE|Vrne datum za leto, mesec in dan.
+DATEDIF|Vrne razliko med datumoma v dnevih, mesecih ali letih.
+DATEVALUE|Pretvori datum, zapisan kot besedilo, v zaporedno številko.
+DAVERAGE|Vrne povprečje vnosov zbirke podatkov, ki izpolnjujejo pogoje.
+DAY|Vrne dan v mesecu za datum.
+DAYS|Vrne število dni med datumoma.
+DAYS360|Vrne število dni med datumoma pri letu s 360 dnevi.
+DAYSINMONTH|Vrne število dni v mesecu datuma.
+DAYSINYEAR|Vrne število dni v letu datuma.
+DB|Vrne amortizacijo po metodi fiksnega padajočega salda.
+DCOUNT|Prešteje celice zbirke podatkov s števili, ki izpolnjujejo pogoje.
+DCOUNTA|Prešteje neprazne celice zbirke podatkov, ki izpolnjujejo pogoje.
+DDB|Vrne amortizacijo po metodi dvojno padajočega salda.
+DDE|Vrne rezultat povezave dinamične izmenjave podatkov.
+DEC2BIN|Pretvori desetiško število v dvojiško.
+DEC2HEX|Pretvori desetiško število v šestnajstiško.
+DEC2OCT|Pretvori desetiško število v osmiško.
+DECIMAL|Pretvori besedilo v dani številski osnovi v desetiško število.
+DEGREES|Pretvori radiane v stopinje.
+DELTA|Preveri, ali sta števili enaki.
+DEVSQ|Vrne vsoto kvadratov odklonov od srednje vrednosti.
+DGET|Vrne edini vnos zbirke podatkov, ki izpolnjuje pogoje.
+DISC|Vrne diskontno stopnjo vrednostnega papirja.
+DMAX|Vrne največji vnos zbirke podatkov, ki izpolnjuje pogoje.
+DMIN|Vrne najmanjši vnos zbirke podatkov, ki izpolnjuje pogoje.
+DOLLAR|Pretvori število v besedilo v valutni obliki.
+DOLLARDE|Pretvori ceno v ulomku v decimalno ceno.
+DOLLARFR|Pretvori decimalno ceno v ceno v ulomku.
+DPRODUCT|Zmnoži vnose zbirke podatkov, ki izpolnjujejo pogoje.
+DROP|Odstrani vrstice ali stolpce z začetka ali konca matrike.
+DSTDEV|Oceni standardni odklon vnosov zbirke podatkov, ki izpolnjujejo pogoje.
+DSTDEVP|Vrne standardni odklon populacije vnosov zbirke podatkov, ki izpolnjujejo pogoje.
+DSUM|Sešteje vnose zbirke podatkov, ki izpolnjujejo pogoje.
+DURATION|Vrne Macaulayjevo trajanje vrednostnega papirja.
+DVAR|Oceni varianco vnosov zbirke podatkov, ki izpolnjujejo pogoje.
+DVARP|Vrne varianco populacije vnosov zbirke podatkov, ki izpolnjujejo pogoje.
+EASTERSUNDAY|Vrne datum velikonočne nedelje v letu.
+EDATE|Vrne datum dano število mesecev pred datumom ali po njem.
+EFFECT|Vrne efektivno letno obrestno mero.
+ENCODEURL|Kodira besedilo za uporabo v naslovu URL.
+EOMONTH|Vrne zadnji dan meseca, ki je oddaljen za dano število mesecev.
+ERF|Vrne funkcijo napake.
+ERF.PRECISE|Vrne funkcijo napake.
+ERFC|Vrne komplementarno funkcijo napake.
+ERFC.PRECISE|Vrne komplementarno funkcijo napake.
+ERROR.TYPE|Vrne številko vrste napake.
+ERRORTYPE|Vrne številko vrste napake.
+EUROCONVERT|Pretvarja med valutami članic evrskega območja.
+EVEN|Zaokroži število navzgor na najbližje sodo celo število.
+EXACT|Preveri, ali sta besedili popolnoma enaki.
+EXP|Vrne e, dvignjen na potenco.
+EXPAND|Razširi matriko na dano število vrstic in stolpcev.
+EXPON.DIST|Vrne eksponentno porazdelitev.
+EXPONDIST|Vrne eksponentno porazdelitev.
+F.DIST|Vrne verjetnostno porazdelitev F.
+F.DIST.RT|Vrne desnorepo verjetnostno porazdelitev F.
+F.INV|Vrne inverzno verjetnostno porazdelitev F.
+F.INV.RT|Vrne inverzno desnorepo porazdelitev F.
+F.TEST|Vrne rezultat preizkusa F.
+FACT|Vrne fakulteto števila.
+FACTDOUBLE|Vrne dvojno fakulteto števila.
+FALSE|Vrne logično vrednost FALSE.
+FDIST|Vrne desnorepo verjetnostno porazdelitev F.
+FILTER|Vrne vrstice matrike, ki izpolnjujejo pogoj.
+FILTERXML|Vrne vrednosti iz besedila XML, izbrane z izrazom XPath.
+FIND|Vrne položaj besedila v drugem besedilu; razlikuje velike in male črke.
+FINDB|Vrne položaj besedila v drugem besedilu, štet v bajtih.
+FINV|Vrne inverzno desnorepo porazdelitev F.
+FISHER|Vrne Fisherjevo transformacijo.
+FISHERINV|Vrne inverzno Fisherjevo transformacijo.
+FIXED|Oblikuje število kot besedilo s stalnim številom decimalk.
+FLOOR|Zaokroži število navzdol na najbližji večkratnik osnove.
+FLOOR.MATH|Zaokroži število navzdol na najbližje celo število ali večkratnik.
+FLOOR.PRECISE|Zaokroži število navzdol na najbližji večkratnik ne glede na predznak.
+FLOOR.XCL|Zaokroži število proti nič na najbližji večkratnik, kot v Excelu.
+FORECAST|Napove vrednost z linearno regresijo.
+FORECAST.ETS.ADD|Napove vrednost z aditivnim eksponentnim glajenjem.
+FORECAST.ETS.MULT|Napove vrednost z multiplikativnim eksponentnim glajenjem.
+FORECAST.ETS.PI.ADD|Vrne napovedni interval pri aditivnem eksponentnem glajenju.
+FORECAST.ETS.PI.MULT|Vrne napovedni interval pri multiplikativnem eksponentnem glajenju.
+FORECAST.ETS.SEASONALITY|Vrne dolžino sezonskega vzorca, najdenega v časovni vrsti.
+FORECAST.ETS.STAT.ADD|Vrne statistiko napovedi z aditivnim eksponentnim glajenjem.
+FORECAST.ETS.STAT.MULT|Vrne statistiko napovedi z multiplikativnim eksponentnim glajenjem.
+FORECAST.LINEAR|Napove vrednost z linearno regresijo.
+FORMULA|Vrne formulo celice kot besedilo.
+FOURIER|Vrne diskretno Fourierjevo transformacijo matrike.
+FREQUENCY|Vrne število vrednosti v vsakem intervalu.
+FTEST|Vrne rezultat preizkusa F.
+FV|Vrne prihodnjo vrednost naložbe.
+FVSCHEDULE|Vrne prihodnjo vrednost glavnice po nizu obrestnih mer.
+GAMMA|Vrne vrednost funkcije gama.
+GAMMA.DIST|Vrne porazdelitev gama.
+GAMMA.INV|Vrne inverzno kumulativno porazdelitev gama.
+GAMMADIST|Vrne porazdelitev gama.
+GAMMAINV|Vrne inverzno kumulativno porazdelitev gama.
+GAMMALN|Vrne naravni logaritem funkcije gama.
+GAMMALN.PRECISE|Vrne naravni logaritem funkcije gama.
+GAUSS|Vrne vrednost, ki je za 0,5 manjša od standardne normalne kumulativne porazdelitve.
+GCD|Vrne največji skupni delitelj.
+GEOMEAN|Vrne geometrično sredino.
+GESTEP|Preveri, ali je število večje od praga ali mu je enako.
+GETPIVOTDATA|Vrne podatke, shranjene v vrtilni tabeli.
+GOALSEEK|Vrne vhodno vrednost, pri kateri formula doseže cilj.
+GROWTH|Vrne vrednosti vzdolž eksponentnega trenda.
+HARMEAN|Vrne harmonično sredino.
+HEX2BIN|Pretvori šestnajstiško število v dvojiško.
+HEX2DEC|Pretvori šestnajstiško število v desetiško.
+HEX2OCT|Pretvori šestnajstiško število v osmiško.
+HLOOKUP|Poišče vrednost v prvi vrstici in vrne vrednost iz druge vrstice.
+HOUR|Vrne uro časovne vrednosti.
+HSTACK|Matrike zloži drugo ob drugo.
+HYPERLINK|Ustvari povezavo, ki odpre dokument ali naslov.
+HYPGEOM.DIST|Vrne hipergeometrično porazdelitev.
+HYPGEOMDIST|Vrne hipergeometrično porazdelitev.
+IF|Vrne eno vrednost, če je pogoj resničen, in drugo, če ni.
+IFERROR|Vrne vrednost ali nadomestno vrednost, če je vrednost napaka.
+IFNA|Vrne izbrano vrednost, če je izraz #N/V.
+IFS|Vrne vrednost prvega resničnega pogoja.
+IMABS|Vrne absolutno vrednost kompleksnega števila.
+IMAGINARY|Vrne imaginarni del kompleksnega števila.
+IMARGUMENT|Vrne argument kompleksnega števila v radianih.
+IMCONJUGATE|Vrne konjugirano kompleksno število.
+IMCOS|Vrne kosinus kompleksnega števila.
+IMCOSH|Vrne hiperbolični kosinus kompleksnega števila.
+IMCOT|Vrne kotangens kompleksnega števila.
+IMCSC|Vrne kosekans kompleksnega števila.
+IMCSCH|Vrne hiperbolični kosekans kompleksnega števila.
+IMDIV|Vrne količnik dveh kompleksnih števil.
+IMEXP|Vrne eksponentno vrednost kompleksnega števila.
+IMLN|Vrne naravni logaritem kompleksnega števila.
+IMLOG10|Vrne desetiški logaritem kompleksnega števila.
+IMLOG2|Vrne dvojiški logaritem kompleksnega števila.
+IMPOWER|Dvigne kompleksno število na potenco.
+IMPRODUCT|Vrne zmnožek kompleksnih števil.
+IMREAL|Vrne realni del kompleksnega števila.
+IMSEC|Vrne sekans kompleksnega števila.
+IMSECH|Vrne hiperbolični sekans kompleksnega števila.
+IMSIN|Vrne sinus kompleksnega števila.
+IMSINH|Vrne hiperbolični sinus kompleksnega števila.
+IMSQRT|Vrne kvadratni koren kompleksnega števila.
+IMSUB|Vrne razliko dveh kompleksnih števil.
+IMSUM|Vrne vsoto kompleksnih števil.
+IMTAN|Vrne tangens kompleksnega števila.
+INDEX|Vrne vrednost v dani vrstici in stolpcu obsega.
+INDIRECT|Vrne sklic, podan kot besedilo.
+INFO|Vrne podatke o delovnem okolju.
+INT|Zaokroži število navzdol na najbližje celo število.
+INTERCEPT|Vrne presečišče premice linearne regresije.
+INTRATE|Vrne obrestno mero v celoti vloženega vrednostnega papirja.
+IPMT|Vrne plačilo obresti za obdobje.
+IRR|Vrne notranjo stopnjo donosa denarnih tokov.
+ISBLANK|Preveri, ali je celica prazna.
+ISERR|Preveri, ali je vrednost napaka, ki ni #N/V.
+ISERROR|Preveri, ali je vrednost katera koli napaka.
+ISEVEN|Preveri, ali je število sodo.
+ISFORMULA|Preveri, ali celica vsebuje formulo.
+ISLEAPYEAR|Preveri, ali je leto datuma prestopno.
+ISLOGICAL|Preveri, ali je vrednost logična.
+ISNA|Preveri, ali je vrednost #N/V.
+ISNONTEXT|Preveri, ali vrednost ni besedilo.
+ISNUMBER|Preveri, ali je vrednost število.
+ISO.CEILING|Zaokroži število navzgor na najbližji večkratnik ne glede na predznak.
+ISODD|Preveri, ali je število liho.
+ISOMITTED|Preveri, ali je argument funkcije LAMBDA izpuščen.
+ISOWEEKNUM|Vrne številko tedna po standardu ISO za datum.
+ISPMT|Vrne obresti, plačane v obdobju pri enakomernem odplačevanju glavnice.
+ISREF|Preveri, ali je vrednost sklic.
+ISTEXT|Preveri, ali je vrednost besedilo.
+JIS|Pretvori znake polovične širine v znake polne širine.
+KURT|Vrne sploščenost nabora podatkov.
+LAMBDA|Iz parametrov in formule ustvari funkcijo za večkratno uporabo.
+LARGE|Vrne k-to največjo vrednost.
+LCM|Vrne najmanjši skupni večkratnik.
+LEFT|Vrne prve znake besedila.
+LEFTB|Vrne prve znake besedila, štete v bajtih.
+LEN|Vrne število znakov v besedilu.
+LENB|Vrne dolžino besedila v bajtih.
+LET|Poimenuje vmesne rezultate za uporabo v formuli.
+LINEST|Vrne statistiko linearnega trenda.
+LN|Vrne naravni logaritem števila.
+LOG|Vrne logaritem števila pri dani osnovi.
+LOG10|Vrne desetiški logaritem števila.
+LOGEST|Vrne statistiko eksponentnega trenda.
+LOGINV|Vrne inverzno logaritemsko-normalno porazdelitev.
+LOGNORM.DIST|Vrne logaritemsko-normalno porazdelitev.
+LOGNORM.INV|Vrne inverzno logaritemsko-normalno porazdelitev.
+LOGNORMDIST|Vrne kumulativno logaritemsko-normalno porazdelitev.
+LOOKUP|Poišče vrednost v vektorju ali matriki.
+LOWER|Pretvori besedilo v male črke.
+MAKEARRAY|Sestavi matriko z uporabo funkcije LAMBDA za vsako vrstico in stolpec.
+MAP|Uporabi funkcijo LAMBDA za vsako vrednost matrik.
+MATCH|Vrne položaj vrednosti v obsegu.
+MAX|Vrne največjo vrednost med argumenti.
+MAXA|Vrne največjo vrednost, pri čemer besedilo šteje kot 0 in TRUE kot 1.
+MAXIFS|Vrne največjo vrednost med celicami, ki izpolnjujejo pogoje.
+MDETERM|Vrne determinanto matrike.
+MDURATION|Vrne modificirano trajanje vrednostnega papirja.
+MEDIAN|Vrne mediano argumentov.
+MID|Vrne znake iz sredine besedila.
+MIDB|Vrne znake iz sredine besedila, štete v bajtih.
+MIN|Vrne najmanjšo vrednost med argumenti.
+MINA|Vrne najmanjšo vrednost, pri čemer besedilo šteje kot 0 in TRUE kot 1.
+MINIFS|Vrne najmanjšo vrednost med celicami, ki izpolnjujejo pogoje.
+MINUTE|Vrne minuto časovne vrednosti.
+MINVERSE|Vrne inverzno matriko.
+MIRR|Vrne modificirano notranjo stopnjo donosa.
+MMULT|Vrne zmnožek dveh matrik.
+MOD|Vrne ostanek pri deljenju.
+MODE|Vrne najpogostejšo vrednost.
+MODE.MULT|Vrne vse najpogostejše vrednosti kot navpično matriko.
+MODE.SNGL|Vrne najpogostejšo vrednost.
+MONTH|Vrne mesec datuma.
+MONTHS|Vrne število mesecev med datumoma.
+MROUND|Zaokroži število na najbližji večkratnik.
+MULTINOMIAL|Vrne multinomski koeficient nabora števil.
+MULTIPLE.OPERATIONS|Znova izračuna formulo z drugimi vrednostmi v njenih vhodnih celicah.
+MULTIRANGE|Vrne sklic, sestavljen iz več obsegov.
+MUNIT|Vrne enotsko matriko dane velikosti.
+MVALUE|Vrne matriko linearne regresije.
+N|Pretvori vrednost v število.
+NA|Vrne vrednost napake #N/V.
+NEG|Vrne nasprotno vrednost števila.
+NEGBINOM.DIST|Vrne negativno binomsko porazdelitev.
+NEGBINOMDIST|Vrne negativno binomsko porazdelitev.
+NETWORKDAYS|Vrne število delovnih dni med datumoma.
+NETWORKDAYS.INTL|Vrne število delovnih dni med datumoma z vikendi po meri.
+NOMINAL|Vrne nominalno letno obrestno mero.
+NORM.DIST|Vrne normalno porazdelitev.
+NORM.INV|Vrne inverzno normalno porazdelitev.
+NORM.S.DIST|Vrne standardno normalno porazdelitev.
+NORM.S.INV|Vrne inverzno standardno normalno porazdelitev.
+NORMDIST|Vrne normalno porazdelitev.
+NORMINV|Vrne inverzno normalno porazdelitev.
+NORMSDIST|Vrne kumulativno standardno normalno porazdelitev.
+NORMSINV|Vrne inverzno standardno normalno porazdelitev.
+NOT|Obrne logično vrednost.
+NOW|Vrne trenutni datum in čas.
+NPER|Vrne število obdobij naložbe.
+NPV|Vrne čisto sedanjo vrednost denarnih tokov pri dani stopnji.
+NUMBERVALUE|Pretvori besedilo v število z izbranimi ločili.
+OCT2BIN|Pretvori osmiško število v dvojiško.
+OCT2DEC|Pretvori osmiško število v desetiško.
+OCT2HEX|Pretvori osmiško število v šestnajstiško.
+ODD|Zaokroži število navzgor na najbližje liho celo število.
+ODDFPRICE|Vrne ceno vrednostnega papirja z neobičajnim prvim obdobjem.
+ODDFYIELD|Vrne donos vrednostnega papirja z neobičajnim prvim obdobjem.
+ODDLPRICE|Vrne ceno vrednostnega papirja z neobičajnim zadnjim obdobjem.
+ODDLYIELD|Vrne donos vrednostnega papirja z neobičajnim zadnjim obdobjem.
+OFFSET|Vrne sklic, odmaknjen od začetnega sklica.
+OPT_BARRIER|Vrne ceno opcije s pregrado.
+OPT_PROB_HIT|Vrne verjetnost, da sredstvo doseže pregrado.
+OPT_PROB_INMONEY|Vrne verjetnost, da sredstvo konča med dvema pregradama.
+OPT_TOUCH|Vrne ceno opcije na dotik ali brez dotika.
+OR|Vrne TRUE, če je kateri koli argument resničen.
+PDURATION|Vrne število obdobij, v katerih naložba doseže vrednost.
+PEARSON|Vrne Pearsonov korelacijski koeficient.
+PERCENTILE|Vrne k-ti percentil vrednosti.
+PERCENTILE.EXC|Vrne k-ti percentil, k med 0 in 1 brez mejnih vrednosti.
+PERCENTILE.INC|Vrne k-ti percentil, k med 0 in 1 z mejnima vrednostma.
+PERCENTRANK|Vrne odstotni rang vrednosti v naboru podatkov.
+PERCENTRANK.EXC|Vrne odstotni rang vrednosti, brez 0 in 1.
+PERCENTRANK.INC|Vrne odstotni rang vrednosti, vključno z 0 in 1.
+PERMUT|Vrne število permutacij brez ponavljanja.
+PERMUTATIONA|Vrne število permutacij s ponavljanjem.
+PHI|Vrne gostoto standardne normalne porazdelitve.
+PI|Vrne vrednost števila pi.
+PMT|Vrne periodično plačilo posojila.
+POISSON|Vrne Poissonovo porazdelitev.
+POISSON.DIST|Vrne Poissonovo porazdelitev.
+POWER|Dvigne število na potenco.
+PPMT|Vrne plačilo glavnice za obdobje.
+PRICE|Vrne ceno na 100 nominalne vrednosti za vrednostni papir s periodičnim izplačevanjem obresti.
+PRICEDISC|Vrne ceno na 100 nominalne vrednosti za diskontirani vrednostni papir.
+PRICEMAT|Vrne ceno na 100 nominalne vrednosti za vrednostni papir z izplačilom obresti ob zapadlosti.
+PROB|Vrne verjetnost, da so vrednosti med dvema mejama.
+PRODUCT|Zmnoži argumente.
+PROPER|Prvo črko vsake besede spremeni v veliko.
+PV|Vrne sedanjo vrednost naložbe.
+QUARTILE|Vrne kvartil nabora podatkov.
+QUARTILE.EXC|Vrne kvartil nabora podatkov, brez percentilov 0 in 1.
+QUARTILE.INC|Vrne kvartil nabora podatkov, vključno s percentiloma 0 in 1.
+QUOTIENT|Vrne celi del količnika.
+RADIANS|Pretvori stopinje v radiane.
+RAND|Vrne naključno število med 0 in 1.
+RAND.NV|Vrne naključno število, ki se ob ponovnem izračunu ne spremeni.
+RANDARRAY|Vrne matriko naključnih števil.
+RANDBETWEEN|Vrne naključno celo število med danima številoma.
+RANDBETWEEN.NV|Vrne naključno celo število med danima številoma, ki se ob ponovnem izračunu ne spremeni.
+RANK|Vrne rang števila na seznamu.
+RANK.AVG|Vrne rang števila; enakim vrednostim da povprečni rang.
+RANK.EQ|Vrne rang števila na seznamu.
+RATE|Vrne obrestno mero na obdobje anuitete.
+RAWSUBTRACT|Odšteje števila brez zaokroževanja rezultata.
+RECEIVED|Vrne znesek, prejet ob zapadlosti v celoti vloženega vrednostnega papirja.
+REDUCE|Z uporabo funkcije LAMBDA skrči matriko na eno vrednost.
+REGEX|Z regularnim izrazom primerja, izvleče ali zamenja besedilo.
+REGEXEXTRACT|Izvleče besedilo, ki se ujema z regularnim izrazom.
+REGEXREPLACE|Zamenja besedilo, ki se ujema z regularnim izrazom.
+REGEXTEST|Preveri, ali se besedilo ujema z regularnim izrazom.
+REPLACE|Del besedila zamenja z drugim besedilom.
+REPLACEB|Zamenja del besedila, štet v bajtih.
+REPT|Besedilo ponovi danokrat.
+RIGHT|Vrne zadnje znake besedila.
+RIGHTB|Vrne zadnje znake besedila, štete v bajtih.
+ROMAN|Pretvori število v rimsko število.
+ROT13|Kodira besedilo s premikom črk za 13 mest.
+ROUND|Zaokroži število na dano število števk.
+ROUNDDOWN|Zaokroži število proti nič.
+ROUNDSIG|Zaokroži število na pomembne števke.
+ROUNDUP|Zaokroži število stran od nič.
+ROW|Vrne številko vrstice sklica.
+ROWS|Vrne število vrstic v sklicu ali matriki.
+RRI|Vrne enakovredno obrestno mero za rast naložbe.
+RSQ|Vrne kvadrat Pearsonovega korelacijskega koeficienta.
+SCAN|Vrne vmesne rezultate uporabe funkcije LAMBDA za matriko.
+SEARCH|Vrne položaj besedila v drugem besedilu; ne razlikuje velikih in malih črk.
+SEARCHB|Vrne položaj besedila v drugem besedilu, štet v bajtih.
+SEC|Vrne sekans kota v radianih.
+SECH|Vrne hiperbolični sekans števila.
+SECOND|Vrne sekunde časovne vrednosti.
+SEQUENCE|Vrne matriko zaporednih števil.
+SERIESSUM|Vrne vsoto potenčne vrste.
+SHEET|Vrne številko lista sklica ali imena.
+SHEETS|Vrne število listov v sklicu.
+SIGN|Vrne predznak števila.
+SIN|Vrne sinus kota v radianih.
+SINH|Vrne hiperbolični sinus števila.
+SKEW|Vrne asimetrijo porazdelitve.
+SKEWP|Vrne asimetrijo porazdelitve populacije.
+SLN|Vrne enakomerno amortizacijo za eno obdobje.
+SLOPE|Vrne naklon premice linearne regresije.
+SMALL|Vrne k-to najmanjšo vrednost.
+SORT|Razvrsti vsebino matrike.
+SORTBY|Razvrsti matriko po vrednostih drugih matrik.
+SQRT|Vrne kvadratni koren števila.
+SQRTPI|Vrne kvadratni koren zmnožka števila in pi.
+STANDARDIZE|Vrne normalizirano vrednost.
+STDEV|Oceni standardni odklon vzorca.
+STDEV.P|Vrne standardni odklon populacije.
+STDEV.S|Oceni standardni odklon vzorca.
+STDEVA|Oceni standardni odklon, pri čemer besedilo šteje kot 0 in TRUE kot 1.
+STDEVP|Vrne standardni odklon populacije.
+STDEVPA|Vrne standardni odklon populacije, pri čemer besedilo šteje kot 0 in TRUE kot 1.
+STEYX|Vrne standardno napako napovedanega y pri regresiji.
+STYLE|Za celico s formulo uporabi slog celice.
+SUBSTITUTE|Pojavitve besedila zamenja z novim besedilom.
+SUBTOTAL|Vrne delno vsoto, ki ne upošteva drugih delnih vsot.
+SUM|Sešteje argumente.
+SUMIF|Sešteje celice, ki izpolnjujejo pogoj.
+SUMIFS|Sešteje celice, ki izpolnjujejo več pogojev.
+SUMPRODUCT|Vrne vsoto zmnožkov ujemajočih se vnosov.
+SUMSQ|Vrne vsoto kvadratov argumentov.
+SUMX2MY2|Vrne vsoto razlik kvadratov dveh matrik.
+SUMX2PY2|Vrne vsoto vsot kvadratov dveh matrik.
+SUMXMY2|Vrne vsoto kvadratov razlik dveh matrik.
+SWITCH|Primerja vrednost s seznamom in vrne ustrezni rezultat.
+SYD|Vrne amortizacijo po metodi vsote števk let.
+T|Vrne besedilo vrednosti ali prazno besedilo.
+T.DIST|Vrne Studentovo porazdelitev t.
+T.DIST.2T|Vrne dvorepo Studentovo porazdelitev t.
+T.DIST.RT|Vrne desnorepo Studentovo porazdelitev t.
+T.INV|Vrne levorepo inverzno Studentovo porazdelitev t.
+T.INV.2T|Vrne dvorepo inverzno Studentovo porazdelitev t.
+T.TEST|Vrne verjetnost Studentovega preizkusa t.
+TAKE|Vrne vrstice ali stolpce z začetka ali konca matrike.
+TAN|Vrne tangens kota v radianih.
+TANH|Vrne hiperbolični tangens števila.
+TBILLEQ|Vrne obveznici enakovreden donos zakladne menice.
+TBILLPRICE|Vrne ceno na 100 nominalne vrednosti zakladne menice.
+TBILLYIELD|Vrne donos zakladne menice.
+TDIST|Vrne Studentovo porazdelitev t.
+TEXT|Oblikuje število kot besedilo s kodo oblike.
+TEXTAFTER|Vrne besedilo za ločilom.
+TEXTBEFORE|Vrne besedilo pred ločilom.
+TEXTJOIN|Združi besedila z ločilom.
+TEXTSPLIT|Z ločili razdeli besedilo na vrstice in stolpce.
+TIME|Vrne čas iz ur, minut in sekund.
+TIMEVALUE|Pretvori čas, zapisan kot besedilo, v zaporedno številko.
+TINV|Vrne dvorepo inverzno Studentovo porazdelitev t.
+TOCOL|Vrne matriko kot en stolpec.
+TODAY|Vrne trenutni datum.
+TOROW|Vrne matriko kot eno vrstico.
+TRANSPOSE|Zamenja vrstice in stolpce matrike.
+TREND|Vrne vrednosti vzdolž linearnega trenda.
+TRIM|Iz besedila odstrani odvečne presledke.
+TRIMMEAN|Vrne srednjo vrednost brez dela skrajnih vrednosti.
+TRUE|Vrne logično vrednost TRUE.
+TRUNC|Odreže število na celo število ali na dano število decimalk.
+TTEST|Vrne verjetnost Studentovega preizkusa t.
+TYPE|Vrne številko podatkovne vrste vrednosti.
+UNICHAR|Vrne znak Unicode za kodno točko.
+UNICODE|Vrne kodno točko prvega znaka.
+UNIQUE|Vrne edinstvene vrednosti matrike.
+UPPER|Pretvori besedilo v velike črke.
+VALUE|Pretvori besedilo v število.
+VAR|Oceni varianco vzorca.
+VAR.P|Vrne varianco populacije.
+VAR.S|Oceni varianco vzorca.
+VARA|Oceni varianco, pri čemer besedilo šteje kot 0 in TRUE kot 1.
+VARP|Vrne varianco populacije.
+VARPA|Vrne varianco populacije, pri čemer besedilo šteje kot 0 in TRUE kot 1.
+VDB|Vrne amortizacijo za poljubno obdobje po metodi padajočega salda.
+VLOOKUP|Poišče vrednost v prvem stolpcu obsega in vrne vrednost iz iste vrstice.
+VSTACK|Matrike zloži drugo pod drugo.
+WEBSERVICE|Vrne podatke iz spletne storitve.
+WEEKDAY|Vrne dan v tednu za datum.
+WEEKNUM|Vrne številko tedna za datum.
+WEEKNUM_OOO|Vrne številko tedna za datum po starejšem dogovoru.
+WEEKS|Vrne število tednov med datumoma.
+WEEKSINYEAR|Vrne število tednov v letu datuma.
+WEIBULL|Vrne Weibullovo porazdelitev.
+WEIBULL.DIST|Vrne Weibullovo porazdelitev.
+WORKDAY|Vrne datum, oddaljen za dano število delovnih dni.
+WORKDAY.INTL|Vrne datum, oddaljen za dano število delovnih dni, z vikendi po meri.
+WRAPCOLS|Vrstico ali stolpec prelomi v stolpce.
+WRAPROWS|Vrstico ali stolpec prelomi v vrstice.
+XIRR|Vrne notranjo stopnjo donosa neenakomernih denarnih tokov.
+XLOOKUP|Poišče vrednost v obsegu in vrne ustrezni element drugega obsega.
+XMATCH|Vrne položaj vrednosti v matriki.
+XNPV|Vrne čisto sedanjo vrednost neenakomernih denarnih tokov.
+XOR|Vrne TRUE, če je število resničnih argumentov liho.
+YEAR|Vrne leto datuma.
+YEARFRAC|Vrne del leta med datumoma.
+YEARS|Vrne število let med datumoma.
+YIELD|Vrne donos vrednostnega papirja s periodičnim izplačevanjem obresti.
+YIELDDISC|Vrne letni donos diskontiranega vrednostnega papirja.
+YIELDMAT|Vrne letni donos vrednostnega papirja z izplačilom obresti ob zapadlosti.
+Z.TEST|Vrne enorepo verjetnost preizkusa z.
+ZTEST|Vrne enorepo verjetnost preizkusa z.

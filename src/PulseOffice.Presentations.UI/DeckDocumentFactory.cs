@@ -19,6 +19,7 @@ public sealed class DeckDocumentFactory(
     ISlideFactory slides,
     INewDocumentNames names,
     IMasterFactory masters,
+    INewMasters newMasters,
     IThemeCatalog themes,
     IAnimationScheduler scheduler,
     IDrawingObjectRenderer objectRenderer,
@@ -86,7 +87,7 @@ public sealed class DeckDocumentFactory(
 
     public OpenDocument CreateEmpty()
     {
-        var deck = new DeckBlankPresentation(slides, masters, themes, themeNames).Create();
+        var deck = new DeckBlankPresentation(slides, newMasters, themes, themeNames).Create();
         return Build(deck, names.Next(ModuleIdentity.Presentations.BrandName));
     }
 
@@ -138,12 +139,12 @@ public sealed class DeckDocumentFactory(
     }
 }
 
-public sealed class DeckBlankPresentation(ISlideFactory slides, IMasterFactory masters, IThemeCatalog themes, Themes.IThemeNames themeNames) : IBlankDocumentModel<Presentation>
+public sealed class DeckBlankPresentation(ISlideFactory slides, INewMasters masters, IThemeCatalog themes, Themes.IThemeNames themeNames) : IBlankDocumentModel<Presentation>
 {
     public Presentation Create()
     {
         var theme = themes.Default;
-        var master = masters.CreateStandard(theme) with { Name = themeNames.Display(theme) };
+        var master = masters.Create(theme, SlideSize.Widescreen) with { Name = themeNames.Display(theme) };
         var deck = new Presentation { Theme = theme, Master = master };
         deck.AddExisting(slides.Create(deck.NextId(), master, SlideLayout.TitleSlide));
         return deck;

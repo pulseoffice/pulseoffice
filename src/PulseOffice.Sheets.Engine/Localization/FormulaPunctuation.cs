@@ -1,3 +1,7 @@
+using System.Collections.Concurrent;
+using System.Globalization;
+using PulseOffice.Foundation.Languages;
+
 namespace PulseOffice.Sheets.Engine.Localization;
 
 public sealed record FormulaPunctuation(char Argument, char ArrayColumn, char ArrayRow, char Decimal, char Sheet = '.')
@@ -14,11 +18,17 @@ public interface IFormulaPunctuationConvention
     bool IsEnglish(string language);
 }
 
-public sealed class FormulaPunctuationConvention : IFormulaPunctuationConvention
+public sealed class FormulaPunctuationConvention(ILanguageTable languages) : IFormulaPunctuationConvention
 {
+    private const string DecimalComma = ",";
+
     private readonly FormulaPunctuation _english = new(',', ',', ';', '.', '!');
     private readonly FormulaPunctuation _continental = new(';', ';', '|', ',');
-    private readonly IReadOnlySet<string> _continentalLanguages = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "it", "de", "es", "fr" };
+    private readonly ConcurrentDictionary<string, bool> _decimalCommas = new(StringComparer.OrdinalIgnoreCase);
+
+    public FormulaPunctuationConvention() : this(LanguageTable.Shared)
+    {
+    }
 
     public FormulaPunctuation Canonical { get; } = new(';', ';', '|', '.');
 
@@ -27,7 +37,9 @@ public sealed class FormulaPunctuationConvention : IFormulaPunctuationConvention
     public bool IsEnglish(string language)
     {
         ArgumentNullException.ThrowIfNull(language);
-        var primary = language.Split('-', '_')[0];
-        return !_continentalLanguages.Contains(primary);
+        return !_decimalCommas.GetOrAdd(language, WritesDecimalComma);
     }
+
+    private bool WritesDecimalComma(string language) =>
+        languages.Nearest(language) is { } known && CultureInfo.GetCultureInfo(known.Region).NumberFormat.NumberDecimalSeparator == DecimalComma;
 }

@@ -15,8 +15,9 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Evaluation/Functions/FunctionSignatures.txt" LogicalName="PulseOffice.Sheets.Engine.FunctionSignatures.txt" />
-    <EmbeddedResource Include="Evaluation/Functions/FunctionArgumentNames.txt" LogicalName="PulseOffice.Sheets.Engine.FunctionArgumentNames.txt" />
-    <EmbeddedResource Include="Evaluation/Functions/FunctionDescriptions.txt" LogicalName="PulseOffice.Sheets.Engine.FunctionDescriptions.txt" />
+    <EmbeddedResource Include="Evaluation/Functions/FunctionArgumentNames/*.txt" LogicalName="PulseOffice.Sheets.Engine.FunctionArgumentNames.%(Filename)%(Extension)" WithCulture="false" />
+    <EmbeddedResource Include="Evaluation/Functions/FunctionDescriptions/*.txt" LogicalName="PulseOffice.Sheets.Engine.FunctionDescriptions.%(Filename)%(Extension)" WithCulture="false" />
+    <EmbeddedResource Include="Localization/FunctionNames/*.txt" LogicalName="PulseOffice.Sheets.Engine.FunctionNames.%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
 
 </Project>

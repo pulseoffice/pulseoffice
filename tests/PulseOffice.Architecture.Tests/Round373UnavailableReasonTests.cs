@@ -20,7 +20,7 @@ public sealed partial class Round373UnavailableReasonTests
             .ToHashSet(StringComparer.Ordinal);
 
         Assert.NotEmpty(keys);
-        foreach (var language in new[] { "en", "it", "de", "es", "fr" })
+        foreach (var language in Directory.EnumerateFiles(Path.Combine(root, "src", "PulseOffice.Localization", "Resources"), "*.json").Select(file => Path.GetFileNameWithoutExtension(file)))
         {
             using var texts = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "src", "PulseOffice.Localization", "Resources", language + ".json")));
             Assert.All(keys, key => Assert.True(texts.RootElement.TryGetProperty(key, out _), $"{language}: {key}"));

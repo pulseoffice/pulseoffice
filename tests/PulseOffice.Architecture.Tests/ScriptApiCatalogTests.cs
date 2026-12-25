@@ -1,5 +1,6 @@
 using System.Reflection;
 using PulseOffice.Localization;
+using PulseOffice.Localization.Languages;
 using PulseOffice.Presentations.UI.Scripting;
 using PulseOffice.Scripting;
 using PulseOffice.Scripting.Editor;
@@ -81,7 +82,7 @@ public sealed class ScriptApiCatalogTests
         }
 
         var catalog = new TextCatalog(UiLanguage.English);
-        var missing = UiLanguages.Translated
+        var missing = new InterfaceLanguages().Offered.Select(offered => UiLanguage.Of(offered.Tag))
             .SelectMany(language => keys.Except(catalog.KeysIn(language)).Select(key => $"{language}:{key}"))
             .ToList();
 
@@ -93,7 +94,7 @@ public sealed class ScriptApiCatalogTests
     {
         var keys = Roots().SelectMany(root => root.Members.Select(member => $"api.{root.Type.ToLowerInvariant()}.{member.Member}.title")).ToHashSet();
         var catalog = new TextCatalog(UiLanguage.English);
-        var missing = UiLanguages.Translated
+        var missing = new InterfaceLanguages().Offered.Select(offered => UiLanguage.Of(offered.Tag))
             .SelectMany(language => keys.Except(catalog.KeysIn(language)).Select(key => $"{language}:{key}"))
             .ToList();
 
@@ -109,7 +110,7 @@ public sealed class ScriptApiCatalogTests
     {
         var keys = Roots().Select(root => $"api.{root.Type.ToLowerInvariant()}.readProperties.title").ToHashSet();
         var catalog = new TextCatalog(UiLanguage.English);
-        var missing = UiLanguages.Translated
+        var missing = new InterfaceLanguages().Offered.Select(offered => UiLanguage.Of(offered.Tag))
             .SelectMany(language => keys.Except(catalog.KeysIn(language)).Select(key => $"{language}:{key}"))
             .ToList();
 
@@ -164,11 +165,11 @@ public sealed class ScriptApiCatalogTests
     }
 
     [Theory]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("it")]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void IlTestoDiAppendParagraphNonEDescrittoComeTestoCercato(UiLanguage language)
     {
         var texts = new TextCatalog(language);
@@ -201,11 +202,11 @@ public sealed class ScriptApiCatalogTests
     }
 
     [Theory]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("en")]
+    [InlineData("it")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void Every_member_is_documented_with_parameters_and_an_example(UiLanguage language)
     {
         var problems = Catalog(language).Roots.SelectMany(root => root.Members.SelectMany(member =>

@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using System.Globalization;
 using Avalonia.Media;
 using PulseOffice.Document.Forms;
@@ -31,7 +32,7 @@ public sealed class FormControlSizing : IFormControlSizing
         var caption = properties.Label ?? properties.Name;
         if (padding < 0 || string.IsNullOrEmpty(caption)) return descriptor.DefaultSize;
 
-        var measured = new FormattedText(caption, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, CaptionFontPixels, null);
+        var measured = new FormattedText(caption, CultureInfo.CurrentCulture, ReadingDirection.Of(caption), Typeface.Default, CaptionFontPixels, null);
         var width = Twip.FromPoints(Math.Ceiling(measured.WidthIncludingTrailingWhitespace + padding) * PointsPerPixel);
         return width.Value > descriptor.DefaultSize.Width.Value ? descriptor.DefaultSize with { Width = width } : descriptor.DefaultSize;
     }

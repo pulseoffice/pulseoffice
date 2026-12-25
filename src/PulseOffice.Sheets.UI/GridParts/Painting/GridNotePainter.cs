@@ -108,7 +108,7 @@ internal sealed class GridNotePainter(GridViewport viewport, IGridTheme theme, G
     private FormattedText Lay(string text, double width, IBrush ink)
     {
         var formatted = new FormattedText(
-            text, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(font.Family), TextSize, ink);
+            text, System.Globalization.CultureInfo.CurrentCulture, ReadingDirection.Of(text), new Typeface(font.Family), TextSize, ink);
         if (!double.IsInfinity(width)) formatted.MaxTextWidth = width;
         return formatted;
     }

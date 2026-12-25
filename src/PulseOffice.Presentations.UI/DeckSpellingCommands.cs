@@ -168,7 +168,7 @@ public sealed class DeckSpellingCommands(
         if (slide is null || selection is null) return;
 
         var choices = book.Lookup(word)
-            .SelectMany(meaning => meaning.Terms.Select(term => new ThesaurusChoice(term.Word, meaning.PartOfSpeech, term.Note)))
+            .SelectMany(meaning => meaning.Terms.Select(term => new ThesaurusChoice(term.Word, meaning.PartOfSpeech, term.Note, book.Language.Canonical)))
             .DistinctBy(choice => choice.Synonym).Take(40).ToList();
         if (choices.Count == 0)
         {

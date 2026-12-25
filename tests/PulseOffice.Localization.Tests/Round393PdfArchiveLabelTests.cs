@@ -5,11 +5,11 @@ namespace PulseOffice.Localization.Tests;
 public sealed class Round393PdfArchiveLabelTests
 {
     [Theory]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("en")]
+    [InlineData("it")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void Archive_label_names_no_conformance_level_and_the_note_names_both(UiLanguage language)
     {
         var texts = new TextCatalog(language);

@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
@@ -33,7 +34,7 @@ public sealed class TemplateThumbnailPainter(IPageCanvasFactory canvases) : IThu
     public void Repaint(Control thumbnail, TemplateCard item) => thumbnail.InvalidateVisual();
 
     private string Initial(TemplateCard item) =>
-        item.ModuleName.Length > 0 ? item.ModuleName[..1].ToUpper(CultureInfo.CurrentCulture) : string.Empty;
+        item.ModuleName.Length > 0 ? HeadingCase.Capitals(item.ModuleName)[..1] : string.Empty;
 }
 
 public sealed class TemplateGalleryView : UserControl, IDialogContent, IDialogFooterOwner, IDialogAccentSource

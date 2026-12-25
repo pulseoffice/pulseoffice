@@ -2,183 +2,126 @@ using System.Text;
 
 namespace PulseOffice.Sheets.Formatting;
 
-public sealed class FormatCodeVocabulary
+public sealed class FormatCodeVocabulary(ISpreadsheetVocabulary words)
 {
-    public static readonly IReadOnlyList<string> SupportedLanguages = ["en", "it", "de", "es", "fr"];
+    private const char CanonicalMinute = 'm';
 
-    private static readonly Dictionary<string, string> ColorsToCanonical =
-    new(StringComparer.OrdinalIgnoreCase)
+    private static readonly string[] ProtectedKeywords = ["AM/PM", "A/P"];
+
+    public FormatCodeVocabulary() : this(SpreadsheetVocabulary.Shared)
     {
-        ["BLACK"] = "BLACK",
-        ["BLUE"] = "BLUE",
-        ["CYAN"] = "CYAN",
-        ["GREEN"] = "GREEN",
-        ["MAGENTA"] = "MAGENTA",
-        ["RED"] = "RED",
-        ["WHITE"] = "WHITE",
-        ["YELLOW"] = "YELLOW",
+    }
 
-        ["NERO"] = "BLACK",
-        ["BLU"] = "BLUE",
-        ["CIANO"] = "CYAN",
-        ["VERDE"] = "GREEN",
-        ["ROSSO"] = "RED",
-        ["BIANCO"] = "WHITE",
-        ["GIALLO"] = "YELLOW",
-
-        ["SCHWARZ"] = "BLACK",
-        ["BLAU"] = "BLUE",
-        ["ZYAN"] = "CYAN",
-        ["GRÜN"] = "GREEN",
-        ["GRUEN"] = "GREEN",
-        ["ROT"] = "RED",
-        ["WEISS"] = "WHITE",
-        ["WEISS "] = "WHITE",
-        ["WEIß"] = "WHITE",
-        ["GELB"] = "YELLOW",
-
-        ["NEGRO"] = "BLACK",
-        ["AZUL"] = "BLUE",
-        ["CIAN"] = "CYAN",
-        ["VERDE_ES"] = "GREEN",
-        ["ROJO"] = "RED",
-        ["BLANCO"] = "WHITE",
-        ["AMARILLO"] = "YELLOW",
-
-        ["NOIR"] = "BLACK",
-        ["BLEU"] = "BLUE",
-        ["CYAN_FR"] = "CYAN",
-        ["VERT"] = "GREEN",
-        ["ROUGE"] = "RED",
-        ["BLANC"] = "WHITE",
-        ["JAUNE"] = "YELLOW",
-    };
-
-    private static readonly Dictionary<string, Dictionary<string, string>> ColorsFromCanonical = new()
-    {
-        ["en"] = new() { ["BLACK"] = "BLACK", ["BLUE"] = "BLUE", ["CYAN"] = "CYAN", ["GREEN"] = "GREEN", ["MAGENTA"] = "MAGENTA", ["RED"] = "RED", ["WHITE"] = "WHITE", ["YELLOW"] = "YELLOW" },
-        ["it"] = new() { ["BLACK"] = "NERO", ["BLUE"] = "BLU", ["CYAN"] = "CIANO", ["GREEN"] = "VERDE", ["MAGENTA"] = "MAGENTA", ["RED"] = "ROSSO", ["WHITE"] = "BIANCO", ["YELLOW"] = "GIALLO" },
-        ["de"] = new() { ["BLACK"] = "SCHWARZ", ["BLUE"] = "BLAU", ["CYAN"] = "ZYAN", ["GREEN"] = "GRÜN", ["MAGENTA"] = "MAGENTA", ["RED"] = "ROT", ["WHITE"] = "WEISS", ["YELLOW"] = "GELB" },
-        ["es"] = new() { ["BLACK"] = "NEGRO", ["BLUE"] = "AZUL", ["CYAN"] = "CIAN", ["GREEN"] = "VERDE", ["MAGENTA"] = "MAGENTA", ["RED"] = "ROJO", ["WHITE"] = "BLANCO", ["YELLOW"] = "AMARILLO" },
-        ["fr"] = new() { ["BLACK"] = "NOIR", ["BLUE"] = "BLEU", ["CYAN"] = "CYAN", ["GREEN"] = "VERT", ["MAGENTA"] = "MAGENTA", ["RED"] = "ROUGE", ["WHITE"] = "BLANC", ["YELLOW"] = "JAUNE" },
-    };
-
-    private static readonly Dictionary<string, DatePlaceholders> DateTokens = new()
-    {
-        ["en"] = new('d', 'm', 'y', 'h', 'm', 's'),
-        ["it"] = new('g', 'm', 'a', 'h', 'm', 's'),
-        ["de"] = new('t', 'm', 'j', 'h', 'm', 's'),
-        ["es"] = new('d', 'm', 'a', 'h', 'm', 's'),
-        ["fr"] = new('j', 'm', 'a', 'h', 'm', 's'),
-    };
-
-    private static readonly string[] ProtectedKeywords = ["General", "Standard", "AM/PM", "A/P"];
-
-    private readonly record struct DatePlaceholders(
-        char Day, char Month, char Year, char Hour, char Minute, char Second);
+    public IReadOnlyList<string> SupportedLanguages => words.Languages;
 
     public string ToCanonical(string code, string language)
     {
         ArgumentNullException.ThrowIfNull(code);
-
-        var tokens = DateTokens.GetValueOrDefault(Normalize(language), DateTokens["en"]);
-        return Translate(code, from: tokens, to: DateTokens["en"], colorMap: ColorsToCanonical);
+        return Translate(code, words.For(language), words.English, words.CanonicalColor, new HashSet<int>());
     }
 
     public string ToLanguage(string canonicalCode, string language)
     {
         ArgumentNullException.ThrowIfNull(canonicalCode);
-
-        var normalized = Normalize(language);
-        var tokens = DateTokens.GetValueOrDefault(normalized, DateTokens["en"]);
-        var colors = ColorsFromCanonical.GetValueOrDefault(normalized, ColorsFromCanonical["en"]);
-
-        return Translate(canonicalCode, from: DateTokens["en"], to: tokens,
-            colorMap: colors.ToDictionary(p => p.Key, p => p.Value, StringComparer.OrdinalIgnoreCase));
+        var local = words.For(language);
+        var minutes = local.DateLetters.Minute == local.DateLetters.Month ? new HashSet<int>() : Minutes(canonicalCode, words.English);
+        return Translate(canonicalCode, words.English, local, name => local.Colors.GetValueOrDefault(name.Trim()), minutes);
     }
 
-    public static string? CanonicalColor(string name) =>
-    ColorsToCanonical.GetValueOrDefault(name.Trim());
-
-    private static string Normalize(string language) =>
-        string.IsNullOrWhiteSpace(language) ? "en" : language.Split('-')[0].ToLowerInvariant();
-
-    private static string Translate(
-    string code, DatePlaceholders from, DatePlaceholders to, Dictionary<string, string> colorMap)
+    private static string Translate(string code, SpreadsheetWords source, SpreadsheetWords target, Func<string, string?> color, HashSet<int> minutes)
     {
+        var (from, to) = (source.DateLetters, target.DateLetters);
         var result = new StringBuilder(code.Length);
-        var inQuotes = false;
-
-        for (var i = 0; i < code.Length; i++)
+        foreach (var (kind, start, length) in Pieces(code, source))
         {
-            var c = code[i];
-
-            if (c == '"')
-            {
-                inQuotes = !inQuotes;
-                result.Append(c);
-                continue;
-            }
-
-            if (inQuotes)
-            {
-                result.Append(c);
-                continue;
-            }
-
-            if (c == '\\' && i + 1 < code.Length)
-            {
-                result.Append(c).Append(code[++i]);
-                continue;
-            }
-
-            if (c == '[')
-            {
-                var end = code.IndexOf(']', i);
-                if (end < 0)
-                {
-                    result.Append(c);
-                    continue;
-                }
-
-                result.Append(TranslateBracket(code[(i + 1)..end], colorMap));
-                i = end;
-                continue;
-            }
-
-            if (ProtectedKeywords.FirstOrDefault(k => string.Compare(code, i, k, 0, k.Length, StringComparison.OrdinalIgnoreCase) == 0) is { } keyword)
-            {
-                result.Append(code, i, keyword.Length);
-                i += keyword.Length - 1;
-                continue;
-            }
-
-            result.Append(TranslateChar(c, from, to));
+            if (kind == PieceKind.Letter) result.Append(minutes.Contains(start) ? Cased(to.Minute, code[start]) : Letter(code[start], from, to));
+            else if (kind == PieceKind.Bracket) result.Append(Bracket(code.Substring(start + 1, length - 2), from, to, color));
+            else if (kind == PieceKind.General) result.Append(target.General);
+            else result.Append(code, start, length);
         }
-
         return result.ToString();
     }
 
-    private static string TranslateBracket(string content, Dictionary<string, string> colorMap)
+    private enum PieceKind
     {
-        var mapped = colorMap.GetValueOrDefault(content.Trim());
-        return mapped is null ? $"[{content}]" : $"[{mapped}]";
+        Literal,
+        Letter,
+        Bracket,
+        General,
     }
 
-    private static char TranslateChar(char c, DatePlaceholders from, DatePlaceholders to)
+    private static IEnumerable<(PieceKind Kind, int Start, int Length)> Pieces(string code, SpreadsheetWords source)
     {
-        var lower = char.ToLowerInvariant(c);
-        var upper = char.IsUpper(c);
+        for (var index = 0; index < code.Length;)
+        {
+            var (kind, length) = PieceAt(code, index, source);
+            yield return (kind, index, length);
+            index += length;
+        }
+    }
 
-        var translated =
+    private static (PieceKind Kind, int Length) PieceAt(string code, int index, SpreadsheetWords source)
+    {
+        switch (code[index])
+        {
+            case '"':
+                var quote = code.IndexOf('"', index + 1);
+                return (PieceKind.Literal, quote < 0 ? code.Length - index : quote - index + 1);
+            case '\\' when index + 1 < code.Length:
+                return (PieceKind.Literal, 2);
+            case '[':
+                var close = code.IndexOf(']', index);
+                return close < 0 ? (PieceKind.Literal, 1) : (PieceKind.Bracket, close - index + 1);
+        }
+        if (source.GeneralLengthAt(code, index) is > 0 and var general) return (PieceKind.General, general);
+        var keyword = ProtectedKeywords.FirstOrDefault(word => string.Compare(code, index, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) == 0);
+        return keyword is null ? (PieceKind.Letter, 1) : (PieceKind.Literal, keyword.Length);
+    }
+
+    private static HashSet<int> Minutes(string code, SpreadsheetWords source)
+    {
+        var letters = new List<(char Letter, int Start)>();
+        foreach (var (kind, start, length) in Pieces(code, source))
+        {
+            if (kind == PieceKind.Letter && char.ToLowerInvariant(code[start]) is 'd' or 'm' or 'y' or 'h' or 's') letters.Add((char.ToLowerInvariant(code[start]), start));
+            else if (kind == PieceKind.Bracket && length > 2 && char.ToLowerInvariant(code[start + 1]) is 'h' or 'm' or 's') letters.Add((char.ToLowerInvariant(code[start + 1]), start));
+        }
+
+        var minutes = new HashSet<int>();
+        for (var first = 0; first < letters.Count;)
+        {
+            var next = first;
+            while (next < letters.Count && letters[next].Letter == letters[first].Letter) next++;
+            var isMinute = letters[first].Letter == CanonicalMinute
+                && (first > 0 && letters[first - 1].Letter == 'h' || next < letters.Count && letters[next].Letter == 's');
+            if (isMinute) minutes.UnionWith(letters.Skip(first).Take(next - first).Select(letter => letter.Start));
+            first = next;
+        }
+        return minutes;
+    }
+
+    private static string Bracket(string content, DateLetters from, DateLetters to, Func<string, string?> color)
+    {
+        if (color(content) is { } mapped) return $"[{mapped}]";
+        if (content.Length == 0 || content.Any(letter => char.ToLowerInvariant(letter) != char.ToLowerInvariant(content[0]))) return $"[{content}]";
+        var first = char.ToLowerInvariant(content[0]);
+        char? elapsed = first == from.Hour ? to.Hour : first == from.Minute ? to.Minute : first == from.Second ? to.Second : null;
+        return elapsed is { } letter ? $"[{string.Concat(content.Select(written => Cased(letter, written)))}]" : $"[{content}]";
+    }
+
+    private static char Letter(char written, DateLetters from, DateLetters to)
+    {
+        var lower = char.ToLowerInvariant(written);
+        char? translated =
             lower == from.Day ? to.Day :
             lower == from.Year ? to.Year :
             lower == from.Month ? to.Month :
             lower == from.Hour ? to.Hour :
+            lower == from.Minute ? to.Minute :
             lower == from.Second ? to.Second :
-            (char?)null;
-
-        if (translated is null) return c;
-        return upper ? char.ToUpperInvariant(translated.Value) : translated.Value;
+            null;
+        return translated is { } letter ? Cased(letter, written) : written;
     }
+
+    private static char Cased(char letter, char written) => char.IsUpper(written) ? char.ToUpperInvariant(letter) : letter;
 }

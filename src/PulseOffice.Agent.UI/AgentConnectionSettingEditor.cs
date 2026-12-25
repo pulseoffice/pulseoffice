@@ -225,5 +225,5 @@ internal sealed class AgentConnectionField : SettingField
         FontFamily = new FontFamily("Menlo, Consolas, DejaVu Sans Mono, monospace"),
         TextWrapping = TextWrapping.Wrap,
         VerticalAlignment = VerticalAlignment.Center,
-    }.Sized(SelectableTextBlock.FontSizeProperty, m => m.FontSize);
+    }.Sized(SelectableTextBlock.FontSizeProperty, m => m.FontSize).HoldsCode();
 }

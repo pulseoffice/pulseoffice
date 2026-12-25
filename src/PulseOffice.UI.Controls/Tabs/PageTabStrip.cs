@@ -78,7 +78,7 @@ public sealed class PageTabStrip : TabStrip<string>
         else
             text.SetForegroundBrush(Themed(hovered ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary, Brushes.Gray));
 
-        context.DrawText(text, new Point(bounds.X + (bounds.Width - text.Width) / 2, bounds.Y + (bounds.Height - Indicator - text.Height) / 2 + 1));
+        context.DrawLabel(this, text, new Point(bounds.X + (bounds.Width - text.Width) / 2, bounds.Y + (bounds.Height - Indicator - text.Height) / 2 + 1));
     }
 
     protected override void Chosen(int index, string item)

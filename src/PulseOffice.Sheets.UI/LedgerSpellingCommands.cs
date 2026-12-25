@@ -218,7 +218,7 @@ public sealed class LedgerSpellingCommands(
         }
 
         var choices = meanings
-            .SelectMany(meaning => meaning.Terms.Select(term => new ThesaurusChoice(term.Word, meaning.PartOfSpeech, term.Note)))
+            .SelectMany(meaning => meaning.Terms.Select(term => new ThesaurusChoice(term.Word, meaning.PartOfSpeech, term.Note, book.Language.Canonical)))
             .DistinctBy(choice => choice.Synonym)
             .Take(40)
             .ToList();

@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+using PulseOffice.Foundation.Text;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
@@ -81,7 +82,7 @@ public sealed class CommandSurfaceFactory(
         }
         else menu.Placement = PlacementMode.Pointer;
         menu.SetValue(Avalonia.Controls.Primitives.TemplatedControl.FontWeightProperty, Avalonia.Media.FontWeight.Normal);
-        menu.SetValue(TextBlock.TextAlignmentProperty, Avalonia.Media.TextAlignment.Left);
+        menu.SetValue(TextBlock.TextAlignmentProperty, Avalonia.Media.TextAlignment.Start);
         host.ContextMenu = menu;
         var window = TopLevel.GetTopLevel(host);
         void Dismiss(object? sender, KeyEventArgs e)
@@ -257,7 +258,7 @@ public sealed class CommandSurfaceFactory(
             Padding = new Avalonia.Thickness(0, 6, 12, 3),
             Child = new TextBlock
             {
-                Text = title.ToUpperInvariant(),
+                Text = HeadingCase.Capitals(title),
                 LetterSpacing = 0.6,
             }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
         },

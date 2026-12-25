@@ -26,6 +26,8 @@ public sealed record ParagraphFormat(
     public Bidi.TextDirection? Direction { get; init; }
 
     public bool? Numbered { get; init; }
+
+    public TextAlign? PhysicalAlign { get; init; }
 }
 
 public interface IRichTextFormatter
@@ -54,6 +56,8 @@ public interface IRichTextFormatter
 
     RichText SetAlign(RichText text, (int Start, int End)? range, TextAlign align);
 
+    RichText SetPhysicalAlign(RichText text, (int Start, int End)? range, TextAlign align);
+
     RichText SetDirection(RichText text, (int Start, int End)? range, Bidi.TextDirection direction);
 
     RichText ToggleBullets(RichText text, (int Start, int End)? range);
@@ -72,7 +76,7 @@ public interface IRichTextFormatter
 
     RichText ClearDirectFormatting(RichText text, (int Start, int End)? range);
 
-    RichText CycleCase(RichText text, (int Start, int End)? range);
+    RichText CycleCase(RichText text, (int Start, int End)? range, string? language = null);
 
     RichText MoveParagraphs(RichText text, (int Start, int End)? range, int delta);
 
@@ -177,6 +181,7 @@ public sealed class RichTextFormatter : IRichTextFormatter
         {
             Direction = _common.Of(paragraphs.Select(p => p.Direction ?? Bidi.TextDirection.LeftToRight)),
             Numbered = _common.Of(paragraphs.Select(p => p.Numbered)),
+            PhysicalAlign = _common.Of(paragraphs.Select(p => _aligns.Physical(p.Align, p.Direction))),
         };
     }
 
@@ -219,6 +224,8 @@ public sealed class RichTextFormatter : IRichTextFormatter
     public RichText SetHighlight(RichText text, (int Start, int End)? range, uint? highlight) =>
         _ranges.MapRuns(text, range, run => run with { Highlight = highlight });
 
+    private readonly Bidi.AlignMirroring _aligns = new();
+
     private static readonly double[] SizeLadder = [6, 7, 8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 44, 48, 54, 60, 66, 72, 80, 88, 96, 108, 120, 144, 168, 192, 216, 240, 270, 300];
 
     public RichText StepSize(RichText text, (int Start, int End)? range, bool larger) =>
@@ -231,6 +238,9 @@ public sealed class RichTextFormatter : IRichTextFormatter
 
     public RichText SetAlign(RichText text, (int Start, int End)? range, TextAlign align) =>
         _ranges.MapParagraphs(text, range, paragraph => paragraph with { Align = align });
+
+    public RichText SetPhysicalAlign(RichText text, (int Start, int End)? range, TextAlign align) =>
+        _ranges.MapParagraphs(text, range, paragraph => paragraph with { Align = _aligns.Physical(align, paragraph.Direction) });
 
     public RichText SetDirection(RichText text, (int Start, int End)? range, Bidi.TextDirection direction) =>
         _ranges.MapParagraphs(text, range, paragraph => paragraph with { Direction = direction });
@@ -260,10 +270,11 @@ public sealed class RichTextFormatter : IRichTextFormatter
     public RichText ClearDirectFormatting(RichText text, (int Start, int End)? range) =>
         _ranges.MapRuns(text, range, (paragraph, run) => paragraph.SingleRun() with { Text = run.Text, Field = run.Field });
 
-    public RichText CycleCase(RichText text, (int Start, int End)? range)
+    public RichText CycleCase(RichText text, (int Start, int End)? range, string? language = null)
     {
         var sample = string.Concat(_ranges.Runs(text, range).Select(run => run.Text));
-        return Transform(text, range, _cases.NextInCycle(sample).Apply);
+        var next = _cases.NextInCycle(sample, language);
+        return Transform(text, range, written => next.Apply(written, language));
     }
 
     public RichText MoveParagraphs(RichText text, (int Start, int End)? range, int delta)

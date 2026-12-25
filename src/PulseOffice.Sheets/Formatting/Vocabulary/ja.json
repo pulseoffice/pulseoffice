@@ -1,0 +1,15 @@
+{
+  "general": "G/標準",
+  "colors": {
+    "BLACK": "黒",
+    "BLUE": "青",
+    "CYAN": "水",
+    "GREEN": "緑",
+    "MAGENTA": "紫",
+    "RED": "赤",
+    "WHITE": "白",
+    "YELLOW": "黄"
+  },
+  "dayMonth": "m\"月\"d\"日\"",
+  "dayMonthYear": "yyyy\"年\"m\"月\"d\"日\""
+}

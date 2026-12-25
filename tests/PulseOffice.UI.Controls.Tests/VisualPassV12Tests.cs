@@ -39,11 +39,11 @@ public sealed class VisualPassV12Tests
     private static double Left(Visual control, Window window) => control.TranslatePoint(default, window)!.Value.X;
 
     [Theory]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("en")]
+    [InlineData("it")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public Task No_large_ribbon_label_breaks_inside_a_word(UiLanguage language) => MacroEventsViewTests.Session.Dispatch(() =>
     {
         var texts = new TextCatalog(language);

@@ -6,6 +6,7 @@ using Avalonia.Media;
 using PulseOffice.Localization;
 using PulseOffice.Sheets.Formatting;
 using PulseOffice.UI.Controls.Galleries;
+using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.Conditional;
@@ -16,7 +17,7 @@ public sealed class ConditionalIconChoicePainter(ConditionalPainting painting) :
 
     public void Repaint(Control thumbnail, ConditionalIconChoice item) => thumbnail.InvalidateVisual();
 
-    private sealed class ChoiceThumbnail(ConditionalPainting painting, ConditionalIconChoice choice) : Control
+    private sealed class ChoiceThumbnail(ConditionalPainting painting, ConditionalIconChoice choice) : PictureSurface
     {
         public override void Render(DrawingContext context)
         {

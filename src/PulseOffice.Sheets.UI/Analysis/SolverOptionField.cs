@@ -34,7 +34,7 @@ public sealed class SolverOptionField : UserControl
         {
             MinWidth = 0,
             HorizontalContentAlignment = HorizontalAlignment.Right,
-        }.Sized(TextBox.WidthProperty, m => m.ControlHeight * 3.6);
+        }.Sized(TextBox.WidthProperty, m => m.ControlHeight * 3.6).HoldsCode();
         AutomationProperties.SetName(_box, texts[labelKey]);
         _error = new TextBlock
         {

@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia;
 using Avalonia.Media;
 using PulseOffice.Document.Embedding;
@@ -214,7 +215,7 @@ public sealed class DataTableRenderer : IDataTableRenderer
         if (content.Length == 0) return;
 
         var formatted = new FormattedText(
-            content, culture, FlowDirection.LeftToRight,
+            content, culture, ReadingDirection.Of(content),
             bold ? new Typeface(typeface.FontFamily, weight: FontWeight.SemiBold) : typeface,
             size, brush)
         {

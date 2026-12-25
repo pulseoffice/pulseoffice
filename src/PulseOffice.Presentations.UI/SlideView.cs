@@ -92,6 +92,7 @@ public sealed class SlideView : PulseOffice.UI.Controls.Theming.ThemedSurface, P
 
     public SlideView(ISlideRenderer renderer, PulseOffice.UI.Controls.Objects.IAnimatedImageProbe? animatedImages = null, IPathAuthoring? authoring = null, IObjectManipulator? manipulator = null, IPathNormalizer? normalizer = null, IPathEditing? pathEditing = null, PulseOffice.UI.Controls.Objects.IBitmapPixels? pixels = null, ISlideGroupUnits? units = null, ISlideGroupEditing? groupEditing = null, PulseOffice.UI.Controls.Shapes.IAdjustHandleChrome? adjusting = null, IObjectSnapping? snapping = null, PulseOffice.UI.Controls.Shapes.IObjectFrameChrome? frame = null, Rendering.ISlideFoundCells? foundCells = null, IObjectStrokeHit? strokes = null, IMotionPathOverlay? motionPaths = null)
     {
+        this.KeepsLeftToRight();
         _motionPaths = motionPaths ?? new MotionPathOverlay(new MotionPaths());
         _strokes = strokes ?? new ObjectStrokeHit(new StrokeHit());
         _foundCells = foundCells ?? new Rendering.SlideFoundCells();

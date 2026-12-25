@@ -325,7 +325,7 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
         }
     }
 
-    private sealed class SwatchFace(IFontworkRenderer renderer, FontworkDesigner designer, int look) : Control
+    private sealed class SwatchFace(IFontworkRenderer renderer, FontworkDesigner designer, int look) : PictureSurface
     {
         public override void Render(DrawingContext context)
         {

@@ -38,11 +38,11 @@ public sealed class DiagnosticTextsTests
     }
 
     [Theory]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("it")]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void OgniCodiceDiagnosticoHaLaSuaTraduzione(UiLanguage language)
     {
         var keys = new TextCatalog(language).KeysIn(language).ToHashSet(StringComparer.Ordinal);

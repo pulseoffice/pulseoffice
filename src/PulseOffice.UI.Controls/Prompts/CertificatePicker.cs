@@ -48,7 +48,7 @@ public sealed class CertificatePicker : UserControl, INaturalWidth
         _certificates = new ComboBox { PlaceholderText = texts["signature.certificate.placeholder"], HorizontalAlignment = HorizontalAlignment.Stretch };
         _certificates.DropDownOpened += (_, _) => Load();
 
-        _file = new TextBox { PlaceholderText = texts["signature.fromFile.placeholder"] };
+        _file = new TextBox { PlaceholderText = texts["signature.fromFile.placeholder"] }.HoldsCode();
         AutomationProperties.SetName(_file, texts["signature.fromFile"]);
         var browse = new Button { Content = texts["signature.fromFile.browse"], VerticalAlignment = VerticalAlignment.Center };
         browse.Click += (_, _) => _ = BrowseAsync(browse);

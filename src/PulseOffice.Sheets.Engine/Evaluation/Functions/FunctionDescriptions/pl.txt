@@ -1,0 +1,538 @@
+ABS|Zwraca wartość bezwzględną liczby.
+ACCRINT|Zwraca naliczone odsetki od papieru wartościowego o oprocentowaniu okresowym.
+ACCRINTM|Zwraca naliczone odsetki od papieru wartościowego o oprocentowaniu płatnym w dniu wykupu.
+ACOS|Zwraca arcus cosinus liczby, w radianach.
+ACOSH|Zwraca odwrotny cosinus hiperboliczny liczby.
+ACOT|Zwraca arcus cotangens liczby, w radianach.
+ACOTH|Zwraca odwrotny cotangens hiperboliczny liczby.
+ADDRESS|Zwraca odwołanie do komórki jako tekst na podstawie numerów wiersza i kolumny.
+AGGREGATE|Stosuje do zakresu funkcję podsumowującą, opcjonalnie pomijając ukryte wiersze i błędy.
+AMORDEGRC|Zwraca amortyzację środka trwałego dla każdego okresu z uwzględnieniem współczynnika amortyzacji.
+AMORLINC|Zwraca amortyzację liniową środka trwałego dla każdego okresu.
+AND|Zwraca wartość PRAWDA, jeśli wszystkie argumenty są prawdziwe.
+ARABIC|Konwertuje liczbę rzymską na arabską.
+AREAS|Zwraca liczbę obszarów w odwołaniu.
+ARRAYTOTEXT|Zwraca wartości tablicy jako tekst.
+ASC|Konwertuje znaki pełnej szerokości na znaki połówkowej szerokości.
+ASIN|Zwraca arcus sinus liczby, w radianach.
+ASINH|Zwraca odwrotny sinus hiperboliczny liczby.
+ATAN|Zwraca arcus tangens liczby, w radianach.
+ATAN2|Zwraca arcus tangens współrzędnych x i y, w radianach.
+ATANH|Zwraca odwrotny tangens hiperboliczny liczby.
+AVEDEV|Zwraca średnią odchyleń bezwzględnych od średniej.
+AVERAGE|Zwraca średnią arytmetyczną argumentów.
+AVERAGEA|Zwraca średnią wartości, licząc tekst jako 0, a PRAWDA jako 1.
+AVERAGEIF|Zwraca średnią komórek spełniających warunek.
+AVERAGEIFS|Zwraca średnią komórek spełniających kilka kryteriów.
+B|Zwraca prawdopodobieństwo w próbie dwumianowej.
+BAHTTEXT|Konwertuje liczbę na tekst tajski z walutą baht.
+BASE|Konwertuje liczbę na tekst w innym systemie liczbowym.
+BESSELI|Zwraca zmodyfikowaną funkcję Bessela In(x).
+BESSELJ|Zwraca funkcję Bessela Jn(x).
+BESSELK|Zwraca zmodyfikowaną funkcję Bessela Kn(x).
+BESSELY|Zwraca funkcję Bessela Yn(x).
+BETA.DIST|Zwraca rozkład beta.
+BETA.INV|Zwraca odwrotność skumulowanego rozkładu beta.
+BETADIST|Zwraca skumulowany rozkład beta.
+BETAINV|Zwraca odwrotność skumulowanego rozkładu beta.
+BIN2DEC|Konwertuje liczbę dwójkową na dziesiętną.
+BIN2HEX|Konwertuje liczbę dwójkową na szesnastkową.
+BIN2OCT|Konwertuje liczbę dwójkową na ósemkową.
+BINOM.DIST|Zwraca prawdopodobieństwo w rozkładzie dwumianowym.
+BINOM.INV|Zwraca najmniejszą wartość, dla której skumulowany rozkład dwumianowy osiąga kryterium.
+BINOMDIST|Zwraca prawdopodobieństwo w rozkładzie dwumianowym.
+BITAND|Zwraca wynik operacji bitowej AND na dwóch liczbach.
+BITLSHIFT|Przesuwa liczbę w lewo o podaną liczbę bitów.
+BITOR|Zwraca wynik operacji bitowej OR na dwóch liczbach.
+BITRSHIFT|Przesuwa liczbę w prawo o podaną liczbę bitów.
+BITXOR|Zwraca wynik operacji bitowej XOR na dwóch liczbach.
+BYCOL|Stosuje funkcję LAMBDA do każdej kolumny i zwraca tablicę wyników.
+BYROW|Stosuje funkcję LAMBDA do każdego wiersza i zwraca tablicę wyników.
+CEILING|Zaokrągla liczbę w górę do najbliższej wielokrotności istotności.
+CEILING.MATH|Zaokrągla liczbę w górę do najbliższej liczby całkowitej lub wielokrotności.
+CEILING.PRECISE|Zaokrągla liczbę w górę do najbliższej wielokrotności bez względu na znak.
+CEILING.XCL|Zaokrągla liczbę od zera do najbliższej wielokrotności, jak w programie Excel.
+CELL|Zwraca informacje o formatowaniu, położeniu lub zawartości komórki.
+CHAR|Zwraca znak o podanym numerze kodu.
+CHIDIST|Zwraca prawostronne prawdopodobieństwo rozkładu chi-kwadrat.
+CHIINV|Zwraca odwrotność prawostronnego prawdopodobieństwa rozkładu chi-kwadrat.
+CHISQ.DIST|Zwraca rozkład chi-kwadrat.
+CHISQ.DIST.RT|Zwraca prawostronne prawdopodobieństwo rozkładu chi-kwadrat.
+CHISQ.INV|Zwraca odwrotność lewostronnego prawdopodobieństwa rozkładu chi-kwadrat.
+CHISQ.INV.RT|Zwraca odwrotność prawostronnego prawdopodobieństwa rozkładu chi-kwadrat.
+CHISQ.TEST|Zwraca wynik testu niezależności chi-kwadrat.
+CHISQDIST|Zwraca rozkład chi-kwadrat.
+CHISQINV|Zwraca odwrotność rozkładu chi-kwadrat.
+CHITEST|Zwraca wynik testu niezależności chi-kwadrat.
+CHOOSE|Zwraca wartość z listy według jej numeru.
+CHOOSECOLS|Zwraca wybrane kolumny tablicy.
+CHOOSEROWS|Zwraca wybrane wiersze tablicy.
+CLEAN|Usuwa z tekstu znaki niedrukowalne.
+CODE|Zwraca numer kodu pierwszego znaku tekstu.
+COLOR|Zwraca liczbową wartość koloru na podstawie składowych: czerwonej, zielonej, niebieskiej i alfa.
+COLUMN|Zwraca numer kolumny odwołania.
+COLUMNS|Zwraca liczbę kolumn w odwołaniu lub tablicy.
+COMBIN|Zwraca liczbę kombinacji bez powtórzeń.
+COMBINA|Zwraca liczbę kombinacji z powtórzeniami.
+COMPLEX|Tworzy liczbę zespoloną z części rzeczywistej i urojonej.
+CONCAT|Łączy kilka tekstów w jeden.
+CONCATENATE|Łączy kilka tekstów w jeden.
+CONFIDENCE|Zwraca przedział ufności średniej populacji (rozkład normalny).
+CONFIDENCE.NORM|Zwraca przedział ufności średniej populacji (rozkład normalny).
+CONFIDENCE.T|Zwraca przedział ufności średniej populacji (rozkład t-Studenta).
+CONVERT|Konwertuje wartość z jednej jednostki miary na inną.
+CONVERT_OOO|Konwertuje wartość między walutami europejskimi na podstawie tabeli.
+CORREL|Zwraca współczynnik korelacji dwóch zbiorów danych.
+COS|Zwraca cosinus kąta podanego w radianach.
+COSH|Zwraca cosinus hiperboliczny liczby.
+COT|Zwraca cotangens kąta podanego w radianach.
+COTH|Zwraca cotangens hiperboliczny liczby.
+COUNT|Zlicza komórki zawierające liczby.
+COUNTA|Zlicza komórki, które nie są puste.
+COUNTBLANK|Zlicza puste komórki w zakresie.
+COUNTIF|Zlicza komórki spełniające warunek.
+COUNTIFS|Zlicza komórki spełniające kilka warunków.
+COUPDAYBS|Zwraca liczbę dni od początku okresu odsetkowego do rozliczenia.
+COUPDAYS|Zwraca liczbę dni w okresie odsetkowym zawierającym datę rozliczenia.
+COUPDAYSNC|Zwraca liczbę dni od rozliczenia do następnej daty wypłaty odsetek.
+COUPNCD|Zwraca następną datę wypłaty odsetek po rozliczeniu.
+COUPNUM|Zwraca liczbę wypłat odsetek między rozliczeniem a wykupem.
+COUPPCD|Zwraca poprzednią datę wypłaty odsetek przed rozliczeniem.
+COVAR|Zwraca kowariancję populacji.
+COVARIANCE.P|Zwraca kowariancję populacji.
+COVARIANCE.S|Zwraca kowariancję próbki.
+CRITBINOM|Zwraca najmniejszą wartość, dla której skumulowany rozkład dwumianowy osiąga kryterium.
+CSC|Zwraca cosecans kąta podanego w radianach.
+CSCH|Zwraca cosecans hiperboliczny liczby.
+CUMIPMT|Zwraca łączne odsetki zapłacone między dwoma okresami.
+CUMPRINC|Zwraca łączny kapitał spłacony między dwoma okresami.
+CURRENT|Zwraca bieżącą wartość obliczanej formuły.
+DATE|Zwraca datę dla podanego roku, miesiąca i dnia.
+DATEDIF|Zwraca różnicę między dwiema datami w dniach, miesiącach lub latach.
+DATEVALUE|Konwertuje datę zapisaną jako tekst na liczbę kolejną.
+DAVERAGE|Zwraca średnią wpisów bazy danych spełniających kryteria.
+DAY|Zwraca dzień miesiąca z daty.
+DAYS|Zwraca liczbę dni między dwiema datami.
+DAYS360|Zwraca liczbę dni między dwiema datami w roku liczącym 360 dni.
+DAYSINMONTH|Zwraca liczbę dni w miesiącu podanej daty.
+DAYSINYEAR|Zwraca liczbę dni w roku podanej daty.
+DB|Zwraca amortyzację metodą równomiernie malejącego salda.
+DCOUNT|Zlicza w bazie danych komórki z liczbami spełniające kryteria.
+DCOUNTA|Zlicza w bazie danych niepuste komórki spełniające kryteria.
+DDB|Zwraca amortyzację metodą podwójnie malejącego salda.
+DDE|Zwraca wynik łącza dynamicznej wymiany danych.
+DEC2BIN|Konwertuje liczbę dziesiętną na dwójkową.
+DEC2HEX|Konwertuje liczbę dziesiętną na szesnastkową.
+DEC2OCT|Konwertuje liczbę dziesiętną na ósemkową.
+DECIMAL|Konwertuje tekst w podanym systemie liczbowym na liczbę dziesiętną.
+DEGREES|Konwertuje radiany na stopnie.
+DELTA|Sprawdza, czy dwie liczby są równe.
+DEVSQ|Zwraca sumę kwadratów odchyleń od średniej.
+DGET|Zwraca jedyny wpis bazy danych spełniający kryteria.
+DISC|Zwraca stopę dyskontową papieru wartościowego.
+DMAX|Zwraca największy wpis bazy danych spełniający kryteria.
+DMIN|Zwraca najmniejszy wpis bazy danych spełniający kryteria.
+DOLLAR|Konwertuje liczbę na tekst w formacie walutowym.
+DOLLARDE|Konwertuje cenę w postaci ułamkowej na dziesiętną.
+DOLLARFR|Konwertuje cenę w postaci dziesiętnej na ułamkową.
+DPRODUCT|Mnoży wpisy bazy danych spełniające kryteria.
+DROP|Usuwa wiersze lub kolumny z początku lub końca tablicy.
+DSTDEV|Szacuje odchylenie standardowe wpisów bazy danych spełniających kryteria.
+DSTDEVP|Zwraca odchylenie standardowe populacji wpisów bazy danych spełniających kryteria.
+DSUM|Sumuje wpisy bazy danych spełniające kryteria.
+DURATION|Zwraca czas trwania Macaulaya papieru wartościowego.
+DVAR|Szacuje wariancję wpisów bazy danych spełniających kryteria.
+DVARP|Zwraca wariancję populacji wpisów bazy danych spełniających kryteria.
+EASTERSUNDAY|Zwraca datę Niedzieli Wielkanocnej w podanym roku.
+EDATE|Zwraca datę o podaną liczbę miesięcy przed datą lub po niej.
+EFFECT|Zwraca efektywną roczną stopę procentową.
+ENCODEURL|Koduje tekst do użycia w adresie URL.
+EOMONTH|Zwraca ostatni dzień miesiąca oddalonego o podaną liczbę miesięcy.
+ERF|Zwraca funkcję błędu.
+ERF.PRECISE|Zwraca funkcję błędu.
+ERFC|Zwraca komplementarną funkcję błędu.
+ERFC.PRECISE|Zwraca komplementarną funkcję błędu.
+ERROR.TYPE|Zwraca liczbę odpowiadającą typowi błędu.
+ERRORTYPE|Zwraca liczbę odpowiadającą typowi błędu.
+EUROCONVERT|Przelicza między walutami krajów strefy euro.
+EVEN|Zaokrągla liczbę w górę do najbliższej parzystej liczby całkowitej.
+EXACT|Sprawdza, czy dwa teksty są identyczne.
+EXP|Zwraca e podniesione do potęgi.
+EXPAND|Rozszerza tablicę do podanej liczby wierszy i kolumn.
+EXPON.DIST|Zwraca rozkład wykładniczy.
+EXPONDIST|Zwraca rozkład wykładniczy.
+F.DIST|Zwraca rozkład prawdopodobieństwa F.
+F.DIST.RT|Zwraca prawostronny rozkład prawdopodobieństwa F.
+F.INV|Zwraca odwrotność rozkładu prawdopodobieństwa F.
+F.INV.RT|Zwraca odwrotność prawostronnego rozkładu F.
+F.TEST|Zwraca wynik testu F.
+FACT|Zwraca silnię liczby.
+FACTDOUBLE|Zwraca silnię podwójną liczby.
+FALSE|Zwraca wartość logiczną FAŁSZ.
+FDIST|Zwraca prawostronny rozkład prawdopodobieństwa F.
+FILTER|Zwraca wiersze tablicy spełniające warunek.
+FILTERXML|Zwraca wartości z tekstu XML wybrane wyrażeniem XPath.
+FIND|Zwraca położenie tekstu w innym tekście z rozróżnianiem wielkości liter.
+FINDB|Zwraca położenie tekstu w innym tekście liczone w bajtach.
+FINV|Zwraca odwrotność prawostronnego rozkładu F.
+FISHER|Zwraca transformację Fishera.
+FISHERINV|Zwraca odwrotność transformacji Fishera.
+FIXED|Formatuje liczbę jako tekst ze stałą liczbą miejsc dziesiętnych.
+FLOOR|Zaokrągla liczbę w dół do najbliższej wielokrotności istotności.
+FLOOR.MATH|Zaokrągla liczbę w dół do najbliższej liczby całkowitej lub wielokrotności.
+FLOOR.PRECISE|Zaokrągla liczbę w dół do najbliższej wielokrotności bez względu na znak.
+FLOOR.XCL|Zaokrągla liczbę w kierunku zera do najbliższej wielokrotności, jak w programie Excel.
+FORECAST|Prognozuje wartość metodą regresji liniowej.
+FORECAST.ETS.ADD|Prognozuje wartość metodą addytywnego wygładzania wykładniczego.
+FORECAST.ETS.MULT|Prognozuje wartość metodą multiplikatywnego wygładzania wykładniczego.
+FORECAST.ETS.PI.ADD|Zwraca przedział prognozy addytywnego wygładzania wykładniczego.
+FORECAST.ETS.PI.MULT|Zwraca przedział prognozy multiplikatywnego wygładzania wykładniczego.
+FORECAST.ETS.SEASONALITY|Zwraca długość wzorca sezonowego znalezionego w szeregu czasowym.
+FORECAST.ETS.STAT.ADD|Zwraca statystykę prognozy addytywnego wygładzania wykładniczego.
+FORECAST.ETS.STAT.MULT|Zwraca statystykę prognozy multiplikatywnego wygładzania wykładniczego.
+FORECAST.LINEAR|Prognozuje wartość metodą regresji liniowej.
+FORMULA|Zwraca formułę komórki jako tekst.
+FOURIER|Zwraca dyskretną transformatę Fouriera tablicy.
+FREQUENCY|Zwraca liczbę wartości mieszczących się w każdym przedziale.
+FTEST|Zwraca wynik testu F.
+FV|Zwraca przyszłą wartość inwestycji.
+FVSCHEDULE|Zwraca przyszłą wartość kapitału po zastosowaniu serii stóp procentowych.
+GAMMA|Zwraca wartość funkcji gamma.
+GAMMA.DIST|Zwraca rozkład gamma.
+GAMMA.INV|Zwraca odwrotność skumulowanego rozkładu gamma.
+GAMMADIST|Zwraca rozkład gamma.
+GAMMAINV|Zwraca odwrotność skumulowanego rozkładu gamma.
+GAMMALN|Zwraca logarytm naturalny funkcji gamma.
+GAMMALN.PRECISE|Zwraca logarytm naturalny funkcji gamma.
+GAUSS|Zwraca wartość skumulowanego standardowego rozkładu normalnego pomniejszoną o 0,5.
+GCD|Zwraca największy wspólny dzielnik.
+GEOMEAN|Zwraca średnią geometryczną.
+GESTEP|Sprawdza, czy liczba jest większa niż próg lub mu równa.
+GETPIVOTDATA|Zwraca dane przechowywane w tabeli przestawnej.
+GOALSEEK|Zwraca wartość wejściową, przy której formuła osiąga wartość docelową.
+GROWTH|Zwraca wartości trendu wykładniczego.
+HARMEAN|Zwraca średnią harmoniczną.
+HEX2BIN|Konwertuje liczbę szesnastkową na dwójkową.
+HEX2DEC|Konwertuje liczbę szesnastkową na dziesiętną.
+HEX2OCT|Konwertuje liczbę szesnastkową na ósemkową.
+HLOOKUP|Wyszukuje wartość w pierwszym wierszu i zwraca wartość z innego wiersza.
+HOUR|Zwraca godzinę z wartości czasu.
+HSTACK|Układa tablice obok siebie.
+HYPERLINK|Tworzy łącze otwierające dokument lub adres.
+HYPGEOM.DIST|Zwraca rozkład hipergeometryczny.
+HYPGEOMDIST|Zwraca rozkład hipergeometryczny.
+IF|Zwraca jedną wartość, jeśli warunek jest prawdziwy, a inną, jeśli jest fałszywy.
+IFERROR|Zwraca wartość albo wartość zastępczą, jeśli wystąpił błąd.
+IFNA|Zwraca wybraną wartość, jeśli wyrażenie ma wartość #N/D!.
+IFS|Zwraca wartość odpowiadającą pierwszemu prawdziwemu warunkowi.
+IMABS|Zwraca wartość bezwzględną liczby zespolonej.
+IMAGINARY|Zwraca część urojoną liczby zespolonej.
+IMARGUMENT|Zwraca argument liczby zespolonej, w radianach.
+IMCONJUGATE|Zwraca liczbę zespoloną sprzężoną.
+IMCOS|Zwraca cosinus liczby zespolonej.
+IMCOSH|Zwraca cosinus hiperboliczny liczby zespolonej.
+IMCOT|Zwraca cotangens liczby zespolonej.
+IMCSC|Zwraca cosecans liczby zespolonej.
+IMCSCH|Zwraca cosecans hiperboliczny liczby zespolonej.
+IMDIV|Zwraca iloraz dwóch liczb zespolonych.
+IMEXP|Zwraca wartość wykładniczą liczby zespolonej.
+IMLN|Zwraca logarytm naturalny liczby zespolonej.
+IMLOG10|Zwraca logarytm dziesiętny liczby zespolonej.
+IMLOG2|Zwraca logarytm przy podstawie 2 liczby zespolonej.
+IMPOWER|Podnosi liczbę zespoloną do potęgi.
+IMPRODUCT|Zwraca iloczyn liczb zespolonych.
+IMREAL|Zwraca część rzeczywistą liczby zespolonej.
+IMSEC|Zwraca secans liczby zespolonej.
+IMSECH|Zwraca secans hiperboliczny liczby zespolonej.
+IMSIN|Zwraca sinus liczby zespolonej.
+IMSINH|Zwraca sinus hiperboliczny liczby zespolonej.
+IMSQRT|Zwraca pierwiastek kwadratowy liczby zespolonej.
+IMSUB|Zwraca różnicę dwóch liczb zespolonych.
+IMSUM|Zwraca sumę liczb zespolonych.
+IMTAN|Zwraca tangens liczby zespolonej.
+INDEX|Zwraca wartość z podanego wiersza i kolumny zakresu.
+INDIRECT|Zwraca odwołanie podane jako tekst.
+INFO|Zwraca informacje o środowisku pracy.
+INT|Zaokrągla liczbę w dół do najbliższej liczby całkowitej.
+INTERCEPT|Zwraca punkt przecięcia prostej regresji liniowej z osią Y.
+INTRATE|Zwraca stopę procentową papieru wartościowego w pełni ulokowanego.
+IPMT|Zwraca spłatę odsetek za dany okres.
+IRR|Zwraca wewnętrzną stopę zwrotu dla przepływów pieniężnych.
+ISBLANK|Sprawdza, czy komórka jest pusta.
+ISERR|Sprawdza, czy wartość jest błędem innym niż #N/D!.
+ISERROR|Sprawdza, czy wartość jest dowolnym błędem.
+ISEVEN|Sprawdza, czy liczba jest parzysta.
+ISFORMULA|Sprawdza, czy komórka zawiera formułę.
+ISLEAPYEAR|Sprawdza, czy rok podanej daty jest przestępny.
+ISLOGICAL|Sprawdza, czy wartość jest wartością logiczną.
+ISNA|Sprawdza, czy wartość to #N/D!.
+ISNONTEXT|Sprawdza, czy wartość nie jest tekstem.
+ISNUMBER|Sprawdza, czy wartość jest liczbą.
+ISO.CEILING|Zaokrągla liczbę w górę do najbliższej wielokrotności bez względu na znak.
+ISODD|Sprawdza, czy liczba jest nieparzysta.
+ISOMITTED|Sprawdza, czy argument funkcji LAMBDA został pominięty.
+ISOWEEKNUM|Zwraca numer tygodnia ISO dla daty.
+ISPMT|Zwraca odsetki zapłacone w danym okresie przy równych ratach kapitałowych.
+ISREF|Sprawdza, czy wartość jest odwołaniem.
+ISTEXT|Sprawdza, czy wartość jest tekstem.
+JIS|Konwertuje znaki połówkowej szerokości na znaki pełnej szerokości.
+KURT|Zwraca kurtozę zbioru danych.
+LAMBDA|Tworzy z parametrów i formuły funkcję wielokrotnego użytku.
+LARGE|Zwraca k-tą największą wartość.
+LCM|Zwraca najmniejszą wspólną wielokrotność.
+LEFT|Zwraca początkowe znaki tekstu.
+LEFTB|Zwraca początkowe znaki tekstu liczone w bajtach.
+LEN|Zwraca liczbę znaków w tekście.
+LENB|Zwraca długość tekstu w bajtach.
+LET|Nadaje nazwy wynikom pośrednim używanym w formule.
+LINEST|Zwraca statystyki trendu liniowego.
+LN|Zwraca logarytm naturalny liczby.
+LOG|Zwraca logarytm liczby przy podanej podstawie.
+LOG10|Zwraca logarytm dziesiętny liczby.
+LOGEST|Zwraca statystyki trendu wykładniczego.
+LOGINV|Zwraca odwrotność rozkładu logarytmiczno-normalnego.
+LOGNORM.DIST|Zwraca rozkład logarytmiczno-normalny.
+LOGNORM.INV|Zwraca odwrotność rozkładu logarytmiczno-normalnego.
+LOGNORMDIST|Zwraca skumulowany rozkład logarytmiczno-normalny.
+LOOKUP|Wyszukuje wartość w wektorze lub tablicy.
+LOWER|Konwertuje tekst na małe litery.
+MAKEARRAY|Tworzy tablicę, stosując funkcję LAMBDA do każdego wiersza i każdej kolumny.
+MAP|Stosuje funkcję LAMBDA do każdej wartości tablic.
+MATCH|Zwraca położenie wartości w zakresie.
+MAX|Zwraca największą wartość spośród argumentów.
+MAXA|Zwraca największą wartość, licząc tekst jako 0, a PRAWDA jako 1.
+MAXIFS|Zwraca największą wartość z komórek spełniających kryteria.
+MDETERM|Zwraca wyznacznik macierzy.
+MDURATION|Zwraca zmodyfikowany czas trwania papieru wartościowego.
+MEDIAN|Zwraca medianę argumentów.
+MID|Zwraca znaki ze środka tekstu.
+MIDB|Zwraca znaki ze środka tekstu liczone w bajtach.
+MIN|Zwraca najmniejszą wartość spośród argumentów.
+MINA|Zwraca najmniejszą wartość, licząc tekst jako 0, a PRAWDA jako 1.
+MINIFS|Zwraca najmniejszą wartość z komórek spełniających kryteria.
+MINUTE|Zwraca minutę z wartości czasu.
+MINVERSE|Zwraca macierz odwrotną.
+MIRR|Zwraca zmodyfikowaną wewnętrzną stopę zwrotu.
+MMULT|Zwraca iloczyn dwóch macierzy.
+MOD|Zwraca resztę z dzielenia.
+MODE|Zwraca najczęściej występującą wartość.
+MODE.MULT|Zwraca wszystkie najczęściej występujące wartości jako tablicę pionową.
+MODE.SNGL|Zwraca najczęściej występującą wartość.
+MONTH|Zwraca miesiąc z daty.
+MONTHS|Zwraca liczbę miesięcy między dwiema datami.
+MROUND|Zaokrągla liczbę do najbliższej wielokrotności.
+MULTINOMIAL|Zwraca współczynnik wielomianowy zbioru liczb.
+MULTIPLE.OPERATIONS|Oblicza formułę ponownie z innymi wartościami w jej komórkach wejściowych.
+MULTIRANGE|Zwraca odwołanie złożone z kilku zakresów.
+MUNIT|Zwraca macierz jednostkową o podanym rozmiarze.
+MVALUE|Zwraca macierz regresji liniowej.
+N|Konwertuje wartość na liczbę.
+NA|Zwraca wartość błędu #N/D!.
+NEG|Zwraca liczbę z przeciwnym znakiem.
+NEGBINOM.DIST|Zwraca ujemny rozkład dwumianowy.
+NEGBINOMDIST|Zwraca ujemny rozkład dwumianowy.
+NETWORKDAYS|Zwraca liczbę dni roboczych między dwiema datami.
+NETWORKDAYS.INTL|Zwraca liczbę dni roboczych między dwiema datami z niestandardowymi weekendami.
+NOMINAL|Zwraca nominalną roczną stopę procentową.
+NORM.DIST|Zwraca rozkład normalny.
+NORM.INV|Zwraca odwrotność rozkładu normalnego.
+NORM.S.DIST|Zwraca standardowy rozkład normalny.
+NORM.S.INV|Zwraca odwrotność standardowego rozkładu normalnego.
+NORMDIST|Zwraca rozkład normalny.
+NORMINV|Zwraca odwrotność rozkładu normalnego.
+NORMSDIST|Zwraca skumulowany standardowy rozkład normalny.
+NORMSINV|Zwraca odwrotność standardowego rozkładu normalnego.
+NOT|Odwraca wartość logiczną.
+NOW|Zwraca bieżącą datę i godzinę.
+NPER|Zwraca liczbę okresów inwestycji.
+NPV|Zwraca wartość bieżącą netto przepływów pieniężnych przy podanej stopie.
+NUMBERVALUE|Konwertuje tekst na liczbę z użyciem wybranych separatorów.
+OCT2BIN|Konwertuje liczbę ósemkową na dwójkową.
+OCT2DEC|Konwertuje liczbę ósemkową na dziesiętną.
+OCT2HEX|Konwertuje liczbę ósemkową na szesnastkową.
+ODD|Zaokrągla liczbę w górę do najbliższej nieparzystej liczby całkowitej.
+ODDFPRICE|Zwraca cenę papieru wartościowego z nietypowym pierwszym okresem.
+ODDFYIELD|Zwraca rentowność papieru wartościowego z nietypowym pierwszym okresem.
+ODDLPRICE|Zwraca cenę papieru wartościowego z nietypowym ostatnim okresem.
+ODDLYIELD|Zwraca rentowność papieru wartościowego z nietypowym ostatnim okresem.
+OFFSET|Zwraca odwołanie przesunięte względem odwołania początkowego.
+OPT_BARRIER|Zwraca cenę opcji barierowej.
+OPT_PROB_HIT|Zwraca prawdopodobieństwo, że cena aktywa osiągnie barierę.
+OPT_PROB_INMONEY|Zwraca prawdopodobieństwo, że końcowa cena aktywa znajdzie się między dwiema barierami.
+OPT_TOUCH|Zwraca cenę opcji typu touch lub no-touch.
+OR|Zwraca wartość PRAWDA, jeśli którykolwiek argument jest prawdziwy.
+PDURATION|Zwraca liczbę okresów potrzebnych, aby inwestycja osiągnęła podaną wartość.
+PEARSON|Zwraca współczynnik korelacji Pearsona.
+PERCENTILE|Zwraca k-ty percentyl wartości.
+PERCENTILE.EXC|Zwraca k-ty percentyl, k od 0 do 1 bez wartości granicznych.
+PERCENTILE.INC|Zwraca k-ty percentyl, k od 0 do 1 z wartościami granicznymi.
+PERCENTRANK|Zwraca pozycję procentową wartości w zbiorze danych.
+PERCENTRANK.EXC|Zwraca pozycję procentową wartości, bez 0 i 1.
+PERCENTRANK.INC|Zwraca pozycję procentową wartości, łącznie z 0 i 1.
+PERMUT|Zwraca liczbę wariacji bez powtórzeń.
+PERMUTATIONA|Zwraca liczbę wariacji z powtórzeniami.
+PHI|Zwraca gęstość standardowego rozkładu normalnego.
+PI|Zwraca wartość liczby pi.
+PMT|Zwraca okresową spłatę pożyczki.
+POISSON|Zwraca rozkład Poissona.
+POISSON.DIST|Zwraca rozkład Poissona.
+POWER|Podnosi liczbę do potęgi.
+PPMT|Zwraca spłatę kapitału za dany okres.
+PRICE|Zwraca cenę za 100 jednostek wartości nominalnej papieru o oprocentowaniu okresowym.
+PRICEDISC|Zwraca cenę za 100 jednostek wartości nominalnej papieru zdyskontowanego.
+PRICEMAT|Zwraca cenę za 100 jednostek wartości nominalnej papieru z odsetkami płatnymi w dniu wykupu.
+PROB|Zwraca prawdopodobieństwo, że wartości leżą między dwiema granicami.
+PRODUCT|Mnoży argumenty.
+PROPER|Zamienia pierwszą literę każdego wyrazu na wielką.
+PV|Zwraca wartość bieżącą inwestycji.
+QUARTILE|Zwraca kwartyl zbioru danych.
+QUARTILE.EXC|Zwraca kwartyl zbioru danych, percentyl bez 0 i 1.
+QUARTILE.INC|Zwraca kwartyl zbioru danych, percentyl łącznie z 0 i 1.
+QUOTIENT|Zwraca część całkowitą wyniku dzielenia.
+RADIANS|Konwertuje stopnie na radiany.
+RAND|Zwraca liczbę losową od 0 do 1.
+RAND.NV|Zwraca liczbę losową, która nie zmienia się przy ponownym obliczaniu.
+RANDARRAY|Zwraca tablicę liczb losowych.
+RANDBETWEEN|Zwraca losową liczbę całkowitą między dwiema liczbami.
+RANDBETWEEN.NV|Zwraca losową liczbę całkowitą między dwiema liczbami, która nie zmienia się przy ponownym obliczaniu.
+RANK|Zwraca pozycję liczby na liście.
+RANK.AVG|Zwraca pozycję liczby, uśredniając pozycje równych wartości.
+RANK.EQ|Zwraca pozycję liczby na liście.
+RATE|Zwraca stopę procentową dla okresu renty.
+RAWSUBTRACT|Odejmuje liczby bez zaokrąglania wyniku.
+RECEIVED|Zwraca kwotę otrzymaną w dniu wykupu papieru wartościowego w pełni ulokowanego.
+REDUCE|Sprowadza tablicę do jednej wartości, stosując funkcję LAMBDA.
+REGEX|Dopasowuje, wyodrębnia lub zamienia tekst za pomocą wyrażenia regularnego.
+REGEXEXTRACT|Wyodrębnia tekst pasujący do wyrażenia regularnego.
+REGEXREPLACE|Zamienia tekst pasujący do wyrażenia regularnego.
+REGEXTEST|Sprawdza, czy tekst pasuje do wyrażenia regularnego.
+REPLACE|Zastępuje część tekstu innym tekstem.
+REPLACEB|Zastępuje część tekstu liczoną w bajtach.
+REPT|Powtarza tekst podaną liczbę razy.
+RIGHT|Zwraca końcowe znaki tekstu.
+RIGHTB|Zwraca końcowe znaki tekstu liczone w bajtach.
+ROMAN|Konwertuje liczbę na zapis rzymski.
+ROT13|Koduje tekst, przesuwając litery o 13 miejsc.
+ROUND|Zaokrągla liczbę do podanej liczby cyfr.
+ROUNDDOWN|Zaokrągla liczbę w kierunku zera.
+ROUNDSIG|Zaokrągla liczbę do cyfr znaczących.
+ROUNDUP|Zaokrągla liczbę w kierunku od zera.
+ROW|Zwraca numer wiersza odwołania.
+ROWS|Zwraca liczbę wierszy w odwołaniu lub tablicy.
+RRI|Zwraca równoważną stopę procentową dla wzrostu inwestycji.
+RSQ|Zwraca kwadrat współczynnika korelacji Pearsona.
+SCAN|Zwraca kolejne wyniki pośrednie stosowania funkcji LAMBDA do tablicy.
+SEARCH|Zwraca położenie tekstu w innym tekście bez rozróżniania wielkości liter.
+SEARCHB|Zwraca położenie tekstu w innym tekście liczone w bajtach.
+SEC|Zwraca secans kąta podanego w radianach.
+SECH|Zwraca secans hiperboliczny liczby.
+SECOND|Zwraca sekundy z wartości czasu.
+SEQUENCE|Zwraca tablicę kolejnych liczb.
+SERIESSUM|Zwraca sumę szeregu potęgowego.
+SHEET|Zwraca numer arkusza odwołania lub nazwy.
+SHEETS|Zwraca liczbę arkuszy w odwołaniu.
+SIGN|Zwraca znak liczby.
+SIN|Zwraca sinus kąta podanego w radianach.
+SINH|Zwraca sinus hiperboliczny liczby.
+SKEW|Zwraca skośność rozkładu.
+SKEWP|Zwraca skośność rozkładu populacji.
+SLN|Zwraca amortyzację liniową za jeden okres.
+SLOPE|Zwraca nachylenie prostej regresji liniowej.
+SMALL|Zwraca k-tą najmniejszą wartość.
+SORT|Sortuje zawartość tablicy.
+SORTBY|Sortuje tablicę według wartości innych tablic.
+SQRT|Zwraca pierwiastek kwadratowy liczby.
+SQRTPI|Zwraca pierwiastek kwadratowy liczby pomnożonej przez pi.
+STANDARDIZE|Zwraca wartość znormalizowaną.
+STDEV|Szacuje odchylenie standardowe próbki.
+STDEV.P|Zwraca odchylenie standardowe populacji.
+STDEV.S|Szacuje odchylenie standardowe próbki.
+STDEVA|Szacuje odchylenie standardowe, licząc tekst jako 0, a PRAWDA jako 1.
+STDEVP|Zwraca odchylenie standardowe populacji.
+STDEVPA|Zwraca odchylenie standardowe populacji, licząc tekst jako 0, a PRAWDA jako 1.
+STEYX|Zwraca błąd standardowy prognozowanej wartości y w regresji.
+STYLE|Stosuje styl komórki do komórki z formułą.
+SUBSTITUTE|Zastępuje wystąpienia tekstu nowym tekstem.
+SUBTOTAL|Zwraca sumę częściową z pominięciem innych sum częściowych.
+SUM|Sumuje argumenty.
+SUMIF|Sumuje komórki spełniające warunek.
+SUMIFS|Sumuje komórki spełniające kilka warunków.
+SUMPRODUCT|Zwraca sumę iloczynów odpowiadających sobie elementów.
+SUMSQ|Zwraca sumę kwadratów argumentów.
+SUMX2MY2|Zwraca sumę różnic kwadratów dwóch tablic.
+SUMX2PY2|Zwraca sumę sum kwadratów dwóch tablic.
+SUMXMY2|Zwraca sumę kwadratów różnic dwóch tablic.
+SWITCH|Porównuje wartość z listą i zwraca pasujący wynik.
+SYD|Zwraca amortyzację metodą sumy cyfr lat.
+T|Zwraca tekst wartości lub pusty tekst.
+T.DIST|Zwraca rozkład t-Studenta.
+T.DIST.2T|Zwraca dwustronny rozkład t-Studenta.
+T.DIST.RT|Zwraca prawostronny rozkład t-Studenta.
+T.INV|Zwraca lewostronną odwrotność rozkładu t-Studenta.
+T.INV.2T|Zwraca dwustronną odwrotność rozkładu t-Studenta.
+T.TEST|Zwraca prawdopodobieństwo w teście t-Studenta.
+TAKE|Zwraca wiersze lub kolumny z początku lub końca tablicy.
+TAN|Zwraca tangens kąta podanego w radianach.
+TANH|Zwraca tangens hiperboliczny liczby.
+TBILLEQ|Zwraca rentowność bonu skarbowego odpowiadającą rentowności obligacji.
+TBILLPRICE|Zwraca cenę za 100 jednostek wartości nominalnej bonu skarbowego.
+TBILLYIELD|Zwraca rentowność bonu skarbowego.
+TDIST|Zwraca rozkład t-Studenta.
+TEXT|Formatuje liczbę jako tekst według kodu formatu.
+TEXTAFTER|Zwraca tekst po ograniczniku.
+TEXTBEFORE|Zwraca tekst przed ogranicznikiem.
+TEXTJOIN|Łączy teksty z użyciem ogranicznika.
+TEXTSPLIT|Dzieli tekst na wiersze i kolumny według ograniczników.
+TIME|Zwraca czas z podanych godzin, minut i sekund.
+TIMEVALUE|Konwertuje czas zapisany jako tekst na liczbę kolejną.
+TINV|Zwraca dwustronną odwrotność rozkładu t-Studenta.
+TOCOL|Zwraca tablicę jako jedną kolumnę.
+TODAY|Zwraca bieżącą datę.
+TOROW|Zwraca tablicę jako jeden wiersz.
+TRANSPOSE|Zamienia wiersze i kolumny tablicy.
+TREND|Zwraca wartości trendu liniowego.
+TRIM|Usuwa z tekstu zbędne spacje.
+TRIMMEAN|Zwraca średnią po odrzuceniu części wartości skrajnych.
+TRUE|Zwraca wartość logiczną PRAWDA.
+TRUNC|Obcina liczbę do całkowitej lub do podanej liczby miejsc dziesiętnych.
+TTEST|Zwraca prawdopodobieństwo w teście t-Studenta.
+TYPE|Zwraca liczbę odpowiadającą typowi danych wartości.
+UNICHAR|Zwraca znak Unicode o podanym punkcie kodowym.
+UNICODE|Zwraca punkt kodowy pierwszego znaku.
+UNIQUE|Zwraca niepowtarzające się wartości tablicy.
+UPPER|Konwertuje tekst na wielkie litery.
+VALUE|Konwertuje tekst na liczbę.
+VAR|Szacuje wariancję próbki.
+VAR.P|Zwraca wariancję populacji.
+VAR.S|Szacuje wariancję próbki.
+VARA|Szacuje wariancję, licząc tekst jako 0, a PRAWDA jako 1.
+VARP|Zwraca wariancję populacji.
+VARPA|Zwraca wariancję populacji, licząc tekst jako 0, a PRAWDA jako 1.
+VDB|Zwraca amortyzację za dowolny okres metodą malejącego salda.
+VLOOKUP|Wyszukuje wartość w pierwszej kolumnie zakresu i zwraca wartość z tego samego wiersza.
+VSTACK|Układa tablice jedna pod drugą.
+WEBSERVICE|Zwraca dane z usługi internetowej.
+WEEKDAY|Zwraca dzień tygodnia dla daty.
+WEEKNUM|Zwraca numer tygodnia dla daty.
+WEEKNUM_OOO|Zwraca numer tygodnia dla daty według starszej konwencji.
+WEEKS|Zwraca liczbę tygodni między dwiema datami.
+WEEKSINYEAR|Zwraca liczbę tygodni w roku podanej daty.
+WEIBULL|Zwraca rozkład Weibulla.
+WEIBULL.DIST|Zwraca rozkład Weibulla.
+WORKDAY|Zwraca datę oddaloną o podaną liczbę dni roboczych.
+WORKDAY.INTL|Zwraca datę oddaloną o podaną liczbę dni roboczych z niestandardowymi weekendami.
+WRAPCOLS|Zawija wiersz lub kolumnę w kolumny.
+WRAPROWS|Zawija wiersz lub kolumnę w wiersze.
+XIRR|Zwraca wewnętrzną stopę zwrotu dla nieregularnych przepływów pieniężnych.
+XLOOKUP|Wyszukuje wartość w zakresie i zwraca odpowiadający jej element innego zakresu.
+XMATCH|Zwraca położenie wartości w tablicy.
+XNPV|Zwraca wartość bieżącą netto nieregularnych przepływów pieniężnych.
+XOR|Zwraca wartość PRAWDA, jeśli liczba prawdziwych argumentów jest nieparzysta.
+YEAR|Zwraca rok z daty.
+YEARFRAC|Zwraca część roku między dwiema datami.
+YEARS|Zwraca liczbę lat między dwiema datami.
+YIELD|Zwraca rentowność papieru wartościowego o oprocentowaniu okresowym.
+YIELDDISC|Zwraca roczną rentowność papieru zdyskontowanego.
+YIELDMAT|Zwraca roczną rentowność papieru z odsetkami płatnymi w dniu wykupu.
+Z.TEST|Zwraca jednostronne prawdopodobieństwo testu z.
+ZTEST|Zwraca jednostronne prawdopodobieństwo testu z.

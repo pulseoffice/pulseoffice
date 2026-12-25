@@ -7,7 +7,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Charts;
 
-public sealed class ChartPreview(ChartRenderer renderer, System.Globalization.CultureInfo culture, ChartRenderMode mode = ChartRenderMode.Full) : Control
+public sealed class ChartPreview(ChartRenderer renderer, System.Globalization.CultureInfo culture, ChartRenderMode mode = ChartRenderMode.Full) : PictureSurface
 {
     private ChartDefinition? _definition;
     private ChartData _data = ChartData.Empty;

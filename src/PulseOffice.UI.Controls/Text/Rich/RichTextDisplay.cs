@@ -2,10 +2,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Text.Rich;
+using PulseOffice.UI.Controls.Theming;
 
 namespace PulseOffice.UI.Controls.Text.Rich;
 
-public sealed class RichTextDisplay(ITextFrameComposer composer, IRichTextFramePainter painter) : Control
+public sealed class RichTextDisplay(ITextFrameComposer composer, IRichTextFramePainter painter) : PictureSurface
 {
     private RichText _text = RichText.Empty(PlaceholderRole.Body);
     private ITextTheme? _theme;

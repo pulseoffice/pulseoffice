@@ -7,7 +7,7 @@ using PulseOffice.UI.Controls.Theming;
 
 namespace PulseOffice.UI.Controls.Templates;
 
-public sealed class PageThumbnail : Control
+public sealed class PageThumbnail : PictureSurface
 {
     private readonly ResourceBrushes _brushes = new();
     private const double Inset = 4;

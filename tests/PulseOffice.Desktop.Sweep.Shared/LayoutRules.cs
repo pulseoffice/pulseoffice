@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
@@ -36,6 +37,21 @@ internal static class LayoutRoles
         && node.Bounds.Height <= InterfaceMetrics.GetCurrent(node.Control).ControlHeight * 1.6;
 
     public static string Show(this Rect rect) => FormattableString.Invariant($"{rect.X:0.#},{rect.Y:0.#} {rect.Width:0.#}x{rect.Height:0.#}");
+}
+
+internal sealed class MissingTextRule : ILayoutRule
+{
+    private const char MissingKeyMark = '⟦';
+
+    public IEnumerable<LayoutFinding> Inspect(LayoutScene scene)
+    {
+        foreach (var node in scene.Nodes)
+        {
+            string?[] texts = [(node.Control as TextBlock)?.Text, ToolTip.GetTip(node.Control) as string, AutomationProperties.GetName(node.Control)];
+            if (texts.FirstOrDefault(text => text?.Contains(MissingKeyMark, StringComparison.Ordinal) == true) is { } raw)
+                yield return new LayoutFinding("missing text", node.Describe(), raw, node.Path);
+        }
+    }
 }
 
 internal sealed class CutTextRule : ILayoutRule

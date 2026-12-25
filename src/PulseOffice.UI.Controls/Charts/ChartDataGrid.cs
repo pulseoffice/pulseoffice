@@ -176,7 +176,7 @@ public sealed class ChartDataGrid : UserControl
         for (var row = 0; row <= _categories.Count; row++) _cells.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
 
         var corner = new TextBlock { Text = Texts["chart.data.category"], VerticalAlignment = VerticalAlignment.Center }
-            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Sized(TextBlock.MarginProperty, CellMargin).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         _cells.Children.Add(corner);
 
         for (var series = 0; series < _names.Count; series++)
@@ -199,10 +199,12 @@ public sealed class ChartDataGrid : UserControl
         }
     }
 
+    private static Thickness CellMargin(DesignTokens.Metrics metrics) => new(0, 0, metrics.SpacingSmall / 2, metrics.SpacingSmall / 2);
+
     private TextBox Box(string text, Action<string> store, (int Row, int Series) cell, string name)
     {
         var width = cell.Series < 0 ? CategoryWidth : ValueWidth;
-        var box = new TextBox { Text = text }.Sized(TextBox.WidthProperty, m => m.Scaled(width)).Sized(TextBox.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall / 2, m.SpacingSmall / 2));
+        var box = new TextBox { Text = text }.Sized(TextBox.WidthProperty, m => m.Scaled(width)).Sized(TextBox.MarginProperty, CellMargin);
         AutomationProperties.SetName(box, name);
         box.GotFocus += (_, _) => _focus = cell;
         box.PropertyChanged += (_, change) =>

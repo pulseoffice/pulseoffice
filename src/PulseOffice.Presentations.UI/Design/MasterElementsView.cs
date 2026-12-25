@@ -13,7 +13,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Presentations.UI.Design;
 
-public sealed record MasterElementsServices(IDeckSlidePictures Pictures, ISlideFactory Slides, ITextCatalog Texts);
+public sealed record MasterElementsServices(IDeckSlidePictures Pictures, ISlideFactory Slides, ITextCatalog Texts, ISlideChromePlaces Places);
 
 public sealed class MasterElementsView : UserControl, ILivePreviewContent, IDialogFooterOwner, IDialogSizeHint
 {
@@ -104,7 +104,7 @@ public sealed class MasterElementsView : UserControl, ILivePreviewContent, IDial
             elements.SlideNumber ? "‹#›" : null);
         var picture = _services.Pictures.Create(_deck, sample, _previewWidth, height,
             new SlidePictureOptions { Master = _master, Theme = _master.Theme, Chrome = chrome });
-        var overlay = new FooterPlaceholderOverlay(_previewWidth, height, elements.Date, elements.Footer, elements.SlideNumber);
+        var overlay = new FooterPlaceholderOverlay(_services.Places, new FooterPlaceholderScene(_master, _master.Template(sample), _deck.Size, elements), _previewWidth, height);
         Placeholders = overlay.Boxes;
         _preview.Children.Clear();
         _preview.Width = _previewWidth;

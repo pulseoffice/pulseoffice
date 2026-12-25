@@ -55,7 +55,7 @@ public sealed class SlideRenderer : ISlideRenderer
     private readonly IDrawingObjectRenderer _objects;
     private readonly TextElementPainter _text;
     private readonly MediaElementPainter _media;
-    private readonly ChromePainter _chrome = new();
+    private readonly ChromePainter _chrome;
     private readonly IContentPainter _content;
     private readonly IShapeBrushes _brushes;
     private readonly PulseOffice.Presentations.UI.Rendering.ISlideBackdrop _backdrops;
@@ -73,6 +73,7 @@ public sealed class SlideRenderer : ISlideRenderer
         IDrawingObjectRenderer objects, ITextCatalog texts, IShapeBrushes brushes,
         PulseOffice.Presentations.UI.Rendering.ISlideBackdrop backdrops)
     {
+        _chrome = new ChromePainter(new SlideChromePlaces());
         _objects = objects;
         _media = new MediaElementPainter(objects, _header);
         _backdrops = backdrops;
@@ -148,7 +149,7 @@ public sealed class SlideRenderer : ISlideRenderer
             layers.Add(new SlideLayer(Bounds(overlay, target, scale),
                 context => PaintElement(context, overlay, target, scale, theme, palette, fields, ElementVisual.Shown, backdrop)));
 
-        if (!chrome.IsEmpty) layers.Add(new SlideLayer(target, context => _chrome.Paint(context, chrome, target, theme, layoutBackground)));
+        if (!chrome.IsEmpty) layers.Add(new SlideLayer(target, context => _chrome.Paint(context, chrome, new ChromeScene(target, size, theme, master, master.Template(slide), layoutBackground))));
 
         return layers;
     }

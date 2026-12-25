@@ -7,7 +7,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Borders;
 
-public sealed class BorderGlyph : Control
+public sealed class BorderGlyph : PictureSurface
 {
     private readonly IBorderFramePainter _painter;
     private readonly BorderFrameScope _scope;
@@ -33,7 +33,7 @@ public sealed class BorderGlyph : Control
     }
 }
 
-public sealed class BorderDashSample : Control
+public sealed class BorderDashSample : PictureSurface
 {
     private readonly IBorderFramePainter _painter;
     private readonly BorderDash _dash;

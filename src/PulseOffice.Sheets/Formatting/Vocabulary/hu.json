@@ -1,0 +1,36 @@
+{
+  "true": "IGAZ",
+  "false": "HAMIS",
+  "general": "Normál",
+  "errors": {
+    "null": "#NULLA!",
+    "divideByZero": "#ZÉRÓOSZTÓ!",
+    "value": "#ÉRTÉK!",
+    "reference": "#HIV!",
+    "name": "#NÉV?",
+    "number": "#SZÁM!",
+    "notAvailable": "#HIÁNYZIK",
+    "spill": "#KITÖLTÉS!",
+    "calc": "#SZÁMÍTÁS!"
+  },
+  "colors": {
+    "BLACK": "FEKETE",
+    "BLUE": "KÉK",
+    "CYAN": "CIÁNKÉK",
+    "GREEN": "ZÖLD",
+    "MAGENTA": "BÍBOR",
+    "RED": "PIROS",
+    "WHITE": "FEHÉR",
+    "YELLOW": "SÁRGA"
+  },
+  "dateLetters": {
+    "day": "n",
+    "month": "h",
+    "year": "é",
+    "hour": "ó",
+    "minute": "p",
+    "second": "m"
+  },
+  "dayMonth": "mmm\\ d\\.",
+  "dayMonthYear": "yyyy\\.\\ mmm\\ d\\."
+}

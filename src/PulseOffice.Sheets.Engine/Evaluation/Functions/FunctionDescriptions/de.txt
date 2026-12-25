@@ -1,0 +1,538 @@
+ABS|Gibt den Absolutwert einer Zahl zurück.
+ACCRINT|Gibt die aufgelaufenen Zinsen eines Wertpapiers mit periodischen Zinszahlungen zurück.
+ACCRINTM|Gibt die aufgelaufenen Zinsen eines bei Fälligkeit verzinsten Wertpapiers zurück.
+ACOS|Gibt den Arkuskosinus einer Zahl im Bogenmaß zurück.
+ACOSH|Gibt den umgekehrten hyperbolischen Kosinus einer Zahl zurück.
+ACOT|Gibt den Arkuskotangens einer Zahl im Bogenmaß zurück.
+ACOTH|Gibt den umgekehrten hyperbolischen Kotangens einer Zahl zurück.
+ADDRESS|Gibt einen Zellbezug als Text aus Zeilen- und Spaltennummer zurück.
+AGGREGATE|Wendet eine Aggregatfunktion auf einen Bereich an, wahlweise ohne ausgeblendete Zeilen und Fehler.
+AMORDEGRC|Gibt die Abschreibung eines Wirtschaftsguts je Periode mit Abschreibungskoeffizient zurück.
+AMORLINC|Gibt die lineare Abschreibung eines Wirtschaftsguts je Periode zurück.
+AND|Gibt WAHR zurück, wenn alle Argumente wahr sind.
+ARABIC|Wandelt eine römische Zahl in eine Zahl um.
+AREAS|Gibt die Anzahl der Bereiche in einem Bezug zurück.
+ARRAYTOTEXT|Gibt die Werte einer Matrix als Text zurück.
+ASC|Wandelt Zeichen voller Breite in Zeichen halber Breite um.
+ASIN|Gibt den Arkussinus einer Zahl im Bogenmaß zurück.
+ASINH|Gibt den umgekehrten hyperbolischen Sinus einer Zahl zurück.
+ATAN|Gibt den Arkustangens einer Zahl im Bogenmaß zurück.
+ATAN2|Gibt den Arkustangens von x- und y-Koordinaten im Bogenmaß zurück.
+ATANH|Gibt den umgekehrten hyperbolischen Tangens einer Zahl zurück.
+AVEDEV|Gibt die durchschnittliche absolute Abweichung vom Mittelwert zurück.
+AVERAGE|Gibt den arithmetischen Mittelwert der Argumente zurück.
+AVERAGEA|Gibt den Mittelwert zurück; Text zählt als 0, WAHR als 1.
+AVERAGEIF|Gibt den Mittelwert der Zellen zurück, die eine Bedingung erfüllen.
+AVERAGEIFS|Gibt den Mittelwert der Zellen zurück, die mehrere Kriterien erfüllen.
+B|Gibt die Wahrscheinlichkeit eines Binomialversuchs zurück.
+BAHTTEXT|Wandelt eine Zahl in thailändischen Text mit der Währung Baht um.
+BASE|Wandelt eine Zahl in Text in einer anderen Basis um.
+BESSELI|Gibt die modifizierte Besselfunktion In(x) zurück.
+BESSELJ|Gibt die Besselfunktion Jn(x) zurück.
+BESSELK|Gibt die modifizierte Besselfunktion Kn(x) zurück.
+BESSELY|Gibt die Besselfunktion Yn(x) zurück.
+BETA.DIST|Gibt die Betaverteilung zurück.
+BETA.INV|Gibt die Umkehrung der kumulierten Betaverteilung zurück.
+BETADIST|Gibt die kumulierte Betaverteilung zurück.
+BETAINV|Gibt die Umkehrung der kumulierten Betaverteilung zurück.
+BIN2DEC|Wandelt eine Binärzahl in eine Dezimalzahl um.
+BIN2HEX|Wandelt eine Binärzahl in eine Hexadezimalzahl um.
+BIN2OCT|Wandelt eine Binärzahl in eine Oktalzahl um.
+BINOM.DIST|Gibt die Wahrscheinlichkeit der Binomialverteilung zurück.
+BINOM.INV|Gibt den kleinsten Wert zurück, bei dem die kumulierte Binomialverteilung ein Kriterium erreicht.
+BINOMDIST|Gibt die Wahrscheinlichkeit der Binomialverteilung zurück.
+BITAND|Gibt das bitweise UND zweier Zahlen zurück.
+BITLSHIFT|Verschiebt eine Zahl um eine Anzahl Bits nach links.
+BITOR|Gibt das bitweise ODER zweier Zahlen zurück.
+BITRSHIFT|Verschiebt eine Zahl um eine Anzahl Bits nach rechts.
+BITXOR|Gibt das bitweise exklusive ODER zweier Zahlen zurück.
+BYCOL|Wendet ein LAMBDA auf jede Spalte an und gibt die Ergebnisse als Matrix zurück.
+BYROW|Wendet ein LAMBDA auf jede Zeile an und gibt die Ergebnisse als Matrix zurück.
+CEILING|Rundet eine Zahl auf das nächste Vielfache auf.
+CEILING.MATH|Rundet eine Zahl auf die nächste ganze Zahl oder das nächste Vielfache auf.
+CEILING.PRECISE|Rundet eine Zahl unabhängig vom Vorzeichen auf das nächste Vielfache auf.
+CEILING.XCL|Rundet eine Zahl wie in Excel von null weg auf das nächste Vielfache.
+CELL|Gibt Informationen über Format, Position oder Inhalt einer Zelle zurück.
+CHAR|Gibt das Zeichen zu einer Codenummer zurück.
+CHIDIST|Gibt die rechtsseitige Chi-Quadrat-Wahrscheinlichkeit zurück.
+CHIINV|Gibt die Umkehrung der rechtsseitigen Chi-Quadrat-Wahrscheinlichkeit zurück.
+CHISQ.DIST|Gibt die Chi-Quadrat-Verteilung zurück.
+CHISQ.DIST.RT|Gibt die rechtsseitige Chi-Quadrat-Wahrscheinlichkeit zurück.
+CHISQ.INV|Gibt die Umkehrung der linksseitigen Chi-Quadrat-Wahrscheinlichkeit zurück.
+CHISQ.INV.RT|Gibt die Umkehrung der rechtsseitigen Chi-Quadrat-Wahrscheinlichkeit zurück.
+CHISQ.TEST|Gibt den Chi-Quadrat-Unabhängigkeitstest zurück.
+CHISQDIST|Gibt die Chi-Quadrat-Verteilung zurück.
+CHISQINV|Gibt die Umkehrung der Chi-Quadrat-Verteilung zurück.
+CHITEST|Gibt den Chi-Quadrat-Unabhängigkeitstest zurück.
+CHOOSE|Gibt einen Wert aus einer Liste anhand seines Index zurück.
+CHOOSECOLS|Gibt die gewählten Spalten einer Matrix zurück.
+CHOOSEROWS|Gibt die gewählten Zeilen einer Matrix zurück.
+CLEAN|Entfernt nicht druckbare Zeichen aus einem Text.
+CODE|Gibt die Codenummer des ersten Zeichens eines Textes zurück.
+COLOR|Gibt einen numerischen Farbwert aus Rot, Grün, Blau und Alpha zurück.
+COLUMN|Gibt die Spaltennummer eines Bezugs zurück.
+COLUMNS|Gibt die Anzahl der Spalten eines Bezugs oder einer Matrix zurück.
+COMBIN|Gibt die Anzahl der Kombinationen ohne Wiederholung zurück.
+COMBINA|Gibt die Anzahl der Kombinationen mit Wiederholung zurück.
+COMPLEX|Bildet eine komplexe Zahl aus Real- und Imaginärteil.
+CONCAT|Verbindet mehrere Texte zu einem.
+CONCATENATE|Verbindet mehrere Texte zu einem.
+CONFIDENCE|Gibt das Konfidenzintervall eines Populationsmittelwerts (Normalverteilung) zurück.
+CONFIDENCE.NORM|Gibt das Konfidenzintervall eines Populationsmittelwerts (Normalverteilung) zurück.
+CONFIDENCE.T|Gibt das Konfidenzintervall eines Populationsmittelwerts (Student-t) zurück.
+CONVERT|Wandelt einen Wert von einer Maßeinheit in eine andere um.
+CONVERT_OOO|Rechnet einen Wert anhand einer Tabelle zwischen europäischen Währungen um.
+CORREL|Gibt den Korrelationskoeffizienten zweier Datenreihen zurück.
+COS|Gibt den Kosinus eines Winkels im Bogenmaß zurück.
+COSH|Gibt den hyperbolischen Kosinus einer Zahl zurück.
+COT|Gibt den Kotangens eines Winkels im Bogenmaß zurück.
+COTH|Gibt den hyperbolischen Kotangens einer Zahl zurück.
+COUNT|Zählt die Zellen, die Zahlen enthalten.
+COUNTA|Zählt die Zellen, die nicht leer sind.
+COUNTBLANK|Zählt die leeren Zellen eines Bereichs.
+COUNTIF|Zählt die Zellen, die eine Bedingung erfüllen.
+COUNTIFS|Zählt die Zellen, die mehrere Bedingungen erfüllen.
+COUPDAYBS|Gibt die Tage vom Beginn der Zinsperiode bis zur Abrechnung zurück.
+COUPDAYS|Gibt die Tage der Zinsperiode mit dem Abrechnungstermin zurück.
+COUPDAYSNC|Gibt die Tage von der Abrechnung bis zum nächsten Zinstermin zurück.
+COUPNCD|Gibt den nächsten Zinstermin nach der Abrechnung zurück.
+COUPNUM|Gibt die Anzahl der Zinstermine zwischen Abrechnung und Fälligkeit zurück.
+COUPPCD|Gibt den letzten Zinstermin vor der Abrechnung zurück.
+COVAR|Gibt die Kovarianz der Grundgesamtheit zurück.
+COVARIANCE.P|Gibt die Kovarianz der Grundgesamtheit zurück.
+COVARIANCE.S|Gibt die Kovarianz einer Stichprobe zurück.
+CRITBINOM|Gibt den kleinsten Wert zurück, bei dem die kumulierte Binomialverteilung ein Kriterium erreicht.
+CSC|Gibt den Kosekans eines Winkels im Bogenmaß zurück.
+CSCH|Gibt den hyperbolischen Kosekans einer Zahl zurück.
+CUMIPMT|Gibt die kumulierten Zinsen zwischen zwei Perioden zurück.
+CUMPRINC|Gibt die kumulierte Tilgung zwischen zwei Perioden zurück.
+CURRENT|Gibt den aktuellen Wert der berechneten Formel zurück.
+DATE|Gibt das Datum für Jahr, Monat und Tag zurück.
+DATEDIF|Gibt die Differenz zweier Daten in Tagen, Monaten oder Jahren zurück.
+DATEVALUE|Wandelt ein als Text geschriebenes Datum in eine fortlaufende Zahl um.
+DAVERAGE|Gibt den Mittelwert der Datenbankeinträge zurück, die Kriterien erfüllen.
+DAY|Gibt den Tag des Monats eines Datums zurück.
+DAYS|Gibt die Anzahl der Tage zwischen zwei Daten zurück.
+DAYS360|Gibt die Tage zwischen zwei Daten auf Basis eines 360-Tage-Jahres zurück.
+DAYSINMONTH|Gibt die Anzahl der Tage im Monat eines Datums zurück.
+DAYSINYEAR|Gibt die Anzahl der Tage im Jahr eines Datums zurück.
+DB|Gibt die geometrisch-degressive Abschreibung zurück.
+DCOUNT|Zählt die Datenbankzellen mit Zahlen, die Kriterien erfüllen.
+DCOUNTA|Zählt die nicht leeren Datenbankzellen, die Kriterien erfüllen.
+DDB|Gibt die doppelt-degressive Abschreibung zurück.
+DDE|Gibt das Ergebnis einer DDE-Verknüpfung zurück.
+DEC2BIN|Wandelt eine Dezimalzahl in eine Binärzahl um.
+DEC2HEX|Wandelt eine Dezimalzahl in eine Hexadezimalzahl um.
+DEC2OCT|Wandelt eine Dezimalzahl in eine Oktalzahl um.
+DECIMAL|Wandelt Text in einer gegebenen Basis in eine Dezimalzahl um.
+DEGREES|Wandelt Bogenmaß in Grad um.
+DELTA|Prüft, ob zwei Zahlen gleich sind.
+DEVSQ|Gibt die Summe der quadrierten Abweichungen vom Mittelwert zurück.
+DGET|Gibt den einzigen Datenbankeintrag zurück, der Kriterien erfüllt.
+DISC|Gibt den Diskontsatz eines Wertpapiers zurück.
+DMAX|Gibt den größten Datenbankeintrag zurück, der Kriterien erfüllt.
+DMIN|Gibt den kleinsten Datenbankeintrag zurück, der Kriterien erfüllt.
+DOLLAR|Wandelt eine Zahl in Text im Währungsformat um.
+DOLLARDE|Wandelt einen Bruchpreis in einen Dezimalpreis um.
+DOLLARFR|Wandelt einen Dezimalpreis in einen Bruchpreis um.
+DPRODUCT|Multipliziert die Datenbankeinträge, die Kriterien erfüllen.
+DROP|Entfernt Zeilen oder Spalten am Anfang oder Ende einer Matrix.
+DSTDEV|Schätzt die Standardabweichung der Datenbankeinträge, die Kriterien erfüllen.
+DSTDEVP|Gibt die Standardabweichung der Grundgesamtheit der passenden Datenbankeinträge zurück.
+DSUM|Addiert die Datenbankeinträge, die Kriterien erfüllen.
+DURATION|Gibt die Macaulay-Duration eines Wertpapiers zurück.
+DVAR|Schätzt die Varianz der Datenbankeinträge, die Kriterien erfüllen.
+DVARP|Gibt die Varianz der Grundgesamtheit der passenden Datenbankeinträge zurück.
+EASTERSUNDAY|Gibt das Datum des Ostersonntags eines Jahres zurück.
+EDATE|Gibt das Datum eine Anzahl Monate vor oder nach einem Datum zurück.
+EFFECT|Gibt den effektiven Jahreszins zurück.
+ENCODEURL|Kodiert Text für die Verwendung in einer URL.
+EOMONTH|Gibt den letzten Tag des Monats eine Anzahl Monate entfernt zurück.
+ERF|Gibt die Gaußsche Fehlerfunktion zurück.
+ERF.PRECISE|Gibt die Gaußsche Fehlerfunktion zurück.
+ERFC|Gibt die komplementäre Fehlerfunktion zurück.
+ERFC.PRECISE|Gibt die komplementäre Fehlerfunktion zurück.
+ERROR.TYPE|Gibt eine Zahl für die Art eines Fehlerwerts zurück.
+ERRORTYPE|Gibt eine Zahl für die Art eines Fehlerwerts zurück.
+EUROCONVERT|Rechnet zwischen Währungen der Eurozone um.
+EVEN|Rundet eine Zahl auf die nächste gerade ganze Zahl auf.
+EXACT|Prüft, ob zwei Texte genau gleich sind.
+EXP|Gibt e hoch eine Zahl zurück.
+EXPAND|Erweitert eine Matrix auf die angegebenen Zeilen und Spalten.
+EXPON.DIST|Gibt die Exponentialverteilung zurück.
+EXPONDIST|Gibt die Exponentialverteilung zurück.
+F.DIST|Gibt die F-Wahrscheinlichkeitsverteilung zurück.
+F.DIST.RT|Gibt die rechtsseitige F-Verteilung zurück.
+F.INV|Gibt die Umkehrung der F-Verteilung zurück.
+F.INV.RT|Gibt die Umkehrung der rechtsseitigen F-Verteilung zurück.
+F.TEST|Gibt das Ergebnis eines F-Tests zurück.
+FACT|Gibt die Fakultät einer Zahl zurück.
+FACTDOUBLE|Gibt die Doppelfakultät einer Zahl zurück.
+FALSE|Gibt den Wahrheitswert FALSCH zurück.
+FDIST|Gibt die rechtsseitige F-Verteilung zurück.
+FILTER|Gibt die Zeilen einer Matrix zurück, die eine Bedingung erfüllen.
+FILTERXML|Gibt Werte aus XML-Text zurück, die ein XPath-Ausdruck auswählt.
+FIND|Gibt die Position eines Textes in einem anderen zurück, mit Groß-/Kleinschreibung.
+FINDB|Gibt die Position eines Textes in einem anderen in Bytes zurück.
+FINV|Gibt die Umkehrung der rechtsseitigen F-Verteilung zurück.
+FISHER|Gibt die Fisher-Transformation zurück.
+FISHERINV|Gibt die Umkehrung der Fisher-Transformation zurück.
+FIXED|Formatiert eine Zahl als Text mit festen Dezimalstellen.
+FLOOR|Rundet eine Zahl auf das nächste Vielfache ab.
+FLOOR.MATH|Rundet eine Zahl auf die nächste ganze Zahl oder das nächste Vielfache ab.
+FLOOR.PRECISE|Rundet eine Zahl unabhängig vom Vorzeichen auf das nächste Vielfache ab.
+FLOOR.XCL|Rundet eine Zahl wie in Excel zur Null hin auf das nächste Vielfache.
+FORECAST|Sagt einen Wert durch lineare Regression voraus.
+FORECAST.ETS.ADD|Sagt einen Wert durch additive exponentielle Glättung voraus.
+FORECAST.ETS.MULT|Sagt einen Wert durch multiplikative exponentielle Glättung voraus.
+FORECAST.ETS.PI.ADD|Gibt das Prognoseintervall der additiven exponentiellen Glättung zurück.
+FORECAST.ETS.PI.MULT|Gibt das Prognoseintervall der multiplikativen exponentiellen Glättung zurück.
+FORECAST.ETS.SEASONALITY|Gibt die Länge des saisonalen Musters einer Zeitreihe zurück.
+FORECAST.ETS.STAT.ADD|Gibt eine Statistik der additiven exponentiellen Glättung zurück.
+FORECAST.ETS.STAT.MULT|Gibt eine Statistik der multiplikativen exponentiellen Glättung zurück.
+FORECAST.LINEAR|Sagt einen Wert durch lineare Regression voraus.
+FORMULA|Gibt die Formel einer Zelle als Text zurück.
+FOURIER|Gibt die diskrete Fourier-Transformation einer Matrix zurück.
+FREQUENCY|Gibt zurück, wie viele Werte in jedes Intervall fallen.
+FTEST|Gibt das Ergebnis eines F-Tests zurück.
+FV|Gibt den zukünftigen Wert einer Investition zurück.
+FVSCHEDULE|Gibt den Endwert eines Kapitals nach einer Reihe von Zinssätzen zurück.
+GAMMA|Gibt den Wert der Gammafunktion zurück.
+GAMMA.DIST|Gibt die Gammaverteilung zurück.
+GAMMA.INV|Gibt die Umkehrung der kumulierten Gammaverteilung zurück.
+GAMMADIST|Gibt die Gammaverteilung zurück.
+GAMMAINV|Gibt die Umkehrung der kumulierten Gammaverteilung zurück.
+GAMMALN|Gibt den natürlichen Logarithmus der Gammafunktion zurück.
+GAMMALN.PRECISE|Gibt den natürlichen Logarithmus der Gammafunktion zurück.
+GAUSS|Gibt die kumulierte Standardnormalverteilung minus 0,5 zurück.
+GCD|Gibt den größten gemeinsamen Teiler zurück.
+GEOMEAN|Gibt das geometrische Mittel zurück.
+GESTEP|Prüft, ob eine Zahl größer oder gleich einem Schwellenwert ist.
+GETPIVOTDATA|Gibt Daten aus einer Pivot-Tabelle zurück.
+GOALSEEK|Gibt den Eingabewert zurück, mit dem eine Formel einen Zielwert erreicht.
+GROWTH|Gibt Werte entlang eines exponentiellen Trends zurück.
+HARMEAN|Gibt das harmonische Mittel zurück.
+HEX2BIN|Wandelt eine Hexadezimalzahl in eine Binärzahl um.
+HEX2DEC|Wandelt eine Hexadezimalzahl in eine Dezimalzahl um.
+HEX2OCT|Wandelt eine Hexadezimalzahl in eine Oktalzahl um.
+HLOOKUP|Sucht einen Wert in der ersten Zeile und gibt einen Wert aus einer anderen Zeile zurück.
+HOUR|Gibt die Stunde eines Zeitwerts zurück.
+HSTACK|Stapelt Matrizen nebeneinander.
+HYPERLINK|Erstellt einen Link, der ein Dokument oder eine Adresse öffnet.
+HYPGEOM.DIST|Gibt die hypergeometrische Verteilung zurück.
+HYPGEOMDIST|Gibt die hypergeometrische Verteilung zurück.
+IF|Gibt einen Wert zurück, wenn eine Bedingung wahr ist, sonst einen anderen.
+IFERROR|Gibt den Wert zurück oder eine Alternative, wenn der Wert ein Fehler ist.
+IFNA|Gibt einen gewählten Wert zurück, wenn der Ausdruck #NV ist.
+IFS|Gibt den Wert der ersten wahren Bedingung zurück.
+IMABS|Gibt den Betrag einer komplexen Zahl zurück.
+IMAGINARY|Gibt den Imaginärteil einer komplexen Zahl zurück.
+IMARGUMENT|Gibt das Argument einer komplexen Zahl im Bogenmaß zurück.
+IMCONJUGATE|Gibt die konjugiert komplexe Zahl zurück.
+IMCOS|Gibt den Kosinus einer komplexen Zahl zurück.
+IMCOSH|Gibt den hyperbolischen Kosinus einer komplexen Zahl zurück.
+IMCOT|Gibt den Kotangens einer komplexen Zahl zurück.
+IMCSC|Gibt den Kosekans einer komplexen Zahl zurück.
+IMCSCH|Gibt den hyperbolischen Kosekans einer komplexen Zahl zurück.
+IMDIV|Gibt den Quotienten zweier komplexer Zahlen zurück.
+IMEXP|Gibt die Exponentialfunktion einer komplexen Zahl zurück.
+IMLN|Gibt den natürlichen Logarithmus einer komplexen Zahl zurück.
+IMLOG10|Gibt den Zehnerlogarithmus einer komplexen Zahl zurück.
+IMLOG2|Gibt den Zweierlogarithmus einer komplexen Zahl zurück.
+IMPOWER|Potenziert eine komplexe Zahl.
+IMPRODUCT|Gibt das Produkt komplexer Zahlen zurück.
+IMREAL|Gibt den Realteil einer komplexen Zahl zurück.
+IMSEC|Gibt den Sekans einer komplexen Zahl zurück.
+IMSECH|Gibt den hyperbolischen Sekans einer komplexen Zahl zurück.
+IMSIN|Gibt den Sinus einer komplexen Zahl zurück.
+IMSINH|Gibt den hyperbolischen Sinus einer komplexen Zahl zurück.
+IMSQRT|Gibt die Quadratwurzel einer komplexen Zahl zurück.
+IMSUB|Gibt die Differenz zweier komplexer Zahlen zurück.
+IMSUM|Gibt die Summe komplexer Zahlen zurück.
+IMTAN|Gibt den Tangens einer komplexen Zahl zurück.
+INDEX|Gibt den Wert an einer Zeile und Spalte eines Bereichs zurück.
+INDIRECT|Gibt den durch einen Text angegebenen Bezug zurück.
+INFO|Gibt Informationen über die Arbeitsumgebung zurück.
+INT|Rundet eine Zahl auf die nächste ganze Zahl ab.
+INTERCEPT|Gibt den Achsenabschnitt der Regressionsgeraden zurück.
+INTRATE|Gibt den Zinssatz eines voll investierten Wertpapiers zurück.
+IPMT|Gibt den Zinsanteil einer Periode zurück.
+IRR|Gibt den internen Zinsfuß von Zahlungsströmen zurück.
+ISBLANK|Prüft, ob eine Zelle leer ist.
+ISERR|Prüft, ob ein Wert ein Fehler außer #NV ist.
+ISERROR|Prüft, ob ein Wert ein Fehler ist.
+ISEVEN|Prüft, ob eine Zahl gerade ist.
+ISFORMULA|Prüft, ob eine Zelle eine Formel enthält.
+ISLEAPYEAR|Prüft, ob das Jahr eines Datums ein Schaltjahr ist.
+ISLOGICAL|Prüft, ob ein Wert ein Wahrheitswert ist.
+ISNA|Prüft, ob ein Wert #NV ist.
+ISNONTEXT|Prüft, ob ein Wert kein Text ist.
+ISNUMBER|Prüft, ob ein Wert eine Zahl ist.
+ISO.CEILING|Rundet eine Zahl unabhängig vom Vorzeichen auf das nächste Vielfache auf.
+ISODD|Prüft, ob eine Zahl ungerade ist.
+ISOMITTED|Prüft, ob ein LAMBDA-Argument ausgelassen wurde.
+ISOWEEKNUM|Gibt die ISO-Kalenderwoche eines Datums zurück.
+ISPMT|Gibt die Zinsen einer Periode bei linearer Tilgung zurück.
+ISREF|Prüft, ob ein Wert ein Bezug ist.
+ISTEXT|Prüft, ob ein Wert Text ist.
+JIS|Wandelt Zeichen halber Breite in Zeichen voller Breite um.
+KURT|Gibt die Kurtosis einer Datenreihe zurück.
+LAMBDA|Erstellt eine wiederverwendbare Funktion aus Parametern und einer Formel.
+LARGE|Gibt den k-größten Wert zurück.
+LCM|Gibt das kleinste gemeinsame Vielfache zurück.
+LEFT|Gibt die ersten Zeichen eines Textes zurück.
+LEFTB|Gibt die ersten Zeichen eines Textes in Bytes gezählt zurück.
+LEN|Gibt die Anzahl der Zeichen eines Textes zurück.
+LENB|Gibt die Länge eines Textes in Bytes zurück.
+LET|Benennt Zwischenergebnisse zur Verwendung in einer Formel.
+LINEST|Gibt die Statistik eines linearen Trends zurück.
+LN|Gibt den natürlichen Logarithmus einer Zahl zurück.
+LOG|Gibt den Logarithmus einer Zahl zu einer Basis zurück.
+LOG10|Gibt den Zehnerlogarithmus einer Zahl zurück.
+LOGEST|Gibt die Statistik eines exponentiellen Trends zurück.
+LOGINV|Gibt die Umkehrung der Lognormalverteilung zurück.
+LOGNORM.DIST|Gibt die Lognormalverteilung zurück.
+LOGNORM.INV|Gibt die Umkehrung der Lognormalverteilung zurück.
+LOGNORMDIST|Gibt die kumulierte Lognormalverteilung zurück.
+LOOKUP|Sucht einen Wert in einem Vektor oder einer Matrix.
+LOWER|Wandelt einen Text in Kleinbuchstaben um.
+MAKEARRAY|Erstellt eine Matrix durch ein LAMBDA je Zeile und Spalte.
+MAP|Wendet ein LAMBDA auf jeden Wert von Matrizen an.
+MATCH|Gibt die Position eines Wertes in einem Bereich zurück.
+MAX|Gibt den größten Wert der Argumente zurück.
+MAXA|Gibt den größten Wert zurück; Text zählt als 0, WAHR als 1.
+MAXIFS|Gibt den größten Wert der Zellen zurück, die Kriterien erfüllen.
+MDETERM|Gibt die Determinante einer Matrix zurück.
+MDURATION|Gibt die modifizierte Duration eines Wertpapiers zurück.
+MEDIAN|Gibt den Median der Argumente zurück.
+MID|Gibt Zeichen aus der Mitte eines Textes zurück.
+MIDB|Gibt Zeichen aus der Mitte eines Textes in Bytes gezählt zurück.
+MIN|Gibt den kleinsten Wert der Argumente zurück.
+MINA|Gibt den kleinsten Wert zurück; Text zählt als 0, WAHR als 1.
+MINIFS|Gibt den kleinsten Wert der Zellen zurück, die Kriterien erfüllen.
+MINUTE|Gibt die Minute eines Zeitwerts zurück.
+MINVERSE|Gibt die Inverse einer Matrix zurück.
+MIRR|Gibt den modifizierten internen Zinsfuß zurück.
+MMULT|Gibt das Produkt zweier Matrizen zurück.
+MOD|Gibt den Rest einer Division zurück.
+MODE|Gibt den häufigsten Wert zurück.
+MODE.MULT|Gibt alle häufigsten Werte als senkrechte Matrix zurück.
+MODE.SNGL|Gibt den häufigsten Wert zurück.
+MONTH|Gibt den Monat eines Datums zurück.
+MONTHS|Gibt die Anzahl der Monate zwischen zwei Daten zurück.
+MROUND|Rundet eine Zahl auf das nächste Vielfache.
+MULTINOMIAL|Gibt den Multinomialkoeffizienten einer Zahlenmenge zurück.
+MULTIPLE.OPERATIONS|Berechnet eine Formel mit anderen Werten in ihren Eingabezellen neu.
+MULTIRANGE|Gibt einen Bezug aus mehreren Bereichen zurück.
+MUNIT|Gibt die Einheitsmatrix der angegebenen Größe zurück.
+MVALUE|Gibt die Matrix einer linearen Regression zurück.
+N|Wandelt einen Wert in eine Zahl um.
+NA|Gibt den Fehlerwert #NV zurück.
+NEG|Gibt den negierten Wert einer Zahl zurück.
+NEGBINOM.DIST|Gibt die negative Binomialverteilung zurück.
+NEGBINOMDIST|Gibt die negative Binomialverteilung zurück.
+NETWORKDAYS|Gibt die Arbeitstage zwischen zwei Daten zurück.
+NETWORKDAYS.INTL|Gibt die Arbeitstage zwischen zwei Daten mit eigenen Wochenenden zurück.
+NOMINAL|Gibt den nominalen Jahreszins zurück.
+NORM.DIST|Gibt die Normalverteilung zurück.
+NORM.INV|Gibt die Umkehrung der Normalverteilung zurück.
+NORM.S.DIST|Gibt die Standardnormalverteilung zurück.
+NORM.S.INV|Gibt die Umkehrung der Standardnormalverteilung zurück.
+NORMDIST|Gibt die Normalverteilung zurück.
+NORMINV|Gibt die Umkehrung der Normalverteilung zurück.
+NORMSDIST|Gibt die kumulierte Standardnormalverteilung zurück.
+NORMSINV|Gibt die Umkehrung der Standardnormalverteilung zurück.
+NOT|Kehrt einen Wahrheitswert um.
+NOW|Gibt das aktuelle Datum und die Uhrzeit zurück.
+NPER|Gibt die Anzahl der Perioden einer Investition zurück.
+NPV|Gibt den Nettobarwert von Zahlungen bei einem Zinssatz zurück.
+NUMBERVALUE|Wandelt Text mit gewählten Trennzeichen in eine Zahl um.
+OCT2BIN|Wandelt eine Oktalzahl in eine Binärzahl um.
+OCT2DEC|Wandelt eine Oktalzahl in eine Dezimalzahl um.
+OCT2HEX|Wandelt eine Oktalzahl in eine Hexadezimalzahl um.
+ODD|Rundet eine Zahl auf die nächste ungerade ganze Zahl auf.
+ODDFPRICE|Gibt den Kurs eines Wertpapiers mit unregelmäßiger erster Periode zurück.
+ODDFYIELD|Gibt die Rendite eines Wertpapiers mit unregelmäßiger erster Periode zurück.
+ODDLPRICE|Gibt den Kurs eines Wertpapiers mit unregelmäßiger letzter Periode zurück.
+ODDLYIELD|Gibt die Rendite eines Wertpapiers mit unregelmäßiger letzter Periode zurück.
+OFFSET|Gibt einen von einem Ausgangsbezug verschobenen Bezug zurück.
+OPT_BARRIER|Gibt den Preis einer Barriere-Option zurück.
+OPT_PROB_HIT|Gibt die Wahrscheinlichkeit zurück, dass ein Basiswert eine Barriere berührt.
+OPT_PROB_INMONEY|Gibt die Wahrscheinlichkeit zurück, dass ein Basiswert zwischen zwei Barrieren endet.
+OPT_TOUCH|Gibt den Preis einer Touch- oder No-Touch-Option zurück.
+OR|Gibt WAHR zurück, wenn ein Argument wahr ist.
+PDURATION|Gibt die Perioden zurück, bis eine Investition einen Wert erreicht.
+PEARSON|Gibt den Pearson-Korrelationskoeffizienten zurück.
+PERCENTILE|Gibt das k-Quantil der Werte zurück.
+PERCENTILE.EXC|Gibt das k-Quantil zurück, k zwischen 0 und 1 ausschließlich.
+PERCENTILE.INC|Gibt das k-Quantil zurück, k zwischen 0 und 1 einschließlich.
+PERCENTRANK|Gibt den prozentualen Rang eines Wertes in einer Datenreihe zurück.
+PERCENTRANK.EXC|Gibt den prozentualen Rang eines Wertes zurück, 0 und 1 ausschließlich.
+PERCENTRANK.INC|Gibt den prozentualen Rang eines Wertes zurück, 0 und 1 einschließlich.
+PERMUT|Gibt die Anzahl der Permutationen ohne Wiederholung zurück.
+PERMUTATIONA|Gibt die Anzahl der Permutationen mit Wiederholung zurück.
+PHI|Gibt die Dichte der Standardnormalverteilung zurück.
+PI|Gibt den Wert von Pi zurück.
+PMT|Gibt die regelmäßige Zahlung eines Darlehens zurück.
+POISSON|Gibt die Poisson-Verteilung zurück.
+POISSON.DIST|Gibt die Poisson-Verteilung zurück.
+POWER|Potenziert eine Zahl.
+PPMT|Gibt den Tilgungsanteil einer Periode zurück.
+PRICE|Gibt den Kurs pro 100 Nennwert eines periodisch verzinsten Wertpapiers zurück.
+PRICEDISC|Gibt den Kurs pro 100 Nennwert eines unverzinslichen Wertpapiers zurück.
+PRICEMAT|Gibt den Kurs pro 100 Nennwert eines bei Fälligkeit verzinsten Wertpapiers zurück.
+PROB|Gibt die Wahrscheinlichkeit zurück, dass Werte zwischen zwei Grenzen liegen.
+PRODUCT|Multipliziert die Argumente.
+PROPER|Schreibt den ersten Buchstaben jedes Wortes groß.
+PV|Gibt den Barwert einer Investition zurück.
+QUARTILE|Gibt das Quartil einer Datenreihe zurück.
+QUARTILE.EXC|Gibt das Quartil zurück, Quantil 0 und 1 ausschließlich.
+QUARTILE.INC|Gibt das Quartil zurück, Quantil 0 und 1 einschließlich.
+QUOTIENT|Gibt den ganzzahligen Teil einer Division zurück.
+RADIANS|Wandelt Grad in Bogenmaß um.
+RAND|Gibt eine Zufallszahl zwischen 0 und 1 zurück.
+RAND.NV|Gibt eine Zufallszahl zurück, die sich beim Neuberechnen nicht ändert.
+RANDARRAY|Gibt eine Matrix aus Zufallszahlen zurück.
+RANDBETWEEN|Gibt eine zufällige ganze Zahl zwischen zwei Zahlen zurück.
+RANDBETWEEN.NV|Gibt eine zufällige ganze Zahl zurück, die sich beim Neuberechnen nicht ändert.
+RANK|Gibt den Rang einer Zahl in einer Liste zurück.
+RANK.AVG|Gibt den Rang einer Zahl zurück, bei Gleichstand gemittelt.
+RANK.EQ|Gibt den Rang einer Zahl in einer Liste zurück.
+RATE|Gibt den Zinssatz pro Periode einer Annuität zurück.
+RAWSUBTRACT|Subtrahiert Zahlen ohne Rundung des Ergebnisses.
+RECEIVED|Gibt den Auszahlungsbetrag eines voll investierten Wertpapiers bei Fälligkeit zurück.
+REDUCE|Reduziert eine Matrix durch ein LAMBDA auf einen Wert.
+REGEX|Sucht, extrahiert oder ersetzt Text mit einem regulären Ausdruck.
+REGEXEXTRACT|Extrahiert Text, der einem regulären Ausdruck entspricht.
+REGEXREPLACE|Ersetzt Text, der einem regulären Ausdruck entspricht.
+REGEXTEST|Prüft, ob Text einem regulären Ausdruck entspricht.
+REPLACE|Ersetzt einen Teil eines Textes durch anderen Text.
+REPLACEB|Ersetzt einen in Bytes gezählten Teil eines Textes.
+REPT|Wiederholt einen Text mehrmals.
+RIGHT|Gibt die letzten Zeichen eines Textes zurück.
+RIGHTB|Gibt die letzten Zeichen eines Textes in Bytes gezählt zurück.
+ROMAN|Wandelt eine Zahl in eine römische Zahl um.
+ROT13|Verschlüsselt Text durch Verschieben der Buchstaben um 13 Stellen.
+ROUND|Rundet eine Zahl auf eine Anzahl von Stellen.
+ROUNDDOWN|Rundet eine Zahl zur Null hin ab.
+ROUNDSIG|Rundet eine Zahl auf signifikante Stellen.
+ROUNDUP|Rundet eine Zahl von der Null weg auf.
+ROW|Gibt die Zeilennummer eines Bezugs zurück.
+ROWS|Gibt die Anzahl der Zeilen eines Bezugs oder einer Matrix zurück.
+RRI|Gibt den gleichwertigen Zinssatz für das Wachstum einer Investition zurück.
+RSQ|Gibt das Quadrat des Pearson-Korrelationskoeffizienten zurück.
+SCAN|Gibt die laufenden Ergebnisse eines LAMBDA über eine Matrix zurück.
+SEARCH|Gibt die Position eines Textes in einem anderen ohne Groß-/Kleinschreibung zurück.
+SEARCHB|Gibt die Position eines Textes in einem anderen in Bytes zurück.
+SEC|Gibt den Sekans eines Winkels im Bogenmaß zurück.
+SECH|Gibt den hyperbolischen Sekans einer Zahl zurück.
+SECOND|Gibt die Sekunde eines Zeitwerts zurück.
+SEQUENCE|Gibt eine Matrix fortlaufender Zahlen zurück.
+SERIESSUM|Gibt die Summe einer Potenzreihe zurück.
+SHEET|Gibt die Blattnummer eines Bezugs oder Namens zurück.
+SHEETS|Gibt die Anzahl der Blätter in einem Bezug zurück.
+SIGN|Gibt das Vorzeichen einer Zahl zurück.
+SIN|Gibt den Sinus eines Winkels im Bogenmaß zurück.
+SINH|Gibt den hyperbolischen Sinus einer Zahl zurück.
+SKEW|Gibt die Schiefe einer Verteilung zurück.
+SKEWP|Gibt die Schiefe einer Grundgesamtheit zurück.
+SLN|Gibt die lineare Abschreibung für eine Periode zurück.
+SLOPE|Gibt die Steigung der Regressionsgeraden zurück.
+SMALL|Gibt den k-kleinsten Wert zurück.
+SORT|Sortiert den Inhalt einer Matrix.
+SORTBY|Sortiert eine Matrix nach den Werten anderer Matrizen.
+SQRT|Gibt die Quadratwurzel einer Zahl zurück.
+SQRTPI|Gibt die Quadratwurzel aus Zahl mal Pi zurück.
+STANDARDIZE|Gibt einen standardisierten Wert zurück.
+STDEV|Schätzt die Standardabweichung einer Stichprobe.
+STDEV.P|Gibt die Standardabweichung einer Grundgesamtheit zurück.
+STDEV.S|Schätzt die Standardabweichung einer Stichprobe.
+STDEVA|Schätzt die Standardabweichung; Text zählt als 0, WAHR als 1.
+STDEVP|Gibt die Standardabweichung einer Grundgesamtheit zurück.
+STDEVPA|Gibt die Standardabweichung der Grundgesamtheit zurück; Text zählt als 0, WAHR als 1.
+STEYX|Gibt den Standardfehler der geschätzten y-Werte einer Regression zurück.
+STYLE|Weist der Formelzelle eine Zellvorlage zu.
+SUBSTITUTE|Ersetzt Vorkommen eines Textes durch neuen Text.
+SUBTOTAL|Gibt ein Teilergebnis zurück, das andere Teilergebnisse übergeht.
+SUM|Addiert die Argumente.
+SUMIF|Addiert die Zellen, die eine Bedingung erfüllen.
+SUMIFS|Addiert die Zellen, die mehrere Bedingungen erfüllen.
+SUMPRODUCT|Gibt die Summe der Produkte entsprechender Einträge zurück.
+SUMSQ|Gibt die Summe der Quadrate der Argumente zurück.
+SUMX2MY2|Gibt die Summe der Differenzen der Quadrate zweier Matrizen zurück.
+SUMX2PY2|Gibt die Summe der Quadratsummen zweier Matrizen zurück.
+SUMXMY2|Gibt die Summe der quadrierten Differenzen zweier Matrizen zurück.
+SWITCH|Vergleicht einen Wert mit einer Liste und gibt das passende Ergebnis zurück.
+SYD|Gibt die digitale Abschreibung zurück.
+T|Gibt den Text eines Wertes oder leeren Text zurück.
+T.DIST|Gibt die Student-t-Verteilung zurück.
+T.DIST.2T|Gibt die zweiseitige Student-t-Verteilung zurück.
+T.DIST.RT|Gibt die rechtsseitige Student-t-Verteilung zurück.
+T.INV|Gibt die linksseitige Umkehrung der Student-t-Verteilung zurück.
+T.INV.2T|Gibt die zweiseitige Umkehrung der Student-t-Verteilung zurück.
+T.TEST|Gibt die Wahrscheinlichkeit eines Student-t-Tests zurück.
+TAKE|Gibt Zeilen oder Spalten vom Anfang oder Ende einer Matrix zurück.
+TAN|Gibt den Tangens eines Winkels im Bogenmaß zurück.
+TANH|Gibt den hyperbolischen Tangens einer Zahl zurück.
+TBILLEQ|Gibt die anleiheäquivalente Rendite eines Schatzwechsels zurück.
+TBILLPRICE|Gibt den Kurs pro 100 Nennwert eines Schatzwechsels zurück.
+TBILLYIELD|Gibt die Rendite eines Schatzwechsels zurück.
+TDIST|Gibt die Student-t-Verteilung zurück.
+TEXT|Formatiert eine Zahl als Text mit einem Formatcode.
+TEXTAFTER|Gibt den Text nach einem Trennzeichen zurück.
+TEXTBEFORE|Gibt den Text vor einem Trennzeichen zurück.
+TEXTJOIN|Verbindet Texte mit einem Trennzeichen.
+TEXTSPLIT|Teilt Text anhand von Trennzeichen in Zeilen und Spalten auf.
+TIME|Gibt eine Uhrzeit aus Stunden, Minuten und Sekunden zurück.
+TIMEVALUE|Wandelt eine als Text geschriebene Uhrzeit in eine Zahl um.
+TINV|Gibt die zweiseitige Umkehrung der Student-t-Verteilung zurück.
+TOCOL|Gibt eine Matrix als einzelne Spalte zurück.
+TODAY|Gibt das aktuelle Datum zurück.
+TOROW|Gibt eine Matrix als einzelne Zeile zurück.
+TRANSPOSE|Vertauscht Zeilen und Spalten einer Matrix.
+TREND|Gibt Werte entlang eines linearen Trends zurück.
+TRIM|Entfernt überzählige Leerzeichen aus einem Text.
+TRIMMEAN|Gibt den Mittelwert ohne einen Anteil an Randwerten zurück.
+TRUE|Gibt den Wahrheitswert WAHR zurück.
+TRUNC|Schneidet eine Zahl auf eine ganze Zahl oder Dezimalstellen ab.
+TTEST|Gibt die Wahrscheinlichkeit eines Student-t-Tests zurück.
+TYPE|Gibt eine Zahl für den Datentyp eines Wertes zurück.
+UNICHAR|Gibt das Unicode-Zeichen zu einem Codepunkt zurück.
+UNICODE|Gibt den Codepunkt des ersten Zeichens zurück.
+UNIQUE|Gibt die eindeutigen Werte einer Matrix zurück.
+UPPER|Wandelt einen Text in Großbuchstaben um.
+VALUE|Wandelt Text in eine Zahl um.
+VAR|Schätzt die Varianz einer Stichprobe.
+VAR.P|Gibt die Varianz einer Grundgesamtheit zurück.
+VAR.S|Schätzt die Varianz einer Stichprobe.
+VARA|Schätzt die Varianz; Text zählt als 0, WAHR als 1.
+VARP|Gibt die Varianz einer Grundgesamtheit zurück.
+VARPA|Gibt die Varianz der Grundgesamtheit zurück; Text zählt als 0, WAHR als 1.
+VDB|Gibt die degressive Abschreibung für einen beliebigen Zeitraum zurück.
+VLOOKUP|Sucht einen Wert in der ersten Spalte eines Bereichs und gibt einen Wert derselben Zeile zurück.
+VSTACK|Stapelt Matrizen untereinander.
+WEBSERVICE|Gibt Daten eines Webdienstes zurück.
+WEEKDAY|Gibt den Wochentag eines Datums zurück.
+WEEKNUM|Gibt die Kalenderwoche eines Datums zurück.
+WEEKNUM_OOO|Gibt die Kalenderwoche eines Datums nach alter Konvention zurück.
+WEEKS|Gibt die Anzahl der Wochen zwischen zwei Daten zurück.
+WEEKSINYEAR|Gibt die Anzahl der Wochen im Jahr eines Datums zurück.
+WEIBULL|Gibt die Weibull-Verteilung zurück.
+WEIBULL.DIST|Gibt die Weibull-Verteilung zurück.
+WORKDAY|Gibt das Datum eine Anzahl Arbeitstage entfernt zurück.
+WORKDAY.INTL|Gibt das Datum eine Anzahl Arbeitstage entfernt mit eigenen Wochenenden zurück.
+WRAPCOLS|Bricht eine Zeile oder Spalte in Spalten um.
+WRAPROWS|Bricht eine Zeile oder Spalte in Zeilen um.
+XIRR|Gibt den internen Zinsfuß unregelmäßiger Zahlungen zurück.
+XLOOKUP|Sucht einen Wert in einem Bereich und gibt das passende Element eines anderen Bereichs zurück.
+XMATCH|Gibt die Position eines Wertes in einer Matrix zurück.
+XNPV|Gibt den Nettobarwert unregelmäßiger Zahlungen zurück.
+XOR|Gibt WAHR zurück, wenn eine ungerade Anzahl Argumente wahr ist.
+YEAR|Gibt das Jahr eines Datums zurück.
+YEARFRAC|Gibt den Bruchteil eines Jahres zwischen zwei Daten zurück.
+YEARS|Gibt die Anzahl der Jahre zwischen zwei Daten zurück.
+YIELD|Gibt die Rendite eines periodisch verzinsten Wertpapiers zurück.
+YIELDDISC|Gibt die Jahresrendite eines unverzinslichen Wertpapiers zurück.
+YIELDMAT|Gibt die Jahresrendite eines bei Fälligkeit verzinsten Wertpapiers zurück.
+Z.TEST|Gibt die einseitige Wahrscheinlichkeit eines Gauß-Tests zurück.
+ZTEST|Gibt die einseitige Wahrscheinlichkeit eines Gauß-Tests zurück.

@@ -56,8 +56,7 @@ internal sealed class TableSizeHandles
 
     private void Add(bool column, TableEdgeLine line, Rect area)
     {
-        var name = string.Format(CultureInfo.CurrentCulture,
-            _texts[column ? "table.edge.columnWidth" : "table.edge.rowHeight"], line.Index + 1);
+        var name = _texts.Format(column ? "table.edge.columnWidth" : "table.edge.rowHeight", line.Index + 1);
         var handle = new Thumb
         {
             Width = area.Width,

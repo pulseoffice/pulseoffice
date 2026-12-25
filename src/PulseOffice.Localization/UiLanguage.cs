@@ -2,59 +2,43 @@ using System.Globalization;
 
 namespace PulseOffice.Localization;
 
-public enum UiLanguage
+public readonly record struct UiLanguage
 {
-    System,
-    Italian,
-    English,
-    German,
-    Spanish,
-    French,
-}
+    private const string SystemTag = "system";
 
-public static class UiLanguages
-{
-    public static IReadOnlyList<UiLanguage> Translated { get; } =
-[
-    UiLanguage.Italian, UiLanguage.English, UiLanguage.German,
-        UiLanguage.Spanish, UiLanguage.French,
-    ];
+    private readonly string? _tag;
 
-    public static string ToCode(this UiLanguage language) => language switch
+    private UiLanguage(string? tag) => _tag = tag;
+
+    public static UiLanguage System => default;
+
+    public static UiLanguage English => new("en");
+
+    public static UiLanguage Italian => new("it");
+
+    public static UiLanguage German => new("de");
+
+    public static UiLanguage Spanish => new("es");
+
+    public static UiLanguage French => new("fr");
+
+    public string Tag => _tag ?? SystemTag;
+
+    public bool IsSystem => _tag is null;
+
+    public static UiLanguage Of(string tag)
     {
-        UiLanguage.Italian => "it",
-        UiLanguage.German => "de",
-        UiLanguage.Spanish => "es",
-        UiLanguage.French => "fr",
-        _ => "en",
-    };
-
-    public static string NativeName(this UiLanguage language) => language switch
-    {
-        UiLanguage.Italian => "Italiano",
-        UiLanguage.English => "English",
-        UiLanguage.German => "Deutsch",
-        UiLanguage.Spanish => "Español",
-        UiLanguage.French => "Français",
-        _ => "System",
-    };
-
-    public static UiLanguage FromCulture(CultureInfo culture)
-    {
-        ArgumentNullException.ThrowIfNull(culture);
-
-        return culture.TwoLetterISOLanguageName switch
-        {
-            "it" => UiLanguage.Italian,
-            "de" => UiLanguage.German,
-            "es" => UiLanguage.Spanish,
-            "fr" => UiLanguage.French,
-            _ => UiLanguage.English,
-        };
+        ArgumentException.ThrowIfNullOrWhiteSpace(tag);
+        return string.Equals(tag, SystemTag, StringComparison.OrdinalIgnoreCase) ? default : new UiLanguage(tag);
     }
 
-    public static UiLanguage Resolve(this UiLanguage language) =>
-    language == UiLanguage.System
-        ? FromCulture(CultureInfo.CurrentUICulture)
-        : language;
+    public static UiLanguage Of(CultureInfo culture)
+    {
+        ArgumentNullException.ThrowIfNull(culture);
+        return culture.Name.Length == 0 ? English : Of(culture.Name);
+    }
+
+    public static explicit operator UiLanguage(string tag) => Of(tag);
+
+    public override string ToString() => Tag;
 }

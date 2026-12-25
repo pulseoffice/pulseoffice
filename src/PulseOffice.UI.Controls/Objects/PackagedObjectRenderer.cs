@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -50,7 +51,7 @@ public sealed class PackagedObjectRenderer : IPackagedObjectRenderer
     }
 
     private static FormattedText Label(string name, Rect bounds, IBrush ink) => new(
-        name, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, LabelSize, ink)
+        name, System.Globalization.CultureInfo.CurrentCulture, ReadingDirection.Of(name), Typeface.Default, LabelSize, ink)
     {
         MaxTextWidth = Math.Max(10, bounds.Width - 2 * LabelGap),
         MaxLineCount = bounds.Height < TwoLineHeight ? 1 : 2,

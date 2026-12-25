@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using PulseOffice.Presentations;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Presentations.UI;
 
@@ -88,6 +89,7 @@ public sealed class PresentationWindow : Window, IShowSteering
 
     public PresentationWindow(Presentation deck, IAnimationScheduler scheduler, ISlideRenderer renderer, PresentationOptions options)
     {
+        this.KeepsLeftToRight();
         _deck = deck;
         _renderer = renderer;
         _loop = options.Loop;

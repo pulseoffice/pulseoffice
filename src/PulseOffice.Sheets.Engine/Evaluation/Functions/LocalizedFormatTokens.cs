@@ -10,27 +10,29 @@ public interface ILocalizedFormatTokens
 
 public sealed class LocalizedFormatTokens(ISpreadsheetLocale locale, ILocalFormatSeparators separators) : ILocalizedFormatTokens
 {
-    private static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<char, char>> DateLettersByLanguage =
-        new Dictionary<string, IReadOnlyDictionary<char, char>>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["it"] = new Dictionary<char, char> { ['a'] = 'y', ['g'] = 'd' },
-            ["fr"] = new Dictionary<char, char> { ['a'] = 'y', ['j'] = 'd' },
-            ["es"] = new Dictionary<char, char> { ['a'] = 'y' },
-            ["de"] = new Dictionary<char, char> { ['j'] = 'y', ['t'] = 'd' },
-        };
-
     private const string CanonicalDateLetters = "dmyhs";
+    private const string CanonicalGeneral = "General";
 
-    private static readonly string[] Keywords = ["AM/PM", "A/P", "General", "Standard"];
+    private static readonly string[] Keywords = ["AM/PM", "A/P"];
 
     public string ToCanonical(string format)
     {
         ArgumentNullException.ThrowIfNull(format);
         format = separators.Canonical(format);
-        if (!DateLettersByLanguage.TryGetValue(locale.Culture.TwoLetterISOLanguageName, out var letters)) return format;
+        var words = SpreadsheetVocabulary.Shared.For(locale.Culture.Name);
+        var letters = LocalLetters(words.DateLetters);
+        if (letters.Count == 0 && words.General == CanonicalGeneral) return format;
 
         var sections = Split(format);
-        return string.Join(';', sections.Select(section => Translate(section, letters)));
+        return string.Join(';', sections.Select(section => Translate(section, letters, words)));
+    }
+
+    private static Dictionary<char, char> LocalLetters(DateLetters local)
+    {
+        var letters = new Dictionary<char, char>();
+        foreach (var (written, canonical) in new[] { (local.Year, 'y'), (local.Day, 'd'), (local.Month, 'm'), (local.Hour, 'h'), (local.Minute, 'm'), (local.Second, 's') })
+            if (written != canonical) letters.TryAdd(written, canonical);
+        return letters;
     }
 
     private static List<string> Split(string format)
@@ -62,10 +64,11 @@ public sealed class LocalizedFormatTokens(ISpreadsheetLocale locale, ILocalForma
         return sections;
     }
 
-    private static string Translate(string section, IReadOnlyDictionary<char, char> letters)
+    private static string Translate(string section, Dictionary<char, char> letters, SpreadsheetWords words)
     {
-        if (!Literals(section).Any(character => letters.ContainsKey(char.ToLowerInvariant(character)))) return section;
-        if (Literals(section).Any(character => character is 'y' or 'Y')) return section;
+        var written = Literals(section, words).ToList();
+        var isLocal = written.Any(character => letters.ContainsKey(char.ToLowerInvariant(character)))
+            && !(letters.ContainsValue('y') && written.Any(character => character is 'y' or 'Y'));
 
         var result = new StringBuilder(section.Length);
         var index = 0;
@@ -91,6 +94,11 @@ public sealed class LocalizedFormatTokens(ISpreadsheetLocale locale, ILocalForma
                 result.Append(section, index, 2);
                 index += 2;
             }
+            else if (words.GeneralLengthAt(section, index) is > 0 and var general)
+            {
+                result.Append(CanonicalGeneral);
+                index += general;
+            }
             else if (KeywordAt(section, index) is { } keyword)
             {
                 result.Append(keyword);
@@ -99,7 +107,7 @@ public sealed class LocalizedFormatTokens(ISpreadsheetLocale locale, ILocalForma
             else
             {
                 var lower = char.ToLowerInvariant(character);
-                result.Append(letters.TryGetValue(lower, out var canonical) ? canonical : CanonicalDateLetters.Contains(lower) ? lower : character);
+                result.Append(!isLocal ? character : letters.TryGetValue(lower, out var canonical) ? canonical : CanonicalDateLetters.Contains(lower) ? lower : character);
                 index++;
             }
         }
@@ -112,7 +120,7 @@ public sealed class LocalizedFormatTokens(ISpreadsheetLocale locale, ILocalForma
             ? section.Substring(index, found.Length)
             : null;
 
-    private static IEnumerable<char> Literals(string section)
+    private static IEnumerable<char> Literals(string section, SpreadsheetWords words)
     {
         var quoted = false;
         var bracketed = false;
@@ -125,6 +133,7 @@ public sealed class LocalizedFormatTokens(ISpreadsheetLocale locale, ILocalForma
             if (character == ']') { bracketed = false; continue; }
             if (bracketed) continue;
             if (character == '\\') { index++; continue; }
+            if (words.GeneralLengthAt(section, index) is > 0 and var general) { index += general - 1; continue; }
             if (KeywordAt(section, index) is { } keyword) { index += keyword.Length - 1; continue; }
             yield return character;
         }

@@ -51,8 +51,8 @@ public sealed class ShapeFieldLanguageTests
     }, CancellationToken.None);
 
     [Theory]
-    [InlineData(UiLanguage.English, "it-IT", "en-US")]
-    [InlineData(UiLanguage.Italian, "en-US", "it-IT")]
+    [InlineData("en", "it-IT", "en-US")]
+    [InlineData("it", "en-US", "it-IT")]
     public void TheInterfaceCultureFollowsTheInterfaceNotTheSystem(UiLanguage language, string system, string expected) =>
         Assert.Equal(expected, new InterfaceCulture(new TextCatalog(language), () => CultureInfo.GetCultureInfo(system)).Culture.Name);
 }

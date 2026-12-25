@@ -1,0 +1,538 @@
+ABS|Geeft als resultaat de absolute waarde van een getal.
+ACCRINT|Geeft als resultaat de opgelopen rente van een waardepapier dat periodiek rente uitkeert.
+ACCRINTM|Geeft als resultaat de opgelopen rente van een waardepapier dat rente uitkeert op de vervaldatum.
+ACOS|Geeft als resultaat de boogcosinus van een getal, in radialen.
+ACOSH|Geeft als resultaat de inverse cosinus hyperbolicus van een getal.
+ACOT|Geeft als resultaat de boogcotangens van een getal, in radialen.
+ACOTH|Geeft als resultaat de inverse cotangens hyperbolicus van een getal.
+ADDRESS|Geeft als resultaat een celverwijzing als tekst op basis van rij- en kolomnummers.
+AGGREGATE|Past een statistische functie toe op een bereik, waarbij verborgen rijen en fouten kunnen worden genegeerd.
+AMORDEGRC|Geeft als resultaat de afschrijving van activa voor elke periode, met een afschrijvingscoëfficiënt.
+AMORLINC|Geeft als resultaat de lineaire afschrijving van activa voor elke periode.
+AND|Geeft als resultaat WAAR als alle argumenten waar zijn.
+ARABIC|Converteert een Romeins cijfer naar een getal.
+AREAS|Geeft als resultaat het aantal gebieden in een verwijzing.
+ARRAYTOTEXT|Geeft als resultaat de waarden van een matrix als tekst.
+ASC|Converteert tekens met volledige breedte naar tekens met halve breedte.
+ASIN|Geeft als resultaat de boogsinus van een getal, in radialen.
+ASINH|Geeft als resultaat de inverse sinus hyperbolicus van een getal.
+ATAN|Geeft als resultaat de boogtangens van een getal, in radialen.
+ATAN2|Geeft als resultaat de boogtangens van x- en y-coördinaten, in radialen.
+ATANH|Geeft als resultaat de inverse tangens hyperbolicus van een getal.
+AVEDEV|Geeft als resultaat het gemiddelde van de absolute afwijkingen van het gemiddelde.
+AVERAGE|Geeft als resultaat het rekenkundig gemiddelde van de argumenten.
+AVERAGEA|Geeft als resultaat het gemiddelde van waarden, waarbij tekst als 0 en WAAR als 1 telt.
+AVERAGEIF|Geeft als resultaat het gemiddelde van de cellen die aan een voorwaarde voldoen.
+AVERAGEIFS|Geeft als resultaat het gemiddelde van de cellen die aan meerdere criteria voldoen.
+B|Geeft als resultaat de kans van een binomiaal experiment.
+BAHTTEXT|Converteert een getal naar Thaise tekst met de valuta baht.
+BASE|Converteert een getal naar tekst met een ander grondtal.
+BESSELI|Geeft als resultaat de gewijzigde Bessel-functie In(x).
+BESSELJ|Geeft als resultaat de Bessel-functie Jn(x).
+BESSELK|Geeft als resultaat de gewijzigde Bessel-functie Kn(x).
+BESSELY|Geeft als resultaat de Bessel-functie Yn(x).
+BETA.DIST|Geeft als resultaat de bètaverdeling.
+BETA.INV|Geeft als resultaat de inverse van de cumulatieve bètaverdeling.
+BETADIST|Geeft als resultaat de cumulatieve bètaverdeling.
+BETAINV|Geeft als resultaat de inverse van de cumulatieve bètaverdeling.
+BIN2DEC|Converteert een binair getal naar een decimaal getal.
+BIN2HEX|Converteert een binair getal naar een hexadecimaal getal.
+BIN2OCT|Converteert een binair getal naar een octaal getal.
+BINOM.DIST|Geeft als resultaat de kans volgens de binomiale verdeling.
+BINOM.INV|Geeft als resultaat de kleinste waarde waarvoor de cumulatieve binomiale verdeling een criterium bereikt.
+BINOMDIST|Geeft als resultaat de kans volgens de binomiale verdeling.
+BITAND|Geeft als resultaat de bitsgewijze EN van twee getallen.
+BITLSHIFT|Verschuift een getal een aantal bits naar links.
+BITOR|Geeft als resultaat de bitsgewijze OF van twee getallen.
+BITRSHIFT|Verschuift een getal een aantal bits naar rechts.
+BITXOR|Geeft als resultaat de bitsgewijze exclusieve OF van twee getallen.
+BYCOL|Past een LAMBDA toe op elke kolom en geeft een matrix met de resultaten.
+BYROW|Past een LAMBDA toe op elke rij en geeft een matrix met de resultaten.
+CEILING|Rondt een getal naar boven af op het dichtstbijzijnde significante veelvoud.
+CEILING.MATH|Rondt een getal naar boven af op het dichtstbijzijnde gehele getal of veelvoud.
+CEILING.PRECISE|Rondt een getal naar boven af op het dichtstbijzijnde veelvoud, ongeacht het teken.
+CEILING.XCL|Rondt een getal van nul af op het dichtstbijzijnde veelvoud, zoals in Excel.
+CELL|Geeft als resultaat informatie over de opmaak, locatie of inhoud van een cel.
+CHAR|Geeft als resultaat het teken bij een codenummer.
+CHIDIST|Geeft als resultaat de rechtszijdige kans van de chi-kwadraatverdeling.
+CHIINV|Geeft als resultaat de inverse van de rechtszijdige kans van de chi-kwadraatverdeling.
+CHISQ.DIST|Geeft als resultaat de chi-kwadraatverdeling.
+CHISQ.DIST.RT|Geeft als resultaat de rechtszijdige kans van de chi-kwadraatverdeling.
+CHISQ.INV|Geeft als resultaat de inverse van de linkszijdige kans van de chi-kwadraatverdeling.
+CHISQ.INV.RT|Geeft als resultaat de inverse van de rechtszijdige kans van de chi-kwadraatverdeling.
+CHISQ.TEST|Geeft als resultaat de onafhankelijkheidstoets op basis van de chi-kwadraatverdeling.
+CHISQDIST|Geeft als resultaat de chi-kwadraatverdeling.
+CHISQINV|Geeft als resultaat de inverse van de chi-kwadraatverdeling.
+CHITEST|Geeft als resultaat de onafhankelijkheidstoets op basis van de chi-kwadraatverdeling.
+CHOOSE|Geeft als resultaat een waarde uit een lijst op basis van de index.
+CHOOSECOLS|Geeft als resultaat de gekozen kolommen van een matrix.
+CHOOSEROWS|Geeft als resultaat de gekozen rijen van een matrix.
+CLEAN|Verwijdert niet-afdrukbare tekens uit tekst.
+CODE|Geeft als resultaat het codenummer van het eerste teken van een tekst.
+COLOR|Geeft als resultaat een numerieke kleurwaarde op basis van rood, groen, blauw en alfa.
+COLUMN|Geeft als resultaat het kolomnummer van een verwijzing.
+COLUMNS|Geeft als resultaat het aantal kolommen in een verwijzing of matrix.
+COMBIN|Geeft als resultaat het aantal combinaties zonder herhaling.
+COMBINA|Geeft als resultaat het aantal combinaties met herhaling.
+COMPLEX|Vormt een complex getal uit een reëel en een imaginair deel.
+CONCAT|Voegt meerdere teksten samen tot één tekst.
+CONCATENATE|Voegt meerdere teksten samen tot één tekst.
+CONFIDENCE|Geeft als resultaat het betrouwbaarheidsinterval van een populatiegemiddelde (normale verdeling).
+CONFIDENCE.NORM|Geeft als resultaat het betrouwbaarheidsinterval van een populatiegemiddelde (normale verdeling).
+CONFIDENCE.T|Geeft als resultaat het betrouwbaarheidsinterval van een populatiegemiddelde (Student t-verdeling).
+CONVERT|Converteert een waarde van de ene maateenheid naar de andere.
+CONVERT_OOO|Converteert een waarde tussen Europese valuta’s met behulp van een tabel.
+CORREL|Geeft als resultaat de correlatiecoëfficiënt van twee gegevenssets.
+COS|Geeft als resultaat de cosinus van een hoek in radialen.
+COSH|Geeft als resultaat de cosinus hyperbolicus van een getal.
+COT|Geeft als resultaat de cotangens van een hoek in radialen.
+COTH|Geeft als resultaat de cotangens hyperbolicus van een getal.
+COUNT|Telt de cellen die getallen bevatten.
+COUNTA|Telt de cellen die niet leeg zijn.
+COUNTBLANK|Telt de lege cellen in een bereik.
+COUNTIF|Telt de cellen die aan een voorwaarde voldoen.
+COUNTIFS|Telt de cellen die aan meerdere voorwaarden voldoen.
+COUPDAYBS|Geeft als resultaat het aantal dagen van het begin van de couponperiode tot de stortingsdatum.
+COUPDAYS|Geeft als resultaat het aantal dagen in de couponperiode waarin de stortingsdatum valt.
+COUPDAYSNC|Geeft als resultaat het aantal dagen van de stortingsdatum tot de volgende coupondatum.
+COUPNCD|Geeft als resultaat de eerstvolgende coupondatum na de stortingsdatum.
+COUPNUM|Geeft als resultaat het aantal coupons tussen de stortingsdatum en de vervaldatum.
+COUPPCD|Geeft als resultaat de laatste coupondatum vóór de stortingsdatum.
+COVAR|Geeft als resultaat de covariantie van een populatie.
+COVARIANCE.P|Geeft als resultaat de covariantie van een populatie.
+COVARIANCE.S|Geeft als resultaat de covariantie van een steekproef.
+CRITBINOM|Geeft als resultaat de kleinste waarde waarvoor de cumulatieve binomiale verdeling een criterium bereikt.
+CSC|Geeft als resultaat de cosecans van een hoek in radialen.
+CSCH|Geeft als resultaat de cosecans hyperbolicus van een getal.
+CUMIPMT|Geeft als resultaat de cumulatieve rente die tussen twee perioden is betaald.
+CUMPRINC|Geeft als resultaat de cumulatieve aflossing die tussen twee perioden is betaald.
+CURRENT|Geeft als resultaat de huidige waarde van de formule die wordt berekend.
+DATE|Geeft als resultaat de datum voor een jaar, maand en dag.
+DATEDIF|Geeft als resultaat het verschil tussen twee datums in dagen, maanden of jaren.
+DATEVALUE|Converteert een datum die als tekst is geschreven, naar een serieel getal.
+DAVERAGE|Geeft als resultaat het gemiddelde van de databasevermeldingen die aan criteria voldoen.
+DAY|Geeft als resultaat de dag van de maand van een datum.
+DAYS|Geeft als resultaat het aantal dagen tussen twee datums.
+DAYS360|Geeft als resultaat het aantal dagen tussen twee datums op basis van een jaar van 360 dagen.
+DAYSINMONTH|Geeft als resultaat het aantal dagen in de maand van een datum.
+DAYSINYEAR|Geeft als resultaat het aantal dagen in het jaar van een datum.
+DB|Geeft als resultaat de afschrijving volgens de fixed-declining-balancemethode.
+DCOUNT|Telt de databasecellen met getallen die aan criteria voldoen.
+DCOUNTA|Telt de niet-lege databasecellen die aan criteria voldoen.
+DDB|Geeft als resultaat de afschrijving volgens de double-declining-balancemethode.
+DDE|Geeft als resultaat het resultaat van een DDE-koppeling (dynamische gegevensuitwisseling).
+DEC2BIN|Converteert een decimaal getal naar een binair getal.
+DEC2HEX|Converteert een decimaal getal naar een hexadecimaal getal.
+DEC2OCT|Converteert een decimaal getal naar een octaal getal.
+DECIMAL|Converteert tekst met een bepaald grondtal naar een decimaal getal.
+DEGREES|Converteert radialen naar graden.
+DELTA|Controleert of twee getallen gelijk zijn.
+DEVSQ|Geeft als resultaat de som van de gekwadrateerde afwijkingen van het gemiddelde.
+DGET|Geeft als resultaat de enige databasevermelding die aan criteria voldoet.
+DISC|Geeft als resultaat het discontopercentage van een waardepapier.
+DMAX|Geeft als resultaat de grootste databasevermelding die aan criteria voldoet.
+DMIN|Geeft als resultaat de kleinste databasevermelding die aan criteria voldoet.
+DOLLAR|Converteert een getal naar tekst in valutanotatie.
+DOLLARDE|Converteert een prijs als breuk naar een decimale prijs.
+DOLLARFR|Converteert een decimale prijs naar een prijs als breuk.
+DPRODUCT|Vermenigvuldigt de databasevermeldingen die aan criteria voldoen.
+DROP|Verwijdert rijen of kolommen aan het begin of einde van een matrix.
+DSTDEV|Schat de standaarddeviatie van de databasevermeldingen die aan criteria voldoen.
+DSTDEVP|Geeft als resultaat de populatiestandaarddeviatie van de databasevermeldingen die aan criteria voldoen.
+DSUM|Telt de databasevermeldingen op die aan criteria voldoen.
+DURATION|Geeft als resultaat de Macaulay-duur van een waardepapier.
+DVAR|Schat de variantie van de databasevermeldingen die aan criteria voldoen.
+DVARP|Geeft als resultaat de populatievariantie van de databasevermeldingen die aan criteria voldoen.
+EASTERSUNDAY|Geeft als resultaat de datum van eerste paasdag in een jaar.
+EDATE|Geeft als resultaat de datum die een aantal maanden vóór of na een datum ligt.
+EFFECT|Geeft als resultaat de effectieve jaarlijkse rente.
+ENCODEURL|Codeert tekst voor gebruik in een URL.
+EOMONTH|Geeft als resultaat de laatste dag van de maand die een aantal maanden verder of eerder ligt.
+ERF|Geeft als resultaat de foutfunctie.
+ERF.PRECISE|Geeft als resultaat de foutfunctie.
+ERFC|Geeft als resultaat de complementaire foutfunctie.
+ERFC.PRECISE|Geeft als resultaat de complementaire foutfunctie.
+ERROR.TYPE|Geeft als resultaat een getal voor het type van een foutwaarde.
+ERRORTYPE|Geeft als resultaat een getal voor het type van een foutwaarde.
+EUROCONVERT|Converteert tussen valuta’s van eurolanden.
+EVEN|Rondt een getal naar boven af op het dichtstbijzijnde even gehele getal.
+EXACT|Controleert of twee teksten precies gelijk zijn.
+EXP|Geeft als resultaat e verheven tot een macht.
+EXPAND|Breidt een matrix uit tot het opgegeven aantal rijen en kolommen.
+EXPON.DIST|Geeft als resultaat de exponentiële verdeling.
+EXPONDIST|Geeft als resultaat de exponentiële verdeling.
+F.DIST|Geeft als resultaat de F-verdeling.
+F.DIST.RT|Geeft als resultaat de rechtszijdige F-verdeling.
+F.INV|Geeft als resultaat de inverse van de F-verdeling.
+F.INV.RT|Geeft als resultaat de inverse van de rechtszijdige F-verdeling.
+F.TEST|Geeft als resultaat het resultaat van een F-toets.
+FACT|Geeft als resultaat de faculteit van een getal.
+FACTDOUBLE|Geeft als resultaat de dubbele faculteit van een getal.
+FALSE|Geeft als resultaat de logische waarde ONWAAR.
+FDIST|Geeft als resultaat de rechtszijdige F-verdeling.
+FILTER|Geeft als resultaat de rijen van een matrix die aan een voorwaarde voldoen.
+FILTERXML|Geeft als resultaat waarden uit XML-tekst die met een XPath-expressie zijn geselecteerd.
+FIND|Geeft als resultaat de positie van tekst binnen tekst, met onderscheid tussen hoofdletters en kleine letters.
+FINDB|Geeft als resultaat de positie van tekst binnen tekst, geteld in bytes.
+FINV|Geeft als resultaat de inverse van de rechtszijdige F-verdeling.
+FISHER|Geeft als resultaat de Fisher-transformatie.
+FISHERINV|Geeft als resultaat de inverse van de Fisher-transformatie.
+FIXED|Maakt een getal op als tekst met een vast aantal decimalen.
+FLOOR|Rondt een getal naar beneden af op het dichtstbijzijnde significante veelvoud.
+FLOOR.MATH|Rondt een getal naar beneden af op het dichtstbijzijnde gehele getal of veelvoud.
+FLOOR.PRECISE|Rondt een getal naar beneden af op het dichtstbijzijnde veelvoud, ongeacht het teken.
+FLOOR.XCL|Rondt een getal naar nul toe af op het dichtstbijzijnde veelvoud, zoals in Excel.
+FORECAST|Voorspelt een waarde met lineaire regressie.
+FORECAST.ETS.ADD|Voorspelt een waarde met additieve exponentiële afvlakking.
+FORECAST.ETS.MULT|Voorspelt een waarde met multiplicatieve exponentiële afvlakking.
+FORECAST.ETS.PI.ADD|Geeft als resultaat het voorspellingsinterval van een voorspelling met additieve exponentiële afvlakking.
+FORECAST.ETS.PI.MULT|Geeft als resultaat het voorspellingsinterval van een voorspelling met multiplicatieve exponentiële afvlakking.
+FORECAST.ETS.SEASONALITY|Geeft als resultaat de lengte van het seizoenspatroon dat in een tijdreeks is gevonden.
+FORECAST.ETS.STAT.ADD|Geeft als resultaat een statistiek van een voorspelling met additieve exponentiële afvlakking.
+FORECAST.ETS.STAT.MULT|Geeft als resultaat een statistiek van een voorspelling met multiplicatieve exponentiële afvlakking.
+FORECAST.LINEAR|Voorspelt een waarde met lineaire regressie.
+FORMULA|Geeft als resultaat de formule van een cel als tekst.
+FOURIER|Geeft als resultaat de discrete fouriertransformatie van een matrix.
+FREQUENCY|Geeft als resultaat hoeveel waarden er binnen elk interval vallen.
+FTEST|Geeft als resultaat het resultaat van een F-toets.
+FV|Geeft als resultaat de toekomstige waarde van een investering.
+FVSCHEDULE|Geeft als resultaat de toekomstige waarde van een hoofdsom na een reeks rentepercentages.
+GAMMA|Geeft als resultaat de waarde van de gammafunctie.
+GAMMA.DIST|Geeft als resultaat de gammaverdeling.
+GAMMA.INV|Geeft als resultaat de inverse van de cumulatieve gammaverdeling.
+GAMMADIST|Geeft als resultaat de gammaverdeling.
+GAMMAINV|Geeft als resultaat de inverse van de cumulatieve gammaverdeling.
+GAMMALN|Geeft als resultaat de natuurlijke logaritme van de gammafunctie.
+GAMMALN.PRECISE|Geeft als resultaat de natuurlijke logaritme van de gammafunctie.
+GAUSS|Geeft als resultaat 0,5 minder dan de cumulatieve standaardnormale verdeling.
+GCD|Geeft als resultaat de grootste gemene deler.
+GEOMEAN|Geeft als resultaat het meetkundig gemiddelde.
+GESTEP|Controleert of een getal groter dan of gelijk aan een drempelwaarde is.
+GETPIVOTDATA|Geeft als resultaat gegevens die in een draaitabel zijn opgeslagen.
+GOALSEEK|Geeft als resultaat de invoerwaarde waarmee een formule een doelwaarde bereikt.
+GROWTH|Geeft als resultaat waarden volgens een exponentiële trend.
+HARMEAN|Geeft als resultaat het harmonisch gemiddelde.
+HEX2BIN|Converteert een hexadecimaal getal naar een binair getal.
+HEX2DEC|Converteert een hexadecimaal getal naar een decimaal getal.
+HEX2OCT|Converteert een hexadecimaal getal naar een octaal getal.
+HLOOKUP|Zoekt een waarde in de eerste rij en geeft een waarde uit een andere rij.
+HOUR|Geeft als resultaat het uur van een tijdwaarde.
+HSTACK|Plaatst matrices naast elkaar.
+HYPERLINK|Maakt een koppeling die een document of adres opent.
+HYPGEOM.DIST|Geeft als resultaat de hypergeometrische verdeling.
+HYPGEOMDIST|Geeft als resultaat de hypergeometrische verdeling.
+IF|Geeft als resultaat de ene waarde als een voorwaarde waar is en een andere als deze onwaar is.
+IFERROR|Geeft als resultaat de waarde, of een alternatief als de waarde een fout is.
+IFNA|Geeft als resultaat een gekozen waarde als de expressie #N/B is.
+IFS|Geeft als resultaat de waarde van de eerste voorwaarde die waar is.
+IMABS|Geeft als resultaat de absolute waarde van een complex getal.
+IMAGINARY|Geeft als resultaat het imaginaire deel van een complex getal.
+IMARGUMENT|Geeft als resultaat het argument van een complex getal, in radialen.
+IMCONJUGATE|Geeft als resultaat de complex geconjugeerde.
+IMCOS|Geeft als resultaat de cosinus van een complex getal.
+IMCOSH|Geeft als resultaat de cosinus hyperbolicus van een complex getal.
+IMCOT|Geeft als resultaat de cotangens van een complex getal.
+IMCSC|Geeft als resultaat de cosecans van een complex getal.
+IMCSCH|Geeft als resultaat de cosecans hyperbolicus van een complex getal.
+IMDIV|Geeft als resultaat het quotiënt van twee complexe getallen.
+IMEXP|Geeft als resultaat de exponentiële waarde van een complex getal.
+IMLN|Geeft als resultaat de natuurlijke logaritme van een complex getal.
+IMLOG10|Geeft als resultaat de logaritme met grondtal 10 van een complex getal.
+IMLOG2|Geeft als resultaat de logaritme met grondtal 2 van een complex getal.
+IMPOWER|Verheft een complex getal tot een macht.
+IMPRODUCT|Geeft als resultaat het product van complexe getallen.
+IMREAL|Geeft als resultaat het reële deel van een complex getal.
+IMSEC|Geeft als resultaat de secans van een complex getal.
+IMSECH|Geeft als resultaat de secans hyperbolicus van een complex getal.
+IMSIN|Geeft als resultaat de sinus van een complex getal.
+IMSINH|Geeft als resultaat de sinus hyperbolicus van een complex getal.
+IMSQRT|Geeft als resultaat de vierkantswortel van een complex getal.
+IMSUB|Geeft als resultaat het verschil van twee complexe getallen.
+IMSUM|Geeft als resultaat de som van complexe getallen.
+IMTAN|Geeft als resultaat de tangens van een complex getal.
+INDEX|Geeft als resultaat de waarde in een rij en kolom van een bereik.
+INDIRECT|Geeft als resultaat de verwijzing die door een tekst wordt aangegeven.
+INFO|Geeft als resultaat informatie over de werkomgeving.
+INT|Rondt een getal naar beneden af op het dichtstbijzijnde gehele getal.
+INTERCEPT|Geeft als resultaat het snijpunt van de lineaire regressielijn.
+INTRATE|Geeft als resultaat de rentevoet van een volledig belegd waardepapier.
+IPMT|Geeft als resultaat de rentebetaling voor een periode.
+IRR|Geeft als resultaat de interne rentabiliteit van kasstromen.
+ISBLANK|Controleert of een cel leeg is.
+ISERR|Controleert of een waarde een andere fout dan #N/B is.
+ISERROR|Controleert of een waarde een fout is.
+ISEVEN|Controleert of een getal even is.
+ISFORMULA|Controleert of een cel een formule bevat.
+ISLEAPYEAR|Controleert of het jaar van een datum een schrikkeljaar is.
+ISLOGICAL|Controleert of een waarde een logische waarde is.
+ISNA|Controleert of een waarde #N/B is.
+ISNONTEXT|Controleert of een waarde geen tekst is.
+ISNUMBER|Controleert of een waarde een getal is.
+ISO.CEILING|Rondt een getal naar boven af op het dichtstbijzijnde veelvoud, ongeacht het teken.
+ISODD|Controleert of een getal oneven is.
+ISOMITTED|Controleert of een LAMBDA-argument is weggelaten.
+ISOWEEKNUM|Geeft als resultaat het ISO-weeknummer van een datum.
+ISPMT|Geeft als resultaat de rente die in een periode wordt betaald bij lineaire aflossing.
+ISREF|Controleert of een waarde een verwijzing is.
+ISTEXT|Controleert of een waarde tekst is.
+JIS|Converteert tekens met halve breedte naar tekens met volledige breedte.
+KURT|Geeft als resultaat de kurtosis van een gegevensset.
+LAMBDA|Maakt een herbruikbare functie van parameters en een formule.
+LARGE|Geeft als resultaat de op k-1 na grootste waarde.
+LCM|Geeft als resultaat het kleinste gemene veelvoud.
+LEFT|Geeft als resultaat de eerste tekens van een tekst.
+LEFTB|Geeft als resultaat de eerste tekens van een tekst, geteld in bytes.
+LEN|Geeft als resultaat het aantal tekens in een tekst.
+LENB|Geeft als resultaat de lengte van een tekst in bytes.
+LET|Geeft tussenresultaten een naam voor gebruik in een formule.
+LINEST|Geeft als resultaat de statistieken van een lineaire trend.
+LN|Geeft als resultaat de natuurlijke logaritme van een getal.
+LOG|Geeft als resultaat de logaritme van een getal met een bepaald grondtal.
+LOG10|Geeft als resultaat de logaritme met grondtal 10 van een getal.
+LOGEST|Geeft als resultaat de statistieken van een exponentiële trend.
+LOGINV|Geeft als resultaat de inverse van de lognormale verdeling.
+LOGNORM.DIST|Geeft als resultaat de lognormale verdeling.
+LOGNORM.INV|Geeft als resultaat de inverse van de lognormale verdeling.
+LOGNORMDIST|Geeft als resultaat de cumulatieve lognormale verdeling.
+LOOKUP|Zoekt een waarde in een vector of matrix.
+LOWER|Converteert een tekst naar kleine letters.
+MAKEARRAY|Maakt een matrix door op elke rij en kolom een LAMBDA toe te passen.
+MAP|Past een LAMBDA toe op elke waarde van matrices.
+MATCH|Geeft als resultaat de positie van een waarde in een bereik.
+MAX|Geeft als resultaat de grootste waarde van de argumenten.
+MAXA|Geeft als resultaat de grootste waarde, waarbij tekst als 0 en WAAR als 1 telt.
+MAXIFS|Geeft als resultaat de grootste waarde van de cellen die aan criteria voldoen.
+MDETERM|Geeft als resultaat de determinant van een matrix.
+MDURATION|Geeft als resultaat de aangepaste duur van een waardepapier.
+MEDIAN|Geeft als resultaat de mediaan van de argumenten.
+MID|Geeft als resultaat tekens uit het midden van een tekst.
+MIDB|Geeft als resultaat tekens uit het midden van een tekst, geteld in bytes.
+MIN|Geeft als resultaat de kleinste waarde van de argumenten.
+MINA|Geeft als resultaat de kleinste waarde, waarbij tekst als 0 en WAAR als 1 telt.
+MINIFS|Geeft als resultaat de kleinste waarde van de cellen die aan criteria voldoen.
+MINUTE|Geeft als resultaat de minuten van een tijdwaarde.
+MINVERSE|Geeft als resultaat de inverse van een matrix.
+MIRR|Geeft als resultaat de gewijzigde interne rentabiliteit.
+MMULT|Geeft als resultaat het product van twee matrices.
+MOD|Geeft als resultaat de rest van een deling.
+MODE|Geeft als resultaat de meest voorkomende waarde.
+MODE.MULT|Geeft als resultaat alle meest voorkomende waarden als verticale matrix.
+MODE.SNGL|Geeft als resultaat de meest voorkomende waarde.
+MONTH|Geeft als resultaat de maand van een datum.
+MONTHS|Geeft als resultaat het aantal maanden tussen twee datums.
+MROUND|Rondt een getal af op het dichtstbijzijnde veelvoud.
+MULTINOMIAL|Geeft als resultaat de multinomiale coëfficiënt van een set getallen.
+MULTIPLE.OPERATIONS|Berekent een formule opnieuw met andere waarden in de invoercellen.
+MULTIRANGE|Geeft als resultaat een verwijzing die uit meerdere bereiken bestaat.
+MUNIT|Geeft als resultaat de eenheidsmatrix van een bepaalde grootte.
+MVALUE|Geeft als resultaat de matrix van een lineaire regressie.
+N|Converteert een waarde naar een getal.
+NA|Geeft als resultaat de foutwaarde #N/B.
+NEG|Geeft als resultaat de tegengestelde waarde van een getal.
+NEGBINOM.DIST|Geeft als resultaat de negatief-binomiale verdeling.
+NEGBINOMDIST|Geeft als resultaat de negatief-binomiale verdeling.
+NETWORKDAYS|Geeft als resultaat het aantal werkdagen tussen twee datums.
+NETWORKDAYS.INTL|Geeft als resultaat het aantal werkdagen tussen twee datums met aangepaste weekenden.
+NOMINAL|Geeft als resultaat de nominale jaarlijkse rente.
+NORM.DIST|Geeft als resultaat de normale verdeling.
+NORM.INV|Geeft als resultaat de inverse van de normale verdeling.
+NORM.S.DIST|Geeft als resultaat de standaardnormale verdeling.
+NORM.S.INV|Geeft als resultaat de inverse van de standaardnormale verdeling.
+NORMDIST|Geeft als resultaat de normale verdeling.
+NORMINV|Geeft als resultaat de inverse van de normale verdeling.
+NORMSDIST|Geeft als resultaat de cumulatieve standaardnormale verdeling.
+NORMSINV|Geeft als resultaat de inverse van de standaardnormale verdeling.
+NOT|Keert een logische waarde om.
+NOW|Geeft als resultaat de huidige datum en tijd.
+NPER|Geeft als resultaat het aantal perioden van een investering.
+NPV|Geeft als resultaat de netto contante waarde van kasstromen bij een bepaalde rente.
+NUMBERVALUE|Converteert tekst naar een getal met de gekozen scheidingstekens.
+OCT2BIN|Converteert een octaal getal naar een binair getal.
+OCT2DEC|Converteert een octaal getal naar een decimaal getal.
+OCT2HEX|Converteert een octaal getal naar een hexadecimaal getal.
+ODD|Rondt een getal naar boven af op het dichtstbijzijnde oneven gehele getal.
+ODDFPRICE|Geeft als resultaat de prijs van een waardepapier met een afwijkende eerste periode.
+ODDFYIELD|Geeft als resultaat het rendement van een waardepapier met een afwijkende eerste periode.
+ODDLPRICE|Geeft als resultaat de prijs van een waardepapier met een afwijkende laatste periode.
+ODDLYIELD|Geeft als resultaat het rendement van een waardepapier met een afwijkende laatste periode.
+OFFSET|Geeft als resultaat een verwijzing die ten opzichte van een beginverwijzing is verschoven.
+OPT_BARRIER|Geeft als resultaat de prijs van een barrièreoptie.
+OPT_PROB_HIT|Geeft als resultaat de kans dat een actief een barrière raakt.
+OPT_PROB_INMONEY|Geeft als resultaat de kans dat een actief tussen twee barrières eindigt.
+OPT_TOUCH|Geeft als resultaat de prijs van een touch- of no-touchoptie.
+OR|Geeft als resultaat WAAR als een van de argumenten waar is.
+PDURATION|Geeft als resultaat het aantal perioden dat een investering nodig heeft om een waarde te bereiken.
+PEARSON|Geeft als resultaat de correlatiecoëfficiënt van Pearson.
+PERCENTILE|Geeft als resultaat het k-de percentiel van waarden.
+PERCENTILE.EXC|Geeft als resultaat het k-de percentiel, met k tussen 0 en 1 (exclusief).
+PERCENTILE.INC|Geeft als resultaat het k-de percentiel, met k tussen 0 en 1 (inclusief).
+PERCENTRANK|Geeft als resultaat de procentuele rang van een waarde in een gegevensset.
+PERCENTRANK.EXC|Geeft als resultaat de procentuele rang van een waarde, 0 en 1 uitgesloten.
+PERCENTRANK.INC|Geeft als resultaat de procentuele rang van een waarde, 0 en 1 inbegrepen.
+PERMUT|Geeft als resultaat het aantal permutaties zonder herhaling.
+PERMUTATIONA|Geeft als resultaat het aantal permutaties met herhaling.
+PHI|Geeft als resultaat de dichtheid van de standaardnormale verdeling.
+PI|Geeft als resultaat de waarde van pi.
+PMT|Geeft als resultaat de periodieke betaling van een lening.
+POISSON|Geeft als resultaat de Poisson-verdeling.
+POISSON.DIST|Geeft als resultaat de Poisson-verdeling.
+POWER|Verheft een getal tot een macht.
+PPMT|Geeft als resultaat de aflossing voor een periode.
+PRICE|Geeft als resultaat de prijs per 100 nominale waarde van een waardepapier dat periodiek rente uitkeert.
+PRICEDISC|Geeft als resultaat de prijs per 100 nominale waarde van een waardepapier met disconto.
+PRICEMAT|Geeft als resultaat de prijs per 100 nominale waarde van een waardepapier dat rente uitkeert op de vervaldatum.
+PROB|Geeft als resultaat de kans dat waarden tussen twee grenzen liggen.
+PRODUCT|Vermenigvuldigt de argumenten.
+PROPER|Zet de eerste letter van elk woord om in een hoofdletter.
+PV|Geeft als resultaat de huidige waarde van een investering.
+QUARTILE|Geeft als resultaat het kwartiel van een gegevensset.
+QUARTILE.EXC|Geeft als resultaat het kwartiel van een gegevensset, percentielwaarden 0 en 1 uitgesloten.
+QUARTILE.INC|Geeft als resultaat het kwartiel van een gegevensset, percentielwaarden 0 en 1 inbegrepen.
+QUOTIENT|Geeft als resultaat het gehele deel van een deling.
+RADIANS|Converteert graden naar radialen.
+RAND|Geeft als resultaat een willekeurig getal tussen 0 en 1.
+RAND.NV|Geeft als resultaat een willekeurig getal dat bij herberekening niet verandert.
+RANDARRAY|Geeft als resultaat een matrix met willekeurige getallen.
+RANDBETWEEN|Geeft als resultaat een willekeurig geheel getal tussen twee getallen.
+RANDBETWEEN.NV|Geeft als resultaat een willekeurig geheel getal tussen twee getallen dat bij herberekening niet verandert.
+RANK|Geeft als resultaat de rang van een getal in een lijst.
+RANK.AVG|Geeft als resultaat de rang van een getal, met het gemiddelde bij gelijke waarden.
+RANK.EQ|Geeft als resultaat de rang van een getal in een lijst.
+RATE|Geeft als resultaat het rentepercentage per periode van een annuïteit.
+RAWSUBTRACT|Trekt getallen af zonder het resultaat af te ronden.
+RECEIVED|Geeft als resultaat het bedrag dat op de vervaldatum wordt ontvangen voor een volledig belegd waardepapier.
+REDUCE|Brengt een matrix terug tot één waarde door een LAMBDA toe te passen.
+REGEX|Zoekt, extraheert of vervangt tekst met een reguliere expressie.
+REGEXEXTRACT|Extraheert tekst die overeenkomt met een reguliere expressie.
+REGEXREPLACE|Vervangt tekst die overeenkomt met een reguliere expressie.
+REGEXTEST|Controleert of tekst overeenkomt met een reguliere expressie.
+REPLACE|Vervangt een deel van een tekst door andere tekst.
+REPLACEB|Vervangt een deel van een tekst, geteld in bytes.
+REPT|Herhaalt tekst een aantal keren.
+RIGHT|Geeft als resultaat de laatste tekens van een tekst.
+RIGHTB|Geeft als resultaat de laatste tekens van een tekst, geteld in bytes.
+ROMAN|Converteert een getal naar een Romeins cijfer.
+ROT13|Codeert tekst door letters 13 plaatsen te verschuiven.
+ROUND|Rondt een getal af op een aantal cijfers.
+ROUNDDOWN|Rondt een getal naar nul toe af.
+ROUNDSIG|Rondt een getal af op significante cijfers.
+ROUNDUP|Rondt een getal van nul af.
+ROW|Geeft als resultaat het rijnummer van een verwijzing.
+ROWS|Geeft als resultaat het aantal rijen in een verwijzing of matrix.
+RRI|Geeft als resultaat het equivalente rentepercentage voor de groei van een investering.
+RSQ|Geeft als resultaat het kwadraat van de correlatiecoëfficiënt van Pearson.
+SCAN|Geeft als resultaat de tussenresultaten van het toepassen van een LAMBDA op een matrix.
+SEARCH|Geeft als resultaat de positie van tekst binnen tekst, zonder onderscheid tussen hoofdletters en kleine letters.
+SEARCHB|Geeft als resultaat de positie van tekst binnen tekst, geteld in bytes.
+SEC|Geeft als resultaat de secans van een hoek in radialen.
+SECH|Geeft als resultaat de secans hyperbolicus van een getal.
+SECOND|Geeft als resultaat de seconden van een tijdwaarde.
+SEQUENCE|Geeft als resultaat een matrix met opeenvolgende getallen.
+SERIESSUM|Geeft als resultaat de som van een machtreeks.
+SHEET|Geeft als resultaat het bladnummer van een verwijzing of naam.
+SHEETS|Geeft als resultaat het aantal bladen in een verwijzing.
+SIGN|Geeft als resultaat het teken van een getal.
+SIN|Geeft als resultaat de sinus van een hoek in radialen.
+SINH|Geeft als resultaat de sinus hyperbolicus van een getal.
+SKEW|Geeft als resultaat de scheefheid van een verdeling.
+SKEWP|Geeft als resultaat de populatiescheefheid van een verdeling.
+SLN|Geeft als resultaat de lineaire afschrijving voor één periode.
+SLOPE|Geeft als resultaat de richtingscoëfficiënt van de lineaire regressielijn.
+SMALL|Geeft als resultaat de op k-1 na kleinste waarde.
+SORT|Sorteert de inhoud van een matrix.
+SORTBY|Sorteert een matrix op de waarden van andere matrices.
+SQRT|Geeft als resultaat de vierkantswortel van een getal.
+SQRTPI|Geeft als resultaat de vierkantswortel van een getal maal pi.
+STANDARDIZE|Geeft als resultaat een genormaliseerde waarde.
+STDEV|Schat de standaarddeviatie van een steekproef.
+STDEV.P|Geeft als resultaat de standaarddeviatie van een populatie.
+STDEV.S|Schat de standaarddeviatie van een steekproef.
+STDEVA|Schat de standaarddeviatie, waarbij tekst als 0 en WAAR als 1 telt.
+STDEVP|Geeft als resultaat de standaarddeviatie van een populatie.
+STDEVPA|Geeft als resultaat de standaarddeviatie van een populatie, waarbij tekst als 0 en WAAR als 1 telt.
+STEYX|Geeft als resultaat de standaardfout van de voorspelde y in een regressie.
+STYLE|Past een celstijl toe op de formulecel.
+SUBSTITUTE|Vervangt exemplaren van een tekst door nieuwe tekst.
+SUBTOTAL|Geeft als resultaat een subtotaal dat andere subtotalen negeert.
+SUM|Telt de argumenten op.
+SUMIF|Telt de cellen op die aan een voorwaarde voldoen.
+SUMIFS|Telt de cellen op die aan meerdere voorwaarden voldoen.
+SUMPRODUCT|Geeft als resultaat de som van de producten van overeenkomende elementen.
+SUMSQ|Geeft als resultaat de som van de kwadraten van de argumenten.
+SUMX2MY2|Geeft als resultaat de som van de verschillen van de kwadraten van twee matrices.
+SUMX2PY2|Geeft als resultaat de som van de sommen van de kwadraten van twee matrices.
+SUMXMY2|Geeft als resultaat de som van de gekwadrateerde verschillen van twee matrices.
+SWITCH|Vergelijkt een waarde met een lijst en geeft het overeenkomende resultaat.
+SYD|Geeft als resultaat de afschrijving volgens de sum-of-the-years’-digitsmethode.
+T|Geeft als resultaat de tekst van een waarde, of een lege tekst.
+T.DIST|Geeft als resultaat de Student t-verdeling.
+T.DIST.2T|Geeft als resultaat de tweezijdige Student t-verdeling.
+T.DIST.RT|Geeft als resultaat de rechtszijdige Student t-verdeling.
+T.INV|Geeft als resultaat de linkszijdige inverse van de Student t-verdeling.
+T.INV.2T|Geeft als resultaat de tweezijdige inverse van de Student t-verdeling.
+T.TEST|Geeft als resultaat de kans volgens een Student t-toets.
+TAKE|Geeft als resultaat rijen of kolommen aan het begin of einde van een matrix.
+TAN|Geeft als resultaat de tangens van een hoek in radialen.
+TANH|Geeft als resultaat de tangens hyperbolicus van een getal.
+TBILLEQ|Geeft als resultaat het rendement van een schatkistpapier, equivalent aan dat van een obligatie.
+TBILLPRICE|Geeft als resultaat de prijs per 100 nominale waarde van een schatkistpapier.
+TBILLYIELD|Geeft als resultaat het rendement van een schatkistpapier.
+TDIST|Geeft als resultaat de Student t-verdeling.
+TEXT|Maakt een getal op als tekst met een notatiecode.
+TEXTAFTER|Geeft als resultaat de tekst na een scheidingsteken.
+TEXTBEFORE|Geeft als resultaat de tekst vóór een scheidingsteken.
+TEXTJOIN|Voegt teksten samen met een scheidingsteken.
+TEXTSPLIT|Splitst tekst op scheidingstekens in rijen en kolommen.
+TIME|Geeft als resultaat een tijd op basis van uren, minuten en seconden.
+TIMEVALUE|Converteert een tijd die als tekst is geschreven, naar een serieel getal.
+TINV|Geeft als resultaat de tweezijdige inverse van de Student t-verdeling.
+TOCOL|Geeft als resultaat een matrix als één kolom.
+TODAY|Geeft als resultaat de huidige datum.
+TOROW|Geeft als resultaat een matrix als één rij.
+TRANSPOSE|Verwisselt de rijen en kolommen van een matrix.
+TREND|Geeft als resultaat waarden volgens een lineaire trend.
+TRIM|Verwijdert overbodige spaties uit een tekst.
+TRIMMEAN|Geeft als resultaat het gemiddelde nadat een deel van de extreme waarden is uitgesloten.
+TRUE|Geeft als resultaat de logische waarde WAAR.
+TRUNC|Kapt een getal af tot een geheel getal of het opgegeven aantal decimalen.
+TTEST|Geeft als resultaat de kans volgens een Student t-toets.
+TYPE|Geeft als resultaat een getal voor het gegevenstype van een waarde.
+UNICHAR|Geeft als resultaat het Unicode-teken bij een codepunt.
+UNICODE|Geeft als resultaat het codepunt van het eerste teken.
+UNIQUE|Geeft als resultaat de unieke waarden van een matrix.
+UPPER|Converteert een tekst naar hoofdletters.
+VALUE|Converteert tekst naar een getal.
+VAR|Schat de variantie van een steekproef.
+VAR.P|Geeft als resultaat de variantie van een populatie.
+VAR.S|Schat de variantie van een steekproef.
+VARA|Schat de variantie, waarbij tekst als 0 en WAAR als 1 telt.
+VARP|Geeft als resultaat de variantie van een populatie.
+VARPA|Geeft als resultaat de variantie van een populatie, waarbij tekst als 0 en WAAR als 1 telt.
+VDB|Geeft als resultaat de afschrijving voor een willekeurige periode volgens een declining-balancemethode.
+VLOOKUP|Zoekt een waarde in de eerste kolom van een bereik en geeft een waarde uit dezelfde rij.
+VSTACK|Plaatst matrices onder elkaar.
+WEBSERVICE|Geeft als resultaat gegevens van een webservice.
+WEEKDAY|Geeft als resultaat de dag van de week van een datum.
+WEEKNUM|Geeft als resultaat het weeknummer van een datum.
+WEEKNUM_OOO|Geeft als resultaat het weeknummer van een datum volgens de oudere conventie.
+WEEKS|Geeft als resultaat het aantal weken tussen twee datums.
+WEEKSINYEAR|Geeft als resultaat het aantal weken in het jaar van een datum.
+WEIBULL|Geeft als resultaat de Weibull-verdeling.
+WEIBULL.DIST|Geeft als resultaat de Weibull-verdeling.
+WORKDAY|Geeft als resultaat de datum die een aantal werkdagen verder of eerder ligt.
+WORKDAY.INTL|Geeft als resultaat de datum die een aantal werkdagen verder of eerder ligt, met aangepaste weekenden.
+WRAPCOLS|Verdeelt een rij of kolom over kolommen.
+WRAPROWS|Verdeelt een rij of kolom over rijen.
+XIRR|Geeft als resultaat de interne rentabiliteit van onregelmatige kasstromen.
+XLOOKUP|Zoekt een waarde in een bereik en geeft het overeenkomende item uit een ander bereik.
+XMATCH|Geeft als resultaat de positie van een waarde in een matrix.
+XNPV|Geeft als resultaat de netto contante waarde van onregelmatige kasstromen.
+XOR|Geeft als resultaat WAAR als een oneven aantal argumenten waar is.
+YEAR|Geeft als resultaat het jaar van een datum.
+YEARFRAC|Geeft als resultaat het deel van een jaar tussen twee datums.
+YEARS|Geeft als resultaat het aantal jaren tussen twee datums.
+YIELD|Geeft als resultaat het rendement van een waardepapier dat periodiek rente uitkeert.
+YIELDDISC|Geeft als resultaat het jaarlijkse rendement van een waardepapier met disconto.
+YIELDMAT|Geeft als resultaat het jaarlijkse rendement van een waardepapier dat rente uitkeert op de vervaldatum.
+Z.TEST|Geeft als resultaat de eenzijdige kans van een z-toets.
+ZTEST|Geeft als resultaat de eenzijdige kans van een z-toets.

@@ -1,0 +1,538 @@
+ABS|Tagastab arvu absoluutväärtuse.
+ACCRINT|Tagastab perioodilise intressiga väärtpaberi kogunenud intressi.
+ACCRINTM|Tagastab lunastamisel intressi maksva väärtpaberi kogunenud intressi.
+ACOS|Tagastab arvu arkuskoosinuse radiaanides.
+ACOSH|Tagastab arvu hüperboolse arkuskoosinuse.
+ACOT|Tagastab arvu arkuskootangensi radiaanides.
+ACOTH|Tagastab arvu hüperboolse arkuskootangensi.
+ADDRESS|Tagastab rea- ja veerunumbri põhjal lahtriviite tekstina.
+AGGREGATE|Rakendab vahemikule koondfunktsiooni, eirates soovi korral peidetud ridu ja vigu.
+AMORDEGRC|Tagastab vara amortisatsiooni igal perioodil, kasutades amortisatsioonikordajat.
+AMORLINC|Tagastab vara lineaarse amortisatsiooni igal perioodil.
+AND|Tagastab TRUE, kui kõik argumendid on tõesed.
+ARABIC|Teisendab Rooma numbri arvuks.
+AREAS|Tagastab viites olevate alade arvu.
+ARRAYTOTEXT|Tagastab massiivi väärtused tekstina.
+ASC|Teisendab täislaiuses märgid poollaiuses märkideks.
+ASIN|Tagastab arvu arkussiinuse radiaanides.
+ASINH|Tagastab arvu hüperboolse arkussiinuse.
+ATAN|Tagastab arvu arkustangensi radiaanides.
+ATAN2|Tagastab x- ja y-koordinaadi arkustangensi radiaanides.
+ATANH|Tagastab arvu hüperboolse arkustangensi.
+AVEDEV|Tagastab keskmisest absoluuthälvete keskmise.
+AVERAGE|Tagastab argumentide aritmeetilise keskmise.
+AVERAGEA|Tagastab väärtuste keskmise, lugedes teksti väärtuseks 0 ja TRUE väärtuseks 1.
+AVERAGEIF|Tagastab tingimusele vastavate lahtrite keskmise.
+AVERAGEIFS|Tagastab mitmele kriteeriumile vastavate lahtrite keskmise.
+B|Tagastab binoomkatse tõenäosuse.
+BAHTTEXT|Teisendab arvu taikeelseks tekstiks koos bahti vääringuga.
+BASE|Teisendab arvu tekstiks teise alusega arvusüsteemis.
+BESSELI|Tagastab modifitseeritud Besseli funktsiooni In(x).
+BESSELJ|Tagastab Besseli funktsiooni Jn(x).
+BESSELK|Tagastab modifitseeritud Besseli funktsiooni Kn(x).
+BESSELY|Tagastab Besseli funktsiooni Yn(x).
+BETA.DIST|Tagastab beetajaotuse.
+BETA.INV|Tagastab kumulatiivse beetajaotuse pöördväärtuse.
+BETADIST|Tagastab kumulatiivse beetajaotuse.
+BETAINV|Tagastab kumulatiivse beetajaotuse pöördväärtuse.
+BIN2DEC|Teisendab kahendarvu kümnendarvuks.
+BIN2HEX|Teisendab kahendarvu kuueteistkümnendarvuks.
+BIN2OCT|Teisendab kahendarvu kaheksandarvuks.
+BINOM.DIST|Tagastab binoomjaotuse tõenäosuse.
+BINOM.INV|Tagastab väikseima väärtuse, mille kumulatiivne binoomjaotus saavutab kriteeriumi.
+BINOMDIST|Tagastab binoomjaotuse tõenäosuse.
+BITAND|Tagastab kahe arvu bitikaupa JA-tehte tulemi.
+BITLSHIFT|Nihutab arvu etteantud bittide võrra vasakule.
+BITOR|Tagastab kahe arvu bitikaupa VÕI-tehte tulemi.
+BITRSHIFT|Nihutab arvu etteantud bittide võrra paremale.
+BITXOR|Tagastab kahe arvu bitikaupa välistava VÕI-tehte tulemi.
+BYCOL|Rakendab igale veerule LAMBDA-funktsiooni ja tagastab tulemite massiivi.
+BYROW|Rakendab igale reale LAMBDA-funktsiooni ja tagastab tulemite massiivi.
+CEILING|Ümardab arvu üles täpsusaluse lähima kordseni.
+CEILING.MATH|Ümardab arvu üles lähima täisarvu või kordseni.
+CEILING.PRECISE|Ümardab arvu märgist olenemata üles lähima kordseni.
+CEILING.XCL|Ümardab arvu nullist eemale lähima kordseni nagu Excelis.
+CELL|Tagastab teabe lahtri vormingu, asukoha või sisu kohta.
+CHAR|Tagastab koodinumbrile vastava märgi.
+CHIDIST|Tagastab hii-ruut-jaotuse parempoolse tõenäosuse.
+CHIINV|Tagastab hii-ruut-jaotuse parempoolse tõenäosuse pöördväärtuse.
+CHISQ.DIST|Tagastab hii-ruut-jaotuse.
+CHISQ.DIST.RT|Tagastab hii-ruut-jaotuse parempoolse tõenäosuse.
+CHISQ.INV|Tagastab hii-ruut-jaotuse vasakpoolse tõenäosuse pöördväärtuse.
+CHISQ.INV.RT|Tagastab hii-ruut-jaotuse parempoolse tõenäosuse pöördväärtuse.
+CHISQ.TEST|Tagastab hii-ruut-sõltumatustesti tulemi.
+CHISQDIST|Tagastab hii-ruut-jaotuse.
+CHISQINV|Tagastab hii-ruut-jaotuse pöördväärtuse.
+CHITEST|Tagastab hii-ruut-sõltumatustesti tulemi.
+CHOOSE|Tagastab loendist väärtuse selle indeksi järgi.
+CHOOSECOLS|Tagastab massiivi valitud veerud.
+CHOOSEROWS|Tagastab massiivi valitud read.
+CLEAN|Eemaldab tekstist mitteprinditavad märgid.
+CODE|Tagastab teksti esimese märgi koodinumbri.
+COLOR|Tagastab punase, rohelise, sinise ja alfakanali põhjal värvi arvväärtuse.
+COLUMN|Tagastab viite veerunumbri.
+COLUMNS|Tagastab viite või massiivi veergude arvu.
+COMBIN|Tagastab kordusteta kombinatsioonide arvu.
+COMBINA|Tagastab kordustega kombinatsioonide arvu.
+COMPLEX|Koostab reaal- ja imaginaarosast kompleksarvu.
+CONCAT|Ühendab mitu teksti üheks.
+CONCATENATE|Ühendab mitu teksti üheks.
+CONFIDENCE|Tagastab üldkogumi keskväärtuse usaldusvahemiku (normaaljaotus).
+CONFIDENCE.NORM|Tagastab üldkogumi keskväärtuse usaldusvahemiku (normaaljaotus).
+CONFIDENCE.T|Tagastab üldkogumi keskväärtuse usaldusvahemiku (Studenti t).
+CONVERT|Teisendab väärtuse ühest mõõtühikust teise.
+CONVERT_OOO|Teisendab väärtuse tabeli järgi ühest Euroopa vääringust teise.
+CORREL|Tagastab kahe andmehulga korrelatsioonikordaja.
+COS|Tagastab radiaanides antud nurga koosinuse.
+COSH|Tagastab arvu hüperboolse koosinuse.
+COT|Tagastab radiaanides antud nurga kootangensi.
+COTH|Tagastab arvu hüperboolse kootangensi.
+COUNT|Loendab arve sisaldavad lahtrid.
+COUNTA|Loendab lahtrid, mis pole tühjad.
+COUNTBLANK|Loendab vahemiku tühjad lahtrid.
+COUNTIF|Loendab tingimusele vastavad lahtrid.
+COUNTIFS|Loendab mitmele tingimusele vastavad lahtrid.
+COUPDAYBS|Tagastab päevade arvu kupongiperioodi algusest arvelduspäevani.
+COUPDAYS|Tagastab arvelduspäeva sisaldava kupongiperioodi päevade arvu.
+COUPDAYSNC|Tagastab päevade arvu arvelduspäevast järgmise kupongipäevani.
+COUPNCD|Tagastab arvelduspäevale järgneva kupongipäeva.
+COUPNUM|Tagastab kupongide arvu arvelduspäeva ja lunastustähtpäeva vahel.
+COUPPCD|Tagastab arvelduspäevale eelneva kupongipäeva.
+COVAR|Tagastab üldkogumi kovariatsiooni.
+COVARIANCE.P|Tagastab üldkogumi kovariatsiooni.
+COVARIANCE.S|Tagastab valimi kovariatsiooni.
+CRITBINOM|Tagastab väikseima väärtuse, mille kumulatiivne binoomjaotus saavutab kriteeriumi.
+CSC|Tagastab radiaanides antud nurga koosekansi.
+CSCH|Tagastab arvu hüperboolse koosekansi.
+CUMIPMT|Tagastab kahe perioodi vahel makstud intressi kogusumma.
+CUMPRINC|Tagastab kahe perioodi vahel tasutud põhiosa kogusumma.
+CURRENT|Tagastab arvutatava valemi praeguse väärtuse.
+DATE|Tagastab aastale, kuule ja päevale vastava kuupäeva.
+DATEDIF|Tagastab kahe kuupäeva vahe päevades, kuudes või aastates.
+DATEVALUE|Teisendab tekstina kirjutatud kuupäeva järjenumbriks.
+DAVERAGE|Tagastab kriteeriumidele vastavate andmebaasikirjete keskmise.
+DAY|Tagastab kuupäeva päeva kuus.
+DAYS|Tagastab kahe kuupäeva vahele jäävate päevade arvu.
+DAYS360|Tagastab kahe kuupäeva vahele jäävate päevade arvu 360-päevase aasta järgi.
+DAYSINMONTH|Tagastab kuupäeva kuu päevade arvu.
+DAYSINYEAR|Tagastab kuupäeva aasta päevade arvu.
+DB|Tagastab amortisatsiooni fikseeritud kahaneva jäägi meetodil.
+DCOUNT|Loendab kriteeriumidele vastavad arve sisaldavad andmebaasilahtrid.
+DCOUNTA|Loendab kriteeriumidele vastavad mittetühjad andmebaasilahtrid.
+DDB|Tagastab amortisatsiooni topeltkahaneva jäägi meetodil.
+DDE|Tagastab dünaamilise andmevahetuse lingi tulemi.
+DEC2BIN|Teisendab kümnendarvu kahendarvuks.
+DEC2HEX|Teisendab kümnendarvu kuueteistkümnendarvuks.
+DEC2OCT|Teisendab kümnendarvu kaheksandarvuks.
+DECIMAL|Teisendab antud alusega teksti kümnendarvuks.
+DEGREES|Teisendab radiaanid kraadideks.
+DELTA|Kontrollib, kas kaks arvu on võrdsed.
+DEVSQ|Tagastab keskmisest hälvete ruutude summa.
+DGET|Tagastab kriteeriumidele vastava ainsa andmebaasikirje.
+DISC|Tagastab väärtpaberi diskontomäära.
+DMAX|Tagastab kriteeriumidele vastava suurima andmebaasikirje.
+DMIN|Tagastab kriteeriumidele vastava väikseima andmebaasikirje.
+DOLLAR|Teisendab arvu valuutavormingus tekstiks.
+DOLLARDE|Teisendab murruna antud hinna kümnendhinnaks.
+DOLLARFR|Teisendab kümnendhinna murruna antud hinnaks.
+DPRODUCT|Korrutab kriteeriumidele vastavad andmebaasikirjed.
+DROP|Eemaldab massiivi algusest või lõpust read või veerud.
+DSTDEV|Hindab kriteeriumidele vastavate andmebaasikirjete standardhälvet.
+DSTDEVP|Tagastab kriteeriumidele vastavate andmebaasikirjete üldkogumi standardhälbe.
+DSUM|Liidab kriteeriumidele vastavad andmebaasikirjed.
+DURATION|Tagastab väärtpaberi Macaulay kestuse.
+DVAR|Hindab kriteeriumidele vastavate andmebaasikirjete dispersiooni.
+DVARP|Tagastab kriteeriumidele vastavate andmebaasikirjete üldkogumi dispersiooni.
+EASTERSUNDAY|Tagastab aasta ülestõusmispüha kuupäeva.
+EDATE|Tagastab kuupäeva, mis on antud kuude arvu võrra varasem või hilisem.
+EFFECT|Tagastab tegeliku aastaintressimäära.
+ENCODEURL|Kodeerib teksti URL-is kasutamiseks.
+EOMONTH|Tagastab antud kuude arvu kaugusel oleva kuu viimase päeva.
+ERF|Tagastab veafunktsiooni väärtuse.
+ERF.PRECISE|Tagastab veafunktsiooni väärtuse.
+ERFC|Tagastab täiendava veafunktsiooni väärtuse.
+ERFC.PRECISE|Tagastab täiendava veafunktsiooni väärtuse.
+ERROR.TYPE|Tagastab veaväärtuse tüübile vastava arvu.
+ERRORTYPE|Tagastab veaväärtuse tüübile vastava arvu.
+EUROCONVERT|Teisendab summa ühest euroala vääringust teise.
+EVEN|Ümardab arvu üles lähima paarisarvuni.
+EXACT|Kontrollib, kas kaks teksti on täpselt samad.
+EXP|Tagastab arvu e antud astmes.
+EXPAND|Laiendab massiivi antud ridade ja veergude arvuni.
+EXPON.DIST|Tagastab eksponentjaotuse.
+EXPONDIST|Tagastab eksponentjaotuse.
+F.DIST|Tagastab F-jaotuse.
+F.DIST.RT|Tagastab F-jaotuse parempoolse tõenäosuse.
+F.INV|Tagastab F-jaotuse pöördväärtuse.
+F.INV.RT|Tagastab F-jaotuse parempoolse tõenäosuse pöördväärtuse.
+F.TEST|Tagastab F-testi tulemi.
+FACT|Tagastab arvu faktoriaali.
+FACTDOUBLE|Tagastab arvu topeltfaktoriaali.
+FALSE|Tagastab loogikaväärtuse FALSE.
+FDIST|Tagastab F-jaotuse parempoolse tõenäosuse.
+FILTER|Tagastab massiivi read, mis vastavad tingimusele.
+FILTERXML|Tagastab XPathi avaldisega valitud väärtused XML-tekstist.
+FIND|Tagastab teksti asukoha teises tekstis, tõstutundlikult.
+FINDB|Tagastab teksti asukoha teises tekstis, loendatuna baitides.
+FINV|Tagastab F-jaotuse parempoolse tõenäosuse pöördväärtuse.
+FISHER|Tagastab Fisheri teisenduse.
+FISHERINV|Tagastab Fisheri teisenduse pöördväärtuse.
+FIXED|Vormindab arvu kindla arvu komakohtadega tekstina.
+FLOOR|Ümardab arvu alla täpsusaluse lähima kordseni.
+FLOOR.MATH|Ümardab arvu alla lähima täisarvu või kordseni.
+FLOOR.PRECISE|Ümardab arvu märgist olenemata alla lähima kordseni.
+FLOOR.XCL|Ümardab arvu nulli poole lähima kordseni nagu Excelis.
+FORECAST|Prognoosib väärtust lineaarse regressiooniga.
+FORECAST.ETS.ADD|Prognoosib väärtust aditiivse eksponentsiaalse silumisega.
+FORECAST.ETS.MULT|Prognoosib väärtust multiplikatiivse eksponentsiaalse silumisega.
+FORECAST.ETS.PI.ADD|Tagastab aditiivse eksponentsiaalse silumise prognoosi usaldusvahemiku.
+FORECAST.ETS.PI.MULT|Tagastab multiplikatiivse eksponentsiaalse silumise prognoosi usaldusvahemiku.
+FORECAST.ETS.SEASONALITY|Tagastab aegreas leitud hooajalise mustri pikkuse.
+FORECAST.ETS.STAT.ADD|Tagastab aditiivse eksponentsiaalse silumise prognoosi statistiku.
+FORECAST.ETS.STAT.MULT|Tagastab multiplikatiivse eksponentsiaalse silumise prognoosi statistiku.
+FORECAST.LINEAR|Prognoosib väärtust lineaarse regressiooniga.
+FORMULA|Tagastab lahtri valemi tekstina.
+FOURIER|Tagastab massiivi diskreetse Fourier' teisenduse.
+FREQUENCY|Tagastab igasse vahemikku jäävate väärtuste arvu.
+FTEST|Tagastab F-testi tulemi.
+FV|Tagastab investeeringu tulevase väärtuse.
+FVSCHEDULE|Tagastab algkapitali tulevase väärtuse pärast mitme intressimäära rakendamist.
+GAMMA|Tagastab gammafunktsiooni väärtuse.
+GAMMA.DIST|Tagastab gammajaotuse.
+GAMMA.INV|Tagastab kumulatiivse gammajaotuse pöördväärtuse.
+GAMMADIST|Tagastab gammajaotuse.
+GAMMAINV|Tagastab kumulatiivse gammajaotuse pöördväärtuse.
+GAMMALN|Tagastab gammafunktsiooni naturaallogaritmi.
+GAMMALN.PRECISE|Tagastab gammafunktsiooni naturaallogaritmi.
+GAUSS|Tagastab standardse normaaljaotuse kumulatiivsest tõenäosusest 0,5 võrra väiksema väärtuse.
+GCD|Tagastab suurima ühisteguri.
+GEOMEAN|Tagastab geomeetrilise keskmise.
+GESTEP|Kontrollib, kas arv on lävest suurem või sellega võrdne.
+GETPIVOTDATA|Tagastab liigendtabelis talletatud andmed.
+GOALSEEK|Tagastab sisendväärtuse, mille korral valem saavutab sihtväärtuse.
+GROWTH|Tagastab eksponentsiaalse trendi väärtused.
+HARMEAN|Tagastab harmoonilise keskmise.
+HEX2BIN|Teisendab kuueteistkümnendarvu kahendarvuks.
+HEX2DEC|Teisendab kuueteistkümnendarvu kümnendarvuks.
+HEX2OCT|Teisendab kuueteistkümnendarvu kaheksandarvuks.
+HLOOKUP|Otsib väärtust esimesest reast ja tagastab väärtuse teisest reast.
+HOUR|Tagastab kellaaja tunni.
+HSTACK|Paneb massiivid kõrvuti.
+HYPERLINK|Loob lingi, mis avab dokumendi või aadressi.
+HYPGEOM.DIST|Tagastab hüpergeomeetrilise jaotuse.
+HYPGEOMDIST|Tagastab hüpergeomeetrilise jaotuse.
+IF|Tagastab ühe väärtuse, kui tingimus on tõene, ja teise, kui see on väär.
+IFERROR|Tagastab väärtuse või vea korral asendusväärtuse.
+IFNA|Tagastab valitud väärtuse, kui avaldis on #N/A.
+IFS|Tagastab esimesele tõesele tingimusele vastava väärtuse.
+IMABS|Tagastab kompleksarvu absoluutväärtuse.
+IMAGINARY|Tagastab kompleksarvu imaginaarosa.
+IMARGUMENT|Tagastab kompleksarvu argumendi radiaanides.
+IMCONJUGATE|Tagastab kompleksarvu kaaskompleksarvu.
+IMCOS|Tagastab kompleksarvu koosinuse.
+IMCOSH|Tagastab kompleksarvu hüperboolse koosinuse.
+IMCOT|Tagastab kompleksarvu kootangensi.
+IMCSC|Tagastab kompleksarvu koosekansi.
+IMCSCH|Tagastab kompleksarvu hüperboolse koosekansi.
+IMDIV|Tagastab kahe kompleksarvu jagatise.
+IMEXP|Tagastab kompleksarvu eksponendi.
+IMLN|Tagastab kompleksarvu naturaallogaritmi.
+IMLOG10|Tagastab kompleksarvu kümnendlogaritmi.
+IMLOG2|Tagastab kompleksarvu logaritmi alusel 2.
+IMPOWER|Astendab kompleksarvu.
+IMPRODUCT|Tagastab kompleksarvude korrutise.
+IMREAL|Tagastab kompleksarvu reaalosa.
+IMSEC|Tagastab kompleksarvu seekansi.
+IMSECH|Tagastab kompleksarvu hüperboolse seekansi.
+IMSIN|Tagastab kompleksarvu siinuse.
+IMSINH|Tagastab kompleksarvu hüperboolse siinuse.
+IMSQRT|Tagastab kompleksarvu ruutjuure.
+IMSUB|Tagastab kahe kompleksarvu vahe.
+IMSUM|Tagastab kompleksarvude summa.
+IMTAN|Tagastab kompleksarvu tangensi.
+INDEX|Tagastab väärtuse vahemiku antud reas ja veerus.
+INDIRECT|Tagastab tekstina antud viite.
+INFO|Tagastab teabe töökeskkonna kohta.
+INT|Ümardab arvu alla lähima täisarvuni.
+INTERCEPT|Tagastab lineaarse regressioonisirge vabaliikme.
+INTRATE|Tagastab täielikult investeeritud väärtpaberi intressimäära.
+IPMT|Tagastab perioodi intressimakse.
+IRR|Tagastab rahavoogude sisemise tulumäära.
+ISBLANK|Kontrollib, kas lahter on tühi.
+ISERR|Kontrollib, kas väärtus on muu viga kui #N/A.
+ISERROR|Kontrollib, kas väärtus on mis tahes viga.
+ISEVEN|Kontrollib, kas arv on paarisarv.
+ISFORMULA|Kontrollib, kas lahter sisaldab valemit.
+ISLEAPYEAR|Kontrollib, kas kuupäeva aasta on liigaasta.
+ISLOGICAL|Kontrollib, kas väärtus on loogikaväärtus.
+ISNA|Kontrollib, kas väärtus on #N/A.
+ISNONTEXT|Kontrollib, kas väärtus on midagi muud kui tekst.
+ISNUMBER|Kontrollib, kas väärtus on arv.
+ISO.CEILING|Ümardab arvu märgist olenemata üles lähima kordseni.
+ISODD|Kontrollib, kas arv on paaritu.
+ISOMITTED|Kontrollib, kas LAMBDA-funktsiooni argument jäeti välja.
+ISOWEEKNUM|Tagastab kuupäeva ISO nädalanumbri.
+ISPMT|Tagastab perioodil makstud intressi lineaarse põhiosa tasumise korral.
+ISREF|Kontrollib, kas väärtus on viide.
+ISTEXT|Kontrollib, kas väärtus on tekst.
+JIS|Teisendab poollaiuses märgid täislaiuses märkideks.
+KURT|Tagastab andmehulga järskuskordaja.
+LAMBDA|Loob parameetritest ja valemist korduvkasutatava funktsiooni.
+LARGE|Tagastab suuruselt k-nda väärtuse.
+LCM|Tagastab vähima ühiskordse.
+LEFT|Tagastab teksti esimesed märgid.
+LEFTB|Tagastab teksti esimesed märgid, loendatuna baitides.
+LEN|Tagastab teksti märkide arvu.
+LENB|Tagastab teksti pikkuse baitides.
+LET|Annab vahetulemitele nimed, et neid valemis kasutada.
+LINEST|Tagastab lineaarse trendi statistikud.
+LN|Tagastab arvu naturaallogaritmi.
+LOG|Tagastab arvu logaritmi antud alusel.
+LOG10|Tagastab arvu kümnendlogaritmi.
+LOGEST|Tagastab eksponentsiaalse trendi statistikud.
+LOGINV|Tagastab lognormaaljaotuse pöördväärtuse.
+LOGNORM.DIST|Tagastab lognormaaljaotuse.
+LOGNORM.INV|Tagastab lognormaaljaotuse pöördväärtuse.
+LOGNORMDIST|Tagastab kumulatiivse lognormaaljaotuse.
+LOOKUP|Otsib väärtust vektorist või massiivist.
+LOWER|Teisendab teksti väiketähtedeks.
+MAKEARRAY|Koostab massiivi, rakendades igale reale ja veerule LAMBDA-funktsiooni.
+MAP|Rakendab massiivide igale väärtusele LAMBDA-funktsiooni.
+MATCH|Tagastab väärtuse asukoha vahemikus.
+MAX|Tagastab argumentide suurima väärtuse.
+MAXA|Tagastab suurima väärtuse, lugedes teksti väärtuseks 0 ja TRUE väärtuseks 1.
+MAXIFS|Tagastab kriteeriumidele vastavate lahtrite suurima väärtuse.
+MDETERM|Tagastab maatriksi determinandi.
+MDURATION|Tagastab väärtpaberi modifitseeritud kestuse.
+MEDIAN|Tagastab argumentide mediaani.
+MID|Tagastab märgid teksti keskelt.
+MIDB|Tagastab märgid teksti keskelt, loendatuna baitides.
+MIN|Tagastab argumentide väikseima väärtuse.
+MINA|Tagastab väikseima väärtuse, lugedes teksti väärtuseks 0 ja TRUE väärtuseks 1.
+MINIFS|Tagastab kriteeriumidele vastavate lahtrite väikseima väärtuse.
+MINUTE|Tagastab kellaaja minuti.
+MINVERSE|Tagastab maatriksi pöördmaatriksi.
+MIRR|Tagastab modifitseeritud sisemise tulumäära.
+MMULT|Tagastab kahe maatriksi korrutise.
+MOD|Tagastab jagamise jäägi.
+MODE|Tagastab kõige sagedasema väärtuse.
+MODE.MULT|Tagastab kõik kõige sagedasemad väärtused vertikaalse massiivina.
+MODE.SNGL|Tagastab kõige sagedasema väärtuse.
+MONTH|Tagastab kuupäeva kuu.
+MONTHS|Tagastab kahe kuupäeva vahele jäävate kuude arvu.
+MROUND|Ümardab arvu lähima kordseni.
+MULTINOMIAL|Tagastab arvuhulga multinoomkordaja.
+MULTIPLE.OPERATIONS|Arvutab valemi uuesti sisendlahtrite teiste väärtustega.
+MULTIRANGE|Tagastab mitmest vahemikust koosneva viite.
+MUNIT|Tagastab antud suurusega ühikmaatriksi.
+MVALUE|Tagastab lineaarse regressiooni maatriksi.
+N|Teisendab väärtuse arvuks.
+NA|Tagastab veaväärtuse #N/A.
+NEG|Tagastab arvu vastandarvu.
+NEGBINOM.DIST|Tagastab negatiivse binoomjaotuse.
+NEGBINOMDIST|Tagastab negatiivse binoomjaotuse.
+NETWORKDAYS|Tagastab kahe kuupäeva vahele jäävate tööpäevade arvu.
+NETWORKDAYS.INTL|Tagastab kahe kuupäeva vahele jäävate tööpäevade arvu kohandatud nädalavahetustega.
+NOMINAL|Tagastab nominaalse aastaintressimäära.
+NORM.DIST|Tagastab normaaljaotuse.
+NORM.INV|Tagastab normaaljaotuse pöördväärtuse.
+NORM.S.DIST|Tagastab standardse normaaljaotuse.
+NORM.S.INV|Tagastab standardse normaaljaotuse pöördväärtuse.
+NORMDIST|Tagastab normaaljaotuse.
+NORMINV|Tagastab normaaljaotuse pöördväärtuse.
+NORMSDIST|Tagastab kumulatiivse standardse normaaljaotuse.
+NORMSINV|Tagastab standardse normaaljaotuse pöördväärtuse.
+NOT|Muudab loogikaväärtuse vastupidiseks.
+NOW|Tagastab praeguse kuupäeva ja kellaaja.
+NPER|Tagastab investeeringu perioodide arvu.
+NPV|Tagastab rahavoogude nüüdisväärtuse antud intressimäära korral.
+NUMBERVALUE|Teisendab teksti arvuks valitud eraldajate järgi.
+OCT2BIN|Teisendab kaheksandarvu kahendarvuks.
+OCT2DEC|Teisendab kaheksandarvu kümnendarvuks.
+OCT2HEX|Teisendab kaheksandarvu kuueteistkümnendarvuks.
+ODD|Ümardab arvu üles lähima paaritu arvuni.
+ODDFPRICE|Tagastab ebatavalise esimese perioodiga väärtpaberi hinna.
+ODDFYIELD|Tagastab ebatavalise esimese perioodiga väärtpaberi tootluse.
+ODDLPRICE|Tagastab ebatavalise viimase perioodiga väärtpaberi hinna.
+ODDLYIELD|Tagastab ebatavalise viimase perioodiga väärtpaberi tootluse.
+OFFSET|Tagastab algviitest nihutatud viite.
+OPT_BARRIER|Tagastab barjäärioptsiooni hinna.
+OPT_PROB_HIT|Tagastab tõenäosuse, et vara hind puudutab barjääri.
+OPT_PROB_INMONEY|Tagastab tõenäosuse, et vara hind jääb lõpus kahe barjääri vahele.
+OPT_TOUCH|Tagastab puute- või puuteta optsiooni hinna.
+OR|Tagastab TRUE, kui mõni argument on tõene.
+PDURATION|Tagastab perioodide arvu, mis kulub investeeringul antud väärtuseni jõudmiseks.
+PEARSON|Tagastab Pearsoni korrelatsioonikordaja.
+PERCENTILE|Tagastab väärtuste k-protsentiili.
+PERCENTILE.EXC|Tagastab k-protsentiili, kus k on 0 ja 1 vahel, piirid välja arvatud.
+PERCENTILE.INC|Tagastab k-protsentiili, kus k on 0 ja 1 vahel, piirid kaasa arvatud.
+PERCENTRANK|Tagastab väärtuse protsentuaalse järgu andmehulgas.
+PERCENTRANK.EXC|Tagastab väärtuse protsentuaalse järgu, 0 ja 1 välja arvatud.
+PERCENTRANK.INC|Tagastab väärtuse protsentuaalse järgu, 0 ja 1 kaasa arvatud.
+PERMUT|Tagastab kordusteta permutatsioonide arvu.
+PERMUTATIONA|Tagastab kordustega permutatsioonide arvu.
+PHI|Tagastab standardse normaaljaotuse tiheduse.
+PI|Tagastab arvu pii väärtuse.
+PMT|Tagastab laenu perioodilise makse.
+POISSON|Tagastab Poissoni jaotuse.
+POISSON.DIST|Tagastab Poissoni jaotuse.
+POWER|Astendab arvu.
+PPMT|Tagastab perioodi põhiosa makse.
+PRICE|Tagastab perioodilise intressiga väärtpaberi hinna 100 nimiväärtuse kohta.
+PRICEDISC|Tagastab diskonteeritud väärtpaberi hinna 100 nimiväärtuse kohta.
+PRICEMAT|Tagastab lunastamisel intressi maksva väärtpaberi hinna 100 nimiväärtuse kohta.
+PROB|Tagastab tõenäosuse, et väärtused jäävad kahe piiri vahele.
+PRODUCT|Korrutab argumendid.
+PROPER|Muudab iga sõna esimese tähe suurtäheks.
+PV|Tagastab investeeringu nüüdisväärtuse.
+QUARTILE|Tagastab andmehulga kvartiili.
+QUARTILE.EXC|Tagastab andmehulga kvartiili, protsentiilid 0 ja 1 välja arvatud.
+QUARTILE.INC|Tagastab andmehulga kvartiili, protsentiilid 0 ja 1 kaasa arvatud.
+QUOTIENT|Tagastab jagatise täisosa.
+RADIANS|Teisendab kraadid radiaanideks.
+RAND|Tagastab juhusliku arvu 0 ja 1 vahel.
+RAND.NV|Tagastab juhusliku arvu, mis ümberarvutamisel ei muutu.
+RANDARRAY|Tagastab juhuslike arvude massiivi.
+RANDBETWEEN|Tagastab juhusliku täisarvu kahe arvu vahel.
+RANDBETWEEN.NV|Tagastab kahe arvu vahel juhusliku täisarvu, mis ümberarvutamisel ei muutu.
+RANK|Tagastab arvu järgu loendis.
+RANK.AVG|Tagastab arvu järgu, võrdsete väärtuste korral keskmise järgu.
+RANK.EQ|Tagastab arvu järgu loendis.
+RATE|Tagastab annuiteedi intressimäära perioodi kohta.
+RAWSUBTRACT|Lahutab arvud tulemit ümardamata.
+RECEIVED|Tagastab täielikult investeeritud väärtpaberi lunastamisel saadava summa.
+REDUCE|Taandab massiivi LAMBDA-funktsiooni rakendades üheks väärtuseks.
+REGEX|Leiab, eraldab või asendab regulaaravaldisega teksti.
+REGEXEXTRACT|Eraldab regulaaravaldisele vastava teksti.
+REGEXREPLACE|Asendab regulaaravaldisele vastava teksti.
+REGEXTEST|Kontrollib, kas tekst vastab regulaaravaldisele.
+REPLACE|Asendab osa tekstist muu tekstiga.
+REPLACEB|Asendab osa tekstist, loendatuna baitides.
+REPT|Kordab teksti antud arv kordi.
+RIGHT|Tagastab teksti viimased märgid.
+RIGHTB|Tagastab teksti viimased märgid, loendatuna baitides.
+ROMAN|Teisendab arvu Rooma numbriks.
+ROT13|Kodeerib teksti, nihutades tähti 13 koha võrra.
+ROUND|Ümardab arvu antud kohtade arvuni.
+ROUNDDOWN|Ümardab arvu nulli poole.
+ROUNDSIG|Ümardab arvu antud tüvenumbrite arvuni.
+ROUNDUP|Ümardab arvu nullist eemale.
+ROW|Tagastab viite reanumbri.
+ROWS|Tagastab viite või massiivi ridade arvu.
+RRI|Tagastab investeeringu kasvule vastava samaväärse intressimäära.
+RSQ|Tagastab Pearsoni korrelatsioonikordaja ruudu.
+SCAN|Tagastab massiivile LAMBDA-funktsiooni rakendamise vahetulemid.
+SEARCH|Tagastab teksti asukoha teises tekstis, tõstu eirates.
+SEARCHB|Tagastab teksti asukoha teises tekstis, loendatuna baitides.
+SEC|Tagastab radiaanides antud nurga seekansi.
+SECH|Tagastab arvu hüperboolse seekansi.
+SECOND|Tagastab kellaaja sekundid.
+SEQUENCE|Tagastab järjestikuste arvude massiivi.
+SERIESSUM|Tagastab astmerea summa.
+SHEET|Tagastab viite või nime töölehe numbri.
+SHEETS|Tagastab viites olevate töölehtede arvu.
+SIGN|Tagastab arvu märgi.
+SIN|Tagastab radiaanides antud nurga siinuse.
+SINH|Tagastab arvu hüperboolse siinuse.
+SKEW|Tagastab jaotuse asümmeetriakordaja.
+SKEWP|Tagastab jaotuse üldkogumi asümmeetriakordaja.
+SLN|Tagastab ühe perioodi lineaarse amortisatsiooni.
+SLOPE|Tagastab lineaarse regressioonisirge tõusu.
+SMALL|Tagastab väiksuselt k-nda väärtuse.
+SORT|Sordib massiivi sisu.
+SORTBY|Sordib massiivi teiste massiivide väärtuste järgi.
+SQRT|Tagastab arvu ruutjuure.
+SQRTPI|Tagastab arvu ja pii korrutise ruutjuure.
+STANDARDIZE|Tagastab normeeritud väärtuse.
+STDEV|Hindab valimi standardhälvet.
+STDEV.P|Tagastab üldkogumi standardhälbe.
+STDEV.S|Hindab valimi standardhälvet.
+STDEVA|Hindab standardhälvet, lugedes teksti väärtuseks 0 ja TRUE väärtuseks 1.
+STDEVP|Tagastab üldkogumi standardhälbe.
+STDEVPA|Tagastab üldkogumi standardhälbe, lugedes teksti väärtuseks 0 ja TRUE väärtuseks 1.
+STEYX|Tagastab regressioonis prognoositud y standardvea.
+STYLE|Rakendab valemi lahtrile lahtrilaadi.
+SUBSTITUTE|Asendab teksti esinemised uue tekstiga.
+SUBTOTAL|Tagastab vahekokkuvõtte, mis eirab teisi vahekokkuvõtteid.
+SUM|Liidab argumendid.
+SUMIF|Liidab tingimusele vastavad lahtrid.
+SUMIFS|Liidab mitmele tingimusele vastavad lahtrid.
+SUMPRODUCT|Tagastab vastavate elementide korrutiste summa.
+SUMSQ|Tagastab argumentide ruutude summa.
+SUMX2MY2|Tagastab kahe massiivi ruutude vahede summa.
+SUMX2PY2|Tagastab kahe massiivi ruutude summade summa.
+SUMXMY2|Tagastab kahe massiivi vahede ruutude summa.
+SWITCH|Võrdleb väärtust loendiga ja tagastab vastava tulemi.
+SYD|Tagastab amortisatsiooni aastanumbrite summa meetodil.
+T|Tagastab väärtuse teksti või tühja teksti.
+T.DIST|Tagastab Studenti t-jaotuse.
+T.DIST.2T|Tagastab kahepoolse Studenti t-jaotuse.
+T.DIST.RT|Tagastab parempoolse Studenti t-jaotuse.
+T.INV|Tagastab Studenti t-jaotuse vasakpoolse pöördväärtuse.
+T.INV.2T|Tagastab Studenti t-jaotuse kahepoolse pöördväärtuse.
+T.TEST|Tagastab Studenti t-testi tõenäosuse.
+TAKE|Tagastab massiivi algusest või lõpust read või veerud.
+TAN|Tagastab radiaanides antud nurga tangensi.
+TANH|Tagastab arvu hüperboolse tangensi.
+TBILLEQ|Tagastab riigivõlakirja võlakirjaga samaväärse tootluse.
+TBILLPRICE|Tagastab riigivõlakirja hinna 100 nimiväärtuse kohta.
+TBILLYIELD|Tagastab riigivõlakirja tootluse.
+TDIST|Tagastab Studenti t-jaotuse.
+TEXT|Vormindab arvu vormingukoodi järgi tekstina.
+TEXTAFTER|Tagastab eraldajale järgneva teksti.
+TEXTBEFORE|Tagastab eraldajale eelneva teksti.
+TEXTJOIN|Ühendab tekstid eraldajaga.
+TEXTSPLIT|Tükeldab teksti eraldajate järgi ridadeks ja veergudeks.
+TIME|Tagastab tundidele, minutitele ja sekunditele vastava kellaaja.
+TIMEVALUE|Teisendab tekstina kirjutatud kellaaja järjenumbriks.
+TINV|Tagastab Studenti t-jaotuse kahepoolse pöördväärtuse.
+TOCOL|Tagastab massiivi ühe veeruna.
+TODAY|Tagastab praeguse kuupäeva.
+TOROW|Tagastab massiivi ühe reana.
+TRANSPOSE|Vahetab massiivi read ja veerud.
+TREND|Tagastab lineaarse trendi väärtused.
+TRIM|Eemaldab tekstist liigsed tühikud.
+TRIMMEAN|Tagastab keskmise pärast äärmuslike väärtuste osa väljajätmist.
+TRUE|Tagastab loogikaväärtuse TRUE.
+TRUNC|Kärbib arvu täisarvuks või antud komakohtadeni.
+TTEST|Tagastab Studenti t-testi tõenäosuse.
+TYPE|Tagastab väärtuse andmetüübile vastava arvu.
+UNICHAR|Tagastab koodipunktile vastava Unicode'i märgi.
+UNICODE|Tagastab esimese märgi koodipunkti.
+UNIQUE|Tagastab massiivi kordumatud väärtused.
+UPPER|Teisendab teksti suurtähtedeks.
+VALUE|Teisendab teksti arvuks.
+VAR|Hindab valimi dispersiooni.
+VAR.P|Tagastab üldkogumi dispersiooni.
+VAR.S|Hindab valimi dispersiooni.
+VARA|Hindab dispersiooni, lugedes teksti väärtuseks 0 ja TRUE väärtuseks 1.
+VARP|Tagastab üldkogumi dispersiooni.
+VARPA|Tagastab üldkogumi dispersiooni, lugedes teksti väärtuseks 0 ja TRUE väärtuseks 1.
+VDB|Tagastab mis tahes perioodi amortisatsiooni kahaneva jäägi meetodil.
+VLOOKUP|Otsib väärtust vahemiku esimesest veerust ja tagastab väärtuse samast reast.
+VSTACK|Paneb massiivid üksteise alla.
+WEBSERVICE|Tagastab veebiteenuse andmed.
+WEEKDAY|Tagastab kuupäeva nädalapäeva.
+WEEKNUM|Tagastab kuupäeva nädalanumbri.
+WEEKNUM_OOO|Tagastab kuupäeva nädalanumbri vanema tava järgi.
+WEEKS|Tagastab kahe kuupäeva vahele jäävate nädalate arvu.
+WEEKSINYEAR|Tagastab kuupäeva aasta nädalate arvu.
+WEIBULL|Tagastab Weibulli jaotuse.
+WEIBULL.DIST|Tagastab Weibulli jaotuse.
+WORKDAY|Tagastab kuupäeva antud arvu tööpäevade kaugusel.
+WORKDAY.INTL|Tagastab kuupäeva antud arvu tööpäevade kaugusel, kohandatud nädalavahetustega.
+WRAPCOLS|Murrab rea või veeru veergudeks.
+WRAPROWS|Murrab rea või veeru ridadeks.
+XIRR|Tagastab ebaregulaarsete rahavoogude sisemise tulumäära.
+XLOOKUP|Otsib väärtust vahemikust ja tagastab teise vahemiku vastava üksuse.
+XMATCH|Tagastab väärtuse asukoha massiivis.
+XNPV|Tagastab ebaregulaarsete rahavoogude nüüdisväärtuse.
+XOR|Tagastab TRUE, kui tõeseid argumente on paaritu arv.
+YEAR|Tagastab kuupäeva aasta.
+YEARFRAC|Tagastab kahe kuupäeva vahelise osa aastast.
+YEARS|Tagastab kahe kuupäeva vahele jäävate aastate arvu.
+YIELD|Tagastab perioodilise intressiga väärtpaberi tootluse.
+YIELDDISC|Tagastab diskonteeritud väärtpaberi aastatootluse.
+YIELDMAT|Tagastab lunastamisel intressi maksva väärtpaberi aastatootluse.
+Z.TEST|Tagastab z-testi ühepoolse tõenäosuse.
+ZTEST|Tagastab z-testi ühepoolse tõenäosuse.

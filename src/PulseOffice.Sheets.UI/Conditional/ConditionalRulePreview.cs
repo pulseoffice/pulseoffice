@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -7,6 +8,7 @@ using PulseOffice.Drawing.ConditionalIcons;
 using PulseOffice.Sheets.Formatting;
 using PulseOffice.UI.Controls.Galleries;
 using PulseOffice.UI.Controls.Shapes;
+using PulseOffice.UI.Controls.Theming;
 
 namespace PulseOffice.Sheets.UI.Conditional;
 
@@ -43,7 +45,7 @@ public sealed class ConditionalPainting(IConditionalIconCatalog icons, IconPaint
     {
         ArgumentNullException.ThrowIfNull(context);
         context.DrawRectangle(background is { Length: > 0 } ? Brush(background) : Paper, Grid, box);
-        var text = new FormattedText(sample, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+        var text = new FormattedText(sample, CultureInfo.CurrentCulture, ReadingDirection.Of(sample),
             new Typeface(FontFamily.Default, FontStyle.Normal, bold ? FontWeight.Bold : FontWeight.Normal),
             Math.Clamp(box.Height * 0.5, 9, 13), Brush(foreground));
         using (context.PushClip(box))
@@ -115,7 +117,7 @@ public sealed class ConditionalPainting(IConditionalIconCatalog icons, IconPaint
     public void Text(DrawingContext context, Point at, string text, double size, bool bold = false)
     {
         ArgumentNullException.ThrowIfNull(context);
-        context.DrawText(new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+        context.DrawText(new FormattedText(text, CultureInfo.CurrentCulture, ReadingDirection.Of(text),
             new Typeface(FontFamily.Default, FontStyle.Normal, bold ? FontWeight.Bold : FontWeight.Normal), size, Ink), at);
     }
 
@@ -129,7 +131,7 @@ public sealed class ConditionalPainting(IConditionalIconCatalog icons, IconPaint
             var cell = new Rect(box.X, box.Y + index * height, box.Width, height);
             var (text, fill, ink) = cells[index];
             context.DrawRectangle(fill is null ? Paper : Brush(fill), Grid, cell);
-            var formatted = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default,
+            var formatted = new FormattedText(text, CultureInfo.CurrentCulture, ReadingDirection.Of(text), Typeface.Default,
                 Math.Clamp(height * 0.55, 7, 12), ink is null ? Ink : Brush(ink));
             using (context.PushClip(cell))
                 context.DrawText(formatted, new Point(cell.Right - formatted.Width - 4, cell.Y + (height - formatted.Height) / 2));
@@ -152,7 +154,7 @@ public sealed class ConditionalPainting(IConditionalIconCatalog icons, IconPaint
     }
 }
 
-public sealed class ConditionalRulePreview(ConditionalPainting painting, string sample) : Control
+public sealed class ConditionalRulePreview(ConditionalPainting painting, string sample) : PictureSurface
 {
     private ConditionalRule? _rule;
 
@@ -173,7 +175,7 @@ public sealed class ConditionalRulePreview(ConditionalPainting painting, string 
     }
 }
 
-public sealed class ConditionalKindThumbnail(ConditionalPainting painting, IConditionalRuleCatalog catalog, ConditionalRuleKind kind) : Control
+public sealed class ConditionalKindThumbnail(ConditionalPainting painting, IConditionalRuleCatalog catalog, ConditionalRuleKind kind) : PictureSurface
 {
     public override void Render(DrawingContext context)
     {
@@ -235,7 +237,7 @@ public sealed class ColorScalePainter(ConditionalPainting painting) : IThumbnail
 
     public void Repaint(Control thumbnail, ColorScalePreset item) => thumbnail.InvalidateVisual();
 
-    private sealed class ScaleThumbnail(ConditionalPainting painting, ColorScalePreset preset) : Control
+    private sealed class ScaleThumbnail(ConditionalPainting painting, ColorScalePreset preset) : PictureSurface
     {
         public override void Render(DrawingContext context) =>
             painting.Scale(context, new Rect(Bounds.Size).Deflate(new Thickness(Bounds.Width * 0.25, 2)), preset.Colors);
@@ -248,7 +250,7 @@ public sealed class IconSetPainter(ConditionalPainting painting) : IThumbnailPai
 
     public void Repaint(Control thumbnail, string item) => thumbnail.InvalidateVisual();
 
-    private sealed class SetThumbnail(ConditionalPainting painting, string set) : Control
+    private sealed class SetThumbnail(ConditionalPainting painting, string set) : PictureSurface
     {
         public override void Render(DrawingContext context) =>
             painting.IconRow(context, new Rect(Bounds.Size).Deflate(2), set, false);

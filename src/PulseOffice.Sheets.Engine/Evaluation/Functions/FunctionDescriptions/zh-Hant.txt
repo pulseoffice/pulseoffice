@@ -1,0 +1,538 @@
+ABS|傳回數字的絕對值。
+ACCRINT|傳回定期付息證券的應計利息。
+ACCRINTM|傳回到期付息證券的應計利息。
+ACOS|傳回數字的反餘弦值，以弧度表示。
+ACOSH|傳回數字的反雙曲餘弦值。
+ACOT|傳回數字的反餘切值，以弧度表示。
+ACOTH|傳回數字的反雙曲餘切值。
+ADDRESS|傳回依列號和欄號組成的儲存格參照文字。
+AGGREGATE|對範圍套用彙總函數，並可選擇忽略隱藏的列和錯誤。
+AMORDEGRC|傳回資產各期的折舊，使用折舊係數。
+AMORLINC|傳回資產各期的直線折舊。
+AND|所有引數皆為 TRUE 時傳回 TRUE。
+ARABIC|將羅馬數字轉換為數字。
+AREAS|傳回參照中的區域數目。
+ARRAYTOTEXT|傳回陣列的值，以文字表示。
+ASC|將全形字元轉換為半形字元。
+ASIN|傳回數字的反正弦值，以弧度表示。
+ASINH|傳回數字的反雙曲正弦值。
+ATAN|傳回數字的反正切值，以弧度表示。
+ATAN2|傳回 x 和 y 座標的反正切值，以弧度表示。
+ATANH|傳回數字的反雙曲正切值。
+AVEDEV|傳回與平均值之絕對偏差的平均值。
+AVERAGE|傳回引數的算術平均值。
+AVERAGEA|傳回值的平均值，文字視為 0，TRUE 視為 1。
+AVERAGEIF|傳回符合條件的儲存格平均值。
+AVERAGEIFS|傳回符合多個準則的儲存格平均值。
+B|傳回二項試驗的機率。
+BAHTTEXT|將數字轉換為附泰銖貨幣的泰文文字。
+BASE|將數字轉換為其他基數的文字。
+BESSELI|傳回修正的 Bessel 函數 In(x)。
+BESSELJ|傳回 Bessel 函數 Jn(x)。
+BESSELK|傳回修正的 Bessel 函數 Kn(x)。
+BESSELY|傳回 Bessel 函數 Yn(x)。
+BETA.DIST|傳回 Beta 分配。
+BETA.INV|傳回累加 Beta 分配的反函數。
+BETADIST|傳回累加 Beta 分配。
+BETAINV|傳回累加 Beta 分配的反函數。
+BIN2DEC|將二進位數字轉換為十進位。
+BIN2HEX|將二進位數字轉換為十六進位。
+BIN2OCT|將二進位數字轉換為八進位。
+BINOM.DIST|傳回二項分配的機率。
+BINOM.INV|傳回累加二項分配達到準則值的最小值。
+BINOMDIST|傳回二項分配的機率。
+BITAND|傳回兩個數字的位元 AND。
+BITLSHIFT|將數字左移指定的位元數。
+BITOR|傳回兩個數字的位元 OR。
+BITRSHIFT|將數字右移指定的位元數。
+BITXOR|傳回兩個數字的位元互斥 OR。
+BYCOL|對每一欄套用 LAMBDA，並傳回結果的陣列。
+BYROW|對每一列套用 LAMBDA，並傳回結果的陣列。
+CEILING|將數字無條件進位至最接近的指定倍數。
+CEILING.MATH|將數字無條件進位至最接近的整數或倍數。
+CEILING.PRECISE|將數字無條件進位至最接近的倍數，不論正負號。
+CEILING.XCL|將數字朝遠離零的方向進位至最接近的倍數，與 Excel 相同。
+CELL|傳回儲存格的格式、位置或內容資訊。
+CHAR|傳回代碼對應的字元。
+CHIDIST|傳回右尾卡方分配的機率。
+CHIINV|傳回右尾卡方機率的反函數。
+CHISQ.DIST|傳回卡方分配。
+CHISQ.DIST.RT|傳回右尾卡方分配的機率。
+CHISQ.INV|傳回左尾卡方機率的反函數。
+CHISQ.INV.RT|傳回右尾卡方機率的反函數。
+CHISQ.TEST|傳回卡方獨立性檢定的結果。
+CHISQDIST|傳回卡方分配。
+CHISQINV|傳回卡方分配的反函數。
+CHITEST|傳回卡方獨立性檢定的結果。
+CHOOSE|傳回清單中指定索引的值。
+CHOOSECOLS|傳回陣列中所選的欄。
+CHOOSEROWS|傳回陣列中所選的列。
+CLEAN|移除文字中無法列印的字元。
+CODE|傳回文字第一個字元的代碼。
+COLOR|傳回由紅、綠、藍和 Alpha 組成的色彩數值。
+COLUMN|傳回參照的欄號。
+COLUMNS|傳回參照或陣列的欄數。
+COMBIN|傳回不重複的組合數。
+COMBINA|傳回可重複的組合數。
+COMPLEX|以實部和虛部組成複數。
+CONCAT|將多個文字合併為一個。
+CONCATENATE|將多個文字合併為一個。
+CONFIDENCE|傳回母體平均數的信賴區間 (常態分配)。
+CONFIDENCE.NORM|傳回母體平均數的信賴區間 (常態分配)。
+CONFIDENCE.T|傳回母體平均數的信賴區間 (Student t 分配)。
+CONVERT|將值從一種度量單位轉換為另一種。
+CONVERT_OOO|使用對照表在歐洲貨幣之間轉換值。
+CORREL|傳回兩組資料的相關係數。
+COS|傳回角度的餘弦值，角度以弧度表示。
+COSH|傳回數字的雙曲餘弦值。
+COT|傳回角度的餘切值，角度以弧度表示。
+COTH|傳回數字的雙曲餘切值。
+COUNT|計算包含數字的儲存格數目。
+COUNTA|計算非空白的儲存格數目。
+COUNTBLANK|計算範圍中空白儲存格的數目。
+COUNTIF|計算符合條件的儲存格數目。
+COUNTIFS|計算符合多個條件的儲存格數目。
+COUPDAYBS|傳回從票息期開始到結算日的天數。
+COUPDAYS|傳回包含結算日的票息期天數。
+COUPDAYSNC|傳回從結算日到下一個付息日的天數。
+COUPNCD|傳回結算日之後的下一個付息日。
+COUPNUM|傳回結算日與到期日之間的付息次數。
+COUPPCD|傳回結算日之前的上一個付息日。
+COVAR|傳回母體共變數。
+COVARIANCE.P|傳回母體共變數。
+COVARIANCE.S|傳回樣本共變數。
+CRITBINOM|傳回累加二項分配達到準則值的最小值。
+CSC|傳回角度的餘割值，角度以弧度表示。
+CSCH|傳回數字的雙曲餘割值。
+CUMIPMT|傳回兩期之間累計支付的利息。
+CUMPRINC|傳回兩期之間累計支付的本金。
+CURRENT|傳回正在計算之公式目前的值。
+DATE|傳回年、月、日所對應的日期。
+DATEDIF|傳回兩個日期之間相差的日數、月數或年數。
+DATEVALUE|將以文字表示的日期轉換為序列值。
+DAVERAGE|傳回符合準則的資料庫項目平均值。
+DAY|傳回日期的日。
+DAYS|傳回兩個日期之間的天數。
+DAYS360|傳回以一年360 天計算的兩個日期之間天數。
+DAYSINMONTH|傳回日期所在月份的天數。
+DAYSINYEAR|傳回日期所在年份的天數。
+DB|傳回以定率遞減法計算的折舊。
+DCOUNT|計算符合準則且包含數字的資料庫儲存格數目。
+DCOUNTA|計算符合準則且非空白的資料庫儲存格數目。
+DDB|傳回以倍數餘額遞減法計算的折舊。
+DDE|傳回動態資料交換連結的結果。
+DEC2BIN|將十進位數字轉換為二進位。
+DEC2HEX|將十進位數字轉換為十六進位。
+DEC2OCT|將十進位數字轉換為八進位。
+DECIMAL|將指定基數的文字轉換為十進位數字。
+DEGREES|將弧度轉換為角度。
+DELTA|測試兩個數字是否相等。
+DEVSQ|傳回與平均值之偏差的平方和。
+DGET|傳回符合準則的單一資料庫項目。
+DISC|傳回證券的貼現率。
+DMAX|傳回符合準則的最大資料庫項目。
+DMIN|傳回符合準則的最小資料庫項目。
+DOLLAR|將數字轉換為貨幣格式的文字。
+DOLLARDE|將分數價格轉換為小數價格。
+DOLLARFR|將小數價格轉換為分數價格。
+DPRODUCT|將符合準則的資料庫項目相乘。
+DROP|從陣列的開頭或結尾移除列或欄。
+DSTDEV|估計符合準則之資料庫項目的標準差。
+DSTDEVP|傳回符合準則之資料庫項目的母體標準差。
+DSUM|將符合準則的資料庫項目相加。
+DURATION|傳回證券的 Macaulay 存續期間。
+DVAR|估計符合準則之資料庫項目的變異數。
+DVARP|傳回符合準則之資料庫項目的母體變異數。
+EASTERSUNDAY|傳回指定年份復活節星期日的日期。
+EDATE|傳回某日期之前或之後指定月數的日期。
+EFFECT|傳回有效年利率。
+ENCODEURL|將文字編碼以用於 URL。
+EOMONTH|傳回相隔指定月數之月份的最後一天。
+ERF|傳回誤差函數。
+ERF.PRECISE|傳回誤差函數。
+ERFC|傳回互補誤差函數。
+ERFC.PRECISE|傳回互補誤差函數。
+ERROR.TYPE|傳回代表錯誤值類型的數字。
+ERRORTYPE|傳回代表錯誤值類型的數字。
+EUROCONVERT|在歐元成員國貨幣之間轉換。
+EVEN|將數字無條件進位至最接近的偶數。
+EXACT|檢查兩個文字是否完全相同。
+EXP|傳回 e 的乘冪。
+EXPAND|將陣列擴展至指定的列數和欄數。
+EXPON.DIST|傳回指數分配。
+EXPONDIST|傳回指數分配。
+F.DIST|傳回 F 機率分配。
+F.DIST.RT|傳回右尾 F 機率分配。
+F.INV|傳回 F 機率分配的反函數。
+F.INV.RT|傳回右尾 F 分配的反函數。
+F.TEST|傳回 F 檢定的結果。
+FACT|傳回數字的階乘。
+FACTDOUBLE|傳回數字的雙階乘。
+FALSE|傳回邏輯值 FALSE。
+FDIST|傳回右尾 F 機率分配。
+FILTER|傳回陣列中符合條件的列。
+FILTERXML|傳回以 XPath 運算式從 XML 文字選取的值。
+FIND|傳回文字在另一文字中的位置，區分大小寫。
+FINDB|傳回文字在另一文字中的位置，以位元組計算。
+FINV|傳回右尾 F 分配的反函數。
+FISHER|傳回 Fisher 轉換。
+FISHERINV|傳回 Fisher 轉換的反函數。
+FIXED|將數字格式化為固定小數位數的文字。
+FLOOR|將數字無條件捨去至最接近的指定倍數。
+FLOOR.MATH|將數字無條件捨去至最接近的整數或倍數。
+FLOOR.PRECISE|將數字無條件捨去至最接近的倍數，不論正負號。
+FLOOR.XCL|將數字朝零的方向捨去至最接近的倍數，與 Excel 相同。
+FORECAST|以線性迴歸預測值。
+FORECAST.ETS.ADD|以加法指數平滑法預測值。
+FORECAST.ETS.MULT|以乘法指數平滑法預測值。
+FORECAST.ETS.PI.ADD|傳回加法指數平滑法預測的預測區間。
+FORECAST.ETS.PI.MULT|傳回乘法指數平滑法預測的預測區間。
+FORECAST.ETS.SEASONALITY|傳回在時間序列中找到的季節性模式長度。
+FORECAST.ETS.STAT.ADD|傳回加法指數平滑法預測的統計值。
+FORECAST.ETS.STAT.MULT|傳回乘法指數平滑法預測的統計值。
+FORECAST.LINEAR|以線性迴歸預測值。
+FORMULA|傳回儲存格的公式，以文字表示。
+FOURIER|傳回陣列的離散 Fourier 轉換。
+FREQUENCY|傳回落在各間隔內的值的數目。
+FTEST|傳回 F 檢定的結果。
+FV|傳回投資的未來值。
+FVSCHEDULE|傳回本金經過一系列利率後的未來值。
+GAMMA|傳回 Gamma 函數值。
+GAMMA.DIST|傳回 Gamma 分配。
+GAMMA.INV|傳回累加 Gamma 分配的反函數。
+GAMMADIST|傳回 Gamma 分配。
+GAMMAINV|傳回累加 Gamma 分配的反函數。
+GAMMALN|傳回 Gamma 函數的自然對數。
+GAMMALN.PRECISE|傳回 Gamma 函數的自然對數。
+GAUSS|傳回比標準常態累加分配少 0.5 的值。
+GCD|傳回最大公因數。
+GEOMEAN|傳回幾何平均數。
+GESTEP|測試數字是否大於或等於臨界值。
+GETPIVOTDATA|傳回儲存在樞紐分析表中的資料。
+GOALSEEK|傳回使公式達到目標的輸入值。
+GROWTH|傳回沿指數趨勢的值。
+HARMEAN|傳回調和平均數。
+HEX2BIN|將十六進位數字轉換為二進位。
+HEX2DEC|將十六進位數字轉換為十進位。
+HEX2OCT|將十六進位數字轉換為八進位。
+HLOOKUP|在第一列查閱值，並從另一列傳回值。
+HOUR|傳回時間值的小時。
+HSTACK|將陣列左右並排堆疊。
+HYPERLINK|建立可開啟文件或位址的連結。
+HYPGEOM.DIST|傳回超幾何分配。
+HYPGEOMDIST|傳回超幾何分配。
+IF|條件為真時傳回一個值，為假時傳回另一個值。
+IFERROR|傳回該值；如果該值是錯誤，則傳回替代值。
+IFNA|運算式為 #N/A 時傳回所選的值。
+IFS|傳回第一個為真之條件的值。
+IMABS|傳回複數的絕對值。
+IMAGINARY|傳回複數的虛部。
+IMARGUMENT|傳回複數的引數 (輻角)，以弧度表示。
+IMCONJUGATE|傳回共軛複數。
+IMCOS|傳回複數的餘弦值。
+IMCOSH|傳回複數的雙曲餘弦值。
+IMCOT|傳回複數的餘切值。
+IMCSC|傳回複數的餘割值。
+IMCSCH|傳回複數的雙曲餘割值。
+IMDIV|傳回兩個複數的商。
+IMEXP|傳回複數的指數值。
+IMLN|傳回複數的自然對數。
+IMLOG10|傳回複數以 10 為底數的對數。
+IMLOG2|傳回複數以 2 為底數的對數。
+IMPOWER|計算複數的乘冪。
+IMPRODUCT|傳回複數的乘積。
+IMREAL|傳回複數的實部。
+IMSEC|傳回複數的正割值。
+IMSECH|傳回複數的雙曲正割值。
+IMSIN|傳回複數的正弦值。
+IMSINH|傳回複數的雙曲正弦值。
+IMSQRT|傳回複數的平方根。
+IMSUB|傳回兩個複數的差。
+IMSUM|傳回複數的總和。
+IMTAN|傳回複數的正切值。
+INDEX|傳回範圍中指定列和欄的值。
+INDIRECT|傳回文字所指定的參照。
+INFO|傳回目前工作環境的資訊。
+INT|將數字無條件捨去至最接近的整數。
+INTERCEPT|傳回線性迴歸線的截距。
+INTRATE|傳回完全投資證券的利率。
+IPMT|傳回某期的利息支付額。
+IRR|傳回現金流量的內部報酬率。
+ISBLANK|檢查儲存格是否為空白。
+ISERR|檢查值是否為 #N/A 以外的錯誤。
+ISERROR|檢查值是否為任何錯誤。
+ISEVEN|檢查數字是否為偶數。
+ISFORMULA|檢查儲存格是否包含公式。
+ISLEAPYEAR|檢查日期所在的年份是否為閏年。
+ISLOGICAL|檢查值是否為邏輯值。
+ISNA|檢查值是否為 #N/A。
+ISNONTEXT|檢查值是否不是文字。
+ISNUMBER|檢查值是否為數字。
+ISO.CEILING|將數字無條件進位至最接近的倍數，不論正負號。
+ISODD|檢查數字是否為奇數。
+ISOMITTED|檢查是否省略了 LAMBDA 的引數。
+ISOWEEKNUM|傳回日期的 ISO 週數。
+ISPMT|傳回本金平均攤還時某期支付的利息。
+ISREF|檢查值是否為參照。
+ISTEXT|檢查值是否為文字。
+JIS|將半形字元轉換為全形字元。
+KURT|傳回資料集的峰度。
+LAMBDA|以參數和公式建立可重複使用的函數。
+LARGE|傳回第 k 個最大值。
+LCM|傳回最小公倍數。
+LEFT|傳回文字開頭的字元。
+LEFTB|傳回文字開頭的字元，以位元組計算。
+LEN|傳回文字的字元數。
+LENB|傳回文字的長度，以位元組計算。
+LET|為中間結果命名以在公式中使用。
+LINEST|傳回線性趨勢的統計值。
+LN|傳回數字的自然對數。
+LOG|傳回數字以指定底數計算的對數。
+LOG10|傳回數字以 10 為底數的對數。
+LOGEST|傳回指數趨勢的統計值。
+LOGINV|傳回對數常態分配的反函數。
+LOGNORM.DIST|傳回對數常態分配。
+LOGNORM.INV|傳回對數常態分配的反函數。
+LOGNORMDIST|傳回累加對數常態分配。
+LOOKUP|在向量或陣列中查閱值。
+LOWER|將文字轉換為小寫。
+MAKEARRAY|對每一列和每一欄套用 LAMBDA 以建立陣列。
+MAP|對陣列的每個值套用 LAMBDA。
+MATCH|傳回值在範圍中的位置。
+MAX|傳回引數中的最大值。
+MAXA|傳回最大值，文字視為 0，TRUE 視為 1。
+MAXIFS|傳回符合準則之儲存格中的最大值。
+MDETERM|傳回矩陣的行列式值。
+MDURATION|傳回證券的修正存續期間。
+MEDIAN|傳回引數的中位數。
+MID|傳回文字中間的字元。
+MIDB|傳回文字中間的字元，以位元組計算。
+MIN|傳回引數中的最小值。
+MINA|傳回最小值，文字視為 0，TRUE 視為 1。
+MINIFS|傳回符合準則之儲存格中的最小值。
+MINUTE|傳回時間值的分鐘。
+MINVERSE|傳回反矩陣。
+MIRR|傳回修正的內部報酬率。
+MMULT|傳回兩個矩陣的乘積。
+MOD|傳回除法的餘數。
+MODE|傳回最常出現的值。
+MODE.MULT|傳回所有最常出現的值，以垂直陣列表示。
+MODE.SNGL|傳回最常出現的值。
+MONTH|傳回日期的月份。
+MONTHS|傳回兩個日期之間的月數。
+MROUND|將數字四捨五入至最接近的倍數。
+MULTINOMIAL|傳回一組數字的多項式係數。
+MULTIPLE.OPERATIONS|以變數儲存格中的其他值重新計算公式。
+MULTIRANGE|傳回由多個範圍組成的參照。
+MUNIT|傳回指定大小的單位矩陣。
+MVALUE|傳回線性迴歸的矩陣。
+N|將值轉換為數字。
+NA|傳回錯誤值 #N/A。
+NEG|傳回數字的相反數。
+NEGBINOM.DIST|傳回負二項分配。
+NEGBINOMDIST|傳回負二項分配。
+NETWORKDAYS|傳回兩個日期之間的工作日數。
+NETWORKDAYS.INTL|傳回兩個日期之間的工作日數，可自訂週末。
+NOMINAL|傳回名目年利率。
+NORM.DIST|傳回常態分配。
+NORM.INV|傳回常態分配的反函數。
+NORM.S.DIST|傳回標準常態分配。
+NORM.S.INV|傳回標準常態分配的反函數。
+NORMDIST|傳回常態分配。
+NORMINV|傳回常態分配的反函數。
+NORMSDIST|傳回累加標準常態分配。
+NORMSINV|傳回標準常態分配的反函數。
+NOT|反轉邏輯值。
+NOW|傳回目前的日期和時間。
+NPER|傳回投資的期數。
+NPV|傳回現金流量依指定利率計算的淨現值。
+NUMBERVALUE|以所選分隔符號將文字轉換為數字。
+OCT2BIN|將八進位數字轉換為二進位。
+OCT2DEC|將八進位數字轉換為十進位。
+OCT2HEX|將八進位數字轉換為十六進位。
+ODD|將數字無條件進位至最接近的奇數。
+ODDFPRICE|傳回第一期為零散期之證券的價格。
+ODDFYIELD|傳回第一期為零散期之證券的收益率。
+ODDLPRICE|傳回最後一期為零散期之證券的價格。
+ODDLYIELD|傳回最後一期為零散期之證券的收益率。
+OFFSET|傳回從起始參照位移後的參照。
+OPT_BARRIER|傳回障礙選擇權的價格。
+OPT_PROB_HIT|傳回資產觸及障礙的機率。
+OPT_PROB_INMONEY|傳回資產最終介於兩個障礙之間的機率。
+OPT_TOUCH|傳回觸及或未觸及選擇權的價格。
+OR|任一引數為 TRUE 時傳回 TRUE。
+PDURATION|傳回投資達到指定值所需的期數。
+PEARSON|傳回 Pearson 相關係數。
+PERCENTILE|傳回值的第 k 個百分位數。
+PERCENTILE.EXC|傳回第 k 個百分位數，k 介於 0 與 1 之間，不含 0 和 1。
+PERCENTILE.INC|傳回第 k 個百分位數，k 介於 0 與 1 之間，包含 0 和 1。
+PERCENTRANK|傳回值在資料集中的百分比排名。
+PERCENTRANK.EXC|傳回值的百分比排名，不含 0 和 1。
+PERCENTRANK.INC|傳回值的百分比排名，包含 0 和 1。
+PERMUT|傳回不重複的排列數。
+PERMUTATIONA|傳回可重複的排列數。
+PHI|傳回標準常態分配的密度。
+PI|傳回圓周率的值。
+PMT|傳回貸款的定期付款額。
+POISSON|傳回 Poisson 分配。
+POISSON.DIST|傳回 Poisson 分配。
+POWER|計算數字的乘冪。
+PPMT|傳回某期的本金支付額。
+PRICE|傳回定期付息證券每 100 面額的價格。
+PRICEDISC|傳回貼現證券每 100 面額的價格。
+PRICEMAT|傳回到期付息證券每 100 面額的價格。
+PROB|傳回值介於兩個界限之間的機率。
+PRODUCT|將引數相乘。
+PROPER|將每個單字的第一個字母改為大寫。
+PV|傳回投資的現值。
+QUARTILE|傳回資料集的四分位數。
+QUARTILE.EXC|傳回資料集的四分位數，不含百分位數 0 和 1。
+QUARTILE.INC|傳回資料集的四分位數，包含百分位數 0 和 1。
+QUOTIENT|傳回除法的整數部分。
+RADIANS|將角度轉換為弧度。
+RAND|傳回 0 與 1 之間的亂數。
+RAND.NV|傳回重新計算時不會變更的亂數。
+RANDARRAY|傳回亂數的陣列。
+RANDBETWEEN|傳回兩個數字之間的隨機整數。
+RANDBETWEEN.NV|傳回兩個數字之間的隨機整數，重新計算時不會變更。
+RANK|傳回數字在清單中的排名。
+RANK.AVG|傳回數字的排名，同名次時取平均值。
+RANK.EQ|傳回數字在清單中的排名。
+RATE|傳回年金每期的利率。
+RAWSUBTRACT|將數字相減，不對結果進行四捨五入。
+RECEIVED|傳回完全投資證券到期時收到的金額。
+REDUCE|套用 LAMBDA 將陣列縮減為一個值。
+REGEX|以規則運算式比對、擷取或取代文字。
+REGEXEXTRACT|擷取符合規則運算式的文字。
+REGEXREPLACE|取代符合規則運算式的文字。
+REGEXTEST|檢查文字是否符合規則運算式。
+REPLACE|以其他文字取代部分文字。
+REPLACEB|取代部分文字，以位元組計算。
+REPT|將文字重複指定的次數。
+RIGHT|傳回文字結尾的字元。
+RIGHTB|傳回文字結尾的字元，以位元組計算。
+ROMAN|將數字轉換為羅馬數字。
+ROT13|將字母移動 13 個位置以編碼文字。
+ROUND|將數字四捨五入至指定的位數。
+ROUNDDOWN|將數字朝零的方向捨去。
+ROUNDSIG|將數字四捨五入至有效位數。
+ROUNDUP|將數字朝遠離零的方向進位。
+ROW|傳回參照的列號。
+ROWS|傳回參照或陣列的列數。
+RRI|傳回投資成長的等值利率。
+RSQ|傳回 Pearson 相關係數的平方。
+SCAN|傳回對陣列套用 LAMBDA 的逐步結果。
+SEARCH|傳回文字在另一文字中的位置，不區分大小寫。
+SEARCHB|傳回文字在另一文字中的位置，以位元組計算。
+SEC|傳回角度的正割值，角度以弧度表示。
+SECH|傳回數字的雙曲正割值。
+SECOND|傳回時間值的秒數。
+SEQUENCE|傳回連續數字的陣列。
+SERIESSUM|傳回冪級數的總和。
+SHEET|傳回參照或名稱的工作表編號。
+SHEETS|傳回參照中的工作表數目。
+SIGN|傳回數字的正負號。
+SIN|傳回角度的正弦值，角度以弧度表示。
+SINH|傳回數字的雙曲正弦值。
+SKEW|傳回分配的偏態。
+SKEWP|傳回分配的母體偏態。
+SLN|傳回某期的直線折舊。
+SLOPE|傳回線性迴歸線的斜率。
+SMALL|傳回第 k 個最小值。
+SORT|排序陣列的內容。
+SORTBY|依其他陣列的值排序陣列。
+SQRT|傳回數字的平方根。
+SQRTPI|傳回數字乘以圓周率後的平方根。
+STANDARDIZE|傳回標準化的值。
+STDEV|估計樣本的標準差。
+STDEV.P|傳回母體的標準差。
+STDEV.S|估計樣本的標準差。
+STDEVA|估計標準差，文字視為 0，TRUE 視為 1。
+STDEVP|傳回母體的標準差。
+STDEVPA|傳回母體標準差，文字視為 0，TRUE 視為 1。
+STEYX|傳回迴歸中預測 y 值的標準誤差。
+STYLE|對公式所在的儲存格套用儲存格樣式。
+SUBSTITUTE|以新文字取代文字的出現處。
+SUBTOTAL|傳回忽略其他小計的小計。
+SUM|將引數相加。
+SUMIF|將符合條件的儲存格相加。
+SUMIFS|將符合多個條件的儲存格相加。
+SUMPRODUCT|傳回對應項目乘積的總和。
+SUMSQ|傳回引數平方的總和。
+SUMX2MY2|傳回兩個陣列平方差的總和。
+SUMX2PY2|傳回兩個陣列平方和的總和。
+SUMXMY2|傳回兩個陣列差之平方的總和。
+SWITCH|將值與清單比較，並傳回相符的結果。
+SYD|傳回以年數合計法計算的折舊。
+T|傳回值的文字，或空白文字。
+T.DIST|傳回 Student t 分配。
+T.DIST.2T|傳回雙尾 Student t 分配。
+T.DIST.RT|傳回右尾 Student t 分配。
+T.INV|傳回 Student t 分配的左尾反函數。
+T.INV.2T|傳回 Student t 分配的雙尾反函數。
+T.TEST|傳回 Student t 檢定的機率。
+TAKE|傳回陣列開頭或結尾的列或欄。
+TAN|傳回角度的正切值，角度以弧度表示。
+TANH|傳回數字的雙曲正切值。
+TBILLEQ|傳回國庫券的等價債券收益率。
+TBILLPRICE|傳回國庫券每 100 面額的價格。
+TBILLYIELD|傳回國庫券的收益率。
+TDIST|傳回 Student t 分配。
+TEXT|以格式代碼將數字格式化為文字。
+TEXTAFTER|傳回分隔符號之後的文字。
+TEXTBEFORE|傳回分隔符號之前的文字。
+TEXTJOIN|以分隔符號合併文字。
+TEXTSPLIT|依分隔符號將文字分割為列和欄。
+TIME|傳回由小時、分鐘和秒組成的時間。
+TIMEVALUE|將以文字表示的時間轉換為序列值。
+TINV|傳回 Student t 分配的雙尾反函數。
+TOCOL|傳回排成單一欄的陣列。
+TODAY|傳回目前的日期。
+TOROW|傳回排成單一列的陣列。
+TRANSPOSE|交換陣列的列和欄。
+TREND|傳回沿線性趨勢的值。
+TRIM|移除文字中多餘的空格。
+TRIMMEAN|傳回排除一定比例極端值後的平均值。
+TRUE|傳回邏輯值 TRUE。
+TRUNC|將數字截斷為整數或指定的小數位數。
+TTEST|傳回 Student t 檢定的機率。
+TYPE|傳回代表值之資料類型的數字。
+UNICHAR|傳回字碼指標對應的 Unicode 字元。
+UNICODE|傳回第一個字元的字碼指標。
+UNIQUE|傳回陣列的唯一值。
+UPPER|將文字轉換為大寫。
+VALUE|將文字轉換為數字。
+VAR|估計樣本的變異數。
+VAR.P|傳回母體的變異數。
+VAR.S|估計樣本的變異數。
+VARA|估計變異數，文字視為 0，TRUE 視為 1。
+VARP|傳回母體的變異數。
+VARPA|傳回母體變異數，文字視為 0，TRUE 視為 1。
+VDB|傳回以餘額遞減法計算的任何期間折舊。
+VLOOKUP|在範圍的第一欄查閱值，並從同一列傳回值。
+VSTACK|將陣列上下堆疊。
+WEBSERVICE|傳回來自 Web 服務的資料。
+WEEKDAY|傳回日期是星期幾。
+WEEKNUM|傳回日期的週數。
+WEEKNUM_OOO|傳回日期的週數，使用舊式慣例。
+WEEKS|傳回兩個日期之間的週數。
+WEEKSINYEAR|傳回日期所在年份的週數。
+WEIBULL|傳回 Weibull 分配。
+WEIBULL.DIST|傳回 Weibull 分配。
+WORKDAY|傳回相隔指定工作日數的日期。
+WORKDAY.INTL|傳回相隔指定工作日數的日期，可自訂週末。
+WRAPCOLS|將列或欄換行排列為多欄。
+WRAPROWS|將列或欄換行排列為多列。
+XIRR|傳回不定期現金流量的內部報酬率。
+XLOOKUP|在範圍中查閱值，並傳回另一範圍中的相符項目。
+XMATCH|傳回值在陣列中的位置。
+XNPV|傳回不定期現金流量的淨現值。
+XOR|為 TRUE 的引數個數為奇數時傳回 TRUE。
+YEAR|傳回日期的年份。
+YEARFRAC|傳回兩個日期之間佔一年的比例。
+YEARS|傳回兩個日期之間的年數。
+YIELD|傳回定期付息證券的收益率。
+YIELDDISC|傳回貼現證券的年收益率。
+YIELDMAT|傳回到期付息證券的年收益率。
+Z.TEST|傳回 z 檢定的單尾機率。
+ZTEST|傳回 z 檢定的單尾機率。

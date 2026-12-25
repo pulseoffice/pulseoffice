@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.Presentations;
 using PulseOffice.UI.Controls;
@@ -63,8 +64,8 @@ public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, 
         var label = new TextBlock
         {
             Text = !section.IsEmpty && folding.IsFolded(section) && section.StartSlide is { } start
-                ? string.Format(System.Globalization.CultureInfo.CurrentCulture, texts["deck.section.foldedCount"], section.Name.ToUpperInvariant(), actions.Sections.SlidesIn(start))
-                : section.Name.ToUpperInvariant(),
+                ? texts.Format("deck.section.foldedCount", HeadingCase.Capitals(section.Name), actions.Sections.SlidesIn(start))
+                : HeadingCase.Capitals(section.Name),
             FontWeight = FontWeight.SemiBold,
             LetterSpacing = 0.6,
             VerticalAlignment = VerticalAlignment.Center,

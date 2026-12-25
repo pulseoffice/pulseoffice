@@ -94,7 +94,7 @@ public sealed class ChartSourceReferences : IChartSourceReferences
         var left = Read(first);
         var right = Read(second);
         if (left is null || right is null) return left is null && right is null && string.IsNullOrWhiteSpace(first) == string.IsNullOrWhiteSpace(second);
-        return left.Range == right.Range && string.Equals(left.Sheet, right.Sheet, StringComparison.CurrentCultureIgnoreCase);
+        return left.Range == right.Range && string.Equals(left.Sheet, right.Sheet, StringComparison.OrdinalIgnoreCase);
     }
 }
 

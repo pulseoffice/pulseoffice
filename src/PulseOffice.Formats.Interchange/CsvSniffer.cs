@@ -15,11 +15,11 @@ public sealed class CsvSniffer(IDelimitedText delimited, ICsvNumberParser number
     {
     }
 
-    private static readonly CultureInfo[] Candidates =
-    [
-        CultureInfo.InvariantCulture,
-        CultureInfo.GetCultureInfo("it-IT"),
-    ];
+    private const string DecimalComma = ",";
+
+    private readonly CultureInfo _pointGroups = CultureInfo.GetCultureInfo("it-IT");
+
+    private readonly CultureInfo _spaceGroups = CultureInfo.GetCultureInfo("fr-FR");
 
     public CsvOptions Sniff(string sample, CsvOptions baseline)
     {
@@ -51,16 +51,16 @@ public sealed class CsvSniffer(IDelimitedText delimited, ICsvNumberParser number
 
         if (fields.Count == 0) return fallback;
 
-        var scores = Candidates
+        var point = Score(fields, CultureInfo.InvariantCulture);
+        var commas = DecimalCommas(fallback)
             .Select(culture => (Culture: culture, Score: Score(fields, culture)))
-            .OrderByDescending(pair => pair.Score)
-            .ToList();
-
-        if (scores[0].Score == 0) return fallback;
-        if (scores.Count > 1 && scores[0].Score == scores[1].Score) return fallback;
-
-        return scores[0].Culture;
+            .MaxBy(candidate => candidate.Score);
+        if (point == commas.Score) return fallback;
+        return point > commas.Score ? CultureInfo.InvariantCulture : commas.Culture;
     }
+
+    private IEnumerable<CultureInfo> DecimalCommas(CultureInfo fallback) =>
+        fallback.NumberFormat.NumberDecimalSeparator == DecimalComma ? [fallback, _pointGroups, _spaceGroups] : [_pointGroups, _spaceGroups];
 
     private int Score(List<string> fields, CultureInfo culture)
     {

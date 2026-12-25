@@ -30,7 +30,7 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
     private readonly IIconCatalog? _icons;
     private readonly IDatabaseProviderNames _providerNames;
     private readonly ListBox _tables = new();
-    private readonly TextBox _sql = new TextBox { AcceptsReturn = true }.Sized(TextBox.HeightProperty, m => m.Scaled(76));
+    private readonly TextBox _sql = new TextBox { AcceptsReturn = true }.Sized(TextBox.HeightProperty, m => m.Scaled(76)).HoldsCode();
     private readonly TextBlock _advanceHint = new() { IsVisible = false, VerticalAlignment = VerticalAlignment.Center, Opacity = 0.7 };
     private readonly CheckBox _headers = new() { IsChecked = true };
     private readonly TextBlock _outcome = new() { TextWrapping = TextWrapping.Wrap };
@@ -315,10 +315,7 @@ public sealed class DataImportView : UserControl, IDialogContent, IDialogFooterO
         _snapshot = loaded.Value!;
         _previewed = (connection.Id, sql);
         _preview.Show(_snapshot);
-        _outcome.Text = string.Format(
-            System.Globalization.CultureInfo.CurrentCulture,
-            _texts["data.import.rows"],
-            _snapshot.Rows.Count,
+        _outcome.Text = _texts.Format("data.import.rows", _snapshot.Rows.Count,
             _snapshot.Columns.Count);
     }
 

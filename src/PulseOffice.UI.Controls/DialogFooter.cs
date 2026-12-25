@@ -125,7 +125,7 @@ public sealed class DialogFooter : UserControl
         }.Sized(Button.MinWidthProperty, m => m.Scaled(96))
             .Sized(Button.FontSizeProperty, m => m.FontSize)
             .Sized(Button.MinHeightProperty, m => m.ControlHeight)
-            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingLarge, (m.ControlHeight - 22) / 2))
+            .Sized(Button.PaddingProperty, m => new Thickness(m.SpacingLarge, Math.Max(2, (m.ControlHeight - 30) / 2)))
             .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
 
         button.Classes.Add(primary ? "dialogPrimary" : "dialogQuiet");

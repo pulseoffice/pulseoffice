@@ -1,0 +1,538 @@
+ABS|Returnează valoarea absolută a unui număr.
+ACCRINT|Returnează dobânda acumulată a unui titlu de valoare care plătește dobândă periodică.
+ACCRINTM|Returnează dobânda acumulată a unui titlu de valoare care plătește dobânda la scadență.
+ACOS|Returnează arccosinusul unui număr, în radiani.
+ACOSH|Returnează cosinusul hiperbolic invers al unui număr.
+ACOT|Returnează arccotangenta unui număr, în radiani.
+ACOTH|Returnează cotangenta hiperbolică inversă a unui număr.
+ADDRESS|Returnează o referință de celulă ca text, din numărul rândului și al coloanei.
+AGGREGATE|Aplică o funcție de agregare unei zone, ignorând opțional rândurile ascunse și erorile.
+AMORDEGRC|Returnează amortizarea unui activ pentru fiecare perioadă, cu un coeficient de amortizare.
+AMORLINC|Returnează amortizarea liniară a unui activ pentru fiecare perioadă.
+AND|Returnează TRUE dacă toate argumentele sunt adevărate.
+ARABIC|Transformă un număr roman într-un număr.
+AREAS|Returnează numărul de zone dintr-o referință.
+ARRAYTOTEXT|Returnează valorile unei matrice ca text.
+ASC|Transformă caracterele cu lățime întreagă în caractere cu lățime pe jumătate.
+ASIN|Returnează arcsinusul unui număr, în radiani.
+ASINH|Returnează sinusul hiperbolic invers al unui număr.
+ATAN|Returnează arctangenta unui număr, în radiani.
+ATAN2|Returnează arctangenta coordonatelor x și y, în radiani.
+ATANH|Returnează tangenta hiperbolică inversă a unui număr.
+AVEDEV|Returnează media abaterilor absolute de la medie.
+AVERAGE|Returnează media aritmetică a argumentelor.
+AVERAGEA|Returnează media valorilor, considerând textul 0 și TRUE 1.
+AVERAGEIF|Returnează media celulelor care îndeplinesc o condiție.
+AVERAGEIFS|Returnează media celulelor care îndeplinesc mai multe criterii.
+B|Returnează probabilitatea unei încercări binomiale.
+BAHTTEXT|Transformă un număr în text thailandez cu moneda baht.
+BASE|Transformă un număr în text în altă bază de numerație.
+BESSELI|Returnează funcția Bessel modificată In(x).
+BESSELJ|Returnează funcția Bessel Jn(x).
+BESSELK|Returnează funcția Bessel modificată Kn(x).
+BESSELY|Returnează funcția Bessel Yn(x).
+BETA.DIST|Returnează distribuția beta.
+BETA.INV|Returnează inversa distribuției beta cumulative.
+BETADIST|Returnează distribuția beta cumulativă.
+BETAINV|Returnează inversa distribuției beta cumulative.
+BIN2DEC|Transformă un număr binar în zecimal.
+BIN2HEX|Transformă un număr binar în hexazecimal.
+BIN2OCT|Transformă un număr binar în octal.
+BINOM.DIST|Returnează probabilitatea distribuției binomiale.
+BINOM.INV|Returnează cea mai mică valoare pentru care distribuția binomială cumulativă atinge un criteriu.
+BINOMDIST|Returnează probabilitatea distribuției binomiale.
+BITAND|Returnează operația AND pe biți a două numere.
+BITLSHIFT|Deplasează un număr la stânga cu un număr de biți.
+BITOR|Returnează operația OR pe biți a două numere.
+BITRSHIFT|Deplasează un număr la dreapta cu un număr de biți.
+BITXOR|Returnează operația OR exclusiv pe biți a două numere.
+BYCOL|Aplică o funcție LAMBDA fiecărei coloane și returnează o matrice cu rezultatele.
+BYROW|Aplică o funcție LAMBDA fiecărui rând și returnează o matrice cu rezultatele.
+CEILING|Rotunjește un număr în sus la cel mai apropiat multiplu al pasului.
+CEILING.MATH|Rotunjește un număr în sus la cel mai apropiat întreg sau multiplu.
+CEILING.PRECISE|Rotunjește un număr în sus la cel mai apropiat multiplu, indiferent de semn.
+CEILING.XCL|Rotunjește un număr dinspre zero la cel mai apropiat multiplu, ca în Excel.
+CELL|Returnează informații despre formatarea, poziția sau conținutul unei celule.
+CHAR|Returnează caracterul corespunzător unui număr de cod.
+CHIDIST|Returnează probabilitatea hi-pătrat a cozii din dreapta.
+CHIINV|Returnează inversa probabilității hi-pătrat a cozii din dreapta.
+CHISQ.DIST|Returnează distribuția hi-pătrat.
+CHISQ.DIST.RT|Returnează probabilitatea hi-pătrat a cozii din dreapta.
+CHISQ.INV|Returnează inversa probabilității hi-pătrat a cozii din stânga.
+CHISQ.INV.RT|Returnează inversa probabilității hi-pătrat a cozii din dreapta.
+CHISQ.TEST|Returnează testul hi-pătrat de independență.
+CHISQDIST|Returnează distribuția hi-pătrat.
+CHISQINV|Returnează inversa distribuției hi-pătrat.
+CHITEST|Returnează testul hi-pătrat de independență.
+CHOOSE|Returnează o valoare dintr-o listă după indexul ei.
+CHOOSECOLS|Returnează coloanele alese ale unei matrice.
+CHOOSEROWS|Returnează rândurile alese ale unei matrice.
+CLEAN|Elimină din text caracterele neimprimabile.
+CODE|Returnează numărul de cod al primului caracter din text.
+COLOR|Returnează valoarea numerică a unei culori din roșu, verde, albastru și alfa.
+COLUMN|Returnează numărul coloanei unei referințe.
+COLUMNS|Returnează numărul de coloane dintr-o referință sau matrice.
+COMBIN|Returnează numărul de combinații fără repetiție.
+COMBINA|Returnează numărul de combinații cu repetiție.
+COMPLEX|Construiește un număr complex din partea reală și partea imaginară.
+CONCAT|Unește mai multe texte într-unul singur.
+CONCATENATE|Unește mai multe texte într-unul singur.
+CONFIDENCE|Returnează intervalul de încredere pentru media unei populații (distribuția normală).
+CONFIDENCE.NORM|Returnează intervalul de încredere pentru media unei populații (distribuția normală).
+CONFIDENCE.T|Returnează intervalul de încredere pentru media unei populații (distribuția t Student).
+CONVERT|Transformă o valoare dintr-o unitate de măsură în alta.
+CONVERT_OOO|Transformă o valoare între monede europene folosind un tabel.
+CORREL|Returnează coeficientul de corelație a două seturi de date.
+COS|Returnează cosinusul unui unghi în radiani.
+COSH|Returnează cosinusul hiperbolic al unui număr.
+COT|Returnează cotangenta unui unghi în radiani.
+COTH|Returnează cotangenta hiperbolică a unui număr.
+COUNT|Numără celulele care conțin numere.
+COUNTA|Numără celulele care nu sunt goale.
+COUNTBLANK|Numără celulele goale dintr-o zonă.
+COUNTIF|Numără celulele care îndeplinesc o condiție.
+COUNTIFS|Numără celulele care îndeplinesc mai multe condiții.
+COUPDAYBS|Returnează zilele de la începutul perioadei de cupon până la decontare.
+COUPDAYS|Returnează zilele din perioada de cupon care conține decontarea.
+COUPDAYSNC|Returnează zilele de la decontare până la următoarea dată de cupon.
+COUPNCD|Returnează următoarea dată de cupon după decontare.
+COUPNUM|Returnează numărul de cupoane dintre decontare și scadență.
+COUPPCD|Returnează data de cupon anterioară decontării.
+COVAR|Returnează covarianța populației.
+COVARIANCE.P|Returnează covarianța populației.
+COVARIANCE.S|Returnează covarianța eșantionului.
+CRITBINOM|Returnează cea mai mică valoare pentru care distribuția binomială cumulativă atinge un criteriu.
+CSC|Returnează cosecanta unui unghi în radiani.
+CSCH|Returnează cosecanta hiperbolică a unui număr.
+CUMIPMT|Returnează dobânda cumulată plătită între două perioade.
+CUMPRINC|Returnează principalul cumulat plătit între două perioade.
+CURRENT|Returnează valoarea curentă a formulei în curs de evaluare.
+DATE|Returnează data pentru un an, o lună și o zi.
+DATEDIF|Returnează diferența dintre două date în zile, luni sau ani.
+DATEVALUE|Transformă într-un număr serial o dată scrisă ca text.
+DAVERAGE|Returnează media intrărilor din baza de date care îndeplinesc criteriile.
+DAY|Returnează ziua din lună a unei date.
+DAYS|Returnează numărul de zile dintre două date.
+DAYS360|Returnează zilele dintre două date într-un an de 360 de zile.
+DAYSINMONTH|Returnează numărul de zile din luna unei date.
+DAYSINYEAR|Returnează numărul de zile din anul unei date.
+DB|Returnează amortizarea prin metoda balanței cu descreștere fixă.
+DCOUNT|Numără celulele cu numere din baza de date care îndeplinesc criteriile.
+DCOUNTA|Numără celulele completate din baza de date care îndeplinesc criteriile.
+DDB|Returnează amortizarea prin metoda balanței cu descreștere dublă.
+DDE|Returnează rezultatul unui link de schimb dinamic de date.
+DEC2BIN|Transformă un număr zecimal în binar.
+DEC2HEX|Transformă un număr zecimal în hexazecimal.
+DEC2OCT|Transformă un număr zecimal în octal.
+DECIMAL|Transformă într-un număr zecimal un text dintr-o bază dată.
+DEGREES|Transformă radiani în grade.
+DELTA|Verifică dacă două numere sunt egale.
+DEVSQ|Returnează suma pătratelor abaterilor de la medie.
+DGET|Returnează singura intrare din baza de date care îndeplinește criteriile.
+DISC|Returnează rata de reducere a unui titlu de valoare.
+DMAX|Returnează cea mai mare intrare din baza de date care îndeplinește criteriile.
+DMIN|Returnează cea mai mică intrare din baza de date care îndeplinește criteriile.
+DOLLAR|Transformă un număr în text cu format monetar.
+DOLLARDE|Transformă un preț fracționar într-un preț zecimal.
+DOLLARFR|Transformă un preț zecimal într-un preț fracționar.
+DPRODUCT|Înmulțește intrările din baza de date care îndeplinesc criteriile.
+DROP|Elimină rânduri sau coloane de la începutul sau sfârșitul unei matrice.
+DSTDEV|Estimează abaterea standard a intrărilor din baza de date care îndeplinesc criteriile.
+DSTDEVP|Returnează abaterea standard a populației pentru intrările din baza de date care îndeplinesc criteriile.
+DSUM|Adună intrările din baza de date care îndeplinesc criteriile.
+DURATION|Returnează durata Macaulay a unui titlu de valoare.
+DVAR|Estimează varianța intrărilor din baza de date care îndeplinesc criteriile.
+DVARP|Returnează varianța populației pentru intrările din baza de date care îndeplinesc criteriile.
+EASTERSUNDAY|Returnează data duminicii de Paști dintr-un an.
+EDATE|Returnează data aflată la un număr de luni înainte sau după o dată.
+EFFECT|Returnează rata anuală efectivă a dobânzii.
+ENCODEURL|Codifică un text pentru a fi folosit într-un URL.
+EOMONTH|Returnează ultima zi a lunii aflate la un număr de luni distanță.
+ERF|Returnează funcția de eroare.
+ERF.PRECISE|Returnează funcția de eroare.
+ERFC|Returnează funcția de eroare complementară.
+ERFC.PRECISE|Returnează funcția de eroare complementară.
+ERROR.TYPE|Returnează un număr pentru tipul unei valori de eroare.
+ERRORTYPE|Returnează un număr pentru tipul unei valori de eroare.
+EUROCONVERT|Transformă valori între monedele membre ale zonei euro.
+EVEN|Rotunjește un număr în sus la cel mai apropiat întreg par.
+EXACT|Verifică dacă două texte sunt exact la fel.
+EXP|Returnează numărul e ridicat la o putere.
+EXPAND|Extinde o matrice la rândurile și coloanele date.
+EXPON.DIST|Returnează distribuția exponențială.
+EXPONDIST|Returnează distribuția exponențială.
+F.DIST|Returnează distribuția de probabilitate F.
+F.DIST.RT|Returnează distribuția de probabilitate F a cozii din dreapta.
+F.INV|Returnează inversa distribuției de probabilitate F.
+F.INV.RT|Returnează inversa distribuției F a cozii din dreapta.
+F.TEST|Returnează rezultatul unui test F.
+FACT|Returnează factorialul unui număr.
+FACTDOUBLE|Returnează factorialul dublu al unui număr.
+FALSE|Returnează valoarea logică FALSE.
+FDIST|Returnează distribuția de probabilitate F a cozii din dreapta.
+FILTER|Returnează rândurile unei matrice care îndeplinesc o condiție.
+FILTERXML|Returnează valorile dintr-un text XML selectate de o expresie XPath.
+FIND|Returnează poziția unui text în alt text, cu diferențiere între majuscule și minuscule.
+FINDB|Returnează poziția unui text în alt text, numărată în octeți.
+FINV|Returnează inversa distribuției F a cozii din dreapta.
+FISHER|Returnează transformarea Fisher.
+FISHERINV|Returnează inversa transformării Fisher.
+FIXED|Formatează un număr ca text cu zecimale fixe.
+FLOOR|Rotunjește un număr în jos la cel mai apropiat multiplu al pasului.
+FLOOR.MATH|Rotunjește un număr în jos la cel mai apropiat întreg sau multiplu.
+FLOOR.PRECISE|Rotunjește un număr în jos la cel mai apropiat multiplu, indiferent de semn.
+FLOOR.XCL|Rotunjește un număr spre zero la cel mai apropiat multiplu, ca în Excel.
+FORECAST|Prognozează o valoare prin regresie liniară.
+FORECAST.ETS.ADD|Prognozează o valoare prin netezire exponențială aditivă.
+FORECAST.ETS.MULT|Prognozează o valoare prin netezire exponențială multiplicativă.
+FORECAST.ETS.PI.ADD|Returnează intervalul de predicție al unei prognoze prin netezire exponențială aditivă.
+FORECAST.ETS.PI.MULT|Returnează intervalul de predicție al unei prognoze prin netezire exponențială multiplicativă.
+FORECAST.ETS.SEASONALITY|Returnează lungimea modelului sezonier găsit într-o serie de timp.
+FORECAST.ETS.STAT.ADD|Returnează o statistică a unei prognoze prin netezire exponențială aditivă.
+FORECAST.ETS.STAT.MULT|Returnează o statistică a unei prognoze prin netezire exponențială multiplicativă.
+FORECAST.LINEAR|Prognozează o valoare prin regresie liniară.
+FORMULA|Returnează formula unei celule ca text.
+FOURIER|Returnează transformata Fourier discretă a unei matrice.
+FREQUENCY|Returnează câte valori se încadrează în fiecare interval.
+FTEST|Returnează rezultatul unui test F.
+FV|Returnează valoarea viitoare a unei investiții.
+FVSCHEDULE|Returnează valoarea viitoare a unui principal după o serie de rate.
+GAMMA|Returnează valoarea funcției gamma.
+GAMMA.DIST|Returnează distribuția gamma.
+GAMMA.INV|Returnează inversa distribuției gamma cumulative.
+GAMMADIST|Returnează distribuția gamma.
+GAMMAINV|Returnează inversa distribuției gamma cumulative.
+GAMMALN|Returnează logaritmul natural al funcției gamma.
+GAMMALN.PRECISE|Returnează logaritmul natural al funcției gamma.
+GAUSS|Returnează distribuția normală standard cumulativă minus 0,5.
+GCD|Returnează cel mai mare divizor comun.
+GEOMEAN|Returnează media geometrică.
+GESTEP|Verifică dacă un număr este mai mare sau egal cu un prag.
+GETPIVOTDATA|Returnează date stocate într-un tabel Pivot.
+GOALSEEK|Returnează valoarea de intrare pentru care o formulă atinge o țintă.
+GROWTH|Returnează valori de-a lungul unei tendințe exponențiale.
+HARMEAN|Returnează media armonică.
+HEX2BIN|Transformă un număr hexazecimal în binar.
+HEX2DEC|Transformă un număr hexazecimal în zecimal.
+HEX2OCT|Transformă un număr hexazecimal în octal.
+HLOOKUP|Caută o valoare în primul rând și returnează o valoare din alt rând.
+HOUR|Returnează ora unei valori de timp.
+HSTACK|Alătură matrice una lângă alta.
+HYPERLINK|Creează un link care deschide un document sau o adresă.
+HYPGEOM.DIST|Returnează distribuția hipergeometrică.
+HYPGEOMDIST|Returnează distribuția hipergeometrică.
+IF|Returnează o valoare dacă o condiție este adevărată și alta dacă este falsă.
+IFERROR|Returnează valoarea sau o alternativă dacă valoarea este o eroare.
+IFNA|Returnează o valoare aleasă dacă expresia este #N/A.
+IFS|Returnează valoarea primei condiții adevărate.
+IMABS|Returnează valoarea absolută a unui număr complex.
+IMAGINARY|Returnează partea imaginară a unui număr complex.
+IMARGUMENT|Returnează argumentul unui număr complex, în radiani.
+IMCONJUGATE|Returnează conjugatul complex.
+IMCOS|Returnează cosinusul unui număr complex.
+IMCOSH|Returnează cosinusul hiperbolic al unui număr complex.
+IMCOT|Returnează cotangenta unui număr complex.
+IMCSC|Returnează cosecanta unui număr complex.
+IMCSCH|Returnează cosecanta hiperbolică a unui număr complex.
+IMDIV|Returnează câtul a două numere complexe.
+IMEXP|Returnează exponențiala unui număr complex.
+IMLN|Returnează logaritmul natural al unui număr complex.
+IMLOG10|Returnează logaritmul în baza 10 al unui număr complex.
+IMLOG2|Returnează logaritmul în baza 2 al unui număr complex.
+IMPOWER|Ridică un număr complex la o putere.
+IMPRODUCT|Returnează produsul unor numere complexe.
+IMREAL|Returnează partea reală a unui număr complex.
+IMSEC|Returnează secanta unui număr complex.
+IMSECH|Returnează secanta hiperbolică a unui număr complex.
+IMSIN|Returnează sinusul unui număr complex.
+IMSINH|Returnează sinusul hiperbolic al unui număr complex.
+IMSQRT|Returnează rădăcina pătrată a unui număr complex.
+IMSUB|Returnează diferența a două numere complexe.
+IMSUM|Returnează suma unor numere complexe.
+IMTAN|Returnează tangenta unui număr complex.
+INDEX|Returnează valoarea aflată la un rând și o coloană ale unei zone.
+INDIRECT|Returnează referința dată de un text.
+INFO|Returnează informații despre mediul de lucru.
+INT|Rotunjește un număr în jos la cel mai apropiat întreg.
+INTERCEPT|Returnează ordonata la origine a dreptei de regresie liniară.
+INTRATE|Returnează rata dobânzii unui titlu de valoare investit integral.
+IPMT|Returnează plata dobânzii pentru o perioadă.
+IRR|Returnează rata internă de rentabilitate a unor fluxuri de numerar.
+ISBLANK|Verifică dacă o celulă este goală.
+ISERR|Verifică dacă o valoare este o eroare, alta decât #N/A.
+ISERROR|Verifică dacă o valoare este o eroare de orice tip.
+ISEVEN|Verifică dacă un număr este par.
+ISFORMULA|Verifică dacă o celulă conține o formulă.
+ISLEAPYEAR|Verifică dacă anul unei date este bisect.
+ISLOGICAL|Verifică dacă o valoare este logică.
+ISNA|Verifică dacă o valoare este #N/A.
+ISNONTEXT|Verifică dacă o valoare nu este text.
+ISNUMBER|Verifică dacă o valoare este număr.
+ISO.CEILING|Rotunjește un număr în sus la cel mai apropiat multiplu, indiferent de semn.
+ISODD|Verifică dacă un număr este impar.
+ISOMITTED|Verifică dacă un argument LAMBDA a fost omis.
+ISOWEEKNUM|Returnează numărul ISO al săptămânii unei date.
+ISPMT|Returnează dobânda plătită într-o perioadă cu rambursare liniară a principalului.
+ISREF|Verifică dacă o valoare este o referință.
+ISTEXT|Verifică dacă o valoare este text.
+JIS|Transformă caracterele cu lățime pe jumătate în caractere cu lățime întreagă.
+KURT|Returnează coeficientul de boltire al unui set de date.
+LAMBDA|Creează o funcție reutilizabilă din parametri și o formulă.
+LARGE|Returnează a k-a cea mai mare valoare.
+LCM|Returnează cel mai mic multiplu comun.
+LEFT|Returnează primele caractere ale unui text.
+LEFTB|Returnează primele caractere ale unui text, numărate în octeți.
+LEN|Returnează numărul de caractere dintr-un text.
+LENB|Returnează lungimea unui text în octeți.
+LET|Denumește rezultate intermediare pentru a fi folosite într-o formulă.
+LINEST|Returnează statisticile unei tendințe liniare.
+LN|Returnează logaritmul natural al unui număr.
+LOG|Returnează logaritmul unui număr într-o bază.
+LOG10|Returnează logaritmul în baza 10 al unui număr.
+LOGEST|Returnează statisticile unei tendințe exponențiale.
+LOGINV|Returnează inversa distribuției lognormale.
+LOGNORM.DIST|Returnează distribuția lognormală.
+LOGNORM.INV|Returnează inversa distribuției lognormale.
+LOGNORMDIST|Returnează distribuția lognormală cumulativă.
+LOOKUP|Caută o valoare într-un vector sau într-o matrice.
+LOWER|Transformă un text în minuscule.
+MAKEARRAY|Construiește o matrice aplicând o funcție LAMBDA fiecărui rând și fiecărei coloane.
+MAP|Aplică o funcție LAMBDA fiecărei valori din matrice.
+MATCH|Returnează poziția unei valori într-o zonă.
+MAX|Returnează cea mai mare valoare dintre argumente.
+MAXA|Returnează cea mai mare valoare, considerând textul 0 și TRUE 1.
+MAXIFS|Returnează cea mai mare valoare dintre celulele care îndeplinesc criteriile.
+MDETERM|Returnează determinantul unei matrice.
+MDURATION|Returnează durata modificată a unui titlu de valoare.
+MEDIAN|Returnează mediana argumentelor.
+MID|Returnează caractere din mijlocul unui text.
+MIDB|Returnează caractere din mijlocul unui text, numărate în octeți.
+MIN|Returnează cea mai mică valoare dintre argumente.
+MINA|Returnează cea mai mică valoare, considerând textul 0 și TRUE 1.
+MINIFS|Returnează cea mai mică valoare dintre celulele care îndeplinesc criteriile.
+MINUTE|Returnează minutul unei valori de timp.
+MINVERSE|Returnează inversa unei matrice.
+MIRR|Returnează rata internă de rentabilitate modificată.
+MMULT|Returnează produsul a două matrice.
+MOD|Returnează restul unei împărțiri.
+MODE|Returnează valoarea cea mai frecventă.
+MODE.MULT|Returnează toate valorile cele mai frecvente ca matrice verticală.
+MODE.SNGL|Returnează valoarea cea mai frecventă.
+MONTH|Returnează luna unei date.
+MONTHS|Returnează numărul de luni dintre două date.
+MROUND|Rotunjește un număr la cel mai apropiat multiplu.
+MULTINOMIAL|Returnează coeficientul multinomial al unui set de numere.
+MULTIPLE.OPERATIONS|Recalculează o formulă cu alte valori în celulele ei de intrare.
+MULTIRANGE|Returnează o referință formată din mai multe zone.
+MUNIT|Returnează matricea unitate de o dimensiune dată.
+MVALUE|Returnează matricea unei regresii liniare.
+N|Transformă o valoare într-un număr.
+NA|Returnează valoarea de eroare #N/A.
+NEG|Returnează valoarea cu semn schimbat a unui număr.
+NEGBINOM.DIST|Returnează distribuția binomială negativă.
+NEGBINOMDIST|Returnează distribuția binomială negativă.
+NETWORKDAYS|Returnează zilele lucrătoare dintre două date.
+NETWORKDAYS.INTL|Returnează zilele lucrătoare dintre două date, cu zile de weekend particularizate.
+NOMINAL|Returnează rata anuală nominală a dobânzii.
+NORM.DIST|Returnează distribuția normală.
+NORM.INV|Returnează inversa distribuției normale.
+NORM.S.DIST|Returnează distribuția normală standard.
+NORM.S.INV|Returnează inversa distribuției normale standard.
+NORMDIST|Returnează distribuția normală.
+NORMINV|Returnează inversa distribuției normale.
+NORMSDIST|Returnează distribuția normală standard cumulativă.
+NORMSINV|Returnează inversa distribuției normale standard.
+NOT|Inversează o valoare logică.
+NOW|Returnează data și ora curente.
+NPER|Returnează numărul de perioade ale unei investiții.
+NPV|Returnează valoarea netă actualizată a unor fluxuri de numerar la o rată dată.
+NUMBERVALUE|Transformă un text într-un număr, cu separatorii aleși.
+OCT2BIN|Transformă un număr octal în binar.
+OCT2DEC|Transformă un număr octal în zecimal.
+OCT2HEX|Transformă un număr octal în hexazecimal.
+ODD|Rotunjește un număr în sus la cel mai apropiat întreg impar.
+ODDFPRICE|Returnează prețul unui titlu de valoare cu prima perioadă neregulată.
+ODDFYIELD|Returnează randamentul unui titlu de valoare cu prima perioadă neregulată.
+ODDLPRICE|Returnează prețul unui titlu de valoare cu ultima perioadă neregulată.
+ODDLYIELD|Returnează randamentul unui titlu de valoare cu ultima perioadă neregulată.
+OFFSET|Returnează o referință deplasată față de o referință de pornire.
+OPT_BARRIER|Returnează prețul unei opțiuni cu barieră.
+OPT_PROB_HIT|Returnează probabilitatea ca un activ să atingă o barieră.
+OPT_PROB_INMONEY|Returnează probabilitatea ca un activ să se încheie între două bariere.
+OPT_TOUCH|Returnează prețul unei opțiuni cu sau fără atingere.
+OR|Returnează TRUE dacă cel puțin un argument este adevărat.
+PDURATION|Returnează perioadele necesare pentru ca o investiție să atingă o valoare.
+PEARSON|Returnează coeficientul de corelație Pearson.
+PERCENTILE|Returnează a k-a percentilă a valorilor.
+PERCENTILE.EXC|Returnează a k-a percentilă, cu k între 0 și 1 exclusiv.
+PERCENTILE.INC|Returnează a k-a percentilă, cu k între 0 și 1 inclusiv.
+PERCENTRANK|Returnează rangul procentual al unei valori într-un set de date.
+PERCENTRANK.EXC|Returnează rangul procentual al unei valori, 0 și 1 exclusiv.
+PERCENTRANK.INC|Returnează rangul procentual al unei valori, 0 și 1 inclusiv.
+PERMUT|Returnează numărul de permutări fără repetiție.
+PERMUTATIONA|Returnează numărul de permutări cu repetiție.
+PHI|Returnează densitatea distribuției normale standard.
+PI|Returnează valoarea lui pi.
+PMT|Returnează plata periodică a unui împrumut.
+POISSON|Returnează distribuția Poisson.
+POISSON.DIST|Returnează distribuția Poisson.
+POWER|Ridică un număr la o putere.
+PPMT|Returnează plata principalului pentru o perioadă.
+PRICE|Returnează prețul la 100 valoare nominală al unui titlu de valoare care plătește dobândă periodică.
+PRICEDISC|Returnează prețul la 100 valoare nominală al unui titlu de valoare cu reducere.
+PRICEMAT|Returnează prețul la 100 valoare nominală al unui titlu de valoare care plătește dobânda la scadență.
+PROB|Returnează probabilitatea ca valorile să se afle între două limite.
+PRODUCT|Înmulțește argumentele.
+PROPER|Scrie cu majusculă prima literă a fiecărui cuvânt.
+PV|Returnează valoarea actualizată a unei investiții.
+QUARTILE|Returnează cvartila unui set de date.
+QUARTILE.EXC|Returnează cvartila unui set de date, percentilele 0 și 1 exclusiv.
+QUARTILE.INC|Returnează cvartila unui set de date, percentilele 0 și 1 inclusiv.
+QUOTIENT|Returnează partea întreagă a unei împărțiri.
+RADIANS|Transformă grade în radiani.
+RAND|Returnează un număr aleator între 0 și 1.
+RAND.NV|Returnează un număr aleator care nu se schimbă la recalculare.
+RANDARRAY|Returnează o matrice de numere aleatoare.
+RANDBETWEEN|Returnează un întreg aleator între două numere.
+RANDBETWEEN.NV|Returnează un întreg aleator între două numere, care nu se schimbă la recalculare.
+RANK|Returnează rangul unui număr într-o listă.
+RANK.AVG|Returnează rangul unui număr, cu media rangurilor la egalitate.
+RANK.EQ|Returnează rangul unui număr într-o listă.
+RATE|Returnează rata dobânzii pe perioadă a unei anuități.
+RAWSUBTRACT|Scade numere fără a rotunji rezultatul.
+RECEIVED|Returnează suma primită la scadență pentru un titlu de valoare investit integral.
+REDUCE|Reduce o matrice la o singură valoare aplicând o funcție LAMBDA.
+REGEX|Potrivește, extrage sau înlocuiește text cu o expresie regulată.
+REGEXEXTRACT|Extrage textul care corespunde unei expresii regulate.
+REGEXREPLACE|Înlocuiește textul care corespunde unei expresii regulate.
+REGEXTEST|Verifică dacă un text corespunde unei expresii regulate.
+REPLACE|Înlocuiește o parte a unui text cu alt text.
+REPLACEB|Înlocuiește o parte a unui text, numărată în octeți.
+REPT|Repetă un text de un număr de ori.
+RIGHT|Returnează ultimele caractere ale unui text.
+RIGHTB|Returnează ultimele caractere ale unui text, numărate în octeți.
+ROMAN|Transformă un număr într-un număr roman.
+ROT13|Codifică un text deplasând literele cu 13 poziții.
+ROUND|Rotunjește un număr la un număr de cifre.
+ROUNDDOWN|Rotunjește un număr spre zero.
+ROUNDSIG|Rotunjește un număr la cifre semnificative.
+ROUNDUP|Rotunjește un număr dinspre zero.
+ROW|Returnează numărul rândului unei referințe.
+ROWS|Returnează numărul de rânduri dintr-o referință sau matrice.
+RRI|Returnează rata dobânzii echivalentă pentru creșterea unei investiții.
+RSQ|Returnează pătratul coeficientului de corelație Pearson.
+SCAN|Returnează rezultatele parțiale ale aplicării unei funcții LAMBDA asupra unei matrice.
+SEARCH|Returnează poziția unui text în alt text, fără diferențiere între majuscule și minuscule.
+SEARCHB|Returnează poziția unui text în alt text, numărată în octeți.
+SEC|Returnează secanta unui unghi în radiani.
+SECH|Returnează secanta hiperbolică a unui număr.
+SECOND|Returnează secundele unei valori de timp.
+SEQUENCE|Returnează o matrice de numere consecutive.
+SERIESSUM|Returnează suma unei serii de puteri.
+SHEET|Returnează numărul foii unei referințe sau a unui nume.
+SHEETS|Returnează numărul de foi dintr-o referință.
+SIGN|Returnează semnul unui număr.
+SIN|Returnează sinusul unui unghi în radiani.
+SINH|Returnează sinusul hiperbolic al unui număr.
+SKEW|Returnează asimetria unei distribuții.
+SKEWP|Returnează asimetria unei distribuții pentru o populație.
+SLN|Returnează amortizarea liniară pentru o perioadă.
+SLOPE|Returnează panta dreptei de regresie liniară.
+SMALL|Returnează a k-a cea mai mică valoare.
+SORT|Sortează conținutul unei matrice.
+SORTBY|Sortează o matrice după valorile altor matrice.
+SQRT|Returnează rădăcina pătrată a unui număr.
+SQRTPI|Returnează rădăcina pătrată a unui număr înmulțit cu pi.
+STANDARDIZE|Returnează o valoare normalizată.
+STDEV|Estimează abaterea standard a unui eșantion.
+STDEV.P|Returnează abaterea standard a unei populații.
+STDEV.S|Estimează abaterea standard a unui eșantion.
+STDEVA|Estimează abaterea standard, considerând textul 0 și TRUE 1.
+STDEVP|Returnează abaterea standard a unei populații.
+STDEVPA|Returnează abaterea standard a unei populații, considerând textul 0 și TRUE 1.
+STEYX|Returnează eroarea standard a valorii y estimate într-o regresie.
+STYLE|Aplică un stil de celulă celulei cu formula.
+SUBSTITUTE|Înlocuiește aparițiile unui text cu un text nou.
+SUBTOTAL|Returnează un subtotal care ignoră alte subtotaluri.
+SUM|Adună argumentele.
+SUMIF|Adună celulele care îndeplinesc o condiție.
+SUMIFS|Adună celulele care îndeplinesc mai multe condiții.
+SUMPRODUCT|Returnează suma produselor intrărilor corespondente.
+SUMSQ|Returnează suma pătratelor argumentelor.
+SUMX2MY2|Returnează suma diferențelor dintre pătratele a două matrice.
+SUMX2PY2|Returnează suma sumelor pătratelor a două matrice.
+SUMXMY2|Returnează suma pătratelor diferențelor dintre două matrice.
+SWITCH|Compară o valoare cu o listă și returnează rezultatul corespunzător.
+SYD|Returnează amortizarea prin metoda sumei cifrelor anilor.
+T|Returnează textul unei valori sau un text gol.
+T.DIST|Returnează distribuția t Student.
+T.DIST.2T|Returnează distribuția t Student bilaterală.
+T.DIST.RT|Returnează distribuția t Student a cozii din dreapta.
+T.INV|Returnează inversa distribuției t Student a cozii din stânga.
+T.INV.2T|Returnează inversa bilaterală a distribuției t Student.
+T.TEST|Returnează probabilitatea unui test t Student.
+TAKE|Returnează rânduri sau coloane de la începutul sau sfârșitul unei matrice.
+TAN|Returnează tangenta unui unghi în radiani.
+TANH|Returnează tangenta hiperbolică a unui număr.
+TBILLEQ|Returnează randamentul echivalent cu o obligațiune al unui certificat de trezorerie.
+TBILLPRICE|Returnează prețul la 100 valoare nominală al unui certificat de trezorerie.
+TBILLYIELD|Returnează randamentul unui certificat de trezorerie.
+TDIST|Returnează distribuția t Student.
+TEXT|Formatează un număr ca text cu un cod de format.
+TEXTAFTER|Returnează textul de după un delimitator.
+TEXTBEFORE|Returnează textul dinaintea unui delimitator.
+TEXTJOIN|Unește texte cu un delimitator.
+TEXTSPLIT|Scindează un text în rânduri și coloane după delimitatori.
+TIME|Returnează o oră din ore, minute și secunde.
+TIMEVALUE|Transformă într-un număr serial o oră scrisă ca text.
+TINV|Returnează inversa bilaterală a distribuției t Student.
+TOCOL|Returnează o matrice ca o singură coloană.
+TODAY|Returnează data curentă.
+TOROW|Returnează o matrice ca un singur rând.
+TRANSPOSE|Schimbă între ele rândurile și coloanele unei matrice.
+TREND|Returnează valori de-a lungul unei tendințe liniare.
+TRIM|Elimină spațiile suplimentare dintr-un text.
+TRIMMEAN|Returnează media după excluderea unei părți din valorile extreme.
+TRUE|Returnează valoarea logică TRUE.
+TRUNC|Trunchiază un număr la un întreg sau la un număr dat de zecimale.
+TTEST|Returnează probabilitatea unui test t Student.
+TYPE|Returnează un număr pentru tipul de date al unei valori.
+UNICHAR|Returnează caracterul Unicode corespunzător unui punct de cod.
+UNICODE|Returnează punctul de cod al primului caracter.
+UNIQUE|Returnează valorile unice ale unei matrice.
+UPPER|Transformă un text în majuscule.
+VALUE|Transformă un text într-un număr.
+VAR|Estimează varianța unui eșantion.
+VAR.P|Returnează varianța unei populații.
+VAR.S|Estimează varianța unui eșantion.
+VARA|Estimează varianța, considerând textul 0 și TRUE 1.
+VARP|Returnează varianța unei populații.
+VARPA|Returnează varianța unei populații, considerând textul 0 și TRUE 1.
+VDB|Returnează amortizarea pentru orice perioadă prin metoda balanței descrescătoare.
+VLOOKUP|Caută o valoare în prima coloană a unei zone și returnează o valoare din același rând.
+VSTACK|Alătură matrice una sub alta.
+WEBSERVICE|Returnează date dintr-un serviciu web.
+WEEKDAY|Returnează ziua din săptămână a unei date.
+WEEKNUM|Returnează numărul săptămânii unei date.
+WEEKNUM_OOO|Returnează numărul săptămânii unei date, după convenția veche.
+WEEKS|Returnează numărul de săptămâni dintre două date.
+WEEKSINYEAR|Returnează numărul de săptămâni din anul unei date.
+WEIBULL|Returnează distribuția Weibull.
+WEIBULL.DIST|Returnează distribuția Weibull.
+WORKDAY|Returnează data aflată la un număr de zile lucrătoare distanță.
+WORKDAY.INTL|Returnează data aflată la un număr de zile lucrătoare distanță, cu zile de weekend particularizate.
+WRAPCOLS|Împarte un rând sau o coloană în coloane.
+WRAPROWS|Împarte un rând sau o coloană în rânduri.
+XIRR|Returnează rata internă de rentabilitate a unor fluxuri de numerar neregulate.
+XLOOKUP|Caută o valoare într-o zonă și returnează elementul corespunzător din altă zonă.
+XMATCH|Returnează poziția unei valori într-o matrice.
+XNPV|Returnează valoarea netă actualizată a unor fluxuri de numerar neregulate.
+XOR|Returnează TRUE dacă un număr impar de argumente sunt adevărate.
+YEAR|Returnează anul unei date.
+YEARFRAC|Returnează fracțiunea de an dintre două date.
+YEARS|Returnează numărul de ani dintre două date.
+YIELD|Returnează randamentul unui titlu de valoare care plătește dobândă periodică.
+YIELDDISC|Returnează randamentul anual al unui titlu de valoare cu reducere.
+YIELDMAT|Returnează randamentul anual al unui titlu de valoare care plătește dobânda la scadență.
+Z.TEST|Returnează probabilitatea unilaterală a unui test z.
+ZTEST|Returnează probabilitatea unilaterală a unui test z.

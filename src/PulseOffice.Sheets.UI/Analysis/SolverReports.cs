@@ -42,8 +42,8 @@ public sealed class SolverReports(ITextCatalog texts, ISheetRangeReferences refe
             taken.Add(name);
             var page = new Page(name, input.Workbook);
             page.Title(texts[$"solver.report.{kind}"]);
-            page.Line(texts.Format("solver.report.sheet", input.Workbook.Sheets[input.SheetIndex].Name));
-            page.Line(texts.Format("solver.report.method", texts[$"solver.method.{input.Request.Method}"]));
+            page.Line(texts.FormatPlain("solver.report.sheet", input.Workbook.Sheets[input.SheetIndex].Name));
+            page.Line(texts.FormatPlain("solver.report.method", texts[$"solver.method.{input.Request.Method}"]));
             page.Line(input.Outcome.Culprit is null ? texts[$"solver.status.{input.Outcome.Status}"] : string.Empty);
             switch (kind)
             {
@@ -59,7 +59,7 @@ public sealed class SolverReports(ITextCatalog texts, ISheetRangeReferences refe
     private void Answer(Page page, SolverReportInput input)
     {
         var (request, outcome) = (input.Request, input.Outcome);
-        page.Line(texts.Format("solver.result.effort", outcome.Iterations, outcome.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.CurrentCulture)));
+        page.Line(texts.FormatPlain("solver.result.effort", outcome.Iterations, outcome.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.CurrentCulture)));
 
         if (request.Objective is { } objective)
         {

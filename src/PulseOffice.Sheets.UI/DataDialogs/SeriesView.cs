@@ -57,8 +57,8 @@ public sealed class SeriesView : UserControl, IDialogContent, IDialogFooterOwner
             ("month", "validation.kind.date", "series.unit.month"),
             ("year", "validation.kind.date", "series.unit.year"),
         ], 0, showLabels: true, columns: 2);
-        Step = new TextBox { Text = 1.ToString(CultureInfo.CurrentCulture), HorizontalAlignment = HorizontalAlignment.Left }.Sized(TextBox.WidthProperty, m => m.Scaled(120));
-        Stop = new TextBox { HorizontalAlignment = HorizontalAlignment.Left, PlaceholderText = kit["series.stop.none"] }.Sized(TextBox.WidthProperty, m => m.Scaled(200));
+        Step = new TextBox { Text = 1.ToString(CultureInfo.CurrentCulture), HorizontalAlignment = HorizontalAlignment.Left }.Sized(TextBox.WidthProperty, m => m.Scaled(120)).HoldsCode();
+        Stop = new TextBox { HorizontalAlignment = HorizontalAlignment.Left, PlaceholderText = kit["series.stop.none"] }.Sized(TextBox.WidthProperty, m => m.Scaled(200)).HoldsCode();
         _stepError = kit.Note();
         _stepError.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
         _more = kit.Note();

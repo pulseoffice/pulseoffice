@@ -27,7 +27,7 @@ Developed with the help of AI (<a href="https://claude.com/claude-code">Claude C
   change undoable ([docs/agent-plan.md](docs/agent-plan.md)).
 - **Security**: digital signatures, password and OpenPGP encryption, sheet and document protection.
 - **Signed automatic updates** on all three systems.
-- **Five interface languages**: English, Italian, German, Spanish, French.
+- **Many interface languages**: English, Italian, German, Spanish, French, Brazilian Portuguese, Arabic, Russian, Japanese, Simplified Chinese, Hindi, Polish, Korean, Ukrainian, Traditional Chinese, Hebrew, European Portuguese, Persian, Belarusian, Thai, Dutch, Czech, Swedish, Slovak, Norwegian Bokmål, Turkish, Danish, Norwegian Nynorsk, Romanian, Hungarian, Greek, Bulgarian, Croatian, Finnish, Serbian (Latin and Cyrillic), Bosnian, Estonian, Lithuanian, Slovenian, Latvian, with more being added.
 
 Built with .NET 10 and Avalonia 12.
 

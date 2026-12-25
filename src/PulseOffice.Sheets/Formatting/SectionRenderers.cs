@@ -1,4 +1,5 @@
 using System.Globalization;
+using PulseOffice.Foundation.Text;
 using System.Text;
 
 namespace PulseOffice.Sheets.Formatting;
@@ -111,8 +112,12 @@ internal sealed class PlainNumberRenderer(CultureInfo culture) : SectionRenderer
 
         var digits = new DigitPattern(section.Body.TrimEnd('%', ',').Replace(",", string.Empty, StringComparison.Ordinal));
         var text = digits.Pad(value.ToString(digits.DotNet(section.UseThousandSeparator), culture), culture);
-        return section.IsPercentage ? text + "%" : text;
+        if (!section.IsPercentage) return text;
+        if (!LeadsWithPercent(section.Body)) return text + "%";
+        return text.StartsWith('-') ? "-%" + text[1..] : "%" + text;
     }
+
+    private static bool LeadsWithPercent(string body) => body.Length > 1 && body[0] == '%';
 }
 
 internal sealed class ScientificRenderer(CultureInfo culture) : SectionRenderer
@@ -216,6 +221,8 @@ internal sealed class DateTimeRenderer(CultureInfo culture, Func<double, DateTim
 {
     private const double LastSerial = 2958466;
 
+    private static readonly IPlainCultures Plain = new PlainCultures();
+
     private readonly DateTimeTokenizer _tokenizer = new();
 
     public override FormatValueKind Kind => FormatValueKind.DateTime;
@@ -237,7 +244,7 @@ internal sealed class DateTimeRenderer(CultureInfo culture, Func<double, DateTim
             totalSeconds,
             tokens.OfType<AmPmToken>().Any(),
             number < 0,
-            section.Locale is { } tagged ? CultureInfo.GetCultureInfo(tagged) : culture);
+            section.Locale is { } tagged ? Plain.Of(CultureInfo.GetCultureInfo(tagged)) : culture);
 
         var text = new StringBuilder();
         foreach (var token in tokens) token.Render(moment, text);

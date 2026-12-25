@@ -318,7 +318,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _colorBar.BuildColorBar();
         Grid.SetRow(_colorBar.Panel, 3);
         stageColumn.Children.Add(_colorBar.Panel);
-        var ruled = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowDefinitions = new RowDefinitions("Auto,*") };
+        var ruled = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowDefinitions = new RowDefinitions("Auto,*") }.KeepsLeftToRight();
         Grid.SetColumn(_rulers.Horizontal, 1);
         Grid.SetRow(_rulers.Vertical, 1);
         Grid.SetRow(stageScroll, 1);

@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using System.Globalization;
 using PulseOffice.Drawing.Shapes;
 using PulseOffice.Localization;
@@ -44,6 +45,8 @@ public sealed class RecentShapes(int capacity = 12) : IRecentShapes
 
 public sealed class ShapePickerModel
 {
+    private readonly SearchFolding _folding = new();
+
     private readonly ITextCatalog _texts;
     private readonly IReadOnlyList<ShapeChoice> _choices;
     private readonly IReadOnlyList<ShapeChoice> _recent;
@@ -92,7 +95,7 @@ public sealed class ShapePickerModel
 
     public IReadOnlyList<ShapeChoice> Items(ShapeSection? section, string query)
     {
-        var filter = (query ?? string.Empty).Trim();
+        var filter = _folding.Query(query);
         var source = section switch
         {
             ShapeSection.Recent => _recent,
@@ -102,13 +105,8 @@ public sealed class ShapePickerModel
         return [.. source.Where(choice => Matches(choice, filter))];
     }
 
-    private bool Matches(ShapeChoice choice, string filter) =>
-        filter.Length == 0
-        || Contains(TitleOf(choice), filter)
-        || Contains(TitleOf(choice.Section), filter);
-
-    private static bool Contains(string text, string filter) =>
-        CultureInfo.CurrentCulture.CompareInfo.IndexOf(text, filter, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
+    private bool Matches(ShapeChoice choice, ISearchQuery filter) =>
+        filter.Finds(TitleOf(choice)) || filter.Finds(TitleOf(choice.Section));
 
     private static IEnumerable<ShapeChoice> Family(ShapeSection section, IReadOnlyList<ShapeKind> kinds) =>
         kinds.Select(kind => new ShapeChoice(KeyOf(kind), KeyOf(kind), section, kind));

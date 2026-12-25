@@ -1,0 +1,538 @@
+ABS|Returnerer absoluttverdien av eit tal.
+ACCRINT|Returnerer dei påkomne rentene for eit verdipapir som gir periodisk rente.
+ACCRINTM|Returnerer dei påkomne rentene for eit verdipapir som gir rente ved forfall.
+ACOS|Returnerer arcus cosinus til eit tal, i radianar.
+ACOSH|Returnerer den inverse hyperbolske cosinus til eit tal.
+ACOT|Returnerer arcus cotangens til eit tal, i radianar.
+ACOTH|Returnerer den inverse hyperbolske cotangens til eit tal.
+ADDRESS|Returnerer ein cellereferanse som tekst ut frå rad- og kolonnenummer.
+AGGREGATE|Bruker ein aggregeringsfunksjon på eit område og kan ignorere gøymde rader og feil.
+AMORDEGRC|Returnerer avskrivinga av eit aktivum for kvar periode, med ein avskrivingskoeffisient.
+AMORLINC|Returnerer den lineære avskrivinga av eit aktivum for kvar periode.
+AND|Returnerer SANN viss alle argumenta er sanne.
+ARABIC|Konverterer eit romartal til eit vanleg tal.
+AREAS|Returnerer talet på område i ein referanse.
+ARRAYTOTEXT|Returnerer verdiane i ei matrise som tekst.
+ASC|Konverterer teikn med full breidd til teikn med halv breidd.
+ASIN|Returnerer arcus sinus til eit tal, i radianar.
+ASINH|Returnerer den inverse hyperbolske sinus til eit tal.
+ATAN|Returnerer arcus tangens til eit tal, i radianar.
+ATAN2|Returnerer arcus tangens til x- og y-koordinatar, i radianar.
+ATANH|Returnerer den inverse hyperbolske tangens til eit tal.
+AVEDEV|Returnerer gjennomsnittet av dei absolutte avvika frå middelverdien.
+AVERAGE|Returnerer det aritmetiske gjennomsnittet av argumenta.
+AVERAGEA|Returnerer gjennomsnittet av verdiar, der tekst tel som 0 og SANN som 1.
+AVERAGEIF|Returnerer gjennomsnittet av cellene som oppfyller eit vilkår.
+AVERAGEIFS|Returnerer gjennomsnittet av cellene som oppfyller fleire vilkår.
+B|Returnerer sannsynet for utfall i eit binomisk forsøk.
+BAHTTEXT|Konverterer eit tal til thailandsk tekst med valutaen baht.
+BASE|Konverterer eit tal til tekst i eit anna talsystem.
+BESSELI|Returnerer den modifiserte Bessel-funksjonen In(x).
+BESSELJ|Returnerer Bessel-funksjonen Jn(x).
+BESSELK|Returnerer den modifiserte Bessel-funksjonen Kn(x).
+BESSELY|Returnerer Bessel-funksjonen Yn(x).
+BETA.DIST|Returnerer betafordelinga.
+BETA.INV|Returnerer den inverse av den kumulative betafordelinga.
+BETADIST|Returnerer den kumulative betafordelinga.
+BETAINV|Returnerer den inverse av den kumulative betafordelinga.
+BIN2DEC|Konverterer eit binært tal til eit desimaltal.
+BIN2HEX|Konverterer eit binært tal til eit heksadesimalt tal.
+BIN2OCT|Konverterer eit binært tal til eit oktalt tal.
+BINOM.DIST|Returnerer sannsynet i ei binomisk fordeling.
+BINOM.INV|Returnerer den minste verdien der den kumulative binomiske fordelinga når ein vilkårsverdi.
+BINOMDIST|Returnerer sannsynet i ei binomisk fordeling.
+BITAND|Returnerer bitvis OG av to tal.
+BITLSHIFT|Forskyv eit tal mot venstre med eit tal på bitar.
+BITOR|Returnerer bitvis ELLER av to tal.
+BITRSHIFT|Forskyv eit tal mot høgre med eit tal på bitar.
+BITXOR|Returnerer bitvis eksklusiv ELLER av to tal.
+BYCOL|Bruker ein LAMBDA på kvar kolonne og returnerer ei matrise med resultata.
+BYROW|Bruker ein LAMBDA på kvar rad og returnerer ei matrise med resultata.
+CEILING|Rundar av eit tal oppover til næraste multiplum av ein faktor.
+CEILING.MATH|Rundar av eit tal oppover til næraste heiltal eller multiplum.
+CEILING.PRECISE|Rundar av eit tal oppover til næraste multiplum, uansett forteikn.
+CEILING.XCL|Rundar av eit tal bort frå null til næraste multiplum, som i Excel.
+CELL|Returnerer informasjon om formateringa, plasseringa eller innhaldet i ei celle.
+CHAR|Returnerer teiknet for eit kodenummer.
+CHIDIST|Returnerer det høgresidige sannsynet i khikvadratfordelinga.
+CHIINV|Returnerer den inverse av det høgresidige sannsynet i khikvadratfordelinga.
+CHISQ.DIST|Returnerer khikvadratfordelinga.
+CHISQ.DIST.RT|Returnerer det høgresidige sannsynet i khikvadratfordelinga.
+CHISQ.INV|Returnerer den inverse av det venstresidige sannsynet i khikvadratfordelinga.
+CHISQ.INV.RT|Returnerer den inverse av det høgresidige sannsynet i khikvadratfordelinga.
+CHISQ.TEST|Returnerer khikvadrattesten for uavhengnad.
+CHISQDIST|Returnerer khikvadratfordelinga.
+CHISQINV|Returnerer den inverse av khikvadratfordelinga.
+CHITEST|Returnerer khikvadrattesten for uavhengnad.
+CHOOSE|Returnerer ein verdi frå ei liste etter indeksen.
+CHOOSECOLS|Returnerer dei valde kolonnane i ei matrise.
+CHOOSEROWS|Returnerer dei valde radene i ei matrise.
+CLEAN|Fjernar teikn som ikkje kan skrivast ut, frå tekst.
+CODE|Returnerer kodenummeret for det første teiknet i ein tekst.
+COLOR|Returnerer ein numerisk fargeverdi ut frå raudt, grønt, blått og alfa.
+COLUMN|Returnerer kolonnenummeret for ein referanse.
+COLUMNS|Returnerer talet på kolonnar i ein referanse eller ei matrise.
+COMBIN|Returnerer talet på kombinasjonar utan repetisjon.
+COMBINA|Returnerer talet på kombinasjonar med repetisjon.
+COMPLEX|Lagar eit komplekst tal av ein reell og ein imaginær del.
+CONCAT|Slår saman fleire tekstar til éin.
+CONCATENATE|Slår saman fleire tekstar til éin.
+CONFIDENCE|Returnerer konfidensintervallet for gjennomsnittet i ein populasjon (normalfordeling).
+CONFIDENCE.NORM|Returnerer konfidensintervallet for gjennomsnittet i ein populasjon (normalfordeling).
+CONFIDENCE.T|Returnerer konfidensintervallet for gjennomsnittet i ein populasjon (Students t).
+CONVERT|Konverterer ein verdi frå ei måleeining til ei anna.
+CONVERT_OOO|Konverterer ein verdi mellom europeiske valutaer ved hjelp av ein tabell.
+CORREL|Returnerer korrelasjonskoeffisienten for to datasett.
+COS|Returnerer cosinus til ein vinkel i radianar.
+COSH|Returnerer den hyperbolske cosinus til eit tal.
+COT|Returnerer cotangens til ein vinkel i radianar.
+COTH|Returnerer den hyperbolske cotangens til eit tal.
+COUNT|Tel cellene som inneheld tal.
+COUNTA|Tel cellene som ikkje er tomme.
+COUNTBLANK|Tel dei tomme cellene i eit område.
+COUNTIF|Tel cellene som oppfyller eit vilkår.
+COUNTIFS|Tel cellene som oppfyller fleire vilkår.
+COUPDAYBS|Returnerer talet på dagar frå starten av kupongperioden til oppgjersdatoen.
+COUPDAYS|Returnerer talet på dagar i kupongperioden som inneheld oppgjersdatoen.
+COUPDAYSNC|Returnerer talet på dagar frå oppgjersdatoen til neste kupongdato.
+COUPNCD|Returnerer neste kupongdato etter oppgjersdatoen.
+COUPNUM|Returnerer talet på kupongar mellom oppgjersdatoen og forfallsdatoen.
+COUPPCD|Returnerer førre kupongdato før oppgjersdatoen.
+COVAR|Returnerer kovariansen for ein populasjon.
+COVARIANCE.P|Returnerer kovariansen for ein populasjon.
+COVARIANCE.S|Returnerer kovariansen for eit utval.
+CRITBINOM|Returnerer den minste verdien der den kumulative binomiske fordelinga når ein vilkårsverdi.
+CSC|Returnerer cosekans til ein vinkel i radianar.
+CSCH|Returnerer den hyperbolske cosekans til eit tal.
+CUMIPMT|Returnerer den samla renta som er betalt mellom to periodar.
+CUMPRINC|Returnerer det samla avdraget som er betalt mellom to periodar.
+CURRENT|Returnerer den gjeldande verdien av formelen som blir rekna ut.
+DATE|Returnerer datoen for eit år, ein månad og ein dag.
+DATEDIF|Returnerer differansen mellom to datoar i dagar, månader eller år.
+DATEVALUE|Konverterer ein dato skriven som tekst til eit serienummer.
+DAVERAGE|Returnerer gjennomsnittet av databasepostane som oppfyller vilkåra.
+DAY|Returnerer dagen i månaden for ein dato.
+DAYS|Returnerer talet på dagar mellom to datoar.
+DAYS360|Returnerer talet på dagar mellom to datoar i eit år på 360 dagar.
+DAYSINMONTH|Returnerer talet på dagar i månaden for ein dato.
+DAYSINYEAR|Returnerer talet på dagar i året for ein dato.
+DB|Returnerer avskrivinga etter metoden med fast degressiv avskriving.
+DCOUNT|Tel databasecellene med tal som oppfyller vilkåra.
+DCOUNTA|Tel databasecellene som ikkje er tomme og oppfyller vilkåra.
+DDB|Returnerer avskrivinga etter metoden med dobbel degressiv avskriving.
+DDE|Returnerer resultatet av ei tilkopling med dynamisk datautveksling.
+DEC2BIN|Konverterer eit desimaltal til eit binært tal.
+DEC2HEX|Konverterer eit desimaltal til eit heksadesimalt tal.
+DEC2OCT|Konverterer eit desimaltal til eit oktalt tal.
+DECIMAL|Konverterer tekst i eit gitt talsystem til eit desimaltal.
+DEGREES|Konverterer radianar til grader.
+DELTA|Testar om to tal er like.
+DEVSQ|Returnerer summen av dei kvadrerte avvika frå middelverdien.
+DGET|Returnerer den eine databaseposten som oppfyller vilkåra.
+DISC|Returnerer diskontosatsen for eit verdipapir.
+DMAX|Returnerer den største databaseposten som oppfyller vilkåra.
+DMIN|Returnerer den minste databaseposten som oppfyller vilkåra.
+DOLLAR|Konverterer eit tal til tekst i valutaformat.
+DOLLARDE|Konverterer ein pris skriven som brøk til ein desimalpris.
+DOLLARFR|Konverterer ein desimalpris til ein pris skriven som brøk.
+DPRODUCT|Multipliserer databasepostane som oppfyller vilkåra.
+DROP|Fjernar rader eller kolonnar frå starten eller slutten av ei matrise.
+DSTDEV|Reknar ut standardavviket for databasepostane som oppfyller vilkåra, ut frå eit utval.
+DSTDEVP|Returnerer standardavviket for populasjonen for databasepostane som oppfyller vilkåra.
+DSUM|Summerer databasepostane som oppfyller vilkåra.
+DURATION|Returnerer Macaulay-varigheita for eit verdipapir.
+DVAR|Reknar ut variansen for databasepostane som oppfyller vilkåra, ut frå eit utval.
+DVARP|Returnerer variansen for populasjonen for databasepostane som oppfyller vilkåra.
+EASTERSUNDAY|Returnerer datoen for første påskedag i eit år.
+EDATE|Returnerer datoen eit tal på månader før eller etter ein dato.
+EFFECT|Returnerer den effektive årlege renta.
+ENCODEURL|Kodar tekst til bruk i ein URL.
+EOMONTH|Returnerer den siste dagen i månaden eit tal på månader fram eller tilbake.
+ERF|Returnerer feilfunksjonen.
+ERF.PRECISE|Returnerer feilfunksjonen.
+ERFC|Returnerer den komplementære feilfunksjonen.
+ERFC.PRECISE|Returnerer den komplementære feilfunksjonen.
+ERROR.TYPE|Returnerer eit tal for typen feilverdi.
+ERRORTYPE|Returnerer eit tal for typen feilverdi.
+EUROCONVERT|Konverterer mellom valutaene i eurolanda.
+EVEN|Rundar av eit tal oppover til næraste partal.
+EXACT|Kontrollerer om to tekstar er heilt like.
+EXP|Returnerer e opphøgd i ein potens.
+EXPAND|Utvidar ei matrise til dei gitte radene og kolonnane.
+EXPON.DIST|Returnerer eksponentialfordelinga.
+EXPONDIST|Returnerer eksponentialfordelinga.
+F.DIST|Returnerer F-sannsynsfordelinga.
+F.DIST.RT|Returnerer den høgresidige F-sannsynsfordelinga.
+F.INV|Returnerer den inverse av F-sannsynsfordelinga.
+F.INV.RT|Returnerer den inverse av den høgresidige F-fordelinga.
+F.TEST|Returnerer resultatet av ein F-test.
+FACT|Returnerer fakultetet av eit tal.
+FACTDOUBLE|Returnerer dobbeltfakultetet av eit tal.
+FALSE|Returnerer den logiske verdien USANN.
+FDIST|Returnerer den høgresidige F-sannsynsfordelinga.
+FILTER|Returnerer radene i ei matrise som oppfyller eit vilkår.
+FILTERXML|Returnerer verdiar frå XML-tekst valde med eit XPath-uttrykk.
+FIND|Returnerer plasseringa av ein tekst i ein annan tekst og skil mellom store og små bokstavar.
+FINDB|Returnerer plasseringa av ein tekst i ein annan tekst, talt i byte.
+FINV|Returnerer den inverse av den høgresidige F-fordelinga.
+FISHER|Returnerer Fisher-transformasjonen.
+FISHERINV|Returnerer den inverse av Fisher-transformasjonen.
+FIXED|Formaterer eit tal som tekst med eit fast tal på desimalar.
+FLOOR|Rundar av eit tal nedover til næraste multiplum av ein faktor.
+FLOOR.MATH|Rundar av eit tal nedover til næraste heiltal eller multiplum.
+FLOOR.PRECISE|Rundar av eit tal nedover til næraste multiplum, uansett forteikn.
+FLOOR.XCL|Rundar av eit tal mot null til næraste multiplum, som i Excel.
+FORECAST|Reknar ut ein framtidig verdi med lineær regresjon.
+FORECAST.ETS.ADD|Reknar ut ein framtidig verdi med additiv eksponentiell glatting.
+FORECAST.ETS.MULT|Reknar ut ein framtidig verdi med multiplikativ eksponentiell glatting.
+FORECAST.ETS.PI.ADD|Returnerer prediksjonsintervallet for ein prognose med additiv eksponentiell glatting.
+FORECAST.ETS.PI.MULT|Returnerer prediksjonsintervallet for ein prognose med multiplikativ eksponentiell glatting.
+FORECAST.ETS.SEASONALITY|Returnerer lengda på sesongmønsteret som finst i ein tidsserie.
+FORECAST.ETS.STAT.ADD|Returnerer ein statistikkverdi for ein prognose med additiv eksponentiell glatting.
+FORECAST.ETS.STAT.MULT|Returnerer ein statistikkverdi for ein prognose med multiplikativ eksponentiell glatting.
+FORECAST.LINEAR|Reknar ut ein framtidig verdi med lineær regresjon.
+FORMULA|Returnerer formelen i ei celle som tekst.
+FOURIER|Returnerer den diskrete Fourier-transformasjonen av ei matrise.
+FREQUENCY|Returnerer kor mange verdiar som ligg i kvart intervall.
+FTEST|Returnerer resultatet av ein F-test.
+FV|Returnerer sluttverdien av ei investering.
+FVSCHEDULE|Returnerer sluttverdien av ein hovudstol etter ein serie med rentesatsar.
+GAMMA|Returnerer verdien av gammafunksjonen.
+GAMMA.DIST|Returnerer gammafordelinga.
+GAMMA.INV|Returnerer den inverse av den kumulative gammafordelinga.
+GAMMADIST|Returnerer gammafordelinga.
+GAMMAINV|Returnerer den inverse av den kumulative gammafordelinga.
+GAMMALN|Returnerer den naturlege logaritmen til gammafunksjonen.
+GAMMALN.PRECISE|Returnerer den naturlege logaritmen til gammafunksjonen.
+GAUSS|Returnerer 0,5 mindre enn den kumulative standardnormalfordelinga.
+GCD|Returnerer den største felles divisoren.
+GEOMEAN|Returnerer det geometriske gjennomsnittet.
+GESTEP|Testar om eit tal er større enn eller lik ein terskelverdi.
+GETPIVOTDATA|Returnerer data som er lagra i ein pivottabell.
+GOALSEEK|Returnerer inndataverdien som får ein formel til å nå eit mål.
+GROWTH|Returnerer verdiar langs ein eksponentiell trend.
+HARMEAN|Returnerer det harmoniske gjennomsnittet.
+HEX2BIN|Konverterer eit heksadesimalt tal til eit binært tal.
+HEX2DEC|Konverterer eit heksadesimalt tal til eit desimaltal.
+HEX2OCT|Konverterer eit heksadesimalt tal til eit oktalt tal.
+HLOOKUP|Søkjer etter ein verdi i den første rada og returnerer ein verdi frå ei anna rad.
+HOUR|Returnerer timen i ein klokkeslettverdi.
+HSTACK|Stablar matriser ved sida av kvarandre.
+HYPERLINK|Opprettar ei lenkje som opnar eit dokument eller ei adresse.
+HYPGEOM.DIST|Returnerer den hypergeometriske fordelinga.
+HYPGEOMDIST|Returnerer den hypergeometriske fordelinga.
+IF|Returnerer éin verdi viss eit vilkår er sant, og ein annan viss det er usant.
+IFERROR|Returnerer verdien, eller eit alternativ viss verdien er ein feil.
+IFNA|Returnerer ein vald verdi viss uttrykket er #I/T.
+IFS|Returnerer verdien for det første vilkåret som er sant.
+IMABS|Returnerer absoluttverdien av eit komplekst tal.
+IMAGINARY|Returnerer den imaginære delen av eit komplekst tal.
+IMARGUMENT|Returnerer argumentet til eit komplekst tal, i radianar.
+IMCONJUGATE|Returnerer den komplekskonjugerte.
+IMCOS|Returnerer cosinus til eit komplekst tal.
+IMCOSH|Returnerer den hyperbolske cosinus til eit komplekst tal.
+IMCOT|Returnerer cotangens til eit komplekst tal.
+IMCSC|Returnerer cosekans til eit komplekst tal.
+IMCSCH|Returnerer den hyperbolske cosekans til eit komplekst tal.
+IMDIV|Returnerer kvotienten av to komplekse tal.
+IMEXP|Returnerer eksponentialfunksjonen av eit komplekst tal.
+IMLN|Returnerer den naturlege logaritmen til eit komplekst tal.
+IMLOG10|Returnerer logaritmen til eit komplekst tal med grunntal 10.
+IMLOG2|Returnerer logaritmen til eit komplekst tal med grunntal 2.
+IMPOWER|Opphøgjer eit komplekst tal i ein potens.
+IMPRODUCT|Returnerer produktet av komplekse tal.
+IMREAL|Returnerer den reelle delen av eit komplekst tal.
+IMSEC|Returnerer sekans til eit komplekst tal.
+IMSECH|Returnerer den hyperbolske sekans til eit komplekst tal.
+IMSIN|Returnerer sinus til eit komplekst tal.
+IMSINH|Returnerer den hyperbolske sinus til eit komplekst tal.
+IMSQRT|Returnerer kvadratrota av eit komplekst tal.
+IMSUB|Returnerer differansen mellom to komplekse tal.
+IMSUM|Returnerer summen av komplekse tal.
+IMTAN|Returnerer tangens til eit komplekst tal.
+INDEX|Returnerer verdien i ei rad og ein kolonne i eit område.
+INDIRECT|Returnerer referansen som er gitt av ein tekst.
+INFO|Returnerer informasjon om arbeidsmiljøet.
+INT|Rundar av eit tal nedover til næraste heiltal.
+INTERCEPT|Returnerer skjeringspunktet for den lineære regresjonslinja.
+INTRATE|Returnerer rentesatsen for eit fullfinansiert verdipapir.
+IPMT|Returnerer rentebetalinga for ein periode.
+IRR|Returnerer internrenta for kontantstraumar.
+ISBLANK|Kontrollerer om ei celle er tom.
+ISERR|Kontrollerer om ein verdi er ein annan feil enn #I/T.
+ISERROR|Kontrollerer om ein verdi er ein feil av noko slag.
+ISEVEN|Kontrollerer om eit tal er eit partal.
+ISFORMULA|Kontrollerer om ei celle inneheld ein formel.
+ISLEAPYEAR|Kontrollerer om året for ein dato er eit skotår.
+ISLOGICAL|Kontrollerer om ein verdi er ein logisk verdi.
+ISNA|Kontrollerer om ein verdi er #I/T.
+ISNONTEXT|Kontrollerer om ein verdi ikkje er tekst.
+ISNUMBER|Kontrollerer om ein verdi er eit tal.
+ISO.CEILING|Rundar av eit tal oppover til næraste multiplum, uansett forteikn.
+ISODD|Kontrollerer om eit tal er eit oddetal.
+ISOMITTED|Kontrollerer om eit LAMBDA-argument er utelate.
+ISOWEEKNUM|Returnerer ISO-vekenummeret for ein dato.
+ISPMT|Returnerer renta som blir betalt i ein periode med like store avdrag.
+ISREF|Kontrollerer om ein verdi er ein referanse.
+ISTEXT|Kontrollerer om ein verdi er tekst.
+JIS|Konverterer teikn med halv breidd til teikn med full breidd.
+KURT|Returnerer kurtosen for eit datasett.
+LAMBDA|Lagar ein funksjon som kan brukast om att, av parametrar og ein formel.
+LARGE|Returnerer den k-te største verdien.
+LCM|Returnerer det minste felles multiplumet.
+LEFT|Returnerer dei første teikna i ein tekst.
+LEFTB|Returnerer dei første teikna i ein tekst, talde i byte.
+LEN|Returnerer talet på teikn i ein tekst.
+LENB|Returnerer lengda på ein tekst i byte.
+LET|Gir namn til mellomresultat som blir brukte i ein formel.
+LINEST|Returnerer statistikken for ein lineær trend.
+LN|Returnerer den naturlege logaritmen til eit tal.
+LOG|Returnerer logaritmen til eit tal med eit gitt grunntal.
+LOG10|Returnerer logaritmen til eit tal med grunntal 10.
+LOGEST|Returnerer statistikken for ein eksponentiell trend.
+LOGINV|Returnerer den inverse av lognormalfordelinga.
+LOGNORM.DIST|Returnerer lognormalfordelinga.
+LOGNORM.INV|Returnerer den inverse av lognormalfordelinga.
+LOGNORMDIST|Returnerer den kumulative lognormalfordelinga.
+LOOKUP|Søkjer etter ein verdi i ein vektor eller ei matrise.
+LOWER|Konverterer ein tekst til små bokstavar.
+MAKEARRAY|Lagar ei matrise ved å bruke ein LAMBDA på kvar rad og kolonne.
+MAP|Bruker ein LAMBDA på kvar verdi i matriser.
+MATCH|Returnerer plasseringa av ein verdi i eit område.
+MAX|Returnerer den største verdien blant argumenta.
+MAXA|Returnerer den største verdien, der tekst tel som 0 og SANN som 1.
+MAXIFS|Returnerer den største verdien blant cellene som oppfyller vilkåra.
+MDETERM|Returnerer determinanten til ei matrise.
+MDURATION|Returnerer den modifiserte varigheita for eit verdipapir.
+MEDIAN|Returnerer medianen av argumenta.
+MID|Returnerer teikn frå midten av ein tekst.
+MIDB|Returnerer teikn frå midten av ein tekst, talde i byte.
+MIN|Returnerer den minste verdien blant argumenta.
+MINA|Returnerer den minste verdien, der tekst tel som 0 og SANN som 1.
+MINIFS|Returnerer den minste verdien blant cellene som oppfyller vilkåra.
+MINUTE|Returnerer minuttet i ein klokkeslettverdi.
+MINVERSE|Returnerer den inverse av ei matrise.
+MIRR|Returnerer den modifiserte internrenta.
+MMULT|Returnerer produktet av to matriser.
+MOD|Returnerer resten av ein divisjon.
+MODE|Returnerer den hyppigaste verdien.
+MODE.MULT|Returnerer alle dei hyppigaste verdiane som ei loddrett matrise.
+MODE.SNGL|Returnerer den hyppigaste verdien.
+MONTH|Returnerer månaden for ein dato.
+MONTHS|Returnerer talet på månader mellom to datoar.
+MROUND|Rundar av eit tal til næraste multiplum.
+MULTINOMIAL|Returnerer multinomialkoeffisienten for eit sett med tal.
+MULTIPLE.OPERATIONS|Reknar ut ein formel på nytt med andre verdiar i inndatacellene.
+MULTIRANGE|Returnerer ein referanse som består av fleire område.
+MUNIT|Returnerer einingsmatrisa av ein gitt storleik.
+MVALUE|Returnerer matrisa for ein lineær regresjon.
+N|Konverterer ein verdi til eit tal.
+NA|Returnerer feilverdien #I/T.
+NEG|Returnerer eit tal med motsett forteikn.
+NEGBINOM.DIST|Returnerer den negative binomiske fordelinga.
+NEGBINOMDIST|Returnerer den negative binomiske fordelinga.
+NETWORKDAYS|Returnerer talet på arbeidsdagar mellom to datoar.
+NETWORKDAYS.INTL|Returnerer talet på arbeidsdagar mellom to datoar med eigendefinerte helger.
+NOMINAL|Returnerer den nominelle årlege renta.
+NORM.DIST|Returnerer normalfordelinga.
+NORM.INV|Returnerer den inverse av normalfordelinga.
+NORM.S.DIST|Returnerer standardnormalfordelinga.
+NORM.S.INV|Returnerer den inverse av standardnormalfordelinga.
+NORMDIST|Returnerer normalfordelinga.
+NORMINV|Returnerer den inverse av normalfordelinga.
+NORMSDIST|Returnerer den kumulative standardnormalfordelinga.
+NORMSINV|Returnerer den inverse av standardnormalfordelinga.
+NOT|Snur ein logisk verdi.
+NOW|Returnerer gjeldande dato og klokkeslett.
+NPER|Returnerer talet på periodar for ei investering.
+NPV|Returnerer netto noverdi av kontantstraumar med ei gitt rente.
+NUMBERVALUE|Konverterer tekst til eit tal med valde skiljeteikn.
+OCT2BIN|Konverterer eit oktalt tal til eit binært tal.
+OCT2DEC|Konverterer eit oktalt tal til eit desimaltal.
+OCT2HEX|Konverterer eit oktalt tal til eit heksadesimalt tal.
+ODD|Rundar av eit tal oppover til næraste oddetal.
+ODDFPRICE|Returnerer prisen på eit verdipapir med ein avvikande første periode.
+ODDFYIELD|Returnerer avkastinga av eit verdipapir med ein avvikande første periode.
+ODDLPRICE|Returnerer prisen på eit verdipapir med ein avvikande siste periode.
+ODDLYIELD|Returnerer avkastinga av eit verdipapir med ein avvikande siste periode.
+OFFSET|Returnerer ein referanse som er forskoven frå ein startreferanse.
+OPT_BARRIER|Returnerer prisen på ein barriereopsjon.
+OPT_PROB_HIT|Returnerer sannsynet for at eit aktivum når ein barriere.
+OPT_PROB_INMONEY|Returnerer sannsynet for at eit aktivum endar mellom to barrierar.
+OPT_TOUCH|Returnerer prisen på ein touch- eller no-touch-opsjon.
+OR|Returnerer SANN viss minst eitt argument er sant.
+PDURATION|Returnerer talet på periodar ei investering treng for å nå ein verdi.
+PEARSON|Returnerer Pearsons korrelasjonskoeffisient.
+PERCENTILE|Returnerer den k-te persentilen av verdiane.
+PERCENTILE.EXC|Returnerer den k-te persentilen, der k er mellom 0 og 1, eksklusive.
+PERCENTILE.INC|Returnerer den k-te persentilen, der k er mellom 0 og 1, inklusive.
+PERCENTRANK|Returnerer prosentrangeringa av ein verdi i eit datasett.
+PERCENTRANK.EXC|Returnerer prosentrangeringa av ein verdi, utan 0 og 1.
+PERCENTRANK.INC|Returnerer prosentrangeringa av ein verdi, med 0 og 1.
+PERMUT|Returnerer talet på permutasjonar utan repetisjon.
+PERMUTATIONA|Returnerer talet på permutasjonar med repetisjon.
+PHI|Returnerer tettleiken i standardnormalfordelinga.
+PI|Returnerer verdien av pi.
+PMT|Returnerer den periodiske betalinga for eit lån.
+POISSON|Returnerer Poisson-fordelinga.
+POISSON.DIST|Returnerer Poisson-fordelinga.
+POWER|Opphøgjer eit tal i ein potens.
+PPMT|Returnerer avdraget for ein periode.
+PRICE|Returnerer prisen per pålydande 100 for eit verdipapir som gir periodisk rente.
+PRICEDISC|Returnerer prisen per pålydande 100 for eit diskontert verdipapir.
+PRICEMAT|Returnerer prisen per pålydande 100 for eit verdipapir som gir rente ved forfall.
+PROB|Returnerer sannsynet for at verdiar ligg mellom to grenser.
+PRODUCT|Multipliserer argumenta.
+PROPER|Gir kvart ord stor forbokstav.
+PV|Returnerer noverdien av ei investering.
+QUARTILE|Returnerer kvartilen for eit datasett.
+QUARTILE.EXC|Returnerer kvartilen for eit datasett, utan persentil 0 og 1.
+QUARTILE.INC|Returnerer kvartilen for eit datasett, med persentil 0 og 1.
+QUOTIENT|Returnerer heiltalsdelen av ein divisjon.
+RADIANS|Konverterer grader til radianar.
+RAND|Returnerer eit tilfeldig tal mellom 0 og 1.
+RAND.NV|Returnerer eit tilfeldig tal som ikkje blir endra ved ny utrekning.
+RANDARRAY|Returnerer ei matrise med tilfeldige tal.
+RANDBETWEEN|Returnerer eit tilfeldig heiltal mellom to tal.
+RANDBETWEEN.NV|Returnerer eit tilfeldig heiltal mellom to tal som ikkje blir endra ved ny utrekning.
+RANK|Returnerer rangeringa av eit tal i ei liste.
+RANK.AVG|Returnerer rangeringa av eit tal, med gjennomsnittet når fleire er like.
+RANK.EQ|Returnerer rangeringa av eit tal i ei liste.
+RATE|Returnerer renta per periode for ein annuitet.
+RAWSUBTRACT|Trekkjer tal frå kvarandre utan å runde av resultatet.
+RECEIVED|Returnerer beløpet som blir motteke ved forfall for eit fullfinansiert verdipapir.
+REDUCE|Reduserer ei matrise til éin verdi ved å bruke ein LAMBDA.
+REGEX|Finn, trekkjer ut eller byter ut tekst med eit regulært uttrykk.
+REGEXEXTRACT|Trekkjer ut tekst som passar med eit regulært uttrykk.
+REGEXREPLACE|Byter ut tekst som passar med eit regulært uttrykk.
+REGEXTEST|Kontrollerer om tekst passar med eit regulært uttrykk.
+REPLACE|Byter ut ein del av ein tekst med ein annan tekst.
+REPLACEB|Byter ut ein del av ein tekst, talt i byte.
+REPT|Gjentek tekst eit tal på gonger.
+RIGHT|Returnerer dei siste teikna i ein tekst.
+RIGHTB|Returnerer dei siste teikna i ein tekst, talde i byte.
+ROMAN|Konverterer eit tal til eit romartal.
+ROT13|Kodar tekst ved å forskyve bokstavane 13 plassar.
+ROUND|Rundar av eit tal til eit tal på siffer.
+ROUNDDOWN|Rundar av eit tal mot null.
+ROUNDSIG|Rundar av eit tal til eit tal på gjeldande siffer.
+ROUNDUP|Rundar av eit tal bort frå null.
+ROW|Returnerer radnummeret for ein referanse.
+ROWS|Returnerer talet på rader i ein referanse eller ei matrise.
+RRI|Returnerer den tilsvarande rentesatsen for veksten av ei investering.
+RSQ|Returnerer kvadratet av Pearsons korrelasjonskoeffisient.
+SCAN|Returnerer dei løpande resultata av å bruke ein LAMBDA på ei matrise.
+SEARCH|Returnerer plasseringa av ein tekst i ein annan tekst utan å skilje mellom store og små bokstavar.
+SEARCHB|Returnerer plasseringa av ein tekst i ein annan tekst, talt i byte.
+SEC|Returnerer sekans til ein vinkel i radianar.
+SECH|Returnerer den hyperbolske sekans til eit tal.
+SECOND|Returnerer sekunda i ein klokkeslettverdi.
+SEQUENCE|Returnerer ei matrise med tal i rekkjefølgje.
+SERIESSUM|Returnerer summen av ei potensrekkje.
+SHEET|Returnerer arknummeret for ein referanse eller eit namn.
+SHEETS|Returnerer talet på ark i ein referanse.
+SIGN|Returnerer forteiknet til eit tal.
+SIN|Returnerer sinus til ein vinkel i radianar.
+SINH|Returnerer den hyperbolske sinus til eit tal.
+SKEW|Returnerer skeivleiken i ei fordeling.
+SKEWP|Returnerer skeivleiken i ei fordeling for populasjonen.
+SLN|Returnerer den lineære avskrivinga for éin periode.
+SLOPE|Returnerer stigingstalet for den lineære regresjonslinja.
+SMALL|Returnerer den k-te minste verdien.
+SORT|Sorterer innhaldet i ei matrise.
+SORTBY|Sorterer ei matrise etter verdiane i andre matriser.
+SQRT|Returnerer kvadratrota av eit tal.
+SQRTPI|Returnerer kvadratrota av eit tal multiplisert med pi.
+STANDARDIZE|Returnerer ein normalisert verdi.
+STDEV|Reknar ut standardavviket for eit utval.
+STDEV.P|Returnerer standardavviket for ein populasjon.
+STDEV.S|Reknar ut standardavviket for eit utval.
+STDEVA|Reknar ut standardavviket for eit utval, der tekst tel som 0 og SANN som 1.
+STDEVP|Returnerer standardavviket for ein populasjon.
+STDEVPA|Returnerer standardavviket for ein populasjon, der tekst tel som 0 og SANN som 1.
+STEYX|Returnerer standardfeilen for den utrekna y-verdien i ein regresjon.
+STYLE|Bruker ein cellestil på formelcella.
+SUBSTITUTE|Byter ut førekomstar av ein tekst med ny tekst.
+SUBTOTAL|Returnerer ein delsum som ignorerer andre delsummar.
+SUM|Summerer argumenta.
+SUMIF|Summerer cellene som oppfyller eit vilkår.
+SUMIFS|Summerer cellene som oppfyller fleire vilkår.
+SUMPRODUCT|Returnerer summen av produkta av tilsvarande element.
+SUMSQ|Returnerer summen av kvadrata av argumenta.
+SUMX2MY2|Returnerer summen av differansane mellom kvadrata i to matriser.
+SUMX2PY2|Returnerer summen av kvadratsummane for to matriser.
+SUMXMY2|Returnerer summen av dei kvadrerte differansane mellom to matriser.
+SWITCH|Samanliknar ein verdi med ei liste og returnerer resultatet som passar.
+SYD|Returnerer avskrivinga etter årssiffermetoden.
+T|Returnerer teksten i ein verdi, eller tom tekst.
+T.DIST|Returnerer Students t-fordeling.
+T.DIST.2T|Returnerer den tosidige Students t-fordelinga.
+T.DIST.RT|Returnerer den høgresidige Students t-fordelinga.
+T.INV|Returnerer den venstresidige inverse av Students t-fordeling.
+T.INV.2T|Returnerer den tosidige inverse av Students t-fordeling.
+T.TEST|Returnerer sannsynet for ein Students t-test.
+TAKE|Returnerer rader eller kolonnar frå starten eller slutten av ei matrise.
+TAN|Returnerer tangens til ein vinkel i radianar.
+TANH|Returnerer den hyperbolske tangens til eit tal.
+TBILLEQ|Returnerer den obligasjonsekvivalente avkastinga av ein statskasseveksel.
+TBILLPRICE|Returnerer prisen per pålydande 100 for ein statskasseveksel.
+TBILLYIELD|Returnerer avkastinga av ein statskasseveksel.
+TDIST|Returnerer Students t-fordeling.
+TEXT|Formaterer eit tal som tekst med ein formatkode.
+TEXTAFTER|Returnerer teksten etter eit skiljeteikn.
+TEXTBEFORE|Returnerer teksten før eit skiljeteikn.
+TEXTJOIN|Slår saman tekstar med eit skiljeteikn.
+TEXTSPLIT|Deler tekst i rader og kolonnar ved skiljeteikn.
+TIME|Returnerer eit klokkeslett ut frå timar, minutt og sekund.
+TIMEVALUE|Konverterer eit klokkeslett skrive som tekst til eit serienummer.
+TINV|Returnerer den tosidige inverse av Students t-fordeling.
+TOCOL|Returnerer ei matrise som éin kolonne.
+TODAY|Returnerer gjeldande dato.
+TOROW|Returnerer ei matrise som éi rad.
+TRANSPOSE|Byter om radene og kolonnane i ei matrise.
+TREND|Returnerer verdiar langs ein lineær trend.
+TRIM|Fjernar overflødige mellomrom frå ein tekst.
+TRIMMEAN|Returnerer gjennomsnittet når ein del av ytterverdiane er utelaten.
+TRUE|Returnerer den logiske verdien SANN.
+TRUNC|Kuttar eit tal til eit heiltal eller eit gitt tal på desimalar.
+TTEST|Returnerer sannsynet for ein Students t-test.
+TYPE|Returnerer eit tal for datatypen til ein verdi.
+UNICHAR|Returnerer Unicode-teiknet for eit kodepunkt.
+UNICODE|Returnerer kodepunktet for det første teiknet.
+UNIQUE|Returnerer dei unike verdiane i ei matrise.
+UPPER|Konverterer ein tekst til store bokstavar.
+VALUE|Konverterer tekst til eit tal.
+VAR|Reknar ut variansen for eit utval.
+VAR.P|Returnerer variansen for ein populasjon.
+VAR.S|Reknar ut variansen for eit utval.
+VARA|Reknar ut variansen for eit utval, der tekst tel som 0 og SANN som 1.
+VARP|Returnerer variansen for ein populasjon.
+VARPA|Returnerer variansen for ein populasjon, der tekst tel som 0 og SANN som 1.
+VDB|Returnerer avskrivinga for ein vilkårleg periode etter ein degressiv metode.
+VLOOKUP|Søkjer etter ein verdi i den første kolonnen i eit område og returnerer ein verdi frå same rada.
+VSTACK|Stablar matriser under kvarandre.
+WEBSERVICE|Returnerer data frå ei netteneste.
+WEEKDAY|Returnerer vekedagen for ein dato.
+WEEKNUM|Returnerer vekenummeret for ein dato.
+WEEKNUM_OOO|Returnerer vekenummeret for ein dato, etter eldre regel.
+WEEKS|Returnerer talet på veker mellom to datoar.
+WEEKSINYEAR|Returnerer talet på veker i året for ein dato.
+WEIBULL|Returnerer Weibull-fordelinga.
+WEIBULL.DIST|Returnerer Weibull-fordelinga.
+WORKDAY|Returnerer datoen eit tal på arbeidsdagar fram eller tilbake.
+WORKDAY.INTL|Returnerer datoen eit tal på arbeidsdagar fram eller tilbake, med eigendefinerte helger.
+WRAPCOLS|Bryt ei rad eller ein kolonne til fleire kolonnar.
+WRAPROWS|Bryt ei rad eller ein kolonne til fleire rader.
+XIRR|Returnerer internrenta for uregelmessige kontantstraumar.
+XLOOKUP|Søkjer etter ein verdi i eit område og returnerer det tilsvarande elementet i eit anna område.
+XMATCH|Returnerer plasseringa av ein verdi i ei matrise.
+XNPV|Returnerer netto noverdi av uregelmessige kontantstraumar.
+XOR|Returnerer SANN viss eit oddetal av argumenta er sanne.
+YEAR|Returnerer året for ein dato.
+YEARFRAC|Returnerer delen av eit år mellom to datoar.
+YEARS|Returnerer talet på år mellom to datoar.
+YIELD|Returnerer avkastinga av eit verdipapir som gir periodisk rente.
+YIELDDISC|Returnerer den årlege avkastinga av eit diskontert verdipapir.
+YIELDMAT|Returnerer den årlege avkastinga av eit verdipapir som gir rente ved forfall.
+Z.TEST|Returnerer det einsidige sannsynet for ein z-test.
+ZTEST|Returnerer det einsidige sannsynet for ein z-test.

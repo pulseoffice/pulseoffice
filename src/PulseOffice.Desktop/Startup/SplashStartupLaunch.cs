@@ -12,6 +12,7 @@ namespace PulseOffice.Desktop.Startup;
 
 public sealed class SplashStartupLaunch(
     IStartupPreferencesReader preferences,
+    PulseOffice.UI.Controls.Fonts.IInterfaceFontFallbacks fonts,
     PulseOffice.Updates.IInstalledVersion version,
     IStartupStepWeights weights,
     ILogger logger,
@@ -35,6 +36,8 @@ public sealed class SplashStartupLaunch(
             Palette.Apply(application, theme.Variant);
         }
         _texts = new TextCatalog(chosen.Language);
+        fonts.Use(_texts.Language.Tag);
+        new InterfaceDirection(application, PulseOffice.Foundation.Languages.LanguageTable.Shared).Use(_texts.Language.Tag);
         _window = new SplashWindow(_texts, version.Current.ToString(), Mark());
         var progress = new WeightedStartupProgress(weights, _window, TimeProvider.System, logger, startedAt);
         _window.Show(0, StartupStep.Services);

@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using PulseOffice.UI.Theming;
 using Avalonia;
 using Avalonia.Automation;
@@ -12,6 +13,8 @@ namespace PulseOffice.UI.Controls.Dictionaries;
 
 public sealed class UserWordsView : UserControl
 {
+    private readonly SearchFolding _folding = new();
+
     private const double ListHeight = 360;
 
     private readonly IUserDictionary _words;
@@ -97,9 +100,9 @@ public sealed class UserWordsView : UserControl
 
     private void Fill()
     {
-        var filter = Filter.Trim();
+        var filter = _folding.Query(Filter);
         _list.ItemsSource = _words.Words
-            .Where(word => filter.Length == 0 || word.Contains(filter, StringComparison.CurrentCultureIgnoreCase))
+            .Where(word => filter.Finds(word))
             .Order(StringComparer.CurrentCultureIgnoreCase)
             .ToList();
         _empty.Text = _words.Words.Count == 0 ? _texts["dictionaries.words.empty"] : _texts["dictionaries.words.none"];

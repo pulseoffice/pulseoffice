@@ -48,7 +48,7 @@ public sealed class RangeFieldControl : PulseOffice.UI.Controls.Accessibility.Na
             Text = field.Initial,
             PlaceholderText = field.Placeholder ?? string.Empty,
             FontFamily = new FontFamily("Menlo, Consolas, monospace"),
-        };
+        }.HoldsCode();
 
         _error = new TextBlock
         {

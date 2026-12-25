@@ -52,7 +52,7 @@ public sealed class AngleDialGeometry : IAngleDialGeometry
     }
 }
 
-public sealed class AngleDial : Control
+public sealed class AngleDial : PictureSurface
 {
     private const double FullTurn = 360;
 
@@ -272,11 +272,9 @@ public sealed class AngleField : UserControl
         };
         _field.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
 
-        Content = new StackPanel
-        {
-            Orientation = Avalonia.Layout.Orientation.Horizontal,
-            Children = { _dial, _field },
-        }.Sized(StackPanel.SpacingProperty, spacing);
+        Content = new WrapPanel { Children = { _dial, _field } }
+            .Sized(WrapPanel.ItemSpacingProperty, spacing)
+            .Sized(WrapPanel.LineSpacingProperty, spacing);
     }
 
     public event EventHandler<double>? ValueChanged;

@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using System.Globalization;
 using System.Text;
 using PulseOffice.Sheets.Addressing;
@@ -200,6 +201,8 @@ public sealed class FilterValueItem(FilterValueCount value, bool chosen)
 
 public sealed class FilterMenuModel
 {
+    private readonly SearchFolding _folding = new();
+
     public const int ListedLimit = 1000;
 
     private readonly List<FilterValueItem> _items;
@@ -230,7 +233,7 @@ public sealed class FilterMenuModel
 
     public IReadOnlyList<FilterValueItem> Items => _items;
 
-    public IReadOnlyList<FilterValueItem> Visible => _visible ??= _search.Length == 0 ? _items : [.. _items.Where(item => Matches(Label(item)))];
+    public IReadOnlyList<FilterValueItem> Visible => _visible ??= _search.Length == 0 ? _items : Matching(_folding.Query(_search));
 
     public IReadOnlyList<FilterValueItem> Listed => Visible.Count <= ListedLimit ? Visible : [.. Visible.Take(ListedLimit)];
 
@@ -317,13 +320,7 @@ public sealed class FilterMenuModel
         return rows + (IncludesBlanks ? Facts.Blanks : 0);
     }
 
-    private bool Matches(string value) => _search.Length == 0 || Fold(value).Contains(Fold(_search), StringComparison.Ordinal);
+    private List<FilterValueItem> Matching(ISearchQuery wanted) => [.. _items.Where(item => wanted.Finds(Label(item)))];
 
     public bool ExpandsDatesOnSearch => _search.Length > 0 && Visible.Count <= ListedLimit;
-
-    private string Fold(string text)
-    {
-        var decomposed = text.ToLower(CultureInfo.CurrentCulture).Normalize(NormalizationForm.FormD);
-        return new string([.. decomposed.Where(character => CharUnicodeInfo.GetUnicodeCategory(character) != UnicodeCategory.NonSpacingMark)]);
-    }
 }

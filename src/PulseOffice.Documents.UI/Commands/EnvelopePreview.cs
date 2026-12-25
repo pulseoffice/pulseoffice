@@ -3,11 +3,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Documents.Editing;
+using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Documents.UI.Commands;
 
-public sealed class EnvelopePreview : Control
+public sealed class EnvelopePreview : PictureSurface
 {
     private readonly IBrush _paper = new SolidColorBrush(Color.FromRgb(0xFB, 0xF8, 0xF1));
     private readonly IPen _edge = new Pen(new SolidColorBrush(Color.FromRgb(0x9C, 0xA3, 0xAF)), 1);
@@ -64,7 +65,7 @@ public sealed class EnvelopePreview : Control
     private void Text(DrawingContext context, string text, Point origin, double width, double size)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
-        var formatted = new FormattedText(text.ReplaceLineEndings("\n"), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, size, _ink)
+        var formatted = new FormattedText(text.ReplaceLineEndings("\n"), CultureInfo.CurrentCulture, ReadingDirection.Of(text), Typeface.Default, size, _ink)
         {
             MaxTextWidth = Math.Max(1, width),
             MaxLineCount = 5,

@@ -1,4 +1,5 @@
 using PulseOffice.Foundation.Modules;
+using PulseOffice.Localization.Languages;
 using PulseOffice.Settings;
 
 namespace PulseOffice.Shell;
@@ -25,8 +26,12 @@ public static class ShellSettingKeys
     public const string ScannerDevices = "scanner.devices";
 }
 
-public sealed class ShellSettings : ISettingsProvider
+public sealed class ShellSettings(IInterfaceLanguages languages) : ISettingsProvider
 {
+    public ShellSettings() : this(new InterfaceLanguages())
+    {
+    }
+
     public IEnumerable<SettingDefinition> GetSettings() =>
     [
         new()
@@ -45,7 +50,7 @@ public sealed class ShellSettings : ISettingsProvider
             Kind = SettingKind.Choice,
             DefaultValue = "system",
             Category = "language",
-            Choices = [new("system"), new("it"), new("en"), new("de"), new("es"), new("fr")],
+            Choices = [new("system"), .. languages.Offered.Select(language => new SettingChoice(language.Tag, language.NativeName))],
         },
 
         new()

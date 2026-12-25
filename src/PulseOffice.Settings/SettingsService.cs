@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using PulseOffice.Localization;
@@ -50,6 +51,8 @@ public interface ISettingsService
 
 public sealed class SettingsService : ISettingsService
 {
+    private readonly SearchFolding _folding = new();
+
     private readonly Dictionary<string, SettingDefinition> _definitions;
     private readonly IReadOnlyList<ISettingsStore> _stores;
     private readonly ILogger<SettingsService> _logger;
@@ -189,18 +192,16 @@ public sealed class SettingsService : ISettingsService
 
         var terms = query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-        return _definitions.Values.Where(definition =>
-            terms.All(term =>
-                Has(_texts[definition.TitleKey], term)
-                || definition.Key.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || (_texts.Contains(definition.DescriptionKey) && Has(_texts[definition.DescriptionKey], term))
-                || definition.Keywords.Any(keyword => Has(keyword, term))
-                || (_texts.Contains(definition.KeywordsKey) && Has(_texts[definition.KeywordsKey], term))));
-    }
+        var queries = terms.Select(term => (Term: term, Text: _folding.Query(term))).ToList();
 
-    private static bool Has(string text, string term) =>
-        System.Globalization.CultureInfo.CurrentCulture.CompareInfo.IndexOf(
-            text, term, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
+        return _definitions.Values.Where(definition =>
+            queries.All(query =>
+                query.Text.Finds(_texts[definition.TitleKey])
+                || definition.Key.Contains(query.Term, StringComparison.OrdinalIgnoreCase)
+                || (_texts.Contains(definition.DescriptionKey) && query.Text.Finds(_texts[definition.DescriptionKey]))
+                || definition.Keywords.Any(query.Text.Finds)
+                || (_texts.Contains(definition.KeywordsKey) && query.Text.Finds(_texts[definition.KeywordsKey]))));
+    }
 
     private object? ResolveBelow(string key, SettingScope scope)
     {

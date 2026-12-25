@@ -1,0 +1,35 @@
+{
+  "true": "SAND",
+  "false": "FALSK",
+  "general": "Standard",
+  "errors": {
+    "divideByZero": "#DIVISION/0!",
+    "value": "#VÆRDI!",
+    "reference": "#REFERENCE!",
+    "name": "#NAVN?",
+    "number": "#NUMMER!",
+    "notAvailable": "#I/T",
+    "spill": "#OVERLØB!",
+    "calc": "#BEREGN!"
+  },
+  "colors": {
+    "BLACK": "SORT",
+    "BLUE": "BLÅ",
+    "CYAN": "CYAN",
+    "GREEN": "GRØN",
+    "MAGENTA": "MAGENTA",
+    "RED": "RØD",
+    "WHITE": "HVID",
+    "YELLOW": "GUL"
+  },
+  "dateLetters": {
+    "day": "d",
+    "month": "m",
+    "year": "å",
+    "hour": "t",
+    "minute": "m",
+    "second": "s"
+  },
+  "dayMonth": "dd-mmm",
+  "dayMonthYear": "dd-mmm-yyyy"
+}

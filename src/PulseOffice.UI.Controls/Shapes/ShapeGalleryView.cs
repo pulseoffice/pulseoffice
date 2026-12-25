@@ -83,7 +83,7 @@ public sealed class ShapeGalleryView : UserControl, IDialogContent, IDialogFoote
     public static string Key(ShapeKind kind) =>
         char.ToLowerInvariant(kind.ToString()[0]) + kind.ToString()[1..];
 
-    private sealed class ShapePreview : Control
+    private sealed class ShapePreview : PictureSurface
     {
         private readonly IShapeGeometry _geometry;
         private readonly ShapeKind _kind;

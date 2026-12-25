@@ -85,7 +85,7 @@ public sealed class RibbonTabStrip : TabStrip<RibbonTab>
             text.SetForegroundBrush(Themed(Palette.Keys.TextSecondary, Brushes.Gray));
         }
 
-        context.DrawText(text, new Point(bounds.X + (bounds.Width - text.Width) / 2, bounds.Y + (bounds.Height - text.Height) / 2 + 1));
+        context.DrawLabel(this, text, new Point(bounds.X + (bounds.Width - text.Width) / 2, bounds.Y + (bounds.Height - text.Height) / 2 + 1));
     }
 
     private Pen BorderPen()

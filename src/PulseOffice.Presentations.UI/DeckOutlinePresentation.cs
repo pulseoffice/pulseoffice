@@ -4,7 +4,7 @@ namespace PulseOffice.Presentations.UI;
 
 public sealed class DeckOutlinePresentation(
     IThemeCatalog themes,
-    IMasterFactory masters,
+    INewMasters masters,
     IOutlineDeckBuilder builder,
     IDeckDocumentFactory documents,
     IDocumentWorkspace workspace) : IOutlinePresentation
@@ -13,7 +13,7 @@ public sealed class DeckOutlinePresentation(
     {
         if (items.Count == 0) return false;
         var theme = themes.Default;
-        var deck = new Presentation { Theme = theme, Master = masters.CreateStandard(theme) };
+        var deck = new Presentation { Theme = theme, Master = masters.Create(theme, SlideSize.Widescreen) };
         builder.Fill(deck, [.. items.Select(item => new OutlineLine(item.Level, item.Text))]);
         if (deck.Slides.Count == 0) return false;
         var created = documents.CreateFrom(deck, title);

@@ -12,42 +12,26 @@ public interface IErrorNames
     (CellError Error, int Length)? At(string text, int index);
 }
 
-public sealed class CultureErrorNames(CultureInfo culture) : IErrorNames
+public sealed class CultureErrorNames(string language) : IErrorNames
 {
-    private static readonly CellError[] Order =
-    [
-        CellError.Null, CellError.DivideByZero, CellError.Value, CellError.Reference, CellError.Name,
-        CellError.Number, CellError.NotAvailable, CellError.Spill, CellError.Calc,
-    ];
-
-    private static readonly Dictionary<string, string[]> Names = new(StringComparer.OrdinalIgnoreCase)
+    public CultureErrorNames(CultureInfo culture) : this(culture.Name)
     {
-        ["en"] = ["#NULL!", "#DIV/0!", "#VALUE!", "#REF!", "#NAME?", "#NUM!", "#N/A", "#SPILL!", "#CALC!"],
-        ["it"] = ["#NULLO!", "#DIV/0!", "#VALORE!", "#RIF!", "#NOME?", "#NUM!", "#N/D", "#ESPANDI!", "#CALC!"],
-        ["de"] = ["#NULL!", "#DIV/0!", "#WERT!", "#BEZUG!", "#NAME?", "#ZAHL!", "#NV", "#ÜBERLAUF!", "#BERECHNUNG!"],
-        ["fr"] = ["#NUL!", "#DIV/0!", "#VALEUR!", "#REF!", "#NOM?", "#NOMBRE!", "#N/A", "#PROPAGATION!", "#CALC!"],
-        ["es"] = ["#¡NULO!", "#¡DIV/0!", "#¡VALOR!", "#¡REF!", "#¿NOMBRE?", "#¡NUM!", "#N/A", "#¡DESBORDAMIENTO!", "#¡CALC!"],
-    };
-
-    private string[] Local => Names.GetValueOrDefault(culture.TwoLetterISOLanguageName, Names["en"]);
-
-    public string Name(CellError error)
-    {
-        var index = Array.IndexOf(Order, error == CellError.Circular ? CellError.Value : error);
-        return index < 0 ? string.Empty : Local[index];
     }
+
+    private readonly SpreadsheetWords _local = SpreadsheetVocabulary.Shared.For(language);
+
+    private IEnumerable<KeyValuePair<CellError, string>> Known => _local.Errors.Concat(SpreadsheetVocabulary.Shared.English.Errors);
+
+    public string Name(CellError error) => _local.Errors.GetValueOrDefault(error == CellError.Circular ? CellError.Value : error, string.Empty);
 
     public (CellError Error, int Length)? At(string text, int index)
     {
         ArgumentNullException.ThrowIfNull(text);
-        foreach (var names in (string[][])[Local, Names["en"]])
+        foreach (var (error, name) in Known)
         {
-            var found = Enumerable.Range(0, names.Length)
-                .Where(position => string.Compare(text, index, names[position], 0, names[position].Length, StringComparison.OrdinalIgnoreCase) == 0)
-                .Select(position => ((CellError Error, int Length)?)(Order[position], names[position].Length))
-                .FirstOrDefault();
-            if (found is { } match && (index + match.Length >= text.Length || !char.IsLetterOrDigit(text[index + match.Length - 1]) || !char.IsLetterOrDigit(text[index + match.Length])))
-                return match;
+            if (!_local.Match.StartsAt(text, index, name)) continue;
+            var end = index + name.Length;
+            if (end >= text.Length || !char.IsLetterOrDigit(text[end - 1]) || !char.IsLetterOrDigit(text[end])) return (error, name.Length);
         }
         return null;
     }
@@ -56,11 +40,6 @@ public sealed class CultureErrorNames(CultureInfo culture) : IErrorNames
     {
         ArgumentNullException.ThrowIfNull(text);
         var trimmed = text.Trim();
-        foreach (var names in (string[][])[Local, Names["en"]])
-        {
-            var index = Array.FindIndex(names, name => string.Equals(name, trimmed, StringComparison.OrdinalIgnoreCase));
-            if (index >= 0) return Order[index];
-        }
-        return null;
+        return Known.Where(entry => _local.Match.Equals(entry.Value, trimmed)).Select(entry => (CellError?)entry.Key).FirstOrDefault();
     }
 }

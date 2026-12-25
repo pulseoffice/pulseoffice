@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.Text.Spelling;
 using PulseOffice.UI.Controls.Theming;
@@ -141,7 +142,7 @@ public sealed class AutoCorrectChrome(ITextCatalog texts, IIconCatalog icons)
         try
         {
             var name = CultureInfo.GetCultureInfo(language).NativeName;
-            return name.Length == 0 ? language : $"{char.ToUpper(name[0], CultureInfo.CurrentCulture)}{name[1..]} · {language}";
+            return name.Length == 0 ? language : $"{HeadingCase.Sentence(name)} · {language}";
         }
         catch (CultureNotFoundException)
         {
@@ -149,9 +150,9 @@ public sealed class AutoCorrectChrome(ITextCatalog texts, IIconCatalog icons)
         }
     }
 
-    public string Count(int count) => Texts.Format("autocorrect.count", count.ToString("N0", CultureInfo.CurrentCulture));
+    public string Count(int count) => Texts.Format("autocorrect.count", count);
 
     public string Count(int shown, int total) => shown == total
         ? Count(total)
-        : Texts.Format("autocorrect.countFiltered", shown.ToString("N0", CultureInfo.CurrentCulture), total.ToString("N0", CultureInfo.CurrentCulture));
+        : Texts.Format("autocorrect.countFiltered", shown, total);
 }

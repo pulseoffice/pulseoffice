@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
@@ -67,5 +68,5 @@ public sealed class StemAndLeafPlot(IChartFields fields) : ChartPlotBase
     private string Stem(StemRow row) => (row.Negative ? "-" : string.Empty) + row.Stem.ToString(CultureInfo.InvariantCulture);
 
     private FormattedText Text(ChartFrame frame, string text, double size) =>
-        new(text, frame.Formatting, FlowDirection.LeftToRight, Typeface.Default, size, frame.LabelInk);
+        new(text, frame.Formatting, ReadingDirection.Of(text), Typeface.Default, size, frame.LabelInk);
 }

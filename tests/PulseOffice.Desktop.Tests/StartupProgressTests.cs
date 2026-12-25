@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using PulseOffice.Desktop.Startup;
 using PulseOffice.Localization;
+using PulseOffice.Localization.Languages;
 using PulseOffice.UI.Theming;
 using Xunit;
 
@@ -133,7 +134,7 @@ public sealed class StartupProgressTests
         var catalog = new TextCatalog(UiLanguage.English);
         var keys = Enum.GetValues<StartupStep>().Select(SplashWindow.StatusKey).Append("startup.version").ToList();
 
-        foreach (var language in UiLanguages.Translated)
+        foreach (var language in new InterfaceLanguages().Offered.Select(offered => UiLanguage.Of(offered.Tag)))
         {
             var present = catalog.KeysIn(language).ToHashSet();
             Assert.All(keys, key => Assert.Contains(key, present));

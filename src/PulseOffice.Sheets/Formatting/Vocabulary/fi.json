@@ -1,0 +1,35 @@
+{
+  "true": "TOSI",
+  "false": "EPÄTOSI",
+  "general": "Yleinen",
+  "errors": {
+    "null": "#TYHJÄ!",
+    "divideByZero": "#JAKO/0!",
+    "value": "#ARVO!",
+    "reference": "#VIITTAUS!",
+    "name": "#NIMI?",
+    "number": "#LUKU!",
+    "notAvailable": "#PUUTTUU!",
+    "spill": "#LEVITTYMINEN!"
+  },
+  "colors": {
+    "BLACK": "MUSTA",
+    "BLUE": "SININEN",
+    "CYAN": "SYAANI",
+    "GREEN": "VIHREÄ",
+    "MAGENTA": "MAGENTA",
+    "RED": "PUNAINEN",
+    "WHITE": "VALKOINEN",
+    "YELLOW": "KELTAINEN"
+  },
+  "dateLetters": {
+    "day": "p",
+    "month": "k",
+    "year": "v",
+    "hour": "t",
+    "minute": "m",
+    "second": "s"
+  },
+  "dayMonth": "d\\.m\\.",
+  "dayMonthYear": "d\\.m\\.yyyy"
+}

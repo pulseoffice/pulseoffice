@@ -6,11 +6,11 @@ namespace PulseOffice.Presentations.UI.Tests;
 public sealed class DeckChoiceNamesTests
 {
     [Theory]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("it")]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void I_layout_e_i_colori_dello_schema_hanno_nomi_tradotti(UiLanguage language)
     {
         var texts = new TextCatalog(language);

@@ -152,7 +152,7 @@ public sealed class FolioSpellingCommands(
             status.Report(texts["thesaurus.missing"], NotificationSeverity.Warning, NotificationRemedies.Dictionaries);
             return;
         }
-        var synonyms = book.Lookup(word).SelectMany(meaning => meaning.Terms.Select(term => new ThesaurusChoice(term.Word, meaning.PartOfSpeech, term.Note)))
+        var synonyms = book.Lookup(word).SelectMany(meaning => meaning.Terms.Select(term => new ThesaurusChoice(term.Word, meaning.PartOfSpeech, term.Note, book.Language.Canonical)))
             .DistinctBy(choice => choice.Synonym).Take(40).ToList();
         if (synonyms.Count == 0)
         {

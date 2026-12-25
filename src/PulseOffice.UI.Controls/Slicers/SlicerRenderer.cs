@@ -201,7 +201,7 @@ public sealed class SlicerRenderer(ITextCatalog? texts = null, ISlicerStyles? st
     private void Write(DrawingContext context, string text, Rect bounds, double size, IBrush brush, CultureInfo culture, TextAlignment alignment, FontWeight weight = FontWeight.Normal)
     {
         if (bounds.Width <= 1 || text.Length == 0) return;
-        var formatted = new FormattedText(text, culture, FlowDirection.LeftToRight, new Typeface(FontFamily.Default, FontStyle.Normal, weight), size, brush)
+        var formatted = new FormattedText(text, culture, ReadingDirection.Of(text), new Typeface(FontFamily.Default, FontStyle.Normal, weight), size, brush)
         {
             MaxTextWidth = bounds.Width,
             MaxLineCount = 1,

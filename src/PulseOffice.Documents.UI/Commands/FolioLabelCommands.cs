@@ -76,7 +76,7 @@ public sealed class FolioLabelCommands(
             document.MergeSource = template.MergeSource is { } source ? source with { Kind = MergeDocumentKind.Labels } : null;
             records.Load(document, data!);
         }
-        workspace.Open(documents.CreateFrom(document, texts.Format("folio.labels.title", sheet.Name)));
+        workspace.Open(documents.CreateFrom(document, texts.FormatPlain("folio.labels.title", sheet.Name)));
     }
 
     private NumberField Millimetres(string key, string label, double initial) =>

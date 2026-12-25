@@ -121,7 +121,7 @@ public sealed class LedgerConditionCommands : LedgerCommandSet, IConditionalRule
         _panels.Panel.Register(new SidePanelPage(RulesPageKey, () =>
         {
             _shown = new ConditionalRulesPanel(_panels.Store, () => Context.Selection, this, _editors, _texts,
-                canonical => _formulas.ToDisplay(canonical, _texts.Language.ToCode()));
+                canonical => _formulas.ToDisplay(canonical, _texts.Language.Tag));
             return _shown;
         }));
         _panels.Panel.Show(RulesPageKey);
@@ -132,7 +132,7 @@ public sealed class LedgerConditionCommands : LedgerCommandSet, IConditionalRule
         ArgumentNullException.ThrowIfNull(rule);
         if (Context.Workbook is not { } workbook || Context.History is not { } history || _panels.Store.Sheet is not { } sheet || _gate.Refuses(sheet)) return false;
 
-        var language = _texts.Language.ToCode();
+        var language = _texts.Language.Tag;
         var formula = rule.Formula is { Length: > 0 } canonical ? _formulas.ToDisplay(canonical, language).TrimStart('=') : string.Empty;
         rule = rule with { Thresholds = [.. rule.Thresholds.Select(threshold => Shown(threshold, language))] };
         var title = _texts[position < 0 ? "command.ledger.conditional.condition.title" : "conditional.action.edit"];

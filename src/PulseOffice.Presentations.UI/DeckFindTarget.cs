@@ -42,8 +42,7 @@ public sealed class DeckFindTarget(IActiveDeckContext context, ITextCatalog text
         return count switch
         {
             0 => texts["find.matches.none"],
-            1 => texts["find.matches.one"],
-            _ => texts.Format("find.matches.many", count),
+            _ => texts.Format("find.matches", count),
         };
     }
 

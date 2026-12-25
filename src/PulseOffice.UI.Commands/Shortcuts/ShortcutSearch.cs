@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 namespace PulseOffice.UI.Commands.Shortcuts;
 
 public interface IShortcutSearch
@@ -9,6 +10,8 @@ public interface IShortcutSearch
 
 public sealed class ShortcutSearch(IGestureNotation notation) : IShortcutSearch
 {
+    private readonly SearchFolding _folding = new();
+
     private readonly GestureChordParser _parser = new();
 
     public bool Matches(ShortcutEntry entry, string? gesture, string? query)
@@ -23,7 +26,7 @@ public sealed class ShortcutSearch(IGestureNotation notation) : IShortcutSearch
         var haystack = string.Join(' ', [entry.Title, entry.Trail ?? string.Empty, entry.Id, .. entry.Keywords]);
 
         return query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .All(term => haystack.Contains(term, StringComparison.CurrentCultureIgnoreCase)
+            .All(term => _folding.Query(term).Finds(haystack)
                 || ChordTextMatches(shown, term)
                 || ChordTextMatches(gesture, term));
     }

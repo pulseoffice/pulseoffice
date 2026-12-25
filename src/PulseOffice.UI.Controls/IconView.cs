@@ -12,6 +12,7 @@ public sealed class IconView : Control
     private readonly string _path;
     private Geometry? _geometry;
     private readonly bool _filled;
+    private readonly bool _mirrors;
 
     internal const double StrokeOnGrid = 1.6;
 
@@ -23,7 +24,10 @@ public sealed class IconView : Control
 
         _path = icon.Path;
         _filled = icon.Filled;
+        _mirrors = icon.Mirrors;
     }
+
+    protected override bool BypassFlowDirectionPolicies => !_mirrors;
 
     public IconView(IconGeometry icon, double size) : this(icon)
     {

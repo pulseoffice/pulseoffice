@@ -26,6 +26,7 @@ never as a code base.
 | [docs/realistic-scenarios.md](docs/realistic-scenarios.md) | **Hand-run usage scenarios on real Windows, Linux and macOS with the released packages; failures go to the audit queue** |
 | [docs/direct-tests-coverage.md](docs/direct-tests-coverage.md) | Direct-test coverage per module: every file-based feature and command, its generator category, manifest field, checker and status |
 | [docs/macro-api.md](docs/macro-api.md) | **Macro and agent API reference, generated from the catalog (diagnostic members apart); a test fails when it drifts** |
+| [docs/languages.md](docs/languages.md) | **Interface languages: the language table, plurals, data files per language and the steps to add a language** |
 | [docs/design-patterns.md](docs/design-patterns.md) | Design patterns used across the code base |
 | [docs/refactoring-plan.md](docs/refactoring-plan.md) | Refactoring plan |
 | [README.md](README.md) | **Public description of the app and of `pulse-cmd.py`: keep it current and short** |
@@ -221,9 +222,10 @@ Central package management in `Directory.Packages.props`: **versions are never w
     `SourceRulesTests.Operating_system_checks_live_only_in_the_platform_projects`.
 
 17. **Formula separators by language** (user decision, 2026-10-17): with the interface in
-    English (or in a language without its own vocabulary) formulas follow English Excel — arguments separated by
-    commas, array constants `{1,2;3,4}` (comma between columns, semicolon between rows), decimal point. Italian,
-    German, Spanish and French keep the semicolon, `|` between array rows and the decimal comma. It applies to
+    English, or in a language that writes a decimal point, formulas follow English Excel — arguments separated by
+    commas, array constants `{1,2;3,4}` (comma between columns, semicolon between rows), decimal point. Languages with a
+    decimal comma (Italian, German, Spanish, French and, since 2026-12-24, every other one, by the culture of their
+    region) use the semicolon, `|` between array rows and the decimal comma. It applies to
     entry, cell, formula bar, function wizard and macros (`FormulaLocal`,
     `SetFormulaLocal`); the canonical form in files and in the model (`;`, `|`, point) does not change. The table is
     `FormulaPunctuationConvention`. Since round 53 (2026-11-06) the spreadsheet locale (`ISpreadsheetLocale`: cell input,
@@ -288,7 +290,7 @@ Central package management in `Directory.Packages.props`: **versions are never w
     time to the main window 1.86 s → 1.0 s on Linux x64, published folder 171 → 264 MB; the JIT stays as fallback, which
     IronPython, pythonnet and the built-in COM interop need, so Native AOT was not chosen). `pulse-cmd.py` (all in English) bumps the version and produces
     signed and notarized dmgs (arm64 and x64; certificate chosen from the keychain, notarytool credentials only in the
-    keychain), NSIS installers in the five languages with a license page, Linux AppImages (x86_64 and aarch64, built in
+    keychain), NSIS installers in every interface language NSIS knows, with a license page, Linux AppImages (x86_64 and aarch64, built in
     Docker with `appimagetool`; replaced the Flatpak bundle on 2026-11-08 because its sandbox hides `lp`, `ffmpeg` and
     `secret-tool` and cannot update itself; named `PulseOffice-<ver>-<arch>.AppImage` since 0.14.0, without "linux", and
     built with appimagetool `-u gh-releases-zsync|pulseoffice|pulseoffice|latest|PulseOffice-*-<arch>.AppImage.zsync`, so
@@ -574,6 +576,31 @@ Central package management in `Directory.Packages.props`: **versions are never w
     file held by others or changed on disk since it was read (`OpenDocument.Stamp`: time, length, SHA-256; the digest
     decides when only the time differs); agents get a refusal. Anything of ours that rewrites the open file must renew
     the stamp.
+
+47. **Languages come from data** (user request, 2026-12-24): `languages.json` in Foundation (`ILanguageTable`: tag, names, region,
+    script, direction, CLDR plural rule, aliases, fallback) is the only list of languages; a language is offered when its
+    catalog exists (`IInterfaceLanguages`), so adding one needs only `Resources/<tag>.json`. `UiLanguage` is a tag, not an
+    enum. Catalogs are gzip-compressed by the build and only the chosen one is read (English on the first missing key).
+    `ITextCatalog.Format` picks the plural form (`key.few`, `key.few1` for the second argument; the base key is
+    `other`): code never chooses a singular itself and passes counts as numbers. Function names, descriptions, argument
+    names and cell words (TRUE, errors, colours, date letters) are optional files per language that fall back to English.
+    `IPlainCultures` gives every culture Latin digits, plain signs and the Gregorian calendar; the five first languages are
+    untouched. `InterfaceFontFallbacks` supplies the system's fonts for the script of the interface language.
+    `tools/translations` exports, imports and validates catalogs; a test validates every catalog present. Headings in
+    capitals go through `HeadingCase` (Turkish, Greek, Georgian); localized words are compared with `IWordMatching`, searches fold with
+    `ISearchFolding`, capitals in document text follow the language of the text. Steps and
+    rules: [docs/languages.md](docs/languages.md).
+
+48. **Right-to-left interface** (user request, 2026-12-24): `IInterfaceDirection` publishes the direction of the language as one
+    resource that the theme sets on every `TopLevel`; everything inherits it and changes live. Pages, slides, grids, rulers,
+    previews and charts stay as they are (`PictureSurface`, `KeepsLeftToRight`), code-like text too (`HoldsCode`); only the icons in
+    `MirroredIcons` turn round; `ITextCatalog.Format` isolates string arguments (`FormatPlain` for text that enters documents);
+    `IInterfaceArrowKeys` swaps Left and Right in mirrored controls. New documents, masters and shape texts start right to left. `DirectedTextFormatter`
+    corrects two faults of Avalonia's bidirectional layout for every control. Guarded by `LeftToRightRuleTests`; rules in [docs/languages.md](docs/languages.md).
+
+49. **Date, footer and slide number have places** (2026-12-24): `SlideMaster.Chrome` and the chrome placeholders of a layout hold
+    position, alignment, size and direction; `ISlideChromePlaces` resolves layout, then master, then the standard place, for the
+    slide, print, PDF, the dialogs' frames and both writers. A position set on a single slide is not kept.
 
 16. **Folio content controls**: a pair of inline markers with the properties on the start marker,
     not anchored objects. In DOCX form controls are distinguished by the `pulseoffice.form:` prefix in `w:tag`.

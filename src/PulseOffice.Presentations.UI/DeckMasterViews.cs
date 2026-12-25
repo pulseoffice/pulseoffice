@@ -138,7 +138,7 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
 
         var duplicate = ToolButton("deck.layouts.duplicateAction", !_actions.IsReadOnly, () =>
         {
-            if (_actions.Layouts.DuplicateLayout(master, template.Id, _texts.Format("deck.layouts.copyName", _layouts.Title(master, template))) is { } copy)
+            if (_actions.Layouts.DuplicateLayout(master, template.Id, _texts.FormatPlain("deck.layouts.copyName", _layouts.Title(master, template))) is { } copy)
             {
                 _state.MasterLayoutId = copy.Id;
                 _host.RefreshMode();
@@ -170,9 +170,10 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
         var italic = ToolButton("command.deck.format.italic.title", false, () => Restyle(seed => seed with { Italic = !seed.Italic }));
         var grow = ToolButton("command.deck.format.grow.title", false, () => Restyle(seed => seed with { FontSize = Math.Min(400, seed.FontSize + 2) }));
         var shrink = ToolButton("command.deck.format.shrink.title", false, () => Restyle(seed => seed with { FontSize = Math.Max(4, seed.FontSize - 2) }));
-        var left = ToolButton("command.deck.paragraph.alignLeft.title", false, () => Restyle(seed => seed with { Align = TextAlign.Left }));
+        var aligns = new PulseOffice.Text.Rich.Bidi.AlignMirroring();
+        var left = ToolButton("command.deck.paragraph.alignLeft.title", false, () => Restyle(seed => seed with { Align = aligns.Physical(TextAlign.Left, seed.Direction) }));
         var centre = ToolButton("command.deck.paragraph.alignCenter.title", false, () => Restyle(seed => seed with { Align = TextAlign.Center }));
-        var right = ToolButton("command.deck.paragraph.alignRight.title", false, () => Restyle(seed => seed with { Align = TextAlign.Right }));
+        var right = ToolButton("command.deck.paragraph.alignRight.title", false, () => Restyle(seed => seed with { Align = aligns.Physical(TextAlign.Right, seed.Direction) }));
         var bullets = ToolButton("command.deck.paragraph.bullets.title", false, () => Restyle(seed => seed with { Bullet = !seed.Bullet }));
         var major = ToolButton("deck.master.headingFont", false, () => Restyle(seed => seed with { MajorFont = !seed.MajorFont }));
         var colours = names.ColorRoles();

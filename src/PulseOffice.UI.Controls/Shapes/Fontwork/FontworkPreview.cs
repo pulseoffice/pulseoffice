@@ -2,11 +2,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Drawing.Fontwork;
+using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Shapes.Fontwork;
 
-public sealed class FontworkPreview(IFontworkRenderer renderer, Func<DesignTokens.Metrics, Thickness> inset) : Control
+public sealed class FontworkPreview(IFontworkRenderer renderer, Func<DesignTokens.Metrics, Thickness> inset) : PictureSurface
 {
     private FontworkObject? _fontwork;
 

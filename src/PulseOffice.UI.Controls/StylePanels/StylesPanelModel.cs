@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 namespace PulseOffice.UI.Controls.StylePanels;
 
 public enum StyleListFilter
@@ -36,6 +37,8 @@ public sealed class StyleRecents : IStyleRecents
 
 public sealed class StylesPanelModel
 {
+    private readonly SearchFolding _folding = new();
+
     private readonly IStylesPanelSource _source;
     private readonly IStyleRecents _recents;
     private string? _followed;
@@ -187,9 +190,8 @@ public sealed class StylesPanelModel
             StyleListFilter.Recent => Recent(entries),
             _ => entries,
         };
-        if (Search.Length > 0)
-            chosen = chosen.Where(entry => entry.Title.Contains(Search, StringComparison.CurrentCultureIgnoreCase)
-                || entry.Name.Contains(Search, StringComparison.CurrentCultureIgnoreCase));
+        var wanted = _folding.Query(Search);
+        if (Search.Length > 0) chosen = chosen.Where(entry => wanted.Finds(entry.Title) || wanted.Finds(entry.Name));
         return [.. chosen.Select(entry => new StyleRow(entry, flat ? 0 : entry.Depth, entry.Name == Current))];
     }
 

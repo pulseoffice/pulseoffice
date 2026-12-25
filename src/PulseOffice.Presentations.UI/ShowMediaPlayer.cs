@@ -65,5 +65,5 @@ public sealed class ShowMediaPlayer(
     }
 
     private void Warn(string key, string argument) =>
-        status.Report(string.Format(CultureInfo.CurrentCulture, texts[key], argument), NotificationSeverity.Warning);
+        status.Report(texts.Format(key, argument), NotificationSeverity.Warning);
 }

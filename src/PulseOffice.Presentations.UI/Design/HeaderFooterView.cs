@@ -29,7 +29,7 @@ public sealed record HeaderFooterResult(HeaderFooterSettings Slides, NotesMaster
 
 public sealed record HeaderFooterServices(
     IDeckSlidePictures Pictures, IPageSketchLayout Pages, IIconCatalog Icons, ITextCatalog Texts,
-    IGalleryNavigator Navigator, IHeaderFooterDateFormats DateFormats, PulseOffice.Text.Rich.ITextCultures Cultures);
+    IGalleryNavigator Navigator, IHeaderFooterDateFormats DateFormats, PulseOffice.Text.Rich.ITextCultures Cultures, ISlideChromePlaces Places);
 
 public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialogFooterOwner, IDialogSizeHint
 {
@@ -263,7 +263,9 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
         var ratio = _deck.Size.Width.Value > 0 ? (double)_deck.Size.Height.Value / _deck.Size.Width.Value : 9.0 / 16.0;
         var height = PreviewWidth * ratio;
         var picture = _services.Pictures.Create(_deck, _slide, PreviewWidth, height, new SlidePictureOptions { HeaderFooter = settings });
-        var overlay = new FooterPlaceholderOverlay(PreviewWidth, height, settings.ShowDate, settings.ShowFooter, settings.ShowSlideNumber);
+        var master = _deck.MasterOf(_slide);
+        var overlay = new FooterPlaceholderOverlay(_services.Places,
+            new FooterPlaceholderScene(master, master.Template(_slide), _deck.Size, new MasterElements(settings.ShowDate, settings.ShowFooter, settings.ShowSlideNumber)), PreviewWidth, height);
         Placeholders = overlay.Boxes;
         _slidePreview.Children.Clear();
         _slidePreview.Sized(Avalonia.Layout.Layoutable.WidthProperty, m => m.Scaled(PreviewWidth));

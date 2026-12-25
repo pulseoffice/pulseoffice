@@ -107,8 +107,9 @@ not grow from Compact, Touch targets under 40 px, and buttons whose centre anoth
 hit-tested (`unreachable`); with the ribbon it also inspects the key tip badges of every width; findings already present in Compact are marked apart. It finds
 candidates before the visual pass; it does not replace it. Exhaustive mode: `PULSEOFFICE_DENSITY_OUT=<folder>` writes
 one TSV per slice instead of failing, `PULSEOFFICE_DENSITY_ALL=1` runs every enabled command,
-`PULSEOFFICE_DENSITY_LANGUAGE=de|fr`, `PULSEOFFICE_DENSITY_WINDOW=1000,700`, `PULSEOFFICE_DENSITY_ONLY=<ids>` and
-`PULSEOFFICE_DENSITY_PICTURES=<folder>` (one picture per surface and density).
+`PULSEOFFICE_DENSITY_LANGUAGE=<tag>`, `PULSEOFFICE_DENSITY_DIRECTION=rtl` (mirrored interface, whatever the language), `PULSEOFFICE_DENSITY_WINDOW=1000,700`, `PULSEOFFICE_DENSITY_ONLY=<ids>` and
+`PULSEOFFICE_DENSITY_PICTURES=<folder>` (one picture per surface and density, in a folder per module).
+Since 2026-12-25 the pictures are the composed frame with the app's own palette and the number formats of the language, as on screen.
 
 ### Look at these first: what the sweep cannot reach
 - Context menus (cell, row, column, sheet tab, text, image, shape, table, chart, slide, document tab) and the status-bar

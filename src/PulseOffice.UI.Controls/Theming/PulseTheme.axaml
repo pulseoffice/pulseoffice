@@ -15,6 +15,7 @@
 
   <Style Selector=":is(TopLevel)">
     <Setter Property="theming:InterfaceMetrics.Current" Value="{DynamicResource PulseMetrics}" />
+    <Setter Property="FlowDirection" Value="{DynamicResource PulseFlowDirection}" />
   </Style>
 
   <Style Selector=":is(Button)">
@@ -82,6 +83,14 @@
     <Setter Property="Background" Value="{DynamicResource PulseSurface}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PulseFocusRing}" />
     <Setter Property="BorderThickness" Value="1.5" />
+  </Style>
+
+  <Style Selector="MenuItem /template/ TextBlock#PART_InputGestureText">
+    <Setter Property="FlowDirection" Value="LeftToRight" />
+  </Style>
+
+  <Style Selector="TextBox.measure, TextBox.settingsNumber, NumericUpDown TextBox">
+    <Setter Property="FlowDirection" Value="LeftToRight" />
   </Style>
 
   <Style Selector="TextBox.measure /template/ Border#PART_BorderElement">

@@ -96,6 +96,7 @@ internal sealed class OdpSlideReader(
 internal sealed class OdpMasterReader(IMasterFactory masters, ISlideLayoutRegistry layouts, OdfValues values, OdfTextFrameReader frames)
 {
     private readonly OdfFontSizeBounds _sizes = new();
+    private readonly SlideChromePlaces _places = new();
     private static readonly XNamespace Office = OdfPackage.Namespaces.Office;
     private static readonly XNamespace Style = OdfPackage.Namespaces.Style;
     private static readonly XNamespace Fo = OdfPackage.Namespaces.Fo;
@@ -136,7 +137,7 @@ internal sealed class OdpMasterReader(IMasterFactory masters, ISlideLayoutRegist
 
             var seen = new Dictionary<PlaceholderRole, int>();
             var placeholders = layout.Elements(Presentation + "placeholder")
-                .Select(placeholder => Placeholder(placeholder, prefix, kind, template, seeds, theme, seen))
+                .Select(placeholder => Placeholder(placeholder, prefix, kind, template, seeds, theme, seen, size))
                 .ToList();
             if (placeholders.Count > 0) byKind[kind] = template with { Placeholders = placeholders };
         }
@@ -212,19 +213,21 @@ internal sealed class OdpMasterReader(IMasterFactory masters, ISlideLayoutRegist
 
     private PlaceholderTemplate Placeholder(
         XElement placeholder, string prefix, SlideLayout kind, SlideLayoutTemplate template,
-        IReadOnlyDictionary<string, XElement> seeds, Theme theme, Dictionary<PlaceholderRole, int> seen)
+        IReadOnlyDictionary<string, XElement> seeds, Theme theme, Dictionary<PlaceholderRole, int> seen, SlideSize size)
     {
         var role = RoleOf((string?)placeholder.Attribute(Presentation + "object"));
         var occurrence = seen[role] = seen.GetValueOrDefault(role) + 1;
-        var fallback = template.Placeholders.Where(p => p.Role == role).Skip(occurrence - 1).FirstOrDefault()?.Seed
+        var chrome = _places.KindOf(new OdpPlaceholderSlots().Chrome((string?)placeholder.Attribute(Presentation + "object"))) is { } known ? _places.Standard(known, size) : null;
+        var fallback = chrome?.Seed ?? template.Placeholders.Where(p => p.Role == role).Skip(occurrence - 1).FirstOrDefault()?.Seed
             ?? template.Placeholders.FirstOrDefault(p => p.Role == role)?.Seed ?? new TextParagraph(string.Empty);
         var name = new OdfSeedNames().Of(prefix, kind, role, occurrence);
-        var standardFrame = template.Placeholders.Where(p => p.Role == role).Skip(occurrence - 1).FirstOrDefault()?.Frame
+        var standardFrame = chrome?.Frame ?? template.Placeholders.Where(p => p.Role == role).Skip(occurrence - 1).FirstOrDefault()?.Frame
             ?? template.Placeholders.FirstOrDefault(p => p.Role == role)?.Frame ?? TextFrame.Default;
         var found = seeds.TryGetValue(name, out var style);
         var seed = found ? Seed(style!, fallback, theme) : fallback;
         return new PlaceholderTemplate(role, values.Bounds(placeholder), seed)
         {
+            Slot = chrome?.Slot,
             Frame = found ? frames.Read(style).ToFrame(standardFrame) : standardFrame,
         };
     }
@@ -251,20 +254,30 @@ internal sealed class OdpMasterReader(IMasterFactory masters, ISlideLayoutRegist
         return result;
     }
 
+    private readonly PulseOffice.Text.Rich.Bidi.AlignMirroring _aligns = new();
+
     private TextParagraph Seed(XElement style, TextParagraph fallback, Theme theme)
     {
         var text = style.Element(Style + "text-properties");
         var paragraph = style.Element(Style + "paragraph-properties");
+        var direction = (string?)paragraph?.Attribute(Style + "writing-mode") switch
+        {
+            "rl-tb" or "rl" => PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft,
+            "lr-tb" or "lr" => PulseOffice.Text.Rich.Bidi.TextDirection.LeftToRight,
+            _ => fallback.Direction,
+        };
+        var indents = frames.Indents(paragraph, direction == PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft);
 
         var seed = fallback with
         {
             FontSize = (string?)text?.Attribute(Fo + "font-size") is { } size && !size.EndsWith('%') ? _sizes.Bounded(values.Points(size)) ?? fallback.FontSize : fallback.FontSize,
             Bold = (string?)text?.Attribute(Fo + "font-weight") is { } weight ? weight == "bold" : fallback.Bold,
             Italic = (string?)text?.Attribute(Fo + "font-style") is { } slant ? slant == "italic" : fallback.Italic,
-            Align = values.Align((string?)paragraph?.Attribute(Fo + "text-align"), fallback.Align),
+            Align = paragraph?.Attribute(Fo + "text-align") is { } align ? _aligns.Physical(values.Align(align.Value, _aligns.Physical(fallback.Align, direction)), direction) : fallback.Align,
+            Direction = direction,
             Bullet = paragraph?.Attribute(Style + "list-style-name") is not null,
-            MarginLeft = frames.Indents(paragraph).Margin ?? fallback.MarginLeft,
-            Indent = frames.Indents(paragraph).Indent ?? fallback.Indent,
+            MarginLeft = indents.Margin ?? fallback.MarginLeft,
+            Indent = indents.Indent ?? fallback.Indent,
         };
 
         if (Enum.TryParse<ColorRole>((string?)text?.Attribute(SeedStyleBuilder.SeedRole), out var role) && Enum.IsDefined(role))

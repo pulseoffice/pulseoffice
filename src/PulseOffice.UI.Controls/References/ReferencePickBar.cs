@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
@@ -43,7 +44,7 @@ public sealed class ReferencePickBar : UserControl, IReferencePickListener
             Text = request.Current,
             FontFamily = new FontFamily("Menlo, Consolas, monospace"),
             VerticalAlignment = VerticalAlignment.Center,
-        }.Sized(TextBox.WidthProperty, m => m.Scaled(260));
+        }.Sized(TextBox.WidthProperty, m => m.Scaled(260)).HoldsCode();
         _entry.TextChanged += (_, _) => Check();
         _entry.KeyDown += OnEntryKeyDown;
         AutomationProperties.SetName(_entry, request.Label);
@@ -163,7 +164,7 @@ public sealed class ReferencePickBar : UserControl, IReferencePickListener
 
     private string Heading(string title, string label)
     {
-        var clean = title.TrimEnd('.', '…', ' ').ToUpper(CultureInfo.CurrentCulture);
+        var clean = HeadingCase.Capitals(title.TrimEnd('.', '…', ' '));
         if (label.Length == 0) return clean;
         return clean.Length == 0 ? label : clean + " · " + label;
     }

@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using PulseOffice.Foundation.Modules;
 
 namespace PulseOffice.Scripting.Editor;
@@ -26,6 +27,8 @@ public interface IScriptDocumentation
 
 public sealed class ScriptDocumentation(IScriptApiProvider api) : IScriptDocumentation
 {
+    private readonly SearchFolding _folding = new();
+
     public IReadOnlyList<DocumentationTopic> Topics(ModuleKind module)
     {
         var topics = new List<DocumentationTopic>();
@@ -68,13 +71,13 @@ public sealed class ScriptDocumentation(IScriptApiProvider api) : IScriptDocumen
 
         if (string.IsNullOrWhiteSpace(query)) return topics;
 
-        var needle = query.Trim();
+        var needle = _folding.Query(query);
 
         return [.. topics.Where(topic =>
-            topic.Title.Contains(needle, StringComparison.CurrentCultureIgnoreCase)
-            || topic.Summary.Contains(needle, StringComparison.CurrentCultureIgnoreCase)
+            needle.Finds(topic.Title)
+            || needle.Finds(topic.Summary)
             || topic.Parameters.Any(parameter =>
-                parameter.Name.Contains(needle, StringComparison.CurrentCultureIgnoreCase)
-                || parameter.Description.Contains(needle, StringComparison.CurrentCultureIgnoreCase)))];
+                needle.Finds(parameter.Name)
+                || needle.Finds(parameter.Description)))];
     }
 }

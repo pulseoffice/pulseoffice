@@ -12,7 +12,6 @@ public sealed class DesignRulesTests
 
     private readonly IReadOnlyDictionary<string, string> oversizedTypes = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["PulseOffice.Sheets.Engine:FunctionNameVocabulary"] = "table of function names in the five languages: data, not logic",
         ["PulseOffice.Desktop:PulseMenuLayout"] = "menu declaration: data",
         ["PulseOffice.Presentations.UI:SlideView"] = "to split: object gestures to share with Ledger and Folio (open since 2026-10, queued)",
         ["PulseOffice.Formats.Interchange:RtfReadSession"] = "to split by control-word groups (open since 2026-10, queued)",

@@ -76,7 +76,7 @@ public sealed class ParagraphSampleLayout : IParagraphSampleLayout
     };
 }
 
-public sealed class ParagraphSampleView : Control
+public sealed class ParagraphSampleView : PictureSurface
 {
     private readonly ResourceBrushes _brushes = new();
     private readonly IParagraphSampleLayout _layout;

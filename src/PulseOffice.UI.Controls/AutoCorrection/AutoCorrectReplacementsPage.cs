@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -245,7 +246,7 @@ public sealed class AutoCorrectReplacementsPage(AutoCorrectChrome chrome, IRepla
     private string Label(string key, ReplacementSort ascending, ReplacementSort descending)
     {
         var mark = _sort == ascending ? " ▲" : _sort == descending ? " ▼" : string.Empty;
-        return Chrome.Texts[key].ToUpper(System.Globalization.CultureInfo.CurrentCulture) + mark;
+        return HeadingCase.Capitals(Chrome.Texts[key]) + mark;
     }
 
     private void Style(TextBox box, string placeholder)

@@ -11,6 +11,7 @@ using PulseOffice.UI.Controls.Choices;
 using PulseOffice.UI.Controls.Dialogs;
 using PulseOffice.UI.Controls.Galleries;
 using PulseOffice.UI.Controls.Services;
+using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.CellFormat;
@@ -47,7 +48,7 @@ public sealed class SparklineDialogServices(ISparklinePainter painter, ISparklin
     public IGalleryNavigator Navigator { get; } = navigator ?? throw new ArgumentNullException(nameof(navigator));
 }
 
-public sealed class SparklineSample(ISparklinePainter painter, Func<SparklinePoints> points, Func<SparklineKind> kind, Func<SparklineStyle> style) : Control
+public sealed class SparklineSample(ISparklinePainter painter, Func<SparklinePoints> points, Func<SparklineKind> kind, Func<SparklineStyle> style) : PictureSurface
 {
     private static readonly IBrush Paper = new ImmutableSolidColorBrush(Colors.White);
     private static readonly IPen Grid = new ImmutablePen(new ImmutableSolidColorBrush(Color.FromRgb(0xD1, 0xD5, 0xDB)), 1);
@@ -148,7 +149,7 @@ public sealed class SparklineDialogView : UserControl, IDialogContent, IDialogFo
 
         _emptyCells = new ComboBox
         {
-            ItemsSource = new[] { texts["sparkline.emptyCells.gap"], texts["sparkline.emptyCells.zero"], texts["sparkline.emptyCells.span"] },
+            ItemsSource = new[] { texts["sparkline.emptyCells.gap"], texts["sparkline.emptyCells.asZero"], texts["sparkline.emptyCells.span"] },
             SelectedIndex = (int)initial.EmptyCells,
         };
         AutomationProperties.SetName(_emptyCells, texts["sparkline.emptyCells"]);

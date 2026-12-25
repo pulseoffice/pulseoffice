@@ -1,4 +1,6 @@
 using System.Globalization;
+using PulseOffice.Foundation.Text;
+using PulseOffice.Foundation.Languages;
 
 namespace PulseOffice.Localization;
 
@@ -7,16 +9,11 @@ public interface IInterfaceCulture
     CultureInfo Culture { get; }
 }
 
-public sealed class InterfaceCulture(ITextCatalog texts, Func<CultureInfo> system) : IInterfaceCulture
+public sealed class InterfaceCulture(ITextCatalog texts, Func<CultureInfo> system, ILanguageTable languages, IPlainCultures plain) : IInterfaceCulture
 {
-    private readonly IReadOnlyDictionary<UiLanguage, string> _regions = new Dictionary<UiLanguage, string>
+    public InterfaceCulture(ITextCatalog texts, Func<CultureInfo> system) : this(texts, system, LanguageTable.Shared, new PlainCultures())
     {
-        [UiLanguage.Italian] = "it-IT",
-        [UiLanguage.English] = "en-US",
-        [UiLanguage.German] = "de-DE",
-        [UiLanguage.Spanish] = "es-ES",
-        [UiLanguage.French] = "fr-FR",
-    };
+    }
 
     public InterfaceCulture(ITextCatalog texts) : this(texts, () => CultureInfo.CurrentCulture)
     {
@@ -26,10 +23,10 @@ public sealed class InterfaceCulture(ITextCatalog texts, Func<CultureInfo> syste
     {
         get
         {
-            var language = texts.Language;
+            var tag = texts.Language.Tag;
             var own = system();
-            if (string.Equals(own.TwoLetterISOLanguageName, language.ToCode(), StringComparison.OrdinalIgnoreCase)) return own;
-            return CultureInfo.GetCultureInfo(_regions.TryGetValue(language, out var region) ? region : "en-US");
+            if (string.Equals(languages.For(own)?.Tag, tag, StringComparison.OrdinalIgnoreCase)) return plain.Of(own);
+            return plain.Of(CultureInfo.GetCultureInfo(languages.Find(tag)?.Region ?? "en-US"));
         }
     }
 }

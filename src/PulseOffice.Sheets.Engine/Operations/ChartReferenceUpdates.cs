@@ -168,7 +168,7 @@ internal sealed class ChartStructureRewrite(StructureChange change) : ChartRefer
 
     protected override (string Sheet, string Range) Compact(string sheet, CellRange range)
     {
-        if (!string.Equals(sheet, change.SheetName, StringComparison.CurrentCultureIgnoreCase)) return (sheet, range.ToString());
+        if (!string.Equals(sheet, change.SheetName, StringComparison.OrdinalIgnoreCase)) return (sheet, range.ToString());
         if (Whole(range)) return (sheet, range.ToString());
         if (!change.InBand(range.Start) || !change.InBand(range.End)) return (sheet, range.ToString());
         return _shift.Move(range) is { } moved ? (sheet, moved.ToString()) : (sheet, ChartSourceReferences.Broken);
@@ -185,7 +185,7 @@ internal sealed class ChartSheetRewrite(string oldName, string? newName) : Chart
     protected override bool KeepsUnqualifiedLinks => true;
 
     protected override (string Sheet, string Range) Compact(string sheet, CellRange range) =>
-        !string.Equals(sheet, oldName, StringComparison.CurrentCultureIgnoreCase) ? (sheet, range.ToString())
+        !string.Equals(sheet, oldName, StringComparison.OrdinalIgnoreCase) ? (sheet, range.ToString())
         : newName is null ? (sheet, ChartSourceReferences.Broken)
         : (newName, range.ToString());
 }

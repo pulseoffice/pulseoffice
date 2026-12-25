@@ -223,7 +223,7 @@ public abstract class TabStrip<TItem> : ThemedSurface, ITabStripAccess
             texts.Add((index, new FormattedText(
                 Title(_items[index]),
                 System.Globalization.CultureInfo.CurrentUICulture,
-                FlowDirection.LeftToRight,
+                FlowDirection,
                 new Typeface(family, FontStyle.Normal, index == _selected ? FontWeight.SemiBold : FontWeight.Normal),
                 geometry.FontSize,
                 Brushes.Black)));
@@ -322,6 +322,7 @@ public abstract class TabStrip<TItem> : ThemedSurface, ITabStripAccess
             : Themed(hovered ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary, Accent());
         var scale = TabIconSize / IconGeometry.Grid;
         var origin = new Point(bounds.X + (bounds.Width - TabIconSize) / 2, bounds.Y + (bounds.Height - TabIconSize) / 2 - 1);
+        using var upright = icon.Mirrors ? context.PushTransform(Matrix.Identity) : context.PushUpright(this, bounds);
         using var _ = context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(origin.X, origin.Y));
         var pen = new Pen(brush, IconView.StrokeOnGrid) { LineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
         context.DrawGeometry(icon.Filled ? brush : null, icon.Filled ? null : pen, Avalonia.Media.Geometry.Parse(icon.Path));
@@ -342,7 +343,7 @@ public abstract class TabStrip<TItem> : ThemedSurface, ITabStripAccess
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property != TextElement.FontFamilyProperty) return;
+        if (change.Property != TextElement.FontFamilyProperty && change.Property != FlowDirectionProperty) return;
         InvalidateMeasure();
         InvalidateVisual();
     }

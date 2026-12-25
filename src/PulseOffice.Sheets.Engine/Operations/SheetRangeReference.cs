@@ -28,7 +28,7 @@ public sealed class SheetRangeReferences : ISheetRangeReferences
             name = name[1..^1].Replace("''", "'", StringComparison.Ordinal);
 
         for (var index = 0; index < workbook.Sheets.Count; index++)
-            if (string.Equals(workbook.Sheets[index].Name, name, StringComparison.CurrentCultureIgnoreCase))
+            if (string.Equals(workbook.Sheets[index].Name, name, StringComparison.OrdinalIgnoreCase))
                 return Range(index, Strip(trimmed[(split + 1)..]));
 
         return null;

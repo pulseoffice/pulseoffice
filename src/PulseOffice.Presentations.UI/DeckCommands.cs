@@ -266,9 +266,7 @@ public sealed class DeckCommands(
     private string RehearsalSummary(IReadOnlyDictionary<string, int> times)
     {
         var total = TimeSpan.FromMilliseconds(times.Values.Sum());
-        return string.Format(
-            System.Globalization.CultureInfo.CurrentCulture,
-            texts[times.Count == 1 ? "deck.rehearse.summary.one" : "deck.rehearse.summary"], times.Count, (int)total.TotalMinutes, total.Seconds);
+        return texts.Format("deck.rehearse.summary", times.Count, (int)total.TotalMinutes, total.Seconds);
     }
 
     private static List<Slide> ResolvePlaylist(Presentation deck, CustomShow show) =>
@@ -322,8 +320,7 @@ public sealed class DeckCommands(
                     (path, loop) => deck.Sounds.Find(path) is { } sound
                         ? mediaSessions.OpenSoundAsync(sound, loop, copies)
                         : Task.FromResult<MediaSession?>(null),
-                    (element, _) => status.Report(string.Format(System.Globalization.CultureInfo.CurrentCulture,
-                        texts["deck.media.openFailed"], string.IsNullOrWhiteSpace(element.FileName) ? element.Id : element.FileName),
+                    (element, _) => status.Report(texts.Format("deck.media.openFailed", string.IsNullOrWhiteSpace(element.FileName) ? element.Id : element.FileName),
                         NotificationSeverity.Warning)),
             });
 

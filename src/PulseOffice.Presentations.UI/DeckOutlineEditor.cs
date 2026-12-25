@@ -237,6 +237,7 @@ public sealed class DeckOutlineEditor : TextBox
 
     public DeckOutlineEditor(string name)
     {
+        this.KeepsLeftToRight();
         AcceptsReturn = true;
         AcceptsTab = true;
         TextWrapping = TextWrapping.Wrap;

@@ -2,6 +2,7 @@
 import argparse
 import datetime
 import getpass
+import json
 import os
 import plistlib
 import re
@@ -51,6 +52,31 @@ DOCUMENT_TYPES = (
     ("potx", "application/vnd.openxmlformats-officedocument.presentationml.template", "PowerPoint template", "org.openxmlformats.presentationml.template"),
     ("potm", "application/vnd.ms-powerpoint.template.macroEnabled.12", "PowerPoint macro-enabled template", None),
 )
+
+
+class InterfaceLanguages:
+    TABLE = ROOT / "src" / "PulseOffice.Foundation" / "Languages" / "languages.json"
+    CATALOGS = ROOT / "src" / "PulseOffice.Localization" / "Resources"
+    INSTALLER_TEXTS = PACKAGING / "installer-texts.json"
+
+    def __init__(self):
+        table = json.loads(self.TABLE.read_text(encoding="utf-8"))["languages"]
+        self.offered = [language for language in table if (self.CATALOGS / f"{language['tag']}.json").exists()]
+
+    def tags(self):
+        return [language["tag"] for language in self.offered]
+
+    def installer(self):
+        return [language for language in self.offered if "installer" in language]
+
+    def installer_pages(self):
+        return "\n".join(f'!insertmacro MUI_LANGUAGE "{language["installer"]}"' for language in self.installer())
+
+    def installer_strings(self, name, key):
+        texts = json.loads(self.INSTALLER_TEXTS.read_text(encoding="utf-8"))[key]
+        return "\n".join(
+            f'LangString {name} ${{LANG_{language["installer"].upper()}}} "{texts.get(language["tag"], texts["en"]).format(app=APP_NAME)}"'
+            for language in self.installer())
 
 
 class Console:
@@ -254,6 +280,8 @@ class MacPackager:
             "CFBundleShortVersionString": version.split("-")[0],
             "CFBundleVersion": version.split("-")[0],
             "CFBundleInfoDictionaryVersion": "6.0",
+            "CFBundleDevelopmentRegion": "en",
+            "CFBundleLocalizations": InterfaceLanguages().tags(),
             "LSMinimumSystemVersion": "12.0",
             "NSHighResolutionCapable": True,
             "NSPrincipalClass": "NSApplication",
@@ -417,6 +445,7 @@ class WindowsPackager:
         icon = PACKAGING / "icon.ico"
         icon_lines = f'!define MUI_ICON "{icon}"\n!define MUI_UNICON "{icon}"' if icon.exists() else ""
         registry = f"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{APP_NAME}"
+        languages = InterfaceLanguages()
         text = textwrap.dedent(f"""\
             Unicode true
             ManifestDPIAware true
@@ -451,17 +480,9 @@ class WindowsPackager:
             !insertmacro MUI_PAGE_FINISH
             !insertmacro MUI_UNPAGE_CONFIRM
             !insertmacro MUI_UNPAGE_INSTFILES
-            !insertmacro MUI_LANGUAGE "Italian"
-            !insertmacro MUI_LANGUAGE "English"
-            !insertmacro MUI_LANGUAGE "German"
-            !insertmacro MUI_LANGUAGE "Spanish"
-            !insertmacro MUI_LANGUAGE "French"
+            {languages.installer_pages()}
             !insertmacro MUI_RESERVEFILE_LANGDLL
-            LangString Requires64 ${{LANG_ITALIAN}} "{APP_NAME} richiede Windows a 64 bit."
-            LangString Requires64 ${{LANG_ENGLISH}} "{APP_NAME} requires 64-bit Windows."
-            LangString Requires64 ${{LANG_GERMAN}} "{APP_NAME} erfordert ein 64-Bit-Windows."
-            LangString Requires64 ${{LANG_SPANISH}} "{APP_NAME} requiere Windows de 64 bits."
-            LangString Requires64 ${{LANG_FRENCH}} "{APP_NAME} nécessite Windows 64 bits."
+            {languages.installer_strings("Requires64", "requires64")}
             Function SkipWhenUpdating
               ${{If}} $UpdateMode == 1
                 Abort

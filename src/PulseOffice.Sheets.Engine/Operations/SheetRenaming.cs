@@ -69,7 +69,7 @@ public sealed class SheetRenaming(IChartSheetReferences charts) : ISheetRenaming
             .Where(pair => pair.After != pair.Before)
             .ToList();
 
-        var pageStyle = string.Equals(sheet.PageStyleName, oldName, StringComparison.CurrentCultureIgnoreCase)
+        var pageStyle = string.Equals(sheet.PageStyleName, oldName, StringComparison.OrdinalIgnoreCase)
             && workbook.PageStyles.Find(oldName) is not null;
 
         return new SheetRenamePlan(sheet, oldName, newName, formulas, names,
@@ -175,7 +175,7 @@ public sealed class SheetRenaming(IChartSheetReferences charts) : ISheetRenaming
         engine.RecalculateAll();
     }
 
-    private bool Same(string? sheet, string name) => string.Equals(sheet, name, StringComparison.CurrentCultureIgnoreCase);
+    private bool Same(string? sheet, string name) => string.Equals(sheet, name, StringComparison.OrdinalIgnoreCase);
 
     private SheetRuleRename? RenamedRules(Worksheet owner, string oldName, string newName)
     {
@@ -203,7 +203,7 @@ public sealed class SheetRenaming(IChartSheetReferences charts) : ISheetRenaming
 
     private DefinedName Renamed(DefinedName name, string oldName, string newName)
     {
-        var scope = string.Equals(name.Scope, oldName, StringComparison.CurrentCultureIgnoreCase) ? newName : name.Scope;
+        var scope = string.Equals(name.Scope, oldName, StringComparison.OrdinalIgnoreCase) ? newName : name.Scope;
         var expression = name.Expression;
 
         var formula = expression.StartsWith('=') ? expression : "=" + expression;
@@ -229,7 +229,7 @@ public sealed class SheetNameRewriter(string oldName, string newName) : FormulaR
 
     private string? Renamed(string? sheetName)
     {
-        if (!string.Equals(sheetName, oldName, StringComparison.CurrentCultureIgnoreCase)) return sheetName;
+        if (!string.Equals(sheetName, oldName, StringComparison.OrdinalIgnoreCase)) return sheetName;
 
         Changed = true;
         return newName;

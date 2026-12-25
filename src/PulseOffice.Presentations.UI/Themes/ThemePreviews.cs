@@ -6,6 +6,7 @@ using PulseOffice.Presentations;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls.Ribbon;
 using PulseOffice.Text.Rich;
+using PulseOffice.UI.Controls.Theming;
 
 namespace PulseOffice.Presentations.UI.Themes;
 
@@ -73,7 +74,7 @@ public sealed class ThemePreviews(ISlideRenderer renderer, ISlideFactory slides)
     }
 }
 
-public sealed class ThemePreview(ISlideRenderer renderer, Slide slide, SlideSize size, Theme theme, SlideMaster master) : Control
+public sealed class ThemePreview(ISlideRenderer renderer, Slide slide, SlideSize size, Theme theme, SlideMaster master) : PictureSurface
 {
     private readonly SlidePalette _palette = new(Colors.Transparent, Color.FromArgb(0x40, 0x80, 0x80, 0x80));
 

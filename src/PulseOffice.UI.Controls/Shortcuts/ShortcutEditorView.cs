@@ -399,7 +399,7 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
                 Text = _services.Notation.Display(gesture),
                 FontWeight = FontWeight.Medium,
                 HorizontalAlignment = HorizontalAlignment.Center,
-            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary),
+            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary).HoldsCode(),
         }.Sized(Border.MinWidthProperty, m => m.Scaled(28))
             .Sized(Border.PaddingProperty, m => new Thickness(m.SpacingSmall + 2, 2))
             .Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight))

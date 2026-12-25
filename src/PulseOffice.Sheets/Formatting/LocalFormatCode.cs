@@ -20,25 +20,25 @@ public interface ILocalFormatSeparators
 public sealed class LocalFormatCode(ISpreadsheetLocale locale, FormatCodeVocabulary vocabulary, ILocalFormatSeparators separators) : ILocalFormatCode
 {
     private const string GeneralName = "General";
-    private const string LocalGeneralName = "Standard";
 
-    private static readonly HashSet<string> StandardLanguages = ["it", "de", "fr"];
+    private readonly ISpreadsheetVocabulary _words = SpreadsheetVocabulary.Shared;
 
     public LocalFormatCode(ISpreadsheetLocale locale, FormatCodeVocabulary vocabulary) : this(locale, vocabulary, new LocalFormatSeparators(locale)) { }
 
-    private string Language => locale.Culture.TwoLetterISOLanguageName;
+    private string Language => locale.Culture.Name;
 
     public string Shown(string canonical)
     {
         ArgumentNullException.ThrowIfNull(canonical);
-        if (StandardLanguages.Contains(Language) && string.Equals(canonical.Trim(), GeneralName, StringComparison.OrdinalIgnoreCase)) return LocalGeneralName;
+        if (_words.For(Language) is { General: not GeneralName and var general } && string.Equals(canonical.Trim(), GeneralName, StringComparison.OrdinalIgnoreCase)) return general;
         return vocabulary.ToLanguage(separators.Shown(canonical), Language);
     }
 
     public string Canonical(string shown)
     {
         ArgumentNullException.ThrowIfNull(shown);
-        if (string.Equals(shown.Trim(), LocalGeneralName, StringComparison.OrdinalIgnoreCase)) return GeneralName;
+        var typed = shown.Trim();
+        if (_words.For(Language).IsGeneral(typed)) return GeneralName;
         return vocabulary.ToCanonical(separators.Canonical(shown), Language);
     }
 }

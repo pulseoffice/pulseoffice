@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using System.Collections.Concurrent;
 using PulseOffice.Foundation.Modules;
 using PulseOffice.Localization;
@@ -284,11 +285,7 @@ public sealed class CommandRegistry(ITextCatalog texts, IDefaultGestureChoice? g
     }
 
     private bool IsExactTitle(CommandDefinition command, string query) =>
-        string.Compare(
-            TitleOf(command).TrimEnd('…', '.', ' '),
-            query.Trim().TrimEnd('…', '.', ' '),
-            System.Globalization.CultureInfo.CurrentCulture,
-            System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) == 0;
+        _scorer.IsTitle(TitleOf(command), query);
 
     private int Score(CommandDefinition command, string query, string[] terms) =>
         _scorer.Score(query, terms, TitleOf(command), KeywordsOf(command), DescriptionOf(command), MenuTrailOf(command));
@@ -448,28 +445,11 @@ internal sealed class CommandScorer
         return Math.Max(total, phraseBonus) + exact;
     }
 
+    public bool IsTitle(string title, string query) => string.Equals(Bare(_folding.Fold(title)), Bare(_folding.Fold(query)), StringComparison.Ordinal);
+
     private string Bare(string text) => text.TrimEnd('…', '.', ' ');
 
     private sealed record CommandText(string Title, IReadOnlyList<string> Keywords, string? Description, string? Trail);
-}
-
-public sealed class SearchFolding
-{
-    public string Fold(string text)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-
-        var decomposed = text.Replace("...", "…", StringComparison.Ordinal).Normalize(System.Text.NormalizationForm.FormD);
-        var builder = new System.Text.StringBuilder(decomposed.Length);
-
-        foreach (var character in decomposed)
-        {
-            if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(character) == System.Globalization.UnicodeCategory.NonSpacingMark) continue;
-            builder.Append(character == '…' ? ' ' : char.ToLowerInvariant(character));
-        }
-
-        return builder.ToString().Normalize(System.Text.NormalizationForm.FormC).Trim();
-    }
 }
 
 public sealed class GestureKey

@@ -242,7 +242,7 @@ public sealed class PdfFontSet(IPdfFaceLocator faces, IPdfFallbackFonts fallback
     private bool Skipped(int codePoint, PrintFont font) => Invisible(codePoint);
 
     private bool Invisible(int codePoint) =>
-        codePoint is 0x00AD or 0x200B or 0x200C or 0x200D or 0x2060 or 0xFEFF or (>= 0xFE00 and <= 0xFE0F) or (>= 0xE0100 and <= 0xE01EF)
+        codePoint is 0x00AD or (>= 0x200B and <= 0x200F) or (>= 0x202A and <= 0x202E) or 0x2060 or (>= 0x2066 and <= 0x2069) or 0xFEFF or (>= 0xFE00 and <= 0xFE0F) or (>= 0xE0100 and <= 0xE01EF)
         || (codePoint < 0x20 && codePoint != '\t');
 
     private int Substitute(int codePoint, PrintFont font) =>

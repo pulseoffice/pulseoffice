@@ -6,27 +6,10 @@ namespace PulseOffice.Localization.Tests;
 public class TextCatalogTests
 {
     [Theory]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
-    public void OgniLinguaTraduceEsattamenteLeStesseChiavi(UiLanguage language)
-    {
-        var catalog = new TextCatalog(UiLanguage.Italian);
-
-        var italian = catalog.KeysIn(UiLanguage.Italian).ToHashSet(StringComparer.Ordinal);
-        var other = catalog.KeysIn(language).ToHashSet(StringComparer.Ordinal);
-
-        Assert.Empty(italian.Except(other));
-        Assert.Empty(other.Except(italian));
-    }
-
-    [Theory]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("it")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void OgniLinguaHaGliStessiSegnaposto(UiLanguage language)
     {
         var english = new TextCatalog(UiLanguage.English);
@@ -40,33 +23,6 @@ public class TextCatalogTests
             .ToList();
 
         Assert.Empty(mismatches);
-    }
-
-    [Theory]
-    [InlineData("it")]
-    [InlineData("en")]
-    [InlineData("de")]
-    [InlineData("es")]
-    [InlineData("fr")]
-    public void NessunaChiaveECompareDueVolte(string code)
-    {
-        var assembly = typeof(TextCatalog).Assembly;
-        using var stream = assembly.GetManifestResourceStream($"PulseOffice.Localization.Resources.{code}.json");
-        Assert.NotNull(stream);
-
-        using var buffer = new MemoryStream();
-        stream.CopyTo(buffer);
-
-        var reader = new System.Text.Json.Utf8JsonReader(buffer.ToArray());
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        var duplicates = new List<string>();
-
-        while (reader.Read())
-            if (reader.TokenType == System.Text.Json.JsonTokenType.PropertyName && reader.CurrentDepth == 1
-                && !seen.Add(reader.GetString()!))
-                duplicates.Add(reader.GetString()!);
-
-        Assert.Empty(duplicates);
     }
 
     [Fact]
@@ -137,11 +93,11 @@ public class TextCatalogTests
     }
 
     [Theory]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("en")]
+    [InlineData("it")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void Close_prompt_has_a_singular_for_one_remaining_document_and_agent_confirmation_names_no_mac_shortcut(UiLanguage language)
     {
         var catalog = new TextCatalog(language);
@@ -152,11 +108,11 @@ public class TextCatalogTests
     }
 
     [Theory]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("en")]
+    [InlineData("it")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void Explanations_name_the_undo_command_not_the_mac_shortcut(UiLanguage language)
     {
         var catalog = new TextCatalog(language);

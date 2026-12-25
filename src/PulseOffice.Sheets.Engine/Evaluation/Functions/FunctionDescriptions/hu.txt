@@ -1,0 +1,538 @@
+ABS|Egy szám abszolút értékét adja eredményül.
+ACCRINT|Egy időszakosan kamatozó értékpapír felhalmozott kamatát adja eredményül.
+ACCRINTM|Egy lejáratkor kamatozó értékpapír felhalmozott kamatát adja eredményül.
+ACOS|Egy szám arkusz koszinuszát radiánban adja eredményül.
+ACOSH|Egy szám area koszinusz hiperbolikuszát adja eredményül.
+ACOT|Egy szám arkusz kotangensét radiánban adja eredményül.
+ACOTH|Egy szám area kotangens hiperbolikuszát adja eredményül.
+ADDRESS|Sor- és oszlopszámból cellahivatkozást szövegként adja eredményül.
+AGGREGATE|Összesítő függvényt alkalmaz egy tartományra, a rejtett sorok és a hibák figyelmen kívül hagyásának lehetőségével.
+AMORDEGRC|Egy eszköz értékcsökkenését időszakonként, értékcsökkenési együtthatóval adja eredményül.
+AMORLINC|Egy eszköz lineáris értékcsökkenését időszakonként adja eredményül.
+AND|IGAZ értéket ad eredményül, ha minden argumentuma igaz.
+ARABIC|Római számot számmá alakít.
+AREAS|Egy hivatkozás területeinek számát adja eredményül.
+ARRAYTOTEXT|Egy tömb értékeit szövegként adja eredményül.
+ASC|Teljes szélességű karaktereket fél szélességűvé alakít.
+ASIN|Egy szám arkusz szinuszát radiánban adja eredményül.
+ASINH|Egy szám area szinusz hiperbolikuszát adja eredményül.
+ATAN|Egy szám arkusz tangensét radiánban adja eredményül.
+ATAN2|Az x és y koordináták arkusz tangensét radiánban adja eredményül.
+ATANH|Egy szám area tangens hiperbolikuszát adja eredményül.
+AVEDEV|Az átlagtól való abszolút eltérések átlagát adja eredményül.
+AVERAGE|Az argumentumok számtani közepét adja eredményül.
+AVERAGEA|Az értékek átlagát, a szöveget 0-nak, az IGAZ értéket 1-nek számítva, adja eredményül.
+AVERAGEIF|A feltételnek megfelelő cellák átlagát adja eredményül.
+AVERAGEIFS|A több feltételnek megfelelő cellák átlagát adja eredményül.
+B|Egy binomiális kísérlet valószínűségét adja eredményül.
+BAHTTEXT|Számot thai szöveggé alakít baht pénznemben.
+BASE|Számot más számrendszerbeli szöveggé alakít.
+BESSELI|Az In(x) módosított Bessel-függvény értékét adja eredményül.
+BESSELJ|A Jn(x) Bessel-függvény értékét adja eredményül.
+BESSELK|A Kn(x) módosított Bessel-függvény értékét adja eredményül.
+BESSELY|Az Yn(x) Bessel-függvény értékét adja eredményül.
+BETA.DIST|A béta-eloszlás értékét adja eredményül.
+BETA.INV|Az eloszlásfüggvénnyel megadott béta-eloszlás inverzét adja eredményül.
+BETADIST|A béta-eloszlás eloszlásfüggvényének értékét adja eredményül.
+BETAINV|Az eloszlásfüggvénnyel megadott béta-eloszlás inverzét adja eredményül.
+BIN2DEC|Bináris számot decimálissá alakít.
+BIN2HEX|Bináris számot hexadecimálissá alakít.
+BIN2OCT|Bináris számot oktálissá alakít.
+BINOM.DIST|A binomiális eloszlás valószínűségét adja eredményül.
+BINOM.INV|Azt a legkisebb értéket, amelynél a binomiális eloszlásfüggvény eléri a feltételt, adja eredményül.
+BINOMDIST|A binomiális eloszlás valószínűségét adja eredményül.
+BITAND|Két szám bitenkénti ÉS műveletének eredményét adja eredményül.
+BITLSHIFT|Megadott számú bittel balra tol egy számot.
+BITOR|Két szám bitenkénti VAGY műveletének eredményét adja eredményül.
+BITRSHIFT|Megadott számú bittel jobbra tol egy számot.
+BITXOR|Két szám bitenkénti kizáró VAGY műveletének eredményét adja eredményül.
+BYCOL|LAMBDA függvényt alkalmaz minden oszlopra, és az eredményeket tömbként adja vissza.
+BYROW|LAMBDA függvényt alkalmaz minden sorra, és az eredményeket tömbként adja vissza.
+CEILING|Felfelé kerekít egy számot a pontosság legközelebbi többszörösére.
+CEILING.MATH|Felfelé kerekít egy számot a legközelebbi egészre vagy többszörösre.
+CEILING.PRECISE|Az előjeltől függetlenül felfelé kerekít egy számot a legközelebbi többszörösre.
+CEILING.XCL|A nullától távolodva kerekít egy számot a legközelebbi többszörösre, ahogy az Excel.
+CELL|Egy cella formátumának, helyének vagy tartalmának adatait adja eredményül.
+CHAR|Egy kódszámhoz tartozó karaktert adja eredményül.
+CHIDIST|A khi-négyzet eloszlás jobb szélű valószínűségét adja eredményül.
+CHIINV|A khi-négyzet eloszlás jobb szélű valószínűségének inverzét adja eredményül.
+CHISQ.DIST|A khi-négyzet eloszlás értékét adja eredményül.
+CHISQ.DIST.RT|A khi-négyzet eloszlás jobb szélű valószínűségét adja eredményül.
+CHISQ.INV|A khi-négyzet eloszlás bal szélű valószínűségének inverzét adja eredményül.
+CHISQ.INV.RT|A khi-négyzet eloszlás jobb szélű valószínűségének inverzét adja eredményül.
+CHISQ.TEST|A függetlenségre vonatkozó khi-négyzet próba eredményét adja eredményül.
+CHISQDIST|A khi-négyzet eloszlás értékét adja eredményül.
+CHISQINV|A khi-négyzet eloszlás inverzét adja eredményül.
+CHITEST|A függetlenségre vonatkozó khi-négyzet próba eredményét adja eredményül.
+CHOOSE|Egy lista adott sorszámú értékét adja eredményül.
+CHOOSECOLS|Egy tömb kiválasztott oszlopait adja eredményül.
+CHOOSEROWS|Egy tömb kiválasztott sorait adja eredményül.
+CLEAN|Eltávolítja a nem nyomtatható karaktereket a szövegből.
+CODE|A szöveg első karakterének kódszámát adja eredményül.
+COLOR|A vörös, zöld, kék és alfa összetevőből képzett színértéket adja eredményül.
+COLUMN|Egy hivatkozás oszlopszámát adja eredményül.
+COLUMNS|Egy hivatkozás vagy tömb oszlopainak számát adja eredményül.
+COMBIN|Az ismétlés nélküli kombinációk számát adja eredményül.
+COMBINA|Az ismétléses kombinációk számát adja eredményül.
+COMPLEX|Valós és képzetes részből komplex számot képez.
+CONCAT|Több szöveget egyetlen szöveggé fűz össze.
+CONCATENATE|Több szöveget egyetlen szöveggé fűz össze.
+CONFIDENCE|A sokaság átlagának megbízhatósági intervallumát normális eloszlás alapján adja eredményül.
+CONFIDENCE.NORM|A sokaság átlagának megbízhatósági intervallumát normális eloszlás alapján adja eredményül.
+CONFIDENCE.T|A sokaság átlagának megbízhatósági intervallumát Student-féle t-eloszlás alapján adja eredményül.
+CONVERT|Értéket vált át egyik mértékegységből a másikba.
+CONVERT_OOO|Táblázat alapján vált át értéket európai pénznemek között.
+CORREL|Két adathalmaz korrelációs együtthatóját adja eredményül.
+COS|Egy radiánban megadott szög koszinuszát adja eredményül.
+COSH|Egy szám koszinusz hiperbolikuszát adja eredményül.
+COT|Egy radiánban megadott szög kotangensét adja eredményül.
+COTH|Egy szám kotangens hiperbolikuszát adja eredményül.
+COUNT|Megszámolja a számot tartalmazó cellákat.
+COUNTA|Megszámolja a nem üres cellákat.
+COUNTBLANK|Megszámolja egy tartomány üres celláit.
+COUNTIF|Megszámolja a feltételnek megfelelő cellákat.
+COUNTIFS|Megszámolja a több feltételnek megfelelő cellákat.
+COUPDAYBS|A kamatszelvény-időszak kezdetétől az elszámolásig eltelt napok számát adja eredményül.
+COUPDAYS|Az elszámolást tartalmazó kamatszelvény-időszak napjainak számát adja eredményül.
+COUPDAYSNC|Az elszámolástól a következő kamatszelvény-dátumig hátralévő napok számát adja eredményül.
+COUPNCD|Az elszámolás utáni első kamatszelvény-dátumot adja eredményül.
+COUPNUM|Az elszámolás és a lejárat közötti kamatszelvények számát adja eredményül.
+COUPPCD|Az elszámolás előtti utolsó kamatszelvény-dátumot adja eredményül.
+COVAR|A sokaság kovarianciáját adja eredményül.
+COVARIANCE.P|A sokaság kovarianciáját adja eredményül.
+COVARIANCE.S|A minta kovarianciáját adja eredményül.
+CRITBINOM|Azt a legkisebb értéket, amelynél a binomiális eloszlásfüggvény eléri a feltételt, adja eredményül.
+CSC|Egy radiánban megadott szög koszekánsát adja eredményül.
+CSCH|Egy szám koszekáns hiperbolikuszát adja eredményül.
+CUMIPMT|A két időszak között fizetett halmozott kamatot adja eredményül.
+CUMPRINC|A két időszak között törlesztett halmozott tőkét adja eredményül.
+CURRENT|Az éppen kiértékelt képlet jelenlegi értékét adja eredményül.
+DATE|Az évből, hónapból és napból álló dátumot adja eredményül.
+DATEDIF|Két dátum különbségét napban, hónapban vagy évben adja eredményül.
+DATEVALUE|Szövegként megadott dátumot dátumsorszámmá alakít.
+DAVERAGE|A feltételeknek megfelelő adatbáziselemek átlagát adja eredményül.
+DAY|Egy dátum napját a hónapon belül adja eredményül.
+DAYS|Két dátum közötti napok számát adja eredményül.
+DAYS360|Két dátum közötti napok számát 360 napos évvel számolva adja eredményül.
+DAYSINMONTH|Egy dátum hónapjának napszámát adja eredményül.
+DAYSINYEAR|Egy dátum évének napszámát adja eredményül.
+DB|Az értékcsökkenést a rögzített leírási kulcsú degresszív módszerrel adja eredményül.
+DCOUNT|Megszámolja a feltételeknek megfelelő, számot tartalmazó adatbáziscellákat.
+DCOUNTA|Megszámolja a feltételeknek megfelelő, nem üres adatbáziscellákat.
+DDB|Az értékcsökkenést a kettős degresszív módszerrel adja eredményül.
+DDE|Egy dinamikus adatcsere-kapcsolat eredményét adja eredményül.
+DEC2BIN|Decimális számot binárissá alakít.
+DEC2HEX|Decimális számot hexadecimálissá alakít.
+DEC2OCT|Decimális számot oktálissá alakít.
+DECIMAL|Adott számrendszerbeli szöveget decimális számmá alakít.
+DEGREES|Radiánt fokra vált át.
+DELTA|Megvizsgálja, hogy két szám egyenlő-e.
+DEVSQ|Az átlagtól való eltérések négyzetösszegét adja eredményül.
+DGET|A feltételeknek megfelelő egyetlen adatbáziselemet adja eredményül.
+DISC|Egy értékpapír leszámítolási kamatlábát adja eredményül.
+DMAX|A feltételeknek megfelelő legnagyobb adatbáziselemet adja eredményül.
+DMIN|A feltételeknek megfelelő legkisebb adatbáziselemet adja eredményül.
+DOLLAR|Számot pénznemformátumú szöveggé alakít.
+DOLLARDE|Törtként megadott árat tizedes árrá alakít.
+DOLLARFR|Tizedes árat törtként megadott árrá alakít.
+DPRODUCT|Összeszorozza a feltételeknek megfelelő adatbáziselemeket.
+DROP|Sorokat vagy oszlopokat távolít el egy tömb elejéről vagy végéről.
+DSTDEV|Megbecsüli a feltételeknek megfelelő adatbáziselemek szórását.
+DSTDEVP|A feltételeknek megfelelő adatbáziselemek sokasági szórását adja eredményül.
+DSUM|Összeadja a feltételeknek megfelelő adatbáziselemeket.
+DURATION|Egy értékpapír Macaulay-féle átlagidejét adja eredményül.
+DVAR|Megbecsüli a feltételeknek megfelelő adatbáziselemek varianciáját.
+DVARP|A feltételeknek megfelelő adatbáziselemek sokasági varianciáját adja eredményül.
+EASTERSUNDAY|Egy év húsvétvasárnapjának dátumát adja eredményül.
+EDATE|Az adott dátum előtt vagy után megadott számú hónappal lévő dátumot adja eredményül.
+EFFECT|A tényleges éves kamatlábat adja eredményül.
+ENCODEURL|URL-ben használható alakra kódolja a szöveget.
+EOMONTH|A megadott számú hónappal eltolt hónap utolsó napját adja eredményül.
+ERF|A hibafüggvény értékét adja eredményül.
+ERF.PRECISE|A hibafüggvény értékét adja eredményül.
+ERFC|A kiegészítő hibafüggvény értékét adja eredményül.
+ERFC.PRECISE|A kiegészítő hibafüggvény értékét adja eredményül.
+ERROR.TYPE|Egy hibaérték típusának számát adja eredményül.
+ERRORTYPE|Egy hibaérték típusának számát adja eredményül.
+EUROCONVERT|Átváltást végez az euróövezet pénznemei között.
+EVEN|Felfelé kerekít egy számot a legközelebbi páros egészre.
+EXACT|Megvizsgálja, hogy két szöveg pontosan megegyezik-e.
+EXP|Az e szám megadott hatványát adja eredményül.
+EXPAND|Megadott számú sorra és oszlopra bővít egy tömböt.
+EXPON.DIST|Az exponenciális eloszlás értékét adja eredményül.
+EXPONDIST|Az exponenciális eloszlás értékét adja eredményül.
+F.DIST|Az F-eloszlás értékét adja eredményül.
+F.DIST.RT|Az F-eloszlás jobb szélű valószínűségét adja eredményül.
+F.INV|Az F-eloszlás inverzét adja eredményül.
+F.INV.RT|A jobb szélű F-eloszlás inverzét adja eredményül.
+F.TEST|Egy F-próba eredményét adja eredményül.
+FACT|Egy szám faktoriálisát adja eredményül.
+FACTDOUBLE|Egy szám dupla faktoriálisát adja eredményül.
+FALSE|A HAMIS logikai értéket adja eredményül.
+FDIST|Az F-eloszlás jobb szélű valószínűségét adja eredményül.
+FILTER|Egy tömb feltételnek megfelelő sorait adja eredményül.
+FILTERXML|Az XML-szöveg XPath-kifejezéssel kijelölt értékeit adja eredményül.
+FIND|Egy szöveg helyét egy másik szövegben, a kis- és nagybetűket megkülönböztetve, adja eredményül.
+FINDB|Egy szöveg helyét egy másik szövegben, bájtban számolva, adja eredményül.
+FINV|A jobb szélű F-eloszlás inverzét adja eredményül.
+FISHER|A Fisher-transzformáció értékét adja eredményül.
+FISHERINV|A Fisher-transzformáció inverzét adja eredményül.
+FIXED|Számot rögzített tizedesjegyű szöveggé formáz.
+FLOOR|Lefelé kerekít egy számot a pontosság legközelebbi többszörösére.
+FLOOR.MATH|Lefelé kerekít egy számot a legközelebbi egészre vagy többszörösre.
+FLOOR.PRECISE|Az előjeltől függetlenül lefelé kerekít egy számot a legközelebbi többszörösre.
+FLOOR.XCL|A nulla felé kerekít egy számot a legközelebbi többszörösre, ahogy az Excel.
+FORECAST|Lineáris regresszióval jelez előre egy értéket.
+FORECAST.ETS.ADD|Additív exponenciális simítással jelez előre egy értéket.
+FORECAST.ETS.MULT|Multiplikatív exponenciális simítással jelez előre egy értéket.
+FORECAST.ETS.PI.ADD|Az additív exponenciális simítással készült előrejelzés intervallumát adja eredményül.
+FORECAST.ETS.PI.MULT|A multiplikatív exponenciális simítással készült előrejelzés intervallumát adja eredményül.
+FORECAST.ETS.SEASONALITY|Az idősorban talált szezonális minta hosszát adja eredményül.
+FORECAST.ETS.STAT.ADD|Az additív exponenciális simítással készült előrejelzés egyik statisztikáját adja eredményül.
+FORECAST.ETS.STAT.MULT|A multiplikatív exponenciális simítással készült előrejelzés egyik statisztikáját adja eredményül.
+FORECAST.LINEAR|Lineáris regresszióval jelez előre egy értéket.
+FORMULA|Egy cella képletét szövegként adja eredményül.
+FOURIER|Egy tömb diszkrét Fourier-transzformáltját adja eredményül.
+FREQUENCY|Megszámolja, hány érték esik az egyes intervallumokba.
+FTEST|Egy F-próba eredményét adja eredményül.
+FV|Egy befektetés jövőbeli értékét adja eredményül.
+FVSCHEDULE|Egy tőkeösszeg jövőbeli értékét egymást követő kamatlábak mellett adja eredményül.
+GAMMA|A gammafüggvény értékét adja eredményül.
+GAMMA.DIST|A gamma-eloszlás értékét adja eredményül.
+GAMMA.INV|Az eloszlásfüggvénnyel megadott gamma-eloszlás inverzét adja eredményül.
+GAMMADIST|A gamma-eloszlás értékét adja eredményül.
+GAMMAINV|Az eloszlásfüggvénnyel megadott gamma-eloszlás inverzét adja eredményül.
+GAMMALN|A gammafüggvény természetes logaritmusát adja eredményül.
+GAMMALN.PRECISE|A gammafüggvény természetes logaritmusát adja eredményül.
+GAUSS|A standard normális eloszlásfüggvény 0,5-del csökkentett értékét adja eredményül.
+GCD|A legnagyobb közös osztót adja eredményül.
+GEOMEAN|A mértani középértéket adja eredményül.
+GESTEP|Megvizsgálja, hogy egy szám eléri-e a küszöbértéket.
+GETPIVOTDATA|Egy kimutatásban tárolt adatot adja eredményül.
+GOALSEEK|Azt a bemeneti értéket, amellyel a képlet eléri a célértéket, adja eredményül.
+GROWTH|Egy exponenciális trend értékeit adja eredményül.
+HARMEAN|A harmonikus középértéket adja eredményül.
+HEX2BIN|Hexadecimális számot binárissá alakít.
+HEX2DEC|Hexadecimális számot decimálissá alakít.
+HEX2OCT|Hexadecimális számot oktálissá alakít.
+HLOOKUP|Az első sorban keres egy értéket, és egy másik sorból ad vissza értéket.
+HOUR|Egy időérték óráját adja eredményül.
+HSTACK|Egymás mellé fűz tömböket.
+HYPERLINK|Dokumentumot vagy címet megnyitó hivatkozást hoz létre.
+HYPGEOM.DIST|A hipergeometriai eloszlás értékét adja eredményül.
+HYPGEOMDIST|A hipergeometriai eloszlás értékét adja eredményül.
+IF|Ha a feltétel igaz, az egyik, ha hamis, a másik értéket adja eredményül.
+IFERROR|Az értéket, vagy ha az hiba, a megadott helyettesítő értéket adja eredményül.
+IFNA|A megadott értéket adja eredményül, ha a kifejezés értéke #HIÁNYZIK.
+IFS|Az első igaz feltételhez tartozó értéket adja eredményül.
+IMABS|Egy komplex szám abszolút értékét adja eredményül.
+IMAGINARY|Egy komplex szám képzetes részét adja eredményül.
+IMARGUMENT|Egy komplex szám argumentumát radiánban adja eredményül.
+IMCONJUGATE|Egy komplex szám konjugáltját adja eredményül.
+IMCOS|Egy komplex szám koszinuszát adja eredményül.
+IMCOSH|Egy komplex szám koszinusz hiperbolikuszát adja eredményül.
+IMCOT|Egy komplex szám kotangensét adja eredményül.
+IMCSC|Egy komplex szám koszekánsát adja eredményül.
+IMCSCH|Egy komplex szám koszekáns hiperbolikuszát adja eredményül.
+IMDIV|Két komplex szám hányadosát adja eredményül.
+IMEXP|Egy komplex szám exponenciálisát adja eredményül.
+IMLN|Egy komplex szám természetes logaritmusát adja eredményül.
+IMLOG10|Egy komplex szám 10-es alapú logaritmusát adja eredményül.
+IMLOG2|Egy komplex szám 2-es alapú logaritmusát adja eredményül.
+IMPOWER|Hatványra emel egy komplex számot.
+IMPRODUCT|Komplex számok szorzatát adja eredményül.
+IMREAL|Egy komplex szám valós részét adja eredményül.
+IMSEC|Egy komplex szám szekánsát adja eredményül.
+IMSECH|Egy komplex szám szekáns hiperbolikuszát adja eredményül.
+IMSIN|Egy komplex szám szinuszát adja eredményül.
+IMSINH|Egy komplex szám szinusz hiperbolikuszát adja eredményül.
+IMSQRT|Egy komplex szám négyzetgyökét adja eredményül.
+IMSUB|Két komplex szám különbségét adja eredményül.
+IMSUM|Komplex számok összegét adja eredményül.
+IMTAN|Egy komplex szám tangensét adja eredményül.
+INDEX|Egy tartomány adott sorában és oszlopában lévő értéket adja eredményül.
+INDIRECT|A szöveggel megadott hivatkozást adja eredményül.
+INFO|A munkakörnyezet adatait adja eredményül.
+INT|Lefelé kerekít egy számot a legközelebbi egészre.
+INTERCEPT|A lineáris regressziós egyenes tengelymetszetét adja eredményül.
+INTRATE|Egy teljesen lekötött értékpapír kamatlábát adja eredményül.
+IPMT|Egy időszak kamatfizetését adja eredményül.
+IRR|Pénzáramok belső megtérülési rátáját adja eredményül.
+ISBLANK|Megvizsgálja, hogy egy cella üres-e.
+ISERR|Megvizsgálja, hogy egy érték a #HIÁNYZIK kivételével hiba-e.
+ISERROR|Megvizsgálja, hogy egy érték bármilyen hiba-e.
+ISEVEN|Megvizsgálja, hogy egy szám páros-e.
+ISFORMULA|Megvizsgálja, hogy egy cella képletet tartalmaz-e.
+ISLEAPYEAR|Megvizsgálja, hogy egy dátum éve szökőév-e.
+ISLOGICAL|Megvizsgálja, hogy egy érték logikai érték-e.
+ISNA|Megvizsgálja, hogy egy érték #HIÁNYZIK-e.
+ISNONTEXT|Megvizsgálja, hogy egy érték nem szöveg-e.
+ISNUMBER|Megvizsgálja, hogy egy érték szám-e.
+ISO.CEILING|Az előjeltől függetlenül felfelé kerekít egy számot a legközelebbi többszörösre.
+ISODD|Megvizsgálja, hogy egy szám páratlan-e.
+ISOMITTED|Megvizsgálja, hogy egy LAMBDA függvény argumentuma kimaradt-e.
+ISOWEEKNUM|Egy dátum ISO szerinti hetének számát adja eredményül.
+ISPMT|Egy időszak kamatát egyenletes tőketörlesztés mellett adja eredményül.
+ISREF|Megvizsgálja, hogy egy érték hivatkozás-e.
+ISTEXT|Megvizsgálja, hogy egy érték szöveg-e.
+JIS|Fél szélességű karaktereket teljes szélességűvé alakít.
+KURT|Egy adathalmaz csúcsosságát adja eredményül.
+LAMBDA|Paraméterekből és egy képletből újrahasználható függvényt hoz létre.
+LARGE|A k-adik legnagyobb értéket adja eredményül.
+LCM|A legkisebb közös többszöröst adja eredményül.
+LEFT|Egy szöveg első karaktereit adja eredményül.
+LEFTB|Egy szöveg első karaktereit, bájtban számolva, adja eredményül.
+LEN|Egy szöveg karaktereinek számát adja eredményül.
+LENB|Egy szöveg hosszát bájtban adja eredményül.
+LET|Nevet ad a képletben használt részeredményeknek.
+LINEST|Egy lineáris trend statisztikáit adja eredményül.
+LN|Egy szám természetes logaritmusát adja eredményül.
+LOG|Egy szám adott alapú logaritmusát adja eredményül.
+LOG10|Egy szám 10-es alapú logaritmusát adja eredményül.
+LOGEST|Egy exponenciális trend statisztikáit adja eredményül.
+LOGINV|A lognormális eloszlás inverzét adja eredményül.
+LOGNORM.DIST|A lognormális eloszlás értékét adja eredményül.
+LOGNORM.INV|A lognormális eloszlás inverzét adja eredményül.
+LOGNORMDIST|A lognormális eloszlás eloszlásfüggvényének értékét adja eredményül.
+LOOKUP|Vektorban vagy tömbben keres egy értéket.
+LOWER|Kisbetűssé alakít egy szöveget.
+MAKEARRAY|Minden sorra és oszlopra LAMBDA függvényt alkalmazva épít fel egy tömböt.
+MAP|LAMBDA függvényt alkalmaz tömbök minden értékére.
+MATCH|Egy érték helyét egy tartományban adja eredményül.
+MAX|Az argumentumok közül a legnagyobb értéket adja eredményül.
+MAXA|A legnagyobb értéket, a szöveget 0-nak, az IGAZ értéket 1-nek számítva, adja eredményül.
+MAXIFS|A feltételeknek megfelelő cellák legnagyobb értékét adja eredményül.
+MDETERM|Egy mátrix determinánsát adja eredményül.
+MDURATION|Egy értékpapír módosított átlagidejét adja eredményül.
+MEDIAN|Az argumentumok mediánját adja eredményül.
+MID|Egy szöveg középső karaktereit adja eredményül.
+MIDB|Egy szöveg középső karaktereit, bájtban számolva, adja eredményül.
+MIN|Az argumentumok közül a legkisebb értéket adja eredményül.
+MINA|A legkisebb értéket, a szöveget 0-nak, az IGAZ értéket 1-nek számítva, adja eredményül.
+MINIFS|A feltételeknek megfelelő cellák legkisebb értékét adja eredményül.
+MINUTE|Egy időérték percét adja eredményül.
+MINVERSE|Egy mátrix inverzét adja eredményül.
+MIRR|A módosított belső megtérülési rátát adja eredményül.
+MMULT|Két mátrix szorzatát adja eredményül.
+MOD|Egy osztás maradékát adja eredményül.
+MODE|A leggyakoribb értéket adja eredményül.
+MODE.MULT|Az összes leggyakoribb értéket függőleges tömbként adja eredményül.
+MODE.SNGL|A leggyakoribb értéket adja eredményül.
+MONTH|Egy dátum hónapját adja eredményül.
+MONTHS|Két dátum közötti hónapok számát adja eredményül.
+MROUND|Egy számot a legközelebbi többszörösre kerekít.
+MULTINOMIAL|Számok multinomiális együtthatóját adja eredményül.
+MULTIPLE.OPERATIONS|Más bemeneti értékekkel újraszámol egy képletet.
+MULTIRANGE|Több tartományból álló hivatkozást adja eredményül.
+MUNIT|Az adott méretű egységmátrixot adja eredményül.
+MVALUE|Egy lineáris regresszió mátrixát adja eredményül.
+N|Számmá alakít egy értéket.
+NA|A #HIÁNYZIK hibaértéket adja eredményül.
+NEG|Egy szám ellentettjét adja eredményül.
+NEGBINOM.DIST|A negatív binomiális eloszlás értékét adja eredményül.
+NEGBINOMDIST|A negatív binomiális eloszlás értékét adja eredményül.
+NETWORKDAYS|Két dátum közötti munkanapok számát adja eredményül.
+NETWORKDAYS.INTL|Két dátum közötti munkanapok számát egyéni hétvégékkel adja eredményül.
+NOMINAL|A névleges éves kamatlábat adja eredményül.
+NORM.DIST|A normális eloszlás értékét adja eredményül.
+NORM.INV|A normális eloszlás inverzét adja eredményül.
+NORM.S.DIST|A standard normális eloszlás értékét adja eredményül.
+NORM.S.INV|A standard normális eloszlás inverzét adja eredményül.
+NORMDIST|A normális eloszlás értékét adja eredményül.
+NORMINV|A normális eloszlás inverzét adja eredményül.
+NORMSDIST|A standard normális eloszlás eloszlásfüggvényének értékét adja eredményül.
+NORMSINV|A standard normális eloszlás inverzét adja eredményül.
+NOT|Ellentettjére fordít egy logikai értéket.
+NOW|Az aktuális dátumot és időt adja eredményül.
+NPER|Egy befektetés időszakainak számát adja eredményül.
+NPV|Pénzáramok nettó jelenértékét adott kamatláb mellett adja eredményül.
+NUMBERVALUE|Megadott elválasztókkal számmá alakít egy szöveget.
+OCT2BIN|Oktális számot binárissá alakít.
+OCT2DEC|Oktális számot decimálissá alakít.
+OCT2HEX|Oktális számot hexadecimálissá alakít.
+ODD|Felfelé kerekít egy számot a legközelebbi páratlan egészre.
+ODDFPRICE|Egy eltérő hosszúságú első időszakú értékpapír árát adja eredményül.
+ODDFYIELD|Egy eltérő hosszúságú első időszakú értékpapír hozamát adja eredményül.
+ODDLPRICE|Egy eltérő hosszúságú utolsó időszakú értékpapír árát adja eredményül.
+ODDLYIELD|Egy eltérő hosszúságú utolsó időszakú értékpapír hozamát adja eredményül.
+OFFSET|Egy kiindulási hivatkozáshoz képest eltolt hivatkozást adja eredményül.
+OPT_BARRIER|Egy korlátos opció árát adja eredményül.
+OPT_PROB_HIT|Annak valószínűségét, hogy egy eszköz ára eléri a korlátot, adja eredményül.
+OPT_PROB_INMONEY|Annak valószínűségét, hogy egy eszköz ára végül két korlát közé esik, adja eredményül.
+OPT_TOUCH|Egy érintéses vagy érintés nélküli opció árát adja eredményül.
+OR|IGAZ értéket ad eredményül, ha bármelyik argumentuma igaz.
+PDURATION|A befektetés adott értékének eléréséhez szükséges időszakok számát adja eredményül.
+PEARSON|A Pearson-féle korrelációs együtthatót adja eredményül.
+PERCENTILE|Az értékek k-adik percentilisét adja eredményül.
+PERCENTILE.EXC|A k-adik percentilist, ahol k 0 és 1 közötti, a határok nélkül, adja eredményül.
+PERCENTILE.INC|A k-adik percentilist, ahol k 0 és 1 közötti, a határokkal együtt, adja eredményül.
+PERCENTRANK|Egy érték százalékos rangját egy adathalmazban adja eredményül.
+PERCENTRANK.EXC|Egy érték százalékos rangját, a 0 és az 1 kizárásával, adja eredményül.
+PERCENTRANK.INC|Egy érték százalékos rangját, a 0 és az 1 beleértésével, adja eredményül.
+PERMUT|Az ismétlés nélküli permutációk számát adja eredményül.
+PERMUTATIONA|Az ismétléses permutációk számát adja eredményül.
+PHI|A standard normális eloszlás sűrűségfüggvényének értékét adja eredményül.
+PI|A pi értékét adja eredményül.
+PMT|Egy kölcsön időszakos törlesztőrészletét adja eredményül.
+POISSON|A Poisson-eloszlás értékét adja eredményül.
+POISSON.DIST|A Poisson-eloszlás értékét adja eredményül.
+POWER|Hatványra emel egy számot.
+PPMT|Egy időszak tőketörlesztését adja eredményül.
+PRICE|Egy időszakosan kamatozó értékpapír 100 egységnyi névértékre jutó árát adja eredményül.
+PRICEDISC|Egy leszámítolt értékpapír 100 egységnyi névértékre jutó árát adja eredményül.
+PRICEMAT|Egy lejáratkor kamatozó értékpapír 100 egységnyi névértékre jutó árát adja eredményül.
+PROB|Annak valószínűségét, hogy az értékek két határ közé esnek, adja eredményül.
+PRODUCT|Összeszorozza az argumentumokat.
+PROPER|Minden szó első betűjét nagybetűre cseréli.
+PV|Egy befektetés jelenértékét adja eredményül.
+QUARTILE|Egy adathalmaz kvartilisét adja eredményül.
+QUARTILE.EXC|Egy adathalmaz kvartilisét, a 0 és az 1 percentilis kizárásával, adja eredményül.
+QUARTILE.INC|Egy adathalmaz kvartilisét, a 0 és az 1 percentilis beleértésével, adja eredményül.
+QUOTIENT|Egy osztás egész részét adja eredményül.
+RADIANS|Fokot radiánra vált át.
+RAND|Egy 0 és 1 közötti véletlen számot adja eredményül.
+RAND.NV|Egy véletlen számot, amely újraszámoláskor nem változik, adja eredményül.
+RANDARRAY|Véletlen számok tömbjét adja eredményül.
+RANDBETWEEN|Két szám közötti véletlen egész számot adja eredményül.
+RANDBETWEEN.NV|Két szám közötti véletlen egész számot, amely újraszámoláskor nem változik, adja eredményül.
+RANK|Egy szám rangját egy listában adja eredményül.
+RANK.AVG|Egy szám rangját, egyezésnél a rangok átlagát, adja eredményül.
+RANK.EQ|Egy szám rangját egy listában adja eredményül.
+RATE|Egy járadék időszakonkénti kamatlábát adja eredményül.
+RAWSUBTRACT|Az eredmény kerekítése nélkül von ki számokat.
+RECEIVED|Egy teljesen lekötött értékpapír lejáratakor kapott összeget adja eredményül.
+REDUCE|LAMBDA függvény alkalmazásával egyetlen értékre von össze egy tömböt.
+REGEX|Reguláris kifejezéssel egyeztet, nyer ki vagy cserél szöveget.
+REGEXEXTRACT|Kinyeri a reguláris kifejezésnek megfelelő szöveget.
+REGEXREPLACE|Lecseréli a reguláris kifejezésnek megfelelő szöveget.
+REGEXTEST|Megvizsgálja, hogy egy szöveg megfelel-e egy reguláris kifejezésnek.
+REPLACE|Egy szöveg részét másik szövegre cseréli.
+REPLACEB|Egy szöveg bájtban számolt részét másik szövegre cseréli.
+REPT|Megadott számú alkalommal megismétel egy szöveget.
+RIGHT|Egy szöveg utolsó karaktereit adja eredményül.
+RIGHTB|Egy szöveg utolsó karaktereit, bájtban számolva, adja eredményül.
+ROMAN|Számot római számmá alakít.
+ROT13|A betűk 13 hellyel való eltolásával kódol egy szöveget.
+ROUND|Megadott számú számjegyre kerekít egy számot.
+ROUNDDOWN|A nulla felé kerekít egy számot.
+ROUNDSIG|Értékes számjegyekre kerekít egy számot.
+ROUNDUP|A nullától távolodva kerekít egy számot.
+ROW|Egy hivatkozás sorszámát adja eredményül.
+ROWS|Egy hivatkozás vagy tömb sorainak számát adja eredményül.
+RRI|Egy befektetés növekedésének megfelelő egyenértékű kamatlábat adja eredményül.
+RSQ|A Pearson-féle korrelációs együttható négyzetét adja eredményül.
+SCAN|A tömbre alkalmazott LAMBDA függvény részeredményeit adja eredményül.
+SEARCH|Egy szöveg helyét egy másik szövegben, a kis- és nagybetűk megkülönböztetése nélkül, adja eredményül.
+SEARCHB|Egy szöveg helyét egy másik szövegben, bájtban számolva, adja eredményül.
+SEC|Egy radiánban megadott szög szekánsát adja eredményül.
+SECH|Egy szám szekáns hiperbolikuszát adja eredményül.
+SECOND|Egy időérték másodpercét adja eredményül.
+SEQUENCE|Egymást követő számok tömbjét adja eredményül.
+SERIESSUM|Egy hatványsor összegét adja eredményül.
+SHEET|Egy hivatkozás vagy név munkalapjának számát adja eredményül.
+SHEETS|Egy hivatkozás munkalapjainak számát adja eredményül.
+SIGN|Egy szám előjelét adja eredményül.
+SIN|Egy radiánban megadott szög szinuszát adja eredményül.
+SINH|Egy szám szinusz hiperbolikuszát adja eredményül.
+SKEW|Egy eloszlás ferdeségét adja eredményül.
+SKEWP|Egy eloszlás sokasági ferdeségét adja eredményül.
+SLN|Egy időszak lineáris értékcsökkenését adja eredményül.
+SLOPE|A lineáris regressziós egyenes meredekségét adja eredményül.
+SMALL|A k-adik legkisebb értéket adja eredményül.
+SORT|Rendezi egy tömb tartalmát.
+SORTBY|Más tömbök értékei szerint rendez egy tömböt.
+SQRT|Egy szám négyzetgyökét adja eredményül.
+SQRTPI|Egy szám pi-szeresének négyzetgyökét adja eredményül.
+STANDARDIZE|Egy normalizált értéket adja eredményül.
+STDEV|Megbecsüli egy minta szórását.
+STDEV.P|Egy sokaság szórását adja eredményül.
+STDEV.S|Megbecsüli egy minta szórását.
+STDEVA|Megbecsüli a szórást, a szöveget 0-nak, az IGAZ értéket 1-nek számítva.
+STDEVP|Egy sokaság szórását adja eredményül.
+STDEVPA|Egy sokaság szórását, a szöveget 0-nak, az IGAZ értéket 1-nek számítva, adja eredményül.
+STEYX|Egy regresszió becsült y értékének standard hibáját adja eredményül.
+STYLE|Cellastílust alkalmaz a képletet tartalmazó cellára.
+SUBSTITUTE|Egy szöveg előfordulásait új szövegre cseréli.
+SUBTOTAL|Egy részösszeget, amely figyelmen kívül hagyja a többi részösszeget, adja eredményül.
+SUM|Összeadja az argumentumokat.
+SUMIF|Összeadja a feltételnek megfelelő cellákat.
+SUMIFS|Összeadja a több feltételnek megfelelő cellákat.
+SUMPRODUCT|Az egymásnak megfelelő elemek szorzatának összegét adja eredményül.
+SUMSQ|Az argumentumok négyzetösszegét adja eredményül.
+SUMX2MY2|Két tömb elemei négyzetkülönbségének összegét adja eredményül.
+SUMX2PY2|Két tömb elemei négyzetösszegének összegét adja eredményül.
+SUMXMY2|Két tömb elemei különbségének négyzetösszegét adja eredményül.
+SWITCH|Összehasonlít egy értéket egy listával, és a hozzá tartozó eredményt adja vissza.
+SYD|Az értékcsökkenést az évek számjegyösszege alapján adja eredményül.
+T|Egy érték szövegét vagy üres szöveget adja eredményül.
+T.DIST|A Student-féle t-eloszlás értékét adja eredményül.
+T.DIST.2T|A kétszélű Student-féle t-eloszlás értékét adja eredményül.
+T.DIST.RT|A jobb szélű Student-féle t-eloszlás értékét adja eredményül.
+T.INV|A Student-féle t-eloszlás bal szélű inverzét adja eredményül.
+T.INV.2T|A Student-féle t-eloszlás kétszélű inverzét adja eredményül.
+T.TEST|Egy Student-féle t-próba valószínűségét adja eredményül.
+TAKE|Sorokat vagy oszlopokat ad vissza egy tömb elejéről vagy végéről.
+TAN|Egy radiánban megadott szög tangensét adja eredményül.
+TANH|Egy szám tangens hiperbolikuszát adja eredményül.
+TBILLEQ|Egy kincstárjegy kötvény-egyenértékű hozamát adja eredményül.
+TBILLPRICE|Egy kincstárjegy 100 egységnyi névértékre jutó árát adja eredményül.
+TBILLYIELD|Egy kincstárjegy hozamát adja eredményül.
+TDIST|A Student-féle t-eloszlás értékét adja eredményül.
+TEXT|Formátumkóddal szöveggé formáz egy számot.
+TEXTAFTER|A határoló utáni szöveget adja eredményül.
+TEXTBEFORE|A határoló előtti szöveget adja eredményül.
+TEXTJOIN|Határolóval fűz össze szövegeket.
+TEXTSPLIT|Határolók mentén sorokra és oszlopokra bont egy szöveget.
+TIME|Az órából, percből és másodpercből álló időt adja eredményül.
+TIMEVALUE|Szövegként megadott időt sorszámmá alakít.
+TINV|A Student-féle t-eloszlás kétszélű inverzét adja eredményül.
+TOCOL|Egy tömböt egyetlen oszlopként adja eredményül.
+TODAY|Az aktuális dátumot adja eredményül.
+TOROW|Egy tömböt egyetlen sorként adja eredményül.
+TRANSPOSE|Felcseréli egy tömb sorait és oszlopait.
+TREND|Egy lineáris trend értékeit adja eredményül.
+TRIM|Eltávolítja a felesleges szóközöket egy szövegből.
+TRIMMEAN|A szélső értékek egy részének kizárásával számított átlagot adja eredményül.
+TRUE|Az IGAZ logikai értéket adja eredményül.
+TRUNC|Egészre vagy megadott számú tizedesjegyre csonkol egy számot.
+TTEST|Egy Student-féle t-próba valószínűségét adja eredményül.
+TYPE|Egy érték adattípusának számát adja eredményül.
+UNICHAR|Egy kódponthoz tartozó Unicode-karaktert adja eredményül.
+UNICODE|Az első karakter kódpontját adja eredményül.
+UNIQUE|Egy tömb egyedi értékeit adja eredményül.
+UPPER|Nagybetűssé alakít egy szöveget.
+VALUE|Számmá alakít egy szöveget.
+VAR|Megbecsüli egy minta varianciáját.
+VAR.P|Egy sokaság varianciáját adja eredményül.
+VAR.S|Megbecsüli egy minta varianciáját.
+VARA|Megbecsüli a varianciát, a szöveget 0-nak, az IGAZ értéket 1-nek számítva.
+VARP|Egy sokaság varianciáját adja eredményül.
+VARPA|Egy sokaság varianciáját, a szöveget 0-nak, az IGAZ értéket 1-nek számítva, adja eredményül.
+VDB|Tetszőleges időszak értékcsökkenését degresszív módszerrel adja eredményül.
+VLOOKUP|Egy tartomány első oszlopában keres egy értéket, és ugyanabból a sorból ad vissza értéket.
+VSTACK|Egymás alá fűz tömböket.
+WEBSERVICE|Egy webszolgáltatás adatait adja eredményül.
+WEEKDAY|Egy dátum napját a héten belül adja eredményül.
+WEEKNUM|Egy dátum hetének számát adja eredményül.
+WEEKNUM_OOO|Egy dátum hetének számát a régebbi szabály szerint adja eredményül.
+WEEKS|Két dátum közötti hetek számát adja eredményül.
+WEEKSINYEAR|Egy dátum évének hétszámát adja eredményül.
+WEIBULL|A Weibull-eloszlás értékét adja eredményül.
+WEIBULL.DIST|A Weibull-eloszlás értékét adja eredményül.
+WORKDAY|A megadott számú munkanappal eltolt dátumot adja eredményül.
+WORKDAY.INTL|A megadott számú munkanappal eltolt dátumot egyéni hétvégékkel adja eredményül.
+WRAPCOLS|Oszlopokba tördel egy sort vagy oszlopot.
+WRAPROWS|Sorokba tördel egy sort vagy oszlopot.
+XIRR|Rendszertelen pénzáramok belső megtérülési rátáját adja eredményül.
+XLOOKUP|Egy tartományban keres egy értéket, és egy másik tartomány megfelelő elemét adja vissza.
+XMATCH|Egy érték helyét egy tömbben adja eredményül.
+XNPV|Rendszertelen pénzáramok nettó jelenértékét adja eredményül.
+XOR|IGAZ értéket ad eredményül, ha páratlan számú argumentuma igaz.
+YEAR|Egy dátum évét adja eredményül.
+YEARFRAC|Két dátum közötti időszakot az év törtrészeként adja eredményül.
+YEARS|Két dátum közötti évek számát adja eredményül.
+YIELD|Egy időszakosan kamatozó értékpapír hozamát adja eredményül.
+YIELDDISC|Egy leszámítolt értékpapír éves hozamát adja eredményül.
+YIELDMAT|Egy lejáratkor kamatozó értékpapír éves hozamát adja eredményül.
+Z.TEST|Egy z-próba egyszélű valószínűségét adja eredményül.
+ZTEST|Egy z-próba egyszélű valószínűségét adja eredményül.

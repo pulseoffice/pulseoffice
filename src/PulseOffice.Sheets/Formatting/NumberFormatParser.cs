@@ -71,6 +71,7 @@ public sealed class NumberFormatParser : INumberFormatParser
             Prefix = dated ? string.Empty : literals.Prefix,
             Suffix = dated ? string.Empty : literals.Suffix,
             Body = literals.Body,
+            ShowsGeneral = kind == FormatValueKind.Number && literals.ShowsGeneral,
             Tokens = tokens,
             Locale = _locale.Culture(pattern)?.Name,
         };
@@ -179,6 +180,12 @@ internal sealed class FormatTokenizer
                     condition ??= parsed;
                 }
             }
+            else if (string.Compare(pattern, i, FormatLiterals.General, 0, FormatLiterals.General.Length, StringComparison.OrdinalIgnoreCase) == 0)
+            {
+                Flush();
+                tokens.Add(new FormatToken(FormatLiterals.General, false));
+                i += FormatLiterals.General.Length - 1;
+            }
             else
             {
                 Flush();
@@ -194,7 +201,7 @@ internal sealed class FormatTokenizer
 internal sealed class ColorTag
 {
     public string? Read(string content) =>
-        FormatCodeVocabulary.CanonicalColor(content) is { } color
+        SpreadsheetVocabulary.Shared.CanonicalColor(content) is { } color
             ? char.ToUpperInvariant(color[0]) + color[1..].ToLowerInvariant()
             : null;
 }
@@ -281,6 +288,8 @@ internal sealed class DateTimeSyntax : PlaceholderSyntax
 
 internal sealed class FormatLiterals
 {
+    public const string General = "General";
+
     public FormatLiterals(IReadOnlyList<FormatToken> tokens, PlaceholderSyntax syntax)
     {
         var body = new StringBuilder();
@@ -290,7 +299,11 @@ internal sealed class FormatLiterals
 
         foreach (var token in tokens)
         {
-            if (!token.IsLiteral && syntax.IsPlaceholder(token.Text[0]) && (seenPlaceholder || token.Text[0] != ' '))
+            if (!token.IsLiteral && token.Text == General)
+            {
+                seenPlaceholder = ShowsGeneral = true;
+            }
+            else if (!token.IsLiteral && syntax.IsPlaceholder(token.Text[0]) && (seenPlaceholder || token.Text[0] != ' '))
             {
                 seenPlaceholder = true;
                 body.Append(token.Text);
@@ -314,6 +327,8 @@ internal sealed class FormatLiterals
     public string Suffix { get; }
 
     public string Body { get; }
+
+    public bool ShowsGeneral { get; }
 }
 
 internal sealed class FormatBodyMeasure

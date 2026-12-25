@@ -30,7 +30,7 @@ public static class SettingScopes
 
 public enum SettingKind { Boolean, Integer, Decimal, Text, Choice, Path, Color, Keys }
 
-public sealed record SettingChoice(string Value);
+public sealed record SettingChoice(string Value, string? Title = null);
 
 public sealed record SettingDefinition
 {

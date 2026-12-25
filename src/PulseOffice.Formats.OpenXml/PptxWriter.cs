@@ -133,7 +133,7 @@ public sealed class PptxWriter : IPresentationWriter
         {
             var model = deck.Masters[index];
             var id = _master.NextId();
-            var masterPart = _master.Write(part, model, index == 0 ? deck.Theme : model.Theme);
+            var masterPart = _master.Write(part, model, index == 0 ? deck.Theme : model.Theme, deck.Size);
             if (index == 0) masterPart.AddPart(_theme.Write(part, deck.Theme));
             else _theme.Write(masterPart, model.Theme);
             masters.Add((model, masterPart, id));

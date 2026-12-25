@@ -9,11 +9,46 @@ public sealed class Round359BuiltInTemplateTests
     private static readonly string Root = Path.Combine(AppContext.BaseDirectory, "templates");
 
     [Theory]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("en")]
+    [InlineData("it")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("pt-PT")]
+    [InlineData("nl")]
+    [InlineData("sv")]
+    [InlineData("nb")]
+    [InlineData("nn")]
+    [InlineData("tr")]
+    [InlineData("da")]
+    [InlineData("fr")]
+    [InlineData("ar")]
+    [InlineData("ru")]
+    [InlineData("uk")]
+    [InlineData("be")]
+    [InlineData("ja")]
+    [InlineData("zh-Hans")]
+    [InlineData("zh-Hant")]
+    [InlineData("hi")]
+    [InlineData("pl")]
+    [InlineData("cs")]
+    [InlineData("sk")]
+    [InlineData("hr")]
+    [InlineData("sr-Latn")]
+    [InlineData("bs")]
+    [InlineData("sl")]
+    [InlineData("sr-Cyrl")]
+    [InlineData("ro")]
+    [InlineData("hu")]
+    [InlineData("el")]
+    [InlineData("bg")]
+    [InlineData("fi")]
+    [InlineData("et")]
+    [InlineData("lt")]
+    [InlineData("lv")]
+    [InlineData("ko")]
+    [InlineData("he")]
+    [InlineData("fa")]
+    [InlineData("th")]
     public void Every_language_ships_a_letter_a_cv_a_report_a_budget_and_a_talk(UiLanguage language)
     {
         var templates = new BuiltInTemplates(new BuiltInTemplateFolder(Root), new TextCatalog(language));
@@ -23,7 +58,7 @@ public sealed class Round359BuiltInTemplateTests
         Assert.Equal(3, files.Count(file => file.Module == ModuleKind.Documents));
         Assert.Single(files, file => file.Module == ModuleKind.Sheets);
         Assert.Single(files, file => file.Module == ModuleKind.Presentations);
-        Assert.All(files, file => Assert.Equal(language.ToCode(), Path.GetFileName(Path.GetDirectoryName(file.Path))));
+        Assert.All(files, file => Assert.Equal(language.Tag, Path.GetFileName(Path.GetDirectoryName(file.Path))));
     }
 
     [Fact]

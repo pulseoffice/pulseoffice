@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia;
 using Avalonia.Media;
 using PulseOffice.Charts;
@@ -296,7 +297,7 @@ public abstract class ChartPlotBase : IChartPlot
     protected void Label(ChartFrame frame, string text, Point origin, double size = 9)
     {
         var formatted = new FormattedText(
-            text, frame.Formatting, FlowDirection.LeftToRight,
+            text, frame.Formatting, ReadingDirection.Of(text),
             Typeface.Default, size, frame.LabelInk);
 
         frame.Context.DrawText(formatted, origin);
@@ -317,7 +318,7 @@ public abstract class ChartPlotBase : IChartPlot
     {
         if (box.Width <= 0 || box.Height <= 0) return;
         var formatted = new FormattedText(
-            text, frame.Formatting, FlowDirection.LeftToRight,
+            text, frame.Formatting, ReadingDirection.Of(text),
             Typeface.Default, size, frame.LabelInk)
         {
             MaxTextWidth = box.Width,

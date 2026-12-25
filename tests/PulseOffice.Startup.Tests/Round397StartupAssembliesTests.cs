@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia;
 using Avalonia.Headless;
 using PulseOffice.Desktop;
@@ -8,7 +9,7 @@ namespace PulseOffice.Startup.Tests;
 public sealed class HeadlessStartupApp
 {
     public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<App>().UseSkia().WithInterFont()
+        AppBuilder.Configure<App>().UseSkia().WithInterFont().WithDirectedText()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }
 

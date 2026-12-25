@@ -14,6 +14,7 @@ public sealed class KeyCapsView : StackPanel
     {
         ArgumentNullException.ThrowIfNull(notation);
 
+        this.HoldsCode();
         Orientation = Orientation.Horizontal;
         Spacing = 3;
         VerticalAlignment = VerticalAlignment.Center;

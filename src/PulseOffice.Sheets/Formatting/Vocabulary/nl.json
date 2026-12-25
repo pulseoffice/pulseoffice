@@ -1,0 +1,36 @@
+{
+  "true": "WAAR",
+  "false": "ONWAAR",
+  "general": "Standaard",
+  "errors": {
+    "null": "#LEEG!",
+    "divideByZero": "#DEEL/0!",
+    "value": "#WAARDE!",
+    "reference": "#VERW!",
+    "name": "#NAAM?",
+    "number": "#GETAL!",
+    "notAvailable": "#N/B",
+    "spill": "#OVERLOPEN!",
+    "calc": "#BEREKENEN!"
+  },
+  "colors": {
+    "BLACK": "ZWART",
+    "BLUE": "BLAUW",
+    "CYAN": "CYAAN",
+    "GREEN": "GROEN",
+    "MAGENTA": "MAGENTA",
+    "RED": "ROOD",
+    "WHITE": "WIT",
+    "YELLOW": "GEEL"
+  },
+  "dateLetters": {
+    "day": "d",
+    "month": "m",
+    "year": "j",
+    "hour": "u",
+    "minute": "m",
+    "second": "s"
+  },
+  "dayMonth": "dd-mmm",
+  "dayMonthYear": "dd-mmm-yyyy"
+}

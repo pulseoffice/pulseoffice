@@ -86,7 +86,8 @@ public sealed class TitleBar : ContentControl
         }
             .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0))
-            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextDisabled);
+            .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextDisabled)
+            .HoldsCode();
         content.Children.Add(_searchGesture);
 
         var button = new Button
@@ -132,7 +133,7 @@ public sealed class TitleBar : ContentControl
         {
             LastChildFill = true,
             Margin = new Thickness(_chrome.LeadingInset, 0, _chrome.TrailingInset, 0),
-        };
+        }.KeepsLeftToRight();
 
         if (_chrome.DrawsCaptionButtons)
         {
@@ -141,16 +142,18 @@ public sealed class TitleBar : ContentControl
             bar.Children.Add(captions);
         }
 
+        var flowing = new DockPanel { LastChildFill = true }.FollowsInterface();
         MenuHost.ClipToBounds = true;
         DockPanel.SetDock(MenuHost, Dock.Left);
-        bar.Children.Add(MenuHost);
+        flowing.Children.Add(MenuHost);
 
         CenterHost.Children.Add(TitleHost);
         _centerSlot.Child = CenterHost;
         _centerSlot.SizeChanged += (_, e) => FitSearch(e.NewSize.Width);
-        bar.Children.Add(_centerSlot);
+        flowing.Children.Add(_centerSlot);
+        bar.Children.Add(flowing);
 
-        Content = bar;
+        Content = new Panel { Children = { bar } }.KeepsLeftToRight();
         Background = Brushes.Transparent;
 
         WindowDecorationProperties.SetElementRole(this, _chrome.MoveDragTakesPointer ? WindowDecorationsElementRole.User : WindowDecorationsElementRole.TitleBar);

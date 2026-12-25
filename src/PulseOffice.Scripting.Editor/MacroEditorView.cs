@@ -134,6 +134,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _editor.ShowLineNumbers = true;
         _editor.Options.ShowEndOfLine = false;
         _editor.Options.AllowScrollBelowDocument = false;
+        _editor.HoldsCode();
         _editor.FontFamily = new FontFamily("Menlo, Consolas, monospace");
         _editor.Sized(TextEditor.FontSizeProperty, m => m.FontSize);
         _editor.Options.ConvertTabsToSpaces = true;

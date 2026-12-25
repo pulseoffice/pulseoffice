@@ -34,11 +34,11 @@ public sealed class Round349PromptTests
     }, CancellationToken.None);
 
     [Theory]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("en")]
+    [InlineData("it")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void Template_and_epub_texts_take_the_menu_path_and_a_short_language_label(UiLanguage language)
     {
         var texts = new TextCatalog(language);

@@ -9,13 +9,13 @@ namespace PulseOffice.UI.Controls.Tests;
 public sealed class FileTypeNamesTests
 {
     [Theory]
-    [InlineData(UiLanguage.Italian, ".odt", "Documento di testo OpenDocument (.odt)")]
-    [InlineData(UiLanguage.Italian, ".docx", "Documento Word (.docx)")]
-    [InlineData(UiLanguage.Italian, ".xltx", "Modello di Excel (.xltx)")]
-    [InlineData(UiLanguage.Italian, ".potx", "Modello di PowerPoint (.potx)")]
-    [InlineData(UiLanguage.German, ".xlsx", "Excel-Arbeitsmappe (.xlsx)")]
-    [InlineData(UiLanguage.French, "pdf", "Document PDF (.pdf)")]
-    [InlineData(UiLanguage.Spanish, "*.pptx", "Presentación de PowerPoint (.pptx)")]
+    [InlineData("it", ".odt", "Documento di testo OpenDocument (.odt)")]
+    [InlineData("it", ".docx", "Documento Word (.docx)")]
+    [InlineData("it", ".xltx", "Modello di Excel (.xltx)")]
+    [InlineData("it", ".potx", "Modello di PowerPoint (.potx)")]
+    [InlineData("de", ".xlsx", "Excel-Arbeitsmappe (.xlsx)")]
+    [InlineData("fr", "pdf", "Document PDF (.pdf)")]
+    [InlineData("es", "*.pptx", "Presentación de PowerPoint (.pptx)")]
     public void IlNomeDelTipoSegueLaLingua(UiLanguage language, string extension, string expected)
     {
         var names = new FileTypeNames(new TextCatalog(language));

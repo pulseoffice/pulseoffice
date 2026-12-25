@@ -1,0 +1,538 @@
+ABS|Palauttaa luvun itseisarvon.
+ACCRINT|Palauttaa säännöllisin väliajoin korkoa maksavan arvopaperin kertyneen koron.
+ACCRINTM|Palauttaa eräpäivänä korkoa maksavan arvopaperin kertyneen koron.
+ACOS|Palauttaa luvun arkuskosinin radiaaneina.
+ACOSH|Palauttaa luvun hyperbolisen arkuskosinin.
+ACOT|Palauttaa luvun arkuskotangentin radiaaneina.
+ACOTH|Palauttaa luvun hyperbolisen arkuskotangentin.
+ADDRESS|Palauttaa soluviittauksen tekstinä rivi- ja sarakenumeroiden perusteella.
+AGGREGATE|Käyttää alueeseen koostefunktiota ja ohittaa haluttaessa piilotetut rivit ja virheet.
+AMORDEGRC|Palauttaa käyttöomaisuuden poiston kultakin kaudelta poistokerrointa käyttäen.
+AMORLINC|Palauttaa käyttöomaisuuden tasapoiston kultakin kaudelta.
+AND|Palauttaa arvon TOSI, jos kaikki argumentit ovat tosia.
+ARABIC|Muuntaa roomalaisen numeron luvuksi.
+AREAS|Palauttaa viittauksessa olevien alueiden määrän.
+ARRAYTOTEXT|Palauttaa matriisin arvot tekstinä.
+ASC|Muuntaa täysleveät merkit puolileveiksi.
+ASIN|Palauttaa luvun arkussinin radiaaneina.
+ASINH|Palauttaa luvun hyperbolisen arkussinin.
+ATAN|Palauttaa luvun arkustangentin radiaaneina.
+ATAN2|Palauttaa x- ja y-koordinaattien arkustangentin radiaaneina.
+ATANH|Palauttaa luvun hyperbolisen arkustangentin.
+AVEDEV|Palauttaa itseisten poikkeamien keskiarvon keskiarvosta.
+AVERAGE|Palauttaa argumenttien aritmeettisen keskiarvon.
+AVERAGEA|Palauttaa arvojen keskiarvon; teksti lasketaan arvoksi 0 ja TOSI arvoksi 1.
+AVERAGEIF|Palauttaa ehdon täyttävien solujen keskiarvon.
+AVERAGEIFS|Palauttaa useat ehdot täyttävien solujen keskiarvon.
+B|Palauttaa binomikokeen todennäköisyyden.
+BAHTTEXT|Muuntaa luvun thainkieliseksi tekstiksi, jossa on bahtin valuutta.
+BASE|Muuntaa luvun toisen kantaluvun tekstiksi.
+BESSELI|Palauttaa muunnetun Besselin funktion In(x).
+BESSELJ|Palauttaa Besselin funktion Jn(x).
+BESSELK|Palauttaa muunnetun Besselin funktion Kn(x).
+BESSELY|Palauttaa Besselin funktion Yn(x).
+BETA.DIST|Palauttaa beetajakauman.
+BETA.INV|Palauttaa kumulatiivisen beetajakauman käänteisarvon.
+BETADIST|Palauttaa kumulatiivisen beetajakauman.
+BETAINV|Palauttaa kumulatiivisen beetajakauman käänteisarvon.
+BIN2DEC|Muuntaa binaariluvun desimaaliluvuksi.
+BIN2HEX|Muuntaa binaariluvun heksadesimaaliluvuksi.
+BIN2OCT|Muuntaa binaariluvun oktaaliluvuksi.
+BINOM.DIST|Palauttaa binomijakauman todennäköisyyden.
+BINOM.INV|Palauttaa pienimmän arvon, jolla kumulatiivinen binomijakauma saavuttaa ehtoarvon.
+BINOMDIST|Palauttaa binomijakauman todennäköisyyden.
+BITAND|Palauttaa kahden luvun bittitason JA-operaation tuloksen.
+BITLSHIFT|Siirtää lukua vasemmalle annetun määrän bittejä.
+BITOR|Palauttaa kahden luvun bittitason TAI-operaation tuloksen.
+BITRSHIFT|Siirtää lukua oikealle annetun määrän bittejä.
+BITXOR|Palauttaa kahden luvun bittitason poissulkevan TAI-operaation tuloksen.
+BYCOL|Käyttää LAMBDA-funktiota kuhunkin sarakkeeseen ja palauttaa tulosten matriisin.
+BYROW|Käyttää LAMBDA-funktiota kuhunkin riviin ja palauttaa tulosten matriisin.
+CEILING|Pyöristää luvun ylöspäin lähimpään tarkkuuden kerrannaiseen.
+CEILING.MATH|Pyöristää luvun ylöspäin lähimpään kokonaislukuun tai kerrannaiseen.
+CEILING.PRECISE|Pyöristää luvun ylöspäin lähimpään kerrannaiseen etumerkistä riippumatta.
+CEILING.XCL|Pyöristää luvun nollasta poispäin lähimpään kerrannaiseen kuten Excelissä.
+CELL|Palauttaa tietoja solun muotoilusta, sijainnista tai sisällöstä.
+CHAR|Palauttaa koodinumeroa vastaavan merkin.
+CHIDIST|Palauttaa khiin neliön jakauman oikean hännän todennäköisyyden.
+CHIINV|Palauttaa khiin neliön jakauman oikean hännän todennäköisyyden käänteisarvon.
+CHISQ.DIST|Palauttaa khiin neliön jakauman.
+CHISQ.DIST.RT|Palauttaa khiin neliön jakauman oikean hännän todennäköisyyden.
+CHISQ.INV|Palauttaa khiin neliön jakauman vasemman hännän todennäköisyyden käänteisarvon.
+CHISQ.INV.RT|Palauttaa khiin neliön jakauman oikean hännän todennäköisyyden käänteisarvon.
+CHISQ.TEST|Palauttaa khiin neliön riippumattomuustestin tuloksen.
+CHISQDIST|Palauttaa khiin neliön jakauman.
+CHISQINV|Palauttaa khiin neliön jakauman käänteisarvon.
+CHITEST|Palauttaa khiin neliön riippumattomuustestin tuloksen.
+CHOOSE|Palauttaa luettelon arvon sen järjestysnumeron perusteella.
+CHOOSECOLS|Palauttaa matriisin valitut sarakkeet.
+CHOOSEROWS|Palauttaa matriisin valitut rivit.
+CLEAN|Poistaa tekstistä tulostumattomat merkit.
+CODE|Palauttaa tekstin ensimmäisen merkin koodinumeron.
+COLOR|Palauttaa numeerisen väriarvon punaisen, vihreän, sinisen ja alfan perusteella.
+COLUMN|Palauttaa viittauksen sarakenumeron.
+COLUMNS|Palauttaa viittauksen tai matriisin sarakkeiden määrän.
+COMBIN|Palauttaa yhdistelmien määrän ilman toistoa.
+COMBINA|Palauttaa yhdistelmien määrän toiston kanssa.
+COMPLEX|Muodostaa kompleksiluvun reaali- ja imaginaariosasta.
+CONCAT|Yhdistää useita tekstejä yhdeksi.
+CONCATENATE|Yhdistää useita tekstejä yhdeksi.
+CONFIDENCE|Palauttaa populaation keskiarvon luottamusvälin (normaalijakauma).
+CONFIDENCE.NORM|Palauttaa populaation keskiarvon luottamusvälin (normaalijakauma).
+CONFIDENCE.T|Palauttaa populaation keskiarvon luottamusvälin (Studentin t-jakauma).
+CONVERT|Muuntaa arvon mittayksiköstä toiseen.
+CONVERT_OOO|Muuntaa arvon eurooppalaisesta valuutasta toiseen taulukon avulla.
+CORREL|Palauttaa kahden tietojoukon korrelaatiokertoimen.
+COS|Palauttaa radiaaneina annetun kulman kosinin.
+COSH|Palauttaa luvun hyperbolisen kosinin.
+COT|Palauttaa radiaaneina annetun kulman kotangentin.
+COTH|Palauttaa luvun hyperbolisen kotangentin.
+COUNT|Laskee solut, joissa on lukuja.
+COUNTA|Laskee solut, jotka eivät ole tyhjiä.
+COUNTBLANK|Laskee alueen tyhjät solut.
+COUNTIF|Laskee ehdon täyttävät solut.
+COUNTIFS|Laskee useat ehdot täyttävät solut.
+COUPDAYBS|Palauttaa päivien määrän korkokauden alusta tilityspäivään.
+COUPDAYS|Palauttaa päivien määrän korkokaudessa, johon tilityspäivä kuuluu.
+COUPDAYSNC|Palauttaa päivien määrän tilityspäivästä seuraavaan korkopäivään.
+COUPNCD|Palauttaa tilityspäivän jälkeisen seuraavan korkopäivän.
+COUPNUM|Palauttaa koronmaksujen määrän tilityspäivän ja eräpäivän välillä.
+COUPPCD|Palauttaa tilityspäivää edeltävän korkopäivän.
+COVAR|Palauttaa populaation kovarianssin.
+COVARIANCE.P|Palauttaa populaation kovarianssin.
+COVARIANCE.S|Palauttaa otoksen kovarianssin.
+CRITBINOM|Palauttaa pienimmän arvon, jolla kumulatiivinen binomijakauma saavuttaa ehtoarvon.
+CSC|Palauttaa radiaaneina annetun kulman kosekantin.
+CSCH|Palauttaa luvun hyperbolisen kosekantin.
+CUMIPMT|Palauttaa kahden kauden välillä maksetun kertyneen koron.
+CUMPRINC|Palauttaa kahden kauden välillä maksetun kertyneen pääoman.
+CURRENT|Palauttaa laskettavan kaavan nykyisen arvon.
+DATE|Palauttaa päivämäärän vuoden, kuukauden ja päivän perusteella.
+DATEDIF|Palauttaa kahden päivämäärän erotuksen päivinä, kuukausina tai vuosina.
+DATEVALUE|Muuntaa tekstinä kirjoitetun päivämäärän järjestysluvuksi.
+DAVERAGE|Palauttaa ehdot täyttävien tietokannan tietojen keskiarvon.
+DAY|Palauttaa päivämäärän kuukaudenpäivän.
+DAYS|Palauttaa kahden päivämäärän välisten päivien määrän.
+DAYS360|Palauttaa kahden päivämäärän väliset päivät 360 päivän vuodessa.
+DAYSINMONTH|Palauttaa päivämäärän kuukauden päivien määrän.
+DAYSINYEAR|Palauttaa päivämäärän vuoden päivien määrän.
+DB|Palauttaa poiston kiinteän degressiivisen menetelmän mukaan.
+DCOUNT|Laskee ehdot täyttävät tietokannan solut, joissa on lukuja.
+DCOUNTA|Laskee ehdot täyttävät tietokannan solut, jotka eivät ole tyhjiä.
+DDB|Palauttaa poiston kaksinkertaisen degressiivisen menetelmän mukaan.
+DDE|Palauttaa DDE-linkin (dynaaminen tiedonvaihto) tuloksen.
+DEC2BIN|Muuntaa desimaaliluvun binaariluvuksi.
+DEC2HEX|Muuntaa desimaaliluvun heksadesimaaliluvuksi.
+DEC2OCT|Muuntaa desimaaliluvun oktaaliluvuksi.
+DECIMAL|Muuntaa annetun kantaluvun tekstin desimaaliluvuksi.
+DEGREES|Muuntaa radiaanit asteiksi.
+DELTA|Tarkistaa, ovatko kaksi lukua yhtä suuret.
+DEVSQ|Palauttaa keskiarvosta laskettujen poikkeamien neliösumman.
+DGET|Palauttaa ainoan ehdot täyttävän tietokannan tiedon.
+DISC|Palauttaa arvopaperin diskonttokoron.
+DMAX|Palauttaa suurimman ehdot täyttävän tietokannan tiedon.
+DMIN|Palauttaa pienimmän ehdot täyttävän tietokannan tiedon.
+DOLLAR|Muuntaa luvun valuuttamuotoiseksi tekstiksi.
+DOLLARDE|Muuntaa murtolukuna annetun hinnan desimaalihinnaksi.
+DOLLARFR|Muuntaa desimaalihinnan murtolukuhinnaksi.
+DPRODUCT|Kertoo ehdot täyttävät tietokannan tiedot.
+DROP|Poistaa rivejä tai sarakkeita matriisin alusta tai lopusta.
+DSTDEV|Arvioi ehdot täyttävien tietokannan tietojen keskihajonnan.
+DSTDEVP|Palauttaa ehdot täyttävien tietokannan tietojen populaation keskihajonnan.
+DSUM|Laskee yhteen ehdot täyttävät tietokannan tiedot.
+DURATION|Palauttaa arvopaperin Macaulayn duraation.
+DVAR|Arvioi ehdot täyttävien tietokannan tietojen varianssin.
+DVARP|Palauttaa ehdot täyttävien tietokannan tietojen populaation varianssin.
+EASTERSUNDAY|Palauttaa vuoden pääsiäissunnuntain päivämäärän.
+EDATE|Palauttaa päivämäärän, joka on annetun määrän kuukausia ennen tai jälkeen päivämäärän.
+EFFECT|Palauttaa efektiivisen vuosikoron.
+ENCODEURL|Koodaa tekstin URL-osoitteessa käytettäväksi.
+EOMONTH|Palauttaa annetun kuukausimäärän päässä olevan kuukauden viimeisen päivän.
+ERF|Palauttaa virhefunktion arvon.
+ERF.PRECISE|Palauttaa virhefunktion arvon.
+ERFC|Palauttaa virhefunktion komplementin arvon.
+ERFC.PRECISE|Palauttaa virhefunktion komplementin arvon.
+ERROR.TYPE|Palauttaa virhearvon tyyppiä vastaavan luvun.
+ERRORTYPE|Palauttaa virhearvon tyyppiä vastaavan luvun.
+EUROCONVERT|Muuntaa euroalueen jäsenmaiden valuuttoja toisikseen.
+EVEN|Pyöristää luvun ylöspäin lähimpään parilliseen kokonaislukuun.
+EXACT|Tarkistaa, ovatko kaksi tekstiä täsmälleen samat.
+EXP|Palauttaa luvun e korotettuna potenssiin.
+EXPAND|Laajentaa matriisin annettuun rivi- ja sarakemäärään.
+EXPON.DIST|Palauttaa eksponenttijakauman.
+EXPONDIST|Palauttaa eksponenttijakauman.
+F.DIST|Palauttaa F-todennäköisyysjakauman.
+F.DIST.RT|Palauttaa F-todennäköisyysjakauman oikean hännän.
+F.INV|Palauttaa F-todennäköisyysjakauman käänteisarvon.
+F.INV.RT|Palauttaa F-jakauman oikean hännän käänteisarvon.
+F.TEST|Palauttaa F-testin tuloksen.
+FACT|Palauttaa luvun kertoman.
+FACTDOUBLE|Palauttaa luvun kaksoiskertoman.
+FALSE|Palauttaa totuusarvon EPÄTOSI.
+FDIST|Palauttaa F-todennäköisyysjakauman oikean hännän.
+FILTER|Palauttaa matriisin rivit, jotka täyttävät ehdon.
+FILTERXML|Palauttaa XPath-lausekkeella XML-tekstistä valitut arvot.
+FIND|Palauttaa tekstin sijainnin toisessa tekstissä; kirjainkoko otetaan huomioon.
+FINDB|Palauttaa tekstin sijainnin toisessa tekstissä tavuina laskettuna.
+FINV|Palauttaa F-jakauman oikean hännän käänteisarvon.
+FISHER|Palauttaa Fisherin muunnoksen.
+FISHERINV|Palauttaa Fisherin muunnoksen käänteisarvon.
+FIXED|Muotoilee luvun tekstiksi, jossa on kiinteä määrä desimaaleja.
+FLOOR|Pyöristää luvun alaspäin lähimpään tarkkuuden kerrannaiseen.
+FLOOR.MATH|Pyöristää luvun alaspäin lähimpään kokonaislukuun tai kerrannaiseen.
+FLOOR.PRECISE|Pyöristää luvun alaspäin lähimpään kerrannaiseen etumerkistä riippumatta.
+FLOOR.XCL|Pyöristää luvun kohti nollaa lähimpään kerrannaiseen kuten Excelissä.
+FORECAST|Ennustaa arvon lineaarisen regression avulla.
+FORECAST.ETS.ADD|Ennustaa arvon additiivisen eksponentiaalisen tasoituksen avulla.
+FORECAST.ETS.MULT|Ennustaa arvon multiplikatiivisen eksponentiaalisen tasoituksen avulla.
+FORECAST.ETS.PI.ADD|Palauttaa additiivisen eksponentiaalisen tasoituksen ennusteen ennustevälin.
+FORECAST.ETS.PI.MULT|Palauttaa multiplikatiivisen eksponentiaalisen tasoituksen ennusteen ennustevälin.
+FORECAST.ETS.SEASONALITY|Palauttaa aikasarjasta löytyneen kausivaihtelun pituuden.
+FORECAST.ETS.STAT.ADD|Palauttaa additiivisen eksponentiaalisen tasoituksen ennusteen tunnusluvun.
+FORECAST.ETS.STAT.MULT|Palauttaa multiplikatiivisen eksponentiaalisen tasoituksen ennusteen tunnusluvun.
+FORECAST.LINEAR|Ennustaa arvon lineaarisen regression avulla.
+FORMULA|Palauttaa solun kaavan tekstinä.
+FOURIER|Palauttaa matriisin diskreetin Fourier-muunnoksen.
+FREQUENCY|Palauttaa kullekin välille osuvien arvojen määrän.
+FTEST|Palauttaa F-testin tuloksen.
+FV|Palauttaa sijoituksen tulevan arvon.
+FVSCHEDULE|Palauttaa pääoman tulevan arvon korkosarjan jälkeen.
+GAMMA|Palauttaa gammafunktion arvon.
+GAMMA.DIST|Palauttaa gammajakauman.
+GAMMA.INV|Palauttaa kumulatiivisen gammajakauman käänteisarvon.
+GAMMADIST|Palauttaa gammajakauman.
+GAMMAINV|Palauttaa kumulatiivisen gammajakauman käänteisarvon.
+GAMMALN|Palauttaa gammafunktion luonnollisen logaritmin.
+GAMMALN.PRECISE|Palauttaa gammafunktion luonnollisen logaritmin.
+GAUSS|Palauttaa arvon, joka on 0,5 pienempi kuin kumulatiivinen normitettu normaalijakauma.
+GCD|Palauttaa suurimman yhteisen tekijän.
+GEOMEAN|Palauttaa geometrisen keskiarvon.
+GESTEP|Tarkistaa, onko luku suurempi tai yhtä suuri kuin raja-arvo.
+GETPIVOTDATA|Palauttaa Pivot-taulukkoon tallennettuja tietoja.
+GOALSEEK|Palauttaa syöttöarvon, jolla kaava saavuttaa tavoitteen.
+GROWTH|Palauttaa eksponentiaalisen trendin arvoja.
+HARMEAN|Palauttaa harmonisen keskiarvon.
+HEX2BIN|Muuntaa heksadesimaaliluvun binaariluvuksi.
+HEX2DEC|Muuntaa heksadesimaaliluvun desimaaliluvuksi.
+HEX2OCT|Muuntaa heksadesimaaliluvun oktaaliluvuksi.
+HLOOKUP|Hakee arvon ensimmäiseltä riviltä ja palauttaa arvon toiselta riviltä.
+HOUR|Palauttaa kellonajan tunnin.
+HSTACK|Pinoaa matriisit vierekkäin.
+HYPERLINK|Luo linkin, joka avaa asiakirjan tai osoitteen.
+HYPGEOM.DIST|Palauttaa hypergeometrisen jakauman.
+HYPGEOMDIST|Palauttaa hypergeometrisen jakauman.
+IF|Palauttaa yhden arvon, jos ehto on tosi, ja toisen, jos se on epätosi.
+IFERROR|Palauttaa arvon tai vaihtoehtoisen arvon, jos arvo on virhe.
+IFNA|Palauttaa valitun arvon, jos lausekkeen arvo on #PUUTTUU!.
+IFS|Palauttaa ensimmäisen toden ehdon arvon.
+IMABS|Palauttaa kompleksiluvun itseisarvon.
+IMAGINARY|Palauttaa kompleksiluvun imaginaariosan.
+IMARGUMENT|Palauttaa kompleksiluvun argumentin radiaaneina.
+IMCONJUGATE|Palauttaa kompleksiluvun liittoluvun.
+IMCOS|Palauttaa kompleksiluvun kosinin.
+IMCOSH|Palauttaa kompleksiluvun hyperbolisen kosinin.
+IMCOT|Palauttaa kompleksiluvun kotangentin.
+IMCSC|Palauttaa kompleksiluvun kosekantin.
+IMCSCH|Palauttaa kompleksiluvun hyperbolisen kosekantin.
+IMDIV|Palauttaa kahden kompleksiluvun osamäärän.
+IMEXP|Palauttaa kompleksiluvun eksponentin.
+IMLN|Palauttaa kompleksiluvun luonnollisen logaritmin.
+IMLOG10|Palauttaa kompleksiluvun kymmenkantaisen logaritmin.
+IMLOG2|Palauttaa kompleksiluvun kaksikantaisen logaritmin.
+IMPOWER|Korottaa kompleksiluvun potenssiin.
+IMPRODUCT|Palauttaa kompleksilukujen tulon.
+IMREAL|Palauttaa kompleksiluvun reaaliosan.
+IMSEC|Palauttaa kompleksiluvun sekantin.
+IMSECH|Palauttaa kompleksiluvun hyperbolisen sekantin.
+IMSIN|Palauttaa kompleksiluvun sinin.
+IMSINH|Palauttaa kompleksiluvun hyperbolisen sinin.
+IMSQRT|Palauttaa kompleksiluvun neliöjuuren.
+IMSUB|Palauttaa kahden kompleksiluvun erotuksen.
+IMSUM|Palauttaa kompleksilukujen summan.
+IMTAN|Palauttaa kompleksiluvun tangentin.
+INDEX|Palauttaa alueen arvon rivin ja sarakkeen perusteella.
+INDIRECT|Palauttaa tekstinä annetun viittauksen.
+INFO|Palauttaa tietoja käyttöympäristöstä.
+INT|Pyöristää luvun alaspäin lähimpään kokonaislukuun.
+INTERCEPT|Palauttaa lineaarisen regressiosuoran leikkauspisteen.
+INTRATE|Palauttaa täysin sijoitetun arvopaperin koron.
+IPMT|Palauttaa kauden koronmaksun.
+IRR|Palauttaa kassavirtojen sisäisen korkokannan.
+ISBLANK|Tarkistaa, onko solu tyhjä.
+ISERR|Tarkistaa, onko arvo muu virhe kuin #PUUTTUU!.
+ISERROR|Tarkistaa, onko arvo mikä tahansa virhe.
+ISEVEN|Tarkistaa, onko luku parillinen.
+ISFORMULA|Tarkistaa, onko solussa kaava.
+ISLEAPYEAR|Tarkistaa, onko päivämäärän vuosi karkausvuosi.
+ISLOGICAL|Tarkistaa, onko arvo totuusarvo.
+ISNA|Tarkistaa, onko arvo #PUUTTUU!.
+ISNONTEXT|Tarkistaa, onko arvo muu kuin teksti.
+ISNUMBER|Tarkistaa, onko arvo luku.
+ISO.CEILING|Pyöristää luvun ylöspäin lähimpään kerrannaiseen etumerkistä riippumatta.
+ISODD|Tarkistaa, onko luku pariton.
+ISOMITTED|Tarkistaa, puuttuuko LAMBDA-funktion argumentti.
+ISOWEEKNUM|Palauttaa päivämäärän ISO-viikkonumeron.
+ISPMT|Palauttaa kaudella maksetun koron, kun pääomaa lyhennetään tasaerin.
+ISREF|Tarkistaa, onko arvo viittaus.
+ISTEXT|Tarkistaa, onko arvo teksti.
+JIS|Muuntaa puolileveät merkit täysleveiksi.
+KURT|Palauttaa tietojoukon huipukkuuden.
+LAMBDA|Luo uudelleenkäytettävän funktion parametreista ja kaavasta.
+LARGE|Palauttaa k:nneksi suurimman arvon.
+LCM|Palauttaa pienimmän yhteisen jaettavan.
+LEFT|Palauttaa tekstin ensimmäiset merkit.
+LEFTB|Palauttaa tekstin ensimmäiset merkit tavuina laskettuna.
+LEN|Palauttaa tekstin merkkien määrän.
+LENB|Palauttaa tekstin pituuden tavuina.
+LET|Nimeää välituloksia kaavassa käytettäviksi.
+LINEST|Palauttaa lineaarisen trendin tunnusluvut.
+LN|Palauttaa luvun luonnollisen logaritmin.
+LOG|Palauttaa luvun logaritmin annetulla kantaluvulla.
+LOG10|Palauttaa luvun kymmenkantaisen logaritmin.
+LOGEST|Palauttaa eksponentiaalisen trendin tunnusluvut.
+LOGINV|Palauttaa lognormaalijakauman käänteisarvon.
+LOGNORM.DIST|Palauttaa lognormaalijakauman.
+LOGNORM.INV|Palauttaa lognormaalijakauman käänteisarvon.
+LOGNORMDIST|Palauttaa kumulatiivisen lognormaalijakauman.
+LOOKUP|Hakee arvon vektorista tai matriisista.
+LOWER|Muuntaa tekstin pieniksi kirjaimiksi.
+MAKEARRAY|Muodostaa matriisin käyttämällä LAMBDA-funktiota kuhunkin riviin ja sarakkeeseen.
+MAP|Käyttää LAMBDA-funktiota kuhunkin matriisien arvoon.
+MATCH|Palauttaa arvon sijainnin alueella.
+MAX|Palauttaa argumenttien suurimman arvon.
+MAXA|Palauttaa suurimman arvon; teksti lasketaan arvoksi 0 ja TOSI arvoksi 1.
+MAXIFS|Palauttaa ehdot täyttävien solujen suurimman arvon.
+MDETERM|Palauttaa matriisin determinantin.
+MDURATION|Palauttaa arvopaperin modifioidun duraation.
+MEDIAN|Palauttaa argumenttien mediaanin.
+MID|Palauttaa merkkejä tekstin keskeltä.
+MIDB|Palauttaa merkkejä tekstin keskeltä tavuina laskettuna.
+MIN|Palauttaa argumenttien pienimmän arvon.
+MINA|Palauttaa pienimmän arvon; teksti lasketaan arvoksi 0 ja TOSI arvoksi 1.
+MINIFS|Palauttaa ehdot täyttävien solujen pienimmän arvon.
+MINUTE|Palauttaa kellonajan minuutit.
+MINVERSE|Palauttaa matriisin käänteismatriisin.
+MIRR|Palauttaa muunnetun sisäisen korkokannan.
+MMULT|Palauttaa kahden matriisin tulon.
+MOD|Palauttaa jakolaskun jakojäännöksen.
+MODE|Palauttaa yleisimmän arvon.
+MODE.MULT|Palauttaa kaikki yleisimmät arvot pystymatriisina.
+MODE.SNGL|Palauttaa yleisimmän arvon.
+MONTH|Palauttaa päivämäärän kuukauden.
+MONTHS|Palauttaa kahden päivämäärän välisten kuukausien määrän.
+MROUND|Pyöristää luvun lähimpään kerrannaiseen.
+MULTINOMIAL|Palauttaa lukujoukon multinomikertoimen.
+MULTIPLE.OPERATIONS|Laskee kaavan uudelleen muilla syöttösolujen arvoilla.
+MULTIRANGE|Palauttaa useasta alueesta koostuvan viittauksen.
+MUNIT|Palauttaa annetun kokoisen yksikkömatriisin.
+MVALUE|Palauttaa lineaarisen regression matriisin.
+N|Muuntaa arvon luvuksi.
+NA|Palauttaa virhearvon #PUUTTUU!.
+NEG|Palauttaa luvun vastaluvun.
+NEGBINOM.DIST|Palauttaa negatiivisen binomijakauman.
+NEGBINOMDIST|Palauttaa negatiivisen binomijakauman.
+NETWORKDAYS|Palauttaa kahden päivämäärän väliset työpäivät.
+NETWORKDAYS.INTL|Palauttaa kahden päivämäärän väliset työpäivät mukautetuilla viikonlopuilla.
+NOMINAL|Palauttaa nimellisen vuosikoron.
+NORM.DIST|Palauttaa normaalijakauman.
+NORM.INV|Palauttaa normaalijakauman käänteisarvon.
+NORM.S.DIST|Palauttaa normitetun normaalijakauman.
+NORM.S.INV|Palauttaa normitetun normaalijakauman käänteisarvon.
+NORMDIST|Palauttaa normaalijakauman.
+NORMINV|Palauttaa normaalijakauman käänteisarvon.
+NORMSDIST|Palauttaa kumulatiivisen normitetun normaalijakauman.
+NORMSINV|Palauttaa normitetun normaalijakauman käänteisarvon.
+NOT|Kääntää totuusarvon vastakkaiseksi.
+NOW|Palauttaa nykyisen päivämäärän ja kellonajan.
+NPER|Palauttaa sijoituksen kausien määrän.
+NPV|Palauttaa kassavirtojen nettonykyarvon annetulla korolla.
+NUMBERVALUE|Muuntaa tekstin luvuksi valituilla erottimilla.
+OCT2BIN|Muuntaa oktaaliluvun binaariluvuksi.
+OCT2DEC|Muuntaa oktaaliluvun desimaaliluvuksi.
+OCT2HEX|Muuntaa oktaaliluvun heksadesimaaliluvuksi.
+ODD|Pyöristää luvun ylöspäin lähimpään parittomaan kokonaislukuun.
+ODDFPRICE|Palauttaa arvopaperin hinnan, kun ensimmäinen kausi on poikkeava.
+ODDFYIELD|Palauttaa arvopaperin tuoton, kun ensimmäinen kausi on poikkeava.
+ODDLPRICE|Palauttaa arvopaperin hinnan, kun viimeinen kausi on poikkeava.
+ODDLYIELD|Palauttaa arvopaperin tuoton, kun viimeinen kausi on poikkeava.
+OFFSET|Palauttaa viittauksen, joka on siirretty lähtöviittauksesta.
+OPT_BARRIER|Palauttaa estooption hinnan.
+OPT_PROB_HIT|Palauttaa todennäköisyyden, että kohde-etuus osuu estorajaan.
+OPT_PROB_INMONEY|Palauttaa todennäköisyyden, että kohde-etuus päättyy kahden rajan väliin.
+OPT_TOUCH|Palauttaa kosketusoption tai kosketuksettoman option hinnan.
+OR|Palauttaa arvon TOSI, jos jokin argumentti on tosi.
+PDURATION|Palauttaa kausien määrän, jossa sijoitus saavuttaa arvon.
+PEARSON|Palauttaa Pearsonin korrelaatiokertoimen.
+PERCENTILE|Palauttaa arvojen k:nnen prosenttipisteen.
+PERCENTILE.EXC|Palauttaa k:nnen prosenttipisteen, k välillä 0–1 päätearvot pois lukien.
+PERCENTILE.INC|Palauttaa k:nnen prosenttipisteen, k välillä 0–1 päätearvot mukaan lukien.
+PERCENTRANK|Palauttaa arvon prosentuaalisen järjestyksen tietojoukossa.
+PERCENTRANK.EXC|Palauttaa arvon prosentuaalisen järjestyksen, 0 ja 1 pois lukien.
+PERCENTRANK.INC|Palauttaa arvon prosentuaalisen järjestyksen, 0 ja 1 mukaan lukien.
+PERMUT|Palauttaa permutaatioiden määrän ilman toistoa.
+PERMUTATIONA|Palauttaa permutaatioiden määrän toiston kanssa.
+PHI|Palauttaa normitetun normaalijakauman tiheyden.
+PI|Palauttaa piin arvon.
+PMT|Palauttaa lainan kausittaisen maksun.
+POISSON|Palauttaa Poissonin jakauman.
+POISSON.DIST|Palauttaa Poissonin jakauman.
+POWER|Korottaa luvun potenssiin.
+PPMT|Palauttaa kauden pääoman lyhennyksen.
+PRICE|Palauttaa säännöllisin väliajoin korkoa maksavan arvopaperin hinnan 100:n nimellisarvoa kohti.
+PRICEDISC|Palauttaa diskontatun arvopaperin hinnan 100:n nimellisarvoa kohti.
+PRICEMAT|Palauttaa eräpäivänä korkoa maksavan arvopaperin hinnan 100:n nimellisarvoa kohti.
+PROB|Palauttaa todennäköisyyden, että arvot ovat kahden rajan välissä.
+PRODUCT|Kertoo argumentit keskenään.
+PROPER|Muuttaa kunkin sanan ensimmäisen kirjaimen isoksi.
+PV|Palauttaa sijoituksen nykyarvon.
+QUARTILE|Palauttaa tietojoukon kvartiilin.
+QUARTILE.EXC|Palauttaa tietojoukon kvartiilin, prosenttipisteet 0 ja 1 pois lukien.
+QUARTILE.INC|Palauttaa tietojoukon kvartiilin, prosenttipisteet 0 ja 1 mukaan lukien.
+QUOTIENT|Palauttaa jakolaskun kokonaisosan.
+RADIANS|Muuntaa asteet radiaaneiksi.
+RAND|Palauttaa satunnaisluvun väliltä 0–1.
+RAND.NV|Palauttaa satunnaisluvun, joka ei muutu uudelleenlaskennassa.
+RANDARRAY|Palauttaa satunnaislukujen matriisin.
+RANDBETWEEN|Palauttaa satunnaisen kokonaisluvun kahden luvun väliltä.
+RANDBETWEEN.NV|Palauttaa satunnaisen kokonaisluvun kahden luvun väliltä; se ei muutu uudelleenlaskennassa.
+RANK|Palauttaa luvun sijoituksen luettelossa.
+RANK.AVG|Palauttaa luvun sijoituksen; tasatilanteissa käytetään keskiarvoa.
+RANK.EQ|Palauttaa luvun sijoituksen luettelossa.
+RATE|Palauttaa annuiteetin koron kautta kohti.
+RAWSUBTRACT|Vähentää lukuja pyöristämättä tulosta.
+RECEIVED|Palauttaa täysin sijoitetusta arvopaperista eräpäivänä saatavan summan.
+REDUCE|Supistaa matriisin yhdeksi arvoksi LAMBDA-funktiolla.
+REGEX|Vertaa, poimii tai korvaa tekstiä säännöllisellä lausekkeella.
+REGEXEXTRACT|Poimii tekstin, joka vastaa säännöllistä lauseketta.
+REGEXREPLACE|Korvaa tekstin, joka vastaa säännöllistä lauseketta.
+REGEXTEST|Tarkistaa, vastaako teksti säännöllistä lauseketta.
+REPLACE|Korvaa osan tekstistä toisella tekstillä.
+REPLACEB|Korvaa osan tekstistä tavuina laskettuna.
+REPT|Toistaa tekstin annetun määrän kertoja.
+RIGHT|Palauttaa tekstin viimeiset merkit.
+RIGHTB|Palauttaa tekstin viimeiset merkit tavuina laskettuna.
+ROMAN|Muuntaa luvun roomalaiseksi numeroksi.
+ROT13|Koodaa tekstin siirtämällä kirjaimia 13 paikkaa.
+ROUND|Pyöristää luvun annettuun määrään numeroita.
+ROUNDDOWN|Pyöristää luvun kohti nollaa.
+ROUNDSIG|Pyöristää luvun merkitseviin numeroihin.
+ROUNDUP|Pyöristää luvun nollasta poispäin.
+ROW|Palauttaa viittauksen rivinumeron.
+ROWS|Palauttaa viittauksen tai matriisin rivien määrän.
+RRI|Palauttaa sijoituksen kasvua vastaavan koron.
+RSQ|Palauttaa Pearsonin korrelaatiokertoimen neliön.
+SCAN|Palauttaa LAMBDA-funktion välitulokset matriisin arvoista.
+SEARCH|Palauttaa tekstin sijainnin toisessa tekstissä; kirjainkokoa ei oteta huomioon.
+SEARCHB|Palauttaa tekstin sijainnin toisessa tekstissä tavuina laskettuna.
+SEC|Palauttaa radiaaneina annetun kulman sekantin.
+SECH|Palauttaa luvun hyperbolisen sekantin.
+SECOND|Palauttaa kellonajan sekunnit.
+SEQUENCE|Palauttaa peräkkäisten lukujen matriisin.
+SERIESSUM|Palauttaa potenssisarjan summan.
+SHEET|Palauttaa viittauksen tai nimen laskentataulukon numeron.
+SHEETS|Palauttaa viittauksen laskentataulukoiden määrän.
+SIGN|Palauttaa luvun etumerkin.
+SIN|Palauttaa radiaaneina annetun kulman sinin.
+SINH|Palauttaa luvun hyperbolisen sinin.
+SKEW|Palauttaa jakauman vinouden.
+SKEWP|Palauttaa jakauman populaation vinouden.
+SLN|Palauttaa yhden kauden tasapoiston.
+SLOPE|Palauttaa lineaarisen regressiosuoran kulmakertoimen.
+SMALL|Palauttaa k:nneksi pienimmän arvon.
+SORT|Lajittelee matriisin sisällön.
+SORTBY|Lajittelee matriisin muiden matriisien arvojen mukaan.
+SQRT|Palauttaa luvun neliöjuuren.
+SQRTPI|Palauttaa luvun ja piin tulon neliöjuuren.
+STANDARDIZE|Palauttaa normitetun arvon.
+STDEV|Arvioi otoksen keskihajonnan.
+STDEV.P|Palauttaa populaation keskihajonnan.
+STDEV.S|Arvioi otoksen keskihajonnan.
+STDEVA|Arvioi keskihajonnan; teksti lasketaan arvoksi 0 ja TOSI arvoksi 1.
+STDEVP|Palauttaa populaation keskihajonnan.
+STDEVPA|Palauttaa populaation keskihajonnan; teksti lasketaan arvoksi 0 ja TOSI arvoksi 1.
+STEYX|Palauttaa ennustetun y-arvon keskivirheen regressiossa.
+STYLE|Käyttää kaavasoluun solutyyliä.
+SUBSTITUTE|Korvaa tekstin esiintymät uudella tekstillä.
+SUBTOTAL|Palauttaa välisumman, jossa muita välisummia ei oteta huomioon.
+SUM|Laskee argumentit yhteen.
+SUMIF|Laskee yhteen ehdon täyttävät solut.
+SUMIFS|Laskee yhteen useat ehdot täyttävät solut.
+SUMPRODUCT|Palauttaa toisiaan vastaavien arvojen tulojen summan.
+SUMSQ|Palauttaa argumenttien neliöiden summan.
+SUMX2MY2|Palauttaa kahden matriisin neliöiden erotusten summan.
+SUMX2PY2|Palauttaa kahden matriisin neliöiden summien summan.
+SUMXMY2|Palauttaa kahden matriisin erotusten neliöiden summan.
+SWITCH|Vertaa arvoa luetteloon ja palauttaa vastaavan tuloksen.
+SYD|Palauttaa vuosinumeroiden summaan perustuvan poiston.
+T|Palauttaa arvon tekstin tai tyhjän tekstin.
+T.DIST|Palauttaa Studentin t-jakauman.
+T.DIST.2T|Palauttaa Studentin kaksisuuntaisen t-jakauman.
+T.DIST.RT|Palauttaa Studentin t-jakauman oikean hännän.
+T.INV|Palauttaa Studentin t-jakauman vasemman hännän käänteisarvon.
+T.INV.2T|Palauttaa Studentin kaksisuuntaisen t-jakauman käänteisarvon.
+T.TEST|Palauttaa Studentin t-testin todennäköisyyden.
+TAKE|Palauttaa rivejä tai sarakkeita matriisin alusta tai lopusta.
+TAN|Palauttaa radiaaneina annetun kulman tangentin.
+TANH|Palauttaa luvun hyperbolisen tangentin.
+TBILLEQ|Palauttaa valtion velkasitoumuksen obligaatiota vastaavan tuoton.
+TBILLPRICE|Palauttaa valtion velkasitoumuksen hinnan 100:n nimellisarvoa kohti.
+TBILLYIELD|Palauttaa valtion velkasitoumuksen tuoton.
+TDIST|Palauttaa Studentin t-jakauman.
+TEXT|Muotoilee luvun tekstiksi muotokoodin mukaan.
+TEXTAFTER|Palauttaa erottimen jälkeisen tekstin.
+TEXTBEFORE|Palauttaa erotinta edeltävän tekstin.
+TEXTJOIN|Yhdistää tekstit erottimella.
+TEXTSPLIT|Jakaa tekstin riveihin ja sarakkeisiin erottimien kohdalta.
+TIME|Palauttaa kellonajan tuntien, minuuttien ja sekuntien perusteella.
+TIMEVALUE|Muuntaa tekstinä kirjoitetun kellonajan järjestysluvuksi.
+TINV|Palauttaa Studentin kaksisuuntaisen t-jakauman käänteisarvon.
+TOCOL|Palauttaa matriisin yhtenä sarakkeena.
+TODAY|Palauttaa nykyisen päivämäärän.
+TOROW|Palauttaa matriisin yhtenä rivinä.
+TRANSPOSE|Vaihtaa matriisin rivit ja sarakkeet keskenään.
+TREND|Palauttaa lineaarisen trendin arvoja.
+TRIM|Poistaa tekstistä ylimääräiset välilyönnit.
+TRIMMEAN|Palauttaa keskiarvon, josta on jätetty pois osuus ääriarvoista.
+TRUE|Palauttaa totuusarvon TOSI.
+TRUNC|Katkaisee luvun kokonaisluvuksi tai annettuun määrään desimaaleja.
+TTEST|Palauttaa Studentin t-testin todennäköisyyden.
+TYPE|Palauttaa arvon tietotyyppiä vastaavan luvun.
+UNICHAR|Palauttaa koodipistettä vastaavan Unicode-merkin.
+UNICODE|Palauttaa ensimmäisen merkin koodipisteen.
+UNIQUE|Palauttaa matriisin yksilölliset arvot.
+UPPER|Muuntaa tekstin isoiksi kirjaimiksi.
+VALUE|Muuntaa tekstin luvuksi.
+VAR|Arvioi otoksen varianssin.
+VAR.P|Palauttaa populaation varianssin.
+VAR.S|Arvioi otoksen varianssin.
+VARA|Arvioi varianssin; teksti lasketaan arvoksi 0 ja TOSI arvoksi 1.
+VARP|Palauttaa populaation varianssin.
+VARPA|Palauttaa populaation varianssin; teksti lasketaan arvoksi 0 ja TOSI arvoksi 1.
+VDB|Palauttaa minkä tahansa kauden poiston degressiivisen menetelmän mukaan.
+VLOOKUP|Hakee arvon alueen ensimmäisestä sarakkeesta ja palauttaa arvon samalta riviltä.
+VSTACK|Pinoaa matriisit allekkain.
+WEBSERVICE|Palauttaa tietoja verkkopalvelusta.
+WEEKDAY|Palauttaa päivämäärän viikonpäivän.
+WEEKNUM|Palauttaa päivämäärän viikkonumeron.
+WEEKNUM_OOO|Palauttaa päivämäärän viikkonumeron vanhemman käytännön mukaan.
+WEEKS|Palauttaa kahden päivämäärän välisten viikkojen määrän.
+WEEKSINYEAR|Palauttaa päivämäärän vuoden viikkojen määrän.
+WEIBULL|Palauttaa Weibullin jakauman.
+WEIBULL.DIST|Palauttaa Weibullin jakauman.
+WORKDAY|Palauttaa annetun työpäivien määrän päässä olevan päivämäärän.
+WORKDAY.INTL|Palauttaa annetun työpäivien määrän päässä olevan päivämäärän mukautetuilla viikonlopuilla.
+WRAPCOLS|Rivittää rivin tai sarakkeen sarakkeiksi.
+WRAPROWS|Rivittää rivin tai sarakkeen riveiksi.
+XIRR|Palauttaa epäsäännöllisten kassavirtojen sisäisen korkokannan.
+XLOOKUP|Hakee arvon alueelta ja palauttaa vastaavan arvon toiselta alueelta.
+XMATCH|Palauttaa arvon sijainnin matriisissa.
+XNPV|Palauttaa epäsäännöllisten kassavirtojen nettonykyarvon.
+XOR|Palauttaa arvon TOSI, jos pariton määrä argumentteja on tosia.
+YEAR|Palauttaa päivämäärän vuoden.
+YEARFRAC|Palauttaa kahden päivämäärän välisen ajan vuoden osana.
+YEARS|Palauttaa kahden päivämäärän välisten vuosien määrän.
+YIELD|Palauttaa säännöllisin väliajoin korkoa maksavan arvopaperin tuoton.
+YIELDDISC|Palauttaa diskontatun arvopaperin vuosituoton.
+YIELDMAT|Palauttaa eräpäivänä korkoa maksavan arvopaperin vuosituoton.
+Z.TEST|Palauttaa z-testin yksisuuntaisen todennäköisyyden.
+ZTEST|Palauttaa z-testin yksisuuntaisen todennäköisyyden.

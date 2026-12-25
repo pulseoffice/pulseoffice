@@ -40,7 +40,7 @@ public sealed class GoalSeekView : LedgerDialogView
         FormulaCell = new RangeFieldControl(new RangeField("formula", kit["analysis.formulaCell"], formula, cells), kit.Texts);
         Target = NumberBox(0, 140);
         VariableCell = new RangeFieldControl(new RangeField("variable", kit["analysis.variableCell"], string.Empty, cells), kit.Texts);
-        _formula = new TextBlock { FontFamily = new FontFamily("Menlo, Consolas, monospace"), TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
+        _formula = new TextBlock { FontFamily = new FontFamily("Menlo, Consolas, monospace"), TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).HoldsCode();
         _current = kit.Note();
         _variable = kit.Note();
         _solution = new TextBlock { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold };

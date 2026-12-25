@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -17,6 +18,8 @@ public sealed record DictionaryManagerServices(IDictionaryManager Manager, IIcon
 
 public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialogFooterOwner
 {
+    private readonly SearchFolding _folding = new();
+
     private const double ListWidth = 300;
 
     private readonly DictionaryManagerServices _services;
@@ -145,7 +148,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
             Padding = new Thickness(6),
             Background = Brushes.Transparent,
             BorderThickness = default,
-            VerticalAlignment = VerticalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Stretch,
         };
         refresh.Classes.Add("ribbon");
         ToolTip.SetTip(refresh, Texts["dictionaries.refresh"]);
@@ -243,11 +246,12 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         }
 
         var filter = _search.Text?.Trim() ?? string.Empty;
+        var wanted = _folding.Query(filter);
         var shown = _languages
             .GroupBy(language => language.Base, StringComparer.OrdinalIgnoreCase)
             .Where(group => filter.Length == 0 || group.Any(language =>
                 language.Code.Contains(filter, StringComparison.OrdinalIgnoreCase)
-                || _describe.LanguageName(language.Code).Contains(filter, StringComparison.OrdinalIgnoreCase)))
+                || wanted.Finds(_describe.LanguageName(language.Code))))
             .OrderBy(group => _describe.LanguageName(group.Key), _byName)
             .ToList();
 
@@ -335,6 +339,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
     private Button Row(string root, IReadOnlyList<DictionaryLanguage> variants)
     {
         var name = new TextBlock { Text = _describe.LanguageName(root), FontWeight = FontWeight.Medium, TextTrimming = TextTrimming.CharacterEllipsis };
+        ToolTip.SetTip(name, name.Text);
         var marks = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
         foreach (var part in variants[0].Parts.Select(state => state.Part))
         {

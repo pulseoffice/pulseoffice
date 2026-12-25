@@ -1,0 +1,538 @@
+ABS|Renvoie la valeur absolue d'un nombre.
+ACCRINT|Renvoie l'intérêt couru d'un titre rapportant des intérêts périodiques.
+ACCRINTM|Renvoie l'intérêt couru d'un titre payant les intérêts à l'échéance.
+ACOS|Renvoie l'arc cosinus d'un nombre, en radians.
+ACOSH|Renvoie le cosinus hyperbolique inverse d'un nombre.
+ACOT|Renvoie l'arc cotangente d'un nombre, en radians.
+ACOTH|Renvoie la cotangente hyperbolique inverse d'un nombre.
+ADDRESS|Renvoie une référence de cellule sous forme de texte à partir de la ligne et de la colonne.
+AGGREGATE|Applique une fonction d'agrégation à une plage, en ignorant au choix les lignes masquées et les erreurs.
+AMORDEGRC|Renvoie l'amortissement d'un bien pour chaque période, avec un coefficient.
+AMORLINC|Renvoie l'amortissement linéaire d'un bien pour chaque période.
+AND|Renvoie VRAI si tous les arguments sont vrais.
+ARABIC|Convertit un chiffre romain en nombre.
+AREAS|Renvoie le nombre de zones d'une référence.
+ARRAYTOTEXT|Renvoie les valeurs d'une matrice sous forme de texte.
+ASC|Convertit les caractères pleine chasse en caractères demi-chasse.
+ASIN|Renvoie l'arc sinus d'un nombre, en radians.
+ASINH|Renvoie le sinus hyperbolique inverse d'un nombre.
+ATAN|Renvoie l'arc tangente d'un nombre, en radians.
+ATAN2|Renvoie l'arc tangente des coordonnées x et y, en radians.
+ATANH|Renvoie la tangente hyperbolique inverse d'un nombre.
+AVEDEV|Renvoie la moyenne des écarts absolus par rapport à la moyenne.
+AVERAGE|Renvoie la moyenne arithmétique des arguments.
+AVERAGEA|Renvoie la moyenne des valeurs ; le texte compte pour 0 et VRAI pour 1.
+AVERAGEIF|Renvoie la moyenne des cellules qui remplissent une condition.
+AVERAGEIFS|Renvoie la moyenne des cellules répondant à plusieurs critères.
+B|Renvoie la probabilité d'une épreuve binomiale.
+BAHTTEXT|Convertit un nombre en texte thaï avec la devise baht.
+BASE|Convertit un nombre en texte dans une autre base.
+BESSELI|Renvoie la fonction de Bessel modifiée In(x).
+BESSELJ|Renvoie la fonction de Bessel Jn(x).
+BESSELK|Renvoie la fonction de Bessel modifiée Kn(x).
+BESSELY|Renvoie la fonction de Bessel Yn(x).
+BETA.DIST|Renvoie la distribution bêta.
+BETA.INV|Renvoie l'inverse de la distribution bêta cumulée.
+BETADIST|Renvoie la distribution bêta cumulée.
+BETAINV|Renvoie l'inverse de la distribution bêta cumulée.
+BIN2DEC|Convertit un nombre binaire en décimal.
+BIN2HEX|Convertit un nombre binaire en hexadécimal.
+BIN2OCT|Convertit un nombre binaire en octal.
+BINOM.DIST|Renvoie la probabilité de la loi binomiale.
+BINOM.INV|Renvoie la plus petite valeur dont la loi binomiale cumulée atteint un critère.
+BINOMDIST|Renvoie la probabilité de la loi binomiale.
+BITAND|Renvoie le ET bit à bit de deux nombres.
+BITLSHIFT|Décale un nombre vers la gauche d'un nombre de bits.
+BITOR|Renvoie le OU bit à bit de deux nombres.
+BITRSHIFT|Décale un nombre vers la droite d'un nombre de bits.
+BITXOR|Renvoie le OU exclusif bit à bit de deux nombres.
+BYCOL|Applique une LAMBDA à chaque colonne et renvoie une matrice des résultats.
+BYROW|Applique une LAMBDA à chaque ligne et renvoie une matrice des résultats.
+CEILING|Arrondit un nombre au multiple supérieur le plus proche.
+CEILING.MATH|Arrondit un nombre à l'entier ou au multiple supérieur le plus proche.
+CEILING.PRECISE|Arrondit un nombre au multiple supérieur, quel que soit son signe.
+CEILING.XCL|Arrondit un nombre en s'éloignant de zéro au multiple le plus proche, comme dans Excel.
+CELL|Renvoie des informations sur le format, l'emplacement ou le contenu d'une cellule.
+CHAR|Renvoie le caractère correspondant à un code.
+CHIDIST|Renvoie la probabilité unilatérale à droite du khi carré.
+CHIINV|Renvoie l'inverse de la probabilité unilatérale à droite du khi carré.
+CHISQ.DIST|Renvoie la distribution du khi carré.
+CHISQ.DIST.RT|Renvoie la probabilité unilatérale à droite du khi carré.
+CHISQ.INV|Renvoie l'inverse de la probabilité unilatérale à gauche du khi carré.
+CHISQ.INV.RT|Renvoie l'inverse de la probabilité unilatérale à droite du khi carré.
+CHISQ.TEST|Renvoie le test d'indépendance du khi carré.
+CHISQDIST|Renvoie la distribution du khi carré.
+CHISQINV|Renvoie l'inverse de la distribution du khi carré.
+CHITEST|Renvoie le test d'indépendance du khi carré.
+CHOOSE|Renvoie une valeur d'une liste selon son index.
+CHOOSECOLS|Renvoie les colonnes choisies d'une matrice.
+CHOOSEROWS|Renvoie les lignes choisies d'une matrice.
+CLEAN|Supprime les caractères non imprimables d'un texte.
+CODE|Renvoie le code du premier caractère d'un texte.
+COLOR|Renvoie une valeur numérique de couleur à partir du rouge, du vert, du bleu et de l'alpha.
+COLUMN|Renvoie le numéro de colonne d'une référence.
+COLUMNS|Renvoie le nombre de colonnes d'une référence ou d'une matrice.
+COMBIN|Renvoie le nombre de combinaisons sans répétition.
+COMBINA|Renvoie le nombre de combinaisons avec répétition.
+COMPLEX|Construit un nombre complexe à partir des parties réelle et imaginaire.
+CONCAT|Joint plusieurs textes en un seul.
+CONCATENATE|Joint plusieurs textes en un seul.
+CONFIDENCE|Renvoie l'intervalle de confiance d'une moyenne de population (loi normale).
+CONFIDENCE.NORM|Renvoie l'intervalle de confiance d'une moyenne de population (loi normale).
+CONFIDENCE.T|Renvoie l'intervalle de confiance d'une moyenne de population (loi de Student).
+CONVERT|Convertit une valeur d'une unité de mesure à une autre.
+CONVERT_OOO|Convertit une valeur entre devises européennes selon une table.
+CORREL|Renvoie le coefficient de corrélation de deux séries de données.
+COS|Renvoie le cosinus d'un angle en radians.
+COSH|Renvoie le cosinus hyperbolique d'un nombre.
+COT|Renvoie la cotangente d'un angle en radians.
+COTH|Renvoie la cotangente hyperbolique d'un nombre.
+COUNT|Compte les cellules qui contiennent des nombres.
+COUNTA|Compte les cellules non vides.
+COUNTBLANK|Compte les cellules vides d'une plage.
+COUNTIF|Compte les cellules qui remplissent une condition.
+COUNTIFS|Compte les cellules qui remplissent plusieurs conditions.
+COUPDAYBS|Renvoie les jours entre le début de la période de coupon et le règlement.
+COUPDAYS|Renvoie le nombre de jours de la période de coupon contenant le règlement.
+COUPDAYSNC|Renvoie les jours entre le règlement et le prochain coupon.
+COUPNCD|Renvoie la date du prochain coupon après le règlement.
+COUPNUM|Renvoie le nombre de coupons entre le règlement et l'échéance.
+COUPPCD|Renvoie la date du coupon précédant le règlement.
+COVAR|Renvoie la covariance de la population.
+COVARIANCE.P|Renvoie la covariance de la population.
+COVARIANCE.S|Renvoie la covariance de l'échantillon.
+CRITBINOM|Renvoie la plus petite valeur dont la loi binomiale cumulée atteint un critère.
+CSC|Renvoie la cosécante d'un angle en radians.
+CSCH|Renvoie la cosécante hyperbolique d'un nombre.
+CUMIPMT|Renvoie les intérêts cumulés payés entre deux périodes.
+CUMPRINC|Renvoie le principal cumulé remboursé entre deux périodes.
+CURRENT|Renvoie la valeur actuelle de la formule en cours de calcul.
+DATE|Renvoie la date pour une année, un mois et un jour.
+DATEDIF|Renvoie l'écart entre deux dates en jours, mois ou années.
+DATEVALUE|Convertit une date écrite sous forme de texte en numéro de série.
+DAVERAGE|Renvoie la moyenne des entrées d'une base de données répondant aux critères.
+DAY|Renvoie le jour du mois d'une date.
+DAYS|Renvoie le nombre de jours entre deux dates.
+DAYS360|Renvoie les jours entre deux dates sur une année de 360 jours.
+DAYSINMONTH|Renvoie le nombre de jours du mois d'une date.
+DAYSINYEAR|Renvoie le nombre de jours de l'année d'une date.
+DB|Renvoie l'amortissement dégressif à taux fixe.
+DCOUNT|Compte les cellules numériques d'une base de données répondant aux critères.
+DCOUNTA|Compte les cellules non vides d'une base de données répondant aux critères.
+DDB|Renvoie l'amortissement dégressif à taux double.
+DDE|Renvoie le résultat d'une liaison DDE.
+DEC2BIN|Convertit un nombre décimal en binaire.
+DEC2HEX|Convertit un nombre décimal en hexadécimal.
+DEC2OCT|Convertit un nombre décimal en octal.
+DECIMAL|Convertit un texte dans une base donnée en nombre décimal.
+DEGREES|Convertit des radians en degrés.
+DELTA|Teste si deux nombres sont égaux.
+DEVSQ|Renvoie la somme des carrés des écarts par rapport à la moyenne.
+DGET|Renvoie l'unique entrée d'une base de données répondant aux critères.
+DISC|Renvoie le taux d'escompte d'un titre.
+DMAX|Renvoie la plus grande entrée d'une base de données répondant aux critères.
+DMIN|Renvoie la plus petite entrée d'une base de données répondant aux critères.
+DOLLAR|Convertit un nombre en texte au format monétaire.
+DOLLARDE|Convertit un prix fractionnaire en prix décimal.
+DOLLARFR|Convertit un prix décimal en prix fractionnaire.
+DPRODUCT|Multiplie les entrées d'une base de données répondant aux critères.
+DROP|Supprime des lignes ou des colonnes au début ou à la fin d'une matrice.
+DSTDEV|Estime l'écart type des entrées d'une base de données répondant aux critères.
+DSTDEVP|Renvoie l'écart type de la population des entrées répondant aux critères.
+DSUM|Additionne les entrées d'une base de données répondant aux critères.
+DURATION|Renvoie la duration de Macaulay d'un titre.
+DVAR|Estime la variance des entrées d'une base de données répondant aux critères.
+DVARP|Renvoie la variance de la population des entrées répondant aux critères.
+EASTERSUNDAY|Renvoie la date du dimanche de Pâques d'une année.
+EDATE|Renvoie la date située un nombre de mois avant ou après une date.
+EFFECT|Renvoie le taux d'intérêt annuel effectif.
+ENCODEURL|Encode un texte pour une URL.
+EOMONTH|Renvoie le dernier jour du mois situé à un nombre de mois donné.
+ERF|Renvoie la fonction d'erreur.
+ERF.PRECISE|Renvoie la fonction d'erreur.
+ERFC|Renvoie la fonction d'erreur complémentaire.
+ERFC.PRECISE|Renvoie la fonction d'erreur complémentaire.
+ERROR.TYPE|Renvoie un nombre selon le type d'une valeur d'erreur.
+ERRORTYPE|Renvoie un nombre selon le type d'une valeur d'erreur.
+EUROCONVERT|Convertit entre devises de la zone euro.
+EVEN|Arrondit un nombre à l'entier pair supérieur.
+EXACT|Vérifie si deux textes sont identiques.
+EXP|Renvoie e élevé à une puissance.
+EXPAND|Étend une matrice au nombre de lignes et colonnes indiqué.
+EXPON.DIST|Renvoie la distribution exponentielle.
+EXPONDIST|Renvoie la distribution exponentielle.
+F.DIST|Renvoie la distribution de probabilité F.
+F.DIST.RT|Renvoie la distribution F unilatérale à droite.
+F.INV|Renvoie l'inverse de la distribution F.
+F.INV.RT|Renvoie l'inverse de la distribution F unilatérale à droite.
+F.TEST|Renvoie le résultat d'un test F.
+FACT|Renvoie la factorielle d'un nombre.
+FACTDOUBLE|Renvoie la factorielle double d'un nombre.
+FALSE|Renvoie la valeur logique FAUX.
+FDIST|Renvoie la distribution F unilatérale à droite.
+FILTER|Renvoie les lignes d'une matrice qui répondent à une condition.
+FILTERXML|Renvoie les valeurs d'un texte XML choisies par une expression XPath.
+FIND|Renvoie la position d'un texte dans un autre, en respectant la casse.
+FINDB|Renvoie la position d'un texte dans un autre, comptée en octets.
+FINV|Renvoie l'inverse de la distribution F unilatérale à droite.
+FISHER|Renvoie la transformation de Fisher.
+FISHERINV|Renvoie l'inverse de la transformation de Fisher.
+FIXED|Met en forme un nombre en texte avec un nombre fixe de décimales.
+FLOOR|Arrondit un nombre au multiple inférieur le plus proche.
+FLOOR.MATH|Arrondit un nombre à l'entier ou au multiple inférieur le plus proche.
+FLOOR.PRECISE|Arrondit un nombre au multiple inférieur, quel que soit son signe.
+FLOOR.XCL|Arrondit un nombre vers zéro au multiple le plus proche, comme dans Excel.
+FORECAST|Prévoit une valeur par régression linéaire.
+FORECAST.ETS.ADD|Prévoit une valeur par lissage exponentiel additif.
+FORECAST.ETS.MULT|Prévoit une valeur par lissage exponentiel multiplicatif.
+FORECAST.ETS.PI.ADD|Renvoie l'intervalle de prévision du lissage exponentiel additif.
+FORECAST.ETS.PI.MULT|Renvoie l'intervalle de prévision du lissage exponentiel multiplicatif.
+FORECAST.ETS.SEASONALITY|Renvoie la longueur du cycle saisonnier d'une série chronologique.
+FORECAST.ETS.STAT.ADD|Renvoie une statistique du lissage exponentiel additif.
+FORECAST.ETS.STAT.MULT|Renvoie une statistique du lissage exponentiel multiplicatif.
+FORECAST.LINEAR|Prévoit une valeur par régression linéaire.
+FORMULA|Renvoie la formule d'une cellule sous forme de texte.
+FOURIER|Renvoie la transformée de Fourier discrète d'une matrice.
+FREQUENCY|Renvoie le nombre de valeurs comprises dans chaque intervalle.
+FTEST|Renvoie le résultat d'un test F.
+FV|Renvoie la valeur future d'un investissement.
+FVSCHEDULE|Renvoie la valeur future d'un capital après une série de taux.
+GAMMA|Renvoie la valeur de la fonction gamma.
+GAMMA.DIST|Renvoie la distribution gamma.
+GAMMA.INV|Renvoie l'inverse de la distribution gamma cumulée.
+GAMMADIST|Renvoie la distribution gamma.
+GAMMAINV|Renvoie l'inverse de la distribution gamma cumulée.
+GAMMALN|Renvoie le logarithme népérien de la fonction gamma.
+GAMMALN.PRECISE|Renvoie le logarithme népérien de la fonction gamma.
+GAUSS|Renvoie la loi normale centrée réduite cumulée moins 0,5.
+GCD|Renvoie le plus grand commun diviseur.
+GEOMEAN|Renvoie la moyenne géométrique.
+GESTEP|Teste si un nombre est supérieur ou égal à un seuil.
+GETPIVOTDATA|Renvoie des données stockées dans un tableau croisé dynamique.
+GOALSEEK|Renvoie la valeur d'entrée qui fait atteindre une cible à une formule.
+GROWTH|Renvoie des valeurs selon une tendance exponentielle.
+HARMEAN|Renvoie la moyenne harmonique.
+HEX2BIN|Convertit un nombre hexadécimal en binaire.
+HEX2DEC|Convertit un nombre hexadécimal en décimal.
+HEX2OCT|Convertit un nombre hexadécimal en octal.
+HLOOKUP|Recherche une valeur dans la première ligne et renvoie une valeur d'une autre ligne.
+HOUR|Renvoie l'heure d'une valeur horaire.
+HSTACK|Empile des matrices côte à côte.
+HYPERLINK|Crée un lien qui ouvre un document ou une adresse.
+HYPGEOM.DIST|Renvoie la distribution hypergéométrique.
+HYPGEOMDIST|Renvoie la distribution hypergéométrique.
+IF|Renvoie une valeur si une condition est vraie et une autre si elle est fausse.
+IFERROR|Renvoie la valeur, ou une autre si la valeur est une erreur.
+IFNA|Renvoie une valeur choisie si l'expression vaut #N/A.
+IFS|Renvoie la valeur de la première condition vraie.
+IMABS|Renvoie le module d'un nombre complexe.
+IMAGINARY|Renvoie la partie imaginaire d'un nombre complexe.
+IMARGUMENT|Renvoie l'argument d'un nombre complexe, en radians.
+IMCONJUGATE|Renvoie le conjugué complexe.
+IMCOS|Renvoie le cosinus d'un nombre complexe.
+IMCOSH|Renvoie le cosinus hyperbolique d'un nombre complexe.
+IMCOT|Renvoie la cotangente d'un nombre complexe.
+IMCSC|Renvoie la cosécante d'un nombre complexe.
+IMCSCH|Renvoie la cosécante hyperbolique d'un nombre complexe.
+IMDIV|Renvoie le quotient de deux nombres complexes.
+IMEXP|Renvoie l'exponentielle d'un nombre complexe.
+IMLN|Renvoie le logarithme népérien d'un nombre complexe.
+IMLOG10|Renvoie le logarithme décimal d'un nombre complexe.
+IMLOG2|Renvoie le logarithme en base 2 d'un nombre complexe.
+IMPOWER|Élève un nombre complexe à une puissance.
+IMPRODUCT|Renvoie le produit de nombres complexes.
+IMREAL|Renvoie la partie réelle d'un nombre complexe.
+IMSEC|Renvoie la sécante d'un nombre complexe.
+IMSECH|Renvoie la sécante hyperbolique d'un nombre complexe.
+IMSIN|Renvoie le sinus d'un nombre complexe.
+IMSINH|Renvoie le sinus hyperbolique d'un nombre complexe.
+IMSQRT|Renvoie la racine carrée d'un nombre complexe.
+IMSUB|Renvoie la différence de deux nombres complexes.
+IMSUM|Renvoie la somme de nombres complexes.
+IMTAN|Renvoie la tangente d'un nombre complexe.
+INDEX|Renvoie la valeur à une ligne et une colonne d'une plage.
+INDIRECT|Renvoie la référence indiquée par un texte.
+INFO|Renvoie des informations sur l'environnement de travail.
+INT|Arrondit un nombre à l'entier inférieur.
+INTERCEPT|Renvoie l'ordonnée à l'origine de la droite de régression.
+INTRATE|Renvoie le taux d'intérêt d'un titre entièrement investi.
+IPMT|Renvoie la part d'intérêts d'une période.
+IRR|Renvoie le taux de rentabilité interne de flux de trésorerie.
+ISBLANK|Vérifie si une cellule est vide.
+ISERR|Vérifie si une valeur est une erreur autre que #N/A.
+ISERROR|Vérifie si une valeur est une erreur.
+ISEVEN|Vérifie si un nombre est pair.
+ISFORMULA|Vérifie si une cellule contient une formule.
+ISLEAPYEAR|Vérifie si l'année d'une date est bissextile.
+ISLOGICAL|Vérifie si une valeur est logique.
+ISNA|Vérifie si une valeur est #N/A.
+ISNONTEXT|Vérifie si une valeur n'est pas du texte.
+ISNUMBER|Vérifie si une valeur est un nombre.
+ISO.CEILING|Arrondit un nombre au multiple supérieur, quel que soit son signe.
+ISODD|Vérifie si un nombre est impair.
+ISOMITTED|Vérifie si un argument de LAMBDA a été omis.
+ISOWEEKNUM|Renvoie le numéro de semaine ISO d'une date.
+ISPMT|Renvoie l'intérêt d'une période avec remboursement linéaire du capital.
+ISREF|Vérifie si une valeur est une référence.
+ISTEXT|Vérifie si une valeur est du texte.
+JIS|Convertit les caractères demi-chasse en caractères pleine chasse.
+KURT|Renvoie le kurtosis d'une série de données.
+LAMBDA|Crée une fonction réutilisable à partir de paramètres et d'une formule.
+LARGE|Renvoie la k-ième plus grande valeur.
+LCM|Renvoie le plus petit commun multiple.
+LEFT|Renvoie les premiers caractères d'un texte.
+LEFTB|Renvoie les premiers caractères d'un texte, comptés en octets.
+LEN|Renvoie le nombre de caractères d'un texte.
+LENB|Renvoie la longueur d'un texte en octets.
+LET|Nomme des résultats intermédiaires à utiliser dans une formule.
+LINEST|Renvoie les statistiques d'une tendance linéaire.
+LN|Renvoie le logarithme népérien d'un nombre.
+LOG|Renvoie le logarithme d'un nombre dans une base.
+LOG10|Renvoie le logarithme décimal d'un nombre.
+LOGEST|Renvoie les statistiques d'une tendance exponentielle.
+LOGINV|Renvoie l'inverse de la distribution lognormale.
+LOGNORM.DIST|Renvoie la distribution lognormale.
+LOGNORM.INV|Renvoie l'inverse de la distribution lognormale.
+LOGNORMDIST|Renvoie la distribution lognormale cumulée.
+LOOKUP|Recherche une valeur dans un vecteur ou une matrice.
+LOWER|Convertit un texte en minuscules.
+MAKEARRAY|Construit une matrice en appliquant une LAMBDA à chaque ligne et colonne.
+MAP|Applique une LAMBDA à chaque valeur des matrices.
+MATCH|Renvoie la position d'une valeur dans une plage.
+MAX|Renvoie la plus grande valeur des arguments.
+MAXA|Renvoie la plus grande valeur ; le texte compte pour 0 et VRAI pour 1.
+MAXIFS|Renvoie la plus grande valeur des cellules répondant aux critères.
+MDETERM|Renvoie le déterminant d'une matrice.
+MDURATION|Renvoie la duration modifiée d'un titre.
+MEDIAN|Renvoie la médiane des arguments.
+MID|Renvoie des caractères au milieu d'un texte.
+MIDB|Renvoie des caractères du milieu d'un texte, comptés en octets.
+MIN|Renvoie la plus petite valeur des arguments.
+MINA|Renvoie la plus petite valeur ; le texte compte pour 0 et VRAI pour 1.
+MINIFS|Renvoie la plus petite valeur des cellules répondant aux critères.
+MINUTE|Renvoie les minutes d'une valeur horaire.
+MINVERSE|Renvoie l'inverse d'une matrice.
+MIRR|Renvoie le taux de rentabilité interne modifié.
+MMULT|Renvoie le produit de deux matrices.
+MOD|Renvoie le reste d'une division.
+MODE|Renvoie la valeur la plus fréquente.
+MODE.MULT|Renvoie toutes les valeurs les plus fréquentes sous forme de matrice verticale.
+MODE.SNGL|Renvoie la valeur la plus fréquente.
+MONTH|Renvoie le mois d'une date.
+MONTHS|Renvoie le nombre de mois entre deux dates.
+MROUND|Arrondit un nombre au multiple le plus proche.
+MULTINOMIAL|Renvoie le coefficient multinomial d'un ensemble de nombres.
+MULTIPLE.OPERATIONS|Recalcule une formule avec d'autres valeurs dans ses cellules d'entrée.
+MULTIRANGE|Renvoie une référence composée de plusieurs plages.
+MUNIT|Renvoie la matrice identité de la taille indiquée.
+MVALUE|Renvoie la matrice d'une régression linéaire.
+N|Convertit une valeur en nombre.
+NA|Renvoie la valeur d'erreur #N/A.
+NEG|Renvoie l'opposé d'un nombre.
+NEGBINOM.DIST|Renvoie la distribution binomiale négative.
+NEGBINOMDIST|Renvoie la distribution binomiale négative.
+NETWORKDAYS|Renvoie les jours ouvrés entre deux dates.
+NETWORKDAYS.INTL|Renvoie les jours ouvrés entre deux dates avec des week-ends personnalisés.
+NOMINAL|Renvoie le taux d'intérêt annuel nominal.
+NORM.DIST|Renvoie la loi normale.
+NORM.INV|Renvoie l'inverse de la loi normale.
+NORM.S.DIST|Renvoie la loi normale centrée réduite.
+NORM.S.INV|Renvoie l'inverse de la loi normale centrée réduite.
+NORMDIST|Renvoie la loi normale.
+NORMINV|Renvoie l'inverse de la loi normale.
+NORMSDIST|Renvoie la loi normale centrée réduite cumulée.
+NORMSINV|Renvoie l'inverse de la loi normale centrée réduite.
+NOT|Inverse une valeur logique.
+NOW|Renvoie la date et l'heure actuelles.
+NPER|Renvoie le nombre de périodes d'un investissement.
+NPV|Renvoie la valeur actuelle nette de flux à un taux.
+NUMBERVALUE|Convertit un texte en nombre avec les séparateurs choisis.
+OCT2BIN|Convertit un nombre octal en binaire.
+OCT2DEC|Convertit un nombre octal en décimal.
+OCT2HEX|Convertit un nombre octal en hexadécimal.
+ODD|Arrondit un nombre à l'entier impair supérieur.
+ODDFPRICE|Renvoie le prix d'un titre dont la première période est irrégulière.
+ODDFYIELD|Renvoie le rendement d'un titre dont la première période est irrégulière.
+ODDLPRICE|Renvoie le prix d'un titre dont la dernière période est irrégulière.
+ODDLYIELD|Renvoie le rendement d'un titre dont la dernière période est irrégulière.
+OFFSET|Renvoie une référence décalée par rapport à une référence de départ.
+OPT_BARRIER|Renvoie le prix d'une option à barrière.
+OPT_PROB_HIT|Renvoie la probabilité qu'un actif touche une barrière.
+OPT_PROB_INMONEY|Renvoie la probabilité qu'un actif termine entre deux barrières.
+OPT_TOUCH|Renvoie le prix d'une option touch ou no-touch.
+OR|Renvoie VRAI si au moins un argument est vrai.
+PDURATION|Renvoie le nombre de périodes pour qu'un investissement atteigne une valeur.
+PEARSON|Renvoie le coefficient de corrélation de Pearson.
+PERCENTILE|Renvoie le k-ième centile des valeurs.
+PERCENTILE.EXC|Renvoie le k-ième centile, k entre 0 et 1 exclus.
+PERCENTILE.INC|Renvoie le k-ième centile, k entre 0 et 1 inclus.
+PERCENTRANK|Renvoie le rang en pourcentage d'une valeur dans une série.
+PERCENTRANK.EXC|Renvoie le rang en pourcentage d'une valeur, 0 et 1 exclus.
+PERCENTRANK.INC|Renvoie le rang en pourcentage d'une valeur, 0 et 1 inclus.
+PERMUT|Renvoie le nombre de permutations sans répétition.
+PERMUTATIONA|Renvoie le nombre de permutations avec répétition.
+PHI|Renvoie la densité de la loi normale centrée réduite.
+PI|Renvoie la valeur de pi.
+PMT|Renvoie le remboursement périodique d'un emprunt.
+POISSON|Renvoie la loi de Poisson.
+POISSON.DIST|Renvoie la loi de Poisson.
+POWER|Élève un nombre à une puissance.
+PPMT|Renvoie la part de principal d'une période.
+PRICE|Renvoie le prix pour 100 de valeur nominale d'un titre à intérêts périodiques.
+PRICEDISC|Renvoie le prix pour 100 de valeur nominale d'un titre escompté.
+PRICEMAT|Renvoie le prix pour 100 de valeur nominale d'un titre payant les intérêts à l'échéance.
+PROB|Renvoie la probabilité que des valeurs soient comprises entre deux limites.
+PRODUCT|Multiplie les arguments.
+PROPER|Met en majuscule la première lettre de chaque mot.
+PV|Renvoie la valeur actuelle d'un investissement.
+QUARTILE|Renvoie le quartile d'une série de données.
+QUARTILE.EXC|Renvoie le quartile, centiles 0 et 1 exclus.
+QUARTILE.INC|Renvoie le quartile, centiles 0 et 1 inclus.
+QUOTIENT|Renvoie la partie entière d'une division.
+RADIANS|Convertit des degrés en radians.
+RAND|Renvoie un nombre aléatoire entre 0 et 1.
+RAND.NV|Renvoie un nombre aléatoire qui ne change pas au recalcul.
+RANDARRAY|Renvoie une matrice de nombres aléatoires.
+RANDBETWEEN|Renvoie un entier aléatoire entre deux nombres.
+RANDBETWEEN.NV|Renvoie un entier aléatoire qui ne change pas au recalcul.
+RANK|Renvoie le rang d'un nombre dans une liste.
+RANK.AVG|Renvoie le rang d'un nombre, en moyennant les ex aequo.
+RANK.EQ|Renvoie le rang d'un nombre dans une liste.
+RATE|Renvoie le taux d'intérêt par période d'une annuité.
+RAWSUBTRACT|Soustrait des nombres sans arrondir le résultat.
+RECEIVED|Renvoie le montant perçu à l'échéance d'un titre entièrement investi.
+REDUCE|Réduit une matrice à une valeur en appliquant une LAMBDA.
+REGEX|Recherche, extrait ou remplace du texte avec une expression régulière.
+REGEXEXTRACT|Extrait le texte correspondant à une expression régulière.
+REGEXREPLACE|Remplace le texte correspondant à une expression régulière.
+REGEXTEST|Vérifie si un texte correspond à une expression régulière.
+REPLACE|Remplace une partie d'un texte par un autre texte.
+REPLACEB|Remplace une partie d'un texte, comptée en octets.
+REPT|Répète un texte un certain nombre de fois.
+RIGHT|Renvoie les derniers caractères d'un texte.
+RIGHTB|Renvoie les derniers caractères d'un texte, comptés en octets.
+ROMAN|Convertit un nombre en chiffres romains.
+ROT13|Code un texte en décalant les lettres de 13 positions.
+ROUND|Arrondit un nombre à un nombre de chiffres.
+ROUNDDOWN|Arrondit un nombre vers zéro.
+ROUNDSIG|Arrondit un nombre à des chiffres significatifs.
+ROUNDUP|Arrondit un nombre en s'éloignant de zéro.
+ROW|Renvoie le numéro de ligne d'une référence.
+ROWS|Renvoie le nombre de lignes d'une référence ou d'une matrice.
+RRI|Renvoie le taux équivalent de croissance d'un investissement.
+RSQ|Renvoie le carré du coefficient de corrélation de Pearson.
+SCAN|Renvoie les résultats cumulés d'une LAMBDA appliquée à une matrice.
+SEARCH|Renvoie la position d'un texte dans un autre, sans tenir compte de la casse.
+SEARCHB|Renvoie la position d'un texte dans un autre, comptée en octets.
+SEC|Renvoie la sécante d'un angle en radians.
+SECH|Renvoie la sécante hyperbolique d'un nombre.
+SECOND|Renvoie les secondes d'une valeur horaire.
+SEQUENCE|Renvoie une matrice de nombres consécutifs.
+SERIESSUM|Renvoie la somme d'une série entière.
+SHEET|Renvoie le numéro de feuille d'une référence ou d'un nom.
+SHEETS|Renvoie le nombre de feuilles d'une référence.
+SIGN|Renvoie le signe d'un nombre.
+SIN|Renvoie le sinus d'un angle en radians.
+SINH|Renvoie le sinus hyperbolique d'un nombre.
+SKEW|Renvoie l'asymétrie d'une distribution.
+SKEWP|Renvoie l'asymétrie de la population d'une distribution.
+SLN|Renvoie l'amortissement linéaire d'une période.
+SLOPE|Renvoie la pente de la droite de régression.
+SMALL|Renvoie la k-ième plus petite valeur.
+SORT|Trie le contenu d'une matrice.
+SORTBY|Trie une matrice selon les valeurs d'autres matrices.
+SQRT|Renvoie la racine carrée d'un nombre.
+SQRTPI|Renvoie la racine carrée d'un nombre multiplié par pi.
+STANDARDIZE|Renvoie une valeur centrée réduite.
+STDEV|Estime l'écart type d'un échantillon.
+STDEV.P|Renvoie l'écart type d'une population.
+STDEV.S|Estime l'écart type d'un échantillon.
+STDEVA|Estime l'écart type ; le texte compte pour 0 et VRAI pour 1.
+STDEVP|Renvoie l'écart type d'une population.
+STDEVPA|Renvoie l'écart type de la population ; le texte compte pour 0 et VRAI pour 1.
+STEYX|Renvoie l'erreur type du y prévu d'une régression.
+STYLE|Applique un style de cellule à la cellule de la formule.
+SUBSTITUTE|Remplace les occurrences d'un texte par un nouveau texte.
+SUBTOTAL|Renvoie un sous-total qui ignore les autres sous-totaux.
+SUM|Additionne les arguments.
+SUMIF|Additionne les cellules qui remplissent une condition.
+SUMIFS|Additionne les cellules qui remplissent plusieurs conditions.
+SUMPRODUCT|Renvoie la somme des produits des éléments correspondants.
+SUMSQ|Renvoie la somme des carrés des arguments.
+SUMX2MY2|Renvoie la somme des différences des carrés de deux matrices.
+SUMX2PY2|Renvoie la somme des sommes des carrés de deux matrices.
+SUMXMY2|Renvoie la somme des carrés des différences de deux matrices.
+SWITCH|Compare une valeur à une liste et renvoie le résultat correspondant.
+SYD|Renvoie l'amortissement selon la somme des chiffres de l'année.
+T|Renvoie le texte d'une valeur, ou un texte vide.
+T.DIST|Renvoie la loi de Student.
+T.DIST.2T|Renvoie la loi de Student bilatérale.
+T.DIST.RT|Renvoie la loi de Student unilatérale à droite.
+T.INV|Renvoie l'inverse unilatéral à gauche de la loi de Student.
+T.INV.2T|Renvoie l'inverse bilatéral de la loi de Student.
+T.TEST|Renvoie la probabilité d'un test de Student.
+TAKE|Renvoie des lignes ou des colonnes du début ou de la fin d'une matrice.
+TAN|Renvoie la tangente d'un angle en radians.
+TANH|Renvoie la tangente hyperbolique d'un nombre.
+TBILLEQ|Renvoie le rendement équivalent obligataire d'un bon du Trésor.
+TBILLPRICE|Renvoie le prix pour 100 de valeur nominale d'un bon du Trésor.
+TBILLYIELD|Renvoie le rendement d'un bon du Trésor.
+TDIST|Renvoie la loi de Student.
+TEXT|Met un nombre en forme de texte avec un code de format.
+TEXTAFTER|Renvoie le texte situé après un délimiteur.
+TEXTBEFORE|Renvoie le texte situé avant un délimiteur.
+TEXTJOIN|Joint des textes avec un délimiteur.
+TEXTSPLIT|Divise un texte en lignes et colonnes selon des délimiteurs.
+TIME|Renvoie une heure à partir des heures, minutes et secondes.
+TIMEVALUE|Convertit une heure écrite en texte en numéro de série.
+TINV|Renvoie l'inverse bilatéral de la loi de Student.
+TOCOL|Renvoie une matrice sous forme d'une seule colonne.
+TODAY|Renvoie la date du jour.
+TOROW|Renvoie une matrice sous forme d'une seule ligne.
+TRANSPOSE|Intervertit les lignes et colonnes d'une matrice.
+TREND|Renvoie des valeurs selon une tendance linéaire.
+TRIM|Supprime les espaces superflus d'un texte.
+TRIMMEAN|Renvoie la moyenne en excluant une part de valeurs extrêmes.
+TRUE|Renvoie la valeur logique VRAI.
+TRUNC|Tronque un nombre à un entier ou au nombre de décimales indiqué.
+TTEST|Renvoie la probabilité d'un test de Student.
+TYPE|Renvoie un nombre selon le type de données d'une valeur.
+UNICHAR|Renvoie le caractère Unicode d'un point de code.
+UNICODE|Renvoie le point de code du premier caractère.
+UNIQUE|Renvoie les valeurs uniques d'une matrice.
+UPPER|Convertit un texte en majuscules.
+VALUE|Convertit un texte en nombre.
+VAR|Estime la variance d'un échantillon.
+VAR.P|Renvoie la variance d'une population.
+VAR.S|Estime la variance d'un échantillon.
+VARA|Estime la variance ; le texte compte pour 0 et VRAI pour 1.
+VARP|Renvoie la variance d'une population.
+VARPA|Renvoie la variance de la population ; le texte compte pour 0 et VRAI pour 1.
+VDB|Renvoie l'amortissement d'une période quelconque par la méthode dégressive.
+VLOOKUP|Recherche une valeur dans la première colonne d'une plage et renvoie une valeur de la même ligne.
+VSTACK|Empile des matrices les unes sous les autres.
+WEBSERVICE|Renvoie des données d'un service web.
+WEEKDAY|Renvoie le jour de la semaine d'une date.
+WEEKNUM|Renvoie le numéro de semaine d'une date.
+WEEKNUM_OOO|Renvoie le numéro de semaine d'une date, selon l'ancienne convention.
+WEEKS|Renvoie le nombre de semaines entre deux dates.
+WEEKSINYEAR|Renvoie le nombre de semaines de l'année d'une date.
+WEIBULL|Renvoie la loi de Weibull.
+WEIBULL.DIST|Renvoie la loi de Weibull.
+WORKDAY|Renvoie la date située un nombre de jours ouvrés plus loin.
+WORKDAY.INTL|Renvoie la date un nombre de jours ouvrés plus loin, avec des week-ends personnalisés.
+WRAPCOLS|Répartit une ligne ou une colonne en colonnes.
+WRAPROWS|Répartit une ligne ou une colonne en lignes.
+XIRR|Renvoie le taux de rentabilité interne de flux irréguliers.
+XLOOKUP|Recherche une valeur dans une plage et renvoie l'élément correspondant d'une autre plage.
+XMATCH|Renvoie la position d'une valeur dans une matrice.
+XNPV|Renvoie la valeur actuelle nette de flux irréguliers.
+XOR|Renvoie VRAI si un nombre impair d'arguments est vrai.
+YEAR|Renvoie l'année d'une date.
+YEARFRAC|Renvoie la fraction d'année entre deux dates.
+YEARS|Renvoie le nombre d'années entre deux dates.
+YIELD|Renvoie le rendement d'un titre à intérêts périodiques.
+YIELDDISC|Renvoie le rendement annuel d'un titre escompté.
+YIELDMAT|Renvoie le rendement annuel d'un titre payant les intérêts à l'échéance.
+Z.TEST|Renvoie la probabilité unilatérale d'un test z.
+ZTEST|Renvoie la probabilité unilatérale d'un test z.

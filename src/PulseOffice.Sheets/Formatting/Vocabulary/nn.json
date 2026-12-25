@@ -1,0 +1,32 @@
+{
+  "true": "SANN",
+  "false": "USANN",
+  "general": "Standard",
+  "errors": {
+    "value": "#VERDI!",
+    "name": "#NAVN?",
+    "notAvailable": "#I/T",
+    "spill": "#OVERFLYT!",
+    "calc": "#BEREGN!"
+  },
+  "colors": {
+    "BLACK": "SVART",
+    "BLUE": "BLÅ",
+    "CYAN": "CYAN",
+    "GREEN": "GRØNN",
+    "MAGENTA": "MAGENTA",
+    "RED": "RØD",
+    "WHITE": "HVIT",
+    "YELLOW": "GUL"
+  },
+  "dateLetters": {
+    "day": "d",
+    "month": "m",
+    "year": "å",
+    "hour": "t",
+    "minute": "m",
+    "second": "s"
+  },
+  "dayMonth": "dd\\. mmm",
+  "dayMonthYear": "dd\\. mmm yyyy"
+}

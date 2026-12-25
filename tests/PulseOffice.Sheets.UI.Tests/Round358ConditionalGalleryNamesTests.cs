@@ -8,11 +8,11 @@ namespace PulseOffice.Sheets.UI.Tests;
 public sealed class Round358ConditionalGalleryNamesTests
 {
     [Theory]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("en")]
+    [InlineData("it")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void Every_data_bar_has_its_own_translated_name(UiLanguage language)
     {
         var texts = new TextCatalog(language);

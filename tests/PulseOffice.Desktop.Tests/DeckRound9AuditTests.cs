@@ -222,7 +222,7 @@ public sealed class DeckRound9AuditTests : IDisposable
             return Task.FromResult<object?>(new PulseOffice.Presentations.UI.Themes.ThemeDialogChoice(choice, choice.Theme.Fonts, PulseOffice.Presentations.UI.Themes.ThemeScope.CurrentSlide));
         });
         var commands = new PulseOffice.Presentations.UI.Themes.DeckThemeCommands(shell.Service<IActiveDeckContext>(), choices,
-            shell.Service<IThemeNames>(), shell.Service<IThemePreviews>(), shell.Service<IMasterFactory>(), dialogs,
+            shell.Service<IThemeNames>(), shell.Service<IThemePreviews>(), shell.Service<INewMasters>(), dialogs,
             shell.Service<IFontPickerFactory>(), shell.Service<PulseOffice.Localization.ITextCatalog>(),
             shell.Service<PulseOffice.UI.Controls.Galleries.IGalleryNavigator>(), shell.Service<ThemeMasterLookup>());
         var command = commands.GetCommands().Single(each => each.Id == new CommandId("deck.design.themeDialog"));

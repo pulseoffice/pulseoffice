@@ -1,4 +1,5 @@
 using PulseOffice.Localization;
+using PulseOffice.Localization.Languages;
 using PulseOffice.Scripting.JavaScript;
 using PulseOffice.Scripting.Python;
 using Xunit;
@@ -10,7 +11,7 @@ public sealed class MacroSampleTests
     public static TheoryData<UiLanguage, string> Esempi()
     {
         var data = new TheoryData<UiLanguage, string>();
-        foreach (var language in Enum.GetValues<UiLanguage>())
+        foreach (var language in new InterfaceLanguages().Offered.Select(offered => UiLanguage.Of(offered.Tag)))
             foreach (var key in new[] { "macro.sample", "macro.sample.deck", "macro.sample.folio" })
                 data.Add(language, key);
         return data;

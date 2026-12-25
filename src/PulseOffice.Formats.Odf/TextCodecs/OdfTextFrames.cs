@@ -89,8 +89,8 @@ internal sealed class OdfTextFrameReader(OdfValues values, OdfTextAnchors anchor
 
     private readonly ParagraphMargins _margins = new();
 
-    public (double? Margin, double? Indent) Indents(XElement? paragraphProperties) =>
-        (_margins.Read(Length(paragraphProperties, "margin-left")), Length(paragraphProperties, "text-indent"));
+    public (double? Margin, double? Indent) Indents(XElement? paragraphProperties, bool mirrored = false) =>
+        (_margins.Read(Length(paragraphProperties, mirrored ? "margin-right" : "margin-left")), Length(paragraphProperties, "text-indent"));
 
     private double? Length(XElement? properties, string name) =>
         (string?)properties?.Attribute(Fo + name) is { Length: > 0 } value ? values.Length(value) : null;

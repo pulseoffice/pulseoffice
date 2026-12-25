@@ -50,7 +50,8 @@ public sealed class FormulaLocalizationTests
         Assert.Equal((',', ',', ';', '.'), (english.Argument, english.ArrayColumn, english.ArrayRow, english.Decimal));
         var german = _localization.Punctuation("de");
         Assert.Equal((';', ';', '|', ','), (german.Argument, german.ArrayColumn, german.ArrayRow, german.Decimal));
-        Assert.Equal(',', _localization.Punctuation("pt").Argument);
+        Assert.Equal(';', _localization.Punctuation("pt").Argument);
+        Assert.Equal(',', _localization.Punctuation("ja").Argument);
     }
 
     [Theory]

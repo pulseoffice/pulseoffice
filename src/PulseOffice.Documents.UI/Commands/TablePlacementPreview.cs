@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Documents.Blocks;
+using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Documents.UI.Commands;
@@ -11,7 +12,7 @@ public sealed record TablePlacementSketch(double TextWidth, double TableWidth, I
     public int HeadingRows { get; init; } = 1;
 }
 
-public sealed class TablePlacementPreview : Control
+public sealed class TablePlacementPreview : PictureSurface
 {
     private const double Gutter = 22;
     private readonly IBrush _paper = Brushes.White;

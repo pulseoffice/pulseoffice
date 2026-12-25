@@ -5,11 +5,12 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls.Services;
+using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Objects;
 
-public sealed class ContourCanvas : Control
+public sealed class ContourCanvas : PictureSurface
 {
     private const double Inset = 16;
     private const double Grab = 7;

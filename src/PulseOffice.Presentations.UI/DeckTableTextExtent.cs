@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using System.Globalization;
 using Avalonia.Media;
 using PulseOffice.Document.Embedding;
@@ -17,7 +18,7 @@ public sealed class DeckTableTextExtent : ITableTextExtent
         try
         {
             var typeface = new Typeface(ShapeTextStyle.Default.Family, FontStyle.Normal, bold ? FontWeight.Bold : FontWeight.Normal);
-            return new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, size, null).WidthIncludingTrailingWhitespace;
+            return new FormattedText(text, CultureInfo.CurrentCulture, ReadingDirection.Of(text), typeface, size, null).WidthIncludingTrailingWhitespace;
         }
         catch (InvalidOperationException)
         {

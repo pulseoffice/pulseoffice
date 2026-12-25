@@ -139,6 +139,8 @@ public sealed record SlideMaster
 
     public MasterElements Elements { get; init; } = MasterElements.All;
 
+    public IReadOnlyList<PlaceholderTemplate> Chrome { get; init; } = [];
+
     public IReadOnlyList<SlideElement> Objects { get; init; } = [];
 
     public IEnumerable<SlideElement> DecorationFor(SlideLayout kind) => DecorationOf(Template(kind));

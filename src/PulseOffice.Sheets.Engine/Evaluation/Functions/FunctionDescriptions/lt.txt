@@ -1,0 +1,538 @@
+ABS|Grąžina absoliučiąją skaičiaus reikšmę.
+ACCRINT|Grąžina vertybinio popieriaus, už kurį palūkanos mokamos periodiškai, sukauptas palūkanas.
+ACCRINTM|Grąžina vertybinio popieriaus, už kurį palūkanos mokamos išperkant, sukauptas palūkanas.
+ACOS|Grąžina skaičiaus arkkosinusą radianais.
+ACOSH|Grąžina atvirkštinį hiperbolinį skaičiaus kosinusą.
+ACOT|Grąžina skaičiaus arkkotangentą radianais.
+ACOTH|Grąžina atvirkštinį hiperbolinį skaičiaus kotangentą.
+ADDRESS|Grąžina langelio nuorodą kaip tekstą pagal eilutės ir stulpelio numerius.
+AGGREGATE|Taiko diapazonui apibendrinimo funkciją, prireikus nepaisydama paslėptų eilučių ir klaidų.
+AMORDEGRC|Grąžina turto nusidėvėjimą kiekvienu laikotarpiu, taikydama nusidėvėjimo koeficientą.
+AMORLINC|Grąžina tiesinį turto nusidėvėjimą kiekvienu laikotarpiu.
+AND|Grąžina TRUE, jei visi argumentai teisingi.
+ARABIC|Konvertuoja romėniškąjį skaičių į skaičių.
+AREAS|Grąžina nuorodos sričių skaičių.
+ARRAYTOTEXT|Grąžina masyvo reikšmes kaip tekstą.
+ASC|Konvertuoja viso pločio ženklus į pusės pločio ženklus.
+ASIN|Grąžina skaičiaus arksinusą radianais.
+ASINH|Grąžina atvirkštinį hiperbolinį skaičiaus sinusą.
+ATAN|Grąžina skaičiaus arktangentą radianais.
+ATAN2|Grąžina x ir y koordinačių arktangentą radianais.
+ATANH|Grąžina atvirkštinį hiperbolinį skaičiaus tangentą.
+AVEDEV|Grąžina absoliučiųjų nuokrypių nuo vidurkio vidurkį.
+AVERAGE|Grąžina argumentų aritmetinį vidurkį.
+AVERAGEA|Grąžina reikšmių vidurkį, tekstą laikydama 0, o TRUE – 1.
+AVERAGEIF|Grąžina sąlygą tenkinančių langelių vidurkį.
+AVERAGEIFS|Grąžina kelis kriterijus tenkinančių langelių vidurkį.
+B|Grąžina binominio bandymo tikimybę.
+BAHTTEXT|Konvertuoja skaičių į tekstą tajų kalba su bato valiuta.
+BASE|Konvertuoja skaičių į tekstą kitu skaičiavimo pagrindu.
+BESSELI|Grąžina modifikuotą Beselio funkciją In(x).
+BESSELJ|Grąžina Beselio funkciją Jn(x).
+BESSELK|Grąžina modifikuotą Beselio funkciją Kn(x).
+BESSELY|Grąžina Beselio funkciją Yn(x).
+BETA.DIST|Grąžina beta skirstinį.
+BETA.INV|Grąžina atvirkštinį kaupiamajam beta skirstiniui.
+BETADIST|Grąžina kaupiamąjį beta skirstinį.
+BETAINV|Grąžina atvirkštinį kaupiamajam beta skirstiniui.
+BIN2DEC|Konvertuoja dvejetainį skaičių į dešimtainį.
+BIN2HEX|Konvertuoja dvejetainį skaičių į šešioliktainį.
+BIN2OCT|Konvertuoja dvejetainį skaičių į aštuntainį.
+BINOM.DIST|Grąžina binominio skirstinio tikimybę.
+BINOM.INV|Grąžina mažiausią reikšmę, kurios kaupiamasis binominis skirstinys pasiekia kriterijų.
+BINOMDIST|Grąžina binominio skirstinio tikimybę.
+BITAND|Grąžina dviejų skaičių pabitinį AND.
+BITLSHIFT|Pastumia skaičių į kairę nurodytu bitų skaičiumi.
+BITOR|Grąžina dviejų skaičių pabitinį OR.
+BITRSHIFT|Pastumia skaičių į dešinę nurodytu bitų skaičiumi.
+BITXOR|Grąžina dviejų skaičių pabitinį išskirtinį OR.
+BYCOL|Taiko LAMBDA kiekvienam stulpeliui ir grąžina rezultatų masyvą.
+BYROW|Taiko LAMBDA kiekvienai eilutei ir grąžina rezultatų masyvą.
+CEILING|Suapvalina skaičių aukštyn iki artimiausio reikšmingumo kartotinio.
+CEILING.MATH|Suapvalina skaičių aukštyn iki artimiausio sveikojo skaičiaus arba kartotinio.
+CEILING.PRECISE|Suapvalina skaičių aukštyn iki artimiausio kartotinio, nepaisydama ženklo.
+CEILING.XCL|Suapvalina skaičių tolyn nuo nulio iki artimiausio kartotinio, kaip programoje Excel.
+CELL|Grąžina informaciją apie langelio formatavimą, vietą arba turinį.
+CHAR|Grąžina ženklą pagal kodo numerį.
+CHIDIST|Grąžina dešiniosios uodegos chi kvadrato tikimybę.
+CHIINV|Grąžina atvirkštinę dešiniosios uodegos chi kvadrato tikimybei reikšmę.
+CHISQ.DIST|Grąžina chi kvadrato skirstinį.
+CHISQ.DIST.RT|Grąžina dešiniosios uodegos chi kvadrato tikimybę.
+CHISQ.INV|Grąžina atvirkštinę kairiosios uodegos chi kvadrato tikimybei reikšmę.
+CHISQ.INV.RT|Grąžina atvirkštinę dešiniosios uodegos chi kvadrato tikimybei reikšmę.
+CHISQ.TEST|Grąžina chi kvadrato nepriklausomumo testo rezultatą.
+CHISQDIST|Grąžina chi kvadrato skirstinį.
+CHISQINV|Grąžina atvirkštinį chi kvadrato skirstiniui.
+CHITEST|Grąžina chi kvadrato nepriklausomumo testo rezultatą.
+CHOOSE|Grąžina sąrašo reikšmę pagal jos indeksą.
+CHOOSECOLS|Grąžina pasirinktus masyvo stulpelius.
+CHOOSEROWS|Grąžina pasirinktas masyvo eilutes.
+CLEAN|Pašalina iš teksto nespausdinamus ženklus.
+CODE|Grąžina pirmojo teksto ženklo kodo numerį.
+COLOR|Grąžina skaitinę spalvos reikšmę pagal raudoną, žalią, mėlyną ir alfa dedamąsias.
+COLUMN|Grąžina nuorodos stulpelio numerį.
+COLUMNS|Grąžina nuorodos arba masyvo stulpelių skaičių.
+COMBIN|Grąžina derinių be pasikartojimų skaičių.
+COMBINA|Grąžina derinių su pasikartojimais skaičių.
+COMPLEX|Sudaro kompleksinį skaičių iš realiosios ir menamosios dalių.
+CONCAT|Sujungia kelis tekstus į vieną.
+CONCATENATE|Sujungia kelis tekstus į vieną.
+CONFIDENCE|Grąžina populiacijos vidurkio pasikliautinąjį intervalą (normalusis skirstinys).
+CONFIDENCE.NORM|Grąžina populiacijos vidurkio pasikliautinąjį intervalą (normalusis skirstinys).
+CONFIDENCE.T|Grąžina populiacijos vidurkio pasikliautinąjį intervalą (Stjudento t).
+CONVERT|Konvertuoja reikšmę iš vieno matavimo vieneto į kitą.
+CONVERT_OOO|Konvertuoja reikšmę iš vienos Europos valiutos į kitą pagal lentelę.
+CORREL|Grąžina dviejų duomenų rinkinių koreliacijos koeficientą.
+COS|Grąžina kampo kosinusą (kampas radianais).
+COSH|Grąžina hiperbolinį skaičiaus kosinusą.
+COT|Grąžina kampo kotangentą (kampas radianais).
+COTH|Grąžina hiperbolinį skaičiaus kotangentą.
+COUNT|Suskaičiuoja langelius, kuriuose yra skaičių.
+COUNTA|Suskaičiuoja netuščius langelius.
+COUNTBLANK|Suskaičiuoja tuščius diapazono langelius.
+COUNTIF|Suskaičiuoja sąlygą tenkinančius langelius.
+COUNTIFS|Suskaičiuoja kelias sąlygas tenkinančius langelius.
+COUPDAYBS|Grąžina dienų skaičių nuo kupono laikotarpio pradžios iki atsiskaitymo.
+COUPDAYS|Grąžina kupono laikotarpio, kuriame yra atsiskaitymo data, dienų skaičių.
+COUPDAYSNC|Grąžina dienų skaičių nuo atsiskaitymo iki kitos kupono datos.
+COUPNCD|Grąžina kitą kupono datą po atsiskaitymo.
+COUPNUM|Grąžina kuponų skaičių nuo atsiskaitymo iki išpirkimo.
+COUPPCD|Grąžina ankstesnę kupono datą prieš atsiskaitymą.
+COVAR|Grąžina populiacijos kovariaciją.
+COVARIANCE.P|Grąžina populiacijos kovariaciją.
+COVARIANCE.S|Grąžina imties kovariaciją.
+CRITBINOM|Grąžina mažiausią reikšmę, kurios kaupiamasis binominis skirstinys pasiekia kriterijų.
+CSC|Grąžina kampo kosekantą (kampas radianais).
+CSCH|Grąžina hiperbolinį skaičiaus kosekantą.
+CUMIPMT|Grąžina tarp dviejų laikotarpių sumokėtų palūkanų sumą.
+CUMPRINC|Grąžina tarp dviejų laikotarpių sumokėtą pagrindinės sumos dalį.
+CURRENT|Grąžina dabartinę skaičiuojamos formulės reikšmę.
+DATE|Grąžina metų, mėnesio ir dienos datą.
+DATEDIF|Grąžina dviejų datų skirtumą dienomis, mėnesiais arba metais.
+DATEVALUE|Konvertuoja tekstu užrašytą datą į eilės numerį.
+DAVERAGE|Grąžina kriterijus tenkinančių duomenų bazės įrašų vidurkį.
+DAY|Grąžina datos mėnesio dieną.
+DAYS|Grąžina dienų skaičių tarp dviejų datų.
+DAYS360|Grąžina dienų skaičių tarp dviejų datų, laikydama, kad metai turi 360 dienų.
+DAYSINMONTH|Grąžina datos mėnesio dienų skaičių.
+DAYSINYEAR|Grąžina datos metų dienų skaičių.
+DB|Grąžina nusidėvėjimą, apskaičiuotą fiksuotu mažėjančio likučio metodu.
+DCOUNT|Suskaičiuoja kriterijus tenkinančius duomenų bazės langelius su skaičiais.
+DCOUNTA|Suskaičiuoja kriterijus tenkinančius netuščius duomenų bazės langelius.
+DDB|Grąžina nusidėvėjimą, apskaičiuotą dvigubai mažėjančio likučio metodu.
+DDE|Grąžina dinaminių duomenų mainų saito rezultatą.
+DEC2BIN|Konvertuoja dešimtainį skaičių į dvejetainį.
+DEC2HEX|Konvertuoja dešimtainį skaičių į šešioliktainį.
+DEC2OCT|Konvertuoja dešimtainį skaičių į aštuntainį.
+DECIMAL|Konvertuoja nurodyto pagrindo tekstą į dešimtainį skaičių.
+DEGREES|Konvertuoja radianus į laipsnius.
+DELTA|Patikrina, ar du skaičiai lygūs.
+DEVSQ|Grąžina nuokrypių nuo vidurkio kvadratų sumą.
+DGET|Grąžina vienintelį kriterijus tenkinantį duomenų bazės įrašą.
+DISC|Grąžina vertybinio popieriaus diskonto normą.
+DMAX|Grąžina didžiausią kriterijus tenkinantį duomenų bazės įrašą.
+DMIN|Grąžina mažiausią kriterijus tenkinantį duomenų bazės įrašą.
+DOLLAR|Konvertuoja skaičių į valiutos formato tekstą.
+DOLLARDE|Konvertuoja trupmeninę kainą į dešimtainę.
+DOLLARFR|Konvertuoja dešimtainę kainą į trupmeninę.
+DPRODUCT|Sudaugina kriterijus tenkinančius duomenų bazės įrašus.
+DROP|Pašalina eilutes arba stulpelius masyvo pradžioje arba pabaigoje.
+DSTDEV|Įvertina kriterijus tenkinančių duomenų bazės įrašų standartinį nuokrypį.
+DSTDEVP|Grąžina kriterijus tenkinančių duomenų bazės įrašų populiacijos standartinį nuokrypį.
+DSUM|Sudeda kriterijus tenkinančius duomenų bazės įrašus.
+DURATION|Grąžina vertybinio popieriaus Makolio trukmę.
+DVAR|Įvertina kriterijus tenkinančių duomenų bazės įrašų dispersiją.
+DVARP|Grąžina kriterijus tenkinančių duomenų bazės įrašų populiacijos dispersiją.
+EASTERSUNDAY|Grąžina nurodytų metų Velykų sekmadienio datą.
+EDATE|Grąžina datą, kuri yra nurodytu mėnesių skaičiumi anksčiau arba vėliau už kitą datą.
+EFFECT|Grąžina faktinę metinę palūkanų normą.
+ENCODEURL|Užkoduoja tekstą, kad jį būtų galima naudoti URL.
+EOMONTH|Grąžina paskutinę mėnesio, nutolusio per nurodytą mėnesių skaičių, dieną.
+ERF|Grąžina paklaidų funkcijos reikšmę.
+ERF.PRECISE|Grąžina paklaidų funkcijos reikšmę.
+ERFC|Grąžina papildomosios paklaidų funkcijos reikšmę.
+ERFC.PRECISE|Grąžina papildomosios paklaidų funkcijos reikšmę.
+ERROR.TYPE|Grąžina klaidos reikšmės tipą žymintį skaičių.
+ERRORTYPE|Grąžina klaidos reikšmės tipą žymintį skaičių.
+EUROCONVERT|Konvertuoja vienos euro narės valiutą į kitos.
+EVEN|Suapvalina skaičių aukštyn iki artimiausio lyginio sveikojo skaičiaus.
+EXACT|Patikrina, ar du tekstai visiškai vienodi.
+EXP|Grąžina e, pakeltą laipsniu.
+EXPAND|Išplečia masyvą iki nurodyto eilučių ir stulpelių skaičiaus.
+EXPON.DIST|Grąžina eksponentinį skirstinį.
+EXPONDIST|Grąžina eksponentinį skirstinį.
+F.DIST|Grąžina F tikimybių skirstinį.
+F.DIST.RT|Grąžina dešiniosios uodegos F tikimybių skirstinį.
+F.INV|Grąžina atvirkštinį F tikimybių skirstiniui.
+F.INV.RT|Grąžina atvirkštinį dešiniosios uodegos F skirstiniui.
+F.TEST|Grąžina F testo rezultatą.
+FACT|Grąžina skaičiaus faktorialą.
+FACTDOUBLE|Grąžina dvigubą skaičiaus faktorialą.
+FALSE|Grąžina loginę reikšmę FALSE.
+FDIST|Grąžina dešiniosios uodegos F tikimybių skirstinį.
+FILTER|Grąžina sąlygą tenkinančias masyvo eilutes.
+FILTERXML|Grąžina XML teksto reikšmes, atrinktas XPath reiškiniu.
+FIND|Grąžina teksto vietą kitame tekste, skirdama didžiąsias ir mažąsias raides.
+FINDB|Grąžina teksto vietą kitame tekste, skaičiuodama baitais.
+FINV|Grąžina atvirkštinį dešiniosios uodegos F skirstiniui.
+FISHER|Grąžina Fišerio transformaciją.
+FISHERINV|Grąžina atvirkštinę Fišerio transformaciją.
+FIXED|Formatuoja skaičių kaip tekstą su nurodytu dešimtainių skaitmenų skaičiumi.
+FLOOR|Suapvalina skaičių žemyn iki artimiausio reikšmingumo kartotinio.
+FLOOR.MATH|Suapvalina skaičių žemyn iki artimiausio sveikojo skaičiaus arba kartotinio.
+FLOOR.PRECISE|Suapvalina skaičių žemyn iki artimiausio kartotinio, nepaisydama ženklo.
+FLOOR.XCL|Suapvalina skaičių link nulio iki artimiausio kartotinio, kaip programoje Excel.
+FORECAST|Prognozuoja reikšmę tiesinės regresijos metodu.
+FORECAST.ETS.ADD|Prognozuoja reikšmę adityviojo eksponentinio glodinimo metodu.
+FORECAST.ETS.MULT|Prognozuoja reikšmę multiplikatyviojo eksponentinio glodinimo metodu.
+FORECAST.ETS.PI.ADD|Grąžina adityviojo eksponentinio glodinimo prognozės intervalą.
+FORECAST.ETS.PI.MULT|Grąžina multiplikatyviojo eksponentinio glodinimo prognozės intervalą.
+FORECAST.ETS.SEASONALITY|Grąžina laiko eilutėje rasto sezoninio dėsningumo ilgį.
+FORECAST.ETS.STAT.ADD|Grąžina adityviojo eksponentinio glodinimo prognozės statistiką.
+FORECAST.ETS.STAT.MULT|Grąžina multiplikatyviojo eksponentinio glodinimo prognozės statistiką.
+FORECAST.LINEAR|Prognozuoja reikšmę tiesinės regresijos metodu.
+FORMULA|Grąžina langelio formulę kaip tekstą.
+FOURIER|Grąžina diskrečiąją masyvo Furjė transformaciją.
+FREQUENCY|Grąžina kiekviename intervale esančių reikšmių skaičių.
+FTEST|Grąžina F testo rezultatą.
+FV|Grąžina būsimąją investicijos vertę.
+FVSCHEDULE|Grąžina būsimąją pagrindinės sumos vertę pritaikius kelias palūkanų normas.
+GAMMA|Grąžina gama funkcijos reikšmę.
+GAMMA.DIST|Grąžina gama skirstinį.
+GAMMA.INV|Grąžina atvirkštinį kaupiamajam gama skirstiniui.
+GAMMADIST|Grąžina gama skirstinį.
+GAMMAINV|Grąžina atvirkštinį kaupiamajam gama skirstiniui.
+GAMMALN|Grąžina gama funkcijos natūralųjį logaritmą.
+GAMMALN.PRECISE|Grąžina gama funkcijos natūralųjį logaritmą.
+GAUSS|Grąžina 0,5 mažesnę reikšmę už standartinį normalųjį kaupiamąjį skirstinį.
+GCD|Grąžina didžiausiąjį bendrąjį daliklį.
+GEOMEAN|Grąžina geometrinį vidurkį.
+GESTEP|Patikrina, ar skaičius didesnis už slenkstį arba jam lygus.
+GETPIVOTDATA|Grąžina suvestinėje lentelėje saugomus duomenis.
+GOALSEEK|Grąžina įvesties reikšmę, su kuria formulė pasiekia tikslą.
+GROWTH|Grąžina reikšmes pagal eksponentinę tendenciją.
+HARMEAN|Grąžina harmoninį vidurkį.
+HEX2BIN|Konvertuoja šešioliktainį skaičių į dvejetainį.
+HEX2DEC|Konvertuoja šešioliktainį skaičių į dešimtainį.
+HEX2OCT|Konvertuoja šešioliktainį skaičių į aštuntainį.
+HLOOKUP|Ieško reikšmės pirmoje eilutėje ir grąžina reikšmę iš kitos eilutės.
+HOUR|Grąžina laiko reikšmės valandą.
+HSTACK|Sudeda masyvus vieną šalia kito.
+HYPERLINK|Sukuria saitą, atidarantį dokumentą arba adresą.
+HYPGEOM.DIST|Grąžina hipergeometrinį skirstinį.
+HYPGEOMDIST|Grąžina hipergeometrinį skirstinį.
+IF|Grąžina vieną reikšmę, jei sąlyga teisinga, ir kitą, jei klaidinga.
+IFERROR|Grąžina reikšmę arba, jei ji yra klaida, alternatyvą.
+IFNA|Grąžina pasirinktą reikšmę, jei reiškinys yra #N/A.
+IFS|Grąžina pirmosios teisingos sąlygos reikšmę.
+IMABS|Grąžina absoliučiąją kompleksinio skaičiaus reikšmę.
+IMAGINARY|Grąžina menamąją kompleksinio skaičiaus dalį.
+IMARGUMENT|Grąžina kompleksinio skaičiaus argumentą radianais.
+IMCONJUGATE|Grąžina jungtinį kompleksinį skaičių.
+IMCOS|Grąžina kompleksinio skaičiaus kosinusą.
+IMCOSH|Grąžina hiperbolinį kompleksinio skaičiaus kosinusą.
+IMCOT|Grąžina kompleksinio skaičiaus kotangentą.
+IMCSC|Grąžina kompleksinio skaičiaus kosekantą.
+IMCSCH|Grąžina hiperbolinį kompleksinio skaičiaus kosekantą.
+IMDIV|Grąžina dviejų kompleksinių skaičių dalmenį.
+IMEXP|Grąžina kompleksinio skaičiaus eksponentę.
+IMLN|Grąžina kompleksinio skaičiaus natūralųjį logaritmą.
+IMLOG10|Grąžina kompleksinio skaičiaus logaritmą pagrindu 10.
+IMLOG2|Grąžina kompleksinio skaičiaus logaritmą pagrindu 2.
+IMPOWER|Pakelia kompleksinį skaičių laipsniu.
+IMPRODUCT|Grąžina kompleksinių skaičių sandaugą.
+IMREAL|Grąžina realiąją kompleksinio skaičiaus dalį.
+IMSEC|Grąžina kompleksinio skaičiaus sekantą.
+IMSECH|Grąžina hiperbolinį kompleksinio skaičiaus sekantą.
+IMSIN|Grąžina kompleksinio skaičiaus sinusą.
+IMSINH|Grąžina hiperbolinį kompleksinio skaičiaus sinusą.
+IMSQRT|Grąžina kompleksinio skaičiaus kvadratinę šaknį.
+IMSUB|Grąžina dviejų kompleksinių skaičių skirtumą.
+IMSUM|Grąžina kompleksinių skaičių sumą.
+IMTAN|Grąžina kompleksinio skaičiaus tangentą.
+INDEX|Grąžina reikšmę, esančią nurodytoje diapazono eilutėje ir stulpelyje.
+INDIRECT|Grąžina tekstu nurodytą nuorodą.
+INFO|Grąžina informaciją apie darbo aplinką.
+INT|Suapvalina skaičių žemyn iki artimiausio sveikojo skaičiaus.
+INTERCEPT|Grąžina tiesinės regresijos linijos atkarpą.
+INTRATE|Grąžina visiškai investuoto vertybinio popieriaus palūkanų normą.
+IPMT|Grąžina laikotarpio palūkanų mokėjimą.
+IRR|Grąžina pinigų srautų vidinę grąžos normą.
+ISBLANK|Patikrina, ar langelis tuščias.
+ISERR|Patikrina, ar reikšmė yra klaida, išskyrus #N/A.
+ISERROR|Patikrina, ar reikšmė yra bet kokia klaida.
+ISEVEN|Patikrina, ar skaičius lyginis.
+ISFORMULA|Patikrina, ar langelyje yra formulė.
+ISLEAPYEAR|Patikrina, ar datos metai yra keliamieji.
+ISLOGICAL|Patikrina, ar reikšmė yra loginė.
+ISNA|Patikrina, ar reikšmė yra #N/A.
+ISNONTEXT|Patikrina, ar reikšmė nėra tekstas.
+ISNUMBER|Patikrina, ar reikšmė yra skaičius.
+ISO.CEILING|Suapvalina skaičių aukštyn iki artimiausio kartotinio, nepaisydama ženklo.
+ISODD|Patikrina, ar skaičius nelyginis.
+ISOMITTED|Patikrina, ar LAMBDA argumentas praleistas.
+ISOWEEKNUM|Grąžina datos ISO savaitės numerį.
+ISPMT|Grąžina laikotarpio palūkanas, kai pagrindinė suma grąžinama lygiomis dalimis.
+ISREF|Patikrina, ar reikšmė yra nuoroda.
+ISTEXT|Patikrina, ar reikšmė yra tekstas.
+JIS|Konvertuoja pusės pločio ženklus į viso pločio ženklus.
+KURT|Grąžina duomenų rinkinio ekscesą.
+LAMBDA|Iš parametrų ir formulės sukuria daugkartinio naudojimo funkciją.
+LARGE|Grąžina k-tąją didžiausią reikšmę.
+LCM|Grąžina mažiausiąjį bendrąjį kartotinį.
+LEFT|Grąžina pirmuosius teksto ženklus.
+LEFTB|Grąžina pirmuosius teksto ženklus, skaičiuodama baitais.
+LEN|Grąžina teksto ženklų skaičių.
+LENB|Grąžina teksto ilgį baitais.
+LET|Suteikia tarpiniams rezultatams pavadinimus, kad juos būtų galima naudoti formulėje.
+LINEST|Grąžina tiesinės tendencijos statistiką.
+LN|Grąžina skaičiaus natūralųjį logaritmą.
+LOG|Grąžina skaičiaus logaritmą nurodytu pagrindu.
+LOG10|Grąžina skaičiaus logaritmą pagrindu 10.
+LOGEST|Grąžina eksponentinės tendencijos statistiką.
+LOGINV|Grąžina atvirkštinį lognormaliajam skirstiniui.
+LOGNORM.DIST|Grąžina lognormalųjį skirstinį.
+LOGNORM.INV|Grąžina atvirkštinį lognormaliajam skirstiniui.
+LOGNORMDIST|Grąžina kaupiamąjį lognormalųjį skirstinį.
+LOOKUP|Ieško reikšmės vektoriuje arba masyve.
+LOWER|Konvertuoja tekstą į mažąsias raides.
+MAKEARRAY|Sudaro masyvą, taikydama LAMBDA kiekvienai eilutei ir stulpeliui.
+MAP|Taiko LAMBDA kiekvienai masyvų reikšmei.
+MATCH|Grąžina reikšmės vietą diapazone.
+MAX|Grąžina didžiausią argumentų reikšmę.
+MAXA|Grąžina didžiausią reikšmę, tekstą laikydama 0, o TRUE – 1.
+MAXIFS|Grąžina didžiausią kriterijus tenkinančių langelių reikšmę.
+MDETERM|Grąžina matricos determinantą.
+MDURATION|Grąžina modifikuotą vertybinio popieriaus trukmę.
+MEDIAN|Grąžina argumentų medianą.
+MID|Grąžina ženklus iš teksto vidurio.
+MIDB|Grąžina ženklus iš teksto vidurio, skaičiuodama baitais.
+MIN|Grąžina mažiausią argumentų reikšmę.
+MINA|Grąžina mažiausią reikšmę, tekstą laikydama 0, o TRUE – 1.
+MINIFS|Grąžina mažiausią kriterijus tenkinančių langelių reikšmę.
+MINUTE|Grąžina laiko reikšmės minutę.
+MINVERSE|Grąžina atvirkštinę matricą.
+MIRR|Grąžina modifikuotą vidinę grąžos normą.
+MMULT|Grąžina dviejų matricų sandaugą.
+MOD|Grąžina dalybos liekaną.
+MODE|Grąžina dažniausią reikšmę.
+MODE.MULT|Grąžina visas dažniausias reikšmes kaip vertikalų masyvą.
+MODE.SNGL|Grąžina dažniausią reikšmę.
+MONTH|Grąžina datos mėnesį.
+MONTHS|Grąžina mėnesių skaičių tarp dviejų datų.
+MROUND|Suapvalina skaičių iki artimiausio kartotinio.
+MULTINOMIAL|Grąžina skaičių rinkinio multinominį koeficientą.
+MULTIPLE.OPERATIONS|Iš naujo apskaičiuoja formulę su kitomis jos įvesties langelių reikšmėmis.
+MULTIRANGE|Grąžina iš kelių diapazonų sudarytą nuorodą.
+MUNIT|Grąžina nurodyto dydžio vienetinę matricą.
+MVALUE|Grąžina tiesinės regresijos matricą.
+N|Konvertuoja reikšmę į skaičių.
+NA|Grąžina klaidos reikšmę #N/A.
+NEG|Grąžina priešingą skaičiui reikšmę.
+NEGBINOM.DIST|Grąžina neigiamą binominį skirstinį.
+NEGBINOMDIST|Grąžina neigiamą binominį skirstinį.
+NETWORKDAYS|Grąžina darbo dienų skaičių tarp dviejų datų.
+NETWORKDAYS.INTL|Grąžina darbo dienų skaičių tarp dviejų datų su pasirinktiniais savaitgaliais.
+NOMINAL|Grąžina nominaliąją metinę palūkanų normą.
+NORM.DIST|Grąžina normalųjį skirstinį.
+NORM.INV|Grąžina atvirkštinį normaliajam skirstiniui.
+NORM.S.DIST|Grąžina standartinį normalųjį skirstinį.
+NORM.S.INV|Grąžina atvirkštinį standartiniam normaliajam skirstiniui.
+NORMDIST|Grąžina normalųjį skirstinį.
+NORMINV|Grąžina atvirkštinį normaliajam skirstiniui.
+NORMSDIST|Grąžina kaupiamąjį standartinį normalųjį skirstinį.
+NORMSINV|Grąžina atvirkštinį standartiniam normaliajam skirstiniui.
+NOT|Pakeičia loginę reikšmę priešinga.
+NOW|Grąžina dabartinę datą ir laiką.
+NPER|Grąžina investicijos laikotarpių skaičių.
+NPV|Grąžina grynąją dabartinę pinigų srautų vertę esant nurodytai normai.
+NUMBERVALUE|Konvertuoja tekstą į skaičių pagal pasirinktus skyriklius.
+OCT2BIN|Konvertuoja aštuntainį skaičių į dvejetainį.
+OCT2DEC|Konvertuoja aštuntainį skaičių į dešimtainį.
+OCT2HEX|Konvertuoja aštuntainį skaičių į šešioliktainį.
+ODD|Suapvalina skaičių aukštyn iki artimiausio nelyginio sveikojo skaičiaus.
+ODDFPRICE|Grąžina vertybinio popieriaus su nestandartiniu pirmuoju laikotarpiu kainą.
+ODDFYIELD|Grąžina vertybinio popieriaus su nestandartiniu pirmuoju laikotarpiu pajamingumą.
+ODDLPRICE|Grąžina vertybinio popieriaus su nestandartiniu paskutiniu laikotarpiu kainą.
+ODDLYIELD|Grąžina vertybinio popieriaus su nestandartiniu paskutiniu laikotarpiu pajamingumą.
+OFFSET|Grąžina nuo pradinės nuorodos pasislinkusią nuorodą.
+OPT_BARRIER|Grąžina barjerinio opciono kainą.
+OPT_PROB_HIT|Grąžina tikimybę, kad turto kaina pasieks barjerą.
+OPT_PROB_INMONEY|Grąžina tikimybę, kad galutinė turto kaina bus tarp dviejų barjerų.
+OPT_TOUCH|Grąžina palietimo arba nepalietimo opciono kainą.
+OR|Grąžina TRUE, jei bent vienas argumentas teisingas.
+PDURATION|Grąžina laikotarpių skaičių, per kurį investicija pasiekia nurodytą vertę.
+PEARSON|Grąžina Pirsono koreliacijos koeficientą.
+PERCENTILE|Grąžina k-tąjį reikšmių procentilį.
+PERCENTILE.EXC|Grąžina k-tąjį procentilį, kai k yra tarp 0 ir 1 neimtinai.
+PERCENTILE.INC|Grąžina k-tąjį procentilį, kai k yra tarp 0 ir 1 imtinai.
+PERCENTRANK|Grąžina reikšmės procentinį rangą duomenų rinkinyje.
+PERCENTRANK.EXC|Grąžina procentinį reikšmės rangą, 0 ir 1 neimtinai.
+PERCENTRANK.INC|Grąžina procentinį reikšmės rangą, 0 ir 1 imtinai.
+PERMUT|Grąžina kėlinių be pasikartojimų skaičių.
+PERMUTATIONA|Grąžina kėlinių su pasikartojimais skaičių.
+PHI|Grąžina standartinio normaliojo skirstinio tankį.
+PI|Grąžina skaičiaus pi reikšmę.
+PMT|Grąžina periodinį paskolos mokėjimą.
+POISSON|Grąžina Puasono skirstinį.
+POISSON.DIST|Grąžina Puasono skirstinį.
+POWER|Pakelia skaičių laipsniu.
+PPMT|Grąžina laikotarpio pagrindinės sumos mokėjimą.
+PRICE|Grąžina vertybinio popieriaus, už kurį palūkanos mokamos periodiškai, kainą 100 nominaliosios vertės vienetų.
+PRICEDISC|Grąžina diskontuoto vertybinio popieriaus kainą 100 nominaliosios vertės vienetų.
+PRICEMAT|Grąžina vertybinio popieriaus, už kurį palūkanos mokamos išperkant, kainą 100 nominaliosios vertės vienetų.
+PROB|Grąžina tikimybę, kad reikšmės yra tarp dviejų ribų.
+PRODUCT|Sudaugina argumentus.
+PROPER|Kiekvieno žodžio pirmąją raidę pakeičia didžiąja.
+PV|Grąžina dabartinę investicijos vertę.
+QUARTILE|Grąžina duomenų rinkinio kvartilį.
+QUARTILE.EXC|Grąžina duomenų rinkinio kvartilį, procentiliai 0 ir 1 neimtinai.
+QUARTILE.INC|Grąžina duomenų rinkinio kvartilį, procentiliai 0 ir 1 imtinai.
+QUOTIENT|Grąžina sveikąją dalybos dalį.
+RADIANS|Konvertuoja laipsnius į radianus.
+RAND|Grąžina atsitiktinį skaičių nuo 0 iki 1.
+RAND.NV|Grąžina atsitiktinį skaičių, kuris perskaičiuojant nesikeičia.
+RANDARRAY|Grąžina atsitiktinių skaičių masyvą.
+RANDBETWEEN|Grąžina atsitiktinį sveikąjį skaičių tarp dviejų skaičių.
+RANDBETWEEN.NV|Grąžina atsitiktinį sveikąjį skaičių tarp dviejų skaičių, kuris perskaičiuojant nesikeičia.
+RANK|Grąžina skaičiaus rangą sąraše.
+RANK.AVG|Grąžina skaičiaus rangą, vienodoms reikšmėms skirdama rangų vidurkį.
+RANK.EQ|Grąžina skaičiaus rangą sąraše.
+RATE|Grąžina anuiteto vieno laikotarpio palūkanų normą.
+RAWSUBTRACT|Atima skaičius neapvalindama rezultato.
+RECEIVED|Grąžina sumą, gaunamą išperkant visiškai investuotą vertybinį popierių.
+REDUCE|Taikydama LAMBDA, sumažina masyvą iki vienos reikšmės.
+REGEX|Atpažįsta, išrenka arba pakeičia tekstą pagal reguliarųjį reiškinį.
+REGEXEXTRACT|Išrenka reguliarųjį reiškinį atitinkantį tekstą.
+REGEXREPLACE|Pakeičia reguliarųjį reiškinį atitinkantį tekstą.
+REGEXTEST|Patikrina, ar tekstas atitinka reguliarųjį reiškinį.
+REPLACE|Pakeičia teksto dalį kitu tekstu.
+REPLACEB|Pakeičia teksto dalį, skaičiuodama baitais.
+REPT|Pakartoja tekstą nurodytą skaičių kartų.
+RIGHT|Grąžina paskutinius teksto ženklus.
+RIGHTB|Grąžina paskutinius teksto ženklus, skaičiuodama baitais.
+ROMAN|Konvertuoja skaičių į romėniškąjį.
+ROT13|Užkoduoja tekstą, pastumdama raides per 13 vietų.
+ROUND|Suapvalina skaičių iki nurodyto skaitmenų skaičiaus.
+ROUNDDOWN|Suapvalina skaičių link nulio.
+ROUNDSIG|Suapvalina skaičių iki reikšminių skaitmenų.
+ROUNDUP|Suapvalina skaičių tolyn nuo nulio.
+ROW|Grąžina nuorodos eilutės numerį.
+ROWS|Grąžina nuorodos arba masyvo eilučių skaičių.
+RRI|Grąžina lygiavertę investicijos augimo palūkanų normą.
+RSQ|Grąžina Pirsono koreliacijos koeficiento kvadratą.
+SCAN|Grąžina tarpinius LAMBDA taikymo masyvui rezultatus.
+SEARCH|Grąžina teksto vietą kitame tekste, neskirdama didžiųjų ir mažųjų raidžių.
+SEARCHB|Grąžina teksto vietą kitame tekste, skaičiuodama baitais.
+SEC|Grąžina kampo sekantą (kampas radianais).
+SECH|Grąžina hiperbolinį skaičiaus sekantą.
+SECOND|Grąžina laiko reikšmės sekundes.
+SEQUENCE|Grąžina iš eilės einančių skaičių masyvą.
+SERIESSUM|Grąžina laipsninės eilutės sumą.
+SHEET|Grąžina nuorodos arba pavadinimo lapo numerį.
+SHEETS|Grąžina nuorodos lapų skaičių.
+SIGN|Grąžina skaičiaus ženklą.
+SIN|Grąžina kampo sinusą (kampas radianais).
+SINH|Grąžina hiperbolinį skaičiaus sinusą.
+SKEW|Grąžina skirstinio asimetriją.
+SKEWP|Grąžina skirstinio populiacijos asimetriją.
+SLN|Grąžina vieno laikotarpio nusidėvėjimą, apskaičiuotą tiesiniu metodu.
+SLOPE|Grąžina tiesinės regresijos linijos nuolydį.
+SMALL|Grąžina k-tąją mažiausią reikšmę.
+SORT|Surūšiuoja masyvo turinį.
+SORTBY|Surūšiuoja masyvą pagal kitų masyvų reikšmes.
+SQRT|Grąžina skaičiaus kvadratinę šaknį.
+SQRTPI|Grąžina skaičiaus, padauginto iš pi, kvadratinę šaknį.
+STANDARDIZE|Grąžina normalizuotą reikšmę.
+STDEV|Įvertina standartinį imties nuokrypį.
+STDEV.P|Grąžina standartinį populiacijos nuokrypį.
+STDEV.S|Įvertina standartinį imties nuokrypį.
+STDEVA|Įvertina standartinį nuokrypį, tekstą laikydama 0, o TRUE – 1.
+STDEVP|Grąžina standartinį populiacijos nuokrypį.
+STDEVPA|Grąžina standartinį populiacijos nuokrypį, tekstą laikydama 0, o TRUE – 1.
+STEYX|Grąžina standartinę prognozuojamos y reikšmės regresijos paklaidą.
+STYLE|Pritaiko formulės langeliui langelių stilių.
+SUBSTITUTE|Pakeičia teksto pasikartojimus nauju tekstu.
+SUBTOTAL|Grąžina tarpinę sumą, neįtraukdama kitų tarpinių sumų.
+SUM|Sudeda argumentus.
+SUMIF|Sudeda sąlygą tenkinančius langelius.
+SUMIFS|Sudeda kelias sąlygas tenkinančius langelius.
+SUMPRODUCT|Grąžina atitinkamų elementų sandaugų sumą.
+SUMSQ|Grąžina argumentų kvadratų sumą.
+SUMX2MY2|Grąžina dviejų masyvų kvadratų skirtumų sumą.
+SUMX2PY2|Grąžina dviejų masyvų kvadratų sumų sumą.
+SUMXMY2|Grąžina dviejų masyvų skirtumų kvadratų sumą.
+SWITCH|Palygina reikšmę su sąrašu ir grąžina atitinkantį rezultatą.
+SYD|Grąžina nusidėvėjimą, apskaičiuotą metų skaitmenų sumos metodu.
+T|Grąžina reikšmės tekstą arba tuščią tekstą.
+T.DIST|Grąžina Stjudento t skirstinį.
+T.DIST.2T|Grąžina abiejų uodegų Stjudento t skirstinį.
+T.DIST.RT|Grąžina dešiniosios uodegos Stjudento t skirstinį.
+T.INV|Grąžina atvirkštinį kairiosios uodegos Stjudento t skirstiniui.
+T.INV.2T|Grąžina atvirkštinį abiejų uodegų Stjudento t skirstiniui.
+T.TEST|Grąžina Stjudento t testo tikimybę.
+TAKE|Grąžina eilutes arba stulpelius iš masyvo pradžios arba pabaigos.
+TAN|Grąžina kampo tangentą (kampas radianais).
+TANH|Grąžina hiperbolinį skaičiaus tangentą.
+TBILLEQ|Grąžina obligacijai lygiavertį iždo vekselio pajamingumą.
+TBILLPRICE|Grąžina iždo vekselio kainą 100 nominaliosios vertės vienetų.
+TBILLYIELD|Grąžina iždo vekselio pajamingumą.
+TDIST|Grąžina Stjudento t skirstinį.
+TEXT|Formatuoja skaičių kaip tekstą pagal formato kodą.
+TEXTAFTER|Grąžina tekstą po skyriklio.
+TEXTBEFORE|Grąžina tekstą prieš skyriklį.
+TEXTJOIN|Sujungia tekstus, atskirdama juos skyrikliu.
+TEXTSPLIT|Pagal skyriklius išskaido tekstą į eilutes ir stulpelius.
+TIME|Grąžina laiką pagal valandas, minutes ir sekundes.
+TIMEVALUE|Konvertuoja tekstu užrašytą laiką į eilės numerį.
+TINV|Grąžina atvirkštinį abiejų uodegų Stjudento t skirstiniui.
+TOCOL|Grąžina masyvą kaip vieną stulpelį.
+TODAY|Grąžina šios dienos datą.
+TOROW|Grąžina masyvą kaip vieną eilutę.
+TRANSPOSE|Sukeičia masyvo eilutes ir stulpelius vietomis.
+TREND|Grąžina reikšmes pagal tiesinę tendenciją.
+TRIM|Pašalina iš teksto nereikalingus tarpus.
+TRIMMEAN|Grąžina vidurkį, atmetusi nurodytą kraštinių reikšmių dalį.
+TRUE|Grąžina loginę reikšmę TRUE.
+TRUNC|Nukerta skaičių iki sveikojo arba nurodyto dešimtainių skaitmenų skaičiaus.
+TTEST|Grąžina Stjudento t testo tikimybę.
+TYPE|Grąžina reikšmės duomenų tipą žymintį skaičių.
+UNICHAR|Grąžina Unicode ženklą pagal kodą.
+UNICODE|Grąžina pirmojo ženklo Unicode kodą.
+UNIQUE|Grąžina unikalias masyvo reikšmes.
+UPPER|Konvertuoja tekstą į didžiąsias raides.
+VALUE|Konvertuoja tekstą į skaičių.
+VAR|Įvertina imties dispersiją.
+VAR.P|Grąžina populiacijos dispersiją.
+VAR.S|Įvertina imties dispersiją.
+VARA|Įvertina dispersiją, tekstą laikydama 0, o TRUE – 1.
+VARP|Grąžina populiacijos dispersiją.
+VARPA|Grąžina populiacijos dispersiją, tekstą laikydama 0, o TRUE – 1.
+VDB|Grąžina bet kurio laikotarpio nusidėvėjimą, apskaičiuotą mažėjančio likučio metodu.
+VLOOKUP|Ieško reikšmės pirmame diapazono stulpelyje ir grąžina reikšmę iš tos pačios eilutės.
+VSTACK|Sudeda masyvus vieną po kitu.
+WEBSERVICE|Grąžina žiniatinklio tarnybos duomenis.
+WEEKDAY|Grąžina datos savaitės dieną.
+WEEKNUM|Grąžina datos savaitės numerį.
+WEEKNUM_OOO|Grąžina datos savaitės numerį pagal senesnę tvarką.
+WEEKS|Grąžina savaičių skaičių tarp dviejų datų.
+WEEKSINYEAR|Grąžina datos metų savaičių skaičių.
+WEIBULL|Grąžina Veibulo skirstinį.
+WEIBULL.DIST|Grąžina Veibulo skirstinį.
+WORKDAY|Grąžina datą, nutolusią per nurodytą darbo dienų skaičių.
+WORKDAY.INTL|Grąžina datą, nutolusią per nurodytą darbo dienų skaičių, su pasirinktiniais savaitgaliais.
+WRAPCOLS|Suskaido eilutę arba stulpelį į stulpelius.
+WRAPROWS|Suskaido eilutę arba stulpelį į eilutes.
+XIRR|Grąžina nereguliarių pinigų srautų vidinę grąžos normą.
+XLOOKUP|Ieško reikšmės diapazone ir grąžina atitinkantį kito diapazono elementą.
+XMATCH|Grąžina reikšmės vietą masyve.
+XNPV|Grąžina grynąją dabartinę nereguliarių pinigų srautų vertę.
+XOR|Grąžina TRUE, jei teisingų argumentų skaičius nelyginis.
+YEAR|Grąžina datos metus.
+YEARFRAC|Grąžina metų dalį tarp dviejų datų.
+YEARS|Grąžina metų skaičių tarp dviejų datų.
+YIELD|Grąžina vertybinio popieriaus, už kurį palūkanos mokamos periodiškai, pajamingumą.
+YIELDDISC|Grąžina diskontuoto vertybinio popieriaus metinį pajamingumą.
+YIELDMAT|Grąžina vertybinio popieriaus, už kurį palūkanos mokamos išperkant, metinį pajamingumą.
+Z.TEST|Grąžina vienos uodegos z testo tikimybę.
+ZTEST|Grąžina vienos uodegos z testo tikimybę.

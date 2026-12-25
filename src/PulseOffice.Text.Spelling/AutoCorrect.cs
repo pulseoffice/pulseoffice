@@ -1,4 +1,5 @@
 using System.Globalization;
+using PulseOffice.Foundation.Text;
 
 namespace PulseOffice.Text.Spelling;
 
@@ -102,6 +103,7 @@ public sealed class AutoCorrect : IAutoCorrect
 {
     private readonly IAutoCorrectTable _table;
     private readonly IReadOnlyList<AutoCorrectRule> _rules;
+    private readonly LanguageCultures _cultures = new LanguageCultures();
 
     public AutoCorrect(IAutoCorrectTable table, IWordTokenizer tokenizer)
     {
@@ -122,7 +124,7 @@ public sealed class AutoCorrect : IAutoCorrect
         ArgumentNullException.ThrowIfNull(options);
         if (string.IsNullOrEmpty(text)) return text;
 
-        var language = _table.Resolve(options.Language);
+        var language = new CorrectionLanguage(_table.Resolve(options.Language), _cultures.Of(options.Language));
 
         return _rules
             .Where(rule => rule.Enabled(options))
@@ -130,20 +132,22 @@ public sealed class AutoCorrect : IAutoCorrect
     }
 }
 
+internal sealed record CorrectionLanguage(string Lists, CultureInfo Culture);
+
 internal abstract class AutoCorrectRule
 {
     public abstract bool Enabled(AutoCorrectOptions options);
 
-    public abstract string Apply(string text, string language);
+    public abstract string Apply(string text, CorrectionLanguage language);
 }
 
 internal sealed class ReplacementRule(IAutoCorrectTable table, IWordTokenizer tokenizer) : AutoCorrectRule
 {
     public override bool Enabled(AutoCorrectOptions options) => options.Replacements;
 
-    public override string Apply(string text, string language)
+    public override string Apply(string text, CorrectionLanguage language)
     {
-        var entries = table.EntriesFor(language);
+        var entries = table.EntriesFor(language.Lists);
         var words = tokenizer.Words(text);
         if (words.Count == 0) return Symbols(text, entries);
 
@@ -153,7 +157,7 @@ internal sealed class ReplacementRule(IAutoCorrectTable table, IWordTokenizer to
         foreach (var word in words)
         {
             builder.Append(text, cursor, word.Start - cursor);
-            builder.Append(entries.TryGetValue(word.Text, out var replacement) ? Shaped(word.Text, replacement) : word.Text);
+            builder.Append(entries.TryGetValue(word.Text, out var replacement) ? Shaped(word.Text, replacement, language.Culture) : word.Text);
             cursor = word.End;
         }
 
@@ -174,9 +178,9 @@ internal sealed class ReplacementRule(IAutoCorrectTable table, IWordTokenizer to
             .OrderByDescending(entry => entry.Key.Length)
             .Select(entry => new SymbolReplacement(entry.Key, entry.Value))];
 
-    private string Shaped(string original, string replacement) =>
+    private string Shaped(string original, string replacement, CultureInfo culture) =>
         char.IsUpper(original[0]) && replacement.Length > 0 && char.IsLower(replacement[0])
-            ? char.ToUpper(replacement[0], CultureInfo.CurrentCulture) + replacement[1..]
+            ? char.ToUpper(replacement[0], culture) + replacement[1..]
             : replacement;
 }
 
@@ -280,9 +284,9 @@ internal sealed class TwoInitialsRule(IAutoCorrectTable table, IWordTokenizer to
 {
     public override bool Enabled(AutoCorrectOptions options) => options.FixTwoInitialCapitals;
 
-    public override string Apply(string text, string language)
+    public override string Apply(string text, CorrectionLanguage language)
     {
-        var allowed = table.TwoCapitalWordsFor(language);
+        var allowed = table.TwoCapitalWordsFor(language.Lists);
         var builder = new System.Text.StringBuilder(text);
 
         foreach (var word in tokenizer.Words(text))
@@ -294,7 +298,7 @@ internal sealed class TwoInitialsRule(IAutoCorrectTable table, IWordTokenizer to
             if (value.Skip(2).Any(char.IsUpper)) continue;
             if (allowed.Contains(value)) continue;
 
-            builder[word.Start + 1] = char.ToLower(value[1], CultureInfo.CurrentCulture);
+            builder[word.Start + 1] = char.ToLower(value[1], language.Culture);
         }
 
         return builder.ToString();
@@ -309,9 +313,9 @@ internal sealed class SentenceCapitalRule(IAutoCorrectTable table) : AutoCorrect
 
     public override bool Enabled(AutoCorrectOptions options) => options.CapitaliseFirstLetter;
 
-    public override string Apply(string text, string language)
+    public override string Apply(string text, CorrectionLanguage language)
     {
-        var abbreviations = table.AbbreviationsFor(language);
+        var abbreviations = table.AbbreviationsFor(language.Lists);
         var builder = new System.Text.StringBuilder(text);
         var start = true;
         var afterStop = false;
@@ -322,7 +326,7 @@ internal sealed class SentenceCapitalRule(IAutoCorrectTable table) : AutoCorrect
 
             if (start && char.IsLetter(character))
             {
-                builder[i] = char.ToUpper(character, CultureInfo.CurrentCulture);
+                builder[i] = char.ToUpper(character, language.Culture);
                 start = false;
                 continue;
             }
@@ -365,14 +369,14 @@ internal sealed class DashRule : AutoCorrectRule
 {
     public override bool Enabled(AutoCorrectOptions options) => options.Dashes;
 
-    public override string Apply(string text, string language) => text.Replace(" - ", " – ", StringComparison.Ordinal);
+    public override string Apply(string text, CorrectionLanguage language) => text.Replace(" - ", " – ", StringComparison.Ordinal);
 }
 
 internal sealed class SmartQuoteRule : AutoCorrectRule
 {
     public override bool Enabled(AutoCorrectOptions options) => options.SmartQuotes;
 
-    public override string Apply(string text, string language)
+    public override string Apply(string text, CorrectionLanguage language)
     {
         var builder = new System.Text.StringBuilder(text);
 
@@ -416,7 +420,7 @@ internal sealed class OrdinalRule : AutoCorrectRule
 
     public override bool Enabled(AutoCorrectOptions options) => options.OrdinalSuperscript;
 
-    public override string Apply(string text, string language)
+    public override string Apply(string text, CorrectionLanguage language)
     {
         var protectedAreas = _links.Of(text);
 
@@ -424,7 +428,7 @@ internal sealed class OrdinalRule : AutoCorrectRule
         {
             return Ordinal.Replace(text, match =>
                 protectedAreas.Any(area => match.Index < area.End && area.Start < match.Index + match.Length)
-                || !Fits(match.Groups[1].Value, match.Groups[2].Value, language)
+                || !Fits(match.Groups[1].Value, match.Groups[2].Value, language.Lists)
                     ? match.Value
                     : match.Groups[1].Value + _marks[match.Groups[2].Value]);
         }

@@ -6,17 +6,17 @@ public static class InterfaceGlyphs
 
     public static IconGeometry ChevronDown { get; } = new("M6 9l6 6 6-6");
 
-    public static IconGeometry ChevronLeft { get; } = new("M15 6l-6 6 6 6");
+    public static IconGeometry ChevronLeft { get; } = new("M15 6l-6 6 6 6") { Mirrors = true };
 
-    public static IconGeometry ChevronRight { get; } = new("M9 6l6 6-6 6");
+    public static IconGeometry ChevronRight { get; } = new("M9 6l6 6-6 6") { Mirrors = true };
 
-    public static IconGeometry ArrowLeft { get; } = new("M19 12H5 M11 6l-6 6 6 6");
+    public static IconGeometry ArrowLeft { get; } = new("M19 12H5 M11 6l-6 6 6 6") { Mirrors = true };
 
-    public static IconGeometry ArrowRight { get; } = new("M5 12h14 M13 6l6 6-6 6");
+    public static IconGeometry ArrowRight { get; } = new("M5 12h14 M13 6l6 6-6 6") { Mirrors = true };
 
-    public static IconGeometry First { get; } = new("M18 6l-6 6 6 6 M7 6v12");
+    public static IconGeometry First { get; } = new("M18 6l-6 6 6 6 M7 6v12") { Mirrors = true };
 
-    public static IconGeometry Last { get; } = new("M6 6l6 6-6 6 M17 6v12");
+    public static IconGeometry Last { get; } = new("M6 6l6 6-6 6 M17 6v12") { Mirrors = true };
 
     public static IconGeometry Play { get; } = new("M8 5v14l11-7z");
 
@@ -40,9 +40,9 @@ public static class InterfaceGlyphs
 
     public static IconGeometry AlignBottom { get; } = new("M4 20h16 M12 4v11 M8 11l4 4 4-4");
 
-    public static IconGeometry Undo { get; } = new("M8 5L4 9l4 4 M4 9h10a5 5 0 0 1 0 10h-4");
+    public static IconGeometry Undo { get; } = new("M8 5L4 9l4 4 M4 9h10a5 5 0 0 1 0 10h-4") { Mirrors = true };
 
-    public static IconGeometry Redo { get; } = new("M16 5l4 4-4 4 M20 9H10a5 5 0 0 0 0 10h4");
+    public static IconGeometry Redo { get; } = new("M16 5l4 4-4 4 M20 9H10a5 5 0 0 0 0 10h4") { Mirrors = true };
 
     public static IconGeometry Pen { get; } = new("M4 20l1-4L16 5l3 3L8 19z M14 7l3 3");
 

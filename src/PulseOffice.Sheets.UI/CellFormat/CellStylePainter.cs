@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -5,10 +6,11 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using PulseOffice.Sheets.Styling;
 using PulseOffice.UI.Controls.Galleries;
+using PulseOffice.UI.Controls.Theming;
 
 namespace PulseOffice.Sheets.UI.CellFormat;
 
-public sealed class CellStyleThumbnail(CellStyle style, string sample) : Control
+public sealed class CellStyleThumbnail(CellStyle style, string sample) : PictureSurface
 {
     private static readonly IBrush Paper = new ImmutableSolidColorBrush(Colors.White);
     private static readonly IPen Grid = new ImmutablePen(new ImmutableSolidColorBrush(Color.FromRgb(0xD1, 0xD5, 0xDB)), 1);
@@ -29,7 +31,7 @@ public sealed class CellStyleThumbnail(CellStyle style, string sample) : Control
 
         var ink = Color.TryParse(Style.Font.ColorHex, out var colour) ? colour : Colors.Black;
         var family = string.IsNullOrWhiteSpace(Style.Font.Family) ? FontFamily.Default : new FontFamily(Style.Font.Family);
-        var text = new FormattedText(Sample, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+        var text = new FormattedText(Sample, CultureInfo.CurrentCulture, ReadingDirection.Of(Sample),
             new Typeface(family, Style.Font.Italic ? FontStyle.Italic : FontStyle.Normal, Style.Font.Bold ? FontWeight.Bold : FontWeight.Normal),
             Math.Clamp(Style.Font.Size, 8, 16), new SolidColorBrush(ink));
         if (Decorations(Style.Font) is { Count: > 0 } decorations) text.SetTextDecorations(decorations);

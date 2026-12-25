@@ -1,4 +1,5 @@
 using PulseOffice.Localization;
+using PulseOffice.Localization.Languages;
 using Xunit;
 
 namespace PulseOffice.Shell.Tests;
@@ -43,7 +44,7 @@ public sealed class FileErrorTextsTests
             new FileNotFoundException("x"),
             new IOException("x", unchecked((int)0x80070070)),
         ];
-        foreach (var language in Enum.GetValues<UiLanguage>())
+        foreach (var language in new InterfaceLanguages().Offered.Select(offered => UiLanguage.Of(offered.Tag)))
         {
             var texts = new FileErrorTexts(new FileFailureClassifier(), new TextCatalog(language));
             foreach (var failure in failures)

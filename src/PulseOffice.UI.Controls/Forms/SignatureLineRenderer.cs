@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using Avalonia;
 using Avalonia.Media;
 using PulseOffice.Document.Forms;
@@ -68,7 +69,7 @@ public sealed class SignatureLineRenderer : ISignatureLineRenderer
         var formatted = new FormattedText(
             text,
             culture,
-            FlowDirection.LeftToRight,
+            ReadingDirection.Of(text),
             Typeface.Default,
             size,
             ink)

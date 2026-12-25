@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using PulseOffice.Document.Embedding;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls.Services;
 using PulseOffice.UI.Controls.Theming;
@@ -123,7 +124,7 @@ public sealed class ImageMapEditorView : UserControl, IDialogContent, IDialogFoo
     }
 
     private TextBlock Label(string key) =>
-        new TextBlock { Text = _texts[key].ToUpperInvariant(), LetterSpacing = 0.6 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall * 0.9).Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0))
+        new TextBlock { Text = HeadingCase.Capitals(_texts[key]), LetterSpacing = 0.6 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall * 0.9).Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private void Choose(ImageMapTool tool)
@@ -162,7 +163,7 @@ public sealed class ImageMapEditorView : UserControl, IDialogContent, IDialogFoo
 
 public enum ImageMapTool { Select, Rectangle, Circle, Polygon }
 
-internal sealed class ImageMapCanvas : Control
+internal sealed class ImageMapCanvas : PictureSurface
 {
     private readonly Bitmap? _image;
     private readonly List<ImageMapArea> _areas;

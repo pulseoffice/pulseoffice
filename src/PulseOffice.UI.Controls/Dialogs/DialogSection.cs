@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using PulseOffice.Foundation.Text;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
@@ -27,7 +28,7 @@ public sealed class DialogSection : UserControl
         {
             Caption = new TextBlock
             {
-                Text = Title.ToUpperInvariant(),
+                Text = HeadingCase.Capitals(Title),
                 FontWeight = Avalonia.Media.FontWeight.SemiBold,
                 LetterSpacing = 0.6,
             }

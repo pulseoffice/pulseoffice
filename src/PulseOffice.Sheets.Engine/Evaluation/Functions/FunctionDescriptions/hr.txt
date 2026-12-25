@@ -1,0 +1,538 @@
+ABS|Vraća apsolutnu vrijednost broja.
+ACCRINT|Vraća stečenu kamatu vrijednosnog papira s periodičnom isplatom kamata.
+ACCRINTM|Vraća stečenu kamatu vrijednosnog papira s isplatom kamata o dospijeću.
+ACOS|Vraća arkus kosinus broja, u radijanima.
+ACOSH|Vraća inverzni hiperbolni kosinus broja.
+ACOT|Vraća arkus kotangens broja, u radijanima.
+ACOTH|Vraća inverzni hiperbolni kotangens broja.
+ADDRESS|Vraća referencu ćelije kao tekst iz brojeva retka i stupca.
+AGGREGATE|Primjenjuje skupnu funkciju na raspon, po želji zanemarujući skrivene retke i pogreške.
+AMORDEGRC|Vraća amortizaciju imovine za svako razdoblje, uz koeficijent amortizacije.
+AMORLINC|Vraća linearnu amortizaciju imovine za svako razdoblje.
+AND|Vraća TRUE ako su svi argumenti istiniti.
+ARABIC|Pretvara rimski broj u arapski.
+AREAS|Vraća broj područja u referenci.
+ARRAYTOTEXT|Vraća vrijednosti polja kao tekst.
+ASC|Pretvara znakove pune širine u znakove polovične širine.
+ASIN|Vraća arkus sinus broja, u radijanima.
+ASINH|Vraća inverzni hiperbolni sinus broja.
+ATAN|Vraća arkus tangens broja, u radijanima.
+ATAN2|Vraća arkus tangens koordinata x i y, u radijanima.
+ATANH|Vraća inverzni hiperbolni tangens broja.
+AVEDEV|Vraća prosjek apsolutnih odstupanja od srednje vrijednosti.
+AVERAGE|Vraća aritmetičku sredinu argumenata.
+AVERAGEA|Vraća prosjek vrijednosti, pri čemu se tekst računa kao 0, a TRUE kao 1.
+AVERAGEIF|Vraća prosjek ćelija koje ispunjavaju uvjet.
+AVERAGEIFS|Vraća prosjek ćelija koje ispunjavaju više kriterija.
+B|Vraća vjerojatnost binomnog pokusa.
+BAHTTEXT|Pretvara broj u tajski tekst s valutom baht.
+BASE|Pretvara broj u tekst u drugoj bazi.
+BESSELI|Vraća modificiranu Besselovu funkciju In(x).
+BESSELJ|Vraća Besselovu funkciju Jn(x).
+BESSELK|Vraća modificiranu Besselovu funkciju Kn(x).
+BESSELY|Vraća Besselovu funkciju Yn(x).
+BETA.DIST|Vraća beta-distribuciju.
+BETA.INV|Vraća inverznu vrijednost kumulativne beta-distribucije.
+BETADIST|Vraća kumulativnu beta-distribuciju.
+BETAINV|Vraća inverznu vrijednost kumulativne beta-distribucije.
+BIN2DEC|Pretvara binarni broj u decimalni.
+BIN2HEX|Pretvara binarni broj u heksadecimalni.
+BIN2OCT|Pretvara binarni broj u oktalni.
+BINOM.DIST|Vraća vjerojatnost binomne distribucije.
+BINOM.INV|Vraća najmanju vrijednost za koju kumulativna binomna distribucija doseže kriterij.
+BINOMDIST|Vraća vjerojatnost binomne distribucije.
+BITAND|Vraća logičko I dvaju brojeva po bitovima.
+BITLSHIFT|Pomiče broj ulijevo za zadani broj bitova.
+BITOR|Vraća logičko ILI dvaju brojeva po bitovima.
+BITRSHIFT|Pomiče broj udesno za zadani broj bitova.
+BITXOR|Vraća isključivo ILI dvaju brojeva po bitovima.
+BYCOL|Primjenjuje LAMBDA na svaki stupac i vraća polje rezultata.
+BYROW|Primjenjuje LAMBDA na svaki redak i vraća polje rezultata.
+CEILING|Zaokružuje broj naviše na najbliži višekratnik značajnosti.
+CEILING.MATH|Zaokružuje broj naviše na najbliži cijeli broj ili višekratnik.
+CEILING.PRECISE|Zaokružuje broj naviše na najbliži višekratnik, bez obzira na predznak.
+CEILING.XCL|Zaokružuje broj od nule na najbliži višekratnik, kao u Excelu.
+CELL|Vraća podatke o oblikovanju, mjestu ili sadržaju ćelije.
+CHAR|Vraća znak za zadani kodni broj.
+CHIDIST|Vraća desnostranu vjerojatnost hi-kvadrat distribucije.
+CHIINV|Vraća inverznu vrijednost desnostrane vjerojatnosti hi-kvadrat distribucije.
+CHISQ.DIST|Vraća hi-kvadrat distribuciju.
+CHISQ.DIST.RT|Vraća desnostranu vjerojatnost hi-kvadrat distribucije.
+CHISQ.INV|Vraća inverznu vrijednost lijevostrane vjerojatnosti hi-kvadrat distribucije.
+CHISQ.INV.RT|Vraća inverznu vrijednost desnostrane vjerojatnosti hi-kvadrat distribucije.
+CHISQ.TEST|Vraća rezultat hi-kvadrat testa nezavisnosti.
+CHISQDIST|Vraća hi-kvadrat distribuciju.
+CHISQINV|Vraća inverznu vrijednost hi-kvadrat distribucije.
+CHITEST|Vraća rezultat hi-kvadrat testa nezavisnosti.
+CHOOSE|Vraća vrijednost s popisa prema njezinu indeksu.
+CHOOSECOLS|Vraća odabrane stupce polja.
+CHOOSEROWS|Vraća odabrane retke polja.
+CLEAN|Uklanja iz teksta znakove koji se ne mogu ispisati.
+CODE|Vraća kodni broj prvog znaka teksta.
+COLOR|Vraća brojčanu vrijednost boje iz crvene, zelene, plave i alfa-komponente.
+COLUMN|Vraća broj stupca reference.
+COLUMNS|Vraća broj stupaca u referenci ili polju.
+COMBIN|Vraća broj kombinacija bez ponavljanja.
+COMBINA|Vraća broj kombinacija s ponavljanjem.
+COMPLEX|Stvara kompleksni broj iz realnog i imaginarnog dijela.
+CONCAT|Spaja više tekstova u jedan.
+CONCATENATE|Spaja više tekstova u jedan.
+CONFIDENCE|Vraća interval pouzdanosti srednje vrijednosti populacije (normalna distribucija).
+CONFIDENCE.NORM|Vraća interval pouzdanosti srednje vrijednosti populacije (normalna distribucija).
+CONFIDENCE.T|Vraća interval pouzdanosti srednje vrijednosti populacije (Studentova t-distribucija).
+CONVERT|Pretvara vrijednost iz jedne mjerne jedinice u drugu.
+CONVERT_OOO|Preračunava vrijednost između europskih valuta prema tablici.
+CORREL|Vraća koeficijent korelacije dvaju skupova podataka.
+COS|Vraća kosinus kuta u radijanima.
+COSH|Vraća hiperbolni kosinus broja.
+COT|Vraća kotangens kuta u radijanima.
+COTH|Vraća hiperbolni kotangens broja.
+COUNT|Broji ćelije koje sadrže brojeve.
+COUNTA|Broji ćelije koje nisu prazne.
+COUNTBLANK|Broji prazne ćelije u rasponu.
+COUNTIF|Broji ćelije koje ispunjavaju uvjet.
+COUNTIFS|Broji ćelije koje ispunjavaju više uvjeta.
+COUPDAYBS|Vraća broj dana od početka kuponskog razdoblja do datuma poravnanja.
+COUPDAYS|Vraća broj dana u kuponskom razdoblju koje sadrži datum poravnanja.
+COUPDAYSNC|Vraća broj dana od datuma poravnanja do datuma sljedećeg kupona.
+COUPNCD|Vraća datum prvog kupona nakon datuma poravnanja.
+COUPNUM|Vraća broj kupona između datuma poravnanja i dospijeća.
+COUPPCD|Vraća datum zadnjeg kupona prije datuma poravnanja.
+COVAR|Vraća kovarijancu populacije.
+COVARIANCE.P|Vraća kovarijancu populacije.
+COVARIANCE.S|Vraća kovarijancu uzorka.
+CRITBINOM|Vraća najmanju vrijednost za koju kumulativna binomna distribucija doseže kriterij.
+CSC|Vraća kosekans kuta u radijanima.
+CSCH|Vraća hiperbolni kosekans broja.
+CUMIPMT|Vraća kumulativnu kamatu plaćenu između dvaju razdoblja.
+CUMPRINC|Vraća kumulativnu glavnicu otplaćenu između dvaju razdoblja.
+CURRENT|Vraća trenutačnu vrijednost formule koja se izračunava.
+DATE|Vraća datum za zadanu godinu, mjesec i dan.
+DATEDIF|Vraća razliku dvaju datuma u danima, mjesecima ili godinama.
+DATEVALUE|Pretvara datum zapisan kao tekst u redni broj.
+DAVERAGE|Vraća prosjek unosa baze podataka koji ispunjavaju kriterije.
+DAY|Vraća dan u mjesecu za zadani datum.
+DAYS|Vraća broj dana između dvaju datuma.
+DAYS360|Vraća broj dana između dvaju datuma na temelju godine od 360 dana.
+DAYSINMONTH|Vraća broj dana u mjesecu zadanog datuma.
+DAYSINYEAR|Vraća broj dana u godini zadanog datuma.
+DB|Vraća amortizaciju metodom fiksno opadajućeg salda.
+DCOUNT|Broji ćelije baze podataka s brojevima koje ispunjavaju kriterije.
+DCOUNTA|Broji neprazne ćelije baze podataka koje ispunjavaju kriterije.
+DDB|Vraća amortizaciju metodom dvostruko opadajućeg salda.
+DDE|Vraća rezultat veze dinamičke razmjene podataka.
+DEC2BIN|Pretvara decimalni broj u binarni.
+DEC2HEX|Pretvara decimalni broj u heksadecimalni.
+DEC2OCT|Pretvara decimalni broj u oktalni.
+DECIMAL|Pretvara tekst u zadanoj bazi u decimalni broj.
+DEGREES|Pretvara radijane u stupnjeve.
+DELTA|Provjerava jesu li dva broja jednaka.
+DEVSQ|Vraća zbroj kvadrata odstupanja od srednje vrijednosti.
+DGET|Vraća jedini unos baze podataka koji ispunjava kriterije.
+DISC|Vraća diskontnu stopu vrijednosnog papira.
+DMAX|Vraća najveći unos baze podataka koji ispunjava kriterije.
+DMIN|Vraća najmanji unos baze podataka koji ispunjava kriterije.
+DOLLAR|Pretvara broj u tekst u obliku valute.
+DOLLARDE|Pretvara cijenu izraženu razlomkom u decimalnu cijenu.
+DOLLARFR|Pretvara decimalnu cijenu u cijenu izraženu razlomkom.
+DPRODUCT|Množi unose baze podataka koji ispunjavaju kriterije.
+DROP|Uklanja retke ili stupce s početka ili kraja polja.
+DSTDEV|Procjenjuje standardno odstupanje unosa baze podataka koji ispunjavaju kriterije.
+DSTDEVP|Vraća standardno odstupanje populacije za unose baze podataka koji ispunjavaju kriterije.
+DSUM|Zbraja unose baze podataka koji ispunjavaju kriterije.
+DURATION|Vraća Macaulayjevo trajanje vrijednosnog papira.
+DVAR|Procjenjuje varijancu unosa baze podataka koji ispunjavaju kriterije.
+DVARP|Vraća varijancu populacije za unose baze podataka koji ispunjavaju kriterije.
+EASTERSUNDAY|Vraća datum uskrsne nedjelje u zadanoj godini.
+EDATE|Vraća datum udaljen zadani broj mjeseci prije ili poslije datuma.
+EFFECT|Vraća efektivnu godišnju kamatnu stopu.
+ENCODEURL|Kodira tekst za korištenje u URL-u.
+EOMONTH|Vraća zadnji dan mjeseca udaljenog zadani broj mjeseci.
+ERF|Vraća funkciju pogreške.
+ERF.PRECISE|Vraća funkciju pogreške.
+ERFC|Vraća komplementarnu funkciju pogreške.
+ERFC.PRECISE|Vraća komplementarnu funkciju pogreške.
+ERROR.TYPE|Vraća broj koji odgovara vrsti pogreške.
+ERRORTYPE|Vraća broj koji odgovara vrsti pogreške.
+EUROCONVERT|Preračunava iznos između valuta članica europodručja.
+EVEN|Zaokružuje broj naviše na najbliži parni cijeli broj.
+EXACT|Provjerava jesu li dva teksta potpuno jednaka.
+EXP|Vraća broj e podignut na potenciju.
+EXPAND|Proširuje polje na zadani broj redaka i stupaca.
+EXPON.DIST|Vraća eksponencijalnu distribuciju.
+EXPONDIST|Vraća eksponencijalnu distribuciju.
+F.DIST|Vraća F-distribuciju vjerojatnosti.
+F.DIST.RT|Vraća desnostranu F-distribuciju vjerojatnosti.
+F.INV|Vraća inverznu vrijednost F-distribucije vjerojatnosti.
+F.INV.RT|Vraća inverznu vrijednost desnostrane F-distribucije.
+F.TEST|Vraća rezultat F-testa.
+FACT|Vraća faktorijel broja.
+FACTDOUBLE|Vraća dvostruki faktorijel broja.
+FALSE|Vraća logičku vrijednost FALSE.
+FDIST|Vraća desnostranu F-distribuciju vjerojatnosti.
+FILTER|Vraća retke polja koji ispunjavaju uvjet.
+FILTERXML|Vraća vrijednosti iz XML teksta odabrane XPath izrazom.
+FIND|Vraća položaj teksta u drugom tekstu, uz razlikovanje velikih i malih slova.
+FINDB|Vraća položaj teksta u drugom tekstu, brojeći u bajtovima.
+FINV|Vraća inverznu vrijednost desnostrane F-distribucije.
+FISHER|Vraća Fisherovu transformaciju.
+FISHERINV|Vraća inverznu vrijednost Fisherove transformacije.
+FIXED|Oblikuje broj kao tekst sa stalnim brojem decimala.
+FLOOR|Zaokružuje broj naniže na najbliži višekratnik značajnosti.
+FLOOR.MATH|Zaokružuje broj naniže na najbliži cijeli broj ili višekratnik.
+FLOOR.PRECISE|Zaokružuje broj naniže na najbliži višekratnik, bez obzira na predznak.
+FLOOR.XCL|Zaokružuje broj prema nuli na najbliži višekratnik, kao u Excelu.
+FORECAST|Predviđa vrijednost linearnom regresijom.
+FORECAST.ETS.ADD|Predviđa vrijednost aditivnim eksponencijalnim izglađivanjem.
+FORECAST.ETS.MULT|Predviđa vrijednost multiplikativnim eksponencijalnim izglađivanjem.
+FORECAST.ETS.PI.ADD|Vraća interval predviđanja za aditivno eksponencijalno izglađivanje.
+FORECAST.ETS.PI.MULT|Vraća interval predviđanja za multiplikativno eksponencijalno izglađivanje.
+FORECAST.ETS.SEASONALITY|Vraća duljinu sezonskog uzorka pronađenog u vremenskom nizu.
+FORECAST.ETS.STAT.ADD|Vraća statistički pokazatelj predviđanja aditivnim eksponencijalnim izglađivanjem.
+FORECAST.ETS.STAT.MULT|Vraća statistički pokazatelj predviđanja multiplikativnim eksponencijalnim izglađivanjem.
+FORECAST.LINEAR|Predviđa vrijednost linearnom regresijom.
+FORMULA|Vraća formulu ćelije kao tekst.
+FOURIER|Vraća diskretnu Fourierovu transformaciju polja.
+FREQUENCY|Vraća koliko vrijednosti pripada svakom intervalu.
+FTEST|Vraća rezultat F-testa.
+FV|Vraća buduću vrijednost ulaganja.
+FVSCHEDULE|Vraća buduću vrijednost glavnice nakon niza kamatnih stopa.
+GAMMA|Vraća vrijednost gama-funkcije.
+GAMMA.DIST|Vraća gama-distribuciju.
+GAMMA.INV|Vraća inverznu vrijednost kumulativne gama-distribucije.
+GAMMADIST|Vraća gama-distribuciju.
+GAMMAINV|Vraća inverznu vrijednost kumulativne gama-distribucije.
+GAMMALN|Vraća prirodni logaritam gama-funkcije.
+GAMMALN.PRECISE|Vraća prirodni logaritam gama-funkcije.
+GAUSS|Vraća vrijednost standardne normalne kumulativne distribucije umanjenu za 0,5.
+GCD|Vraća najveći zajednički djelitelj.
+GEOMEAN|Vraća geometrijsku sredinu.
+GESTEP|Provjerava je li broj veći od praga ili mu je jednak.
+GETPIVOTDATA|Vraća podatke pohranjene u zaokretnoj tablici.
+GOALSEEK|Vraća ulaznu vrijednost uz koju formula doseže cilj.
+GROWTH|Vraća vrijednosti duž eksponencijalnog trenda.
+HARMEAN|Vraća harmonijsku sredinu.
+HEX2BIN|Pretvara heksadecimalni broj u binarni.
+HEX2DEC|Pretvara heksadecimalni broj u decimalni.
+HEX2OCT|Pretvara heksadecimalni broj u oktalni.
+HLOOKUP|Traži vrijednost u prvom retku i vraća vrijednost iz drugog retka.
+HOUR|Vraća sat iz vremenske vrijednosti.
+HSTACK|Slaže polja jedno pokraj drugog.
+HYPERLINK|Stvara vezu koja otvara dokument ili adresu.
+HYPGEOM.DIST|Vraća hipergeometrijsku distribuciju.
+HYPGEOMDIST|Vraća hipergeometrijsku distribuciju.
+IF|Vraća jednu vrijednost ako je uvjet istinit, a drugu ako nije.
+IFERROR|Vraća vrijednost ili zamjenu ako je vrijednost pogreška.
+IFNA|Vraća odabranu vrijednost ako je izraz #N/A.
+IFS|Vraća vrijednost prvog istinitog uvjeta.
+IMABS|Vraća apsolutnu vrijednost kompleksnog broja.
+IMAGINARY|Vraća imaginarni dio kompleksnog broja.
+IMARGUMENT|Vraća argument kompleksnog broja, u radijanima.
+IMCONJUGATE|Vraća konjugirano kompleksni broj.
+IMCOS|Vraća kosinus kompleksnog broja.
+IMCOSH|Vraća hiperbolni kosinus kompleksnog broja.
+IMCOT|Vraća kotangens kompleksnog broja.
+IMCSC|Vraća kosekans kompleksnog broja.
+IMCSCH|Vraća hiperbolni kosekans kompleksnog broja.
+IMDIV|Vraća kvocijent dvaju kompleksnih brojeva.
+IMEXP|Vraća eksponencijalnu vrijednost kompleksnog broja.
+IMLN|Vraća prirodni logaritam kompleksnog broja.
+IMLOG10|Vraća logaritam kompleksnog broja po bazi 10.
+IMLOG2|Vraća logaritam kompleksnog broja po bazi 2.
+IMPOWER|Podiže kompleksni broj na potenciju.
+IMPRODUCT|Vraća umnožak kompleksnih brojeva.
+IMREAL|Vraća realni dio kompleksnog broja.
+IMSEC|Vraća sekans kompleksnog broja.
+IMSECH|Vraća hiperbolni sekans kompleksnog broja.
+IMSIN|Vraća sinus kompleksnog broja.
+IMSINH|Vraća hiperbolni sinus kompleksnog broja.
+IMSQRT|Vraća kvadratni korijen kompleksnog broja.
+IMSUB|Vraća razliku dvaju kompleksnih brojeva.
+IMSUM|Vraća zbroj kompleksnih brojeva.
+IMTAN|Vraća tangens kompleksnog broja.
+INDEX|Vraća vrijednost u zadanom retku i stupcu raspona.
+INDIRECT|Vraća referencu zadanu tekstom.
+INFO|Vraća podatke o radnom okruženju.
+INT|Zaokružuje broj naniže na najbliži cijeli broj.
+INTERCEPT|Vraća odsječak pravca linearne regresije.
+INTRATE|Vraća kamatnu stopu potpuno uloženog vrijednosnog papira.
+IPMT|Vraća iznos kamate za zadano razdoblje.
+IRR|Vraća internu stopu povrata novčanih tokova.
+ISBLANK|Provjerava je li ćelija prazna.
+ISERR|Provjerava je li vrijednost pogreška različita od #N/A.
+ISERROR|Provjerava je li vrijednost bilo koja pogreška.
+ISEVEN|Provjerava je li broj paran.
+ISFORMULA|Provjerava sadrži li ćelija formulu.
+ISLEAPYEAR|Provjerava je li godina zadanog datuma prijestupna.
+ISLOGICAL|Provjerava je li vrijednost logička vrijednost.
+ISNA|Provjerava je li vrijednost #N/A.
+ISNONTEXT|Provjerava je li vrijednost nešto drugo osim teksta.
+ISNUMBER|Provjerava je li vrijednost broj.
+ISO.CEILING|Zaokružuje broj naviše na najbliži višekratnik, bez obzira na predznak.
+ISODD|Provjerava je li broj neparan.
+ISOMITTED|Provjerava je li argument funkcije LAMBDA izostavljen.
+ISOWEEKNUM|Vraća ISO broj tjedna za zadani datum.
+ISPMT|Vraća kamatu plaćenu u razdoblju uz ravnomjernu otplatu glavnice.
+ISREF|Provjerava je li vrijednost referenca.
+ISTEXT|Provjerava je li vrijednost tekst.
+JIS|Pretvara znakove polovične širine u znakove pune širine.
+KURT|Vraća koeficijent zaobljenosti skupa podataka.
+LAMBDA|Stvara funkciju za višekratnu upotrebu iz parametara i formule.
+LARGE|Vraća k-tu najveću vrijednost.
+LCM|Vraća najmanji zajednički višekratnik.
+LEFT|Vraća prve znakove teksta.
+LEFTB|Vraća prve znakove teksta, brojeći u bajtovima.
+LEN|Vraća broj znakova u tekstu.
+LENB|Vraća duljinu teksta u bajtovima.
+LET|Imenuje međurezultate za korištenje u formuli.
+LINEST|Vraća statističke podatke linearnog trenda.
+LN|Vraća prirodni logaritam broja.
+LOG|Vraća logaritam broja po zadanoj bazi.
+LOG10|Vraća logaritam broja po bazi 10.
+LOGEST|Vraća statističke podatke eksponencijalnog trenda.
+LOGINV|Vraća inverznu vrijednost logaritamsko-normalne distribucije.
+LOGNORM.DIST|Vraća logaritamsko-normalnu distribuciju.
+LOGNORM.INV|Vraća inverznu vrijednost logaritamsko-normalne distribucije.
+LOGNORMDIST|Vraća kumulativnu logaritamsko-normalnu distribuciju.
+LOOKUP|Traži vrijednost u vektoru ili polju.
+LOWER|Pretvara tekst u mala slova.
+MAKEARRAY|Izrađuje polje primjenom funkcije LAMBDA na svaki redak i stupac.
+MAP|Primjenjuje LAMBDA na svaku vrijednost polja.
+MATCH|Vraća položaj vrijednosti u rasponu.
+MAX|Vraća najveću vrijednost među argumentima.
+MAXA|Vraća najveću vrijednost, pri čemu se tekst računa kao 0, a TRUE kao 1.
+MAXIFS|Vraća najveću vrijednost među ćelijama koje ispunjavaju kriterije.
+MDETERM|Vraća determinantu matrice.
+MDURATION|Vraća modificirano trajanje vrijednosnog papira.
+MEDIAN|Vraća medijan argumenata.
+MID|Vraća znakove iz sredine teksta.
+MIDB|Vraća znakove iz sredine teksta, brojeći u bajtovima.
+MIN|Vraća najmanju vrijednost među argumentima.
+MINA|Vraća najmanju vrijednost, pri čemu se tekst računa kao 0, a TRUE kao 1.
+MINIFS|Vraća najmanju vrijednost među ćelijama koje ispunjavaju kriterije.
+MINUTE|Vraća minute iz vremenske vrijednosti.
+MINVERSE|Vraća inverznu matricu.
+MIRR|Vraća modificiranu internu stopu povrata.
+MMULT|Vraća umnožak dviju matrica.
+MOD|Vraća ostatak dijeljenja.
+MODE|Vraća najčešću vrijednost.
+MODE.MULT|Vraća sve najčešće vrijednosti kao okomito polje.
+MODE.SNGL|Vraća najčešću vrijednost.
+MONTH|Vraća mjesec iz datuma.
+MONTHS|Vraća broj mjeseci između dvaju datuma.
+MROUND|Zaokružuje broj na najbliži višekratnik.
+MULTINOMIAL|Vraća multinomni koeficijent skupa brojeva.
+MULTIPLE.OPERATIONS|Ponovno izračunava formulu s drugim vrijednostima u njezinim ulaznim ćelijama.
+MULTIRANGE|Vraća referencu sastavljenu od više raspona.
+MUNIT|Vraća jediničnu matricu zadane veličine.
+MVALUE|Vraća matricu linearne regresije.
+N|Pretvara vrijednost u broj.
+NA|Vraća vrijednost pogreške #N/A.
+NEG|Vraća broj suprotnog predznaka.
+NEGBINOM.DIST|Vraća negativnu binomnu distribuciju.
+NEGBINOMDIST|Vraća negativnu binomnu distribuciju.
+NETWORKDAYS|Vraća broj radnih dana između dvaju datuma.
+NETWORKDAYS.INTL|Vraća broj radnih dana između dvaju datuma uz prilagođene vikende.
+NOMINAL|Vraća nominalnu godišnju kamatnu stopu.
+NORM.DIST|Vraća normalnu distribuciju.
+NORM.INV|Vraća inverznu vrijednost normalne distribucije.
+NORM.S.DIST|Vraća standardnu normalnu distribuciju.
+NORM.S.INV|Vraća inverznu vrijednost standardne normalne distribucije.
+NORMDIST|Vraća normalnu distribuciju.
+NORMINV|Vraća inverznu vrijednost normalne distribucije.
+NORMSDIST|Vraća kumulativnu standardnu normalnu distribuciju.
+NORMSINV|Vraća inverznu vrijednost standardne normalne distribucije.
+NOT|Obrće logičku vrijednost.
+NOW|Vraća trenutačni datum i vrijeme.
+NPER|Vraća broj razdoblja ulaganja.
+NPV|Vraća neto sadašnju vrijednost novčanih tokova uz zadanu stopu.
+NUMBERVALUE|Pretvara tekst u broj uz odabrane razdjelnike.
+OCT2BIN|Pretvara oktalni broj u binarni.
+OCT2DEC|Pretvara oktalni broj u decimalni.
+OCT2HEX|Pretvara oktalni broj u heksadecimalni.
+ODD|Zaokružuje broj naviše na najbliži neparni cijeli broj.
+ODDFPRICE|Vraća cijenu vrijednosnog papira s nepravilnim prvim razdobljem.
+ODDFYIELD|Vraća prinos vrijednosnog papira s nepravilnim prvim razdobljem.
+ODDLPRICE|Vraća cijenu vrijednosnog papira s nepravilnim zadnjim razdobljem.
+ODDLYIELD|Vraća prinos vrijednosnog papira s nepravilnim zadnjim razdobljem.
+OFFSET|Vraća referencu pomaknutu od početne reference.
+OPT_BARRIER|Vraća cijenu opcije s barijerom.
+OPT_PROB_HIT|Vraća vjerojatnost da imovina dosegne barijeru.
+OPT_PROB_INMONEY|Vraća vjerojatnost da imovina završi između dviju barijera.
+OPT_TOUCH|Vraća cijenu opcije s dodirom ili bez dodira barijere.
+OR|Vraća TRUE ako je bilo koji argument istinit.
+PDURATION|Vraća broj razdoblja potrebnih da ulaganje dosegne zadanu vrijednost.
+PEARSON|Vraća Pearsonov koeficijent korelacije.
+PERCENTILE|Vraća k-ti percentil vrijednosti.
+PERCENTILE.EXC|Vraća k-ti percentil, za k između 0 i 1 bez graničnih vrijednosti.
+PERCENTILE.INC|Vraća k-ti percentil, za k između 0 i 1 uključujući granične vrijednosti.
+PERCENTRANK|Vraća postotni rang vrijednosti u skupu podataka.
+PERCENTRANK.EXC|Vraća postotni rang vrijednosti, bez 0 i 1.
+PERCENTRANK.INC|Vraća postotni rang vrijednosti, uključujući 0 i 1.
+PERMUT|Vraća broj permutacija bez ponavljanja.
+PERMUTATIONA|Vraća broj permutacija s ponavljanjem.
+PHI|Vraća gustoću standardne normalne distribucije.
+PI|Vraća vrijednost broja pi.
+PMT|Vraća periodičnu ratu zajma.
+POISSON|Vraća Poissonovu distribuciju.
+POISSON.DIST|Vraća Poissonovu distribuciju.
+POWER|Podiže broj na potenciju.
+PPMT|Vraća otplatu glavnice za zadano razdoblje.
+PRICE|Vraća cijenu na 100 nominalne vrijednosti vrijednosnog papira s periodičnom isplatom kamata.
+PRICEDISC|Vraća cijenu na 100 nominalne vrijednosti diskontiranog vrijednosnog papira.
+PRICEMAT|Vraća cijenu na 100 nominalne vrijednosti vrijednosnog papira s isplatom kamata o dospijeću.
+PROB|Vraća vjerojatnost da su vrijednosti između dviju granica.
+PRODUCT|Množi argumente.
+PROPER|Prvo slovo svake riječi pretvara u veliko.
+PV|Vraća sadašnju vrijednost ulaganja.
+QUARTILE|Vraća kvartil skupa podataka.
+QUARTILE.EXC|Vraća kvartil skupa podataka, bez percentila 0 i 1.
+QUARTILE.INC|Vraća kvartil skupa podataka, uključujući percentile 0 i 1.
+QUOTIENT|Vraća cjelobrojni dio dijeljenja.
+RADIANS|Pretvara stupnjeve u radijane.
+RAND|Vraća nasumični broj između 0 i 1.
+RAND.NV|Vraća nasumični broj koji se pri ponovnom izračunu ne mijenja.
+RANDARRAY|Vraća polje nasumičnih brojeva.
+RANDBETWEEN|Vraća nasumični cijeli broj između dvaju brojeva.
+RANDBETWEEN.NV|Vraća nasumični cijeli broj između dvaju brojeva koji se pri ponovnom izračunu ne mijenja.
+RANK|Vraća rang broja na popisu.
+RANK.AVG|Vraća rang broja, uz prosjek za jednake vrijednosti.
+RANK.EQ|Vraća rang broja na popisu.
+RATE|Vraća kamatnu stopu po razdoblju anuiteta.
+RAWSUBTRACT|Oduzima brojeve bez zaokruživanja rezultata.
+RECEIVED|Vraća iznos primljen o dospijeću za potpuno uloženi vrijednosni papir.
+REDUCE|Svodi polje na jednu vrijednost primjenom funkcije LAMBDA.
+REGEX|Pronalazi, izdvaja ili zamjenjuje tekst regularnim izrazom.
+REGEXEXTRACT|Izdvaja tekst koji odgovara regularnom izrazu.
+REGEXREPLACE|Zamjenjuje tekst koji odgovara regularnom izrazu.
+REGEXTEST|Provjerava odgovara li tekst regularnom izrazu.
+REPLACE|Zamjenjuje dio teksta drugim tekstom.
+REPLACEB|Zamjenjuje dio teksta, brojeći u bajtovima.
+REPT|Ponavlja tekst zadani broj puta.
+RIGHT|Vraća zadnje znakove teksta.
+RIGHTB|Vraća zadnje znakove teksta, brojeći u bajtovima.
+ROMAN|Pretvara broj u rimski broj.
+ROT13|Kodira tekst pomicanjem slova za 13 mjesta.
+ROUND|Zaokružuje broj na zadani broj znamenki.
+ROUNDDOWN|Zaokružuje broj prema nuli.
+ROUNDSIG|Zaokružuje broj na zadani broj značajnih znamenki.
+ROUNDUP|Zaokružuje broj od nule.
+ROW|Vraća broj retka reference.
+ROWS|Vraća broj redaka u referenci ili polju.
+RRI|Vraća ekvivalentnu kamatnu stopu za rast ulaganja.
+RSQ|Vraća kvadrat Pearsonova koeficijenta korelacije.
+SCAN|Vraća međurezultate primjene funkcije LAMBDA na polje.
+SEARCH|Vraća položaj teksta u drugom tekstu, bez razlikovanja velikih i malih slova.
+SEARCHB|Vraća položaj teksta u drugom tekstu, brojeći u bajtovima.
+SEC|Vraća sekans kuta u radijanima.
+SECH|Vraća hiperbolni sekans broja.
+SECOND|Vraća sekunde iz vremenske vrijednosti.
+SEQUENCE|Vraća polje uzastopnih brojeva.
+SERIESSUM|Vraća zbroj potencijskog reda.
+SHEET|Vraća broj lista reference ili naziva.
+SHEETS|Vraća broj listova u referenci.
+SIGN|Vraća predznak broja.
+SIN|Vraća sinus kuta u radijanima.
+SINH|Vraća hiperbolni sinus broja.
+SKEW|Vraća asimetriju distribucije.
+SKEWP|Vraća asimetriju distribucije populacije.
+SLN|Vraća linearnu amortizaciju za jedno razdoblje.
+SLOPE|Vraća nagib pravca linearne regresije.
+SMALL|Vraća k-tu najmanju vrijednost.
+SORT|Sortira sadržaj polja.
+SORTBY|Sortira polje prema vrijednostima drugih polja.
+SQRT|Vraća kvadratni korijen broja.
+SQRTPI|Vraća kvadratni korijen umnoška broja i broja pi.
+STANDARDIZE|Vraća normaliziranu vrijednost.
+STDEV|Procjenjuje standardno odstupanje uzorka.
+STDEV.P|Vraća standardno odstupanje populacije.
+STDEV.S|Procjenjuje standardno odstupanje uzorka.
+STDEVA|Procjenjuje standardno odstupanje, pri čemu se tekst računa kao 0, a TRUE kao 1.
+STDEVP|Vraća standardno odstupanje populacije.
+STDEVPA|Vraća standardno odstupanje populacije, pri čemu se tekst računa kao 0, a TRUE kao 1.
+STEYX|Vraća standardnu pogrešku predviđene vrijednosti y u regresiji.
+STYLE|Primjenjuje stil ćelije na ćeliju s formulom.
+SUBSTITUTE|Zamjenjuje pojavljivanja teksta novim tekstom.
+SUBTOTAL|Vraća podzbroj koji zanemaruje druge podzbrojeve.
+SUM|Zbraja argumente.
+SUMIF|Zbraja ćelije koje ispunjavaju uvjet.
+SUMIFS|Zbraja ćelije koje ispunjavaju više uvjeta.
+SUMPRODUCT|Vraća zbroj umnožaka odgovarajućih elemenata.
+SUMSQ|Vraća zbroj kvadrata argumenata.
+SUMX2MY2|Vraća zbroj razlika kvadrata dvaju polja.
+SUMX2PY2|Vraća zbroj zbrojeva kvadrata dvaju polja.
+SUMXMY2|Vraća zbroj kvadrata razlika dvaju polja.
+SWITCH|Uspoređuje vrijednost s popisom i vraća odgovarajući rezultat.
+SYD|Vraća amortizaciju metodom zbroja znamenki godina.
+T|Vraća tekst vrijednosti ili prazan tekst.
+T.DIST|Vraća Studentovu t-distribuciju.
+T.DIST.2T|Vraća dvostranu Studentovu t-distribuciju.
+T.DIST.RT|Vraća desnostranu Studentovu t-distribuciju.
+T.INV|Vraća lijevostranu inverznu vrijednost Studentove t-distribucije.
+T.INV.2T|Vraća dvostranu inverznu vrijednost Studentove t-distribucije.
+T.TEST|Vraća vjerojatnost Studentova t-testa.
+TAKE|Vraća retke ili stupce s početka ili kraja polja.
+TAN|Vraća tangens kuta u radijanima.
+TANH|Vraća hiperbolni tangens broja.
+TBILLEQ|Vraća prinos trezorskog zapisa ekvivalentan obveznici.
+TBILLPRICE|Vraća cijenu na 100 nominalne vrijednosti trezorskog zapisa.
+TBILLYIELD|Vraća prinos trezorskog zapisa.
+TDIST|Vraća Studentovu t-distribuciju.
+TEXT|Oblikuje broj kao tekst prema kodu oblika.
+TEXTAFTER|Vraća tekst iza razdjelnika.
+TEXTBEFORE|Vraća tekst ispred razdjelnika.
+TEXTJOIN|Spaja tekstove razdjelnikom.
+TEXTSPLIT|Dijeli tekst na retke i stupce prema razdjelnicima.
+TIME|Vraća vrijeme iz sati, minuta i sekundi.
+TIMEVALUE|Pretvara vrijeme zapisano kao tekst u redni broj.
+TINV|Vraća dvostranu inverznu vrijednost Studentove t-distribucije.
+TOCOL|Vraća polje kao jedan stupac.
+TODAY|Vraća trenutačni datum.
+TOROW|Vraća polje kao jedan redak.
+TRANSPOSE|Zamjenjuje retke i stupce polja.
+TREND|Vraća vrijednosti duž linearnog trenda.
+TRIM|Uklanja suvišne razmake iz teksta.
+TRIMMEAN|Vraća srednju vrijednost bez zadanog udjela krajnjih vrijednosti.
+TRUE|Vraća logičku vrijednost TRUE.
+TRUNC|Skraćuje broj na cijeli broj ili zadani broj decimala.
+TTEST|Vraća vjerojatnost Studentova t-testa.
+TYPE|Vraća broj koji odgovara vrsti podataka vrijednosti.
+UNICHAR|Vraća Unicode znak za zadanu kodnu točku.
+UNICODE|Vraća kodnu točku prvog znaka.
+UNIQUE|Vraća jedinstvene vrijednosti polja.
+UPPER|Pretvara tekst u velika slova.
+VALUE|Pretvara tekst u broj.
+VAR|Procjenjuje varijancu uzorka.
+VAR.P|Vraća varijancu populacije.
+VAR.S|Procjenjuje varijancu uzorka.
+VARA|Procjenjuje varijancu, pri čemu se tekst računa kao 0, a TRUE kao 1.
+VARP|Vraća varijancu populacije.
+VARPA|Vraća varijancu populacije, pri čemu se tekst računa kao 0, a TRUE kao 1.
+VDB|Vraća amortizaciju za bilo koje razdoblje metodom opadajućeg salda.
+VLOOKUP|Traži vrijednost u prvom stupcu raspona i vraća vrijednost iz istog retka.
+VSTACK|Slaže polja jedno ispod drugog.
+WEBSERVICE|Vraća podatke s web-servisa.
+WEEKDAY|Vraća dan u tjednu za zadani datum.
+WEEKNUM|Vraća broj tjedna za zadani datum.
+WEEKNUM_OOO|Vraća broj tjedna za zadani datum, prema starijem pravilu.
+WEEKS|Vraća broj tjedana između dvaju datuma.
+WEEKSINYEAR|Vraća broj tjedana u godini zadanog datuma.
+WEIBULL|Vraća Weibullovu distribuciju.
+WEIBULL.DIST|Vraća Weibullovu distribuciju.
+WORKDAY|Vraća datum udaljen zadani broj radnih dana.
+WORKDAY.INTL|Vraća datum udaljen zadani broj radnih dana, uz prilagođene vikende.
+WRAPCOLS|Prelama redak ili stupac u više stupaca.
+WRAPROWS|Prelama redak ili stupac u više redaka.
+XIRR|Vraća internu stopu povrata nepravilnih novčanih tokova.
+XLOOKUP|Traži vrijednost u rasponu i vraća odgovarajuću stavku drugog raspona.
+XMATCH|Vraća položaj vrijednosti u polju.
+XNPV|Vraća neto sadašnju vrijednost nepravilnih novčanih tokova.
+XOR|Vraća TRUE ako je neparan broj argumenata istinit.
+YEAR|Vraća godinu iz datuma.
+YEARFRAC|Vraća udio godine između dvaju datuma.
+YEARS|Vraća broj godina između dvaju datuma.
+YIELD|Vraća prinos vrijednosnog papira s periodičnom isplatom kamata.
+YIELDDISC|Vraća godišnji prinos diskontiranog vrijednosnog papira.
+YIELDMAT|Vraća godišnji prinos vrijednosnog papira s isplatom kamata o dospijeću.
+Z.TEST|Vraća jednostranu vjerojatnost z-testa.
+ZTEST|Vraća jednostranu vjerojatnost z-testa.

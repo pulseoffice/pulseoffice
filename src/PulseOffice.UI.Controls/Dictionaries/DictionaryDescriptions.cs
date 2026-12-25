@@ -1,4 +1,5 @@
 using System.Globalization;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.Text.Spelling.Dictionaries;
 using PulseOffice.UI.Theming;
@@ -65,7 +66,7 @@ public sealed class DictionaryDescriptions(ITextCatalog texts, ILanguageNames na
         name.Length == 0 || name.Equals(code, StringComparison.OrdinalIgnoreCase) || name.StartsWith("Unknown", StringComparison.Ordinal) ? null : name;
 
     private string Capitalised(string name) =>
-        name.Length == 0 ? name : char.ToUpper(name[0], CultureInfo.CurrentCulture) + name[1..];
+        HeadingCase.Sentence(name);
 
     private string Key(string name) => char.ToLowerInvariant(name[0]) + name[1..];
 }

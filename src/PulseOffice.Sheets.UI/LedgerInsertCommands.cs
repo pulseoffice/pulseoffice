@@ -165,7 +165,7 @@ public sealed class LedgerInsertCommands(
         var name = typed[..split].Trim();
         if (name.Length > 1 && name[0] == '\'' && name[^1] == '\'') name = name[1..^1].Replace("''", "'", StringComparison.Ordinal);
         var reference = typed[(split + 1)..].Trim();
-        var sheet = workbook.Sheets.FirstOrDefault(candidate => string.Equals(candidate.Name, name, StringComparison.CurrentCultureIgnoreCase));
+        var sheet = workbook.Sheets.FirstOrDefault(candidate => string.Equals(candidate.Name, name, StringComparison.OrdinalIgnoreCase));
         return sheet is null || !AcceptsReference(reference) ? null : (SheetPlace(sheet), reference);
     }
 

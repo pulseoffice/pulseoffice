@@ -29,4 +29,24 @@ public sealed class Round238BidiTextTests
     {
         Assert.Equal(Shown("xyz 12", null), Shown("xyz 12", new PdfBidiText()));
     }
+
+    [Fact]
+    public void Directional_marks_are_neither_measured_nor_drawn()
+    {
+        var fonts = new StandardPdfFonts(new PdfFontMetrics()).Create();
+        var font = new PrintFont("Helvetica", 10);
+
+        Assert.Equal(fonts.Measure("12.50 xyz.", font), fonts.Measure("\u200E12.50 \u2068xyz.\u2069\u200F", font));
+        Assert.Equal(fonts.Show("12.50", font).Sum(shown => shown.Glyphs.Count), fonts.Show("\u200E12.50\u200F", font).Sum(shown => shown.Glyphs.Count));
+    }
+
+    [Fact]
+    public void A_marked_currency_keeps_its_dot_after_a_left_to_right_number()
+    {
+        const string text = "\u200E12.5 \u062C.\u0645.\u200F";
+        var levels = new PulseOffice.Text.Rich.Bidi.BidiReordering().LineLevels(new PulseOffice.Text.Rich.Bidi.BidiAlgorithm().Resolve(text, null), 0, text.Length);
+
+        Assert.All(levels[..6], level => Assert.Equal(0, level % 2));
+        Assert.All(levels[6..10], level => Assert.Equal(1, level));
+    }
 }

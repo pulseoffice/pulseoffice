@@ -1,0 +1,34 @@
+{
+  "true": "TRUE",
+  "false": "FALSE",
+  "general": "Všeobecné",
+  "errors": {
+    "null": "#NEPLATNÝ!",
+    "divideByZero": "#DELENIENULOU!",
+    "value": "#HODNOTA!",
+    "reference": "#ODKAZ!",
+    "name": "#NÁZOV?",
+    "number": "#ČÍSLO!",
+    "notAvailable": "#NEDOSTUPNÝ",
+    "spill": "#PRESAHOVANIE!",
+    "calc": "#VÝPOČET!"
+  },
+  "colors": {
+    "BLACK": "ČIERNA",
+    "BLUE": "MODRÁ",
+    "CYAN": "AZÚROVÁ",
+    "GREEN": "ZELENÁ",
+    "MAGENTA": "PURPUROVÁ",
+    "RED": "ČERVENÁ",
+    "WHITE": "BIELA",
+    "YELLOW": "ŽLTÁ"
+  },
+  "dateLetters": {
+    "day": "d",
+    "month": "m",
+    "year": "r",
+    "hour": "h",
+    "minute": "m",
+    "second": "s"
+  }
+}

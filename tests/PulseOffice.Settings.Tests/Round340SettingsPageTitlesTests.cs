@@ -17,11 +17,11 @@ public sealed class Round340SettingsPageTitlesTests
     };
 
     [Theory]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("en")]
+    [InlineData("it")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void Every_settings_page_title_is_resolved_text(UiLanguage language)
     {
         var titles = new SettingsPageTitles(new TextCatalog(language));

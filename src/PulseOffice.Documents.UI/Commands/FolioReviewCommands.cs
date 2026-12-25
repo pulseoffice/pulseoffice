@@ -155,7 +155,6 @@ public sealed class FolioReviewCommands(
                 status.Report(count switch
                 {
                     0 => texts["folio.changes.noneHere"],
-                    1 => texts["folio.changes.resolved.one"],
                     _ => texts.Format("folio.changes.resolved", count),
                 });
             }),

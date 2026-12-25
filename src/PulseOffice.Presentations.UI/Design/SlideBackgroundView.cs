@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using PulseOffice.Drawing.Shapes;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.Presentations;
 using PulseOffice.Presentations.UI.Motion;
@@ -54,7 +55,7 @@ public sealed class SlideBackgroundView : UserControl, ILivePreviewContent, IDia
         {
             var caption = new TextBlock
             {
-                Text = Texts["deck.motion.preview"].ToUpperInvariant(),
+                Text = HeadingCase.Capitals(Texts["deck.motion.preview"]),
                 LetterSpacing = 0.6,
             }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 

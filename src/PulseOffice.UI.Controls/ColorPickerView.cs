@@ -55,7 +55,7 @@ public sealed class ColorPickerView : UserControl
             Background = Fill(_value, _alpha),
         }.Sized(Border.HeightProperty, m => m.Scaled(30)).Sized(Border.WidthProperty, m => m.Scaled(30)).Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight)).Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
-        _hex = new TextBox { Text = _value }.Sized(TextBox.WidthProperty, m => m.Scaled(132)).Sized(TextBox.FontSizeProperty, m => m.FontSize);
+        _hex = new TextBox { Text = _value }.HoldsCode().Sized(TextBox.WidthProperty, m => m.Scaled(132)).Sized(TextBox.FontSizeProperty, m => m.FontSize);
         _hex.TextChanged += (_, _) =>
         {
             if (_syncing) return;

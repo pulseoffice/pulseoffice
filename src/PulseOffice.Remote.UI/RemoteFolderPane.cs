@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -18,6 +19,8 @@ namespace PulseOffice.Remote.UI;
 
 public sealed class RemoteFolderPane : UserControl
 {
+    private readonly SearchFolding _folding = new();
+
     private const string Columns = "Auto,*,104,72";
 
     private readonly IRemoteStorageProvider _storages;
@@ -81,9 +84,9 @@ public sealed class RemoteFolderPane : UserControl
 
         var header = Row(
             null,
-            Heading(texts["remote.column.name"], TextAlignment.Left),
-            Heading(texts["remote.column.modified"], TextAlignment.Right),
-            Heading(texts["remote.column.size"], TextAlignment.Right));
+            Heading(texts["remote.column.name"], TextAlignment.Start),
+            Heading(texts["remote.column.modified"], TextAlignment.End),
+            Heading(texts["remote.column.size"], TextAlignment.End));
         header.Sized(Grid.MarginProperty, m => new Thickness(m.SpacingSmall + 1, m.SpacingSmall / 2, m.SpacingSmall + 1, m.SpacingSmall / 2));
 
         var rule = new Border { Height = 1 }.Themed(Border.BackgroundProperty, Palette.Keys.Border);
@@ -206,11 +209,11 @@ public sealed class RemoteFolderPane : UserControl
 
     private void ShowListed()
     {
-        var filter = Filter.Text.Trim();
+        var filter = _folding.Query(Filter.Text);
         _visible.Clear();
-        _visible.AddRange(filter.Length == 0
+        _visible.AddRange(filter.IsEmpty
             ? _listed
-            : _listed.Where(entry => entry.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase)));
+            : _listed.Where(entry => filter.Finds(entry.Name)));
         _entries.ItemsSource = _visible.Select(EntryRow).ToList();
 
         if (Connection is null) return;
@@ -259,7 +262,7 @@ public sealed class RemoteFolderPane : UserControl
     {
         Text = text,
         VerticalAlignment = VerticalAlignment.Center,
-        TextAlignment = TextAlignment.Right,
+        TextAlignment = TextAlignment.End,
         TextTrimming = TextTrimming.CharacterEllipsis,
     }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 

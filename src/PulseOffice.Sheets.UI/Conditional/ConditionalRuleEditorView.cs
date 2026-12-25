@@ -285,7 +285,7 @@ public sealed class ConditionalRuleEditorView : UserControl, PulseOffice.UI.Cont
                 _parameters.Children.Add(Labelled(_texts["condition.period"], period));
                 break;
             case ConditionalRuleKind.Formula:
-                var formula = new TextBox { Text = _formula, PlaceholderText = _texts["conditional.formula.placeholder"], FontFamily = new FontFamily("Menlo, Consolas, monospace") };
+                var formula = new TextBox { Text = _formula, PlaceholderText = _texts["conditional.formula.placeholder"], FontFamily = new FontFamily("Menlo, Consolas, monospace") }.HoldsCode();
                 AutomationProperties.SetName(formula, _texts["condition.formula"]);
                 formula.TextChanged += (_, _) =>
                 {

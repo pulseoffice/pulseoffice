@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using PulseOffice.Foundation.Text;
 
 namespace PulseOffice.Text.Spelling;
 
@@ -27,16 +28,23 @@ public sealed partial class RepeatedWordRule : IGrammarRule
 {
     public IEnumerable<GrammarIssue> Find(string text, LanguageTag language)
     {
-        foreach (Match match in Repeated().Matches(text))
+        var letters = _cultures.Of(language.Canonical).TextInfo;
+        var reported = 0;
+        foreach (Match match in Neighbours().Matches(text))
         {
             var word = match.Groups["word"].Value;
-            if (word.All(char.IsDigit)) continue;
-            yield return new GrammarIssue(new WordSpan(match.Index, match.Length, match.Value), "repeatedWord", [word]);
+            var next = match.Groups["next"];
+            if (match.Index < reported || word.Length != next.Length || word.All(char.IsDigit)) continue;
+            if (word != next.Value && letters.ToUpper(word) != letters.ToUpper(next.Value)) continue;
+            reported = next.Index + next.Length;
+            yield return new GrammarIssue(new WordSpan(match.Index, reported - match.Index, text[match.Index..reported]), "repeatedWord", [word]);
         }
     }
 
-    [GeneratedRegex(@"\b(?<word>\w+)(?:\s+\k<word>)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private partial Regex Repeated();
+    private readonly LanguageCultures _cultures = new();
+
+    [GeneratedRegex(@"\b(?<word>\w+)\s+(?=(?<next>\w+)\b)", RegexOptions.CultureInvariant)]
+    private partial Regex Neighbours();
 }
 
 public sealed partial class DoubleSpaceRule : IGrammarRule
@@ -79,10 +87,12 @@ public sealed partial class SentenceStartRule : IGrammarRule
         {
             var word = match.Groups["word"];
             if (!char.IsLower(word.Value[0]) || word.Value.Length < 2 || Abbreviation(text, match.Index)) continue;
-            var fixedWord = char.ToUpper(word.Value[0], System.Globalization.CultureInfo.InvariantCulture) + word.Value[1..];
+            var fixedWord = char.ToUpper(word.Value[0], _cultures.Of(language.Canonical)) + word.Value[1..];
             yield return new GrammarIssue(new WordSpan(word.Index, word.Length, word.Value), "sentenceCapital", [fixedWord]);
         }
     }
+
+    private readonly LanguageCultures _cultures = new();
 
     private bool Abbreviation(string text, int dot)
     {

@@ -1,0 +1,11 @@
+{
+  "general": "Splošno",
+  "errors": {
+    "divideByZero": "#DEL/0!",
+    "value": "#VREDN!",
+    "reference": "#SKLIC!",
+    "name": "#IME?",
+    "number": "#ŠTEV!",
+    "notAvailable": "#N/V"
+  }
+}

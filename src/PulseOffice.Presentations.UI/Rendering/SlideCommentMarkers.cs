@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
@@ -52,7 +53,7 @@ public sealed class SlideCommentMarkers
         {
             context.DrawRectangle(_fill, _edge, marker, 4, 4);
             var initial = string.IsNullOrEmpty(comment.Author) ? "?" : comment.Author[..1].ToUpperInvariant();
-            var text = new FormattedText(initial, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(FontFamily.Default, weight: FontWeight.Bold), 11, _ink);
+            var text = new FormattedText(initial, CultureInfo.CurrentCulture, ReadingDirection.Of(initial), new Typeface(FontFamily.Default, weight: FontWeight.Bold), 11, _ink);
             context.DrawText(text, new Point(marker.X + (Side - text.Width) / 2, marker.Y + (Side - text.Height) / 2));
         }
     }

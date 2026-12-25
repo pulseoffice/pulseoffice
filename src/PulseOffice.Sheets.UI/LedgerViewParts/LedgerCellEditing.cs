@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.Sheets.Addressing;
 using PulseOffice.Sheets.Engine.Recalculation;
@@ -36,7 +37,8 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     private bool _barPointMode;
     private string? _namesLanguage;
     private IReadOnlyList<string> _functionNames = [];
-    private Dictionary<string, string> _canonicalNames = new(StringComparer.OrdinalIgnoreCase);
+    private readonly WordMatching _matching = new();
+    private WordTable<string> _canonicalNames = new([], new WordMatching().For(null));
     private int _typedLength;
     private string? _shownLanguage;
     private bool _enterMode;
@@ -65,7 +67,8 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
             VerticalContentAlignment = VerticalAlignment.Center,
         }
             .Sized(TextBox.FontSizeProperty, m => m.FontSize)
-            .Sized(TextBox.CornerRadiusProperty, m => new CornerRadius(m.Radius));
+            .Sized(TextBox.CornerRadiusProperty, m => new CornerRadius(m.Radius))
+            .HoldsCode();
 
         FormulaBox = new TextBox
         {
@@ -73,7 +76,8 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
             VerticalContentAlignment = VerticalAlignment.Center,
         }
             .Sized(TextBox.FontSizeProperty, m => m.FontSize)
-            .Sized(TextBox.CornerRadiusProperty, m => new CornerRadius(m.Radius));
+            .Sized(TextBox.CornerRadiusProperty, m => new CornerRadius(m.Radius))
+            .HoldsCode();
 
         var live = new PulseOffice.UI.Controls.LiveLanguage.LiveTexts(_texts);
         live.Name(NameBox, catalog => catalog["ledger.nameBox"]);
@@ -166,12 +170,14 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
 
     public char ArgumentSeparator => _writer.Formulas?.Punctuation(_writer.Language).Argument ?? ',';
 
+    public IWordMatch Match { get; private set; } = new WordMatching().For(null);
+
     public IEnumerable<string> Names() => CompletionNames();
 
     public Engine.Evaluation.Functions.FunctionDefinition? FunctionShownAs(string shown)
     {
         CompletionNames();
-        return _canonicalNames.TryGetValue(shown, out var canonical) ? _engine.Functions.Find(canonical) : null;
+        return _canonicalNames.TryGet(shown, out var canonical) ? _engine.Functions.Find(canonical) : null;
     }
 
     private IEnumerable<string> CompletionNames()
@@ -180,10 +186,10 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         if (_namesLanguage != language)
         {
             _namesLanguage = language;
-            _canonicalNames = new(StringComparer.OrdinalIgnoreCase);
-            foreach (var function in _engine.Functions.All.Where(function => !function.Name.StartsWith('_')))
-                _canonicalNames.TryAdd(_writer.Formulas?.FunctionName(function.Name, language) ?? function.Name, function.Name);
-            _functionNames = [.. _canonicalNames.Keys];
+            Match = _matching.For(language);
+            _canonicalNames = new(_engine.Functions.All.Where(function => !function.Name.StartsWith('_'))
+                .Select(function => KeyValuePair.Create(_writer.Formulas?.FunctionName(function.Name, language) ?? function.Name, function.Name)), Match);
+            _functionNames = [.. _canonicalNames.Words];
         }
         return _functionNames.Concat(_workbook.DefinedNames.Select(name => name.Name));
     }
@@ -191,7 +197,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     public string CanonicalName(string shown)
     {
         CompletionNames();
-        return _canonicalNames.GetValueOrDefault(shown, shown);
+        return _canonicalNames.TryGet(shown, out var canonical) ? canonical : shown;
     }
 
     public bool TryPoint(CellRange range)

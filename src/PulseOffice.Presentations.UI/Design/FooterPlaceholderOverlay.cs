@@ -6,21 +6,21 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Presentations.UI.Design;
 
-public sealed record FooterPlaceholderBox(string Kind, double Left, double Top, double Width, double Height, bool Active);
+public sealed record FooterPlaceholderBox(ChromeKind Kind, double Left, double Top, double Width, double Height, bool Active);
+
+public sealed record FooterPlaceholderScene(SlideMaster Master, SlideLayoutTemplate Layout, SlideSize Size, MasterElements Shown);
 
 public sealed class FooterPlaceholderOverlay : Canvas
 {
-    public FooterPlaceholderOverlay(double width, double height, bool date, bool footer, bool number)
+    public FooterPlaceholderOverlay(ISlideChromePlaces places, FooterPlaceholderScene scene, double width, double height)
     {
+        ArgumentNullException.ThrowIfNull(places);
+        ArgumentNullException.ThrowIfNull(scene);
+        this.KeepsLeftToRight();
         Width = width;
         Height = height;
         IsHitTestVisible = false;
-        Boxes =
-        [
-            new("date", 0.028, 0.934, 0.25, 0.058, date),
-            new("footer", 0.36, 0.934, 0.28, 0.058, footer),
-            new("number", 0.722, 0.934, 0.25, 0.058, number),
-        ];
+        Boxes = [.. places.Kinds.Select(kind => Box(places.Of(scene.Master, scene.Layout, kind, scene.Size).Bounds, scene, kind))];
         foreach (var box in Boxes)
         {
             var mark = new Border
@@ -39,4 +39,17 @@ public sealed class FooterPlaceholderOverlay : Canvas
     }
 
     public IReadOnlyList<FooterPlaceholderBox> Boxes { get; }
+
+    private FooterPlaceholderBox Box(PulseOffice.Foundation.Units.DocumentRect bounds, FooterPlaceholderScene scene, ChromeKind kind)
+    {
+        double width = Math.Max(1, scene.Size.Width.Value);
+        double height = Math.Max(1, scene.Size.Height.Value);
+        var active = kind switch
+        {
+            ChromeKind.Date => scene.Shown.Date,
+            ChromeKind.Footer => scene.Shown.Footer,
+            _ => scene.Shown.SlideNumber,
+        };
+        return new FooterPlaceholderBox(kind, bounds.Left.Value / width, bounds.Top.Value / height, bounds.Width.Value / width, bounds.Height.Value / height, active);
+    }
 }

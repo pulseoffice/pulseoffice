@@ -65,7 +65,7 @@ public sealed class ChartSeriesRanges : StackPanel
         for (var index = 0; index < _sources.Count; index++)
         {
             var name = index < data.Series.Count ? data.Series[index].Name : (index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture);
-            var box = new TextBox { Text = _sources[index].Values ?? string.Empty, PlaceholderText = _texts["chart.range"] };
+            var box = new TextBox { Text = _sources[index].Values ?? string.Empty, PlaceholderText = _texts["chart.range"] }.HoldsCode();
             Avalonia.Automation.AutomationProperties.SetName(box, _texts.Format("chart.seriesRange.values", name));
             box.TextChanged += (_, _) => Changed(box);
             _boxes.Add(box);

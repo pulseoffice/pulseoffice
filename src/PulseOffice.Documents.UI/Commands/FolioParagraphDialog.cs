@@ -127,7 +127,7 @@ public sealed class FolioParagraphTabs(IParagraphFormatTabs shared, ITextCatalog
         return new FormTab(texts["folio.paragraph.tab.outline"], texts["folio.paragraph.outline.explanation"],
         [
             new ChoiceField("outlineLevel", texts["folio.paragraph.outline.level"],
-                [texts["folio.paragraph.outline.body"], .. Enumerable.Range(1, OutlineLevels).Select(item => string.Format(System.Globalization.CultureInfo.CurrentCulture, texts["folio.paragraph.outline.levelN"], item))], level),
+                [texts["folio.paragraph.outline.body"], .. Enumerable.Range(1, OutlineLevels).Select(item => texts.Format("folio.paragraph.outline.levelN", item))], level),
             new ChoiceField("listStyle", texts["folio.paragraph.outline.listStyle"], [texts["folio.paragraph.outline.noList"], .. scope.ListStyles], list),
             new CheckField("listRestart", texts["folio.paragraph.outline.restart"], current.ListRestart is not null),
             new NumberField("listStart", texts["folio.paragraph.outline.startAt"], current.ListRestart ?? 1, 0, 9999) { Integer = true },

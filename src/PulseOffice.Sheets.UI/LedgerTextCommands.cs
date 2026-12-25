@@ -26,17 +26,19 @@ public sealed class LedgerTextCommands(
         Align("ledger.align.bottom", style => style with { Vertical = CellVerticalAlignment.Bottom }, style => style.Vertical == CellVerticalAlignment.Bottom),
         Align("ledger.align.justify", style => style with { Horizontal = CellHorizontalAlignment.Justify }, style => style.Horizontal == CellHorizontalAlignment.Justify),
 
-        Case("ledger.text.upper", cases[PulseOffice.Text.TextCaseKind.Upper].Apply),
-        Case("ledger.text.lower", cases[PulseOffice.Text.TextCaseKind.Lower].Apply),
-        Case("ledger.text.sentence", cases[PulseOffice.Text.TextCaseKind.Sentence].Apply),
-        Case("ledger.text.title", cases[PulseOffice.Text.TextCaseKind.Title].Apply),
-        Case("ledger.text.cycle", text => cases.NextInCycle(text).Apply(text)),
-        Case("ledger.text.toggle", cases[PulseOffice.Text.TextCaseKind.Toggle].Apply),
+        Case("ledger.text.upper", text => cases[PulseOffice.Text.TextCaseKind.Upper].Apply(text, TextLanguage)),
+        Case("ledger.text.lower", text => cases[PulseOffice.Text.TextCaseKind.Lower].Apply(text, TextLanguage)),
+        Case("ledger.text.sentence", text => cases[PulseOffice.Text.TextCaseKind.Sentence].Apply(text, TextLanguage)),
+        Case("ledger.text.title", text => cases[PulseOffice.Text.TextCaseKind.Title].Apply(text, TextLanguage)),
+        Case("ledger.text.cycle", text => cases.NextInCycle(text, TextLanguage).Apply(text, TextLanguage)),
+        Case("ledger.text.toggle", text => cases[PulseOffice.Text.TextCaseKind.Toggle].Apply(text, TextLanguage)),
         Case("ledger.text.fullWidth", text => width.ToFullWidth(text)),
         Case("ledger.text.halfWidth", text => width.ToHalfWidth(text)),
         Case("ledger.text.hiragana", text => kana.ToHiragana(text)),
         Case("ledger.text.katakana", text => kana.ToKatakana(text)),
     ];
+
+    private string? TextLanguage => Context.Workbook?.TextLanguage;
 
     private CommandDefinition Align(string id, Func<CellStyle, CellStyle> change, Func<CellStyle, bool> isSet) =>
         Prototype(id) with

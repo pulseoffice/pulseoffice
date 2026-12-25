@@ -138,6 +138,7 @@ internal static class CommandingComposition
         services.AddSingleton<IContextMenuFactory>(s => s.GetRequiredService<CommandSurfaceFactory>());
         services.TryAddSingleton<IContextMenuKey, ContextMenuKey>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Services.IContextMenuKeyRouting, PulseOffice.UI.Controls.Services.ContextMenuKeyRouting>();
+        services.TryAddSingleton<PulseOffice.UI.Controls.Services.IInterfaceArrowKeys, PulseOffice.UI.Controls.Services.InterfaceArrowKeys>();
         services.AddSingleton<ShellCommands>();
         services.AddSingleton<ShellHistoryCommands>();
         services.AddSingleton<PulseOffice.UI.Controls.History.IHistoryStepNames, PulseOffice.UI.Controls.History.HistoryStepNames>();

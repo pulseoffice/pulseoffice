@@ -47,8 +47,9 @@ public sealed class FolioCharacterCommands(IActiveFolioContext context, ITextCas
         {
             var range = editor.CharacterRange();
             var sample = editor.HasSelection ? editor.SelectedText() : editor.TextOf(range.Start.ParagraphId) is { } text ? text[Math.Min(range.Start.Offset, text.Length)..Math.Min(range.End.Offset, text.Length)] : string.Empty;
-            var next = cases.NextInCycle(sample);
-            editor.Apply((documents, target) => documents.TransformText(editor.Document, editor.History, target, "case", next.Apply), range);
+            var language = LanguageOf(editor);
+            var next = cases.NextInCycle(sample, language);
+            editor.Apply((documents, target) => documents.TransformText(editor.Document, editor.History, target, "case", text => next.Apply(text, language)), range);
         }),
     ];
 
@@ -65,7 +66,12 @@ public sealed class FolioCharacterCommands(IActiveFolioContext context, ITextCas
 
     private CommandDefinition Case((string Id, TextCaseKind Kind) entry) =>
         Action(Editing(entry.Id), editor =>
-            editor.Apply((documents, range) => documents.TransformText(editor.Document, editor.History, range, "case", cases[entry.Kind].Apply), editor.CharacterRange()));
+        {
+            var language = LanguageOf(editor);
+            editor.Apply((documents, range) => documents.TransformText(editor.Document, editor.History, range, "case", text => cases[entry.Kind].Apply(text, language)), editor.CharacterRange());
+        });
+
+    private static string? LanguageOf(FolioEditor editor) => editor.EffectiveRun().Language ?? editor.Document.Language;
 
     private void Resize(FolioEditor editor, double step)
     {

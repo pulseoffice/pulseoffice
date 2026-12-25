@@ -62,6 +62,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         IObjectNudgeKeys? nudges = null,
         IFormControlFieldEditor? fieldEditor = null)
     {
+        this.KeepsLeftToRight();
         _engine = engine ?? throw new ArgumentNullException(nameof(engine));
         _presenter = presenter ?? throw new ArgumentNullException(nameof(presenter));
         _selection = selection ?? throw new ArgumentNullException(nameof(selection));

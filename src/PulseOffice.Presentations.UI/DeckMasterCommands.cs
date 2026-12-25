@@ -9,7 +9,7 @@ namespace PulseOffice.Presentations.UI;
 public sealed class DeckMasterCommands(
     IActiveDeckContext context,
     IThemeCatalog themes,
-    IMasterFactory masters,
+    INewMasters masters,
     IStatusBarService status,
     ITextCatalog texts,
     Themes.IThemeNames names,
@@ -41,7 +41,7 @@ public sealed class DeckMasterCommands(
     {
         if (Context.Target is not { } t) return;
         var catalog = themes.Themes;
-        var items = catalog.Select(theme => new Design.MasterGalleryItem(masters.CreateStandard(theme, t.Deck.Size), names.Display(theme))).ToList();
+        var items = catalog.Select(theme => new Design.MasterGalleryItem(masters.Create(theme, t.Deck.Size), names.Display(theme))).ToList();
         var result = await panels.EditAsync<Design.MasterGalleryResult>(t, "deck.masterNew", texts["command.deck.master.new.title"],
             new Design.MasterGalleryView(new Design.MasterGalleryRequest(items, 0, texts["deck.master.new.explanation"],
                 [new Design.MasterGalleryAction("create", texts["deck.master.create"], Primary: true)], t.Deck.Size)
@@ -55,7 +55,7 @@ public sealed class DeckMasterCommands(
 
         var theme = catalog[result.Index];
         var name = result.Name.Length > 0 ? result.Name : $"{names.Display(theme)} {target.Deck.Masters.Count + 1}";
-        target.Actions.AddMaster(masters.CreateStandard(theme, target.Deck.Size) with { Id = target.Deck.NextMasterId(), Name = name });
+        target.Actions.AddMaster(masters.Create(theme, target.Deck.Size) with { Id = target.Deck.NextMasterId(), Name = name });
         status.Report(texts.Format("deck.master.added", name));
     }
 

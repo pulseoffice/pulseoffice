@@ -145,10 +145,10 @@ public sealed class LedgerNameSource(
     }
 
     private string Shown(string expression) =>
-        localization.ToDisplay("=" + expression, texts.Language.ToCode()) is { Length: > 1 } shown ? shown[1..] : expression;
+        localization.ToDisplay("=" + expression, texts.Language.Tag) is { Length: > 1 } shown ? shown[1..] : expression;
 
     private string Canonical(string typed) =>
-        localization.ToCanonical("=" + typed.TrimStart('='), texts.Language.ToCode()) is { Length: > 1 } canonical ? canonical[1..] : typed;
+        localization.ToCanonical("=" + typed.TrimStart('='), texts.Language.Tag) is { Length: > 1 } canonical ? canonical[1..] : typed;
 
     private bool Parses(string expression)
     {

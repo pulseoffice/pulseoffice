@@ -256,7 +256,7 @@ internal sealed class GridOverlayPainter(
                 if (!box.Intersects(area)) continue;
                 context.DrawRectangle(border, box);
                 var label = new FormattedText(string.Format(System.Globalization.CultureInfo.CurrentCulture, options.PageLabelFormat, index + 1),
-                    System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(Typeface.Default.FontFamily, weight: FontWeight.Bold),
+                    System.Globalization.CultureInfo.CurrentCulture, ReadingDirection.Of(options.PageLabelFormat), new Typeface(Typeface.Default.FontFamily, weight: FontWeight.Bold),
                     PageWatermarkSize(box), theme.Brush(Palette.Keys.TextSecondary, theme.Accent));
                 var visibleBox = box.Intersect(area);
                 using (context.PushOpacity(PageWatermarkOpacity))

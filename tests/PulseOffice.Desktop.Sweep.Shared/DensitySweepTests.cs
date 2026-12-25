@@ -40,6 +40,7 @@ internal sealed class DensityStage : IAsyncDisposable
         _provider = new SweepHost().Register().BuildServiceProvider(ServiceConfiguration.ProviderOptions);
         Registry = new ShellComposition(_provider).Compose();
         _provider.GetRequiredService<IThemeService>().Apply(ThemePreference.Light);
+        Palette.Apply(Application.Current!.Resources, PaletteVariant.Light);
         Window = _provider.GetRequiredService<ShellWindow>();
         Resize(Usual);
         Window.Show();
@@ -66,10 +67,15 @@ internal sealed class DensityStage : IAsyncDisposable
 
     public ModuleKind Kind => _module switch { "sheets" => ModuleKind.Sheets, "documents" => ModuleKind.Documents, _ => ModuleKind.Presentations };
 
+    public static bool RightToLeft => Environment.GetEnvironmentVariable("PULSEOFFICE_DENSITY_DIRECTION") == "rtl";
+
     public void Speak(UiLanguage language)
     {
         _provider.GetRequiredService<ITextCatalog>().Use(language);
+        System.Globalization.CultureInfo.CurrentCulture = _provider.GetRequiredService<IInterfaceCulture>().Culture;
+        _provider.GetRequiredService<IInterfaceDirection>().Use(RightToLeft ? "ar" : language.Tag);
         Settle();
+        if (RightToLeft && !Window.IsMirrored()) throw new InvalidOperationException("the window is not mirrored");
     }
 
     public void Resize(Size size)
@@ -187,7 +193,7 @@ internal sealed class DensityReport(string? pictures)
 
     private readonly Dictionary<string, Row> _rows = [];
     private readonly ILayoutRule[] _rules =
-        [new CutTextRule(), new OutsideRule(), new OverlapRule(), new ScrollBarRule(), new RowRule(), new TouchTargetRule(), new UnreachableRule()];
+        [new MissingTextRule(), new CutTextRule(), new OutsideRule(), new OverlapRule(), new ScrollBarRule(), new RowRule(), new TouchTargetRule(), new UnreachableRule()];
     private readonly IDensityGrowthRule _growth = new DensityGrowthRule();
     private readonly Dictionary<string, LayoutScene> _compact = [];
 
@@ -206,9 +212,8 @@ internal sealed class DensityReport(string? pictures)
 
     private void Picture(string surface, Control root, InterfaceDensity density)
     {
-        var window = TopLevel.GetTopLevel(root)!;
-        using var frame = new RenderTargetBitmap(new PixelSize((int)window.Bounds.Width, (int)window.Bounds.Height));
-        frame.Render(window);
+        using var frame = TopLevel.GetTopLevel(root)!.CaptureRenderedFrame();
+        if (frame is null) return;
         Directory.CreateDirectory(pictures!);
         frame.Save(Path.Combine(pictures!, string.Concat($"{surface}-{density}".Select(letter => char.IsLetterOrDigit(letter) || letter is '-' or '.' ? letter : '_')) + ".png"), PngBitmapEncoderOptions.Default);
     }
@@ -291,9 +296,9 @@ public abstract class DensitySweepTests : IDisposable
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
         await using var stage = new DensityStage(Module);
-        var report = new DensityReport(Environment.GetEnvironmentVariable("PULSEOFFICE_DENSITY_PICTURES") is { Length: > 0 } pictures ? pictures : null);
+        var report = new DensityReport(Environment.GetEnvironmentVariable("PULSEOFFICE_DENSITY_PICTURES") is { Length: > 0 } pictures ? Path.Combine(pictures, Module) : null);
         var notes = new List<string>();
-        var language = Environment.GetEnvironmentVariable("PULSEOFFICE_DENSITY_LANGUAGE") switch { "de" => UiLanguage.German, "fr" => UiLanguage.French, _ => UiLanguage.Italian };
+        var language = Environment.GetEnvironmentVariable("PULSEOFFICE_DENSITY_LANGUAGE") is { Length: > 0 } tag ? UiLanguage.Of(tag) : UiLanguage.Italian;
         stage.Speak(language);
         switch (area)
         {
@@ -313,8 +318,8 @@ public abstract class DensitySweepTests : IDisposable
         if (OutputFolder is { } folder)
         {
             Directory.CreateDirectory(folder);
-            await File.WriteAllLinesAsync(Path.Combine(folder, $"{Module}-{area}-{part}-{language}.tsv"), lines);
-            await File.WriteAllLinesAsync(Path.Combine(folder, $"{Module}-{area}-{part}-{language}.notes"), notes.Prepend($"surfaces {report.Surfaces}, {watch.ElapsedMilliseconds} ms"));
+            await File.WriteAllLinesAsync(Path.Combine(folder, $"{Module}-{area}-{part}-{language}{(DensityStage.RightToLeft ? "-rtl" : string.Empty)}.tsv"), lines);
+            await File.WriteAllLinesAsync(Path.Combine(folder, $"{Module}-{area}-{part}-{language}{(DensityStage.RightToLeft ? "-rtl" : string.Empty)}.notes"), notes.Prepend($"surfaces {report.Surfaces}, {watch.ElapsedMilliseconds} ms"));
             return;
         }
         Assert.True(report.Surfaces > 0 || Only.Length > 0, "nothing was looked at");

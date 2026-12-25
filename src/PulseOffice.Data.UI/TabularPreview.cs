@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using PulseOffice.Document.Embedding;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Panels;
@@ -12,7 +13,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Data.UI;
 
-public sealed class DataPreviewControl : Control
+public sealed class DataPreviewControl : PictureSurface
 {
     private readonly IDataTableRenderer _renderer;
 
@@ -211,7 +212,7 @@ public sealed class TabularPreviewView : UserControl, IDialogContent, IDialogFoo
     private TextBlock Caption(string text) =>
         new TextBlock
         {
-            Text = text.ToUpperInvariant(),
+            Text = HeadingCase.Capitals(text),
             LetterSpacing = 0.6,
         }
             .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)

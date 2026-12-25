@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -170,7 +171,7 @@ public sealed class CommandPaletteView : UserControl, IDialogContent, Text.IText
     {
         var text = new TextBlock
         {
-            Text = header.Title.ToUpper(System.Globalization.CultureInfo.CurrentCulture),
+            Text = HeadingCase.Capitals(header.Title),
             FontWeight = FontWeight.SemiBold,
             LetterSpacing = 0.6,
             IsHitTestVisible = false,

@@ -227,7 +227,7 @@ public sealed class FolioCommentMargin(ICommentAnchors anchors, IAuthorColors co
     private byte Blend(byte channel, byte surface) => (byte)(channel + (surface - channel) * 0.88);
 
     private FormattedText Text(string text, Typeface typeface, double size, Color color, double width, int lines) =>
-        new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, size, new SolidColorBrush(color))
+        new(text, CultureInfo.CurrentCulture, ReadingDirection.Of(text), typeface, size, new SolidColorBrush(color))
         {
             MaxTextWidth = Math.Max(20, width),
             MaxLineCount = lines,

@@ -1,0 +1,19 @@
+{
+  "general": "G/通用格式",
+  "colors": {
+    "BLACK": "黑色",
+    "BLUE": "蓝色",
+    "CYAN": "青色",
+    "GREEN": "绿色",
+    "MAGENTA": "洋红",
+    "RED": "红色",
+    "WHITE": "白色",
+    "YELLOW": "黄色"
+  },
+  "colorAliases": {
+    "蓝绿色": "CYAN",
+    "洋红色": "MAGENTA"
+  },
+  "dayMonth": "m\"月\"d\"日\"",
+  "dayMonthYear": "yyyy\"年\"m\"月\"d\"日\""
+}

@@ -100,17 +100,7 @@ public sealed record CellStyle
 
     public bool ReadsRightToLeft(string text) =>
         Direction == CellTextDirection.RightToLeft
-        || (Direction == CellTextDirection.Context && FirstStrongIsRightToLeft(text));
+        || (Direction == CellTextDirection.Context && PulseOffice.Foundation.Languages.FirstStrongLetter.IsRightToLeft(text));
 
     public bool GeneralAlignsRight(bool numeric, string text) => numeric || ReadsRightToLeft(text);
-
-    private static bool FirstStrongIsRightToLeft(string text)
-    {
-        foreach (var character in text)
-        {
-            if (character is (>= '\u0590' and <= '\u08FF') or (>= '\uFB1D' and <= '\uFDFF') or (>= '\uFE70' and <= '\uFEFF')) return true;
-            if (char.IsLetter(character)) return false;
-        }
-        return false;
-    }
 }

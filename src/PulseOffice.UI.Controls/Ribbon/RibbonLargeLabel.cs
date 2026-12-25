@@ -24,6 +24,8 @@ public sealed class RibbonLargeLabel : TextBlock
         HorizontalAlignment = HorizontalAlignment.Center;
     }
 
+    public double RoomForLines { get; init; } = double.PositiveInfinity;
+
     protected override Type StyleKeyOverride => typeof(TextBlock);
 
     protected override Size MeasureOverride(Size availableSize)
@@ -37,12 +39,18 @@ public sealed class RibbonLargeLabel : TextBlock
     {
         var text = Text ?? string.Empty;
         var width = WidthOf(text);
-        if (width <= _usual) return width;
+        if (width <= _usual || 2 * LineOf(text) > RoomForLines) return width;
 
         for (var space = text.IndexOf(' '); space >= 0; space = text.IndexOf(' ', space + 1))
             width = Math.Min(width, Math.Max(WidthOf(text[..space]), WidthOf(text[(space + 1)..])));
 
         return width;
+    }
+
+    private double LineOf(string text)
+    {
+        using var layout = new TextLayout(text, new Typeface(FontFamily, FontStyle, FontWeight, FontStretch), FontSize, null);
+        return layout.Height;
     }
 
     private double WidthOf(string text)

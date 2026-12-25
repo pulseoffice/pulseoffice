@@ -57,7 +57,7 @@ public sealed class ListSampleRows(IListLabeler labeler) : IListSampleRows
     }
 }
 
-public sealed class ListSampleView : Control
+public sealed class ListSampleView : PictureSurface
 {
     private readonly ResourceBrushes _brushes = new();
     private readonly IListSampleRows _rows;

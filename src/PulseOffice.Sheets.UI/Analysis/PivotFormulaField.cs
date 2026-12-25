@@ -27,7 +27,7 @@ public sealed class PivotFormulaEditor : UserControl
     {
         ArgumentNullException.ThrowIfNull(field);
         ArgumentNullException.ThrowIfNull(texts);
-        _box = new TextBox { Text = field.Initial, FontFamily = new FontFamily("Menlo, Consolas, monospace") };
+        _box = new TextBox { Text = field.Initial, FontFamily = new FontFamily("Menlo, Consolas, monospace") }.HoldsCode();
         AutomationProperties.SetName(_box, field.Label);
 
         var chips = new WrapPanel { ItemSpacing = 4, LineSpacing = 4 };

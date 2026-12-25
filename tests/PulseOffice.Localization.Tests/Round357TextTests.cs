@@ -25,11 +25,11 @@ public sealed partial class Round357TextTests
     }
 
     [Theory]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("en")]
+    [InlineData("it")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void The_slide_size_explanation_names_the_scaling_choice_shown(UiLanguage language)
     {
         var texts = new TextCatalog(language);
@@ -49,11 +49,11 @@ public sealed partial class Round357TextTests
     }
 
     [Theory]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("en")]
+    [InlineData("it")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void The_plain_text_export_warnings_do_not_name_csv(UiLanguage language)
     {
         var texts = new TextCatalog(language);

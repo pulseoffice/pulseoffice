@@ -26,6 +26,13 @@ public sealed record HeaderFooterSettings
 public readonly record struct SlideChrome(string? Date, string? Footer, string? Number)
 {
     public bool IsEmpty => Date is null && Footer is null && Number is null;
+
+    public string? TextOf(ChromeKind kind) => kind switch
+    {
+        ChromeKind.Date => Date,
+        ChromeKind.Footer => Footer,
+        _ => Number,
+    };
 }
 
 public sealed class HeaderFooterResolver(IHeaderFooterDateFormats formats, PulseOffice.Text.Rich.ITextCultures cultures)

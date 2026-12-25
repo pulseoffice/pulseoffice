@@ -32,7 +32,7 @@ public sealed class SketchCells(ITextCatalog texts, Engine.Localization.IFormula
     public string ShownFormula(string formula)
     {
         var canonical = formula.StartsWith('=') ? formula : "=" + formula;
-        return formulas?.ToDisplay(canonical, Texts.Language.ToCode()) ?? canonical;
+        return formulas?.ToDisplay(canonical, Texts.Language.Tag) ?? canonical;
     }
 
     public string Shown(CellValue value) =>

@@ -1,0 +1,39 @@
+{
+  "general": "Γενική",
+  "errors": {
+    "null": "#ΚΕΝΟ!",
+    "divideByZero": "#ΔΙΑΙΡ./0!",
+    "value": "#ΤΙΜΗ!",
+    "reference": "#ΑΝΑΦ!",
+    "name": "#ΟΝΟΜΑ?",
+    "number": "#ΑΡΙΘ!",
+    "notAvailable": "#Δ/Υ"
+  },
+  "colors": {
+    "BLACK": "ΜΑΥΡΟ",
+    "BLUE": "ΜΠΛΕ",
+    "CYAN": "ΚΥΑΝΟ",
+    "GREEN": "ΠΡΑΣΙΝΟ",
+    "MAGENTA": "ΜΑΤΖΕΝΤΑ",
+    "RED": "ΚΟΚΚΙΝΟ",
+    "WHITE": "ΛΕΥΚΟ",
+    "YELLOW": "ΚΙΤΡΙΝΟ"
+  },
+  "colorAliases": {
+    "ΜΑΎΡΟ": "BLACK",
+    "ΚΥΑΝΌ": "CYAN",
+    "ΠΡΆΣΙΝΟ": "GREEN",
+    "ΜΑΤΖΈΝΤΑ": "MAGENTA",
+    "ΚΌΚΚΙΝΟ": "RED",
+    "ΛΕΥΚΌ": "WHITE",
+    "ΚΊΤΡΙΝΟ": "YELLOW"
+  },
+  "dateLetters": {
+    "day": "η",
+    "month": "μ",
+    "year": "ε",
+    "hour": "ω",
+    "minute": "λ",
+    "second": "δ"
+  }
+}

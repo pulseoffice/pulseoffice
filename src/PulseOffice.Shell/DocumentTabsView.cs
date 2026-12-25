@@ -277,7 +277,7 @@ public sealed class DocumentTabsView : ContentControl, PulseOffice.UI.Controls.R
             Orientation = Orientation.Horizontal,
         }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
-        if (!string.IsNullOrEmpty(document.Path)) ToolTip.SetTip(label, document.Path);
+        if (!string.IsNullOrEmpty(document.Path)) ToolTip.SetTip(label, _texts.Isolated(document.Path));
         content.Children.Add(label);
         content.Children.Add(close);
 

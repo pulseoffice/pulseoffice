@@ -12,7 +12,7 @@ public sealed class DeckThemeCommands(
     IThemeChoices choices,
     IThemeNames names,
     IThemePreviews previews,
-    IMasterFactory masters,
+    INewMasters masters,
     Design.IDeckPanelEditing panels,
     PulseOffice.UI.Controls.Fonts.IFontPickerFactory fonts,
     ITextCatalog texts,
@@ -156,7 +156,7 @@ public sealed class DeckThemeCommands(
     {
         var existing = lookup.Find(t.Deck, theme);
         using var transaction = t.Actions.History.BeginTransaction(texts["deck.action.theme"]);
-        var master = existing ?? masters.CreateStandard(theme, t.Deck.Size) with
+        var master = existing ?? masters.Create(theme, t.Deck.Size) with
         {
             Id = t.Deck.NextMasterId(),
             Name = names.Display(theme),

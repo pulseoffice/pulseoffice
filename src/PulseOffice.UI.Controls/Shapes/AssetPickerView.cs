@@ -23,7 +23,7 @@ public sealed class AssetPickerView : UserControl, IDialogContent
     private readonly ITextCatalog _texts;
     private readonly WrapPanel _results = new();
     private readonly TextBlock _summary = new();
-    private readonly ComboBox _packs = new();
+    private readonly ComboBox _packs = new() { VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch };
     private readonly IReadOnlyList<string> _packIds;
     private int _generation;
 
@@ -143,7 +143,7 @@ public sealed class AssetPickerView : UserControl, IDialogContent
         return button;
     }
 
-    private sealed class AssetPreview : Control
+    private sealed class AssetPreview : PictureSurface
     {
         private readonly VectorDrawing _drawing;
 

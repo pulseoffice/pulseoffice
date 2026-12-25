@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
@@ -15,6 +16,8 @@ public sealed record SymbolChoice(string Glyph, string? Font);
 
 public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFooterOwner
 {
+    private readonly SearchFolding _folding = new();
+
     public event EventHandler<object?>? Completed;
 
     public Control? Footer { get; }
@@ -62,7 +65,7 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
 
         _search = new TextBox { PlaceholderText = texts["symbol.search"] }.Sized(TextBox.MinWidthProperty, m => m.Scaled(260));
         AutomationProperties.SetName(_search, texts["symbol.search"]);
-        _subset = new ComboBox { ItemsSource = Categories.Select(category => texts[category.Key]).ToList(), SelectedIndex = 0 }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(200));
+        _subset = new ComboBox { ItemsSource = Categories.Select(category => texts[category.Key]).ToList(), SelectedIndex = 0, VerticalAlignment = VerticalAlignment.Stretch }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(200));
         AutomationProperties.SetName(_subset, texts["symbol.subset"]);
         _subset.SelectionChanged += (_, _) =>
         {
@@ -134,7 +137,8 @@ public sealed class SymbolPickerView : UserControl, IDialogContent, IDialogFoote
             _grid.Children.Add(Cell(char.ConvertFromUtf32(code)));
         if (new StringInfo(text).LengthInTextElements == 1 && !_grid.Children.OfType<Button>().Any(button => (string)button.Tag! == text))
             _grid.Children.Add(Cell(text));
-        foreach (var category in Categories.Where(category => _texts[category.Key].Contains(text, StringComparison.CurrentCultureIgnoreCase)))
+        var wanted = _folding.Query(text);
+        foreach (var category in Categories.Where(category => wanted.Finds(_texts[category.Key])))
             Fill(category.Ranges);
     }
 

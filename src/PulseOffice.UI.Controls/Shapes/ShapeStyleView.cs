@@ -148,7 +148,7 @@ public sealed class ShapeStyleView : UserControl, Panels.ILivePreviewContent, ID
         PreviewChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private sealed class Preview : Control
+    private sealed class Preview : PictureSurface
     {
         private readonly IShapeRenderer _renderer;
 

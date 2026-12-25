@@ -4,6 +4,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Desktop.Tests;
 
@@ -67,10 +68,9 @@ internal sealed class LayoutScene
     {
         if (!control.IsVisible || control.Opacity < 0.01) return;
         if (control.RenderTransform is { Value: var transform } && !transform.IsIdentity && control is not PathIcon) return;
-        if (control.TranslatePoint(default, _root) is not { } origin) return;
-        var bounds = new Rect(origin, control.Bounds.Size);
+        if (control.AreaIn(_root) is not { } bounds) return;
         var node = new LayoutNode(control, path, parent, bounds, reachable, seen);
-        if (control is TextBlock text) node = node with { Ink = InkOf(text, bounds) };
+        if (control is TextBlock text) node = node with { Ink = InkOf(text, bounds, _root.IsMirrored()) };
         else if (control is Slider) node = node with { Bounds = bounds.CenterRect(new Rect(0, 0, bounds.Width, Math.Min(bounds.Height, 20))) };
         _nodes.Add(node);
         if (control is Viewbox or LayoutTransformControl) return;
@@ -98,18 +98,22 @@ internal sealed class LayoutScene
         }
     }
 
-    private static Rect InkOf(TextBlock block, Rect bounds)
+    private static Rect InkOf(TextBlock block, Rect bounds, bool mirrored)
     {
         if (string.IsNullOrWhiteSpace(block.Text ?? block.Inlines?.Text)) return new Rect(bounds.Position, new Size());
         var layout = block.TextLayout;
         var inner = bounds.Deflate(block.Padding);
         var width = layout.TextLines.Max(line => line.Width);
-        var left = block.TextAlignment switch
+        var atRight = block.TextAlignment switch
         {
-            TextAlignment.Center => inner.X + (inner.Width - width) / 2,
-            TextAlignment.Right or TextAlignment.End => inner.Right - width,
-            _ => inner.X,
+            TextAlignment.Right => true,
+            TextAlignment.Left => false,
+            TextAlignment.End => !block.IsMirrored(),
+            _ => block.IsMirrored(),
         };
+        var left = block.TextAlignment == TextAlignment.Center ? inner.X + (inner.Width - width) / 2
+            : atRight != mirrored ? inner.Right - width
+            : inner.X;
         return new Rect(left, inner.Y, width, layout.Height);
     }
 }

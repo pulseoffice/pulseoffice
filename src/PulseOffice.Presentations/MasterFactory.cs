@@ -13,9 +13,9 @@ public interface IMasterFactory
     SlideMaster Rethemed(SlideMaster current, Theme theme, SlideSize size);
 }
 
-public sealed class MasterFactory(ITextFrameDefaults frames, IThemeDecorations decorations, ISlideResize resize) : IMasterFactory
+public sealed class MasterFactory(ITextFrameDefaults frames, IThemeDecorations decorations, ISlideResize resize, IMasterDirection direction) : IMasterFactory
 {
-    public MasterFactory() : this(new TextFrameDefaults(), new ThemeDecorations(), new SlideResize())
+    public MasterFactory() : this(new TextFrameDefaults(), new ThemeDecorations(), new SlideResize(), new MasterDirection())
     {
     }
 
@@ -41,6 +41,7 @@ public sealed class MasterFactory(ITextFrameDefaults frames, IThemeDecorations d
         ArgumentNullException.ThrowIfNull(current);
         var before = CreateStandard(current.Theme, size);
         var after = CreateStandard(theme, size);
+        var rightToLeft = direction.IsRightToLeft(current);
         var standardBackground = current.Background == before.Background && current.BackgroundColor == before.BackgroundColor
             && current.BackgroundImage is null && current.BackgroundFill is null;
         return current with
@@ -51,7 +52,8 @@ public sealed class MasterFactory(ITextFrameDefaults frames, IThemeDecorations d
             Layouts =
             [
                 .. current.Layouts.Select(layout => Rethemed(layout, before.Template(layout.Kind), after.Template(layout.Kind))),
-                .. after.Layouts.Where(layout => current.Layouts.All(own => own.Kind != layout.Kind)),
+                .. after.Layouts.Where(layout => current.Layouts.All(own => own.Kind != layout.Kind))
+                    .Select(layout => rightToLeft ? direction.RightToLeft(layout) : layout),
             ],
         };
     }

@@ -510,8 +510,8 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
     private string TitleOf(OpenDocument document)
     {
         var title = document.DisplayName;
-        if (_formatFamily.IsTemplate(document.Path)) title = string.Format(CultureInfo.CurrentCulture, _texts["title.template"], title);
-        if (document.IsReadOnly) title = string.Format(CultureInfo.CurrentCulture, _texts["title.readOnly"], title);
+        if (_formatFamily.IsTemplate(document.Path)) title = _texts.Format("title.template", title);
+        if (document.IsReadOnly) title = _texts.Format("title.readOnly", title);
         return title;
     }
 

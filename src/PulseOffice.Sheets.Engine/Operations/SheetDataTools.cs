@@ -256,7 +256,7 @@ internal sealed class SplitNumberReader(Evaluation.Functions.NumericText numbers
         var trimmed = text.Trim();
         if (trimmed.Length == 0 || HasLeadingZero(trimmed)) return false;
 
-        return !trimmed.EndsWith('%') && numbers.TryRead(trimmed, out number);
+        return !trimmed.Contains('%') && numbers.TryRead(trimmed, out number);
     }
 
     private bool HasLeadingZero(string text)

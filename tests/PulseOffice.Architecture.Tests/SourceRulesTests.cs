@@ -106,6 +106,21 @@ public sealed class SourceRulesTests
     }
 
     [Fact]
+    public void Interface_texts_take_their_capitals_from_the_shared_heading_case()
+    {
+        var found = ParsedSources.All
+            .Where(file => Path.GetRelativePath(Sources().FullName, file.Path).Split(Path.DirectorySeparatorChar)[0] is var project
+                && (project.Contains(".UI", StringComparison.Ordinal) || project.Contains(".Shell", StringComparison.Ordinal) || project.EndsWith(".Editor", StringComparison.Ordinal)))
+            .SelectMany(file => file.Root.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Where(call => call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "ToUpper" or "ToLower" }
+                    && call.ArgumentList.Arguments.Any(argument => argument.ToString().EndsWith("CultureInfo.CurrentCulture", StringComparison.Ordinal)))
+                .Select(call => Where(file.Path, call.GetLocation())))
+            .ToList();
+
+        Assert.True(found.Count == 0, string.Join(";", found));
+    }
+
+    [Fact]
     public void Processes_started_without_the_shell_hide_their_console_window()
     {
         var found = ParsedSources.All

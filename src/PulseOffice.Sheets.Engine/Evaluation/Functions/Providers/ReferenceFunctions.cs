@@ -161,7 +161,7 @@ public sealed class ReferenceFunctions(
 
     private string Shown(string formula)
     {
-        var language = locale.Culture.TwoLetterISOLanguageName;
+        var language = locale.Culture.Name;
         if (formula.StartsWith("{=", StringComparison.Ordinal) && formula.EndsWith('}'))
             return "{" + localization.ToDisplay(formula[1..^1], language) + "}";
         return localization.ToDisplay(formula.StartsWith('=') || formula.StartsWith('{') ? formula : "=" + formula, language);

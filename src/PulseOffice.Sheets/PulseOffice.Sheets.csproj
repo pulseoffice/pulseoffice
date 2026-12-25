@@ -12,4 +12,8 @@
     <ProjectReference Include="../PulseOffice.Text/PulseOffice.Text.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Formatting/Vocabulary/*.json" LogicalName="PulseOffice.Sheets.Vocabulary.%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+
 </Project>

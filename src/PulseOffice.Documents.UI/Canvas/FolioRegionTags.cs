@@ -1,3 +1,4 @@
+using PulseOffice.UI.Theming;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
@@ -68,5 +69,5 @@ public sealed class FolioRegionTags(IFolioViewLayout view, ITextCatalog texts, I
     private static readonly IBrush LabelInk = new SolidColorBrush(Color.Parse(PulseOffice.UI.Theming.Palette.OnAccent));
 
     private static FormattedText Text(string text, IBrush ink, double size) =>
-        new(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Typeface.Default, size, ink);
+        new(text, CultureInfo.CurrentUICulture, ReadingDirection.Of(text), Typeface.Default, size, ink);
 }

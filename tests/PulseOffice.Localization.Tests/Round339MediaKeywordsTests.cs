@@ -6,11 +6,11 @@ namespace PulseOffice.Localization.Tests;
 public sealed class Round339MediaKeywordsTests
 {
     [Theory]
-    [InlineData(UiLanguage.English)]
-    [InlineData(UiLanguage.Italian)]
-    [InlineData(UiLanguage.German)]
-    [InlineData(UiLanguage.Spanish)]
-    [InlineData(UiLanguage.French)]
+    [InlineData("en")]
+    [InlineData("it")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void Inserting_media_is_found_by_audio_and_video(UiLanguage language)
     {
         var keywords = new TextCatalog(language)["command.deck.insert.media.keywords"];

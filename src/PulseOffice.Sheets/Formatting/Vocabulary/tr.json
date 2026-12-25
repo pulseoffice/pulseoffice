@@ -1,0 +1,44 @@
+{
+  "true": "DOĞRU",
+  "false": "YANLIŞ",
+  "general": "Genel",
+  "errors": {
+    "null": "#BOŞ!",
+    "divideByZero": "#SAYI/0!",
+    "value": "#DEĞER!",
+    "reference": "#BAŞV!",
+    "name": "#AD?",
+    "number": "#SAYI!",
+    "notAvailable": "#YOK",
+    "spill": "#TAŞMA!",
+    "calc": "#HESAPLA!"
+  },
+  "colors": {
+    "BLACK": "SİYAH",
+    "BLUE": "MAVİ",
+    "CYAN": "CAMGÖBEĞİ",
+    "GREEN": "YEŞİL",
+    "MAGENTA": "EFLATUN",
+    "RED": "KIRMIZI",
+    "WHITE": "BEYAZ",
+    "YELLOW": "SARI"
+  },
+  "colorAliases": {
+    "Siyah": "BLACK",
+    "Mavi": "BLUE",
+    "Camgöbeği": "CYAN",
+    "Yeşil": "GREEN",
+    "Kırmızı": "RED",
+    "Sarı": "YELLOW"
+  },
+  "dateLetters": {
+    "day": "g",
+    "month": "a",
+    "year": "y",
+    "hour": "s",
+    "minute": "d",
+    "second": "n"
+  },
+  "dayMonth": "dd.mmm",
+  "dayMonthYear": "dd.mmm.yyyy"
+}

@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform.Storage;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using PulseOffice.Desktop.Composition;
 using PulseOffice.Desktop.Startup;
@@ -29,6 +30,8 @@ public partial class App : Application
     public PulseOffice.Platform.IInstanceArrivalSink? InstanceArrivals { get; set; }
 
     public PulseOffice.UI.Controls.Fonts.FontFamilyMappingTable FontMappings { get; set; } = new();
+
+    public PulseOffice.UI.Controls.Fonts.InterfaceFontFallbacks FontFallbacks { get; set; } = new();
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -133,6 +136,7 @@ public partial class App : Application
                 Environment.CurrentManagedThreadId, Thread.CurrentThread.IsThreadPoolThread, assembliesBefore);
             var services = ServiceConfiguration.Register(
                 this, LoggerFactory ?? Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance, FontMappings);
+            services.Replace(ServiceDescriptor.Singleton<PulseOffice.UI.Controls.Fonts.IInterfaceFontFallbacks>(FontFallbacks));
             Launch.Contribute(services);
             logger.LogInformation("Services: {Count} registrations built in {Elapsed} ms, {Loads} assemblies loaded meanwhile",
                 services.Count, System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds, Volatile.Read(ref loads));

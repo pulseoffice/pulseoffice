@@ -22,6 +22,8 @@ public sealed record PageMarks(bool FieldShadings)
 
     public Func<PulseOffice.Text.Rich.TextRun, string?>? FieldName { get; init; }
 
+    public bool LabelsRightToLeft { get; init; }
+
     public Func<string, int, uint?>? RunSpotlight { get; init; }
 
     public Func<PulseOffice.Text.Rich.TextRun, uint?>? LinkInk { get; init; }
@@ -292,30 +294,33 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
             surface.Glyphs(glyphs, x + (run.Width - width) / 2, baseline - run.Font.Size * 0.95, ink);
         }
 
-        private readonly List<double> _labelRows = [];
+        private readonly List<List<(double Left, double Right)>> _labelRows = [];
+        private readonly HashSet<PulseOffice.Text.Rich.TextRun> _labelledFields = new(ReferenceEqualityComparer.Instance);
         private LineBox? _labelLine;
 
-        private void FieldLabel(LayoutGlyphRun run, string label, double x, LineBox line)
+        private void FieldLabel(PulseOffice.Text.Rich.TextRun field, string label, LineBox line)
         {
-            var size = Math.Max(5, run.Font.Size * 0.55);
-            var advances = label.Select(_ => size * 0.56).ToList();
-            var width = advances.Sum() + 3;
             if (!ReferenceEquals(_labelLine, line))
             {
+                if (_labelLine?.ParagraphId != line.ParagraphId) _labelledFields.Clear();
                 _labelLine = line;
                 _labelRows.Clear();
             }
-            var row = _labelRows.FindIndex(right => x >= right + 1);
+            if (!_labelledFields.Add(field)) return;
+            var pieces = line.Line.Runs.Where(run => run.Kind == GlyphRunKind.Text && ReferenceEquals(run.Style, field)).ToList();
+            var size = Math.Max(5, pieces[0].Font.Size * 0.55);
+            var width = surface.LabelWidth(new PageLabel(label, size, marks.LabelsRightToLeft)) + 3;
+            var left = line.Left + (line.Line.RightToLeft ? pieces.Max(run => run.X + run.Width) - width : pieces.Min(run => run.X));
+            var row = _labelRows.FindIndex(taken => taken.All(other => left >= other.Right + 1 || left + width + 1 <= other.Left));
             if (row < 0)
             {
                 row = _labelRows.Count;
-                _labelRows.Add(0);
+                _labelRows.Add([]);
             }
-            _labelRows[row] = x + width;
+            _labelRows[row].Add((left, left + width));
             var top = line.Top - (size + 2) * (row + 1) + 1;
-            surface.Fill(new LayoutRect(x, top, width, size + 1.5), 0xE6DBEAFE);
-            var glyphs = new LayoutGlyphRun(GlyphRunKind.Text, run.Font with { Size = size, Bold = false, Italic = false }, label, 0, 0, 0, advances);
-            surface.Glyphs(glyphs, x + 1.5, top + size * 0.85, 0xFF1E40AF);
+            surface.Fill(new LayoutRect(left, top, width, size + 1.5), 0xE6DBEAFE);
+            surface.Label(new PageLabel(label, size, marks.LabelsRightToLeft), left + 1.5, top + size * 0.85, 0xFF1E40AF);
         }
 
         private void LineNumber(LineBox line, int number, PulseOffice.Documents.Styles.LineNumbering numbering)
@@ -377,8 +382,8 @@ public sealed class PageRenderer(IBulletPictureObjects bulletPictures) : IPageRe
                 surface.Frame(new LayoutRect(x, line.Top, run.Width, line.Line.Height), edge.Color, edge.Width,
                     edge.Style switch { PulseOffice.Text.Rich.BorderLineStyle.Dotted => PageStroke.Dotted, PulseOffice.Text.Rich.BorderLineStyle.Dashed => PageStroke.Dashed, _ => PageStroke.Solid });
             surface.BeginArtifact();
-            if (run.Kind == GlyphRunKind.Text && style?.Field is { } named && named != PulseOffice.Text.Rich.TextFieldKind.None && marks.FieldName?.Invoke(style) is { Length: > 0 } label)
-                FieldLabel(run, label, x, line);
+            if (run.Kind == GlyphRunKind.Text && style is { Field: not PulseOffice.Text.Rich.TextFieldKind.None } named && marks.FieldName?.Invoke(named) is { Length: > 0 } label)
+                FieldLabel(named, label, line);
             if (run.Kind == GlyphRunKind.Text && marks.RunSpotlight?.Invoke(line.ParagraphId, run.SourceOffset) is { } spot)
                 surface.Fill(new LayoutRect(x, line.Top, run.Width, line.Line.Height), (spot & 0x00FFFFFF) | 0x50000000);
             surface.EndArtifact();

@@ -36,4 +36,8 @@
     <ProjectReference Include="../PulseOffice.Typography/PulseOffice.Typography.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Fonts/InterfaceFonts.json" LogicalName="PulseOffice.UI.Controls.InterfaceFonts.json" />
+  </ItemGroup>
+
 </Project>

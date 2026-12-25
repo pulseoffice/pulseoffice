@@ -146,7 +146,7 @@ public sealed class TableStyleGalleryView : UserControl, IDialogContent, IDialog
     private void Confirm() => Completed?.Invoke(this, new TableStyleChoice(_selected, HeaderRow, Banding));
 }
 
-public sealed class TableLookPreview(TableLook look) : Control
+public sealed class TableLookPreview(TableLook look) : PictureSurface
 {
     public TableLook Look
     {

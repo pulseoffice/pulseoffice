@@ -1,4 +1,5 @@
 using System.Globalization;
+using PulseOffice.Foundation.Text;
 
 namespace PulseOffice.Text.Rich;
 
@@ -7,9 +8,13 @@ public interface ITextCultures
     CultureInfo For(params IEnumerable<string?> languages);
 }
 
-public sealed class TextCultures(CultureInfo undeclared) : ITextCultures
+public sealed class TextCultures(CultureInfo undeclared, IPlainCultures plain) : ITextCultures
 {
     private readonly HashSet<string> _noLanguage = new(StringComparer.OrdinalIgnoreCase) { "zxx", "none", "und", "x-none" };
+
+    public TextCultures(CultureInfo undeclared) : this(undeclared, new PlainCultures())
+    {
+    }
 
     public TextCultures() : this(CultureInfo.CurrentCulture)
     {
@@ -31,7 +36,7 @@ public sealed class TextCultures(CultureInfo undeclared) : ITextCultures
         try
         {
             var culture = CultureInfo.GetCultureInfo(tag);
-            return culture.Equals(CultureInfo.InvariantCulture) ? null : culture;
+            return culture.Equals(CultureInfo.InvariantCulture) ? null : plain.Of(culture);
         }
         catch (CultureNotFoundException)
         {
