@@ -1,0 +1,538 @@
+ABS|Devolve o valor absoluto dun número.
+ACCRINT|Devolve os xuros acumulados dun título que paga xuros periódicos.
+ACCRINTM|Devolve os xuros acumulados dun título que paga xuros ao vencemento.
+ACOS|Devolve o arco coseno dun número, en radiáns.
+ACOSH|Devolve o coseno hiperbólico inverso dun número.
+ACOT|Devolve o arco cotanxente dun número, en radiáns.
+ACOTH|Devolve a cotanxente hiperbólica inversa dun número.
+ADDRESS|Devolve como texto unha referencia de cela a partir dos números de fila e columna.
+AGGREGATE|Aplica unha función de agregación a un intervalo, coa opción de ignorar filas ocultas e erros.
+AMORDEGRC|Devolve a depreciación dun activo en cada período, cun coeficiente de depreciación.
+AMORLINC|Devolve a depreciación lineal dun activo en cada período.
+AND|Devolve VERDADEIRO se todos os argumentos son verdadeiros.
+ARABIC|Converte un número romano nun número.
+AREAS|Devolve o número de áreas dunha referencia.
+ARRAYTOTEXT|Devolve os valores dunha matriz como texto.
+ASC|Converte caracteres de largo completo en caracteres de medio largo.
+ASIN|Devolve o arco seno dun número, en radiáns.
+ASINH|Devolve o seno hiperbólico inverso dun número.
+ATAN|Devolve o arco tanxente dun número, en radiáns.
+ATAN2|Devolve o arco tanxente das coordenadas x e y, en radiáns.
+ATANH|Devolve a tanxente hiperbólica inversa dun número.
+AVEDEV|Devolve a media das desviacións absolutas respecto da media.
+AVERAGE|Devolve a media aritmética dos argumentos.
+AVERAGEA|Devolve a media dos valores; o texto conta como 0 e VERDADEIRO como 1.
+AVERAGEIF|Devolve a media das celas que cumpren unha condición.
+AVERAGEIFS|Devolve a media das celas que cumpren varios criterios.
+B|Devolve a probabilidade dun ensaio binomial.
+BAHTTEXT|Converte un número en texto tailandés coa moeda baht.
+BASE|Converte un número en texto noutra base.
+BESSELI|Devolve a función de Bessel modificada In(x).
+BESSELJ|Devolve a función de Bessel Jn(x).
+BESSELK|Devolve a función de Bessel modificada Kn(x).
+BESSELY|Devolve a función de Bessel Yn(x).
+BETA.DIST|Devolve a distribución beta.
+BETA.INV|Devolve a inversa da distribución beta acumulada.
+BETADIST|Devolve a distribución beta acumulada.
+BETAINV|Devolve a inversa da distribución beta acumulada.
+BIN2DEC|Converte un número binario en decimal.
+BIN2HEX|Converte un número binario en hexadecimal.
+BIN2OCT|Converte un número binario en octal.
+BINOM.DIST|Devolve a probabilidade da distribución binomial.
+BINOM.INV|Devolve o menor valor cuxa distribución binomial acumulada alcanza un criterio.
+BINOMDIST|Devolve a probabilidade da distribución binomial.
+BITAND|Devolve o AND bit a bit de dous números.
+BITLSHIFT|Despraza un número cara á esquerda un número de bits.
+BITOR|Devolve o OR bit a bit de dous números.
+BITRSHIFT|Despraza un número cara á dereita un número de bits.
+BITXOR|Devolve o OR exclusivo bit a bit de dous números.
+BYCOL|Aplica unha LAMBDA a cada columna e devolve unha matriz cos resultados.
+BYROW|Aplica unha LAMBDA a cada fila e devolve unha matriz cos resultados.
+CEILING|Arredonda un número cara arriba ao múltiplo significativo máis próximo.
+CEILING.MATH|Arredonda un número cara arriba ao enteiro ou múltiplo máis próximo.
+CEILING.PRECISE|Arredonda un número cara arriba ao múltiplo máis próximo, sen importar o signo.
+CEILING.XCL|Arredonda un número afastándoo de cero ao múltiplo máis próximo, como en Excel.
+CELL|Devolve información sobre o formato, a posición ou o contido dunha cela.
+CHAR|Devolve o carácter que corresponde a un código numérico.
+CHIDIST|Devolve a probabilidade da cola dereita de chi cadrado.
+CHIINV|Devolve a inversa da probabilidade da cola dereita de chi cadrado.
+CHISQ.DIST|Devolve a distribución chi cadrado.
+CHISQ.DIST.RT|Devolve a probabilidade da cola dereita de chi cadrado.
+CHISQ.INV|Devolve a inversa da probabilidade da cola esquerda de chi cadrado.
+CHISQ.INV.RT|Devolve a inversa da probabilidade da cola dereita de chi cadrado.
+CHISQ.TEST|Devolve a proba de independencia de chi cadrado.
+CHISQDIST|Devolve a distribución chi cadrado.
+CHISQINV|Devolve a inversa da distribución chi cadrado.
+CHITEST|Devolve a proba de independencia de chi cadrado.
+CHOOSE|Devolve un valor dunha lista polo seu índice.
+CHOOSECOLS|Devolve as columnas escollidas dunha matriz.
+CHOOSEROWS|Devolve as filas escollidas dunha matriz.
+CLEAN|Quita do texto os caracteres non imprimibles.
+CODE|Devolve o código numérico do primeiro carácter dun texto.
+COLOR|Devolve un valor numérico de cor a partir de vermello, verde, azul e alfa.
+COLUMN|Devolve o número de columna dunha referencia.
+COLUMNS|Devolve o número de columnas dunha referencia ou matriz.
+COMBIN|Devolve o número de combinacións sen repetición.
+COMBINA|Devolve o número de combinacións con repetición.
+COMPLEX|Constrúe un número complexo a partir das partes real e imaxinaria.
+CONCAT|Une varios textos nun só.
+CONCATENATE|Une varios textos nun só.
+CONFIDENCE|Devolve o intervalo de confianza da media dunha poboación (distribución normal).
+CONFIDENCE.NORM|Devolve o intervalo de confianza da media dunha poboación (distribución normal).
+CONFIDENCE.T|Devolve o intervalo de confianza da media dunha poboación (t de Student).
+CONVERT|Converte un valor dunha unidade de medida a outra.
+CONVERT_OOO|Converte un valor entre moedas europeas mediante unha táboa.
+CORREL|Devolve o coeficiente de correlación de dous conxuntos de datos.
+COS|Devolve o coseno dun ángulo en radiáns.
+COSH|Devolve o coseno hiperbólico dun número.
+COT|Devolve a cotanxente dun ángulo en radiáns.
+COTH|Devolve a cotanxente hiperbólica dun número.
+COUNT|Conta as celas que conteñen números.
+COUNTA|Conta as celas que non están baleiras.
+COUNTBLANK|Conta as celas baleiras dun intervalo.
+COUNTIF|Conta as celas que cumpren unha condición.
+COUNTIFS|Conta as celas que cumpren varias condicións.
+COUPDAYBS|Devolve os días desde o inicio do período do cupón ata a liquidación.
+COUPDAYS|Devolve os días do período do cupón que contén a liquidación.
+COUPDAYSNC|Devolve os días desde a liquidación ata a data do seguinte cupón.
+COUPNCD|Devolve a data do seguinte cupón despois da liquidación.
+COUPNUM|Devolve o número de cupóns entre a liquidación e o vencemento.
+COUPPCD|Devolve a data do cupón anterior á liquidación.
+COVAR|Devolve a covarianza da poboación.
+COVARIANCE.P|Devolve a covarianza da poboación.
+COVARIANCE.S|Devolve a covarianza da mostra.
+CRITBINOM|Devolve o menor valor cuxa distribución binomial acumulada alcanza un criterio.
+CSC|Devolve a cosecante dun ángulo en radiáns.
+CSCH|Devolve a cosecante hiperbólica dun número.
+CUMIPMT|Devolve os xuros acumulados pagados entre dous períodos.
+CUMPRINC|Devolve o capital acumulado pagado entre dous períodos.
+CURRENT|Devolve o valor actual da fórmula que se está a avaliar.
+DATE|Devolve a data que corresponde a un ano, un mes e un día.
+DATEDIF|Devolve a diferenza entre dúas datas en días, meses ou anos.
+DATEVALUE|Converte unha data escrita como texto nun número de serie.
+DAVERAGE|Devolve a media das entradas da base de datos que cumpren os criterios.
+DAY|Devolve o día do mes dunha data.
+DAYS|Devolve o número de días entre dúas datas.
+DAYS360|Devolve os días entre dúas datas nun ano de 360 días.
+DAYSINMONTH|Devolve o número de días do mes dunha data.
+DAYSINYEAR|Devolve o número de días do ano dunha data.
+DB|Devolve a depreciación polo método de saldo decrecente fixo.
+DCOUNT|Conta as celas con números da base de datos que cumpren os criterios.
+DCOUNTA|Conta as celas non baleiras da base de datos que cumpren os criterios.
+DDB|Devolve a depreciación polo método de saldo dobremente decrecente.
+DDE|Devolve o resultado dunha ligazón de intercambio dinámico de datos.
+DEC2BIN|Converte un número decimal en binario.
+DEC2HEX|Converte un número decimal en hexadecimal.
+DEC2OCT|Converte un número decimal en octal.
+DECIMAL|Converte un texto nunha base dada nun número decimal.
+DEGREES|Converte radiáns en graos.
+DELTA|Comproba se dous números son iguais.
+DEVSQ|Devolve a suma dos cadrados das desviacións respecto da media.
+DGET|Devolve a única entrada da base de datos que cumpre os criterios.
+DISC|Devolve a taxa de desconto dun título.
+DMAX|Devolve a maior entrada da base de datos que cumpre os criterios.
+DMIN|Devolve a menor entrada da base de datos que cumpre os criterios.
+DOLLAR|Converte un número en texto con formato de moeda.
+DOLLARDE|Converte un prezo fraccionario nun prezo decimal.
+DOLLARFR|Converte un prezo decimal nun prezo fraccionario.
+DPRODUCT|Multiplica as entradas da base de datos que cumpren os criterios.
+DROP|Quita filas ou columnas do principio ou do final dunha matriz.
+DSTDEV|Estima a desviación estándar das entradas da base de datos que cumpren os criterios.
+DSTDEVP|Devolve a desviación estándar da poboación das entradas da base de datos que cumpren os criterios.
+DSUM|Suma as entradas da base de datos que cumpren os criterios.
+DURATION|Devolve a duración de Macaulay dun título.
+DVAR|Estima a varianza das entradas da base de datos que cumpren os criterios.
+DVARP|Devolve a varianza da poboación das entradas da base de datos que cumpren os criterios.
+EASTERSUNDAY|Devolve a data do domingo de Pascua dun ano.
+EDATE|Devolve a data situada un número de meses antes ou despois doutra data.
+EFFECT|Devolve a taxa de xuro anual efectiva.
+ENCODEURL|Codifica un texto para usalo nun URL.
+EOMONTH|Devolve o último día do mes situado a un número de meses de distancia.
+ERF|Devolve a función de erro.
+ERF.PRECISE|Devolve a función de erro.
+ERFC|Devolve a función de erro complementaria.
+ERFC.PRECISE|Devolve a función de erro complementaria.
+ERROR.TYPE|Devolve un número que corresponde ao tipo dun valor de erro.
+ERRORTYPE|Devolve un número que corresponde ao tipo dun valor de erro.
+EUROCONVERT|Converte entre as moedas dos países da zona euro.
+EVEN|Arredonda un número cara arriba ao enteiro par máis próximo.
+EXACT|Comproba se dous textos son exactamente iguais.
+EXP|Devolve e elevado a unha potencia.
+EXPAND|Amplía unha matriz ata as filas e columnas indicadas.
+EXPON.DIST|Devolve a distribución exponencial.
+EXPONDIST|Devolve a distribución exponencial.
+F.DIST|Devolve a distribución de probabilidade F.
+F.DIST.RT|Devolve a distribución de probabilidade F da cola dereita.
+F.INV|Devolve a inversa da distribución de probabilidade F.
+F.INV.RT|Devolve a inversa da distribución F da cola dereita.
+F.TEST|Devolve o resultado dunha proba F.
+FACT|Devolve o factorial dun número.
+FACTDOUBLE|Devolve o dobre factorial dun número.
+FALSE|Devolve o valor lóxico FALSO.
+FDIST|Devolve a distribución de probabilidade F da cola dereita.
+FILTER|Devolve as filas dunha matriz que cumpren unha condición.
+FILTERXML|Devolve valores dun texto XML seleccionados cunha expresión XPath.
+FIND|Devolve a posición dun texto dentro doutro, distinguindo maiúsculas de minúsculas.
+FINDB|Devolve a posición dun texto dentro doutro, contada en bytes.
+FINV|Devolve a inversa da distribución F da cola dereita.
+FISHER|Devolve a transformación de Fisher.
+FISHERINV|Devolve a inversa da transformación de Fisher.
+FIXED|Dálle a un número formato de texto con decimais fixos.
+FLOOR|Arredonda un número cara abaixo ao múltiplo significativo máis próximo.
+FLOOR.MATH|Arredonda un número cara abaixo ao enteiro ou múltiplo máis próximo.
+FLOOR.PRECISE|Arredonda un número cara abaixo ao múltiplo máis próximo, sen importar o signo.
+FLOOR.XCL|Arredonda un número achegándoo a cero ao múltiplo máis próximo, como en Excel.
+FORECAST|Predí un valor por regresión lineal.
+FORECAST.ETS.ADD|Predí un valor por suavización exponencial aditiva.
+FORECAST.ETS.MULT|Predí un valor por suavización exponencial multiplicativa.
+FORECAST.ETS.PI.ADD|Devolve o intervalo de predición dunha previsión por suavización exponencial aditiva.
+FORECAST.ETS.PI.MULT|Devolve o intervalo de predición dunha previsión por suavización exponencial multiplicativa.
+FORECAST.ETS.SEASONALITY|Devolve a lonxitude do patrón estacional atopado nunha serie temporal.
+FORECAST.ETS.STAT.ADD|Devolve unha estatística dunha previsión por suavización exponencial aditiva.
+FORECAST.ETS.STAT.MULT|Devolve unha estatística dunha previsión por suavización exponencial multiplicativa.
+FORECAST.LINEAR|Predí un valor por regresión lineal.
+FORMULA|Devolve a fórmula dunha cela como texto.
+FOURIER|Devolve a transformada discreta de Fourier dunha matriz.
+FREQUENCY|Devolve cantos valores caen en cada intervalo.
+FTEST|Devolve o resultado dunha proba F.
+FV|Devolve o valor futuro dun investimento.
+FVSCHEDULE|Devolve o valor futuro dun capital despois dunha serie de taxas.
+GAMMA|Devolve o valor da función gamma.
+GAMMA.DIST|Devolve a distribución gamma.
+GAMMA.INV|Devolve a inversa da distribución gamma acumulada.
+GAMMADIST|Devolve a distribución gamma.
+GAMMAINV|Devolve a inversa da distribución gamma acumulada.
+GAMMALN|Devolve o logaritmo natural da función gamma.
+GAMMALN.PRECISE|Devolve o logaritmo natural da función gamma.
+GAUSS|Devolve 0,5 menos que a distribución normal estándar acumulada.
+GCD|Devolve o máximo común divisor.
+GEOMEAN|Devolve a media xeométrica.
+GESTEP|Comproba se un número é maior ou igual que un límite.
+GETPIVOTDATA|Devolve datos gardados nunha táboa dinámica.
+GOALSEEK|Devolve o valor de entrada que fai que unha fórmula alcance un obxectivo.
+GROWTH|Devolve valores dunha tendencia exponencial.
+HARMEAN|Devolve a media harmónica.
+HEX2BIN|Converte un número hexadecimal en binario.
+HEX2DEC|Converte un número hexadecimal en decimal.
+HEX2OCT|Converte un número hexadecimal en octal.
+HLOOKUP|Busca un valor na primeira fila e devolve un valor doutra fila.
+HOUR|Devolve a hora dun valor de tempo.
+HSTACK|Coloca matrices unha á beira da outra.
+HYPERLINK|Crea unha ligazón que abre un documento ou un enderezo.
+HYPGEOM.DIST|Devolve a distribución hiperxeométrica.
+HYPGEOMDIST|Devolve a distribución hiperxeométrica.
+IF|Devolve un valor se unha condición é verdadeira e outro se é falsa.
+IFERROR|Devolve o valor, ou unha alternativa se o valor é un erro.
+IFNA|Devolve un valor escollido se a expresión é #N/A.
+IFS|Devolve o valor da primeira condición que é verdadeira.
+IMABS|Devolve o valor absoluto dun número complexo.
+IMAGINARY|Devolve a parte imaxinaria dun número complexo.
+IMARGUMENT|Devolve o argumento dun número complexo, en radiáns.
+IMCONJUGATE|Devolve o conxugado complexo.
+IMCOS|Devolve o coseno dun número complexo.
+IMCOSH|Devolve o coseno hiperbólico dun número complexo.
+IMCOT|Devolve a cotanxente dun número complexo.
+IMCSC|Devolve a cosecante dun número complexo.
+IMCSCH|Devolve a cosecante hiperbólica dun número complexo.
+IMDIV|Devolve o cociente de dous números complexos.
+IMEXP|Devolve a exponencial dun número complexo.
+IMLN|Devolve o logaritmo natural dun número complexo.
+IMLOG10|Devolve o logaritmo en base 10 dun número complexo.
+IMLOG2|Devolve o logaritmo en base 2 dun número complexo.
+IMPOWER|Eleva un número complexo a unha potencia.
+IMPRODUCT|Devolve o produto de números complexos.
+IMREAL|Devolve a parte real dun número complexo.
+IMSEC|Devolve a secante dun número complexo.
+IMSECH|Devolve a secante hiperbólica dun número complexo.
+IMSIN|Devolve o seno dun número complexo.
+IMSINH|Devolve o seno hiperbólico dun número complexo.
+IMSQRT|Devolve a raíz cadrada dun número complexo.
+IMSUB|Devolve a diferenza de dous números complexos.
+IMSUM|Devolve a suma de números complexos.
+IMTAN|Devolve a tanxente dun número complexo.
+INDEX|Devolve o valor que hai nunha fila e nunha columna dun intervalo.
+INDIRECT|Devolve a referencia indicada por un texto.
+INFO|Devolve información sobre o contorno de traballo.
+INT|Arredonda un número cara abaixo ao enteiro máis próximo.
+INTERCEPT|Devolve a intersección da recta de regresión lineal co eixe.
+INTRATE|Devolve a taxa de xuro dun título totalmente investido.
+IPMT|Devolve o pagamento de xuros dun período.
+IRR|Devolve a taxa interna de rendibilidade duns fluxos de caixa.
+ISBLANK|Comproba se unha cela está baleira.
+ISERR|Comproba se un valor é un erro distinto de #N/A.
+ISERROR|Comproba se un valor é un erro calquera.
+ISEVEN|Comproba se un número é par.
+ISFORMULA|Comproba se unha cela contén unha fórmula.
+ISLEAPYEAR|Comproba se o ano dunha data é bisesto.
+ISLOGICAL|Comproba se un valor é un valor lóxico.
+ISNA|Comproba se un valor é #N/A.
+ISNONTEXT|Comproba se un valor non é texto.
+ISNUMBER|Comproba se un valor é un número.
+ISO.CEILING|Arredonda un número cara arriba ao múltiplo máis próximo, sen importar o signo.
+ISODD|Comproba se un número é impar.
+ISOMITTED|Comproba se se omitiu un argumento dunha LAMBDA.
+ISOWEEKNUM|Devolve o número de semana ISO dunha data.
+ISPMT|Devolve os xuros pagados nun período con amortización lineal do capital.
+ISREF|Comproba se un valor é unha referencia.
+ISTEXT|Comproba se un valor é texto.
+JIS|Converte caracteres de medio largo en caracteres de largo completo.
+KURT|Devolve a curtose dun conxunto de datos.
+LAMBDA|Crea unha función reutilizable a partir de parámetros e dunha fórmula.
+LARGE|Devolve o k-ésimo maior valor.
+LCM|Devolve o mínimo común múltiplo.
+LEFT|Devolve os primeiros caracteres dun texto.
+LEFTB|Devolve os primeiros caracteres dun texto, contados en bytes.
+LEN|Devolve o número de caracteres dun texto.
+LENB|Devolve a lonxitude dun texto en bytes.
+LET|Dá nome a resultados intermedios para usalos nunha fórmula.
+LINEST|Devolve as estatísticas dunha tendencia lineal.
+LN|Devolve o logaritmo natural dun número.
+LOG|Devolve o logaritmo dun número nunha base.
+LOG10|Devolve o logaritmo en base 10 dun número.
+LOGEST|Devolve as estatísticas dunha tendencia exponencial.
+LOGINV|Devolve a inversa da distribución lognormal.
+LOGNORM.DIST|Devolve a distribución lognormal.
+LOGNORM.INV|Devolve a inversa da distribución lognormal.
+LOGNORMDIST|Devolve a distribución lognormal acumulada.
+LOOKUP|Busca un valor nun vector ou nunha matriz.
+LOWER|Converte un texto en minúsculas.
+MAKEARRAY|Constrúe unha matriz aplicando unha LAMBDA a cada fila e columna.
+MAP|Aplica unha LAMBDA a cada valor dunhas matrices.
+MATCH|Devolve a posición dun valor nun intervalo.
+MAX|Devolve o maior valor dos argumentos.
+MAXA|Devolve o maior valor; o texto conta como 0 e VERDADEIRO como 1.
+MAXIFS|Devolve o maior valor das celas que cumpren os criterios.
+MDETERM|Devolve o determinante dunha matriz.
+MDURATION|Devolve a duración modificada dun título.
+MEDIAN|Devolve a mediana dos argumentos.
+MID|Devolve caracteres do medio dun texto.
+MIDB|Devolve caracteres do medio dun texto, contados en bytes.
+MIN|Devolve o menor valor dos argumentos.
+MINA|Devolve o menor valor; o texto conta como 0 e VERDADEIRO como 1.
+MINIFS|Devolve o menor valor das celas que cumpren os criterios.
+MINUTE|Devolve o minuto dun valor de tempo.
+MINVERSE|Devolve a inversa dunha matriz.
+MIRR|Devolve a taxa interna de rendibilidade modificada.
+MMULT|Devolve o produto de dúas matrices.
+MOD|Devolve o resto dunha división.
+MODE|Devolve o valor máis frecuente.
+MODE.MULT|Devolve todos os valores máis frecuentes nunha matriz vertical.
+MODE.SNGL|Devolve o valor máis frecuente.
+MONTH|Devolve o mes dunha data.
+MONTHS|Devolve o número de meses entre dúas datas.
+MROUND|Arredonda un número ao múltiplo máis próximo.
+MULTINOMIAL|Devolve o coeficiente multinomial dun conxunto de números.
+MULTIPLE.OPERATIONS|Recalcula unha fórmula con outros valores nas súas celas de entrada.
+MULTIRANGE|Devolve unha referencia formada por varios intervalos.
+MUNIT|Devolve a matriz identidade dun tamaño dado.
+MVALUE|Devolve a matriz dunha regresión lineal.
+N|Converte un valor nun número.
+NA|Devolve o valor de erro #N/A.
+NEG|Devolve o valor dun número co signo cambiado.
+NEGBINOM.DIST|Devolve a distribución binomial negativa.
+NEGBINOMDIST|Devolve a distribución binomial negativa.
+NETWORKDAYS|Devolve os días laborables entre dúas datas.
+NETWORKDAYS.INTL|Devolve os días laborables entre dúas datas con fins de semana personalizados.
+NOMINAL|Devolve a taxa de xuro anual nominal.
+NORM.DIST|Devolve a distribución normal.
+NORM.INV|Devolve a inversa da distribución normal.
+NORM.S.DIST|Devolve a distribución normal estándar.
+NORM.S.INV|Devolve a inversa da distribución normal estándar.
+NORMDIST|Devolve a distribución normal.
+NORMINV|Devolve a inversa da distribución normal.
+NORMSDIST|Devolve a distribución normal estándar acumulada.
+NORMSINV|Devolve a inversa da distribución normal estándar.
+NOT|Inverte un valor lóxico.
+NOW|Devolve a data e a hora actuais.
+NPER|Devolve o número de períodos dun investimento.
+NPV|Devolve o valor actual neto duns fluxos de caixa cunha taxa.
+NUMBERVALUE|Converte un texto nun número cos separadores escollidos.
+OCT2BIN|Converte un número octal en binario.
+OCT2DEC|Converte un número octal en decimal.
+OCT2HEX|Converte un número octal en hexadecimal.
+ODD|Arredonda un número cara arriba ao enteiro impar máis próximo.
+ODDFPRICE|Devolve o prezo dun título cun primeiro período irregular.
+ODDFYIELD|Devolve o rendemento dun título cun primeiro período irregular.
+ODDLPRICE|Devolve o prezo dun título cun último período irregular.
+ODDLYIELD|Devolve o rendemento dun título cun último período irregular.
+OFFSET|Devolve unha referencia desprazada desde unha referencia inicial.
+OPT_BARRIER|Devolve o prezo dunha opción con barreira.
+OPT_PROB_HIT|Devolve a probabilidade de que un activo toque unha barreira.
+OPT_PROB_INMONEY|Devolve a probabilidade de que un activo remate entre dúas barreiras.
+OPT_TOUCH|Devolve o prezo dunha opción de toque ou de non toque.
+OR|Devolve VERDADEIRO se algún argumento é verdadeiro.
+PDURATION|Devolve os períodos que precisa un investimento para alcanzar un valor.
+PEARSON|Devolve o coeficiente de correlación de Pearson.
+PERCENTILE|Devolve o k-ésimo percentil dos valores.
+PERCENTILE.EXC|Devolve o k-ésimo percentil, con k entre 0 e 1 sen incluílos.
+PERCENTILE.INC|Devolve o k-ésimo percentil, con k entre 0 e 1 incluídos.
+PERCENTRANK|Devolve o rango porcentual dun valor nun conxunto de datos.
+PERCENTRANK.EXC|Devolve o rango porcentual dun valor, sen incluír 0 e 1.
+PERCENTRANK.INC|Devolve o rango porcentual dun valor, incluídos 0 e 1.
+PERMUT|Devolve o número de permutacións sen repetición.
+PERMUTATIONA|Devolve o número de permutacións con repetición.
+PHI|Devolve a densidade da distribución normal estándar.
+PI|Devolve o valor de pi.
+PMT|Devolve o pagamento periódico dun préstamo.
+POISSON|Devolve a distribución de Poisson.
+POISSON.DIST|Devolve a distribución de Poisson.
+POWER|Eleva un número a unha potencia.
+PPMT|Devolve o pagamento de capital dun período.
+PRICE|Devolve o prezo por 100 de valor nominal dun título que paga xuros periódicos.
+PRICEDISC|Devolve o prezo por 100 de valor nominal dun título con desconto.
+PRICEMAT|Devolve o prezo por 100 de valor nominal dun título que paga xuros ao vencemento.
+PROB|Devolve a probabilidade de que os valores estean entre dous límites.
+PRODUCT|Multiplica os argumentos.
+PROPER|Pon en maiúscula a primeira letra de cada palabra.
+PV|Devolve o valor actual dun investimento.
+QUARTILE|Devolve o cuartil dun conxunto de datos.
+QUARTILE.EXC|Devolve o cuartil dun conxunto de datos, sen incluír os percentís 0 e 1.
+QUARTILE.INC|Devolve o cuartil dun conxunto de datos, incluídos os percentís 0 e 1.
+QUOTIENT|Devolve a parte enteira dunha división.
+RADIANS|Converte graos en radiáns.
+RAND|Devolve un número aleatorio entre 0 e 1.
+RAND.NV|Devolve un número aleatorio que non cambia ao recalcular.
+RANDARRAY|Devolve unha matriz de números aleatorios.
+RANDBETWEEN|Devolve un enteiro aleatorio entre dous números.
+RANDBETWEEN.NV|Devolve un enteiro aleatorio entre dous números que non cambia ao recalcular.
+RANK|Devolve a posición dun número nunha lista ordenada.
+RANK.AVG|Devolve a posición dun número nunha lista ordenada, coa media nos empates.
+RANK.EQ|Devolve a posición dun número nunha lista ordenada.
+RATE|Devolve a taxa de xuro por período dunha anualidade.
+RAWSUBTRACT|Resta números sen arredondar o resultado.
+RECEIVED|Devolve o importe recibido ao vencemento por un título totalmente investido.
+REDUCE|Reduce unha matriz a un valor aplicando unha LAMBDA.
+REGEX|Busca, extrae ou substitúe texto cunha expresión regular.
+REGEXEXTRACT|Extrae o texto que coincide cunha expresión regular.
+REGEXREPLACE|Substitúe o texto que coincide cunha expresión regular.
+REGEXTEST|Comproba se un texto coincide cunha expresión regular.
+REPLACE|Substitúe parte dun texto por outro texto.
+REPLACEB|Substitúe parte dun texto, contada en bytes.
+REPT|Repite un texto un número de veces.
+RIGHT|Devolve os últimos caracteres dun texto.
+RIGHTB|Devolve os últimos caracteres dun texto, contados en bytes.
+ROMAN|Converte un número nun número romano.
+ROT13|Codifica un texto desprazando as letras 13 posicións.
+ROUND|Arredonda un número a un número de díxitos.
+ROUNDDOWN|Arredonda un número achegándoo a cero.
+ROUNDSIG|Arredonda un número a díxitos significativos.
+ROUNDUP|Arredonda un número afastándoo de cero.
+ROW|Devolve o número de fila dunha referencia.
+ROWS|Devolve o número de filas dunha referencia ou matriz.
+RRI|Devolve a taxa de xuro equivalente ao crecemento dun investimento.
+RSQ|Devolve o cadrado do coeficiente de correlación de Pearson.
+SCAN|Devolve os resultados sucesivos de aplicar unha LAMBDA a unha matriz.
+SEARCH|Devolve a posición dun texto dentro doutro, sen distinguir maiúsculas de minúsculas.
+SEARCHB|Devolve a posición dun texto dentro doutro, contada en bytes.
+SEC|Devolve a secante dun ángulo en radiáns.
+SECH|Devolve a secante hiperbólica dun número.
+SECOND|Devolve os segundos dun valor de tempo.
+SEQUENCE|Devolve unha matriz de números consecutivos.
+SERIESSUM|Devolve a suma dunha serie de potencias.
+SHEET|Devolve o número de folla dunha referencia ou dun nome.
+SHEETS|Devolve o número de follas dunha referencia.
+SIGN|Devolve o signo dun número.
+SIN|Devolve o seno dun ángulo en radiáns.
+SINH|Devolve o seno hiperbólico dun número.
+SKEW|Devolve a asimetría dunha distribución.
+SKEWP|Devolve a asimetría da poboación dunha distribución.
+SLN|Devolve a depreciación lineal dun período.
+SLOPE|Devolve a pendente da recta de regresión lineal.
+SMALL|Devolve o k-ésimo menor valor.
+SORT|Ordena o contido dunha matriz.
+SORTBY|Ordena unha matriz polos valores doutras matrices.
+SQRT|Devolve a raíz cadrada dun número.
+SQRTPI|Devolve a raíz cadrada dun número multiplicado por pi.
+STANDARDIZE|Devolve un valor normalizado.
+STDEV|Estima a desviación estándar dunha mostra.
+STDEV.P|Devolve a desviación estándar dunha poboación.
+STDEV.S|Estima a desviación estándar dunha mostra.
+STDEVA|Estima a desviación estándar; o texto conta como 0 e VERDADEIRO como 1.
+STDEVP|Devolve a desviación estándar dunha poboación.
+STDEVPA|Devolve a desviación estándar da poboación; o texto conta como 0 e VERDADEIRO como 1.
+STEYX|Devolve o erro estándar do valor y previsto nunha regresión.
+STYLE|Aplica un estilo de cela á cela da fórmula.
+SUBSTITUTE|Substitúe as aparicións dun texto por un texto novo.
+SUBTOTAL|Devolve un subtotal que ignora os demais subtotais.
+SUM|Suma os argumentos.
+SUMIF|Suma as celas que cumpren unha condición.
+SUMIFS|Suma as celas que cumpren varias condicións.
+SUMPRODUCT|Devolve a suma dos produtos das entradas correspondentes.
+SUMSQ|Devolve a suma dos cadrados dos argumentos.
+SUMX2MY2|Devolve a suma das diferenzas dos cadrados de dúas matrices.
+SUMX2PY2|Devolve a suma das sumas dos cadrados de dúas matrices.
+SUMXMY2|Devolve a suma dos cadrados das diferenzas de dúas matrices.
+SWITCH|Compara un valor cunha lista e devolve o resultado que coincide.
+SYD|Devolve a depreciación pola suma dos díxitos dos anos.
+T|Devolve o texto dun valor, ou un texto baleiro.
+T.DIST|Devolve a distribución t de Student.
+T.DIST.2T|Devolve a distribución t de Student de dúas colas.
+T.DIST.RT|Devolve a distribución t de Student da cola dereita.
+T.INV|Devolve a inversa da cola esquerda da distribución t de Student.
+T.INV.2T|Devolve a inversa de dúas colas da distribución t de Student.
+T.TEST|Devolve a probabilidade dunha proba t de Student.
+TAKE|Devolve filas ou columnas do principio ou do final dunha matriz.
+TAN|Devolve a tanxente dun ángulo en radiáns.
+TANH|Devolve a tanxente hiperbólica dun número.
+TBILLEQ|Devolve o rendemento equivalente ao dun bono dunha letra do Tesouro.
+TBILLPRICE|Devolve o prezo por 100 de valor nominal dunha letra do Tesouro.
+TBILLYIELD|Devolve o rendemento dunha letra do Tesouro.
+TDIST|Devolve a distribución t de Student.
+TEXT|Dálle a un número formato de texto cun código de formato.
+TEXTAFTER|Devolve o texto que hai despois dun delimitador.
+TEXTBEFORE|Devolve o texto que hai antes dun delimitador.
+TEXTJOIN|Une textos cun delimitador.
+TEXTSPLIT|Divide un texto en filas e columnas polos delimitadores.
+TIME|Devolve unha hora a partir de horas, minutos e segundos.
+TIMEVALUE|Converte unha hora escrita como texto nun número de serie.
+TINV|Devolve a inversa de dúas colas da distribución t de Student.
+TOCOL|Devolve unha matriz como unha soa columna.
+TODAY|Devolve a data actual.
+TOROW|Devolve unha matriz como unha soa fila.
+TRANSPOSE|Intercambia as filas e as columnas dunha matriz.
+TREND|Devolve valores dunha tendencia lineal.
+TRIM|Quita os espazos sobrantes dun texto.
+TRIMMEAN|Devolve a media despois de excluír unha parte dos valores extremos.
+TRUE|Devolve o valor lóxico VERDADEIRO.
+TRUNC|Trunca un número a un enteiro ou aos decimais indicados.
+TTEST|Devolve a probabilidade dunha proba t de Student.
+TYPE|Devolve un número que corresponde ao tipo de datos dun valor.
+UNICHAR|Devolve o carácter Unicode dun punto de código.
+UNICODE|Devolve o punto de código do primeiro carácter.
+UNIQUE|Devolve os valores únicos dunha matriz.
+UPPER|Converte un texto en maiúsculas.
+VALUE|Converte un texto nun número.
+VAR|Estima a varianza dunha mostra.
+VAR.P|Devolve a varianza dunha poboación.
+VAR.S|Estima a varianza dunha mostra.
+VARA|Estima a varianza; o texto conta como 0 e VERDADEIRO como 1.
+VARP|Devolve a varianza dunha poboación.
+VARPA|Devolve a varianza da poboación; o texto conta como 0 e VERDADEIRO como 1.
+VDB|Devolve a depreciación de calquera período cun método de saldo decrecente.
+VLOOKUP|Busca un valor na primeira columna dun intervalo e devolve un valor da mesma fila.
+VSTACK|Coloca matrices unha debaixo da outra.
+WEBSERVICE|Devolve datos dun servizo web.
+WEEKDAY|Devolve o día da semana dunha data.
+WEEKNUM|Devolve o número de semana dunha data.
+WEEKNUM_OOO|Devolve o número de semana dunha data, segundo a convención antiga.
+WEEKS|Devolve o número de semanas entre dúas datas.
+WEEKSINYEAR|Devolve o número de semanas do ano dunha data.
+WEIBULL|Devolve a distribución de Weibull.
+WEIBULL.DIST|Devolve a distribución de Weibull.
+WORKDAY|Devolve a data situada a un número de días laborables de distancia.
+WORKDAY.INTL|Devolve a data situada a un número de días laborables de distancia, con fins de semana personalizados.
+WRAPCOLS|Reparte unha fila ou columna en columnas.
+WRAPROWS|Reparte unha fila ou columna en filas.
+XIRR|Devolve a taxa interna de rendibilidade duns fluxos de caixa irregulares.
+XLOOKUP|Busca un valor nun intervalo e devolve o elemento correspondente doutro intervalo.
+XMATCH|Devolve a posición dun valor nunha matriz.
+XNPV|Devolve o valor actual neto duns fluxos de caixa irregulares.
+XOR|Devolve VERDADEIRO se é verdadeiro un número impar de argumentos.
+YEAR|Devolve o ano dunha data.
+YEARFRAC|Devolve a fracción de ano entre dúas datas.
+YEARS|Devolve o número de anos entre dúas datas.
+YIELD|Devolve o rendemento dun título que paga xuros periódicos.
+YIELDDISC|Devolve o rendemento anual dun título con desconto.
+YIELDMAT|Devolve o rendemento anual dun título que paga xuros ao vencemento.
+Z.TEST|Devolve a probabilidade dunha cola dunha proba z.
+ZTEST|Devolve a probabilidade dunha cola dunha proba z.

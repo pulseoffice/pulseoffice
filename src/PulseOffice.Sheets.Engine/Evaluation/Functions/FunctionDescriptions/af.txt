@@ -1,0 +1,538 @@
+ABS|Gee die absolute waarde van ’n getal terug.
+ACCRINT|Gee die opgelope rente van ’n sekuriteit wat periodieke rente betaal terug.
+ACCRINTM|Gee die opgelope rente van ’n sekuriteit wat op die vervaldatum rente betaal terug.
+ACOS|Gee die boogkosinus van ’n getal terug, in radiale.
+ACOSH|Gee die inverse hiperboliese kosinus van ’n getal terug.
+ACOT|Gee die boogkotangens van ’n getal terug, in radiale.
+ACOTH|Gee die inverse hiperboliese kotangens van ’n getal terug.
+ADDRESS|Gee ’n selverwysing as teks terug uit ry- en kolomnommers.
+AGGREGATE|Pas ’n samevoegingsfunksie op ’n omvang toe, opsioneel sonder versteekte rye en foute.
+AMORDEGRC|Gee die waardevermindering van ’n bate vir elke periode terug, met ’n waardeverminderingskoëffisiënt.
+AMORLINC|Gee die lineêre waardevermindering van ’n bate vir elke periode terug.
+AND|Gee TRUE terug as alle argumente waar is.
+ARABIC|Skakel ’n Romeinse syfer na ’n getal om.
+AREAS|Gee die aantal gebiede in ’n verwysing terug.
+ARRAYTOTEXT|Gee die waardes van ’n skikking as teks terug.
+ASC|Skakel karakters in volle breedte na karakters in halwe breedte om.
+ASIN|Gee die boogsinus van ’n getal terug, in radiale.
+ASINH|Gee die inverse hiperboliese sinus van ’n getal terug.
+ATAN|Gee die boogtangens van ’n getal terug, in radiale.
+ATAN2|Gee die boogtangens van x- en y-koördinate terug, in radiale.
+ATANH|Gee die inverse hiperboliese tangens van ’n getal terug.
+AVEDEV|Gee die gemiddeld van die absolute afwykings van die gemiddeld terug.
+AVERAGE|Gee die rekenkundige gemiddeld van die argumente terug.
+AVERAGEA|Gee die gemiddeld van waardes terug, met teks as 0 en TRUE as 1 getel.
+AVERAGEIF|Gee die gemiddeld van die selle terug wat aan ’n voorwaarde voldoen.
+AVERAGEIFS|Gee die gemiddeld van die selle terug wat aan verskeie kriteria voldoen.
+B|Gee die waarskynlikheid van ’n binomiale proef terug.
+BAHTTEXT|Skakel ’n getal na Thaise teks met die geldeenheid baht om.
+BASE|Skakel ’n getal na teks in ’n ander grondtal om.
+BESSELI|Gee die gewysigde Bessel-funksie In(x) terug.
+BESSELJ|Gee die Bessel-funksie Jn(x) terug.
+BESSELK|Gee die gewysigde Bessel-funksie Kn(x) terug.
+BESSELY|Gee die Bessel-funksie Yn(x) terug.
+BETA.DIST|Gee die betaverdeling terug.
+BETA.INV|Gee die inverse van die kumulatiewe betaverdeling terug.
+BETADIST|Gee die kumulatiewe betaverdeling terug.
+BETAINV|Gee die inverse van die kumulatiewe betaverdeling terug.
+BIN2DEC|Skakel ’n binêre getal na desimaal om.
+BIN2HEX|Skakel ’n binêre getal na heksadesimaal om.
+BIN2OCT|Skakel ’n binêre getal na oktaal om.
+BINOM.DIST|Gee die waarskynlikheid van die binomiaalverdeling terug.
+BINOM.INV|Gee die kleinste waarde terug waarvan die kumulatiewe binomiaalverdeling ’n kriterium bereik.
+BINOMDIST|Gee die waarskynlikheid van die binomiaalverdeling terug.
+BITAND|Gee die bisgewyse AND van twee getalle terug.
+BITLSHIFT|Skuif ’n getal met ’n aantal bisse na links.
+BITOR|Gee die bisgewyse OR van twee getalle terug.
+BITRSHIFT|Skuif ’n getal met ’n aantal bisse na regs.
+BITXOR|Gee die bisgewyse eksklusiewe OR van twee getalle terug.
+BYCOL|Pas ’n LAMBDA op elke kolom toe en gee ’n skikking van die resultate terug.
+BYROW|Pas ’n LAMBDA op elke ry toe en gee ’n skikking van die resultate terug.
+CEILING|Rond ’n getal op tot die naaste veelvoud van beduidendheid.
+CEILING.MATH|Rond ’n getal op tot die naaste heelgetal of veelvoud.
+CEILING.PRECISE|Rond ’n getal op tot die naaste veelvoud, ongeag die teken.
+CEILING.XCL|Rond ’n getal weg van nul af tot die naaste veelvoud, soos in Excel.
+CELL|Gee inligting oor die formatering, ligging of inhoud van ’n sel terug.
+CHAR|Gee die karakter vir ’n kodenommer terug.
+CHIDIST|Gee die regskantige waarskynlikheid van chi-kwadraat terug.
+CHIINV|Gee die inverse van die regskantige waarskynlikheid van chi-kwadraat terug.
+CHISQ.DIST|Gee die chi-kwadraatverdeling terug.
+CHISQ.DIST.RT|Gee die regskantige waarskynlikheid van chi-kwadraat terug.
+CHISQ.INV|Gee die inverse van die linkskantige waarskynlikheid van chi-kwadraat terug.
+CHISQ.INV.RT|Gee die inverse van die regskantige waarskynlikheid van chi-kwadraat terug.
+CHISQ.TEST|Gee die chi-kwadraattoets vir onafhanklikheid terug.
+CHISQDIST|Gee die chi-kwadraatverdeling terug.
+CHISQINV|Gee die inverse van die chi-kwadraatverdeling terug.
+CHITEST|Gee die chi-kwadraattoets vir onafhanklikheid terug.
+CHOOSE|Gee ’n waarde uit ’n lys volgens die indeks terug.
+CHOOSECOLS|Gee die gekose kolomme van ’n skikking terug.
+CHOOSEROWS|Gee die gekose rye van ’n skikking terug.
+CLEAN|Verwyder karakters wat nie gedruk kan word nie uit teks.
+CODE|Gee die kodenommer van die eerste karakter van teks terug.
+COLOR|Gee ’n numeriese kleurwaarde uit rooi, groen, blou en alfa terug.
+COLUMN|Gee die kolomnommer van ’n verwysing terug.
+COLUMNS|Gee die aantal kolomme in ’n verwysing of skikking terug.
+COMBIN|Gee die aantal kombinasies sonder herhaling terug.
+COMBINA|Gee die aantal kombinasies met herhaling terug.
+COMPLEX|Bou ’n komplekse getal uit reële en imaginêre dele.
+CONCAT|Voeg verskeie tekste tot een saam.
+CONCATENATE|Voeg verskeie tekste tot een saam.
+CONFIDENCE|Gee die vertrouensinterval van ’n populasiegemiddeld (normaalverdeling) terug.
+CONFIDENCE.NORM|Gee die vertrouensinterval van ’n populasiegemiddeld (normaalverdeling) terug.
+CONFIDENCE.T|Gee die vertrouensinterval van ’n populasiegemiddeld (Student se t) terug.
+CONVERT|Skakel ’n waarde van een maateenheid na ’n ander om.
+CONVERT_OOO|Skakel ’n waarde met ’n tabel tussen Europese geldeenhede om.
+CORREL|Gee die korrelasiekoëffisiënt van twee datastelle terug.
+COS|Gee die kosinus van ’n hoek in radiale terug.
+COSH|Gee die hiperboliese kosinus van ’n getal terug.
+COT|Gee die kotangens van ’n hoek in radiale terug.
+COTH|Gee die hiperboliese kotangens van ’n getal terug.
+COUNT|Tel die selle wat getalle bevat.
+COUNTA|Tel die selle wat nie leeg is nie.
+COUNTBLANK|Tel die leë selle in ’n omvang.
+COUNTIF|Tel die selle wat aan ’n voorwaarde voldoen.
+COUNTIFS|Tel die selle wat aan verskeie voorwaardes voldoen.
+COUPDAYBS|Gee die dae van die begin van die koeponperiode tot die vereffening terug.
+COUPDAYS|Gee die dae in die koeponperiode terug wat die vereffening bevat.
+COUPDAYSNC|Gee die dae van die vereffening tot die volgende koepondatum terug.
+COUPNCD|Gee die volgende koepondatum ná die vereffening terug.
+COUPNUM|Gee die aantal koepons tussen vereffening en vervaldatum terug.
+COUPPCD|Gee die vorige koepondatum voor die vereffening terug.
+COVAR|Gee die populasiekovariansie terug.
+COVARIANCE.P|Gee die populasiekovariansie terug.
+COVARIANCE.S|Gee die steekproefkovariansie terug.
+CRITBINOM|Gee die kleinste waarde terug waarvan die kumulatiewe binomiaalverdeling ’n kriterium bereik.
+CSC|Gee die kosekans van ’n hoek in radiale terug.
+CSCH|Gee die hiperboliese kosekans van ’n getal terug.
+CUMIPMT|Gee die kumulatiewe rente terug wat tussen twee periodes betaal is.
+CUMPRINC|Gee die kumulatiewe kapitaal terug wat tussen twee periodes betaal is.
+CURRENT|Gee die huidige waarde van die formule wat bereken word terug.
+DATE|Gee die datum vir ’n jaar, maand en dag terug.
+DATEDIF|Gee die verskil tussen twee datums in dae, maande of jare terug.
+DATEVALUE|Skakel ’n datum wat as teks geskryf is na ’n reeksnommer om.
+DAVERAGE|Gee die gemiddeld van databasisinskrywings terug wat aan kriteria voldoen.
+DAY|Gee die dag van die maand van ’n datum terug.
+DAYS|Gee die aantal dae tussen twee datums terug.
+DAYS360|Gee die dae tussen twee datums in ’n jaar van 360 dae terug.
+DAYSINMONTH|Gee die aantal dae in die maand van ’n datum terug.
+DAYSINYEAR|Gee die aantal dae in die jaar van ’n datum terug.
+DB|Gee waardevermindering volgens die metode met ’n vaste dalende saldo terug.
+DCOUNT|Tel die databasisselle met getalle wat aan kriteria voldoen.
+DCOUNTA|Tel die nieleë databasisselle wat aan kriteria voldoen.
+DDB|Gee waardevermindering volgens die metode met ’n dubbel dalende saldo terug.
+DDE|Gee die resultaat van ’n skakel vir dinamiese data-uitruiling terug.
+DEC2BIN|Skakel ’n desimale getal na binêr om.
+DEC2HEX|Skakel ’n desimale getal na heksadesimaal om.
+DEC2OCT|Skakel ’n desimale getal na oktaal om.
+DECIMAL|Skakel teks in ’n gegewe grondtal na ’n desimale getal om.
+DEGREES|Skakel radiale na grade om.
+DELTA|Toets of twee getalle gelyk is.
+DEVSQ|Gee die som van die gekwadreerde afwykings van die gemiddeld terug.
+DGET|Gee die enkele databasisinskrywing terug wat aan kriteria voldoen.
+DISC|Gee die diskontokoers van ’n sekuriteit terug.
+DMAX|Gee die grootste databasisinskrywing terug wat aan kriteria voldoen.
+DMIN|Gee die kleinste databasisinskrywing terug wat aan kriteria voldoen.
+DOLLAR|Skakel ’n getal na teks in geldeenheidformaat om.
+DOLLARDE|Skakel ’n prys in breukvorm na ’n desimale prys om.
+DOLLARFR|Skakel ’n desimale prys na ’n prys in breukvorm om.
+DPRODUCT|Vermenigvuldig die databasisinskrywings wat aan kriteria voldoen.
+DROP|Verwyder rye of kolomme van die begin of einde van ’n skikking.
+DSTDEV|Skat die standaardafwyking van databasisinskrywings wat aan kriteria voldoen.
+DSTDEVP|Gee die populasiestandaardafwyking van databasisinskrywings terug wat aan kriteria voldoen.
+DSUM|Tel die databasisinskrywings op wat aan kriteria voldoen.
+DURATION|Gee die Macaulay-duur van ’n sekuriteit terug.
+DVAR|Skat die variansie van databasisinskrywings wat aan kriteria voldoen.
+DVARP|Gee die populasievariansie van databasisinskrywings terug wat aan kriteria voldoen.
+EASTERSUNDAY|Gee die datum van Paassondag in ’n jaar terug.
+EDATE|Gee die datum ’n aantal maande voor of ná ’n datum terug.
+EFFECT|Gee die effektiewe jaarlikse rentekoers terug.
+ENCODEURL|Enkodeer teks vir gebruik in ’n URL.
+EOMONTH|Gee die laaste dag van die maand ’n aantal maande verder terug.
+ERF|Gee die foutfunksie terug.
+ERF.PRECISE|Gee die foutfunksie terug.
+ERFC|Gee die komplementêre foutfunksie terug.
+ERFC.PRECISE|Gee die komplementêre foutfunksie terug.
+ERROR.TYPE|Gee ’n getal vir die tipe van ’n foutwaarde terug.
+ERRORTYPE|Gee ’n getal vir die tipe van ’n foutwaarde terug.
+EUROCONVERT|Skakel tussen die geldeenhede van eurolidlande om.
+EVEN|Rond ’n getal op tot die naaste ewe heelgetal.
+EXACT|Kontroleer of twee tekste presies dieselfde is.
+EXP|Gee e tot ’n mag verhef terug.
+EXPAND|Brei ’n skikking tot die gegewe rye en kolomme uit.
+EXPON.DIST|Gee die eksponensiële verdeling terug.
+EXPONDIST|Gee die eksponensiële verdeling terug.
+F.DIST|Gee die F-waarskynlikheidsverdeling terug.
+F.DIST.RT|Gee die regskantige F-waarskynlikheidsverdeling terug.
+F.INV|Gee die inverse van die F-waarskynlikheidsverdeling terug.
+F.INV.RT|Gee die inverse van die regskantige F-verdeling terug.
+F.TEST|Gee die resultaat van ’n F-toets terug.
+FACT|Gee die fakulteit van ’n getal terug.
+FACTDOUBLE|Gee die dubbele fakulteit van ’n getal terug.
+FALSE|Gee die logiese waarde FALSE terug.
+FDIST|Gee die regskantige F-waarskynlikheidsverdeling terug.
+FILTER|Gee die rye van ’n skikking terug wat aan ’n voorwaarde voldoen.
+FILTERXML|Gee waardes uit XML-teks terug wat deur ’n XPath-uitdrukking gekies is.
+FIND|Gee die posisie van teks binne teks terug, kassensitief.
+FINDB|Gee die posisie van teks binne teks terug, in grepe getel.
+FINV|Gee die inverse van die regskantige F-verdeling terug.
+FISHER|Gee die Fisher-transformasie terug.
+FISHERINV|Gee die inverse van die Fisher-transformasie terug.
+FIXED|Formateer ’n getal as teks met vaste desimale.
+FLOOR|Rond ’n getal af tot die naaste laer veelvoud van beduidendheid.
+FLOOR.MATH|Rond ’n getal af tot die naaste laer heelgetal of veelvoud.
+FLOOR.PRECISE|Rond ’n getal af tot die naaste laer veelvoud, ongeag die teken.
+FLOOR.XCL|Rond ’n getal na nul toe af tot die naaste veelvoud, soos in Excel.
+FORECAST|Voorspel ’n waarde met lineêre regressie.
+FORECAST.ETS.ADD|Voorspel ’n waarde met additiewe eksponensiële gladmaking.
+FORECAST.ETS.MULT|Voorspel ’n waarde met multiplikatiewe eksponensiële gladmaking.
+FORECAST.ETS.PI.ADD|Gee die voorspellingsinterval van ’n voorspelling met additiewe eksponensiële gladmaking terug.
+FORECAST.ETS.PI.MULT|Gee die voorspellingsinterval van ’n voorspelling met multiplikatiewe eksponensiële gladmaking terug.
+FORECAST.ETS.SEASONALITY|Gee die lengte van die seisoenpatroon terug wat in ’n tydreeks gevind is.
+FORECAST.ETS.STAT.ADD|Gee ’n statistiek van ’n voorspelling met additiewe eksponensiële gladmaking terug.
+FORECAST.ETS.STAT.MULT|Gee ’n statistiek van ’n voorspelling met multiplikatiewe eksponensiële gladmaking terug.
+FORECAST.LINEAR|Voorspel ’n waarde met lineêre regressie.
+FORMULA|Gee die formule van ’n sel as teks terug.
+FOURIER|Gee die diskrete Fourier-transform van ’n skikking terug.
+FREQUENCY|Gee die aantal waardes terug wat binne elke interval val.
+FTEST|Gee die resultaat van ’n F-toets terug.
+FV|Gee die toekomstige waarde van ’n belegging terug.
+FVSCHEDULE|Gee die toekomstige waarde van ’n kapitaalbedrag ná ’n reeks koerse terug.
+GAMMA|Gee die waarde van die gammafunksie terug.
+GAMMA.DIST|Gee die gammaverdeling terug.
+GAMMA.INV|Gee die inverse van die kumulatiewe gammaverdeling terug.
+GAMMADIST|Gee die gammaverdeling terug.
+GAMMAINV|Gee die inverse van die kumulatiewe gammaverdeling terug.
+GAMMALN|Gee die natuurlike logaritme van die gammafunksie terug.
+GAMMALN.PRECISE|Gee die natuurlike logaritme van die gammafunksie terug.
+GAUSS|Gee 0,5 minder as die kumulatiewe standaardnormaalverdeling terug.
+GCD|Gee die grootste gemene deler terug.
+GEOMEAN|Gee die meetkundige gemiddeld terug.
+GESTEP|Toets of ’n getal groter as of gelyk aan ’n drempel is.
+GETPIVOTDATA|Gee data terug wat in ’n spiltabel gestoor is.
+GOALSEEK|Gee die invoerwaarde terug wat ’n formule ’n teiken laat bereik.
+GROWTH|Gee waardes langs ’n eksponensiële tendens terug.
+HARMEAN|Gee die harmoniese gemiddeld terug.
+HEX2BIN|Skakel ’n heksadesimale getal na binêr om.
+HEX2DEC|Skakel ’n heksadesimale getal na desimaal om.
+HEX2OCT|Skakel ’n heksadesimale getal na oktaal om.
+HLOOKUP|Soek ’n waarde in die eerste ry op en gee ’n waarde uit ’n ander ry terug.
+HOUR|Gee die uur van ’n tydwaarde terug.
+HSTACK|Stapel skikkings langs mekaar.
+HYPERLINK|Skep ’n skakel wat ’n dokument of adres oopmaak.
+HYPGEOM.DIST|Gee die hipergeometriese verdeling terug.
+HYPGEOMDIST|Gee die hipergeometriese verdeling terug.
+IF|Gee een waarde terug as ’n voorwaarde waar is en ’n ander as dit onwaar is.
+IFERROR|Gee die waarde terug, of ’n alternatief as die waarde ’n fout is.
+IFNA|Gee ’n gekose waarde terug as die uitdrukking #N/A is.
+IFS|Gee die waarde van die eerste voorwaarde terug wat waar is.
+IMABS|Gee die absolute waarde van ’n komplekse getal terug.
+IMAGINARY|Gee die imaginêre deel van ’n komplekse getal terug.
+IMARGUMENT|Gee die argument van ’n komplekse getal terug, in radiale.
+IMCONJUGATE|Gee die komplekse toegevoegde terug.
+IMCOS|Gee die kosinus van ’n komplekse getal terug.
+IMCOSH|Gee die hiperboliese kosinus van ’n komplekse getal terug.
+IMCOT|Gee die kotangens van ’n komplekse getal terug.
+IMCSC|Gee die kosekans van ’n komplekse getal terug.
+IMCSCH|Gee die hiperboliese kosekans van ’n komplekse getal terug.
+IMDIV|Gee die kwosiënt van twee komplekse getalle terug.
+IMEXP|Gee die eksponensiaal van ’n komplekse getal terug.
+IMLN|Gee die natuurlike logaritme van ’n komplekse getal terug.
+IMLOG10|Gee die logaritme met grondtal 10 van ’n komplekse getal terug.
+IMLOG2|Gee die logaritme met grondtal 2 van ’n komplekse getal terug.
+IMPOWER|Verhef ’n komplekse getal tot ’n mag.
+IMPRODUCT|Gee die produk van komplekse getalle terug.
+IMREAL|Gee die reële deel van ’n komplekse getal terug.
+IMSEC|Gee die sekans van ’n komplekse getal terug.
+IMSECH|Gee die hiperboliese sekans van ’n komplekse getal terug.
+IMSIN|Gee die sinus van ’n komplekse getal terug.
+IMSINH|Gee die hiperboliese sinus van ’n komplekse getal terug.
+IMSQRT|Gee die vierkantswortel van ’n komplekse getal terug.
+IMSUB|Gee die verskil tussen twee komplekse getalle terug.
+IMSUM|Gee die som van komplekse getalle terug.
+IMTAN|Gee die tangens van ’n komplekse getal terug.
+INDEX|Gee die waarde by ’n ry en kolom van ’n omvang terug.
+INDIRECT|Gee die verwysing terug wat deur ’n teks gegee word.
+INFO|Gee inligting oor die werkomgewing terug.
+INT|Rond ’n getal af tot die naaste laer heelgetal.
+INTERCEPT|Gee die afsnit van die lineêre regressielyn terug.
+INTRATE|Gee die rentekoers van ’n ten volle belegde sekuriteit terug.
+IPMT|Gee die rentebetaling vir ’n periode terug.
+IRR|Gee die interne opbrengskoers van kontantvloeie terug.
+ISBLANK|Kontroleer of ’n sel leeg is.
+ISERR|Kontroleer of ’n waarde ’n ander fout as #N/A is.
+ISERROR|Kontroleer of ’n waarde enige fout is.
+ISEVEN|Kontroleer of ’n getal ewe is.
+ISFORMULA|Kontroleer of ’n sel ’n formule bevat.
+ISLEAPYEAR|Kontroleer of die jaar van ’n datum ’n skrikkeljaar is.
+ISLOGICAL|Kontroleer of ’n waarde ’n logiese waarde is.
+ISNA|Kontroleer of ’n waarde #N/A is.
+ISNONTEXT|Kontroleer of ’n waarde nie teks is nie.
+ISNUMBER|Kontroleer of ’n waarde ’n getal is.
+ISO.CEILING|Rond ’n getal op tot die naaste veelvoud, ongeag die teken.
+ISODD|Kontroleer of ’n getal onewe is.
+ISOMITTED|Kontroleer of ’n LAMBDA-argument weggelaat is.
+ISOWEEKNUM|Gee die ISO-weeknommer van ’n datum terug.
+ISPMT|Gee die rente terug wat in ’n periode betaal word met lineêre kapitaalaflossing.
+ISREF|Kontroleer of ’n waarde ’n verwysing is.
+ISTEXT|Kontroleer of ’n waarde teks is.
+JIS|Skakel karakters in halwe breedte na karakters in volle breedte om.
+KURT|Gee die kurtose van ’n datastel terug.
+LAMBDA|Skep ’n herbruikbare funksie uit parameters en ’n formule.
+LARGE|Gee die k-de grootste waarde terug.
+LCM|Gee die kleinste gemene veelvoud terug.
+LEFT|Gee die eerste karakters van ’n teks terug.
+LEFTB|Gee die eerste karakters van teks terug, in grepe getel.
+LEN|Gee die aantal karakters in ’n teks terug.
+LENB|Gee die lengte van teks in grepe terug.
+LET|Gee name aan tussenresultate vir gebruik in ’n formule.
+LINEST|Gee die statistieke van ’n lineêre tendens terug.
+LN|Gee die natuurlike logaritme van ’n getal terug.
+LOG|Gee die logaritme van ’n getal met ’n gegewe grondtal terug.
+LOG10|Gee die logaritme met grondtal 10 van ’n getal terug.
+LOGEST|Gee die statistieke van ’n eksponensiële tendens terug.
+LOGINV|Gee die inverse van die lognormaalverdeling terug.
+LOGNORM.DIST|Gee die lognormaalverdeling terug.
+LOGNORM.INV|Gee die inverse van die lognormaalverdeling terug.
+LOGNORMDIST|Gee die kumulatiewe lognormaalverdeling terug.
+LOOKUP|Soek ’n waarde in ’n vektor of skikking op.
+LOWER|Skakel ’n teks na kleinletters om.
+MAKEARRAY|Bou ’n skikking deur ’n LAMBDA op elke ry en kolom toe te pas.
+MAP|Pas ’n LAMBDA op elke waarde van skikkings toe.
+MATCH|Gee die posisie van ’n waarde in ’n omvang terug.
+MAX|Gee die grootste waarde onder die argumente terug.
+MAXA|Gee die grootste waarde terug, met teks as 0 en TRUE as 1 getel.
+MAXIFS|Gee die grootste waarde onder selle terug wat aan kriteria voldoen.
+MDETERM|Gee die determinant van ’n matriks terug.
+MDURATION|Gee die gewysigde duur van ’n sekuriteit terug.
+MEDIAN|Gee die mediaan van die argumente terug.
+MID|Gee karakters uit die middel van ’n teks terug.
+MIDB|Gee karakters uit die middel van teks terug, in grepe getel.
+MIN|Gee die kleinste waarde onder die argumente terug.
+MINA|Gee die kleinste waarde terug, met teks as 0 en TRUE as 1 getel.
+MINIFS|Gee die kleinste waarde onder selle terug wat aan kriteria voldoen.
+MINUTE|Gee die minuut van ’n tydwaarde terug.
+MINVERSE|Gee die inverse van ’n matriks terug.
+MIRR|Gee die gewysigde interne opbrengskoers terug.
+MMULT|Gee die produk van twee matrikse terug.
+MOD|Gee die res van ’n deling terug.
+MODE|Gee die waarde terug wat die meeste voorkom.
+MODE.MULT|Gee al die waardes terug wat die meeste voorkom, as ’n vertikale skikking.
+MODE.SNGL|Gee die waarde terug wat die meeste voorkom.
+MONTH|Gee die maand van ’n datum terug.
+MONTHS|Gee die aantal maande tussen twee datums terug.
+MROUND|Rond ’n getal af tot die naaste veelvoud.
+MULTINOMIAL|Gee die multinomiaalkoëffisiënt van ’n stel getalle terug.
+MULTIPLE.OPERATIONS|Herbereken ’n formule met ander waardes in sy invoerselle.
+MULTIRANGE|Gee ’n verwysing terug wat uit verskeie omvange bestaan.
+MUNIT|Gee die identiteitsmatriks van ’n gegewe grootte terug.
+MVALUE|Gee die matriks van ’n lineêre regressie terug.
+N|Skakel ’n waarde na ’n getal om.
+NA|Gee die foutwaarde #N/A terug.
+NEG|Gee die teenoorgestelde waarde van ’n getal terug.
+NEGBINOM.DIST|Gee die negatiewe binomiaalverdeling terug.
+NEGBINOMDIST|Gee die negatiewe binomiaalverdeling terug.
+NETWORKDAYS|Gee die werksdae tussen twee datums terug.
+NETWORKDAYS.INTL|Gee die werksdae tussen twee datums terug, met pasgemaakte naweke.
+NOMINAL|Gee die nominale jaarlikse rentekoers terug.
+NORM.DIST|Gee die normaalverdeling terug.
+NORM.INV|Gee die inverse van die normaalverdeling terug.
+NORM.S.DIST|Gee die standaardnormaalverdeling terug.
+NORM.S.INV|Gee die inverse van die standaardnormaalverdeling terug.
+NORMDIST|Gee die normaalverdeling terug.
+NORMINV|Gee die inverse van die normaalverdeling terug.
+NORMSDIST|Gee die kumulatiewe standaardnormaalverdeling terug.
+NORMSINV|Gee die inverse van die standaardnormaalverdeling terug.
+NOT|Keer ’n logiese waarde om.
+NOW|Gee die huidige datum en tyd terug.
+NPER|Gee die aantal periodes van ’n belegging terug.
+NPV|Gee die netto huidige waarde van kontantvloeie teen ’n koers terug.
+NUMBERVALUE|Skakel teks met gekose skeidingstekens na ’n getal om.
+OCT2BIN|Skakel ’n oktale getal na binêr om.
+OCT2DEC|Skakel ’n oktale getal na desimaal om.
+OCT2HEX|Skakel ’n oktale getal na heksadesimaal om.
+ODD|Rond ’n getal op tot die naaste onewe heelgetal.
+ODDFPRICE|Gee die prys van ’n sekuriteit met ’n afwykende eerste periode terug.
+ODDFYIELD|Gee die opbrengs van ’n sekuriteit met ’n afwykende eerste periode terug.
+ODDLPRICE|Gee die prys van ’n sekuriteit met ’n afwykende laaste periode terug.
+ODDLYIELD|Gee die opbrengs van ’n sekuriteit met ’n afwykende laaste periode terug.
+OFFSET|Gee ’n verwysing terug wat van ’n beginverwysing verskuif is.
+OPT_BARRIER|Gee die prys van ’n versperringsopsie terug.
+OPT_PROB_HIT|Gee die waarskynlikheid terug dat ’n bate ’n versperring raak.
+OPT_PROB_INMONEY|Gee die waarskynlikheid terug dat ’n bate tussen twee versperrings eindig.
+OPT_TOUCH|Gee die prys van ’n raak- of geenraakopsie terug.
+OR|Gee TRUE terug as enige argument waar is.
+PDURATION|Gee die periodes terug wat ’n belegging nodig het om ’n waarde te bereik.
+PEARSON|Gee die Pearson-korrelasiekoëffisiënt terug.
+PERCENTILE|Gee die k-de persentiel van waardes terug.
+PERCENTILE.EXC|Gee die k-de persentiel terug, met k tussen 0 en 1, uitgesluit.
+PERCENTILE.INC|Gee die k-de persentiel terug, met k tussen 0 en 1, ingesluit.
+PERCENTRANK|Gee die persentasierang van ’n waarde in ’n datastel terug.
+PERCENTRANK.EXC|Gee die persentasierang van ’n waarde terug, 0 en 1 uitgesluit.
+PERCENTRANK.INC|Gee die persentasierang van ’n waarde terug, 0 en 1 ingesluit.
+PERMUT|Gee die aantal permutasies sonder herhaling terug.
+PERMUTATIONA|Gee die aantal permutasies met herhaling terug.
+PHI|Gee die digtheid van die standaardnormaalverdeling terug.
+PI|Gee die waarde van pi terug.
+PMT|Gee die periodieke betaling van ’n lening terug.
+POISSON|Gee die Poisson-verdeling terug.
+POISSON.DIST|Gee die Poisson-verdeling terug.
+POWER|Verhef ’n getal tot ’n mag.
+PPMT|Gee die kapitaalbetaling vir ’n periode terug.
+PRICE|Gee die prys per 100 nominale waarde van ’n sekuriteit terug wat periodieke rente betaal.
+PRICEDISC|Gee die prys per 100 nominale waarde van ’n verdiskonteerde sekuriteit terug.
+PRICEMAT|Gee die prys per 100 nominale waarde van ’n sekuriteit terug wat op die vervaldatum rente betaal.
+PROB|Gee die waarskynlikheid terug dat waardes tussen twee grense lê.
+PRODUCT|Vermenigvuldig die argumente.
+PROPER|Maak die eerste letter van elke woord ’n hoofletter.
+PV|Gee die huidige waarde van ’n belegging terug.
+QUARTILE|Gee die kwartiel van ’n datastel terug.
+QUARTILE.EXC|Gee die kwartiel van ’n datastel terug, persentiel 0 en 1 uitgesluit.
+QUARTILE.INC|Gee die kwartiel van ’n datastel terug, persentiel 0 en 1 ingesluit.
+QUOTIENT|Gee die heelgetaldeel van ’n deling terug.
+RADIANS|Skakel grade na radiale om.
+RAND|Gee ’n ewekansige getal tussen 0 en 1 terug.
+RAND.NV|Gee ’n ewekansige getal terug wat nie met herberekening verander nie.
+RANDARRAY|Gee ’n skikking ewekansige getalle terug.
+RANDBETWEEN|Gee ’n ewekansige heelgetal tussen twee getalle terug.
+RANDBETWEEN.NV|Gee ’n ewekansige heelgetal tussen twee getalle terug wat nie met herberekening verander nie.
+RANK|Gee die rang van ’n getal in ’n lys terug.
+RANK.AVG|Gee die rang van ’n getal terug, met die gemiddeld by gelyke range.
+RANK.EQ|Gee die rang van ’n getal in ’n lys terug.
+RATE|Gee die rentekoers per periode van ’n annuïteit terug.
+RAWSUBTRACT|Trek getalle af sonder om die resultaat af te rond.
+RECEIVED|Gee die bedrag terug wat op die vervaldatum vir ’n ten volle belegde sekuriteit ontvang word.
+REDUCE|Verminder ’n skikking tot een waarde deur ’n LAMBDA toe te pas.
+REGEX|Vergelyk, onttrek of vervang teks met ’n gereelde uitdrukking.
+REGEXEXTRACT|Onttrek teks wat by ’n gereelde uitdrukking pas.
+REGEXREPLACE|Vervang teks wat by ’n gereelde uitdrukking pas.
+REGEXTEST|Kontroleer of teks by ’n gereelde uitdrukking pas.
+REPLACE|Vervang ’n deel van teks met ander teks.
+REPLACEB|Vervang ’n deel van teks, in grepe getel.
+REPT|Herhaal teks ’n aantal keer.
+RIGHT|Gee die laaste karakters van ’n teks terug.
+RIGHTB|Gee die laaste karakters van teks terug, in grepe getel.
+ROMAN|Skakel ’n getal na ’n Romeinse syfer om.
+ROT13|Enkodeer teks deur letters 13 plekke te skuif.
+ROUND|Rond ’n getal af tot ’n aantal syfers.
+ROUNDDOWN|Rond ’n getal na nul toe af.
+ROUNDSIG|Rond ’n getal tot beduidende syfers af.
+ROUNDUP|Rond ’n getal weg van nul af op.
+ROW|Gee die rynommer van ’n verwysing terug.
+ROWS|Gee die aantal rye in ’n verwysing of skikking terug.
+RRI|Gee die ekwivalente rentekoers vir die groei van ’n belegging terug.
+RSQ|Gee die kwadraat van die Pearson-korrelasiekoëffisiënt terug.
+SCAN|Gee die lopende resultate terug wanneer ’n LAMBDA op ’n skikking toegepas word.
+SEARCH|Gee die posisie van teks binne teks terug, ongeag hoofletters.
+SEARCHB|Gee die posisie van teks binne teks terug, in grepe getel.
+SEC|Gee die sekans van ’n hoek in radiale terug.
+SECH|Gee die hiperboliese sekans van ’n getal terug.
+SECOND|Gee die sekondes van ’n tydwaarde terug.
+SEQUENCE|Gee ’n skikking opeenvolgende getalle terug.
+SERIESSUM|Gee die som van ’n magreeks terug.
+SHEET|Gee die bladnommer van ’n verwysing of naam terug.
+SHEETS|Gee die aantal blaaie in ’n verwysing terug.
+SIGN|Gee die teken van ’n getal terug.
+SIN|Gee die sinus van ’n hoek in radiale terug.
+SINH|Gee die hiperboliese sinus van ’n getal terug.
+SKEW|Gee die skeefheid van ’n verdeling terug.
+SKEWP|Gee die populasieskeefheid van ’n verdeling terug.
+SLN|Gee lineêre waardevermindering vir een periode terug.
+SLOPE|Gee die helling van die lineêre regressielyn terug.
+SMALL|Gee die k-de kleinste waarde terug.
+SORT|Sorteer die inhoud van ’n skikking.
+SORTBY|Sorteer ’n skikking volgens die waardes van ander skikkings.
+SQRT|Gee die vierkantswortel van ’n getal terug.
+SQRTPI|Gee die vierkantswortel van ’n getal maal pi terug.
+STANDARDIZE|Gee ’n genormaliseerde waarde terug.
+STDEV|Skat die standaardafwyking van ’n steekproef.
+STDEV.P|Gee die standaardafwyking van ’n populasie terug.
+STDEV.S|Skat die standaardafwyking van ’n steekproef.
+STDEVA|Skat die standaardafwyking, met teks as 0 en TRUE as 1 getel.
+STDEVP|Gee die standaardafwyking van ’n populasie terug.
+STDEVPA|Gee die populasiestandaardafwyking terug, met teks as 0 en TRUE as 1 getel.
+STEYX|Gee die standaardfout van die voorspelde y in ’n regressie terug.
+STYLE|Pas ’n selstyl op die formulesel toe.
+SUBSTITUTE|Vervang voorkomste van teks met nuwe teks.
+SUBTOTAL|Gee ’n subtotaal terug wat ander subtotale ignoreer.
+SUM|Tel die argumente op.
+SUMIF|Tel die selle op wat aan ’n voorwaarde voldoen.
+SUMIFS|Tel die selle op wat aan verskeie voorwaardes voldoen.
+SUMPRODUCT|Gee die som van die produkte van ooreenstemmende inskrywings terug.
+SUMSQ|Gee die som van die kwadrate van die argumente terug.
+SUMX2MY2|Gee die som van die verskille tussen kwadrate van twee skikkings terug.
+SUMX2PY2|Gee die som van die somme van kwadrate van twee skikkings terug.
+SUMXMY2|Gee die som van gekwadreerde verskille tussen twee skikkings terug.
+SWITCH|Vergelyk ’n waarde met ’n lys en gee die ooreenstemmende resultaat terug.
+SYD|Gee waardevermindering volgens die som van die jaarsyfers terug.
+T|Gee die teks van ’n waarde terug, of leë teks.
+T.DIST|Gee Student se t-verdeling terug.
+T.DIST.2T|Gee die tweekantige t-verdeling van Student terug.
+T.DIST.RT|Gee die regskantige t-verdeling van Student terug.
+T.INV|Gee die linkskantige inverse van Student se t-verdeling terug.
+T.INV.2T|Gee die tweekantige inverse van Student se t-verdeling terug.
+T.TEST|Gee die waarskynlikheid van ’n t-toets van Student terug.
+TAKE|Gee rye of kolomme van die begin of einde van ’n skikking terug.
+TAN|Gee die tangens van ’n hoek in radiale terug.
+TANH|Gee die hiperboliese tangens van ’n getal terug.
+TBILLEQ|Gee die obligasie-ekwivalente opbrengs van ’n skatkiswissel terug.
+TBILLPRICE|Gee die prys per 100 nominale waarde van ’n skatkiswissel terug.
+TBILLYIELD|Gee die opbrengs van ’n skatkiswissel terug.
+TDIST|Gee Student se t-verdeling terug.
+TEXT|Formateer ’n getal as teks met ’n formaatkode.
+TEXTAFTER|Gee die teks ná ’n skeidingsteken terug.
+TEXTBEFORE|Gee die teks voor ’n skeidingsteken terug.
+TEXTJOIN|Voeg tekste met ’n skeidingsteken saam.
+TEXTSPLIT|Verdeel teks volgens skeidingstekens in rye en kolomme.
+TIME|Gee ’n tyd uit ure, minute en sekondes terug.
+TIMEVALUE|Skakel ’n tyd wat as teks geskryf is na ’n reeksnommer om.
+TINV|Gee die tweekantige inverse van Student se t-verdeling terug.
+TOCOL|Gee ’n skikking as ’n enkele kolom terug.
+TODAY|Gee die huidige datum terug.
+TOROW|Gee ’n skikking as ’n enkele ry terug.
+TRANSPOSE|Ruil die rye en kolomme van ’n skikking om.
+TREND|Gee waardes langs ’n lineêre tendens terug.
+TRIM|Verwyder ekstra spasies uit ’n teks.
+TRIMMEAN|Gee die gemiddeld terug nadat ’n deel van die uiterste waardes uitgesluit is.
+TRUE|Gee die logiese waarde TRUE terug.
+TRUNC|Kap ’n getal tot ’n heelgetal of gegewe desimale af.
+TTEST|Gee die waarskynlikheid van ’n t-toets van Student terug.
+TYPE|Gee ’n getal vir die datatipe van ’n waarde terug.
+UNICHAR|Gee die Unicode-karakter vir ’n kodepunt terug.
+UNICODE|Gee die kodepunt van die eerste karakter terug.
+UNIQUE|Gee die unieke waardes van ’n skikking terug.
+UPPER|Skakel ’n teks na hoofletters om.
+VALUE|Skakel teks na ’n getal om.
+VAR|Skat die variansie van ’n steekproef.
+VAR.P|Gee die variansie van ’n populasie terug.
+VAR.S|Skat die variansie van ’n steekproef.
+VARA|Skat die variansie, met teks as 0 en TRUE as 1 getel.
+VARP|Gee die variansie van ’n populasie terug.
+VARPA|Gee die populasievariansie terug, met teks as 0 en TRUE as 1 getel.
+VDB|Gee waardevermindering vir enige periode volgens ’n metode met ’n dalende saldo terug.
+VLOOKUP|Soek ’n waarde in die eerste kolom van ’n omvang op en gee ’n waarde uit dieselfde ry terug.
+VSTACK|Stapel skikkings onder mekaar.
+WEBSERVICE|Gee data van ’n webdiens terug.
+WEEKDAY|Gee die dag van die week van ’n datum terug.
+WEEKNUM|Gee die weeknommer van ’n datum terug.
+WEEKNUM_OOO|Gee die weeknommer van ’n datum terug volgens die ouer konvensie.
+WEEKS|Gee die aantal weke tussen twee datums terug.
+WEEKSINYEAR|Gee die aantal weke in die jaar van ’n datum terug.
+WEIBULL|Gee die Weibull-verdeling terug.
+WEIBULL.DIST|Gee die Weibull-verdeling terug.
+WORKDAY|Gee die datum ’n aantal werksdae verder terug.
+WORKDAY.INTL|Gee die datum ’n aantal werksdae verder terug, met pasgemaakte naweke.
+WRAPCOLS|Breek ’n ry of kolom in kolomme op.
+WRAPROWS|Breek ’n ry of kolom in rye op.
+XIRR|Gee die interne opbrengskoers van onreëlmatige kontantvloeie terug.
+XLOOKUP|Soek ’n waarde in ’n omvang op en gee die ooreenstemmende item van ’n ander omvang terug.
+XMATCH|Gee die posisie van ’n waarde in ’n skikking terug.
+XNPV|Gee die netto huidige waarde van onreëlmatige kontantvloeie terug.
+XOR|Gee TRUE terug as ’n onewe aantal argumente waar is.
+YEAR|Gee die jaar van ’n datum terug.
+YEARFRAC|Gee die breukdeel van ’n jaar tussen twee datums terug.
+YEARS|Gee die aantal jare tussen twee datums terug.
+YIELD|Gee die opbrengs van ’n sekuriteit terug wat periodieke rente betaal.
+YIELDDISC|Gee die jaarlikse opbrengs van ’n verdiskonteerde sekuriteit terug.
+YIELDMAT|Gee die jaarlikse opbrengs van ’n sekuriteit terug wat op die vervaldatum rente betaal.
+Z.TEST|Gee die eenkantige waarskynlikheid van ’n z-toets terug.
+ZTEST|Gee die eenkantige waarskynlikheid van ’n z-toets terug.

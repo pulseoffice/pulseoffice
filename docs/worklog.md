@@ -21466,3 +21466,7 @@ Defects brought to light by the Turkish interface; the rules are in [languages.m
   Turkish and Greek words, right-to-left details. The sweep pictures show the app's own palette and the number formats of the language.
 - Paused by the user until 2026-12-29. Still to do: 38 languages, the visual battery, and the defects listed in docs/audit-queue.md under
   "Found while translating".
+
+### Six more languages (2026-12-28)
+mk, ca, gl, eu, af and is, delivered and checked as the others: 47 of 79. Seen on the way and queued: fixed date patterns that ignore the order of the
+language, the percent order of the zoom box, two dialog details, the descriptions of the distribute commands.

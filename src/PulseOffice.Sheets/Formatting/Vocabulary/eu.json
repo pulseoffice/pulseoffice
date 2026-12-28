@@ -1,0 +1,12 @@
+{
+  "true": "EGIAZKOA",
+  "false": "FALTSUA",
+  "general": "Orokorra",
+  "errors": {
+    "null": "#NULUA!",
+    "value": "#BALIOA!",
+    "reference": "#ERREF!",
+    "name": "#IZENA?",
+    "notAvailable": "#E/E"
+  }
+}

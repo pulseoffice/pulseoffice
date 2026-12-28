@@ -34,6 +34,9 @@ public sealed class Round367LetterTemplateTests
     [InlineData("sr-Latn/Letter.fodt")]
     [InlineData("bs/Letter.fodt")]
     [InlineData("sl/Letter.fodt")]
+    [InlineData("ca/Carta.fodt")]
+    [InlineData("eu/Gutuna.fodt")]
+    [InlineData("is/Bref.fodt")]
     [InlineData("sr-Cyrl/Letter.fodt")]
     [InlineData("ro/Scrisoare.fodt")]
     [InlineData("hu/Letter.fodt")]
@@ -48,6 +51,8 @@ public sealed class Round367LetterTemplateTests
     [InlineData("zh-Hant/Letter.fodt")]
     [InlineData("he/Letter.fodt")]
     [InlineData("fa/Letter.fodt")]
+    [InlineData("gl/Carta.fodt")]
+    [InlineData("af/Brief.fodt")]
     public void The_letter_date_is_a_live_date_field(string file)
     {
         var body = XDocument.Load(Path.Combine(Root, file)).Descendants(Text + "p").ToList();

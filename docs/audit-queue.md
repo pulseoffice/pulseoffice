@@ -1664,3 +1664,12 @@ the interface languages come first.
   languages; it needs its own name in every catalog (Estonian already has "view modes").
 - Ribbon large labels (`RibbonLargeLabel`) can leave a lone "…" on the second line in languages that write a space before the ellipsis; the
   sweep does not report it (Slovenian uses a no-break space).
+- Folio, Protect document: a long password label narrows the choice field beside it, so a long option is cut once chosen; the sweep measures only the
+  option shown at first (found in Macedonian).
+- Deck, Header and Footer: the "Notes and handouts" tab still shows the hint about the bottom of the slides (to verify).
+- Fixed date patterns ("d MMMM yyyy" in `HeaderFooterDateFormats`, `FolioFieldOptions`) ignore the word order and the particles of the language: Catalan
+  "1 de gener de 2027", also Spanish and Portuguese "1 de enero de 2027", Hungarian, Lithuanian, Latvian, Basque, Chinese, Japanese and Korean
+  year first, Czech and others with a dot after the day. Read in the code; check also genitive month names in cells (`GetMonthName`).
+- View ribbon: the zoom box always writes "100%", while the status bar follows the order of the language (Basque "% 100", Turkish "%100").
+- Ledger: the descriptions of "Distribute horizontally" and "Distribute vertically" (`command.ledger.object.spread*.description`) say "Aligns the selected
+  objects", in English and, translated, in the other languages.

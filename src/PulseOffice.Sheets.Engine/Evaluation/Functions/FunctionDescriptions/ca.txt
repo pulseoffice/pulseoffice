@@ -1,0 +1,538 @@
+ABS|Retorna el valor absolut d'un nombre.
+ACCRINT|Retorna l'interès acumulat d'un títol que paga interessos periòdics.
+ACCRINTM|Retorna l'interès acumulat d'un títol que paga interessos al venciment.
+ACOS|Retorna l'arc cosinus d'un nombre, en radiants.
+ACOSH|Retorna el cosinus hiperbòlic invers d'un nombre.
+ACOT|Retorna l'arc cotangent d'un nombre, en radiants.
+ACOTH|Retorna la cotangent hiperbòlica inversa d'un nombre.
+ADDRESS|Retorna una referència de cel·la com a text a partir dels números de fila i de columna.
+AGGREGATE|Aplica una funció d'agregació a un interval i, opcionalment, omet les files amagades i els errors.
+AMORDEGRC|Retorna l'amortització d'un actiu per a cada període, amb un coeficient d'amortització.
+AMORLINC|Retorna l'amortització lineal d'un actiu per a cada període.
+AND|Retorna CERT si tots els arguments són certs.
+ARABIC|Converteix un nombre romà en un nombre.
+AREAS|Retorna el nombre d'àrees d'una referència.
+ARRAYTOTEXT|Retorna els valors d'una matriu com a text.
+ASC|Converteix els caràcters d'amplada completa en caràcters de mitja amplada.
+ASIN|Retorna l'arc sinus d'un nombre, en radiants.
+ASINH|Retorna el sinus hiperbòlic invers d'un nombre.
+ATAN|Retorna l'arc tangent d'un nombre, en radiants.
+ATAN2|Retorna l'arc tangent de les coordenades x i y, en radiants.
+ATANH|Retorna la tangent hiperbòlica inversa d'un nombre.
+AVEDEV|Retorna la mitjana de les desviacions absolutes respecte de la mitjana.
+AVERAGE|Retorna la mitjana aritmètica dels arguments.
+AVERAGEA|Retorna la mitjana dels valors, comptant el text com a 0 i CERT com a 1.
+AVERAGEIF|Retorna la mitjana de les cel·les que compleixen una condició.
+AVERAGEIFS|Retorna la mitjana de les cel·les que compleixen diversos criteris.
+B|Retorna la probabilitat d'un assaig binomial.
+BAHTTEXT|Converteix un nombre en text tailandès amb la moneda baht.
+BASE|Converteix un nombre en text en una altra base.
+BESSELI|Retorna la funció de Bessel modificada In(x).
+BESSELJ|Retorna la funció de Bessel Jn(x).
+BESSELK|Retorna la funció de Bessel modificada Kn(x).
+BESSELY|Retorna la funció de Bessel Yn(x).
+BETA.DIST|Retorna la distribució beta.
+BETA.INV|Retorna la inversa de la distribució beta acumulada.
+BETADIST|Retorna la distribució beta acumulada.
+BETAINV|Retorna la inversa de la distribució beta acumulada.
+BIN2DEC|Converteix un nombre binari en decimal.
+BIN2HEX|Converteix un nombre binari en hexadecimal.
+BIN2OCT|Converteix un nombre binari en octal.
+BINOM.DIST|Retorna la probabilitat de la distribució binomial.
+BINOM.INV|Retorna el valor més petit la distribució binomial acumulada del qual arriba a un criteri.
+BINOMDIST|Retorna la probabilitat de la distribució binomial.
+BITAND|Retorna l'operació I bit a bit de dos nombres.
+BITLSHIFT|Desplaça un nombre a l'esquerra un nombre de bits.
+BITOR|Retorna l'operació O bit a bit de dos nombres.
+BITRSHIFT|Desplaça un nombre a la dreta un nombre de bits.
+BITXOR|Retorna l'operació O exclusiva bit a bit de dos nombres.
+BYCOL|Aplica una LAMBDA a cada columna i retorna una matriu amb els resultats.
+BYROW|Aplica una LAMBDA a cada fila i retorna una matriu amb els resultats.
+CEILING|Arrodoneix un nombre cap amunt al múltiple més proper de la xifra significativa.
+CEILING.MATH|Arrodoneix un nombre cap amunt a l'enter o al múltiple més proper.
+CEILING.PRECISE|Arrodoneix un nombre cap amunt al múltiple més proper, sense tenir en compte el signe.
+CEILING.XCL|Arrodoneix un nombre al múltiple més proper allunyant-se del zero, com a l'Excel.
+CELL|Retorna informació sobre el format, la ubicació o el contingut d'una cel·la.
+CHAR|Retorna el caràcter d'un número de codi.
+CHIDIST|Retorna la probabilitat de cua dreta de khi quadrat.
+CHIINV|Retorna la inversa de la probabilitat de cua dreta de khi quadrat.
+CHISQ.DIST|Retorna la distribució de khi quadrat.
+CHISQ.DIST.RT|Retorna la probabilitat de cua dreta de khi quadrat.
+CHISQ.INV|Retorna la inversa de la probabilitat de cua esquerra de khi quadrat.
+CHISQ.INV.RT|Retorna la inversa de la probabilitat de cua dreta de khi quadrat.
+CHISQ.TEST|Retorna la prova d'independència de khi quadrat.
+CHISQDIST|Retorna la distribució de khi quadrat.
+CHISQINV|Retorna la inversa de la distribució de khi quadrat.
+CHITEST|Retorna la prova d'independència de khi quadrat.
+CHOOSE|Retorna un valor d'una llista pel seu índex.
+CHOOSECOLS|Retorna les columnes triades d'una matriu.
+CHOOSEROWS|Retorna les files triades d'una matriu.
+CLEAN|Elimina els caràcters no imprimibles del text.
+CODE|Retorna el número de codi del primer caràcter d'un text.
+COLOR|Retorna un valor numèric de color a partir de vermell, verd, blau i alfa.
+COLUMN|Retorna el número de columna d'una referència.
+COLUMNS|Retorna el nombre de columnes d'una referència o d'una matriu.
+COMBIN|Retorna el nombre de combinacions sense repetició.
+COMBINA|Retorna el nombre de combinacions amb repetició.
+COMPLEX|Construeix un nombre complex a partir de la part real i la part imaginària.
+CONCAT|Uneix diversos textos en un.
+CONCATENATE|Uneix diversos textos en un.
+CONFIDENCE|Retorna l'interval de confiança de la mitjana d'una població (distribució normal).
+CONFIDENCE.NORM|Retorna l'interval de confiança de la mitjana d'una població (distribució normal).
+CONFIDENCE.T|Retorna l'interval de confiança de la mitjana d'una població (t de Student).
+CONVERT|Converteix un valor d'una unitat de mesura a una altra.
+CONVERT_OOO|Converteix un valor entre monedes europees amb una taula.
+CORREL|Retorna el coeficient de correlació de dos conjunts de dades.
+COS|Retorna el cosinus d'un angle en radiants.
+COSH|Retorna el cosinus hiperbòlic d'un nombre.
+COT|Retorna la cotangent d'un angle en radiants.
+COTH|Retorna la cotangent hiperbòlica d'un nombre.
+COUNT|Compta les cel·les que contenen nombres.
+COUNTA|Compta les cel·les que no són buides.
+COUNTBLANK|Compta les cel·les buides d'un interval.
+COUNTIF|Compta les cel·les que compleixen una condició.
+COUNTIFS|Compta les cel·les que compleixen diverses condicions.
+COUPDAYBS|Retorna els dies des de l'inici del període de cupó fins a la liquidació.
+COUPDAYS|Retorna els dies del període de cupó que conté la liquidació.
+COUPDAYSNC|Retorna els dies des de la liquidació fins a la data del cupó següent.
+COUPNCD|Retorna la data del cupó següent després de la liquidació.
+COUPNUM|Retorna el nombre de cupons entre la liquidació i el venciment.
+COUPPCD|Retorna la data del cupó anterior a la liquidació.
+COVAR|Retorna la covariància de la població.
+COVARIANCE.P|Retorna la covariància de la població.
+COVARIANCE.S|Retorna la covariància d'una mostra.
+CRITBINOM|Retorna el valor més petit la distribució binomial acumulada del qual arriba a un criteri.
+CSC|Retorna la cosecant d'un angle en radiants.
+CSCH|Retorna la cosecant hiperbòlica d'un nombre.
+CUMIPMT|Retorna l'interès acumulat pagat entre dos períodes.
+CUMPRINC|Retorna el capital acumulat pagat entre dos períodes.
+CURRENT|Retorna el valor actual de la fórmula que s'està avaluant.
+DATE|Retorna la data d'un any, un mes i un dia.
+DATEDIF|Retorna la diferència entre dues dates en dies, mesos o anys.
+DATEVALUE|Converteix una data escrita com a text en un número de sèrie.
+DAVERAGE|Retorna la mitjana de les entrades de la base de dades que compleixen els criteris.
+DAY|Retorna el dia del mes d'una data.
+DAYS|Retorna el nombre de dies entre dues dates.
+DAYS360|Retorna els dies entre dues dates en un any de 360 dies.
+DAYSINMONTH|Retorna el nombre de dies del mes d'una data.
+DAYSINYEAR|Retorna el nombre de dies de l'any d'una data.
+DB|Retorna l'amortització pel mètode de saldo fix decreixent.
+DCOUNT|Compta les cel·les de la base de dades amb nombres que compleixen els criteris.
+DCOUNTA|Compta les cel·les no buides de la base de dades que compleixen els criteris.
+DDB|Retorna l'amortització pel mètode de saldo doble decreixent.
+DDE|Retorna el resultat d'un enllaç d'intercanvi dinàmic de dades.
+DEC2BIN|Converteix un nombre decimal en binari.
+DEC2HEX|Converteix un nombre decimal en hexadecimal.
+DEC2OCT|Converteix un nombre decimal en octal.
+DECIMAL|Converteix un text en una base donada en un nombre decimal.
+DEGREES|Converteix radiants en graus.
+DELTA|Comprova si dos nombres són iguals.
+DEVSQ|Retorna la suma dels quadrats de les desviacions respecte de la mitjana.
+DGET|Retorna l'única entrada de la base de dades que compleix els criteris.
+DISC|Retorna el tipus de descompte d'un títol.
+DMAX|Retorna l'entrada més gran de la base de dades que compleix els criteris.
+DMIN|Retorna l'entrada més petita de la base de dades que compleix els criteris.
+DOLLAR|Converteix un nombre en text amb format de moneda.
+DOLLARDE|Converteix un preu fraccionari en un preu decimal.
+DOLLARFR|Converteix un preu decimal en un preu fraccionari.
+DPRODUCT|Multiplica les entrades de la base de dades que compleixen els criteris.
+DROP|Elimina files o columnes del principi o del final d'una matriu.
+DSTDEV|Estima la desviació estàndard de les entrades de la base de dades que compleixen els criteris.
+DSTDEVP|Retorna la desviació estàndard de la població de les entrades de la base de dades que compleixen els criteris.
+DSUM|Suma les entrades de la base de dades que compleixen els criteris.
+DURATION|Retorna la durada de Macaulay d'un títol.
+DVAR|Estima la variància de les entrades de la base de dades que compleixen els criteris.
+DVARP|Retorna la variància de la població de les entrades de la base de dades que compleixen els criteris.
+EASTERSUNDAY|Retorna la data del diumenge de Pasqua d'un any.
+EDATE|Retorna la data un nombre de mesos abans o després d'una data.
+EFFECT|Retorna el tipus d'interès anual efectiu.
+ENCODEURL|Codifica un text per fer-lo servir en un URL.
+EOMONTH|Retorna l'últim dia del mes que és un nombre de mesos abans o després.
+ERF|Retorna la funció d'error.
+ERF.PRECISE|Retorna la funció d'error.
+ERFC|Retorna la funció d'error complementària.
+ERFC.PRECISE|Retorna la funció d'error complementària.
+ERROR.TYPE|Retorna un nombre per al tipus d'un valor d'error.
+ERRORTYPE|Retorna un nombre per al tipus d'un valor d'error.
+EUROCONVERT|Converteix entre monedes dels membres de l'euro.
+EVEN|Arrodoneix un nombre cap amunt a l'enter parell més proper.
+EXACT|Comprova si dos textos són exactament iguals.
+EXP|Retorna e elevat a una potència.
+EXPAND|Amplia una matriu fins a les files i les columnes indicades.
+EXPON.DIST|Retorna la distribució exponencial.
+EXPONDIST|Retorna la distribució exponencial.
+F.DIST|Retorna la distribució de probabilitat F.
+F.DIST.RT|Retorna la distribució de probabilitat F de cua dreta.
+F.INV|Retorna la inversa de la distribució de probabilitat F.
+F.INV.RT|Retorna la inversa de la distribució F de cua dreta.
+F.TEST|Retorna el resultat d'una prova F.
+FACT|Retorna el factorial d'un nombre.
+FACTDOUBLE|Retorna el factorial doble d'un nombre.
+FALSE|Retorna el valor lògic FALS.
+FDIST|Retorna la distribució de probabilitat F de cua dreta.
+FILTER|Retorna les files d'una matriu que compleixen una condició.
+FILTERXML|Retorna els valors d'un text XML seleccionats per una expressió XPath.
+FIND|Retorna la posició d'un text dins d'un altre, amb distinció de majúscules i minúscules.
+FINDB|Retorna la posició d'un text dins d'un altre, comptada en bytes.
+FINV|Retorna la inversa de la distribució F de cua dreta.
+FISHER|Retorna la transformació de Fisher.
+FISHERINV|Retorna la inversa de la transformació de Fisher.
+FIXED|Formata un nombre com a text amb decimals fixos.
+FLOOR|Arrodoneix un nombre cap avall al múltiple més proper de la xifra significativa.
+FLOOR.MATH|Arrodoneix un nombre cap avall a l'enter o al múltiple més proper.
+FLOOR.PRECISE|Arrodoneix un nombre cap avall al múltiple més proper, sense tenir en compte el signe.
+FLOOR.XCL|Arrodoneix un nombre al múltiple més proper acostant-se al zero, com a l'Excel.
+FORECAST|Prediu un valor per regressió lineal.
+FORECAST.ETS.ADD|Prediu un valor per suavització exponencial additiva.
+FORECAST.ETS.MULT|Prediu un valor per suavització exponencial multiplicativa.
+FORECAST.ETS.PI.ADD|Retorna l'interval de predicció d'una previsió per suavització exponencial additiva.
+FORECAST.ETS.PI.MULT|Retorna l'interval de predicció d'una previsió per suavització exponencial multiplicativa.
+FORECAST.ETS.SEASONALITY|Retorna la longitud del patró estacional trobat en una sèrie temporal.
+FORECAST.ETS.STAT.ADD|Retorna una estadística d'una previsió per suavització exponencial additiva.
+FORECAST.ETS.STAT.MULT|Retorna una estadística d'una previsió per suavització exponencial multiplicativa.
+FORECAST.LINEAR|Prediu un valor per regressió lineal.
+FORMULA|Retorna la fórmula d'una cel·la com a text.
+FOURIER|Retorna la transformada discreta de Fourier d'una matriu.
+FREQUENCY|Retorna quants valors hi ha dins de cada interval.
+FTEST|Retorna el resultat d'una prova F.
+FV|Retorna el valor futur d'una inversió.
+FVSCHEDULE|Retorna el valor futur d'un capital després d'una sèrie de tipus d'interès.
+GAMMA|Retorna el valor de la funció gamma.
+GAMMA.DIST|Retorna la distribució gamma.
+GAMMA.INV|Retorna la inversa de la distribució gamma acumulada.
+GAMMADIST|Retorna la distribució gamma.
+GAMMAINV|Retorna la inversa de la distribució gamma acumulada.
+GAMMALN|Retorna el logaritme natural de la funció gamma.
+GAMMALN.PRECISE|Retorna el logaritme natural de la funció gamma.
+GAUSS|Retorna la distribució normal estàndard acumulada menys 0,5.
+GCD|Retorna el màxim comú divisor.
+GEOMEAN|Retorna la mitjana geomètrica.
+GESTEP|Comprova si un nombre és més gran o igual que un llindar.
+GETPIVOTDATA|Retorna les dades desades en una taula dinàmica.
+GOALSEEK|Retorna el valor d'entrada que fa que una fórmula arribi a un objectiu.
+GROWTH|Retorna valors al llarg d'una tendència exponencial.
+HARMEAN|Retorna la mitjana harmònica.
+HEX2BIN|Converteix un nombre hexadecimal en binari.
+HEX2DEC|Converteix un nombre hexadecimal en decimal.
+HEX2OCT|Converteix un nombre hexadecimal en octal.
+HLOOKUP|Cerca un valor a la primera fila i retorna un valor d'una altra fila.
+HOUR|Retorna l'hora d'un valor de temps.
+HSTACK|Col·loca matrius una al costat de l'altra.
+HYPERLINK|Crea un enllaç que obre un document o una adreça.
+HYPGEOM.DIST|Retorna la distribució hipergeomètrica.
+HYPGEOMDIST|Retorna la distribució hipergeomètrica.
+IF|Retorna un valor si una condició és certa i un altre si és falsa.
+IFERROR|Retorna el valor, o una alternativa si el valor és un error.
+IFNA|Retorna un valor triat si l'expressió és #N/A.
+IFS|Retorna el valor de la primera condició que és certa.
+IMABS|Retorna el valor absolut d'un nombre complex.
+IMAGINARY|Retorna la part imaginària d'un nombre complex.
+IMARGUMENT|Retorna l'argument d'un nombre complex, en radiants.
+IMCONJUGATE|Retorna el conjugat complex.
+IMCOS|Retorna el cosinus d'un nombre complex.
+IMCOSH|Retorna el cosinus hiperbòlic d'un nombre complex.
+IMCOT|Retorna la cotangent d'un nombre complex.
+IMCSC|Retorna la cosecant d'un nombre complex.
+IMCSCH|Retorna la cosecant hiperbòlica d'un nombre complex.
+IMDIV|Retorna el quocient de dos nombres complexos.
+IMEXP|Retorna l'exponencial d'un nombre complex.
+IMLN|Retorna el logaritme natural d'un nombre complex.
+IMLOG10|Retorna el logaritme en base 10 d'un nombre complex.
+IMLOG2|Retorna el logaritme en base 2 d'un nombre complex.
+IMPOWER|Eleva un nombre complex a una potència.
+IMPRODUCT|Retorna el producte de nombres complexos.
+IMREAL|Retorna la part real d'un nombre complex.
+IMSEC|Retorna la secant d'un nombre complex.
+IMSECH|Retorna la secant hiperbòlica d'un nombre complex.
+IMSIN|Retorna el sinus d'un nombre complex.
+IMSINH|Retorna el sinus hiperbòlic d'un nombre complex.
+IMSQRT|Retorna l'arrel quadrada d'un nombre complex.
+IMSUB|Retorna la diferència de dos nombres complexos.
+IMSUM|Retorna la suma de nombres complexos.
+IMTAN|Retorna la tangent d'un nombre complex.
+INDEX|Retorna el valor d'una fila i una columna d'un interval.
+INDIRECT|Retorna la referència indicada per un text.
+INFO|Retorna informació sobre l'entorn de treball.
+INT|Arrodoneix un nombre cap avall a l'enter més proper.
+INTERCEPT|Retorna l'ordenada a l'origen de la recta de regressió lineal.
+INTRATE|Retorna el tipus d'interès d'un títol totalment invertit.
+IPMT|Retorna el pagament d'interessos d'un període.
+IRR|Retorna la taxa interna de retorn dels fluxos de caixa.
+ISBLANK|Comprova si una cel·la és buida.
+ISERR|Comprova si un valor és un error diferent de #N/A.
+ISERROR|Comprova si un valor és qualsevol error.
+ISEVEN|Comprova si un nombre és parell.
+ISFORMULA|Comprova si una cel·la conté una fórmula.
+ISLEAPYEAR|Comprova si l'any d'una data és de traspàs.
+ISLOGICAL|Comprova si un valor és un valor lògic.
+ISNA|Comprova si un valor és #N/A.
+ISNONTEXT|Comprova si un valor no és text.
+ISNUMBER|Comprova si un valor és un nombre.
+ISO.CEILING|Arrodoneix un nombre cap amunt al múltiple més proper, sense tenir en compte el signe.
+ISODD|Comprova si un nombre és senar.
+ISOMITTED|Comprova si s'ha omès un argument d'una LAMBDA.
+ISOWEEKNUM|Retorna el número de setmana ISO d'una data.
+ISPMT|Retorna l'interès pagat en un període amb amortització constant del capital.
+ISREF|Comprova si un valor és una referència.
+ISTEXT|Comprova si un valor és text.
+JIS|Converteix els caràcters de mitja amplada en caràcters d'amplada completa.
+KURT|Retorna la curtosi d'un conjunt de dades.
+LAMBDA|Crea una funció reutilitzable a partir de paràmetres i una fórmula.
+LARGE|Retorna el k-èsim valor més gran.
+LCM|Retorna el mínim comú múltiple.
+LEFT|Retorna els primers caràcters d'un text.
+LEFTB|Retorna els primers caràcters d'un text, comptats en bytes.
+LEN|Retorna el nombre de caràcters d'un text.
+LENB|Retorna la longitud d'un text en bytes.
+LET|Posa nom a resultats intermedis per fer-los servir en una fórmula.
+LINEST|Retorna les estadístiques d'una tendència lineal.
+LN|Retorna el logaritme natural d'un nombre.
+LOG|Retorna el logaritme d'un nombre en una base.
+LOG10|Retorna el logaritme en base 10 d'un nombre.
+LOGEST|Retorna les estadístiques d'una tendència exponencial.
+LOGINV|Retorna la inversa de la distribució lognormal.
+LOGNORM.DIST|Retorna la distribució lognormal.
+LOGNORM.INV|Retorna la inversa de la distribució lognormal.
+LOGNORMDIST|Retorna la distribució lognormal acumulada.
+LOOKUP|Cerca un valor en un vector o una matriu.
+LOWER|Converteix un text en minúscules.
+MAKEARRAY|Construeix una matriu aplicant una LAMBDA a cada fila i columna.
+MAP|Aplica una LAMBDA a cada valor de les matrius.
+MATCH|Retorna la posició d'un valor en un interval.
+MAX|Retorna el valor més gran dels arguments.
+MAXA|Retorna el valor més gran, comptant el text com a 0 i CERT com a 1.
+MAXIFS|Retorna el valor més gran de les cel·les que compleixen els criteris.
+MDETERM|Retorna el determinant d'una matriu.
+MDURATION|Retorna la durada modificada d'un títol.
+MEDIAN|Retorna la mediana dels arguments.
+MID|Retorna caràcters del mig d'un text.
+MIDB|Retorna caràcters del mig d'un text, comptats en bytes.
+MIN|Retorna el valor més petit dels arguments.
+MINA|Retorna el valor més petit, comptant el text com a 0 i CERT com a 1.
+MINIFS|Retorna el valor més petit de les cel·les que compleixen els criteris.
+MINUTE|Retorna els minuts d'un valor de temps.
+MINVERSE|Retorna la inversa d'una matriu.
+MIRR|Retorna la taxa interna de retorn modificada.
+MMULT|Retorna el producte de dues matrius.
+MOD|Retorna el residu d'una divisió.
+MODE|Retorna el valor més freqüent.
+MODE.MULT|Retorna tots els valors més freqüents com a matriu vertical.
+MODE.SNGL|Retorna el valor més freqüent.
+MONTH|Retorna el mes d'una data.
+MONTHS|Retorna el nombre de mesos entre dues dates.
+MROUND|Arrodoneix un nombre al múltiple més proper.
+MULTINOMIAL|Retorna el coeficient multinomial d'un conjunt de nombres.
+MULTIPLE.OPERATIONS|Torna a calcular una fórmula amb altres valors a les cel·les d'entrada.
+MULTIRANGE|Retorna una referència formada per diversos intervals.
+MUNIT|Retorna la matriu identitat d'una mida donada.
+MVALUE|Retorna la matriu d'una regressió lineal.
+N|Converteix un valor en un nombre.
+NA|Retorna el valor d'error #N/A.
+NEG|Retorna el valor d'un nombre amb el signe canviat.
+NEGBINOM.DIST|Retorna la distribució binomial negativa.
+NEGBINOMDIST|Retorna la distribució binomial negativa.
+NETWORKDAYS|Retorna els dies laborables entre dues dates.
+NETWORKDAYS.INTL|Retorna els dies laborables entre dues dates amb caps de setmana personalitzats.
+NOMINAL|Retorna el tipus d'interès anual nominal.
+NORM.DIST|Retorna la distribució normal.
+NORM.INV|Retorna la inversa de la distribució normal.
+NORM.S.DIST|Retorna la distribució normal estàndard.
+NORM.S.INV|Retorna la inversa de la distribució normal estàndard.
+NORMDIST|Retorna la distribució normal.
+NORMINV|Retorna la inversa de la distribució normal.
+NORMSDIST|Retorna la distribució normal estàndard acumulada.
+NORMSINV|Retorna la inversa de la distribució normal estàndard.
+NOT|Inverteix un valor lògic.
+NOW|Retorna la data i l'hora actuals.
+NPER|Retorna el nombre de períodes d'una inversió.
+NPV|Retorna el valor actual net dels fluxos de caixa amb una taxa.
+NUMBERVALUE|Converteix un text en un nombre amb els separadors triats.
+OCT2BIN|Converteix un nombre octal en binari.
+OCT2DEC|Converteix un nombre octal en decimal.
+OCT2HEX|Converteix un nombre octal en hexadecimal.
+ODD|Arrodoneix un nombre cap amunt a l'enter senar més proper.
+ODDFPRICE|Retorna el preu d'un títol amb un primer període irregular.
+ODDFYIELD|Retorna el rendiment d'un títol amb un primer període irregular.
+ODDLPRICE|Retorna el preu d'un títol amb un últim període irregular.
+ODDLYIELD|Retorna el rendiment d'un títol amb un últim període irregular.
+OFFSET|Retorna una referència desplaçada respecte d'una referència inicial.
+OPT_BARRIER|Retorna el preu d'una opció amb barrera.
+OPT_PROB_HIT|Retorna la probabilitat que un actiu toqui una barrera.
+OPT_PROB_INMONEY|Retorna la probabilitat que un actiu acabi entre dues barreres.
+OPT_TOUCH|Retorna el preu d'una opció «touch» o «no-touch».
+OR|Retorna CERT si algun argument és cert.
+PDURATION|Retorna els períodes necessaris perquè una inversió arribi a un valor.
+PEARSON|Retorna el coeficient de correlació de Pearson.
+PERCENTILE|Retorna el k-èsim percentil dels valors.
+PERCENTILE.EXC|Retorna el k-èsim percentil, amb k entre 0 i 1 exclosos.
+PERCENTILE.INC|Retorna el k-èsim percentil, amb k entre 0 i 1 inclosos.
+PERCENTRANK|Retorna el rang percentual d'un valor en un conjunt de dades.
+PERCENTRANK.EXC|Retorna el rang percentual d'un valor, amb 0 i 1 exclosos.
+PERCENTRANK.INC|Retorna el rang percentual d'un valor, amb 0 i 1 inclosos.
+PERMUT|Retorna el nombre de permutacions sense repetició.
+PERMUTATIONA|Retorna el nombre de permutacions amb repetició.
+PHI|Retorna la densitat de la distribució normal estàndard.
+PI|Retorna el valor de pi.
+PMT|Retorna el pagament periòdic d'un préstec.
+POISSON|Retorna la distribució de Poisson.
+POISSON.DIST|Retorna la distribució de Poisson.
+POWER|Eleva un nombre a una potència.
+PPMT|Retorna el pagament de capital d'un període.
+PRICE|Retorna el preu per 100 de valor nominal d'un títol que paga interessos periòdics.
+PRICEDISC|Retorna el preu per 100 de valor nominal d'un títol amb descompte.
+PRICEMAT|Retorna el preu per 100 de valor nominal d'un títol que paga interessos al venciment.
+PROB|Retorna la probabilitat que els valors siguin entre dos límits.
+PRODUCT|Multiplica els arguments.
+PROPER|Posa en majúscula la primera lletra de cada paraula.
+PV|Retorna el valor actual d'una inversió.
+QUARTILE|Retorna el quartil d'un conjunt de dades.
+QUARTILE.EXC|Retorna el quartil d'un conjunt de dades, amb els percentils 0 i 1 exclosos.
+QUARTILE.INC|Retorna el quartil d'un conjunt de dades, amb els percentils 0 i 1 inclosos.
+QUOTIENT|Retorna la part entera d'una divisió.
+RADIANS|Converteix graus en radiants.
+RAND|Retorna un nombre aleatori entre 0 i 1.
+RAND.NV|Retorna un nombre aleatori que no canvia en tornar a calcular.
+RANDARRAY|Retorna una matriu de nombres aleatoris.
+RANDBETWEEN|Retorna un enter aleatori entre dos nombres.
+RANDBETWEEN.NV|Retorna un enter aleatori entre dos nombres que no canvia en tornar a calcular.
+RANK|Retorna el rang d'un nombre en una llista.
+RANK.AVG|Retorna el rang d'un nombre, amb la mitjana dels empats.
+RANK.EQ|Retorna el rang d'un nombre en una llista.
+RATE|Retorna el tipus d'interès per període d'una anualitat.
+RAWSUBTRACT|Resta nombres sense arrodonir el resultat.
+RECEIVED|Retorna l'import rebut al venciment d'un títol totalment invertit.
+REDUCE|Redueix una matriu a un sol valor aplicant una LAMBDA.
+REGEX|Cerca, extreu o substitueix text amb una expressió regular.
+REGEXEXTRACT|Extreu el text que coincideix amb una expressió regular.
+REGEXREPLACE|Substitueix el text que coincideix amb una expressió regular.
+REGEXTEST|Comprova si un text coincideix amb una expressió regular.
+REPLACE|Substitueix una part d'un text per un altre text.
+REPLACEB|Substitueix una part d'un text, comptada en bytes.
+REPT|Repeteix un text un nombre de vegades.
+RIGHT|Retorna els últims caràcters d'un text.
+RIGHTB|Retorna els últims caràcters d'un text, comptats en bytes.
+ROMAN|Converteix un nombre en un nombre romà.
+ROT13|Codifica un text desplaçant les lletres 13 posicions.
+ROUND|Arrodoneix un nombre a un nombre de dígits.
+ROUNDDOWN|Arrodoneix un nombre acostant-lo al zero.
+ROUNDSIG|Arrodoneix un nombre a les xifres significatives indicades.
+ROUNDUP|Arrodoneix un nombre allunyant-lo del zero.
+ROW|Retorna el número de fila d'una referència.
+ROWS|Retorna el nombre de files d'una referència o d'una matriu.
+RRI|Retorna el tipus d'interès equivalent al creixement d'una inversió.
+RSQ|Retorna el quadrat del coeficient de correlació de Pearson.
+SCAN|Retorna els resultats successius d'aplicar una LAMBDA a una matriu.
+SEARCH|Retorna la posició d'un text dins d'un altre, sense distinció de majúscules i minúscules.
+SEARCHB|Retorna la posició d'un text dins d'un altre, comptada en bytes.
+SEC|Retorna la secant d'un angle en radiants.
+SECH|Retorna la secant hiperbòlica d'un nombre.
+SECOND|Retorna els segons d'un valor de temps.
+SEQUENCE|Retorna una matriu de nombres consecutius.
+SERIESSUM|Retorna la suma d'una sèrie de potències.
+SHEET|Retorna el número de full d'una referència o d'un nom.
+SHEETS|Retorna el nombre de fulls d'una referència.
+SIGN|Retorna el signe d'un nombre.
+SIN|Retorna el sinus d'un angle en radiants.
+SINH|Retorna el sinus hiperbòlic d'un nombre.
+SKEW|Retorna l'asimetria d'una distribució.
+SKEWP|Retorna l'asimetria de la població d'una distribució.
+SLN|Retorna l'amortització lineal d'un període.
+SLOPE|Retorna el pendent de la recta de regressió lineal.
+SMALL|Retorna el k-èsim valor més petit.
+SORT|Ordena el contingut d'una matriu.
+SORTBY|Ordena una matriu pels valors d'altres matrius.
+SQRT|Retorna l'arrel quadrada d'un nombre.
+SQRTPI|Retorna l'arrel quadrada d'un nombre multiplicat per pi.
+STANDARDIZE|Retorna un valor normalitzat.
+STDEV|Estima la desviació estàndard d'una mostra.
+STDEV.P|Retorna la desviació estàndard d'una població.
+STDEV.S|Estima la desviació estàndard d'una mostra.
+STDEVA|Estima la desviació estàndard, comptant el text com a 0 i CERT com a 1.
+STDEVP|Retorna la desviació estàndard d'una població.
+STDEVPA|Retorna la desviació estàndard de la població, comptant el text com a 0 i CERT com a 1.
+STEYX|Retorna l'error estàndard de la y prevista en una regressió.
+STYLE|Aplica un estil de cel·la a la cel·la de la fórmula.
+SUBSTITUTE|Substitueix les aparicions d'un text per un text nou.
+SUBTOTAL|Retorna un subtotal que omet els altres subtotals.
+SUM|Suma els arguments.
+SUMIF|Suma les cel·les que compleixen una condició.
+SUMIFS|Suma les cel·les que compleixen diverses condicions.
+SUMPRODUCT|Retorna la suma dels productes de les entrades corresponents.
+SUMSQ|Retorna la suma dels quadrats dels arguments.
+SUMX2MY2|Retorna la suma de les diferències de quadrats de dues matrius.
+SUMX2PY2|Retorna la suma de les sumes de quadrats de dues matrius.
+SUMXMY2|Retorna la suma dels quadrats de les diferències de dues matrius.
+SWITCH|Compara un valor amb una llista i retorna el resultat que hi correspon.
+SYD|Retorna l'amortització per suma dels dígits dels anys.
+T|Retorna el text d'un valor, o un text buit.
+T.DIST|Retorna la distribució t de Student.
+T.DIST.2T|Retorna la distribució t de Student de dues cues.
+T.DIST.RT|Retorna la distribució t de Student de cua dreta.
+T.INV|Retorna la inversa de cua esquerra de la distribució t de Student.
+T.INV.2T|Retorna la inversa de dues cues de la distribució t de Student.
+T.TEST|Retorna la probabilitat d'una prova t de Student.
+TAKE|Retorna files o columnes del principi o del final d'una matriu.
+TAN|Retorna la tangent d'un angle en radiants.
+TANH|Retorna la tangent hiperbòlica d'un nombre.
+TBILLEQ|Retorna el rendiment d'una lletra del Tresor equivalent al d'un bo.
+TBILLPRICE|Retorna el preu per 100 de valor nominal d'una lletra del Tresor.
+TBILLYIELD|Retorna el rendiment d'una lletra del Tresor.
+TDIST|Retorna la distribució t de Student.
+TEXT|Formata un nombre com a text amb un codi de format.
+TEXTAFTER|Retorna el text després d'un delimitador.
+TEXTBEFORE|Retorna el text abans d'un delimitador.
+TEXTJOIN|Uneix textos amb un delimitador.
+TEXTSPLIT|Divideix un text en files i columnes amb delimitadors.
+TIME|Retorna una hora a partir d'hores, minuts i segons.
+TIMEVALUE|Converteix una hora escrita com a text en un número de sèrie.
+TINV|Retorna la inversa de dues cues de la distribució t de Student.
+TOCOL|Retorna una matriu com una sola columna.
+TODAY|Retorna la data actual.
+TOROW|Retorna una matriu com una sola fila.
+TRANSPOSE|Intercanvia les files i les columnes d'una matriu.
+TREND|Retorna valors al llarg d'una tendència lineal.
+TRIM|Elimina els espais sobrants d'un text.
+TRIMMEAN|Retorna la mitjana després d'excloure una part dels valors extrems.
+TRUE|Retorna el valor lògic CERT.
+TRUNC|Trunca un nombre a un enter o als decimals indicats.
+TTEST|Retorna la probabilitat d'una prova t de Student.
+TYPE|Retorna un nombre per al tipus de dades d'un valor.
+UNICHAR|Retorna el caràcter Unicode d'un punt de codi.
+UNICODE|Retorna el punt de codi del primer caràcter.
+UNIQUE|Retorna els valors únics d'una matriu.
+UPPER|Converteix un text en majúscules.
+VALUE|Converteix un text en un nombre.
+VAR|Estima la variància d'una mostra.
+VAR.P|Retorna la variància d'una població.
+VAR.S|Estima la variància d'una mostra.
+VARA|Estima la variància, comptant el text com a 0 i CERT com a 1.
+VARP|Retorna la variància d'una població.
+VARPA|Retorna la variància de la població, comptant el text com a 0 i CERT com a 1.
+VDB|Retorna l'amortització de qualsevol període amb un mètode de saldo decreixent.
+VLOOKUP|Cerca un valor a la primera columna d'un interval i retorna un valor de la mateixa fila.
+VSTACK|Col·loca matrius una a sota de l'altra.
+WEBSERVICE|Retorna dades d'un servei web.
+WEEKDAY|Retorna el dia de la setmana d'una data.
+WEEKNUM|Retorna el número de setmana d'una data.
+WEEKNUM_OOO|Retorna el número de setmana d'una data, amb la convenció antiga.
+WEEKS|Retorna el nombre de setmanes entre dues dates.
+WEEKSINYEAR|Retorna el nombre de setmanes de l'any d'una data.
+WEIBULL|Retorna la distribució de Weibull.
+WEIBULL.DIST|Retorna la distribució de Weibull.
+WORKDAY|Retorna la data un nombre de dies laborables abans o després.
+WORKDAY.INTL|Retorna la data un nombre de dies laborables abans o després, amb caps de setmana personalitzats.
+WRAPCOLS|Reparteix una fila o una columna en columnes.
+WRAPROWS|Reparteix una fila o una columna en files.
+XIRR|Retorna la taxa interna de retorn de fluxos de caixa irregulars.
+XLOOKUP|Cerca un valor en un interval i retorna l'element corresponent d'un altre interval.
+XMATCH|Retorna la posició d'un valor en una matriu.
+XNPV|Retorna el valor actual net de fluxos de caixa irregulars.
+XOR|Retorna CERT si un nombre senar d'arguments són certs.
+YEAR|Retorna l'any d'una data.
+YEARFRAC|Retorna la fracció d'any entre dues dates.
+YEARS|Retorna el nombre d'anys entre dues dates.
+YIELD|Retorna el rendiment d'un títol que paga interessos periòdics.
+YIELDDISC|Retorna el rendiment anual d'un títol amb descompte.
+YIELDMAT|Retorna el rendiment anual d'un títol que paga interessos al venciment.
+Z.TEST|Retorna la probabilitat d'una cua d'una prova z.
+ZTEST|Retorna la probabilitat d'una cua d'una prova z.

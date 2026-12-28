@@ -1,0 +1,21 @@
+{
+  "true": "CERT",
+  "false": "FALS",
+  "colorAliases": {
+    "NEGRE": "BLACK",
+    "BLAU": "BLUE",
+    "CIAN": "CYAN",
+    "VERD": "GREEN",
+    "VERMELL": "RED",
+    "BLANC": "WHITE",
+    "GROC": "YELLOW"
+  },
+  "dateLetters": {
+    "day": "d",
+    "month": "m",
+    "year": "a",
+    "hour": "h",
+    "minute": "m",
+    "second": "s"
+  }
+}

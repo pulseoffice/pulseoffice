@@ -1,0 +1,538 @@
+ABS|Zenbaki baten balio absolutua itzultzen du.
+ACCRINT|Aldizkako interesa ordaintzen duen titulu baten interes metatua itzultzen du.
+ACCRINTM|Mugaegunean interesa ordaintzen duen titulu baten interes metatua itzultzen du.
+ACOS|Zenbaki baten arku kosinua itzultzen du, radianetan.
+ACOSH|Zenbaki baten alderantzizko kosinu hiperbolikoa itzultzen du.
+ACOT|Zenbaki baten arku kotangentea itzultzen du, radianetan.
+ACOTH|Zenbaki baten alderantzizko kotangente hiperbolikoa itzultzen du.
+ADDRESS|Errenkada- eta zutabe-zenbakietatik lortutako gelaxka-erreferentzia bat itzultzen du, testu gisa.
+AGGREGATE|Agregazio-funtzio bat aplikatzen dio barruti bati, nahi izanez gero ezkutuko errenkadei eta erroreei ez ikusi eginda.
+AMORDEGRC|Aldi bakoitzean aktibo batek duen amortizazioa itzultzen du, amortizazio-koefizientearekin.
+AMORLINC|Aldi bakoitzean aktibo batek duen amortizazio lineala itzultzen du.
+AND|EGIAZKOA itzultzen du, argumentu guztiak egiazkoak badira.
+ARABIC|Zenbaki erromatar bat zenbaki bihurtzen du.
+AREAS|Erreferentzia baten area kopurua itzultzen du.
+ARRAYTOTEXT|Matrize baten balioak testu gisa itzultzen du.
+ASC|Zabalera osoko karaktereak zabalera erdiko karaktere bihurtzen ditu.
+ASIN|Zenbaki baten arku sinua itzultzen du, radianetan.
+ASINH|Zenbaki baten alderantzizko sinu hiperbolikoa itzultzen du.
+ATAN|Zenbaki baten arku tangentea itzultzen du, radianetan.
+ATAN2|x eta y koordenatuen arku tangentea itzultzen du, radianetan.
+ATANH|Zenbaki baten alderantzizko tangente hiperbolikoa itzultzen du.
+AVEDEV|Batezbestekoarekiko desbideratze absolutuen batezbestekoa itzultzen du.
+AVERAGE|Argumentuen batezbesteko aritmetikoa itzultzen du.
+AVERAGEA|Balioen batezbestekoa itzultzen du, testua 0 eta EGIAZKOA 1 gisa zenbatuz.
+AVERAGEIF|Baldintza bat betetzen duten gelaxken batezbestekoa itzultzen du.
+AVERAGEIFS|Hainbat irizpide betetzen dituzten gelaxken batezbestekoa itzultzen du.
+B|Saiakera binomial baten probabilitatea itzultzen du.
+BAHTTEXT|Zenbaki bat thailandierazko testu bihurtzen du, baht monetarekin.
+BASE|Zenbaki bat beste oinarri bateko testu bihurtzen du.
+BESSELI|In(x) Bessel funtzio aldatua itzultzen du.
+BESSELJ|Jn(x) Bessel funtzioa itzultzen du.
+BESSELK|Kn(x) Bessel funtzio aldatua itzultzen du.
+BESSELY|Yn(x) Bessel funtzioa itzultzen du.
+BETA.DIST|Beta banaketa itzultzen du.
+BETA.INV|Beta banaketa metatuaren alderantzizkoa itzultzen du.
+BETADIST|Beta banaketa metatua itzultzen du.
+BETAINV|Beta banaketa metatuaren alderantzizkoa itzultzen du.
+BIN2DEC|Zenbaki bitar bat hamartar bihurtzen du.
+BIN2HEX|Zenbaki bitar bat hamaseitar bihurtzen du.
+BIN2OCT|Zenbaki bitar bat zortzitar bihurtzen du.
+BINOM.DIST|Banaketa binomialaren probabilitatea itzultzen du.
+BINOM.INV|Banaketa binomial metatua irizpide batera iristen den baliorik txikiena itzultzen du.
+BINOMDIST|Banaketa binomialaren probabilitatea itzultzen du.
+BITAND|Bi zenbakiren arteko bitez biteko ETA eragiketaren emaitza itzultzen du.
+BITLSHIFT|Zenbaki bat ezkerrera desplazatzen du emandako bit kopuruan.
+BITOR|Bi zenbakiren arteko bitez biteko EDO eragiketaren emaitza itzultzen du.
+BITRSHIFT|Zenbaki bat eskuinera desplazatzen du emandako bit kopuruan.
+BITXOR|Bi zenbakiren arteko bitez biteko EDO esklusiboaren emaitza itzultzen du.
+BYCOL|LAMBDA bat aplikatzen dio zutabe bakoitzari, eta emaitzen matrizea itzultzen du.
+BYROW|LAMBDA bat aplikatzen dio errenkada bakoitzari, eta emaitzen matrizea itzultzen du.
+CEILING|Zenbaki bat gorantz biribiltzen du, esanguraren multiplorik hurbilenera.
+CEILING.MATH|Zenbaki bat gorantz biribiltzen du, zenbaki oso edo multiplorik hurbilenera.
+CEILING.PRECISE|Zenbaki bat gorantz biribiltzen du, multiplorik hurbilenera, zeinua kontuan hartu gabe.
+CEILING.XCL|Zenbaki bat zerotik urrunduz biribiltzen du, multiplorik hurbilenera, Excel-en bezala.
+CELL|Gelaxka baten formatuari, kokalekuari edo edukiari buruzko informazioa itzultzen du.
+CHAR|Kode-zenbaki bati dagokion karakterea itzultzen du.
+CHIDIST|Khi karratuaren eskuineko isatsaren probabilitatea itzultzen du.
+CHIINV|Khi karratuaren eskuineko isatsaren probabilitatearen alderantzizkoa itzultzen du.
+CHISQ.DIST|Khi karratuaren banaketa itzultzen du.
+CHISQ.DIST.RT|Khi karratuaren eskuineko isatsaren probabilitatea itzultzen du.
+CHISQ.INV|Khi karratuaren ezkerreko isatsaren probabilitatearen alderantzizkoa itzultzen du.
+CHISQ.INV.RT|Khi karratuaren eskuineko isatsaren probabilitatearen alderantzizkoa itzultzen du.
+CHISQ.TEST|Khi karratuaren independentzia-proba itzultzen du.
+CHISQDIST|Khi karratuaren banaketa itzultzen du.
+CHISQINV|Khi karratuaren banaketaren alderantzizkoa itzultzen du.
+CHITEST|Khi karratuaren independentzia-proba itzultzen du.
+CHOOSE|Zerrenda bateko balio bat itzultzen du, indizearen arabera.
+CHOOSECOLS|Matrize baten aukeratutako zutabeak itzultzen du.
+CHOOSEROWS|Matrize baten aukeratutako errenkadak itzultzen du.
+CLEAN|Inprimatu ezin diren karaktereak testutik kentzen ditu.
+CODE|Testu baten lehen karakterearen kode-zenbakia itzultzen du.
+COLOR|Gorri, berde, urdin eta alfa balioetatik lortutako kolorearen zenbakizko balioa itzultzen du.
+COLUMN|Erreferentzia baten zutabe-zenbakia itzultzen du.
+COLUMNS|Erreferentzia edo matrize baten zutabe kopurua itzultzen du.
+COMBIN|Errepikapenik gabeko konbinazioen kopurua itzultzen du.
+COMBINA|Errepikapenak dituzten konbinazioen kopurua itzultzen du.
+COMPLEX|Zati errealetik eta irudikaritik zenbaki konplexu bat osatzen du.
+CONCAT|Hainbat testu bakarrean batzen ditu.
+CONCATENATE|Hainbat testu bakarrean batzen ditu.
+CONFIDENCE|Populazio baten batezbestekoaren konfiantza-tartea (banaketa normala) itzultzen du.
+CONFIDENCE.NORM|Populazio baten batezbestekoaren konfiantza-tartea (banaketa normala) itzultzen du.
+CONFIDENCE.T|Populazio baten batezbestekoaren konfiantza-tartea (Student-en t) itzultzen du.
+CONVERT|Balio bat neurri-unitate batetik beste batera bihurtzen du.
+CONVERT_OOO|Balio bat Europako moneten artean bihurtzen du, taula bat erabiliz.
+CORREL|Bi datu multzoren korrelazio-koefizientea itzultzen du.
+COS|Radianetan emandako angelu baten kosinua itzultzen du.
+COSH|Zenbaki baten kosinu hiperbolikoa itzultzen du.
+COT|Radianetan emandako angelu baten kotangentea itzultzen du.
+COTH|Zenbaki baten kotangente hiperbolikoa itzultzen du.
+COUNT|Zenbakiak dituzten gelaxkak zenbatzen ditu.
+COUNTA|Hutsik ez dauden gelaxkak zenbatzen ditu.
+COUNTBLANK|Barruti bateko gelaxka hutsak zenbatzen ditu.
+COUNTIF|Baldintza bat betetzen duten gelaxkak zenbatzen ditu.
+COUNTIFS|Hainbat baldintza betetzen dituzten gelaxkak zenbatzen ditu.
+COUPDAYBS|Kupoi-aldiaren hasieratik likidaziora arteko egunak itzultzen du.
+COUPDAYS|Likidazioa barne hartzen duen kupoi-aldiaren egunak itzultzen du.
+COUPDAYSNC|Likidaziotik hurrengo kupoiaren datara arteko egunak itzultzen du.
+COUPNCD|Likidazioaren ondorengo hurrengo kupoiaren data itzultzen du.
+COUPNUM|Likidazioaren eta mugaegunaren arteko kupoi kopurua itzultzen du.
+COUPPCD|Likidazioaren aurreko kupoiaren data itzultzen du.
+COVAR|Populazioaren kobariantza itzultzen du.
+COVARIANCE.P|Populazioaren kobariantza itzultzen du.
+COVARIANCE.S|Laginaren kobariantza itzultzen du.
+CRITBINOM|Banaketa binomial metatua irizpide batera iristen den baliorik txikiena itzultzen du.
+CSC|Radianetan emandako angelu baten kosekantea itzultzen du.
+CSCH|Zenbaki baten kosekante hiperbolikoa itzultzen du.
+CUMIPMT|Bi aldiren artean ordaindutako interes metatua itzultzen du.
+CUMPRINC|Bi aldiren artean ordaindutako kapital metatua itzultzen du.
+CURRENT|Ebaluatzen ari den formularen uneko balioa itzultzen du.
+DATE|Urte, hilabete eta egun bati dagokien data itzultzen du.
+DATEDIF|Bi dataren arteko aldea itzultzen du, egunetan, hilabeteetan edo urteetan.
+DATEVALUE|Testu gisa idatzitako data bat serie-zenbaki bihurtzen du.
+DAVERAGE|Irizpideak betetzen dituzten datu-baseko sarreren batezbestekoa itzultzen du.
+DAY|Data baten hilabeteko eguna itzultzen du.
+DAYS|Bi dataren arteko egun kopurua itzultzen du.
+DAYS360|Bi dataren arteko egunak itzultzen du, 360 eguneko urtean.
+DAYSINMONTH|Data baten hilabeteko egun kopurua itzultzen du.
+DAYSINYEAR|Data baten urteko egun kopurua itzultzen du.
+DB|Saldo beherakor finkoaren metodoaren araberako amortizazioa itzultzen du.
+DCOUNT|Irizpideak betetzen dituzten eta zenbakiak dituzten datu-baseko gelaxkak zenbatzen ditu.
+DCOUNTA|Irizpideak betetzen dituzten eta hutsik ez dauden datu-baseko gelaxkak zenbatzen ditu.
+DDB|Saldo beherakor bikoitzaren metodoaren araberako amortizazioa itzultzen du.
+DDE|Datuen truke dinamikoko esteka baten emaitza itzultzen du.
+DEC2BIN|Zenbaki hamartar bat bitar bihurtzen du.
+DEC2HEX|Zenbaki hamartar bat hamaseitar bihurtzen du.
+DEC2OCT|Zenbaki hamartar bat zortzitar bihurtzen du.
+DECIMAL|Emandako oinarriko testu bat zenbaki hamartar bihurtzen du.
+DEGREES|Radianak gradu bihurtzen ditu.
+DELTA|Bi zenbaki berdinak diren egiaztatzen du.
+DEVSQ|Batezbestekoarekiko desbideratzeen karratuen batura itzultzen du.
+DGET|Irizpideak betetzen dituen datu-baseko sarrera bakarra itzultzen du.
+DISC|Titulu baten deskontu-tasa itzultzen du.
+DMAX|Irizpideak betetzen dituen datu-baseko sarrerarik handiena itzultzen du.
+DMIN|Irizpideak betetzen dituen datu-baseko sarrerarik txikiena itzultzen du.
+DOLLAR|Zenbaki bat moneta-formatuko testu bihurtzen du.
+DOLLARDE|Zatiki gisa adierazitako prezio bat prezio hamartar bihurtzen du.
+DOLLARFR|Prezio hamartar bat zatiki gisa adierazitako prezio bihurtzen du.
+DPRODUCT|Irizpideak betetzen dituzten datu-baseko sarrerak biderkatzen ditu.
+DROP|Matrize baten hasierako edo amaierako errenkadak edo zutabeak kentzen ditu.
+DSTDEV|Irizpideak betetzen dituzten datu-baseko sarreren desbideratze estandarra estimatzen du.
+DSTDEVP|Irizpideak betetzen dituzten datu-baseko sarreren populazio-desbideratze estandarra itzultzen du.
+DSUM|Irizpideak betetzen dituzten datu-baseko sarrerak batzen ditu.
+DURATION|Titulu baten Macaulay iraupena itzultzen du.
+DVAR|Irizpideak betetzen dituzten datu-baseko sarreren bariantza estimatzen du.
+DVARP|Irizpideak betetzen dituzten datu-baseko sarreren populazio-bariantza itzultzen du.
+EASTERSUNDAY|Urte bateko Pazko igandearen data itzultzen du.
+EDATE|Data bat baino hilabete kopuru jakin bat lehenagoko edo geroagoko data itzultzen du.
+EFFECT|Urteko interes-tasa efektiboa itzultzen du.
+ENCODEURL|Testua URL batean erabiltzeko kodetzen du.
+EOMONTH|Emandako hilabete kopurura dagoen hilaren azken eguna itzultzen du.
+ERF|Errore-funtzioa itzultzen du.
+ERF.PRECISE|Errore-funtzioa itzultzen du.
+ERFC|Errore-funtzio osagarria itzultzen du.
+ERFC.PRECISE|Errore-funtzio osagarria itzultzen du.
+ERROR.TYPE|Errore-balio baten motari dagokion zenbakia itzultzen du.
+ERRORTYPE|Errore-balio baten motari dagokion zenbakia itzultzen du.
+EUROCONVERT|Euroguneko monetak elkarren artean bihurtzen ditu.
+EVEN|Zenbaki bat gorantz biribiltzen du, zenbaki oso bikoitirik hurbilenera.
+EXACT|Bi testu zehazki berdinak diren egiaztatzen du.
+EXP|e zenbakia berretzaile batera jasota itzultzen du.
+EXPAND|Matrize bat emandako errenkadetara eta zutabeetara zabaltzen du.
+EXPON.DIST|Banaketa esponentziala itzultzen du.
+EXPONDIST|Banaketa esponentziala itzultzen du.
+F.DIST|F probabilitate-banaketa itzultzen du.
+F.DIST.RT|F probabilitate-banaketaren eskuineko isatsa itzultzen du.
+F.INV|F probabilitate-banaketaren alderantzizkoa itzultzen du.
+F.INV.RT|F banaketaren eskuineko isatsaren alderantzizkoa itzultzen du.
+F.TEST|F proba baten emaitza itzultzen du.
+FACT|Zenbaki baten faktoriala itzultzen du.
+FACTDOUBLE|Zenbaki baten faktorial bikoitza itzultzen du.
+FALSE|FALTSUA balio logikoa itzultzen du.
+FDIST|F probabilitate-banaketaren eskuineko isatsa itzultzen du.
+FILTER|Baldintza bat betetzen duten matrizeko errenkadak itzultzen du.
+FILTERXML|XPath adierazpen batek XML testutik hautatutako balioak itzultzen du.
+FIND|Testu batek beste testu baten barruan duen kokagunea itzultzen du, maiuskulak eta minuskulak bereizita.
+FINDB|Testu batek beste testu baten barruan duen kokagunea itzultzen du, bytetan zenbatuta.
+FINV|F banaketaren eskuineko isatsaren alderantzizkoa itzultzen du.
+FISHER|Fisher transformazioa itzultzen du.
+FISHERINV|Fisher transformazioaren alderantzizkoa itzultzen du.
+FIXED|Zenbaki bati hamartar kopuru finkoko testu-formatua ematen dio.
+FLOOR|Zenbaki bat beherantz biribiltzen du, esanguraren multiplorik hurbilenera.
+FLOOR.MATH|Zenbaki bat beherantz biribiltzen du, zenbaki oso edo multiplorik hurbilenera.
+FLOOR.PRECISE|Zenbaki bat beherantz biribiltzen du, multiplorik hurbilenera, zeinua kontuan hartu gabe.
+FLOOR.XCL|Zenbaki bat zerorantz biribiltzen du, multiplorik hurbilenera, Excel-en bezala.
+FORECAST|Balio bat erregresio linealaren bidez iragartzen du.
+FORECAST.ETS.ADD|Balio bat leuntze esponentzial gehigarriaren bidez iragartzen du.
+FORECAST.ETS.MULT|Balio bat leuntze esponentzial biderkatzailearen bidez iragartzen du.
+FORECAST.ETS.PI.ADD|Leuntze esponentzial gehigarriko iragarpen baten iragarpen-tartea itzultzen du.
+FORECAST.ETS.PI.MULT|Leuntze esponentzial biderkatzaileko iragarpen baten iragarpen-tartea itzultzen du.
+FORECAST.ETS.SEASONALITY|Denbora-serie batean aurkitutako urtaro-ereduaren luzera itzultzen du.
+FORECAST.ETS.STAT.ADD|Leuntze esponentzial gehigarriko iragarpen baten estatistiko bat itzultzen du.
+FORECAST.ETS.STAT.MULT|Leuntze esponentzial biderkatzaileko iragarpen baten estatistiko bat itzultzen du.
+FORECAST.LINEAR|Balio bat erregresio linealaren bidez iragartzen du.
+FORMULA|Gelaxka baten formula itzultzen du, testu gisa.
+FOURIER|Matrize baten Fourier transformatu diskretua itzultzen du.
+FREQUENCY|Tarte bakoitzean zenbat balio dauden itzultzen du.
+FTEST|F proba baten emaitza itzultzen du.
+FV|Inbertsio baten etorkizuneko balioa itzultzen du.
+FVSCHEDULE|Kapital batek tasa-segida baten ondoren duen etorkizuneko balioa itzultzen du.
+GAMMA|Gamma funtzioaren balioa itzultzen du.
+GAMMA.DIST|Gamma banaketa itzultzen du.
+GAMMA.INV|Gamma banaketa metatuaren alderantzizkoa itzultzen du.
+GAMMADIST|Gamma banaketa itzultzen du.
+GAMMAINV|Gamma banaketa metatuaren alderantzizkoa itzultzen du.
+GAMMALN|Gamma funtzioaren logaritmo naturala itzultzen du.
+GAMMALN.PRECISE|Gamma funtzioaren logaritmo naturala itzultzen du.
+GAUSS|Banaketa normal estandar metatua ken 0,5 itzultzen du.
+GCD|Zatitzaile komunetako handiena itzultzen du.
+GEOMEAN|Batezbesteko geometrikoa itzultzen du.
+GESTEP|Zenbaki bat atalase bat baino handiagoa edo berdina den egiaztatzen du.
+GETPIVOTDATA|Taula dinamiko batean gordetako datuak itzultzen du.
+GOALSEEK|Formula bat helburu batera iristeko behar den sarrera-balioa itzultzen du.
+GROWTH|Joera esponentzial bateko balioak itzultzen du.
+HARMEAN|Batezbesteko harmonikoa itzultzen du.
+HEX2BIN|Zenbaki hamaseitar bat bitar bihurtzen du.
+HEX2DEC|Zenbaki hamaseitar bat hamartar bihurtzen du.
+HEX2OCT|Zenbaki hamaseitar bat zortzitar bihurtzen du.
+HLOOKUP|Balio bat lehen errenkadan bilatzen du, eta beste errenkada bateko balio bat itzultzen du.
+HOUR|Denbora-balio baten ordua itzultzen du.
+HSTACK|Matrizeak elkarren ondoan pilatzen ditu.
+HYPERLINK|Dokumentu bat edo helbide bat irekitzen duen esteka bat sortzen du.
+HYPGEOM.DIST|Banaketa hipergeometrikoa itzultzen du.
+HYPGEOMDIST|Banaketa hipergeometrikoa itzultzen du.
+IF|Balio bat itzultzen du baldintza bat egiazkoa bada, eta beste bat faltsua bada.
+IFERROR|Balioa itzultzen du, edo ordezko bat balioa errorea bada.
+IFNA|Aukeratutako balio bat itzultzen du, adierazpena #E/E bada.
+IFS|Egiazkoa den lehen baldintzaren balioa itzultzen du.
+IMABS|Zenbaki konplexu baten balio absolutua itzultzen du.
+IMAGINARY|Zenbaki konplexu baten zati irudikaria itzultzen du.
+IMARGUMENT|Zenbaki konplexu baten argumentua itzultzen du, radianetan.
+IMCONJUGATE|Zenbaki konplexu baten konjugatua itzultzen du.
+IMCOS|Zenbaki konplexu baten kosinua itzultzen du.
+IMCOSH|Zenbaki konplexu baten kosinu hiperbolikoa itzultzen du.
+IMCOT|Zenbaki konplexu baten kotangentea itzultzen du.
+IMCSC|Zenbaki konplexu baten kosekantea itzultzen du.
+IMCSCH|Zenbaki konplexu baten kosekante hiperbolikoa itzultzen du.
+IMDIV|Bi zenbaki konplexuren zatidura itzultzen du.
+IMEXP|Zenbaki konplexu baten esponentziala itzultzen du.
+IMLN|Zenbaki konplexu baten logaritmo naturala itzultzen du.
+IMLOG10|Zenbaki konplexu baten 10 oinarriko logaritmoa itzultzen du.
+IMLOG2|Zenbaki konplexu baten 2 oinarriko logaritmoa itzultzen du.
+IMPOWER|Zenbaki konplexu bat berretzaile batera jasotzen du.
+IMPRODUCT|Zenbaki konplexuen biderkadura itzultzen du.
+IMREAL|Zenbaki konplexu baten zati erreala itzultzen du.
+IMSEC|Zenbaki konplexu baten sekantea itzultzen du.
+IMSECH|Zenbaki konplexu baten sekante hiperbolikoa itzultzen du.
+IMSIN|Zenbaki konplexu baten sinua itzultzen du.
+IMSINH|Zenbaki konplexu baten sinu hiperbolikoa itzultzen du.
+IMSQRT|Zenbaki konplexu baten erro karratua itzultzen du.
+IMSUB|Bi zenbaki konplexuren arteko kendura itzultzen du.
+IMSUM|Zenbaki konplexuen batura itzultzen du.
+IMTAN|Zenbaki konplexu baten tangentea itzultzen du.
+INDEX|Barruti baten errenkada eta zutabe jakin bateko balioa itzultzen du.
+INDIRECT|Testu batek ematen duen erreferentzia itzultzen du.
+INFO|Lan-inguruneari buruzko informazioa itzultzen du.
+INT|Zenbaki bat beherantz biribiltzen du, zenbaki osorik hurbilenera.
+INTERCEPT|Erregresio linealeko zuzenaren ebaki-puntua itzultzen du.
+INTRATE|Osorik inbertitutako titulu baten interes-tasa itzultzen du.
+IPMT|Aldi bateko interes-ordainketa itzultzen du.
+IRR|Kutxa-fluxuen barne-errendimenduaren tasa itzultzen du.
+ISBLANK|Gelaxka bat hutsik dagoen egiaztatzen du.
+ISERR|Balio bat #E/E ez den errore bat den egiaztatzen du.
+ISERROR|Balio bat edozein errore den egiaztatzen du.
+ISEVEN|Zenbaki bat bikoitia den egiaztatzen du.
+ISFORMULA|Gelaxka batek formula bat daukan egiaztatzen du.
+ISLEAPYEAR|Data baten urtea bisurtea den egiaztatzen du.
+ISLOGICAL|Balio bat balio logikoa den egiaztatzen du.
+ISNA|Balio bat #E/E den egiaztatzen du.
+ISNONTEXT|Balio bat testua ez den egiaztatzen du.
+ISNUMBER|Balio bat zenbakia den egiaztatzen du.
+ISO.CEILING|Zenbaki bat gorantz biribiltzen du, multiplorik hurbilenera, zeinua kontuan hartu gabe.
+ISODD|Zenbaki bat bakoitia den egiaztatzen du.
+ISOMITTED|LAMBDA baten argumentu bat falta den egiaztatzen du.
+ISOWEEKNUM|Data baten ISO aste-zenbakia itzultzen du.
+ISPMT|Kapitalaren amortizazio linealarekin aldi batean ordaindutako interesa itzultzen du.
+ISREF|Balio bat erreferentzia den egiaztatzen du.
+ISTEXT|Balio bat testua den egiaztatzen du.
+JIS|Zabalera erdiko karaktereak zabalera osoko karaktere bihurtzen ditu.
+KURT|Datu multzo baten kurtosia itzultzen du.
+LAMBDA|Parametro eta formula batetik berriro erabil daitekeen funtzio bat sortzen du.
+LARGE|k-garren baliorik handiena itzultzen du.
+LCM|Multiplo komunetako txikiena itzultzen du.
+LEFT|Testu baten lehen karaktereak itzultzen du.
+LEFTB|Testu baten lehen karaktereak itzultzen du, bytetan zenbatuta.
+LEN|Testu baten karaktere kopurua itzultzen du.
+LENB|Testu baten luzera itzultzen du, bytetan.
+LET|Tarteko emaitzei izena ematen die, formula batean erabiltzeko.
+LINEST|Joera lineal baten estatistikak itzultzen du.
+LN|Zenbaki baten logaritmo naturala itzultzen du.
+LOG|Zenbaki baten logaritmoa itzultzen du, emandako oinarrian.
+LOG10|Zenbaki baten 10 oinarriko logaritmoa itzultzen du.
+LOGEST|Joera esponentzial baten estatistikak itzultzen du.
+LOGINV|Banaketa lognormalaren alderantzizkoa itzultzen du.
+LOGNORM.DIST|Banaketa lognormala itzultzen du.
+LOGNORM.INV|Banaketa lognormalaren alderantzizkoa itzultzen du.
+LOGNORMDIST|Banaketa lognormal metatua itzultzen du.
+LOOKUP|Balio bat bektore edo matrize batean bilatzen du.
+LOWER|Testu bat minuskula bihurtzen du.
+MAKEARRAY|Matrize bat osatzen du, errenkada eta zutabe bakoitzari LAMBDA bat aplikatuz.
+MAP|LAMBDA bat aplikatzen die matrizeetako balio guztiei.
+MATCH|Balio batek barruti batean duen kokagunea itzultzen du.
+MAX|Argumentuen arteko baliorik handiena itzultzen du.
+MAXA|Baliorik handiena itzultzen du, testua 0 eta EGIAZKOA 1 gisa zenbatuz.
+MAXIFS|Irizpideak betetzen dituzten gelaxken arteko baliorik handiena itzultzen du.
+MDETERM|Matrize baten determinantea itzultzen du.
+MDURATION|Titulu baten iraupen aldatua itzultzen du.
+MEDIAN|Argumentuen mediana itzultzen du.
+MID|Testu baten erdiko karaktereak itzultzen du.
+MIDB|Testu baten erdiko karaktereak itzultzen du, bytetan zenbatuta.
+MIN|Argumentuen arteko baliorik txikiena itzultzen du.
+MINA|Baliorik txikiena itzultzen du, testua 0 eta EGIAZKOA 1 gisa zenbatuz.
+MINIFS|Irizpideak betetzen dituzten gelaxken arteko baliorik txikiena itzultzen du.
+MINUTE|Denbora-balio baten minutua itzultzen du.
+MINVERSE|Matrize baten alderantzizkoa itzultzen du.
+MIRR|Barne-errendimenduaren tasa aldatua itzultzen du.
+MMULT|Bi matrizeren biderkadura itzultzen du.
+MOD|Zatiketa baten hondarra itzultzen du.
+MODE|Baliorik ohikoena itzultzen du.
+MODE.MULT|Balio ohikoenak itzultzen du, matrize bertikal gisa.
+MODE.SNGL|Baliorik ohikoena itzultzen du.
+MONTH|Data baten hilabetea itzultzen du.
+MONTHS|Bi dataren arteko hilabete kopurua itzultzen du.
+MROUND|Zenbaki bat multiplorik hurbilenera biribiltzen du.
+MULTINOMIAL|Zenbaki multzo baten koefiziente multinomiala itzultzen du.
+MULTIPLE.OPERATIONS|Formula bat berriro kalkulatzen du, sarrera-gelaxketan beste balio batzuk jarrita.
+MULTIRANGE|Hainbat barrutik osatutako erreferentzia bat itzultzen du.
+MUNIT|Emandako tamainako identitate-matrizea itzultzen du.
+MVALUE|Erregresio lineal baten matrizea itzultzen du.
+N|Balio bat zenbaki bihurtzen du.
+NA|#E/E errore-balioa itzultzen du.
+NEG|Zenbaki baten balio ukatua itzultzen du.
+NEGBINOM.DIST|Banaketa binomial negatiboa itzultzen du.
+NEGBINOMDIST|Banaketa binomial negatiboa itzultzen du.
+NETWORKDAYS|Bi dataren arteko lanegunak itzultzen du.
+NETWORKDAYS.INTL|Bi dataren arteko lanegunak itzultzen du, asteburu pertsonalizatuekin.
+NOMINAL|Urteko interes-tasa nominala itzultzen du.
+NORM.DIST|Banaketa normala itzultzen du.
+NORM.INV|Banaketa normalaren alderantzizkoa itzultzen du.
+NORM.S.DIST|Banaketa normal estandarra itzultzen du.
+NORM.S.INV|Banaketa normal estandarraren alderantzizkoa itzultzen du.
+NORMDIST|Banaketa normala itzultzen du.
+NORMINV|Banaketa normalaren alderantzizkoa itzultzen du.
+NORMSDIST|Banaketa normal estandar metatua itzultzen du.
+NORMSINV|Banaketa normal estandarraren alderantzizkoa itzultzen du.
+NOT|Balio logiko bat alderantzikatzen du.
+NOW|Uneko data eta ordua itzultzen du.
+NPER|Inbertsio baten aldi kopurua itzultzen du.
+NPV|Kutxa-fluxuen egungo balio garbia itzultzen du, tasa jakin batean.
+NUMBERVALUE|Testua zenbaki bihurtzen du, aukeratutako bereizleekin.
+OCT2BIN|Zenbaki zortzitar bat bitar bihurtzen du.
+OCT2DEC|Zenbaki zortzitar bat hamartar bihurtzen du.
+OCT2HEX|Zenbaki zortzitar bat hamaseitar bihurtzen du.
+ODD|Zenbaki bat gorantz biribiltzen du, zenbaki oso bakoitirik hurbilenera.
+ODDFPRICE|Lehen aldi irregularra duen titulu baten prezioa itzultzen du.
+ODDFYIELD|Lehen aldi irregularra duen titulu baten errendimendua itzultzen du.
+ODDLPRICE|Azken aldi irregularra duen titulu baten prezioa itzultzen du.
+ODDLYIELD|Azken aldi irregularra duen titulu baten errendimendua itzultzen du.
+OFFSET|Abiapuntuko erreferentzia batetik desplazatutako erreferentzia bat itzultzen du.
+OPT_BARRIER|Hesi-aukera baten prezioa itzultzen du.
+OPT_PROB_HIT|Aktibo batek hesi bat ukitzeko probabilitatea itzultzen du.
+OPT_PROB_INMONEY|Aktibo bat bi hesiren artean amaitzeko probabilitatea itzultzen du.
+OPT_TOUCH|Ukitze-aukera edo ez-ukitze aukera baten prezioa itzultzen du.
+OR|EGIAZKOA itzultzen du, argumenturen bat egiazkoa bada.
+PDURATION|Inbertsio bat balio batera iristeko behar diren aldiak itzultzen du.
+PEARSON|Pearson korrelazio-koefizientea itzultzen du.
+PERCENTILE|Balioen k-garren pertzentila itzultzen du.
+PERCENTILE.EXC|k-garren pertzentila itzultzen du, k 0 eta 1 artekoa izanik (biak kanpo).
+PERCENTILE.INC|k-garren pertzentila itzultzen du, k 0 eta 1 artekoa izanik (biak barne).
+PERCENTRANK|Balio batek datu multzo batean duen ehuneko-heina itzultzen du.
+PERCENTRANK.EXC|Balio baten ehuneko-heina itzultzen du, 0 eta 1 kanpo.
+PERCENTRANK.INC|Balio baten ehuneko-heina itzultzen du, 0 eta 1 barne.
+PERMUT|Errepikapenik gabeko permutazioen kopurua itzultzen du.
+PERMUTATIONA|Errepikapenak dituzten permutazioen kopurua itzultzen du.
+PHI|Banaketa normal estandarraren dentsitatea itzultzen du.
+PI|Pi zenbakiaren balioa itzultzen du.
+PMT|Mailegu baten aldizkako ordainketa itzultzen du.
+POISSON|Poisson banaketa itzultzen du.
+POISSON.DIST|Poisson banaketa itzultzen du.
+POWER|Zenbaki bat berretzaile batera jasotzen du.
+PPMT|Aldi bateko kapital-ordainketa itzultzen du.
+PRICE|Aldizkako interesa ordaintzen duen titulu baten prezioa itzultzen du, balio nominalaren 100eko.
+PRICEDISC|Deskontatutako titulu baten prezioa itzultzen du, balio nominalaren 100eko.
+PRICEMAT|Mugaegunean interesa ordaintzen duen titulu baten prezioa itzultzen du, balio nominalaren 100eko.
+PROB|Balioak bi mugaren artean egoteko probabilitatea itzultzen du.
+PRODUCT|Argumentuak biderkatzen ditu.
+PROPER|Hitz bakoitzaren lehen letra maiuskulaz jartzen du.
+PV|Inbertsio baten egungo balioa itzultzen du.
+QUARTILE|Datu multzo baten kuartila itzultzen du.
+QUARTILE.EXC|Datu multzo baten kuartila itzultzen du, 0 eta 1 pertzentilak kanpo.
+QUARTILE.INC|Datu multzo baten kuartila itzultzen du, 0 eta 1 pertzentilak barne.
+QUOTIENT|Zatiketa baten zati osoa itzultzen du.
+RADIANS|Graduak radian bihurtzen ditu.
+RAND|0 eta 1 arteko ausazko zenbaki bat itzultzen du.
+RAND.NV|Birkalkulatzean aldatzen ez den ausazko zenbaki bat itzultzen du.
+RANDARRAY|Ausazko zenbakien matrize bat itzultzen du.
+RANDBETWEEN|Bi zenbakiren arteko ausazko zenbaki oso bat itzultzen du.
+RANDBETWEEN.NV|Birkalkulatzean aldatzen ez den bi zenbakiren arteko ausazko zenbaki oso bat itzultzen du.
+RANK|Zenbaki batek zerrenda batean duen heina itzultzen du.
+RANK.AVG|Zenbaki baten heina itzultzen du, berdinketen batezbestekoa eginda.
+RANK.EQ|Zenbaki batek zerrenda batean duen heina itzultzen du.
+RATE|Anuitate baten aldiko interes-tasa itzultzen du.
+RAWSUBTRACT|Zenbakiak kentzen ditu, emaitza biribildu gabe.
+RECEIVED|Osorik inbertitutako titulu batengatik mugaegunean jasotako zenbatekoa itzultzen du.
+REDUCE|Matrize bat balio bakarrera laburtzen du, LAMBDA bat aplikatuz.
+REGEX|Testua adierazpen erregular batekin bilatzen, ateratzen edo ordezten du.
+REGEXEXTRACT|Adierazpen erregular batekin bat datorren testua ateratzen du.
+REGEXREPLACE|Adierazpen erregular batekin bat datorren testua ordezten du.
+REGEXTEST|Testua adierazpen erregular batekin bat datorren egiaztatzen du.
+REPLACE|Testuaren zati bat beste testu batekin ordezten du.
+REPLACEB|Testuaren zati bat ordezten du, bytetan zenbatuta.
+REPT|Testua emandako aldi kopuruan errepikatzen du.
+RIGHT|Testu baten azken karaktereak itzultzen du.
+RIGHTB|Testu baten azken karaktereak itzultzen du, bytetan zenbatuta.
+ROMAN|Zenbaki bat zenbaki erromatar bihurtzen du.
+ROT13|Testua kodetzen du, letrak 13 leku mugituz.
+ROUND|Zenbaki bat emandako digitu kopurura biribiltzen du.
+ROUNDDOWN|Zenbaki bat zerorantz biribiltzen du.
+ROUNDSIG|Zenbaki bat digitu esanguratsuetara biribiltzen du.
+ROUNDUP|Zenbaki bat zerotik urrunduz biribiltzen du.
+ROW|Erreferentzia baten errenkada-zenbakia itzultzen du.
+ROWS|Erreferentzia edo matrize baten errenkada kopurua itzultzen du.
+RRI|Inbertsio baten hazkundearen interes-tasa baliokidea itzultzen du.
+RSQ|Pearson korrelazio-koefizientearen karratua itzultzen du.
+SCAN|LAMBDA bat matrize bati aplikatzean metatzen diren emaitzak itzultzen du.
+SEARCH|Testu batek beste testu baten barruan duen kokagunea itzultzen du, maiuskulak eta minuskulak bereizi gabe.
+SEARCHB|Testu batek beste testu baten barruan duen kokagunea itzultzen du, bytetan zenbatuta.
+SEC|Radianetan emandako angelu baten sekantea itzultzen du.
+SECH|Zenbaki baten sekante hiperbolikoa itzultzen du.
+SECOND|Denbora-balio baten segundoak itzultzen du.
+SEQUENCE|Elkarren segidako zenbakien matrize bat itzultzen du.
+SERIESSUM|Berretura-serie baten batura itzultzen du.
+SHEET|Erreferentzia edo izen baten orri-zenbakia itzultzen du.
+SHEETS|Erreferentzia baten orri kopurua itzultzen du.
+SIGN|Zenbaki baten zeinua itzultzen du.
+SIN|Radianetan emandako angelu baten sinua itzultzen du.
+SINH|Zenbaki baten sinu hiperbolikoa itzultzen du.
+SKEW|Banaketa baten asimetria itzultzen du.
+SKEWP|Populazio-banaketa baten asimetria itzultzen du.
+SLN|Aldi bateko amortizazio lineala itzultzen du.
+SLOPE|Erregresio linealeko zuzenaren malda itzultzen du.
+SMALL|k-garren baliorik txikiena itzultzen du.
+SORT|Matrize baten edukia ordenatzen du.
+SORTBY|Matrize bat beste matrize batzuen balioen arabera ordenatzen du.
+SQRT|Zenbaki baten erro karratua itzultzen du.
+SQRTPI|Zenbaki bat bider pi biderkaduraren erro karratua itzultzen du.
+STANDARDIZE|Balio normalizatu bat itzultzen du.
+STDEV|Lagin baten desbideratze estandarra estimatzen du.
+STDEV.P|Populazio baten desbideratze estandarra itzultzen du.
+STDEV.S|Lagin baten desbideratze estandarra estimatzen du.
+STDEVA|Desbideratze estandarra estimatzen du, testua 0 eta EGIAZKOA 1 gisa zenbatuz.
+STDEVP|Populazio baten desbideratze estandarra itzultzen du.
+STDEVPA|Populazioaren desbideratze estandarra itzultzen du, testua 0 eta EGIAZKOA 1 gisa zenbatuz.
+STEYX|Erregresio batean iragarritako y balioaren errore estandarra itzultzen du.
+STYLE|Gelaxka-estilo bat aplikatzen dio formularen gelaxkari.
+SUBSTITUTE|Testu baten agerraldiak testu berri batekin ordezten ditu.
+SUBTOTAL|Beste subtotalei ez ikusi egiten dien subtotal bat itzultzen du.
+SUM|Argumentuak batzen ditu.
+SUMIF|Baldintza bat betetzen duten gelaxkak batzen ditu.
+SUMIFS|Hainbat baldintza betetzen dituzten gelaxkak batzen ditu.
+SUMPRODUCT|Bat datozen sarreren biderkaduren batura itzultzen du.
+SUMSQ|Argumentuen karratuen batura itzultzen du.
+SUMX2MY2|Bi matrizeren karratuen kenduren batura itzultzen du.
+SUMX2PY2|Bi matrizeren karratuen baturen batura itzultzen du.
+SUMXMY2|Bi matrizeren kenduren karratuen batura itzultzen du.
+SWITCH|Balio bat zerrenda batekin alderatzen du, eta bat datorren emaitza itzultzen du.
+SYD|Urteen digituen baturaren metodoaren araberako amortizazioa itzultzen du.
+T|Balio baten testua itzultzen du, edo testu hutsa.
+T.DIST|Student-en t banaketa itzultzen du.
+T.DIST.2T|Bi isatseko Student-en t banaketa itzultzen du.
+T.DIST.RT|Student-en t banaketaren eskuineko isatsa itzultzen du.
+T.INV|Student-en t banaketaren ezkerreko isatsaren alderantzizkoa itzultzen du.
+T.INV.2T|Bi isatseko Student-en t banaketaren alderantzizkoa itzultzen du.
+T.TEST|Student-en t proba baten probabilitatea itzultzen du.
+TAKE|Matrize baten hasierako edo amaierako errenkadak edo zutabeak itzultzen du.
+TAN|Radianetan emandako angelu baten tangentea itzultzen du.
+TANH|Zenbaki baten tangente hiperbolikoa itzultzen du.
+TBILLEQ|Altxorraren letra baten errendimendua itzultzen du, bonu baliokide gisa.
+TBILLPRICE|Altxorraren letra baten prezioa itzultzen du, balio nominalaren 100eko.
+TBILLYIELD|Altxorraren letra baten errendimendua itzultzen du.
+TDIST|Student-en t banaketa itzultzen du.
+TEXT|Zenbaki bati testu-formatua ematen dio, formatu-kode batekin.
+TEXTAFTER|Mugatzaile baten ondorengo testua itzultzen du.
+TEXTBEFORE|Mugatzaile baten aurreko testua itzultzen du.
+TEXTJOIN|Testuak mugatzaile batekin batzen ditu.
+TEXTSPLIT|Testua errenkada eta zutabetan zatitzen du, mugatzaileen arabera.
+TIME|Ordu, minutu eta segundoetatik lortutako ordua itzultzen du.
+TIMEVALUE|Testu gisa idatzitako ordu bat serie-zenbaki bihurtzen du.
+TINV|Bi isatseko Student-en t banaketaren alderantzizkoa itzultzen du.
+TOCOL|Matrize bat zutabe bakar gisa itzultzen du.
+TODAY|Uneko data itzultzen du.
+TOROW|Matrize bat errenkada bakar gisa itzultzen du.
+TRANSPOSE|Matrize baten errenkadak eta zutabeak trukatzen ditu.
+TREND|Joera lineal bateko balioak itzultzen du.
+TRIM|Soberako zuriuneak testutik kentzen ditu.
+TRIMMEAN|Muturreko balioen zati bat baztertu ondorengo batezbestekoa itzultzen du.
+TRUE|EGIAZKOA balio logikoa itzultzen du.
+TRUNC|Zenbaki bat zenbaki osora edo emandako hamartarretara mozten du.
+TTEST|Student-en t proba baten probabilitatea itzultzen du.
+TYPE|Balio baten datu motari dagokion zenbakia itzultzen du.
+UNICHAR|Kode-puntu bati dagokion Unicode karakterea itzultzen du.
+UNICODE|Lehen karakterearen kode-puntua itzultzen du.
+UNIQUE|Matrize baten balio bakarrak itzultzen du.
+UPPER|Testu bat maiuskula bihurtzen du.
+VALUE|Testua zenbaki bihurtzen du.
+VAR|Lagin baten bariantza estimatzen du.
+VAR.P|Populazio baten bariantza itzultzen du.
+VAR.S|Lagin baten bariantza estimatzen du.
+VARA|Bariantza estimatzen du, testua 0 eta EGIAZKOA 1 gisa zenbatuz.
+VARP|Populazio baten bariantza itzultzen du.
+VARPA|Populazioaren bariantza itzultzen du, testua 0 eta EGIAZKOA 1 gisa zenbatuz.
+VDB|Edozein aldiren amortizazioa itzultzen du, saldo beherakorraren metodo batekin.
+VLOOKUP|Balio bat barruti baten lehen zutabean bilatzen du, eta errenkada bereko balio bat itzultzen du.
+VSTACK|Matrizeak bata bestearen azpian pilatzen ditu.
+WEBSERVICE|Web-zerbitzu bateko datuak itzultzen du.
+WEEKDAY|Data baten asteko eguna itzultzen du.
+WEEKNUM|Data baten aste-zenbakia itzultzen du.
+WEEKNUM_OOO|Data baten aste-zenbakia itzultzen du, konbentzio zaharraren arabera.
+WEEKS|Bi dataren arteko aste kopurua itzultzen du.
+WEEKSINYEAR|Data baten urteko aste kopurua itzultzen du.
+WEIBULL|Weibull banaketa itzultzen du.
+WEIBULL.DIST|Weibull banaketa itzultzen du.
+WORKDAY|Emandako lanegun kopurura dagoen data itzultzen du.
+WORKDAY.INTL|Emandako lanegun kopurura dagoen data itzultzen du, asteburu pertsonalizatuekin.
+WRAPCOLS|Errenkada edo zutabe bat zutabetan banatzen du.
+WRAPROWS|Errenkada edo zutabe bat errenkadatan banatzen du.
+XIRR|Kutxa-fluxu irregularren barne-errendimenduaren tasa itzultzen du.
+XLOOKUP|Balio bat barruti batean bilatzen du, eta beste barruti batean bat datorren elementua itzultzen du.
+XMATCH|Balio batek matrize batean duen kokagunea itzultzen du.
+XNPV|Kutxa-fluxu irregularren egungo balio garbia itzultzen du.
+XOR|EGIAZKOA itzultzen du, egiazko argumentuen kopurua bakoitia bada.
+YEAR|Data baten urtea itzultzen du.
+YEARFRAC|Bi dataren arteko urte-zatikia itzultzen du.
+YEARS|Bi dataren arteko urte kopurua itzultzen du.
+YIELD|Aldizkako interesa ordaintzen duen titulu baten errendimendua itzultzen du.
+YIELDDISC|Deskontatutako titulu baten urteko errendimendua itzultzen du.
+YIELDMAT|Mugaegunean interesa ordaintzen duen titulu baten urteko errendimendua itzultzen du.
+Z.TEST|z proba baten isats bakarreko probabilitatea itzultzen du.
+ZTEST|z proba baten isats bakarreko probabilitatea itzultzen du.

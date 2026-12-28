@@ -1,0 +1,538 @@
+ABS|Skilar algildi tölu.
+ACCRINT|Skilar áföllnum vöxtum verðbréfs sem greiðir vexti reglulega.
+ACCRINTM|Skilar áföllnum vöxtum verðbréfs sem greiðir vexti á gjalddaga.
+ACOS|Skilar arkarkósínusi tölu, í radíönum.
+ACOSH|Skilar öfugum breiðbogakósínusi tölu.
+ACOT|Skilar arkarkótangensi tölu, í radíönum.
+ACOTH|Skilar öfugum breiðbogakótangensi tölu.
+ADDRESS|Skilar reitatilvísun sem texta út frá raðar- og dálknúmeri.
+AGGREGATE|Beitir samantektarfalli á svið og hunsar faldar raðir og villur ef óskað er.
+AMORDEGRC|Skilar afskrift eignar fyrir hvert tímabil, með afskriftastuðli.
+AMORLINC|Skilar línulegri afskrift eignar fyrir hvert tímabil.
+AND|Skilar TRUE ef allar frumbreytur eru sannar.
+ARABIC|Breytir rómverskri tölu í tölu.
+AREAS|Skilar fjölda svæða í tilvísun.
+ARRAYTOTEXT|Skilar gildum fylkis sem texta.
+ASC|Breytir táknum í fullri breidd í tákn í hálfri breidd.
+ASIN|Skilar arkarsínusi tölu, í radíönum.
+ASINH|Skilar öfugum breiðbogasínusi tölu.
+ATAN|Skilar arkartangensi tölu, í radíönum.
+ATAN2|Skilar arkartangensi x- og y-hnita, í radíönum.
+ATANH|Skilar öfugum breiðbogatangensi tölu.
+AVEDEV|Skilar meðaltali tölugilda frávika frá meðaltalinu.
+AVERAGE|Skilar meðaltali frumbreytanna.
+AVERAGEA|Skilar meðaltali gilda þar sem texti telst 0 og TRUE telst 1.
+AVERAGEIF|Skilar meðaltali reitanna sem uppfylla skilyrði.
+AVERAGEIFS|Skilar meðaltali reitanna sem uppfylla nokkur skilyrði.
+B|Skilar líkum á útkomu tvíliðutilraunar.
+BAHTTEXT|Breytir tölu í taílenskan texta með gjaldmiðlinum baht.
+BASE|Breytir tölu í texta í öðru talnakerfi.
+BESSELI|Skilar breytta Bessel-fallinu In(x).
+BESSELJ|Skilar Bessel-fallinu Jn(x).
+BESSELK|Skilar breytta Bessel-fallinu Kn(x).
+BESSELY|Skilar Bessel-fallinu Yn(x).
+BETA.DIST|Skilar betadreifingunni.
+BETA.INV|Skilar andhverfu uppsöfnuðu betadreifingarinnar.
+BETADIST|Skilar uppsöfnuðu betadreifingunni.
+BETAINV|Skilar andhverfu uppsöfnuðu betadreifingarinnar.
+BIN2DEC|Breytir tvíundartölu í tugatölu.
+BIN2HEX|Breytir tvíundartölu í sextándatölu.
+BIN2OCT|Breytir tvíundartölu í áttundatölu.
+BINOM.DIST|Skilar líkum samkvæmt tvíliðudreifingu.
+BINOM.INV|Skilar minnsta gildi þar sem uppsafnaða tvíliðudreifingin nær viðmiði.
+BINOMDIST|Skilar líkum samkvæmt tvíliðudreifingu.
+BITAND|Skilar bitavísu OG tveggja talna.
+BITLSHIFT|Hliðrar tölu til vinstri um tiltekinn fjölda bita.
+BITOR|Skilar bitavísu EÐA tveggja talna.
+BITRSHIFT|Hliðrar tölu til hægri um tiltekinn fjölda bita.
+BITXOR|Skilar bitavísu útilokandi EÐA tveggja talna.
+BYCOL|Beitir LAMBDA á hvern dálk og skilar fylki með niðurstöðunum.
+BYROW|Beitir LAMBDA á hverja röð og skilar fylki með niðurstöðunum.
+CEILING|Námundar tölu upp að næsta margfeldi af gefnu gildi.
+CEILING.MATH|Námundar tölu upp að næstu heilu tölu eða margfeldi.
+CEILING.PRECISE|Námundar tölu upp að næsta margfeldi, óháð formerki.
+CEILING.XCL|Námundar tölu frá núlli að næsta margfeldi, eins og í Excel.
+CELL|Skilar upplýsingum um snið, staðsetningu eða innihald reits.
+CHAR|Skilar tákninu sem svarar til kóðanúmers.
+CHIDIST|Skilar líkum hægri hala kí-kvaðratdreifingar.
+CHIINV|Skilar andhverfu líkinda hægri hala kí-kvaðratdreifingar.
+CHISQ.DIST|Skilar kí-kvaðratdreifingunni.
+CHISQ.DIST.RT|Skilar líkum hægri hala kí-kvaðratdreifingar.
+CHISQ.INV|Skilar andhverfu líkinda vinstri hala kí-kvaðratdreifingar.
+CHISQ.INV.RT|Skilar andhverfu líkinda hægri hala kí-kvaðratdreifingar.
+CHISQ.TEST|Skilar niðurstöðu kí-kvaðratprófs um óhæði.
+CHISQDIST|Skilar kí-kvaðratdreifingunni.
+CHISQINV|Skilar andhverfu kí-kvaðratdreifingarinnar.
+CHITEST|Skilar niðurstöðu kí-kvaðratprófs um óhæði.
+CHOOSE|Skilar gildi úr lista eftir númeri þess.
+CHOOSECOLS|Skilar völdum dálkum fylkis.
+CHOOSEROWS|Skilar völdum röðum fylkis.
+CLEAN|Fjarlægir óprentanleg tákn úr texta.
+CODE|Skilar kóðanúmeri fyrsta tákns textans.
+COLOR|Skilar tölugildi litar út frá rauðu, grænu, bláu og alfa.
+COLUMN|Skilar dálknúmeri tilvísunar.
+COLUMNS|Skilar fjölda dálka í tilvísun eða fylki.
+COMBIN|Skilar fjölda samantekta án endurtekningar.
+COMBINA|Skilar fjölda samantekta með endurtekningu.
+COMPLEX|Býr til tvinntölu úr raunhluta og þverhluta.
+CONCAT|Setur nokkra texta saman í einn.
+CONCATENATE|Setur nokkra texta saman í einn.
+CONFIDENCE|Skilar öryggisbili meðaltals þýðis (normaldreifing).
+CONFIDENCE.NORM|Skilar öryggisbili meðaltals þýðis (normaldreifing).
+CONFIDENCE.T|Skilar öryggisbili meðaltals þýðis (t-dreifing Students).
+CONVERT|Breytir gildi úr einni mælieiningu í aðra.
+CONVERT_OOO|Breytir gildi milli evrópskra gjaldmiðla með töflu.
+CORREL|Skilar fylgnistuðli tveggja gagnasetta.
+COS|Skilar kósínusi horns í radíönum.
+COSH|Skilar breiðbogakósínusi tölu.
+COT|Skilar kótangensi horns í radíönum.
+COTH|Skilar breiðbogakótangensi tölu.
+COUNT|Telur reitina sem innihalda tölur.
+COUNTA|Telur reitina sem eru ekki auðir.
+COUNTBLANK|Telur auða reiti á sviði.
+COUNTIF|Telur reitina sem uppfylla skilyrði.
+COUNTIFS|Telur reitina sem uppfylla nokkur skilyrði.
+COUPDAYBS|Skilar dögum frá upphafi vaxtatímabils til uppgjörs.
+COUPDAYS|Skilar dögum í vaxtatímabilinu sem inniheldur uppgjörsdaginn.
+COUPDAYSNC|Skilar dögum frá uppgjöri til næsta vaxtadags.
+COUPNCD|Skilar næsta vaxtadegi eftir uppgjör.
+COUPNUM|Skilar fjölda vaxtagreiðslna milli uppgjörs og gjalddaga.
+COUPPCD|Skilar síðasta vaxtadegi fyrir uppgjör.
+COVAR|Skilar samdreifni þýðis.
+COVARIANCE.P|Skilar samdreifni þýðis.
+COVARIANCE.S|Skilar samdreifni úrtaks.
+CRITBINOM|Skilar minnsta gildi þar sem uppsafnaða tvíliðudreifingin nær viðmiði.
+CSC|Skilar kósekanti horns í radíönum.
+CSCH|Skilar breiðbogakósekanti tölu.
+CUMIPMT|Skilar uppsöfnuðum vöxtum sem eru greiddir milli tveggja tímabila.
+CUMPRINC|Skilar uppsöfnuðum afborgunum höfuðstóls milli tveggja tímabila.
+CURRENT|Skilar núverandi gildi formúlunnar sem verið er að reikna.
+DATE|Skilar dagsetningu út frá ári, mánuði og degi.
+DATEDIF|Skilar mismun tveggja dagsetninga í dögum, mánuðum eða árum.
+DATEVALUE|Breytir dagsetningu sem er skrifuð sem texti í raðnúmer.
+DAVERAGE|Skilar meðaltali gagnagrunnsfærslna sem uppfylla skilyrði.
+DAY|Skilar degi mánaðarins í dagsetningu.
+DAYS|Skilar fjölda daga milli tveggja dagsetninga.
+DAYS360|Skilar dögum milli tveggja dagsetninga miðað við 360 daga ár.
+DAYSINMONTH|Skilar fjölda daga í mánuði dagsetningar.
+DAYSINYEAR|Skilar fjölda daga í ári dagsetningar.
+DB|Skilar afskrift með fastri lækkandi stöðu.
+DCOUNT|Telur gagnagrunnsreiti með tölum sem uppfylla skilyrði.
+DCOUNTA|Telur gagnagrunnsreiti sem eru ekki auðir og uppfylla skilyrði.
+DDB|Skilar afskrift með tvöfaldri lækkandi stöðu.
+DDE|Skilar niðurstöðu DDE-tengingar (kvik gagnaskipti).
+DEC2BIN|Breytir tugatölu í tvíundartölu.
+DEC2HEX|Breytir tugatölu í sextándatölu.
+DEC2OCT|Breytir tugatölu í áttundatölu.
+DECIMAL|Breytir texta í gefnu talnakerfi í tugatölu.
+DEGREES|Breytir radíönum í gráður.
+DELTA|Prófar hvort tvær tölur eru jafnar.
+DEVSQ|Skilar summu frávika frá meðaltali í öðru veldi.
+DGET|Skilar einu gagnagrunnsfærslunni sem uppfyllir skilyrði.
+DISC|Skilar afvöxtunarhlutfalli verðbréfs.
+DMAX|Skilar stærstu gagnagrunnsfærslunni sem uppfyllir skilyrði.
+DMIN|Skilar minnstu gagnagrunnsfærslunni sem uppfyllir skilyrði.
+DOLLAR|Breytir tölu í texta með gjaldmiðilssniði.
+DOLLARDE|Breytir verði í brotum í verð með tugabroti.
+DOLLARFR|Breytir verði með tugabroti í verð í brotum.
+DPRODUCT|Margfaldar gagnagrunnsfærslur sem uppfylla skilyrði.
+DROP|Fjarlægir raðir eða dálka framan eða aftan af fylki.
+DSTDEV|Áætlar staðalfrávik gagnagrunnsfærslna sem uppfylla skilyrði.
+DSTDEVP|Skilar staðalfráviki þýðis fyrir gagnagrunnsfærslur sem uppfylla skilyrði.
+DSUM|Leggur saman gagnagrunnsfærslur sem uppfylla skilyrði.
+DURATION|Skilar Macaulay-meðaltíma verðbréfs.
+DVAR|Áætlar dreifni gagnagrunnsfærslna sem uppfylla skilyrði.
+DVARP|Skilar dreifni þýðis fyrir gagnagrunnsfærslur sem uppfylla skilyrði.
+EASTERSUNDAY|Skilar dagsetningu páskadags á tilteknu ári.
+EDATE|Skilar dagsetningu tilteknum fjölda mánaða fyrir eða eftir dagsetningu.
+EFFECT|Skilar virkum ársvöxtum.
+ENCODEURL|Kóðar texta til notkunar í vefslóð.
+EOMONTH|Skilar síðasta degi mánaðar tilteknum fjölda mánaða frá.
+ERF|Skilar villufallinu.
+ERF.PRECISE|Skilar villufallinu.
+ERFC|Skilar fyllivillufallinu.
+ERFC.PRECISE|Skilar fyllivillufallinu.
+ERROR.TYPE|Skilar tölu fyrir gerð villugildis.
+ERRORTYPE|Skilar tölu fyrir gerð villugildis.
+EUROCONVERT|Umreiknar milli gjaldmiðla evruríkja.
+EVEN|Námundar tölu upp að næstu sléttu heilu tölu.
+EXACT|Athugar hvort tveir textar eru nákvæmlega eins.
+EXP|Skilar e í tilteknu veldi.
+EXPAND|Stækkar fylki í gefinn fjölda raða og dálka.
+EXPON.DIST|Skilar veldisvísisdreifingunni.
+EXPONDIST|Skilar veldisvísisdreifingunni.
+F.DIST|Skilar F-líkindadreifingunni.
+F.DIST.RT|Skilar hægri hala F-líkindadreifingarinnar.
+F.INV|Skilar andhverfu F-líkindadreifingarinnar.
+F.INV.RT|Skilar andhverfu hægri hala F-dreifingarinnar.
+F.TEST|Skilar niðurstöðu F-prófs.
+FACT|Skilar hrópmerktri tölu.
+FACTDOUBLE|Skilar tvöfaldri hrópmerkingu tölu.
+FALSE|Skilar rökgildinu FALSE.
+FDIST|Skilar hægri hala F-líkindadreifingarinnar.
+FILTER|Skilar röðum fylkis sem uppfylla skilyrði.
+FILTERXML|Skilar gildum úr XML-texta sem XPath-segð velur.
+FIND|Skilar stöðu texta innan texta og greinir há- og lágstafi.
+FINDB|Skilar stöðu texta innan texta, talinni í bætum.
+FINV|Skilar andhverfu hægri hala F-dreifingarinnar.
+FISHER|Skilar Fisher-vörpuninni.
+FISHERINV|Skilar andhverfu Fisher-vörpunarinnar.
+FIXED|Sníður tölu sem texta með föstum fjölda aukastafa.
+FLOOR|Námundar tölu niður að næsta margfeldi af gefnu gildi.
+FLOOR.MATH|Námundar tölu niður að næstu heilu tölu eða margfeldi.
+FLOOR.PRECISE|Námundar tölu niður að næsta margfeldi, óháð formerki.
+FLOOR.XCL|Námundar tölu í átt að núlli að næsta margfeldi, eins og í Excel.
+FORECAST|Spáir fyrir um gildi með línulegu aðhvarfi.
+FORECAST.ETS.ADD|Spáir fyrir um gildi með samleggjandi veldisjöfnun.
+FORECAST.ETS.MULT|Spáir fyrir um gildi með margfaldandi veldisjöfnun.
+FORECAST.ETS.PI.ADD|Skilar spábili spár með samleggjandi veldisjöfnun.
+FORECAST.ETS.PI.MULT|Skilar spábili spár með margfaldandi veldisjöfnun.
+FORECAST.ETS.SEASONALITY|Skilar lengd árstíðamynsturs sem finnst í tímaröð.
+FORECAST.ETS.STAT.ADD|Skilar tölfræðigildi spár með samleggjandi veldisjöfnun.
+FORECAST.ETS.STAT.MULT|Skilar tölfræðigildi spár með margfaldandi veldisjöfnun.
+FORECAST.LINEAR|Spáir fyrir um gildi með línulegu aðhvarfi.
+FORMULA|Skilar formúlu reits sem texta.
+FOURIER|Skilar strjálli Fourier-vörpun fylkis.
+FREQUENCY|Skilar því hversu mörg gildi falla innan hvers bils.
+FTEST|Skilar niðurstöðu F-prófs.
+FV|Skilar framtíðarvirði fjárfestingar.
+FVSCHEDULE|Skilar framtíðarvirði höfuðstóls eftir röð vaxtahlutfalla.
+GAMMA|Skilar gildi gammafallsins.
+GAMMA.DIST|Skilar gammadreifingunni.
+GAMMA.INV|Skilar andhverfu uppsöfnuðu gammadreifingarinnar.
+GAMMADIST|Skilar gammadreifingunni.
+GAMMAINV|Skilar andhverfu uppsöfnuðu gammadreifingarinnar.
+GAMMALN|Skilar náttúrulegum lógaritma gammafallsins.
+GAMMALN.PRECISE|Skilar náttúrulegum lógaritma gammafallsins.
+GAUSS|Skilar uppsöfnuðu staðlaðri normaldreifingu að frádregnum 0,5.
+GCD|Skilar stærsta samdeili.
+GEOMEAN|Skilar margfeldismeðaltali.
+GESTEP|Prófar hvort tala er stærri en eða jöfn þröskuldi.
+GETPIVOTDATA|Skilar gögnum sem eru geymd í veltitöflu.
+GOALSEEK|Skilar inntaksgildinu sem lætur formúlu ná markgildi.
+GROWTH|Skilar gildum eftir veldisvísislegri leitni.
+HARMEAN|Skilar þýðu meðaltali.
+HEX2BIN|Breytir sextándatölu í tvíundartölu.
+HEX2DEC|Breytir sextándatölu í tugatölu.
+HEX2OCT|Breytir sextándatölu í áttundatölu.
+HLOOKUP|Flettir upp gildi í fyrstu röð og skilar gildi úr annarri röð.
+HOUR|Skilar klukkustund tímagildis.
+HSTACK|Setur fylki hlið við hlið.
+HYPERLINK|Býr til tengil sem opnar skjal eða vistfang.
+HYPGEOM.DIST|Skilar yfirrúmfræðilegu dreifingunni.
+HYPGEOMDIST|Skilar yfirrúmfræðilegu dreifingunni.
+IF|Skilar einu gildi ef skilyrði er satt og öðru ef það er ósatt.
+IFERROR|Skilar gildinu, eða öðru gildi ef það er villa.
+IFNA|Skilar völdu gildi ef segðin er #N/A.
+IFS|Skilar gildi fyrsta skilyrðisins sem er satt.
+IMABS|Skilar algildi tvinntölu.
+IMAGINARY|Skilar þverhluta tvinntölu.
+IMARGUMENT|Skilar stefnuhorni tvinntölu, í radíönum.
+IMCONJUGATE|Skilar samoka tvinntölu.
+IMCOS|Skilar kósínusi tvinntölu.
+IMCOSH|Skilar breiðbogakósínusi tvinntölu.
+IMCOT|Skilar kótangensi tvinntölu.
+IMCSC|Skilar kósekanti tvinntölu.
+IMCSCH|Skilar breiðbogakósekanti tvinntölu.
+IMDIV|Skilar hlutfalli tveggja tvinntalna.
+IMEXP|Skilar veldisvísisfalli tvinntölu.
+IMLN|Skilar náttúrulegum lógaritma tvinntölu.
+IMLOG10|Skilar lógaritma tvinntölu með grunntölu 10.
+IMLOG2|Skilar lógaritma tvinntölu með grunntölu 2.
+IMPOWER|Hefur tvinntölu í veldi.
+IMPRODUCT|Skilar margfeldi tvinntalna.
+IMREAL|Skilar raunhluta tvinntölu.
+IMSEC|Skilar sekanti tvinntölu.
+IMSECH|Skilar breiðbogasekanti tvinntölu.
+IMSIN|Skilar sínusi tvinntölu.
+IMSINH|Skilar breiðbogasínusi tvinntölu.
+IMSQRT|Skilar ferningsrót tvinntölu.
+IMSUB|Skilar mismun tveggja tvinntalna.
+IMSUM|Skilar summu tvinntalna.
+IMTAN|Skilar tangensi tvinntölu.
+INDEX|Skilar gildinu í tiltekinni röð og dálki á sviði.
+INDIRECT|Skilar tilvísuninni sem er gefin með texta.
+INFO|Skilar upplýsingum um vinnuumhverfið.
+INT|Námundar tölu niður að næstu heilu tölu.
+INTERCEPT|Skilar skurðpunkti línulegu aðhvarfslínunnar.
+INTRATE|Skilar vöxtum verðbréfs sem er fjárfest í að fullu.
+IPMT|Skilar vaxtagreiðslu tímabils.
+IRR|Skilar innri vöxtum sjóðstreymis.
+ISBLANK|Athugar hvort reitur er auður.
+ISERR|Athugar hvort gildi er villa önnur en #N/A.
+ISERROR|Athugar hvort gildi er einhver villa.
+ISEVEN|Athugar hvort tala er slétt.
+ISFORMULA|Athugar hvort reitur inniheldur formúlu.
+ISLEAPYEAR|Athugar hvort ár dagsetningar er hlaupár.
+ISLOGICAL|Athugar hvort gildi er rökgildi.
+ISNA|Athugar hvort gildi er #N/A.
+ISNONTEXT|Athugar hvort gildi er ekki texti.
+ISNUMBER|Athugar hvort gildi er tala.
+ISO.CEILING|Námundar tölu upp að næsta margfeldi, óháð formerki.
+ISODD|Athugar hvort tala er oddatala.
+ISOMITTED|Athugar hvort frumbreytu LAMBDA var sleppt.
+ISOWEEKNUM|Skilar ISO-vikunúmeri dagsetningar.
+ISPMT|Skilar vöxtum sem eru greiddir á tímabili með jöfnum afborgunum.
+ISREF|Athugar hvort gildi er tilvísun.
+ISTEXT|Athugar hvort gildi er texti.
+JIS|Breytir táknum í hálfri breidd í tákn í fullri breidd.
+KURT|Skilar toppkryppu gagnasetts.
+LAMBDA|Býr til endurnýtanlegt fall úr færibreytum og formúlu.
+LARGE|Skilar k-ta stærsta gildinu.
+LCM|Skilar minnsta samfeldi.
+LEFT|Skilar fyrstu stöfum texta.
+LEFTB|Skilar fyrstu stöfum texta, töldum í bætum.
+LEN|Skilar fjölda stafa í texta.
+LENB|Skilar lengd texta í bætum.
+LET|Gefur milliniðurstöðum heiti til notkunar í formúlu.
+LINEST|Skilar tölfræðigildum línulegrar leitni.
+LN|Skilar náttúrulegum lógaritma tölu.
+LOG|Skilar lógaritma tölu með tiltekinni grunntölu.
+LOG10|Skilar lógaritma tölu með grunntölu 10.
+LOGEST|Skilar tölfræðigildum veldisvísislegrar leitni.
+LOGINV|Skilar andhverfu lognormaldreifingarinnar.
+LOGNORM.DIST|Skilar lognormaldreifingunni.
+LOGNORM.INV|Skilar andhverfu lognormaldreifingarinnar.
+LOGNORMDIST|Skilar uppsöfnuðu lognormaldreifingunni.
+LOOKUP|Flettir upp gildi í vigri eða fylki.
+LOWER|Breytir texta í lágstafi.
+MAKEARRAY|Býr til fylki með því að beita LAMBDA á hverja röð og dálk.
+MAP|Beitir LAMBDA á hvert gildi fylkja.
+MATCH|Skilar stöðu gildis á sviði.
+MAX|Skilar stærsta gildi frumbreytanna.
+MAXA|Skilar stærsta gildinu þar sem texti telst 0 og TRUE telst 1.
+MAXIFS|Skilar stærsta gildi reita sem uppfylla skilyrði.
+MDETERM|Skilar ákveðu fylkis.
+MDURATION|Skilar leiðréttum meðaltíma verðbréfs.
+MEDIAN|Skilar miðgildi frumbreytanna.
+MID|Skilar stöfum úr miðjum texta.
+MIDB|Skilar stöfum úr miðjum texta, töldum í bætum.
+MIN|Skilar minnsta gildi frumbreytanna.
+MINA|Skilar minnsta gildinu þar sem texti telst 0 og TRUE telst 1.
+MINIFS|Skilar minnsta gildi reita sem uppfylla skilyrði.
+MINUTE|Skilar mínútu tímagildis.
+MINVERSE|Skilar andhverfu fylkis.
+MIRR|Skilar leiðréttum innri vöxtum.
+MMULT|Skilar margfeldi tveggja fylkja.
+MOD|Skilar afgangi deilingar.
+MODE|Skilar tíðasta gildinu.
+MODE.MULT|Skilar öllum tíðustu gildunum sem lóðréttu fylki.
+MODE.SNGL|Skilar tíðasta gildinu.
+MONTH|Skilar mánuði dagsetningar.
+MONTHS|Skilar fjölda mánaða milli tveggja dagsetninga.
+MROUND|Námundar tölu að næsta margfeldi.
+MULTINOMIAL|Skilar margliðustuðli talnasafns.
+MULTIPLE.OPERATIONS|Endurreiknar formúlu með öðrum gildum í inntaksreitum hennar.
+MULTIRANGE|Skilar tilvísun sem er sett saman úr nokkrum sviðum.
+MUNIT|Skilar einingarfylki af gefinni stærð.
+MVALUE|Skilar fylki línulegs aðhvarfs.
+N|Breytir gildi í tölu.
+NA|Skilar villugildinu #N/A.
+NEG|Skilar tölu með öfugu formerki.
+NEGBINOM.DIST|Skilar neikvæðu tvíliðudreifingunni.
+NEGBINOMDIST|Skilar neikvæðu tvíliðudreifingunni.
+NETWORKDAYS|Skilar virkum dögum milli tveggja dagsetninga.
+NETWORKDAYS.INTL|Skilar virkum dögum milli tveggja dagsetninga með sérsniðnum helgum.
+NOMINAL|Skilar ársnafnvöxtum.
+NORM.DIST|Skilar normaldreifingunni.
+NORM.INV|Skilar andhverfu normaldreifingarinnar.
+NORM.S.DIST|Skilar stöðluðu normaldreifingunni.
+NORM.S.INV|Skilar andhverfu stöðluðu normaldreifingarinnar.
+NORMDIST|Skilar normaldreifingunni.
+NORMINV|Skilar andhverfu normaldreifingarinnar.
+NORMSDIST|Skilar uppsöfnuðu stöðluðu normaldreifingunni.
+NORMSINV|Skilar andhverfu stöðluðu normaldreifingarinnar.
+NOT|Snýr rökgildi við.
+NOW|Skilar núverandi dagsetningu og tíma.
+NPER|Skilar fjölda tímabila fjárfestingar.
+NPV|Skilar hreinu núvirði sjóðstreymis miðað við tiltekna vexti.
+NUMBERVALUE|Breytir texta í tölu með völdum skiltáknum.
+OCT2BIN|Breytir áttundatölu í tvíundartölu.
+OCT2DEC|Breytir áttundatölu í tugatölu.
+OCT2HEX|Breytir áttundatölu í sextándatölu.
+ODD|Námundar tölu upp að næstu oddatölu.
+ODDFPRICE|Skilar verði verðbréfs með óreglulegu fyrsta tímabili.
+ODDFYIELD|Skilar ávöxtun verðbréfs með óreglulegu fyrsta tímabili.
+ODDLPRICE|Skilar verði verðbréfs með óreglulegu síðasta tímabili.
+ODDLYIELD|Skilar ávöxtun verðbréfs með óreglulegu síðasta tímabili.
+OFFSET|Skilar tilvísun sem er hliðrað frá upphafstilvísun.
+OPT_BARRIER|Skilar verði hindrunarvilnunar.
+OPT_PROB_HIT|Skilar líkum á að eign nái hindrun.
+OPT_PROB_INMONEY|Skilar líkum á að eign endi milli tveggja hindrana.
+OPT_TOUCH|Skilar verði snertivilnunar eða vilnunar án snertingar.
+OR|Skilar TRUE ef einhver frumbreyta er sönn.
+PDURATION|Skilar fjölda tímabila sem fjárfesting þarf til að ná tilteknu virði.
+PEARSON|Skilar fylgnistuðli Pearsons.
+PERCENTILE|Skilar k-ta hundraðsmarki gilda.
+PERCENTILE.EXC|Skilar k-ta hundraðsmarki, þar sem k er milli 0 og 1 að báðum undanskildum.
+PERCENTILE.INC|Skilar k-ta hundraðsmarki, þar sem k er milli 0 og 1 að báðum meðtöldum.
+PERCENTRANK|Skilar hlutfallslegu sæti gildis í gagnasetti.
+PERCENTRANK.EXC|Skilar hlutfallslegu sæti gildis, að 0 og 1 undanskildum.
+PERCENTRANK.INC|Skilar hlutfallslegu sæti gildis, að 0 og 1 meðtöldum.
+PERMUT|Skilar fjölda umraðana án endurtekningar.
+PERMUTATIONA|Skilar fjölda umraðana með endurtekningu.
+PHI|Skilar þéttleika stöðluðu normaldreifingarinnar.
+PI|Skilar gildi pí.
+PMT|Skilar reglulegri greiðslu af láni.
+POISSON|Skilar Poisson-dreifingunni.
+POISSON.DIST|Skilar Poisson-dreifingunni.
+POWER|Hefur tölu í veldi.
+PPMT|Skilar afborgun höfuðstóls á tímabili.
+PRICE|Skilar verði á hver 100 í nafnverði verðbréfs sem greiðir vexti reglulega.
+PRICEDISC|Skilar verði á hver 100 í nafnverði verðbréfs með afföllum.
+PRICEMAT|Skilar verði á hver 100 í nafnverði verðbréfs sem greiðir vexti á gjalddaga.
+PROB|Skilar líkum á að gildi séu milli tveggja marka.
+PRODUCT|Margfaldar frumbreyturnar.
+PROPER|Setur hástaf fremst í hvert orð.
+PV|Skilar núvirði fjárfestingar.
+QUARTILE|Skilar fjórðungsmarki gagnasetts.
+QUARTILE.EXC|Skilar fjórðungsmarki gagnasetts, að hundraðsmörkum 0 og 1 undanskildum.
+QUARTILE.INC|Skilar fjórðungsmarki gagnasetts, að hundraðsmörkum 0 og 1 meðtöldum.
+QUOTIENT|Skilar heilum hluta deilingar.
+RADIANS|Breytir gráðum í radíana.
+RAND|Skilar slembitölu milli 0 og 1.
+RAND.NV|Skilar slembitölu sem breytist ekki við endurútreikning.
+RANDARRAY|Skilar fylki af slembitölum.
+RANDBETWEEN|Skilar heilli slembitölu milli tveggja talna.
+RANDBETWEEN.NV|Skilar heilli slembitölu milli tveggja talna sem breytist ekki við endurútreikning.
+RANK|Skilar sæti tölu á lista.
+RANK.AVG|Skilar sæti tölu þar sem jafnar tölur fá meðalsæti.
+RANK.EQ|Skilar sæti tölu á lista.
+RATE|Skilar vöxtum hvers tímabils í jafngreiðsluröð.
+RAWSUBTRACT|Dregur tölur frá án þess að námunda niðurstöðuna.
+RECEIVED|Skilar upphæðinni sem fæst á gjalddaga fyrir verðbréf sem er fjárfest í að fullu.
+REDUCE|Dregur fylki saman í eitt gildi með því að beita LAMBDA.
+REGEX|Finnur, sækir eða skiptir út texta með reglulegri segð.
+REGEXEXTRACT|Sækir texta sem passar við reglulega segð.
+REGEXREPLACE|Skiptir út texta sem passar við reglulega segð.
+REGEXTEST|Athugar hvort texti passar við reglulega segð.
+REPLACE|Skiptir hluta texta út fyrir annan texta.
+REPLACEB|Skiptir út hluta texta, töldum í bætum.
+REPT|Endurtekur texta tiltekinn fjölda sinnum.
+RIGHT|Skilar síðustu stöfum texta.
+RIGHTB|Skilar síðustu stöfum texta, töldum í bætum.
+ROMAN|Breytir tölu í rómverska tölu.
+ROT13|Kóðar texta með því að hliðra bókstöfum um 13 sæti.
+ROUND|Námundar tölu að tilteknum fjölda aukastafa.
+ROUNDDOWN|Námundar tölu í átt að núlli.
+ROUNDSIG|Námundar tölu að markverðum tölustöfum.
+ROUNDUP|Námundar tölu frá núlli.
+ROW|Skilar raðarnúmeri tilvísunar.
+ROWS|Skilar fjölda raða í tilvísun eða fylki.
+RRI|Skilar jafngildum vöxtum fyrir vöxt fjárfestingar.
+RSQ|Skilar fylgnistuðli Pearsons í öðru veldi.
+SCAN|Skilar milliniðurstöðum þess að beita LAMBDA á fylki.
+SEARCH|Skilar stöðu texta innan texta án tillits til há- og lágstafa.
+SEARCHB|Skilar stöðu texta innan texta, talinni í bætum.
+SEC|Skilar sekanti horns í radíönum.
+SECH|Skilar breiðbogasekanti tölu.
+SECOND|Skilar sekúndum tímagildis.
+SEQUENCE|Skilar fylki af tölum í röð.
+SERIESSUM|Skilar summu veldaraðar.
+SHEET|Skilar blaðnúmeri tilvísunar eða heitis.
+SHEETS|Skilar fjölda blaða í tilvísun.
+SIGN|Skilar formerki tölu.
+SIN|Skilar sínusi horns í radíönum.
+SINH|Skilar breiðbogasínusi tölu.
+SKEW|Skilar skekkingu dreifingar.
+SKEWP|Skilar skekkingu þýðis í dreifingu.
+SLN|Skilar línulegri afskrift fyrir eitt tímabil.
+SLOPE|Skilar hallatölu línulegu aðhvarfslínunnar.
+SMALL|Skilar k-ta minnsta gildinu.
+SORT|Raðar innihaldi fylkis.
+SORTBY|Raðar fylki eftir gildum annarra fylkja.
+SQRT|Skilar ferningsrót tölu.
+SQRTPI|Skilar ferningsrót tölu margfaldaðrar með pí.
+STANDARDIZE|Skilar stöðluðu gildi.
+STDEV|Áætlar staðalfrávik úrtaks.
+STDEV.P|Skilar staðalfráviki þýðis.
+STDEV.S|Áætlar staðalfrávik úrtaks.
+STDEVA|Áætlar staðalfrávik þar sem texti telst 0 og TRUE telst 1.
+STDEVP|Skilar staðalfráviki þýðis.
+STDEVPA|Skilar staðalfráviki þýðis þar sem texti telst 0 og TRUE telst 1.
+STEYX|Skilar staðalvillu spágildis y í aðhvarfi.
+STYLE|Virkjar reitastíl á reit formúlunnar.
+SUBSTITUTE|Skiptir tilvikum texta út fyrir nýjan texta.
+SUBTOTAL|Skilar millisamtölu sem hunsar aðrar millisamtölur.
+SUM|Leggur frumbreyturnar saman.
+SUMIF|Leggur saman reitina sem uppfylla skilyrði.
+SUMIFS|Leggur saman reitina sem uppfylla nokkur skilyrði.
+SUMPRODUCT|Skilar summu margfelda samsvarandi staka.
+SUMSQ|Skilar summu frumbreytanna í öðru veldi.
+SUMX2MY2|Skilar summu mismunar annarra velda tveggja fylkja.
+SUMX2PY2|Skilar summu af summum annarra velda tveggja fylkja.
+SUMXMY2|Skilar summu mismunar tveggja fylkja í öðru veldi.
+SWITCH|Ber gildi saman við lista og skilar samsvarandi niðurstöðu.
+SYD|Skilar afskrift eftir aðferðinni um summu ártalna.
+T|Skilar texta gildis, eða auðum texta.
+T.DIST|Skilar t-dreifingu Students.
+T.DIST.2T|Skilar tvíhliða t-dreifingu Students.
+T.DIST.RT|Skilar hægri hala t-dreifingar Students.
+T.INV|Skilar andhverfu vinstri hala t-dreifingar Students.
+T.INV.2T|Skilar tvíhliða andhverfu t-dreifingar Students.
+T.TEST|Skilar líkum samkvæmt t-prófi Students.
+TAKE|Skilar röðum eða dálkum framan eða aftan af fylki.
+TAN|Skilar tangensi horns í radíönum.
+TANH|Skilar breiðbogatangensi tölu.
+TBILLEQ|Skilar skuldabréfajafngildri ávöxtun ríkisvíxils.
+TBILLPRICE|Skilar verði á hver 100 í nafnverði ríkisvíxils.
+TBILLYIELD|Skilar ávöxtun ríkisvíxils.
+TDIST|Skilar t-dreifingu Students.
+TEXT|Sníður tölu sem texta með sniðkóða.
+TEXTAFTER|Skilar textanum á eftir skiltákni.
+TEXTBEFORE|Skilar textanum á undan skiltákni.
+TEXTJOIN|Tengir texta saman með skiltákni.
+TEXTSPLIT|Skiptir texta í raðir og dálka eftir skiltáknum.
+TIME|Skilar tíma út frá klukkustundum, mínútum og sekúndum.
+TIMEVALUE|Breytir tíma sem er skrifaður sem texti í raðnúmer.
+TINV|Skilar tvíhliða andhverfu t-dreifingar Students.
+TOCOL|Skilar fylki sem einum dálki.
+TODAY|Skilar dagsetningu dagsins.
+TOROW|Skilar fylki sem einni röð.
+TRANSPOSE|Víxlar röðum og dálkum fylkis.
+TREND|Skilar gildum eftir línulegri leitni.
+TRIM|Fjarlægir aukabil úr texta.
+TRIMMEAN|Skilar meðaltali eftir að hluta útgilda er sleppt.
+TRUE|Skilar rökgildinu TRUE.
+TRUNC|Styttir tölu í heila tölu eða gefinn fjölda aukastafa.
+TTEST|Skilar líkum samkvæmt t-prófi Students.
+TYPE|Skilar tölu fyrir gagnagerð gildis.
+UNICHAR|Skilar Unicode-tákni kóðapunkts.
+UNICODE|Skilar kóðapunkti fyrsta táknsins.
+UNIQUE|Skilar einstökum gildum fylkis.
+UPPER|Breytir texta í hástafi.
+VALUE|Breytir texta í tölu.
+VAR|Áætlar dreifni úrtaks.
+VAR.P|Skilar dreifni þýðis.
+VAR.S|Áætlar dreifni úrtaks.
+VARA|Áætlar dreifni þar sem texti telst 0 og TRUE telst 1.
+VARP|Skilar dreifni þýðis.
+VARPA|Skilar dreifni þýðis þar sem texti telst 0 og TRUE telst 1.
+VDB|Skilar afskrift fyrir hvaða tímabil sem er með lækkandi stöðu.
+VLOOKUP|Flettir upp gildi í fyrsta dálki sviðs og skilar gildi úr sömu röð.
+VSTACK|Setur fylki hvert undir annað.
+WEBSERVICE|Skilar gögnum frá vefþjónustu.
+WEEKDAY|Skilar vikudegi dagsetningar.
+WEEKNUM|Skilar vikunúmeri dagsetningar.
+WEEKNUM_OOO|Skilar vikunúmeri dagsetningar samkvæmt eldri venju.
+WEEKS|Skilar fjölda vikna milli tveggja dagsetninga.
+WEEKSINYEAR|Skilar fjölda vikna í ári dagsetningar.
+WEIBULL|Skilar Weibull-dreifingunni.
+WEIBULL.DIST|Skilar Weibull-dreifingunni.
+WORKDAY|Skilar dagsetningu tilteknum fjölda virkra daga frá.
+WORKDAY.INTL|Skilar dagsetningu tilteknum fjölda virkra daga frá, með sérsniðnum helgum.
+WRAPCOLS|Brýtur röð eða dálk upp í dálka.
+WRAPROWS|Brýtur röð eða dálk upp í raðir.
+XIRR|Skilar innri vöxtum óreglulegs sjóðstreymis.
+XLOOKUP|Flettir upp gildi á sviði og skilar samsvarandi atriði af öðru sviði.
+XMATCH|Skilar stöðu gildis í fylki.
+XNPV|Skilar hreinu núvirði óreglulegs sjóðstreymis.
+XOR|Skilar TRUE ef fjöldi sannra frumbreyta er oddatala.
+YEAR|Skilar ári dagsetningar.
+YEARFRAC|Skilar broti úr ári milli tveggja dagsetninga.
+YEARS|Skilar fjölda ára milli tveggja dagsetninga.
+YIELD|Skilar ávöxtun verðbréfs sem greiðir vexti reglulega.
+YIELDDISC|Skilar ársávöxtun verðbréfs með afföllum.
+YIELDMAT|Skilar ársávöxtun verðbréfs sem greiðir vexti á gjalddaga.
+Z.TEST|Skilar einhliða líkum samkvæmt z-prófi.
+ZTEST|Skilar einhliða líkum samkvæmt z-prófi.

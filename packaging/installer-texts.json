@@ -40,6 +40,12 @@
     "sr-Latn": "Za {app} je potrebna 64-bitna verzija sistema Windows.",
     "sr-Cyrl": "За {app} је потребна 64-битна верзија система Windows.",
     "bs": "Za {app} je potrebna 64-bitna verzija sistema Windows.",
-    "sl": "Za {app} je potrebna 64-bitna različica sistema Windows."
+    "sl": "Za {app} je potrebna 64-bitna različica sistema Windows.",
+    "mk": "За {app} е потребна 64-битна верзија на Windows.",
+    "ca": "{app} requereix el Windows de 64 bits.",
+    "gl": "{app} require o Windows de 64 bits.",
+    "eu": "{app} aplikazioak 64 biteko Windows behar du.",
+    "af": "{app} vereis die 64-bis-weergawe van Windows.",
+    "is": "{app} krefst 64-bita útgáfu af Windows."
   }
 }
