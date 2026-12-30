@@ -109,8 +109,8 @@ public sealed class MediaPlayerView : UserControl, IDialogContent, IDialogFooter
     };
 
     private string Size(long bytes) => bytes >= 1024 * 1024
-        ? (bytes / 1024.0 / 1024.0).ToString("0.0", CultureInfo.CurrentCulture) + " MB"
-        : Kilobytes.Of(bytes).ToString(CultureInfo.CurrentCulture) + " kB";
+        ? _texts.Format("remote.size.megabytes", (bytes / 1024.0 / 1024.0).ToString("0.0", CultureInfo.CurrentCulture))
+        : _texts.Format("remote.size.kilobytes", Kilobytes.Of(bytes).ToString(CultureInfo.CurrentCulture));
 
     private async Task OpenAsync(IFileDialogService files, Button open)
     {

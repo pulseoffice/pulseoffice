@@ -1,4 +1,5 @@
 using System.Globalization;
+using PulseOffice.Localization;
 
 namespace PulseOffice.UI.Controls.Fields;
 
@@ -20,9 +21,17 @@ public interface IMeasureUnits
     IReadOnlyList<MeasureUnit> CompatibleWith(MeasureUnit unit);
 
     double Convert(double value, MeasureUnit from, MeasureUnit to);
+
+    string Label(MeasureUnit unit);
+
+    bool Answers(MeasureUnit unit, string text);
+
+    UnitCaption? Caption(string? symbol);
 }
 
-public sealed class MeasureUnits : IMeasureUnits
+public sealed record UnitCaption(string Label, Func<string, bool> Answers);
+
+public sealed class MeasureUnits(ITextCatalog? texts = null) : IMeasureUnits
 {
     private const double PointsPerInch = 72;
     private const double PixelsPerInch = 96;
@@ -46,8 +55,34 @@ public sealed class MeasureUnits : IMeasureUnits
         var trimmed = symbol?.Trim() ?? string.Empty;
         if (trimmed.Length == 0) return null;
         return All.FirstOrDefault(unit => string.Equals(unit.Symbol, trimmed, StringComparison.Ordinal))
-            ?? All.FirstOrDefault(unit => unit.Answers(trimmed));
+            ?? All.FirstOrDefault(unit => Answers(unit, trimmed));
     }
+
+    public string Label(MeasureUnit unit)
+    {
+        ArgumentNullException.ThrowIfNull(unit);
+        var key = $"unit.{unit.Symbol}";
+        return texts is not null && texts.Contains(key) ? texts[key] : unit.Symbol;
+    }
+
+    public bool Answers(MeasureUnit unit, string text)
+    {
+        ArgumentNullException.ThrowIfNull(unit);
+        return unit.Answers(text) || SameName(Label(unit), text);
+    }
+
+    public UnitCaption? Caption(string? symbol)
+    {
+        if (string.IsNullOrWhiteSpace(symbol)) return null;
+        var named = symbol.Trim();
+        return Find(named) is not { } unit
+            ? new UnitCaption(named, text => SameName(named, text))
+            : new UnitCaption(named == unit.Symbol ? Label(unit) : named, text => SameName(named, text) || Answers(unit, text));
+    }
+
+    private bool SameName(string name, string typed) => string.Equals(Plain(name), Plain(typed), StringComparison.OrdinalIgnoreCase);
+
+    private string Plain(string name) => name.Replace('״', '"').Replace('׳', '\'').Trim().TrimEnd('.');
 
     public IReadOnlyList<MeasureUnit> CompatibleWith(MeasureUnit unit)
     {
@@ -83,9 +118,9 @@ public sealed class MeasureLabelReader(IMeasureUnits units) : IMeasureLabelReade
         if (open <= 0) return null;
 
         var symbol = trimmed[(open + 1)..^1].Trim();
-        if (units.Find(symbol) is null) return null;
+        if (units.Find(symbol) is not { } unit) return null;
 
         var text = trimmed[..open].TrimEnd();
-        return text.Length == 0 ? null : new LabelledUnit(text, symbol);
+        return text.Length == 0 ? null : new LabelledUnit(text, unit.Dimension == MeasureDimension.Lines ? symbol : unit.Symbol);
     }
 }

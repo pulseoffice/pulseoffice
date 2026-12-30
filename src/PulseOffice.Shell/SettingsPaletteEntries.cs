@@ -21,6 +21,8 @@ public sealed class SettingsPaletteEntries(ISettingsService settings, ISettingsD
 {
     private const int Limit = 8;
 
+    private readonly PulseOffice.Foundation.Text.ListText _lists = new();
+
     public IReadOnlyList<CommandDefinition> Matching(string query)
     {
         if (string.IsNullOrWhiteSpace(query)) return [];
@@ -47,7 +49,7 @@ public sealed class SettingsPaletteEntries(ISettingsService settings, ISettingsD
         if (texts.Contains(definition.DescriptionKey)) yield return texts[definition.DescriptionKey];
         foreach (var keyword in definition.Keywords) yield return keyword;
         if (texts.Contains(definition.KeywordsKey))
-            foreach (var keyword in texts[definition.KeywordsKey].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            foreach (var keyword in _lists.ByCommas(texts[definition.KeywordsKey]))
                 yield return keyword;
     }
 }

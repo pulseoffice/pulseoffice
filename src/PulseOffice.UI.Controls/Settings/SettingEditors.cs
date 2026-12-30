@@ -288,7 +288,7 @@ public sealed class NumberSettingEditor : ISettingEditor
                 _integer,
                 CultureInfo.CurrentCulture);
 
-            _box = new NumberBox(entry, Current(), context.Optional(context.Definition.UnitKey))
+            _box = new NumberBox(entry, Current(), new PulseOffice.UI.Controls.Fields.MeasureUnits(context.Texts).Caption(context.Optional(context.Definition.UnitKey)))
             {
                 HorizontalAlignment = HorizontalAlignment.Right,
             };

@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using PulseOffice.Sheets.Addressing;
 
 namespace PulseOffice.Sheets.Engine.Operations;
 
@@ -90,8 +91,8 @@ public sealed partial class ReferenceCycler : IReferenceCycler
     {
         var before = match.Index - 1;
         var after = match.Index + match.Length;
-        if (before >= 0 && (char.IsLetterOrDigit(formula[before]) || formula[before] is '_' or '$')) return false;
-        if (after < formula.Length && (char.IsLetterOrDigit(formula[after]) || formula[after] is '_' or '(' or '$' or '.')) return false;
+        if (before >= 0 && (NameLetters.Holds(formula[before]) || formula[before] is '_' or '$')) return false;
+        if (after < formula.Length && (NameLetters.Holds(formula[after]) || formula[after] is '_' or '(' or '$' or '.')) return false;
         return true;
     }
 

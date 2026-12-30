@@ -1,0 +1,538 @@
+ABS|Tugann luach absalóideach uimhreach.
+ACCRINT|Tugann ús fabhraithe urrúis a íocann ús go tréimhsiúil.
+ACCRINTM|Tugann ús fabhraithe urrúis a íocann ús ag aibíocht.
+ACOS|Tugann arc-chomhshíneas uimhreach, i raidiain.
+ACOSH|Tugann comhshíneas hipearbóileach inbhéartach uimhreach.
+ACOT|Tugann arc-chomhthadhlaí uimhreach, i raidiain.
+ACOTH|Tugann comhthadhlaí hipearbóileach inbhéartach uimhreach.
+ADDRESS|Tugann tagairt chille mar théacs ó uimhir an ró agus uimhir an cholúin.
+AGGREGATE|Cuireann feidhm chomhiomlán i bhfeidhm ar raon, agus is féidir léi neamhaird a dhéanamh de rónna folaithe agus d'earráidí.
+AMORDEGRC|Tugann dímheas sócmhainne do gach tréimhse, le comhéifeacht dímheasa.
+AMORLINC|Tugann dímheas líneach sócmhainne do gach tréimhse.
+AND|Tugann TRUE má tá gach argóint fíor.
+ARABIC|Tiontaíonn uimhir Rómhánach go huimhir.
+AREAS|Tugann líon na limistéar i dtagairt.
+ARRAYTOTEXT|Tugann luachanna eagair mar théacs.
+ASC|Tiontaíonn carachtair lánleithid go carachtair leathleithid.
+ASIN|Tugann arcshíneas uimhreach, i raidiain.
+ASINH|Tugann síneas hipearbóileach inbhéartach uimhreach.
+ATAN|Tugann arcthadhlaí uimhreach, i raidiain.
+ATAN2|Tugann arcthadhlaí na gcomhordanáidí x agus y, i raidiain.
+ATANH|Tugann tadhlaí hipearbóileach inbhéartach uimhreach.
+AVEDEV|Tugann meán dhialltaí absalóideacha na luachanna ón meán.
+AVERAGE|Tugann meán uimhríochtúil na n-argóintí.
+AVERAGEA|Tugann meán luachanna, agus comhairtear téacs mar 0 agus TRUE mar 1.
+AVERAGEIF|Tugann meán na gceall a chomhlíonann coinníoll.
+AVERAGEIFS|Tugann meán na gceall a chomhlíonann roinnt critéar.
+B|Tugann dóchúlacht trialach déthéarmaí.
+BAHTTEXT|Tiontaíonn uimhir go téacs Téalainnise leis an airgeadra baht.
+BASE|Tiontaíonn uimhir go téacs i mbonn eile.
+BESSELI|Tugann feidhm Bessel mhodhnaithe In(x).
+BESSELJ|Tugann feidhm Bessel Jn(x).
+BESSELK|Tugann feidhm Bessel mhodhnaithe Kn(x).
+BESSELY|Tugann feidhm Bessel Yn(x).
+BETA.DIST|Tugann dáileadh béite.
+BETA.INV|Tugann inbhéarta an dáilte bhéite charnaigh.
+BETADIST|Tugann dáileadh béite carnach.
+BETAINV|Tugann inbhéarta an dáilte bhéite charnaigh.
+BIN2DEC|Tiontaíonn uimhir dhénártha go huimhir dheachúlach.
+BIN2HEX|Tiontaíonn uimhir dhénártha go huimhir heicsidheachúlach.
+BIN2OCT|Tiontaíonn uimhir dhénártha go huimhir ochtnártha.
+BINOM.DIST|Tugann dóchúlacht an dáilte dhéthéarmaigh.
+BINOM.INV|Tugann an luach is lú a shroicheann a dháileadh déthéarmach carnach critéar.
+BINOMDIST|Tugann dóchúlacht an dáilte dhéthéarmaigh.
+BITAND|Tugann AND giotánach dhá uimhir.
+BITLSHIFT|Bogann uimhir ar chlé de líon giotán.
+BITOR|Tugann OR giotánach dhá uimhir.
+BITRSHIFT|Bogann uimhir ar dheis de líon giotán.
+BITXOR|Tugann OR eisiach giotánach dhá uimhir.
+BYCOL|Cuireann LAMBDA i bhfeidhm ar gach colún agus tugann eagar de na torthaí.
+BYROW|Cuireann LAMBDA i bhfeidhm ar gach ró agus tugann eagar de na torthaí.
+CEILING|Slánaíonn uimhir suas go dtí an iolraí is gaire den bhonn.
+CEILING.MATH|Slánaíonn uimhir suas go dtí an tslánuimhir nó an iolraí is gaire.
+CEILING.PRECISE|Slánaíonn uimhir suas go dtí an iolraí is gaire, beag beann ar a sín.
+CEILING.XCL|Slánaíonn uimhir amach ó nialas go dtí an iolraí is gaire, mar atá in Excel.
+CELL|Tugann faisnéis faoi fhormáidiú, suíomh nó ábhar cille.
+CHAR|Tugann an carachtar a fhreagraíonn do chód uimhriúil.
+CHIDIST|Tugann dóchúlacht eireaball deas an dáilte khí-chearnaithe.
+CHIINV|Tugann inbhéarta dhóchúlacht eireaball deas an dáilte khí-chearnaithe.
+CHISQ.DIST|Tugann dáileadh khí-chearnaithe.
+CHISQ.DIST.RT|Tugann dóchúlacht eireaball deas an dáilte khí-chearnaithe.
+CHISQ.INV|Tugann inbhéarta dhóchúlacht eireaball clé an dáilte khí-chearnaithe.
+CHISQ.INV.RT|Tugann inbhéarta dhóchúlacht eireaball deas an dáilte khí-chearnaithe.
+CHISQ.TEST|Tugann toradh na tástála khí-chearnaithe ar neamhspleáchas.
+CHISQDIST|Tugann dáileadh khí-chearnaithe.
+CHISQINV|Tugann inbhéarta an dáilte khí-chearnaithe.
+CHITEST|Tugann toradh na tástála khí-chearnaithe ar neamhspleáchas.
+CHOOSE|Tugann luach as liosta de réir a innéacs.
+CHOOSECOLS|Tugann na colúin roghnaithe as eagar.
+CHOOSEROWS|Tugann na rónna roghnaithe as eagar.
+CLEAN|Baineann carachtair nach féidir a phriontáil as téacs.
+CODE|Tugann cód uimhriúil an chéad charachtair i dtéacs.
+COLOR|Tugann luach uimhriúil datha ó dhearg, glas, gorm agus alfa.
+COLUMN|Tugann uimhir cholún tagartha.
+COLUMNS|Tugann líon na gcolún i dtagairt nó in eagar.
+COMBIN|Tugann líon na dteaglamaí gan athrá.
+COMBINA|Tugann líon na dteaglamaí le hathrá.
+COMPLEX|Cruthaíonn uimhir choimpléascach ó chuid réadach agus cuid shamhailteach.
+CONCAT|Ceanglaíonn roinnt téacsanna in aon téacs amháin.
+CONCATENATE|Ceanglaíonn roinnt téacsanna in aon téacs amháin.
+CONFIDENCE|Tugann eatramh muiníne mheán daonra (dáileadh normalach).
+CONFIDENCE.NORM|Tugann eatramh muiníne mheán daonra (dáileadh normalach).
+CONFIDENCE.T|Tugann eatramh muiníne mheán daonra (t Student).
+CONVERT|Tiontaíonn luach ó aonad tomhais amháin go haonad eile.
+CONVERT_OOO|Tiontaíonn luach idir airgeadraí Eorpacha ag baint úsáid as tábla.
+CORREL|Tugann comhéifeacht comhghaolaithe dhá thacar sonraí.
+COS|Tugann comhshíneas uillinne i raidiain.
+COSH|Tugann comhshíneas hipearbóileach uimhreach.
+COT|Tugann comhthadhlaí uillinne i raidiain.
+COTH|Tugann comhthadhlaí hipearbóileach uimhreach.
+COUNT|Comhaireann na cealla ina bhfuil uimhreacha.
+COUNTA|Comhaireann na cealla nach bhfuil folamh.
+COUNTBLANK|Comhaireann na cealla folmha i raon.
+COUNTIF|Comhaireann na cealla a chomhlíonann coinníoll.
+COUNTIFS|Comhaireann na cealla a chomhlíonann roinnt coinníollacha.
+COUPDAYBS|Tugann líon na laethanta ó thús thréimhse an chúpóin go dtí an socrú.
+COUPDAYS|Tugann líon na laethanta sa tréimhse chúpóin ina bhfuil an socrú.
+COUPDAYSNC|Tugann líon na laethanta ón socrú go dtí an chéad dáta cúpóin eile.
+COUPNCD|Tugann an chéad dáta cúpóin i ndiaidh an tsocraithe.
+COUPNUM|Tugann líon na gcúpón idir an socrú agus an aibíocht.
+COUPPCD|Tugann an dáta cúpóin deireanach roimh an socrú.
+COVAR|Tugann comhathraitheas an daonra.
+COVARIANCE.P|Tugann comhathraitheas an daonra.
+COVARIANCE.S|Tugann comhathraitheas an tsampla.
+CRITBINOM|Tugann an luach is lú a shroicheann a dháileadh déthéarmach carnach critéar.
+CSC|Tugann comhsheiceant uillinne i raidiain.
+CSCH|Tugann comhsheiceant hipearbóileach uimhreach.
+CUMIPMT|Tugann ús carnach a íocadh idir dhá thréimhse.
+CUMPRINC|Tugann príomhshuim charnach a íocadh idir dhá thréimhse.
+CURRENT|Tugann luach reatha na foirmle atá á ríomh.
+DATE|Tugann an dáta do bhliain, mí agus lá.
+DATEDIF|Tugann an difríocht idir dhá dháta i laethanta, i míonna nó i mblianta.
+DATEVALUE|Tiontaíonn dáta atá scríofa mar théacs go sraithuimhir.
+DAVERAGE|Tugann meán na n-iontrálacha bunachair sonraí a chomhlíonann na critéir.
+DAY|Tugann lá na míosa i ndáta.
+DAYS|Tugann líon na laethanta idir dhá dháta.
+DAYS360|Tugann líon na laethanta idir dhá dháta ar bhliain 360 lá.
+DAYSINMONTH|Tugann líon na laethanta i mí dáta.
+DAYSINYEAR|Tugann líon na laethanta i mbliain dáta.
+DB|Tugann dímheas de réir mhodh an iarmhéid laghdaithigh sheasta.
+DCOUNT|Comhaireann na cealla bunachair sonraí ina bhfuil uimhreacha a chomhlíonann na critéir.
+DCOUNTA|Comhaireann na cealla bunachair sonraí nach bhfuil folamh agus a chomhlíonann na critéir.
+DDB|Tugann dímheas de réir mhodh an iarmhéid laghdaithigh dhúbailte.
+DDE|Tugann toradh naisc mhalartaithe dhinimiciúil sonraí.
+DEC2BIN|Tiontaíonn uimhir dheachúlach go huimhir dhénártha.
+DEC2HEX|Tiontaíonn uimhir dheachúlach go huimhir heicsidheachúlach.
+DEC2OCT|Tiontaíonn uimhir dheachúlach go huimhir ochtnártha.
+DECIMAL|Tiontaíonn téacs i mbonn tugtha go huimhir dheachúlach.
+DEGREES|Tiontaíonn raidiain go céimeanna.
+DELTA|Tástálann an ionann dhá uimhir.
+DEVSQ|Tugann suim chearnóga na ndiallta ón meán.
+DGET|Tugann an t-aon iontráil bunachair sonraí a chomhlíonann na critéir.
+DISC|Tugann ráta lascaine urrúis.
+DMAX|Tugann an iontráil bunachair sonraí is mó a chomhlíonann na critéir.
+DMIN|Tugann an iontráil bunachair sonraí is lú a chomhlíonann na critéir.
+DOLLAR|Tiontaíonn uimhir go téacs i bhformáid airgeadra.
+DOLLARDE|Tiontaíonn praghas codánach go praghas deachúlach.
+DOLLARFR|Tiontaíonn praghas deachúlach go praghas codánach.
+DPRODUCT|Iolraíonn na hiontrálacha bunachair sonraí a chomhlíonann na critéir.
+DROP|Baineann rónna nó colúin ó thús nó ó dheireadh eagair.
+DSTDEV|Measann diall caighdeánach na n-iontrálacha bunachair sonraí a chomhlíonann na critéir.
+DSTDEVP|Tugann diall caighdeánach daonra na n-iontrálacha bunachair sonraí a chomhlíonann na critéir.
+DSUM|Suimíonn na hiontrálacha bunachair sonraí a chomhlíonann na critéir.
+DURATION|Tugann marthanacht Macaulay urrúis.
+DVAR|Measann athraitheas na n-iontrálacha bunachair sonraí a chomhlíonann na critéir.
+DVARP|Tugann athraitheas daonra na n-iontrálacha bunachair sonraí a chomhlíonann na critéir.
+EASTERSUNDAY|Tugann dáta Dhomhnach Cásca i mbliain.
+EDATE|Tugann an dáta atá líon míonna roimh dháta nó ina dhiaidh.
+EFFECT|Tugann an ráta bliantúil úis éifeachtach.
+ENCODEURL|Ionchódaíonn téacs lena úsáid i URL.
+EOMONTH|Tugann lá deireanach na míosa atá líon míonna ar shiúl.
+ERF|Tugann an fheidhm earráide.
+ERF.PRECISE|Tugann an fheidhm earráide.
+ERFC|Tugann an fheidhm earráide chomhlántach.
+ERFC.PRECISE|Tugann an fheidhm earráide chomhlántach.
+ERROR.TYPE|Tugann uimhir do chineál luacha earráide.
+ERRORTYPE|Tugann uimhir do chineál luacha earráide.
+EUROCONVERT|Tiontaíonn idir airgeadraí thíortha an euro.
+EVEN|Slánaíonn uimhir suas go dtí an ré-shlánuimhir is gaire.
+EXACT|Seiceálann an bhfuil dhá théacs díreach mar an gcéanna.
+EXP|Tugann e ardaithe go cumhacht.
+EXPAND|Leathnaíonn eagar go dtí na rónna agus na colúin tugtha.
+EXPON.DIST|Tugann dáileadh easpónantúil.
+EXPONDIST|Tugann dáileadh easpónantúil.
+F.DIST|Tugann dáileadh dóchúlachta F.
+F.DIST.RT|Tugann dáileadh dóchúlachta F, eireaball deas.
+F.INV|Tugann inbhéarta an dáilte dóchúlachta F.
+F.INV.RT|Tugann inbhéarta an dáilte F, eireaball deas.
+F.TEST|Tugann toradh tástála F.
+FACT|Tugann iolrán uimhreach.
+FACTDOUBLE|Tugann iolrán dúbailte uimhreach.
+FALSE|Tugann an luach loighciúil FALSE.
+FDIST|Tugann dáileadh dóchúlachta F, eireaball deas.
+FILTER|Tugann na rónna d'eagar a chomhlíonann coinníoll.
+FILTERXML|Tugann luachanna as téacs XML a roghnaíonn slonn XPath.
+FIND|Tugann ionad téacs i dtéacs eile, agus aird ar cheannlitreacha.
+FINDB|Tugann ionad téacs i dtéacs eile, comhairthe i mbearta.
+FINV|Tugann inbhéarta an dáilte F, eireaball deas.
+FISHER|Tugann claochlú Fisher.
+FISHERINV|Tugann inbhéarta chlaochlú Fisher.
+FIXED|Formáidíonn uimhir mar théacs le líon seasta deachúlacha.
+FLOOR|Slánaíonn uimhir síos go dtí an iolraí is gaire den bhonn.
+FLOOR.MATH|Slánaíonn uimhir síos go dtí an tslánuimhir nó an iolraí is gaire.
+FLOOR.PRECISE|Slánaíonn uimhir síos go dtí an iolraí is gaire, beag beann ar a sín.
+FLOOR.XCL|Slánaíonn uimhir i dtreo nialais go dtí an iolraí is gaire, mar atá in Excel.
+FORECAST|Tuarann luach trí chúlchéimniú líneach.
+FORECAST.ETS.ADD|Tuarann luach trí smúdáil easpónantúil shuimitheach.
+FORECAST.ETS.MULT|Tuarann luach trí smúdáil easpónantúil iolraitheach.
+FORECAST.ETS.PI.ADD|Tugann eatramh tuartha réamhaisnéise le smúdáil easpónantúil shuimitheach.
+FORECAST.ETS.PI.MULT|Tugann eatramh tuartha réamhaisnéise le smúdáil easpónantúil iolraitheach.
+FORECAST.ETS.SEASONALITY|Tugann fad an phatrúin shéasúraigh a aimsíodh i sraith ama.
+FORECAST.ETS.STAT.ADD|Tugann staitistic de réamhaisnéis le smúdáil easpónantúil shuimitheach.
+FORECAST.ETS.STAT.MULT|Tugann staitistic de réamhaisnéis le smúdáil easpónantúil iolraitheach.
+FORECAST.LINEAR|Tuarann luach trí chúlchéimniú líneach.
+FORMULA|Tugann foirmle cille mar théacs.
+FOURIER|Tugann claochlú scoite Fourier eagair.
+FREQUENCY|Tugann líon na luachanna atá laistigh de gach eatramh.
+FTEST|Tugann toradh tástála F.
+FV|Tugann luach todhchaí infheistíochta.
+FVSCHEDULE|Tugann luach todhchaí príomhshuime tar éis sraith rátaí.
+GAMMA|Tugann luach na feidhme gáma.
+GAMMA.DIST|Tugann dáileadh gáma.
+GAMMA.INV|Tugann inbhéarta an dáilte gháma charnaigh.
+GAMMADIST|Tugann dáileadh gáma.
+GAMMAINV|Tugann inbhéarta an dáilte gháma charnaigh.
+GAMMALN|Tugann logartam nádúrtha na feidhme gáma.
+GAMMALN.PRECISE|Tugann logartam nádúrtha na feidhme gáma.
+GAUSS|Tugann luach atá 0.5 níos lú ná an dáileadh normalach caighdeánach carnach.
+GCD|Tugann an comhfhachtóir is mó.
+GEOMEAN|Tugann an meán geoiméadrach.
+GESTEP|Tástálann an bhfuil uimhir níos mó ná tairseach nó cothrom léi.
+GETPIVOTDATA|Tugann sonraí atá stóráilte i dtábla maighdeogach.
+GOALSEEK|Tugann an luach ionchuir a thugann foirmle go dtí sprioc.
+GROWTH|Tugann luachanna ar threocht easpónantúil.
+HARMEAN|Tugann an meán armónach.
+HEX2BIN|Tiontaíonn uimhir heicsidheachúlach go huimhir dhénártha.
+HEX2DEC|Tiontaíonn uimhir heicsidheachúlach go huimhir dheachúlach.
+HEX2OCT|Tiontaíonn uimhir heicsidheachúlach go huimhir ochtnártha.
+HLOOKUP|Cuardaíonn luach sa chéad ró agus tugann luach as ró eile.
+HOUR|Tugann uair luacha ama.
+HSTACK|Cruachann eagair taobh le taobh.
+HYPERLINK|Cruthaíonn nasc a osclaíonn doiciméad nó seoladh.
+HYPGEOM.DIST|Tugann dáileadh hipirgheoiméadrach.
+HYPGEOMDIST|Tugann dáileadh hipirgheoiméadrach.
+IF|Tugann luach amháin má tá coinníoll fíor agus luach eile má tá sé bréagach.
+IFERROR|Tugann an luach, nó rogha eile más earráid é an luach.
+IFNA|Tugann luach roghnaithe más #N/A toradh an tsloinn.
+IFS|Tugann luach an chéad choinníll atá fíor.
+IMABS|Tugann luach absalóideach uimhreach coimpléascaí.
+IMAGINARY|Tugann cuid shamhailteach uimhreach coimpléascaí.
+IMARGUMENT|Tugann argóint uimhreach coimpléascaí, i raidiain.
+IMCONJUGATE|Tugann an comhchuingeach coimpléascach.
+IMCOS|Tugann comhshíneas uimhreach coimpléascaí.
+IMCOSH|Tugann comhshíneas hipearbóileach uimhreach coimpléascaí.
+IMCOT|Tugann comhthadhlaí uimhreach coimpléascaí.
+IMCSC|Tugann comhsheiceant uimhreach coimpléascaí.
+IMCSCH|Tugann comhsheiceant hipearbóileach uimhreach coimpléascaí.
+IMDIV|Tugann an toradh ar uimhir choimpléascach a roinnt ar uimhir eile.
+IMEXP|Tugann easpónant uimhreach coimpléascaí.
+IMLN|Tugann logartam nádúrtha uimhreach coimpléascaí.
+IMLOG10|Tugann logartam bonn 10 uimhreach coimpléascaí.
+IMLOG2|Tugann logartam bonn 2 uimhreach coimpléascaí.
+IMPOWER|Ardaíonn uimhir choimpléascach go cumhacht.
+IMPRODUCT|Tugann iolrach uimhreacha coimpléascacha.
+IMREAL|Tugann cuid réadach uimhreach coimpléascaí.
+IMSEC|Tugann seiceant uimhreach coimpléascaí.
+IMSECH|Tugann seiceant hipearbóileach uimhreach coimpléascaí.
+IMSIN|Tugann síneas uimhreach coimpléascaí.
+IMSINH|Tugann síneas hipearbóileach uimhreach coimpléascaí.
+IMSQRT|Tugann fréamh chearnach uimhreach coimpléascaí.
+IMSUB|Tugann an difríocht idir dhá uimhir choimpléascacha.
+IMSUM|Tugann suim uimhreacha coimpléascacha.
+IMTAN|Tugann tadhlaí uimhreach coimpléascaí.
+INDEX|Tugann an luach ag ró agus colún de raon.
+INDIRECT|Tugann an tagairt a thugann téacs.
+INFO|Tugann faisnéis faoin timpeallacht oibre.
+INT|Slánaíonn uimhir síos go dtí an tslánuimhir is gaire.
+INTERCEPT|Tugann idirlíne líne an chúlchéimnithe línigh.
+INTRATE|Tugann ráta úis urrúis atá infheistithe go hiomlán.
+IPMT|Tugann íocaíocht úis do thréimhse.
+IRR|Tugann ráta fáltais inmheánach sreabhaí airgid.
+ISBLANK|Seiceálann an bhfuil cill folamh.
+ISERR|Seiceálann an earráid seachas #N/A é luach.
+ISERROR|Seiceálann an earráid ar bith é luach.
+ISEVEN|Seiceálann an ré-uimhir í uimhir.
+ISFORMULA|Seiceálann an bhfuil foirmle i gcill.
+ISLEAPYEAR|Seiceálann an bliain bhisigh í bliain dáta.
+ISLOGICAL|Seiceálann an luach loighciúil é luach.
+ISNA|Seiceálann an #N/A é luach.
+ISNONTEXT|Seiceálann an rud nach téacs é luach.
+ISNUMBER|Seiceálann an uimhir í luach.
+ISO.CEILING|Slánaíonn uimhir suas go dtí an iolraí is gaire, beag beann ar a sín.
+ISODD|Seiceálann an corruimhir í uimhir.
+ISOMITTED|Seiceálann ar fágadh argóint LAMBDA ar lár.
+ISOWEEKNUM|Tugann uimhir seachtaine ISO dáta.
+ISPMT|Tugann ús a íoctar i dtréimhse nuair a aisíoctar an phríomhshuim go cothrom.
+ISREF|Seiceálann an tagairt é luach.
+ISTEXT|Seiceálann an téacs é luach.
+JIS|Tiontaíonn carachtair leathleithid go carachtair lánleithid.
+KURT|Tugann curtóis tacair sonraí.
+LAMBDA|Cruthaíonn feidhm in-athúsáidte ó pharaiméadair agus foirmle.
+LARGE|Tugann an k-ú luach is mó.
+LCM|Tugann an comhiolraí is lú.
+LEFT|Tugann na chéad charachtair i dtéacs.
+LEFTB|Tugann na chéad charachtair i dtéacs, comhairthe i mbearta.
+LEN|Tugann líon na gcarachtar i dtéacs.
+LENB|Tugann fad téacs i mbearta.
+LET|Ainmníonn torthaí idirmheánacha lena n-úsáid i bhfoirmle.
+LINEST|Tugann staitisticí treochta líní.
+LN|Tugann logartam nádúrtha uimhreach.
+LOG|Tugann logartam uimhreach i mbonn tugtha.
+LOG10|Tugann logartam bonn 10 uimhreach.
+LOGEST|Tugann staitisticí treochta easpónantúla.
+LOGINV|Tugann inbhéarta an dáilte lognormalaigh.
+LOGNORM.DIST|Tugann dáileadh lognormalach.
+LOGNORM.INV|Tugann inbhéarta an dáilte lognormalaigh.
+LOGNORMDIST|Tugann dáileadh lognormalach carnach.
+LOOKUP|Cuardaíonn luach i veicteoir nó in eagar.
+LOWER|Tiontaíonn téacs go litreacha beaga.
+MAKEARRAY|Cruthaíonn eagar trí LAMBDA a chur i bhfeidhm ar gach ró agus colún.
+MAP|Cuireann LAMBDA i bhfeidhm ar gach luach d'eagair.
+MATCH|Tugann ionad luacha i raon.
+MAX|Tugann an luach is mó i measc na n-argóintí.
+MAXA|Tugann an luach is mó, agus comhairtear téacs mar 0 agus TRUE mar 1.
+MAXIFS|Tugann an luach is mó i measc na gceall a chomhlíonann na critéir.
+MDETERM|Tugann deitéarmanant maitríse.
+MDURATION|Tugann marthanacht mhodhnaithe urrúis.
+MEDIAN|Tugann airmheán na n-argóintí.
+MID|Tugann carachtair as lár téacs.
+MIDB|Tugann carachtair as lár téacs, comhairthe i mbearta.
+MIN|Tugann an luach is lú i measc na n-argóintí.
+MINA|Tugann an luach is lú, agus comhairtear téacs mar 0 agus TRUE mar 1.
+MINIFS|Tugann an luach is lú i measc na gceall a chomhlíonann na critéir.
+MINUTE|Tugann nóiméad luacha ama.
+MINVERSE|Tugann inbhéarta maitríse.
+MIRR|Tugann ráta fáltais inmheánach modhnaithe.
+MMULT|Tugann iolrach dhá mhaitrís.
+MOD|Tugann fuílleach roinnte.
+MODE|Tugann an luach is minice.
+MODE.MULT|Tugann na luachanna is minice go léir mar eagar ingearach.
+MODE.SNGL|Tugann an luach is minice.
+MONTH|Tugann mí dáta.
+MONTHS|Tugann líon na míonna idir dhá dháta.
+MROUND|Slánaíonn uimhir go dtí an iolraí is gaire.
+MULTINOMIAL|Tugann comhéifeacht iltéarmach tacair uimhreacha.
+MULTIPLE.OPERATIONS|Athríomhann foirmle le luachanna eile ina cealla ionchuir.
+MULTIRANGE|Tugann tagairt déanta as roinnt raonta.
+MUNIT|Tugann maitrís aonaid de mhéid tugtha.
+MVALUE|Tugann maitrís cúlchéimnithe línigh.
+N|Tiontaíonn luach go huimhir.
+NA|Tugann an luach earráide #N/A.
+NEG|Tugann uimhir agus a sín athraithe.
+NEGBINOM.DIST|Tugann dáileadh déthéarmach diúltach.
+NEGBINOMDIST|Tugann dáileadh déthéarmach diúltach.
+NETWORKDAYS|Tugann líon na laethanta oibre idir dhá dháta.
+NETWORKDAYS.INTL|Tugann líon na laethanta oibre idir dhá dháta le deirí seachtaine saincheaptha.
+NOMINAL|Tugann an ráta bliantúil úis ainmniúil.
+NORM.DIST|Tugann dáileadh normalach.
+NORM.INV|Tugann inbhéarta an dáilte normalaigh.
+NORM.S.DIST|Tugann dáileadh normalach caighdeánach.
+NORM.S.INV|Tugann inbhéarta an dáilte normalaigh chaighdeánaigh.
+NORMDIST|Tugann dáileadh normalach.
+NORMINV|Tugann inbhéarta an dáilte normalaigh.
+NORMSDIST|Tugann dáileadh normalach caighdeánach carnach.
+NORMSINV|Tugann inbhéarta an dáilte normalaigh chaighdeánaigh.
+NOT|Aisiompaíonn luach loighciúil.
+NOW|Tugann an dáta agus an t-am reatha.
+NPER|Tugann líon na dtréimhsí d'infheistíocht.
+NPV|Tugann glanluach láithreach sreabhaí airgid ag ráta tugtha.
+NUMBERVALUE|Tiontaíonn téacs go huimhir le deighilteoirí roghnaithe.
+OCT2BIN|Tiontaíonn uimhir ochtnártha go huimhir dhénártha.
+OCT2DEC|Tiontaíonn uimhir ochtnártha go huimhir dheachúlach.
+OCT2HEX|Tiontaíonn uimhir ochtnártha go huimhir heicsidheachúlach.
+ODD|Slánaíonn uimhir suas go dtí an chorr-shlánuimhir is gaire.
+ODDFPRICE|Tugann praghas urrúis a bhfuil a chéad tréimhse neamhrialta.
+ODDFYIELD|Tugann toradh urrúis a bhfuil a chéad tréimhse neamhrialta.
+ODDLPRICE|Tugann praghas urrúis a bhfuil a thréimhse dheireanach neamhrialta.
+ODDLYIELD|Tugann toradh urrúis a bhfuil a thréimhse dheireanach neamhrialta.
+OFFSET|Tugann tagairt atá fritháirithe ó thagairt tosaigh.
+OPT_BARRIER|Tugann praghas rogha bacainne.
+OPT_PROB_HIT|Tugann an dóchúlacht go mbuailfidh sócmhainn bacainn.
+OPT_PROB_INMONEY|Tugann an dóchúlacht go gcríochnóidh sócmhainn idir dhá bhacainn.
+OPT_TOUCH|Tugann praghas rogha tadhaill nó neamhthadhaill.
+OR|Tugann TRUE má tá argóint ar bith fíor.
+PDURATION|Tugann líon na dtréimhsí atá de dhíth ar infheistíocht chun luach a shroicheadh.
+PEARSON|Tugann comhéifeacht comhghaolaithe Pearson.
+PERCENTILE|Tugann an k-ú peircintíl de luachanna.
+PERCENTILE.EXC|Tugann an k-ú peircintíl, le k idir 0 agus 1, iad féin as an áireamh.
+PERCENTILE.INC|Tugann an k-ú peircintíl, le k idir 0 agus 1, iad féin san áireamh.
+PERCENTRANK|Tugann rang céatadánach luacha i dtacar sonraí.
+PERCENTRANK.EXC|Tugann rang céatadánach luacha, 0 agus 1 as an áireamh.
+PERCENTRANK.INC|Tugann rang céatadánach luacha, 0 agus 1 san áireamh.
+PERMUT|Tugann líon na n-iomalartuithe gan athrá.
+PERMUTATIONA|Tugann líon na n-iomalartuithe le hathrá.
+PHI|Tugann dlús an dáilte normalaigh chaighdeánaigh.
+PI|Tugann luach pí.
+PMT|Tugann íocaíocht thréimhsiúil iasachta.
+POISSON|Tugann dáileadh Poisson.
+POISSON.DIST|Tugann dáileadh Poisson.
+POWER|Ardaíonn uimhir go cumhacht.
+PPMT|Tugann íocaíocht ar an bpríomhshuim do thréimhse.
+PRICE|Tugann praghas in aghaidh gach 100 d'ainmluach urrúis a íocann ús go tréimhsiúil.
+PRICEDISC|Tugann praghas in aghaidh gach 100 d'ainmluach urrúis lascainithe.
+PRICEMAT|Tugann praghas in aghaidh gach 100 d'ainmluach urrúis a íocann ús ag aibíocht.
+PROB|Tugann an dóchúlacht go bhfuil luachanna idir dhá theorainn.
+PRODUCT|Iolraíonn na hargóintí.
+PROPER|Cuireann ceannlitir ar gach focal.
+PV|Tugann luach láithreach infheistíochta.
+QUARTILE|Tugann ceathairíl tacair sonraí.
+QUARTILE.EXC|Tugann ceathairíl tacair sonraí, peircintílí 0 agus 1 as an áireamh.
+QUARTILE.INC|Tugann ceathairíl tacair sonraí, peircintílí 0 agus 1 san áireamh.
+QUOTIENT|Tugann an chuid slánuimhreach de roinnt.
+RADIANS|Tiontaíonn céimeanna go raidiain.
+RAND|Tugann uimhir randamach idir 0 agus 1.
+RAND.NV|Tugann uimhir randamach nach n-athraíonn le hathríomh.
+RANDARRAY|Tugann eagar uimhreacha randamacha.
+RANDBETWEEN|Tugann slánuimhir randamach idir dhá uimhir.
+RANDBETWEEN.NV|Tugann slánuimhir randamach idir dhá uimhir nach n-athraíonn le hathríomh.
+RANK|Tugann rang uimhreach i liosta.
+RANK.AVG|Tugann rang uimhreach, le meán do ranganna cothroma.
+RANK.EQ|Tugann rang uimhreach i liosta.
+RATE|Tugann ráta úis in aghaidh na tréimhse ar bhlianacht.
+RAWSUBTRACT|Dealaíonn uimhreacha gan an toradh a shlánú.
+RECEIVED|Tugann an méid a fhaightear ag aibíocht ar urrús atá infheistithe go hiomlán.
+REDUCE|Laghdaíonn eagar go luach amháin trí LAMBDA a chur i bhfeidhm.
+REGEX|Meaitseálann, baineann amach nó ionadaíonn téacs le slonn rialta.
+REGEXEXTRACT|Baineann amach téacs a mheaitseálann slonn rialta.
+REGEXREPLACE|Ionadaíonn téacs a mheaitseálann slonn rialta.
+REGEXTEST|Seiceálann an meaitseálann téacs slonn rialta.
+REPLACE|Cuireann téacs eile in áit cuid de théacs.
+REPLACEB|Cuireann téacs eile in áit cuid de théacs, comhairthe i mbearta.
+REPT|Déanann téacs arís líon uaireanta.
+RIGHT|Tugann na carachtair dheireanacha i dtéacs.
+RIGHTB|Tugann na carachtair dheireanacha i dtéacs, comhairthe i mbearta.
+ROMAN|Tiontaíonn uimhir go huimhir Rómhánach.
+ROT13|Ionchódaíonn téacs trí litreacha a bhogadh 13 áit.
+ROUND|Slánaíonn uimhir go líon digití.
+ROUNDDOWN|Slánaíonn uimhir i dtreo nialais.
+ROUNDSIG|Slánaíonn uimhir go digití bunúsacha.
+ROUNDUP|Slánaíonn uimhir amach ó nialas.
+ROW|Tugann uimhir ró tagartha.
+ROWS|Tugann líon na rónna i dtagairt nó in eagar.
+RRI|Tugann an ráta úis coibhéiseach d'fhás infheistíochta.
+RSQ|Tugann cearnóg chomhéifeacht comhghaolaithe Pearson.
+SCAN|Tugann torthaí reatha LAMBDA a chuirtear i bhfeidhm ar eagar.
+SEARCH|Tugann ionad téacs i dtéacs eile, gan aird ar cheannlitreacha.
+SEARCHB|Tugann ionad téacs i dtéacs eile, comhairthe i mbearta.
+SEC|Tugann seiceant uillinne i raidiain.
+SECH|Tugann seiceant hipearbóileach uimhreach.
+SECOND|Tugann soicindí luacha ama.
+SEQUENCE|Tugann eagar uimhreacha seicheamhacha.
+SERIESSUM|Tugann suim sraithe cumhachta.
+SHEET|Tugann uimhir bileoige tagartha nó ainm.
+SHEETS|Tugann líon na mbileog i dtagairt.
+SIGN|Tugann sín uimhreach.
+SIN|Tugann síneas uillinne i raidiain.
+SINH|Tugann síneas hipearbóileach uimhreach.
+SKEW|Tugann sceabhacht dáilte.
+SKEWP|Tugann sceabhacht daonra dáilte.
+SLN|Tugann dímheas líneach do thréimhse amháin.
+SLOPE|Tugann fána líne an chúlchéimnithe línigh.
+SMALL|Tugann an k-ú luach is lú.
+SORT|Sórtálann ábhar eagair.
+SORTBY|Sórtálann eagar de réir luachanna eagar eile.
+SQRT|Tugann fréamh chearnach uimhreach.
+SQRTPI|Tugann fréamh chearnach uimhreach iolraithe faoi pí.
+STANDARDIZE|Tugann luach normalaithe.
+STDEV|Measann diall caighdeánach sampla.
+STDEV.P|Tugann diall caighdeánach daonra.
+STDEV.S|Measann diall caighdeánach sampla.
+STDEVA|Measann diall caighdeánach, agus comhairtear téacs mar 0 agus TRUE mar 1.
+STDEVP|Tugann diall caighdeánach daonra.
+STDEVPA|Tugann diall caighdeánach daonra, agus comhairtear téacs mar 0 agus TRUE mar 1.
+STEYX|Tugann earráid chaighdeánach an y thuartha i gcúlchéimniú.
+STYLE|Cuireann stíl chille i bhfeidhm ar chill na foirmle.
+SUBSTITUTE|Cuireann téacs nua in áit théacs atá ann.
+SUBTOTAL|Tugann fo-iomlán a dhéanann neamhaird d'fho-iomláin eile.
+SUM|Suimíonn na hargóintí.
+SUMIF|Suimíonn na cealla a chomhlíonann coinníoll.
+SUMIFS|Suimíonn na cealla a chomhlíonann roinnt coinníollacha.
+SUMPRODUCT|Tugann suim iolraigh na n-iontrálacha comhfhreagracha.
+SUMSQ|Tugann suim chearnóga na n-argóintí.
+SUMX2MY2|Tugann suim na ndifríochtaí idir cearnóga dhá eagar.
+SUMX2PY2|Tugann suim shuimeanna cearnóga dhá eagar.
+SUMXMY2|Tugann suim chearnóga na ndifríochtaí idir dhá eagar.
+SWITCH|Cuireann luach i gcomparáid le liosta agus tugann an toradh a mheaitseálann.
+SYD|Tugann dímheas de réir shuim dhigití na mblianta.
+T|Tugann téacs luacha, nó téacs folamh.
+T.DIST|Tugann dáileadh t Student.
+T.DIST.2T|Tugann dáileadh t Student, dhá eireaball.
+T.DIST.RT|Tugann dáileadh t Student, eireaball deas.
+T.INV|Tugann inbhéarta dháileadh t Student, eireaball clé.
+T.INV.2T|Tugann inbhéarta dháileadh t Student, dhá eireaball.
+T.TEST|Tugann dóchúlacht tástála t Student.
+TAKE|Tugann rónna nó colúin ó thús nó ó dheireadh eagair.
+TAN|Tugann tadhlaí uillinne i raidiain.
+TANH|Tugann tadhlaí hipearbóileach uimhreach.
+TBILLEQ|Tugann toradh bille Státchiste atá coibhéiseach le banna.
+TBILLPRICE|Tugann praghas in aghaidh gach 100 d'ainmluach bille Státchiste.
+TBILLYIELD|Tugann toradh bille Státchiste.
+TDIST|Tugann dáileadh t Student.
+TEXT|Formáidíonn uimhir mar théacs le cód formáide.
+TEXTAFTER|Tugann an téacs i ndiaidh deighilteora.
+TEXTBEFORE|Tugann an téacs roimh dheighilteoir.
+TEXTJOIN|Ceanglaíonn téacsanna le deighilteoir.
+TEXTSPLIT|Scoilteann téacs ina rónna agus ina cholúin de réir deighilteoirí.
+TIME|Tugann am ó uaireanta, nóiméid agus soicindí.
+TIMEVALUE|Tiontaíonn am atá scríofa mar théacs go sraithuimhir.
+TINV|Tugann inbhéarta dháileadh t Student, dhá eireaball.
+TOCOL|Tugann eagar mar aon cholún amháin.
+TODAY|Tugann an dáta reatha.
+TOROW|Tugann eagar mar aon ró amháin.
+TRANSPOSE|Malartaíonn rónna agus colúin eagair.
+TREND|Tugann luachanna ar threocht líneach.
+TRIM|Baineann spásanna breise as téacs.
+TRIMMEAN|Tugann an meán tar éis cuid de na luachanna foircneacha a fhágáil as.
+TRUE|Tugann an luach loighciúil TRUE.
+TRUNC|Teascann uimhir go slánuimhir nó go líon tugtha deachúlacha.
+TTEST|Tugann dóchúlacht tástála t Student.
+TYPE|Tugann uimhir do chineál sonraí luacha.
+UNICHAR|Tugann an carachtar Unicode do chódphointe.
+UNICODE|Tugann códphointe an chéad charachtair.
+UNIQUE|Tugann luachanna uathúla eagair.
+UPPER|Tiontaíonn téacs go ceannlitreacha.
+VALUE|Tiontaíonn téacs go huimhir.
+VAR|Measann athraitheas sampla.
+VAR.P|Tugann athraitheas daonra.
+VAR.S|Measann athraitheas sampla.
+VARA|Measann athraitheas, agus comhairtear téacs mar 0 agus TRUE mar 1.
+VARP|Tugann athraitheas daonra.
+VARPA|Tugann athraitheas daonra, agus comhairtear téacs mar 0 agus TRUE mar 1.
+VDB|Tugann dímheas do thréimhse ar bith de réir modh iarmhéid laghdaithigh.
+VLOOKUP|Cuardaíonn luach sa chéad cholún de raon agus tugann luach as an ró céanna.
+VSTACK|Cruachann eagair faoi bhun a chéile.
+WEBSERVICE|Tugann sonraí ó sheirbhís ghréasáin.
+WEEKDAY|Tugann lá na seachtaine i ndáta.
+WEEKNUM|Tugann uimhir seachtaine dáta.
+WEEKNUM_OOO|Tugann uimhir seachtaine dáta, de réir nós níos sine.
+WEEKS|Tugann líon na seachtainí idir dhá dháta.
+WEEKSINYEAR|Tugann líon na seachtainí i mbliain dáta.
+WEIBULL|Tugann dáileadh Weibull.
+WEIBULL.DIST|Tugann dáileadh Weibull.
+WORKDAY|Tugann an dáta atá líon laethanta oibre ar shiúl.
+WORKDAY.INTL|Tugann an dáta atá líon laethanta oibre ar shiúl, le deirí seachtaine saincheaptha.
+WRAPCOLS|Filleann ró nó colún ina cholúin.
+WRAPROWS|Filleann ró nó colún ina rónna.
+XIRR|Tugann ráta fáltais inmheánach sreabhaí airgid neamhrialta.
+XLOOKUP|Cuardaíonn luach i raon agus tugann an mhír chomhfhreagrach as raon eile.
+XMATCH|Tugann ionad luacha in eagar.
+XNPV|Tugann glanluach láithreach sreabhaí airgid neamhrialta.
+XOR|Tugann TRUE má tá corrlíon argóintí fíor.
+YEAR|Tugann bliain dáta.
+YEARFRAC|Tugann codán na bliana idir dhá dháta.
+YEARS|Tugann líon na mblianta idir dhá dháta.
+YIELD|Tugann toradh urrúis a íocann ús go tréimhsiúil.
+YIELDDISC|Tugann toradh bliantúil urrúis lascainithe.
+YIELDMAT|Tugann toradh bliantúil urrúis a íocann ús ag aibíocht.
+Z.TEST|Tugann dóchúlacht aon eireabaill tástála z.
+ZTEST|Tugann dóchúlacht aon eireabaill tástála z.

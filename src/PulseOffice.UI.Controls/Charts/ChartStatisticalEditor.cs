@@ -109,9 +109,10 @@ public sealed class ChartStatisticalEditor : UserControl
 
     private double? Finite(double? value) => value is { } number && double.IsFinite(number) ? number : null;
 
+    private readonly PulseOffice.Foundation.Text.ListText _lists = new();
+
     private int[] Points(string? text) =>
-        [.. (text ?? string.Empty)
-            .Split([' ', ',', ';'], StringSplitOptions.RemoveEmptyEntries)
+        [.. _lists.Words(text)
             .Select(item => int.TryParse(item, NumberStyles.Integer, _fields.Culture, out var point) ? point - 1 : -1)
             .Where(point => point >= 0)
             .Distinct()

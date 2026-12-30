@@ -253,7 +253,7 @@ public sealed class BandGallerySlot : RibbonSlot, INarrowingSlot
         return new StackPanel { Children = { picture, caption } };
     }
 
-    private TextBlock Caption(RibbonChoice choice, TextWrapping wrapping) => new()
+    private TextBlock Caption(RibbonChoice choice, TextWrapping wrapping) => new PulseOffice.UI.Controls.Text.SnugTextBlock
     {
         Text = choice.Title,
         FontSize = Context.Metrics.FontSizeSmall,

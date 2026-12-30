@@ -20,7 +20,8 @@ internal sealed class ShapeAdjustGesture(
 
     public override void Move(Point point, KeyModifiers modifiers)
     {
-        Grip = chrome.Drag(Grip, new AdjustFrame(viewport.BoundsOf(placed), viewport.RotationOf(placed)), point);
+        var bounds = viewport.BoundsOf(placed);
+        Grip = chrome.Drag(Grip, new AdjustFrame(bounds, viewport.RotationOf(placed)), viewport.Upright(bounds, point));
         surface.Invalidate();
     }
 

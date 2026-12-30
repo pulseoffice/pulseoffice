@@ -23,6 +23,8 @@ public abstract class TextCaseTransform : ITextCaseTransform
 
     private readonly LanguageCultures _cultures = new();
 
+    protected IDocumentCapitals Letters { get; } = new DocumentCapitals();
+
     public string Apply(string text) => Apply(text, null);
 
     public string Apply(string text, string? language) => string.IsNullOrEmpty(text) ? text ?? string.Empty : Convert(text, _cultures.Of(language));
@@ -36,7 +38,7 @@ public sealed class UpperCase : TextCaseTransform
 {
     public override TextCaseKind Kind => TextCaseKind.Upper;
 
-    protected override string Convert(string text, CultureInfo culture) => text.ToUpper(culture);
+    protected override string Convert(string text, CultureInfo culture) => Letters.Capitals(text, culture);
 }
 
 public sealed class LowerCase : TextCaseTransform
@@ -58,11 +60,11 @@ public sealed class SentenceCase : TextCaseTransform
 
         foreach (var rune in text.ToLower(culture).EnumerateRunes())
         {
-            var written = rune;
+            var written = rune.ToString();
 
             if (Rune.IsLetter(rune))
             {
-                if (start) written = Rune.ToUpper(rune, culture);
+                if (start) written = Letters.Initial(written, culture);
                 start = false;
                 afterStop = false;
             }
@@ -85,7 +87,7 @@ public sealed class SentenceCase : TextCaseTransform
                 afterStop = false;
             }
 
-            builder.Append(written.ToString());
+            builder.Append(written);
         }
 
         return builder.ToString();
@@ -96,7 +98,7 @@ public sealed class TitleCase : TextCaseTransform
 {
     public override TextCaseKind Kind => TextCaseKind.Title;
 
-    protected override string Convert(string text, CultureInfo culture) => culture.TextInfo.ToTitleCase(text.ToLower(culture));
+    protected override string Convert(string text, CultureInfo culture) => Letters.Titles(text.ToLower(culture), culture);
 }
 
 public sealed class ToggleCase : TextCaseTransform
@@ -106,9 +108,9 @@ public sealed class ToggleCase : TextCaseTransform
     public override bool Describes(string sample, string? language = null) => false;
 
     protected override string Convert(string text, CultureInfo culture) =>
-        string.Concat(text.EnumerateRunes().Select(rune => (Rune.IsUpper(rune)
-            ? Rune.ToLower(rune, culture)
-            : Rune.ToUpper(rune, culture)).ToString()));
+        string.Concat(text.EnumerateRunes().Select(rune => Rune.IsUpper(rune)
+            ? Rune.ToLower(rune, culture).ToString()
+            : rune.IsBmp && Letters.HasOneCase((char)rune.Value) ? rune.ToString() : Letters.Capitals(rune.ToString(), culture)));
 }
 
 public abstract class CharacterMapping : TextCaseTransform

@@ -49,8 +49,18 @@ public sealed class LanguageLettersTests
     [InlineData("it-IT", "Folio e stili", "FOLIO E STILI")]
     [InlineData("de-DE", "Folio und Größe", "FOLIO UND GRÖßE")]
     [InlineData("el-GR", "Γραμμή", "ΓΡΑΜΜΗ")]
+    [InlineData("hy-AM", "Տողեր և սյունակներ", "ՏՈՂԵՐ ԵՎ ՍՅՈՒՆԱԿՆԵՐ")]
+    [InlineData("ka-GE", "მწკრივები და სვეტები", "მწკრივები და სვეტები")]
     public void Headings_keep_latin_names_in_every_language(string culture, string text, string expected) =>
         Assert.Equal(expected, HeadingCase.Capitals(text, CultureInfo.GetCultureInfo(culture)));
+
+    [Theory]
+    [InlineData("hy-AM", "և այլն", "Եվ այլն")]
+    [InlineData("hy-AM", "տող և սյունակ", "Տող և սյունակ")]
+    [InlineData("ka-GE", "მწკრივი და სვეტი", "მწკრივი და სვეტი")]
+    [InlineData("it-IT", "riga", "Riga")]
+    public void Sentences_start_with_a_capital_in_every_language(string culture, string text, string expected) =>
+        Assert.Equal(expected, HeadingCase.Sentence(text, CultureInfo.GetCultureInfo(culture)));
 
     [Theory]
     [InlineData("Satır Ekle", "satir")]

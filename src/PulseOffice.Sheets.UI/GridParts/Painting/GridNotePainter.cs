@@ -94,7 +94,7 @@ internal sealed class GridNotePainter(GridViewport viewport, IGridTheme theme, G
 
             using (context.PushClip(bounds))
             {
-                viewport.DrawText(context, text, new Point(bounds.X + Padding, bounds.Y + Padding));
+                using (viewport.Unmirrored(context, bounds)) context.DrawText(text, new Point(bounds.X + Padding, bounds.Y + Padding));
                 if (continues) DrawContinuation(context, bounds, ink);
             }
         }

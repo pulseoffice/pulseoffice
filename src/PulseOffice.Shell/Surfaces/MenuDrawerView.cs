@@ -201,8 +201,9 @@ public sealed class MenuDrawerView : UserControl, IDialogContent, IDialogInitial
         grid.Children.Add(leading);
 
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center }.Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingMedium, 0));
-        text.Children.Add(new TextBlock { Text = title, TextWrapping = TextWrapping.WrapWithOverflow, FontWeight = depth == 0 && chevron ? FontWeight.SemiBold : FontWeight.Normal }
-            .Sized(TextBlock.FontSizeProperty, m => m.FontSize));
+        var caption = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Words(title);
+        caption.FontWeight = depth == 0 && chevron ? FontWeight.SemiBold : FontWeight.Normal;
+        text.Children.Add(caption.Sized(TextBlock.FontSizeProperty, m => m.FontSize));
         if (detail is { Length: > 0 })
             text.Children.Add(new TextBlock { Text = detail, TextTrimming = TextTrimming.CharacterEllipsis }
                 .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)

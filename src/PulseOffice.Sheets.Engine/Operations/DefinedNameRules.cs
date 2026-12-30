@@ -17,7 +17,7 @@ public sealed class DefinedNameRules : IDefinedNameRules
     {
         if (string.IsNullOrWhiteSpace(name)) return false;
         if (!(char.IsLetter(name[0]) || name[0] == '_')) return false;
-        if (!name.All(character => char.IsLetterOrDigit(character) || character is '_' or '.')) return false;
+        if (!name.All(character => NameLetters.Holds(character) || character is '_' or '.')) return false;
         if (CellAddress.TryParseA1(name, out _)) return false;
 
         return !string.Equals(name, "TRUE", StringComparison.OrdinalIgnoreCase)
@@ -29,7 +29,7 @@ public sealed class DefinedNameRules : IDefinedNameRules
         ArgumentNullException.ThrowIfNull(label);
 
         var cleaned = new string([.. label.Trim().Select(character =>
-            char.IsLetterOrDigit(character) || character == '_' ? character : '_')]);
+            NameLetters.Holds(character) || character == '_' ? character : '_')]);
 
         if (cleaned.Length == 0) return cleaned;
         if (!(char.IsLetter(cleaned[0]) || cleaned[0] == '_')) cleaned = "_" + cleaned;

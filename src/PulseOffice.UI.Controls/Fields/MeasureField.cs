@@ -340,7 +340,7 @@ public sealed class MeasureField : PulseOffice.UI.Controls.Accessibility.NamedFi
         var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
         foreach (var unit in _entry.Alternatives)
         {
-            var item = new MenuItem { Header = unit == _entry.Unit ? _entry.BaseLabel : unit.Symbol };
+            var item = new MenuItem { Header = _entry.LabelOf(unit) };
             item.Click += (_, _) => ShowIn(unit);
             menu.Items.Add(item);
         }

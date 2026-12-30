@@ -12,6 +12,8 @@ public sealed class SheetReferencePickTarget(
     ReferenceShape shape,
     ReferenceQualification qualification = ReferenceQualification.WhenOtherSheet) : IReferencePickTarget
 {
+    private readonly PulseOffice.Foundation.Text.ListText _lists = new();
+
     public IDisposable Begin(string current, IReferencePickListener listener)
     {
         ArgumentNullException.ThrowIfNull(listener);
@@ -52,13 +54,13 @@ public sealed class SheetReferencePickTarget(
 
     private IReadOnlyList<string> KeptRanges(string current) =>
         shape == ReferenceShape.RangeList
-            ? [.. (current ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).SkipLast(1)]
+            ? [.. _lists.BySemicolons(current).SkipLast(1)]
             : [];
 
     private void Preselect(Workbook workbook, string current, int originSheet)
     {
         var text = shape == ReferenceShape.RangeList
-            ? (current ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).LastOrDefault()
+            ? _lists.BySemicolons(current).LastOrDefault()
             : current;
 
         if (string.IsNullOrWhiteSpace(text)) return;

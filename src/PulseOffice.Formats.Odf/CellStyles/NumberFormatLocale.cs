@@ -5,8 +5,12 @@ using static PulseOffice.Formats.Packaging.OdfPackage;
 
 namespace PulseOffice.Formats.Odf;
 
-internal sealed partial class NumberFormatLocale
+internal sealed partial class NumberFormatLocale(TextCodecs.IOdfLanguageAttributes languages)
 {
+    public NumberFormatLocale() : this(new TextCodecs.OdfLanguageAttributes())
+    {
+    }
+
     public string Strip(string code) => LocaleTag().Replace(code, string.Empty);
 
     public void Apply(string section, XElement style)
@@ -22,19 +26,16 @@ internal sealed partial class NumberFormatLocale
         {
             return;
         }
-        var names = culture.Name.Split('-');
-        if (names[0].Length == 0) return;
-        style.SetAttributeValue(Namespaces.Number + "language", names[0]);
-        if (names.Length > 1) style.SetAttributeValue(Namespaces.Number + "country", names[^1]);
+        foreach (var attribute in languages.Write(culture.Name, TextCodecs.OdfLanguageNames.Number, statesNoCountry: false))
+            style.SetAttributeValue(attribute.Name, attribute.Value);
     }
 
     public string Tag(XElement style)
     {
-        if (style.Attribute(Namespaces.Number + "language")?.Value is not { Length: > 0 } language) return string.Empty;
-        var country = style.Attribute(Namespaces.Number + "country")?.Value;
+        if (languages.Read(style, TextCodecs.OdfLanguageNames.Number) is not { } language) return string.Empty;
         try
         {
-            var lcid = CultureInfo.GetCultureInfo(country is { Length: > 0 } ? $"{language}-{country}" : language).LCID;
+            var lcid = CultureInfo.GetCultureInfo(language).LCID;
             return lcid is > 0 and not 4096 ? "[$-" + lcid.ToString("X", CultureInfo.InvariantCulture) + "]" : string.Empty;
         }
         catch (CultureNotFoundException)

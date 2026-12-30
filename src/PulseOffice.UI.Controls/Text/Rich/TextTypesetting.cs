@@ -1,12 +1,17 @@
 using Avalonia;
 using Avalonia.Media;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Text.Rich;
 
 namespace PulseOffice.UI.Controls.Text.Rich;
 
-public sealed class RunText(TextFieldResolver resolver, ITextCultures cultures)
+public sealed class RunText(TextFieldResolver resolver, ITextCultures cultures, IDocumentCapitals capitals)
 {
-    public RunText() : this(new TextFieldResolver(), new TextCultures())
+    public RunText(TextFieldResolver resolver, ITextCultures cultures) : this(resolver, cultures, new DocumentCapitals())
+    {
+    }
+
+    public RunText() : this(new TextFieldResolver(), new TextCultures(), new DocumentCapitals())
     {
     }
 
@@ -14,12 +19,12 @@ public sealed class RunText(TextFieldResolver resolver, ITextCultures cultures)
     {
         var text = Resolved(run, fields);
         var culture = Culture(run, fields);
-        if (run.SmallCaps) return text.ToUpper(culture);
+        if (run.SmallCaps) return string.Concat(text.Select(letter => capitals.Letter(letter, culture)));
         return run.Case switch
         {
             TextCase.Upper => text.ToUpper(culture),
             TextCase.Lower => text.ToLower(culture),
-            TextCase.Capitalize => culture.TextInfo.ToTitleCase(text),
+            TextCase.Capitalize => capitals.TitlesInPlace(text, culture),
             _ => text,
         };
     }
@@ -79,9 +84,13 @@ public sealed class ParagraphTypesetter(ITextTheme theme, double scale)
     public bool RightToLeft(TextParagraph paragraph) => paragraph.Direction == PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft;
 }
 
-public sealed class RunStyler(ITextTheme theme, ParagraphTypesetter typesetter, IAsianScriptRanges scripts, IHyperlinkAppearance links)
+public sealed class RunStyler(ITextTheme theme, ParagraphTypesetter typesetter, IAsianScriptRanges scripts, IHyperlinkAppearance links, IDocumentCapitals capitals)
 {
-    public RunStyler(ITextTheme theme, ParagraphTypesetter typesetter) : this(theme, typesetter, new AsianScriptRanges(), new HyperlinkAppearance())
+    public RunStyler(ITextTheme theme, ParagraphTypesetter typesetter, IAsianScriptRanges scripts, IHyperlinkAppearance links) : this(theme, typesetter, scripts, links, new DocumentCapitals())
+    {
+    }
+
+    public RunStyler(ITextTheme theme, ParagraphTypesetter typesetter) : this(theme, typesetter, new AsianScriptRanges(), new HyperlinkAppearance(), new DocumentCapitals())
     {
     }
 
@@ -108,7 +117,7 @@ public sealed class RunStyler(ITextTheme theme, ParagraphTypesetter typesetter, 
         if (!run.SmallCaps) return;
         var em = typesetter.Em((run.FontSize ?? paragraph.FontSize) * (run.Baseline == TextBaseline.Normal ? 1.0 : 0.66) * SmallCapitalScale);
         for (var index = 0; index < length; index++)
-            if (runOffset + index < original.Length && char.IsLower(original[runOffset + index])) formatted.SetFontSize(em, start + index, 1);
+            if (runOffset + index < original.Length && char.IsLower(original[runOffset + index]) && !capitals.HasOneCase(original[runOffset + index])) formatted.SetFontSize(em, start + index, 1);
     }
 
     private const double SmallCapitalScale = 0.8;

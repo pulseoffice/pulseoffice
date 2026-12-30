@@ -105,16 +105,20 @@ public sealed class AutoCorrect : IAutoCorrect
     private readonly IReadOnlyList<AutoCorrectRule> _rules;
     private readonly LanguageCultures _cultures = new LanguageCultures();
 
-    public AutoCorrect(IAutoCorrectTable table, IWordTokenizer tokenizer)
+    public AutoCorrect(IAutoCorrectTable table, IWordTokenizer tokenizer) : this(table, tokenizer, new DocumentCapitals(), new QuotationMarks())
+    {
+    }
+
+    public AutoCorrect(IAutoCorrectTable table, IWordTokenizer tokenizer, IDocumentCapitals capitals, IQuotationMarks marks)
     {
         _table = table ?? throw new ArgumentNullException(nameof(table));
         _rules =
         [
-            new ReplacementRule(table, tokenizer),
+            new ReplacementRule(table, tokenizer, capitals),
             new TwoInitialsRule(table, tokenizer),
-            new SentenceCapitalRule(table),
+            new SentenceCapitalRule(table, capitals),
             new DashRule(),
-            new SmartQuoteRule(),
+            new SmartQuoteRule(marks),
             new OrdinalRule(),
         ];
     }
@@ -124,7 +128,7 @@ public sealed class AutoCorrect : IAutoCorrect
         ArgumentNullException.ThrowIfNull(options);
         if (string.IsNullOrEmpty(text)) return text;
 
-        var language = new CorrectionLanguage(_table.Resolve(options.Language), _cultures.Of(options.Language));
+        var language = new CorrectionLanguage(_table.Resolve(options.Language), _cultures.Of(options.Language), options.Language);
 
         return _rules
             .Where(rule => rule.Enabled(options))
@@ -132,7 +136,7 @@ public sealed class AutoCorrect : IAutoCorrect
     }
 }
 
-internal sealed record CorrectionLanguage(string Lists, CultureInfo Culture);
+internal sealed record CorrectionLanguage(string Lists, CultureInfo Culture, string? Tag);
 
 internal abstract class AutoCorrectRule
 {
@@ -141,7 +145,7 @@ internal abstract class AutoCorrectRule
     public abstract string Apply(string text, CorrectionLanguage language);
 }
 
-internal sealed class ReplacementRule(IAutoCorrectTable table, IWordTokenizer tokenizer) : AutoCorrectRule
+internal sealed class ReplacementRule(IAutoCorrectTable table, IWordTokenizer tokenizer, IDocumentCapitals capitals) : AutoCorrectRule
 {
     public override bool Enabled(AutoCorrectOptions options) => options.Replacements;
 
@@ -180,7 +184,7 @@ internal sealed class ReplacementRule(IAutoCorrectTable table, IWordTokenizer to
 
     private string Shaped(string original, string replacement, CultureInfo culture) =>
         char.IsUpper(original[0]) && replacement.Length > 0 && char.IsLower(replacement[0])
-            ? char.ToUpper(replacement[0], culture) + replacement[1..]
+            ? capitals.Initial(replacement, culture)
             : replacement;
 }
 
@@ -305,11 +309,11 @@ internal sealed class TwoInitialsRule(IAutoCorrectTable table, IWordTokenizer to
     }
 }
 
-internal sealed class SentenceCapitalRule(IAutoCorrectTable table) : AutoCorrectRule
+internal sealed class SentenceCapitalRule(IAutoCorrectTable table, IDocumentCapitals capitals) : AutoCorrectRule
 {
-    private const string Openers = "\"'\u201C\u2018\u201E\u00AB([{\u00BF\u00A1";
+    private const string Openers = "\"'\u201C\u201D\u2018\u2019\u201E\u201A\u00AB\u00BB\u2039\u300C\u300E([{\u00BF\u00A1";
 
-    private const string Closers = "\"'\u201D\u2019\u00BB)]}";
+    private const string Closers = "\"'\u201C\u201D\u2018\u2019\u00AB\u00BB\u203A\u300D\u300F)]}";
 
     public override bool Enabled(AutoCorrectOptions options) => options.CapitaliseFirstLetter;
 
@@ -326,7 +330,9 @@ internal sealed class SentenceCapitalRule(IAutoCorrectTable table) : AutoCorrect
 
             if (start && char.IsLetter(character))
             {
-                builder[i] = char.ToUpper(character, language.Culture);
+                var capital = capitals.Initial(character.ToString(), language.Culture);
+                builder.Remove(i, 1).Insert(i, capital);
+                i += capital.Length - 1;
                 start = false;
                 continue;
             }
@@ -370,33 +376,6 @@ internal sealed class DashRule : AutoCorrectRule
     public override bool Enabled(AutoCorrectOptions options) => options.Dashes;
 
     public override string Apply(string text, CorrectionLanguage language) => text.Replace(" - ", " – ", StringComparison.Ordinal);
-}
-
-internal sealed class SmartQuoteRule : AutoCorrectRule
-{
-    public override bool Enabled(AutoCorrectOptions options) => options.SmartQuotes;
-
-    public override string Apply(string text, CorrectionLanguage language)
-    {
-        var builder = new System.Text.StringBuilder(text);
-
-        for (var i = 0; i < builder.Length; i++)
-            if (builder[i] == '"')
-                builder[i] = Opens(i == 0 ? null : builder[i - 1]) ? '“' : '”';
-
-        return builder.ToString();
-    }
-
-    private static bool Opens(char? previous)
-    {
-        if (previous is not { } value) return true;
-        if (char.IsWhiteSpace(value)) return true;
-
-        return char.GetUnicodeCategory(value) is System.Globalization.UnicodeCategory.OpenPunctuation
-            or System.Globalization.UnicodeCategory.InitialQuotePunctuation
-            or System.Globalization.UnicodeCategory.DashPunctuation
-            || value is '“' or '‘' or '/' or '\u00AB';
-    }
 }
 
 internal sealed class OrdinalRule : AutoCorrectRule

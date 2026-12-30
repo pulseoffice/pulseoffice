@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using PulseOffice.Foundation.Text;
 
 namespace PulseOffice.Text.Rich;
 
@@ -27,13 +28,17 @@ public interface INumberSystems
     string Render(NumberSystem system, int value, string? language = null);
 }
 
-public sealed class NumberSystems(INumberSpellers spellers) : INumberSystems
+public sealed class NumberSystems(INumberSpellers spellers, IDocumentCapitals capitals) : INumberSystems
 {
+    public NumberSystems(INumberSpellers spellers) : this(spellers, new DocumentCapitals())
+    {
+    }
+
     private const int LongestRepetition = 30;
     private const int LargestCounted = 9_999;
 
     public NumberSystems()
-        : this(new NumberSpellers())
+        : this(new NumberSpellers(), new DocumentCapitals())
     {
     }
 
@@ -70,7 +75,7 @@ public sealed class NumberSystems(INumberSpellers spellers) : INumberSystems
         _ => Alphabetic(_alphabets[system], value),
     };
 
-    private string Capitalized(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
+    private string Capitalized(string text) => capitals.Initial(text, CultureInfo.InvariantCulture);
 
     private string Hebrew(int value)
     {

@@ -13,7 +13,8 @@ public sealed class LedgerDocumentOperations(
     PulseOffice.Platform.IAtomicFileWriter atomic,
     IWorkbookComparer workbooks,
     PulseOffice.Document.Versions.IVersionTextDiff words,
-    PulseOffice.Localization.ITextCatalog texts) : IDocumentOperations
+    PulseOffice.Localization.ITextCatalog texts,
+    ILocalFormulas? formulas = null) : IDocumentOperations
 {
     public PulseOffice.Document.Versions.VersionComparison? CompareVersion(OpenDocument document, string path)
     {
@@ -47,8 +48,10 @@ public sealed class LedgerDocumentOperations(
         return new PulseOffice.Document.Versions.VersionComparison(changes);
     }
 
+    private string Shown(string formula) => formulas?.Shown(formula) ?? formula;
+
     private string Text(PulseOffice.Sheets.Values.CellValue value, string? formula) =>
-        !string.IsNullOrEmpty(formula) ? "=" + formula.TrimStart('=')
+        !string.IsNullOrEmpty(formula) ? Shown("=" + formula.TrimStart('='))
         : value.Kind switch
         {
             PulseOffice.Sheets.Values.ValueKind.Number => value.AsNumber().ToString("G15", System.Globalization.CultureInfo.CurrentCulture),

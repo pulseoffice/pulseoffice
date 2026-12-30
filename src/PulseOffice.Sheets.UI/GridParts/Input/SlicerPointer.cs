@@ -34,6 +34,7 @@ internal sealed class SlicerPointer(GridViewport viewport, GridRenderServices se
         var size = new Size(placed.Size.Width.ToPoints(), placed.Size.Height.ToPoints());
         if (bounds.Width <= 0 || bounds.Height <= 0 || size.Width <= 0) return default;
         var scale = bounds.Width / size.Width;
+        point = viewport.Upright(bounds, point);
         return services.SlicerRenderer.Layout.Hit(content, size, new Point((point.X - bounds.X) / scale, (point.Y - bounds.Y) / scale));
     }
 

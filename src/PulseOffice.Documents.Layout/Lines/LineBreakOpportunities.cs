@@ -1,4 +1,5 @@
 using System.Text;
+using PulseOffice.Foundation.Text;
 
 namespace PulseOffice.Documents.Layout.Lines;
 
@@ -9,8 +10,12 @@ public interface ILineBreakOpportunities
     bool Ideographic(string text, int index);
 }
 
-public sealed class IdeographicBreaks : ILineBreakOpportunities
+public sealed class IdeographicBreaks(IUnspacedWords words) : ILineBreakOpportunities
 {
+    public IdeographicBreaks() : this(new UnspacedWords())
+    {
+    }
+
     private const string CannotStart = "、。，．・：；？！ー）」』】〕〉》〙〗｝］゛゜ヽヾゝゞ々〻ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ‐–〜～％‰℃”’）],.!?:;})";
 
     private const string CannotEnd = "（「『【〔〈《〘〖｛［“‘([{";
@@ -20,6 +25,7 @@ public sealed class IdeographicBreaks : ILineBreakOpportunities
         if (index <= 0 || index >= text.Length || char.IsLowSurrogate(text[index])) return false;
         var previous = char.IsLowSurrogate(text[index - 1]) && index >= 2 ? index - 2 : index - 1;
         if (text[index] is ' ' or '\t' || text[previous] is ' ' or '\t') return false;
+        if (words.StartsAt(text, index)) return !CannotEnd.Contains(text[previous]);
         if (!Ideographic(text, index) && !Ideographic(text, previous)) return false;
         return !CannotStart.Contains(text[index]) && !CannotEnd.Contains(text[previous]);
     }

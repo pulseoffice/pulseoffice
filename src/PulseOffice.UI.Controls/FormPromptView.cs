@@ -54,8 +54,8 @@ public sealed record FormServices(IMeasureUnits Units, IMeasureLabelReader Label
 {
     public IAngleDialGeometry Angles { get; init; } = new AngleDialGeometry();
 
-    public FormServices()
-        : this(new MeasureUnits(), new HelpTextSplitter())
+    public FormServices(ITextCatalog texts)
+        : this(new MeasureUnits(texts), new HelpTextSplitter())
     {
     }
 
@@ -129,7 +129,7 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
         ArgumentNullException.ThrowIfNull(fields);
         ArgumentNullException.ThrowIfNull(texts);
         _texts = texts;
-        _services = services ?? new FormServices();
+        _services = services ?? new FormServices(texts);
 
         _layout = new TwoPaneDialogLayout() { Explanation = explanation };
         if (explanation.Length > 0)
@@ -322,7 +322,7 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
             case NumberField number:
                 var numberBox = new NumberBox(
                     new NumberEntry(new NumericBounds(number.Minimum, number.Maximum, number.Step), number.Integer, System.Globalization.CultureInfo.CurrentCulture),
-                    number.Initial, unit: number.Unit, boxWidth: 96)
+                    number.Initial, unit: _services.Units.Caption(number.Unit), boxWidth: 96)
                 {
                     HorizontalAlignment = HorizontalAlignment.Left,
                 };
@@ -336,12 +336,13 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
                     ItemsSource = choice.Options,
                     SelectedIndex = choice.Initial,
                     HorizontalAlignment = HorizontalAlignment.Stretch,
+                    ItemTemplate = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Trimmed,
                 };
                 if (choice.Descriptions is { } descriptions) Describe(combo, choice.Options, descriptions);
 
                 _fields.Add((field, () => Math.Max(combo.SelectedIndex, 0)));
                 combo.SelectionChanged += (_, _) => Touched();
-                return new DialogRow(field.Label, combo, editorWidth: ChoiceWidth(choice));
+                return new DialogRow(field.Label, combo, editorWidth: DialogLayoutMeasures.MinimumEditorWidth);
 
             case FontField font:
                 var picker = font.Fonts.Create(font.Initial);
@@ -409,12 +410,6 @@ public sealed class FormPromptView : UserControl, IDialogContent, IDialogFooterO
 
         AutomationProperties.SetHelpText(row, entry.Description);
         return row;
-    }
-
-    private static double ChoiceWidth(ChoiceField choice)
-    {
-        var longest = choice.Options.Count == 0 ? 0 : choice.Options.Max(option => option.Length);
-        return Math.Clamp(longest * DialogLayoutMeasures.CharacterWidth + 48, DialogLayoutMeasures.MinimumEditorWidth, 320);
     }
 
     private const double CheckGlyphAllowance = 36;

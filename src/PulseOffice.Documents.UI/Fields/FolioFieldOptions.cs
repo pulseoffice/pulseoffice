@@ -3,6 +3,7 @@ using PulseOffice.Documents.Editing;
 using PulseOffice.Documents.Fields;
 using PulseOffice.Documents.UI.Commands;
 using PulseOffice.Documents.UI.Editing;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Localization;
 using PulseOffice.Text.Rich;
 using PulseOffice.UI.Controls;
@@ -30,11 +31,13 @@ public abstract class FolioFieldOptions
     protected static FieldDetail DetailOf(TextRun run) => run.FieldDetail ?? new FieldDetail();
 }
 
-public sealed class ClockFieldOptions : FolioFieldOptions
+public sealed class ClockFieldOptions(ILanguageDatePatterns patterns) : FolioFieldOptions
 {
-    private const string Custom = "custom";
+    public ClockFieldOptions() : this(new LanguageDatePatterns())
+    {
+    }
 
-    private readonly IReadOnlyList<string?> _dates = [null, "D", "dd/MM/yyyy", "d MMMM yyyy", "dddd d MMMM yyyy", "MMMM yyyy", "yyyy-MM-dd"];
+    private const string Custom = "custom";
 
     private readonly IReadOnlyList<string?> _times = [null, "T", "HH:mm", "HH:mm:ss", "h:mm tt"];
 
@@ -86,7 +89,10 @@ public sealed class ClockFieldOptions : FolioFieldOptions
             : context.Now.ToString(choice.Kind == TextFieldKind.Time ? "HH:mm:ss" : "yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private List<string?> Formats(FolioFieldChoice choice, FieldOptionsContext context) =>
-        [.. (choice.Kind == TextFieldKind.Time ? _times : _dates).DistinctBy(format => Example(format, choice, context), StringComparer.Ordinal)];
+        [.. (choice.Kind == TextFieldKind.Time ? _times : Dates(context.Culture)).DistinctBy(format => Example(format, choice, context), StringComparer.Ordinal)];
+
+    private IReadOnlyList<string?> Dates(CultureInfo culture) =>
+        [null, "D", "dd/MM/yyyy", patterns.DayMonthYear(culture), patterns.MonthYear(culture), "yyyy-MM-dd"];
 
     private string Fallback(FolioFieldChoice choice) => choice.Kind == TextFieldKind.Time ? "HH:mm" : "dd/MM/yyyy";
 
@@ -95,7 +101,7 @@ public sealed class ClockFieldOptions : FolioFieldOptions
         var shown = format ?? (choice.Kind == TextFieldKind.Time ? "t" : "d");
         try
         {
-            return context.Now.ToString(shown, context.Culture);
+            return patterns.Render(context.Now, shown, context.Culture);
         }
         catch (FormatException)
         {

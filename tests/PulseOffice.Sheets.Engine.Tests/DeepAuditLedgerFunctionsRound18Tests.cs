@@ -98,6 +98,8 @@ public class DeepAuditLedgerFunctionsRound18Tests(EngineFixture fixture) : IClas
 
     [Theory]
     [InlineData("=NUMBERVALUE(\"1.5\";\"\")")]
+    [InlineData("=NUMBERVALUE(\"%50%\";\".\")")]
+    [InlineData("=NUMBERVALUE(\"%\";\".\")")]
     [InlineData("=NUMBERVALUE(\"1.5\";\".\";\"\")")]
     [InlineData("=NUMBERVALUE(\"1.5\";\".\";\".\")")]
     public void NumberValueWithAnEmptyOrClashingSeparatorIsAValueError(string formula) =>
@@ -108,6 +110,8 @@ public class DeepAuditLedgerFunctionsRound18Tests(EngineFixture fixture) : IClas
     [InlineData("=NUMBERVALUE(\"1,234.5\";\".\";\",\")", 1234.5)]
     [InlineData("=NUMBERVALUE(\"1.234,5\";\",xx\";\".yy\")", 1234.5)]
     [InlineData("=NUMBERVALUE(\"12%%\";\".\")", 0.0012)]
+    [InlineData("=NUMBERVALUE(\"%50\";\".\")", 0.5)]
+    [InlineData("=NUMBERVALUE(\"-% 12.5\";\".\")", -0.125)]
     public void NumberValueReadsLikeExcel(string formula, double expected) =>
         Assert.Equal(expected, Number(formula), 12);
 

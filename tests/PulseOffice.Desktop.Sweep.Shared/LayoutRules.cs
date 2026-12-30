@@ -78,6 +78,72 @@ internal sealed class CutTextRule : ILayoutRule
     }
 }
 
+internal sealed class BrokenWordRule : ILayoutRule
+{
+    private const string TrailingMarks = "….:!?)»”";
+    private const string ThaiLeadingVowels = "เแโใไ";
+    private const string ThaiFollowingVowels = "ะาำๅ";
+
+    public IEnumerable<LayoutFinding> Inspect(LayoutScene scene)
+    {
+        foreach (var node in scene.Nodes)
+        {
+            if (node.Control is not TextBlock { Text: { Length: > 0 } text } block || node.Ink.Width <= 0) continue;
+            if (block.TextLayout.TextLines is not { Count: > 1 } lines || node.Ancestors().Any(parent => parent.Control is TextPresenter)) continue;
+            var label = block is not AccessText && node.Ancestors().Any(parent => parent.Control is Button);
+            foreach (var line in lines.Skip(1))
+            {
+                var start = line.FirstTextSourceIndex;
+                if (start <= 0 || start >= text.Length) continue;
+                if (Breaks(text[start - 1], text[start], label))
+                    yield return new LayoutFinding("broken word", node.Describe(), $"after {text[..start]}", node.Path);
+            }
+            var last = lines[^1].FirstTextSourceIndex;
+            if (last > 0 && last < text.Length && text[last..].Trim() is { Length: > 0 } rest && rest.All(TrailingMarks.Contains))
+                yield return new LayoutFinding("lone mark", node.Describe(), text[last..], node.Path);
+        }
+    }
+
+    private bool Breaks(char before, char after, bool label)
+    {
+        if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(after) is System.Globalization.UnicodeCategory.NonSpacingMark or System.Globalization.UnicodeCategory.SpacingCombiningMark) return true;
+        if (ThaiLeadingVowels.Contains(before) || ThaiFollowingVowels.Contains(after)) return true;
+        if (!char.IsLetter(before) || !char.IsLetter(after)) return false;
+        if (IsHangul(before) && IsHangul(after)) return label;
+        return !BreaksAnywhere(before) && !BreaksAnywhere(after);
+    }
+
+    private bool IsHangul(char letter) => letter is >= '\uAC00' and <= '\uD7A3';
+
+    private bool BreaksAnywhere(char letter) => letter is >= '\u0E00' and <= '\u0EFF' or >= '\u1000' and <= '\u109F' or >= '\u1780' and <= '\u17FF' or >= '\u2E80';
+}
+
+internal sealed class CutOptionRule : ILayoutRule
+{
+    private const double ArrowRoom = 32;
+
+    public IEnumerable<LayoutFinding> Inspect(LayoutScene scene)
+    {
+        foreach (var node in scene.Nodes)
+        {
+            if (node.Control is not ComboBox { Parent: UI.Controls.Dialogs.DialogRow, HorizontalAlignment: Avalonia.Layout.HorizontalAlignment.Stretch } choice || node.Bounds.Width <= 0) continue;
+            if (choice.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(text => text.IsEffectivelyVisible && text.Text?.Length > 0) is not { TextTrimming: var trimming } shown || trimming != TextTrimming.None && !IsDialogForm(node)) continue;
+            var room = choice.Bounds.Width - choice.Padding.Left - choice.Padding.Right - ArrowRoom;
+            foreach (var option in choice.Items.Select(item => item is UI.Controls.DescribedChoice described ? described.Label : item as string).OfType<string>())
+            {
+                using var layout = new Avalonia.Media.TextFormatting.TextLayout(option, new Typeface(shown.FontFamily, shown.FontStyle, shown.FontWeight), shown.FontSize, null);
+                if (layout.Width - room <= LayoutRoles.Tolerance) continue;
+                yield return new LayoutFinding("cut option", node.Describe(), FormattableString.Invariant($"{option}: {layout.Width - room:0.#} px"), node.Path);
+                break;
+            }
+        }
+    }
+
+    private bool IsDialogForm(LayoutNode node) =>
+        node.Control.FindAncestorOfType<UI.Controls.FormPromptView>() is { } form && form.FindAncestorOfType<UI.Controls.SidePanelView>() is null
+        && node.Ancestors().TakeWhile(parent => parent.Control != form).All(parent => parent.Control is not UI.Controls.Choices.INaturalWidth);
+}
+
 internal sealed class OutsideRule : ILayoutRule
 {
     public IEnumerable<LayoutFinding> Inspect(LayoutScene scene)

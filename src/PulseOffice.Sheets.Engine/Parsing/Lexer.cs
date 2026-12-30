@@ -1,4 +1,5 @@
 using System.Globalization;
+using PulseOffice.Sheets.Addressing;
 
 namespace PulseOffice.Sheets.Engine.Parsing;
 
@@ -223,7 +224,7 @@ public sealed class Lexer(string input, char decimalSeparator = '.')
         var close = _text.IndexOf(']', _pos);
         if (close < _pos + 2) return null;
         var sheetEnd = close + 1;
-        while (sheetEnd < _text.Length && (char.IsLetterOrDigit(_text[sheetEnd]) || _text[sheetEnd] is '_' or ' ')) sheetEnd++;
+        while (sheetEnd < _text.Length && (NameLetters.Holds(_text[sheetEnd]) || _text[sheetEnd] is '_' or ' ')) sheetEnd++;
         if (sheetEnd == close + 1 || sheetEnd >= _text.Length || _text[sheetEnd] is not ('!' or '.')) return null;
         var refStart = sheetEnd + 1;
         var refEnd = refStart;
@@ -263,7 +264,7 @@ public sealed class Lexer(string input, char decimalSeparator = '.')
     private Token ReadWord(int start)
     {
         while (_pos < _text.Length &&
-               (char.IsLetterOrDigit(_text[_pos]) || _text[_pos] is '_' or '$' or '.'))
+               (NameLetters.Holds(_text[_pos]) || _text[_pos] is '_' or '$' or '.'))
             _pos++;
 
         var text = _text[start.._pos];

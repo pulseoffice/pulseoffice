@@ -15,14 +15,16 @@ public sealed class ConditionalCellPainter(IConditionalIconCatalog icons)
 
     public Twip IconReserve(DocumentRect bounds) => new(Math.Min(bounds.Height.Value, Twip.FromPoints(13).Value));
 
-    public void PaintFill(IPageCanvas canvas, ConditionalAppearance appearance, DocumentRect bounds)
+    public void PaintFill(IPageCanvas canvas, ConditionalAppearance appearance, DocumentRect bounds, bool rightToLeft = false)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(appearance);
 
         if (Colour(appearance.ScaleColorHex) is { } scale) canvas.FillRectangle(bounds, scale);
 
-        if (appearance.BarShape is not { } bar || Colour(bar.FillHex) is not { } fill) return;
+        if (appearance.BarShape is not { } shape || Colour(shape.FillHex) is not { } fill) return;
+        var bar = rightToLeft ? shape with { Start = 1 - shape.End, End = 1 - shape.Start, Axis = shape.Axis is { } crossed ? 1 - crossed : null } : shape;
+        var towardsLeft = (shape.Axis is { } at && shape.End <= at) != rightToLeft;
         var left = bounds.Left + Share(bounds.Width, bar.Start);
         var width = Share(bounds.Width, bar.End) - Share(bounds.Width, bar.Start);
         var inset = Twip.FromPoints(1);
@@ -30,7 +32,7 @@ public sealed class ConditionalCellPainter(IConditionalIconCatalog icons)
             canvas.DrawPath(new PrintPath(_square, new DocumentRect(left, bounds.Top + inset, width, bounds.Height - inset - inset))
             {
                 Fill = fill,
-                Gradient = bar.Gradient ? new PrintGradient(fill, _white, bar.Axis is { } at && bar.End <= at ? 180 : 0, false) : null,
+                Gradient = bar.Gradient ? new PrintGradient(fill, _white, towardsLeft ? 180 : 0, false) : null,
                 Stroke = Colour(bar.BorderHex),
                 StrokeWidth = Twip.FromPoints(0.5),
             });
@@ -44,7 +46,7 @@ public sealed class ConditionalCellPainter(IConditionalIconCatalog icons)
 
     private Twip Share(Twip whole, double fraction) => new((int)Math.Round(whole.Value * Math.Clamp(fraction, 0, 1)));
 
-    public void PaintIcon(IPageCanvas canvas, ConditionalAppearance appearance, DocumentRect bounds)
+    public void PaintIcon(IPageCanvas canvas, ConditionalAppearance appearance, DocumentRect bounds, bool rightToLeft = false)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(appearance);
@@ -52,7 +54,7 @@ public sealed class ConditionalCellPainter(IConditionalIconCatalog icons)
 
         var padding = Twip.FromPoints(1.5);
         var size = new Twip(Math.Max(1, IconReserve(bounds).Value - padding.Value * 2));
-        var box = new DocumentRect(bounds.Left + padding, bounds.Top + new Twip((bounds.Height.Value - size.Value) / 2), size, size);
+        var box = new DocumentRect(rightToLeft ? bounds.Right - padding - size : bounds.Left + padding, bounds.Top + new Twip((bounds.Height.Value - size.Value) / 2), size, size);
 
         foreach (var layer in icons.Icon(name, index).Layers)
             canvas.DrawPath(new PrintPath(layer.Outline, box)

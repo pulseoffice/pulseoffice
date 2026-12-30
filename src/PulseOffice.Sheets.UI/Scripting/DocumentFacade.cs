@@ -13,7 +13,8 @@ public sealed class DocumentFacade(
     PulseOffice.Sheets.Engine.Parsing.IFormulaExpressionParser parser,
     IScriptProtection protection,
     IWorksheetTabPolicy tabs,
-    PulseOffice.Sheets.Engine.Operations.IChartSheetReferences charts) : ScriptFacade(dispatcher)
+    PulseOffice.Sheets.Engine.Operations.IChartSheetReferences charts,
+    PulseOffice.Localization.ITextCatalog texts) : ScriptFacade(dispatcher)
 {
     public string Name => Read(() => Owner()?.Path is { Length: > 0 } path ? System.IO.Path.GetFileName(path) : string.Empty);
 
@@ -96,7 +97,7 @@ public sealed class DocumentFacade(
         protection.Structure();
         if (!tabs.NameAllowed(name) || workbook.FindSheet(name.Trim()) is not null) return false;
 
-        Checkpointed(workbook, "AddSheet", () => workbook.AddSheet(name.Trim()));
+        Checkpointed(workbook, "AddSheet", () => workbook.AddSheet(name.Trim()).RightToLeft = texts.IsRightToLeft);
         context.RequestRefresh();
 
         return true;

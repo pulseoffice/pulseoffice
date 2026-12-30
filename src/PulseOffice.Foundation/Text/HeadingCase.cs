@@ -10,6 +10,8 @@ public static class HeadingCase
     private const char GreekDialytika = '\u0308';
     private const char DottedCapital = '\u0130';
 
+    private static readonly IDocumentCapitals Letters = new DocumentCapitals();
+
     private static readonly FrozenSet<string> LatinNames = FrozenSet.Create(
         StringComparer.Ordinal,
         "Basic", "Drive", "dpi", "Folio", "Helvetica", "Linux", "Microsoft", "Office", "ppi", "Unicode", "Windows");
@@ -20,19 +22,14 @@ public static class HeadingCase
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(culture);
-        if (text.Any(IsGeorgian)) return text;
-        var capitals = culture.TextInfo.ToUpper('i') == DottedCapital ? WordByWord(text, culture) : text.ToUpper(culture);
+        if (text.Any(Letters.HasOneCase)) return text;
+        var capitals = culture.TextInfo.ToUpper('i') == DottedCapital ? WordByWord(text, culture) : Letters.Capitals(text, culture);
         return capitals.Any(IsAccentedGreek) ? WithoutTonos(capitals) : capitals;
     }
 
     public static string Sentence(string text) => Sentence(text, CultureInfo.CurrentCulture);
 
-    public static string Sentence(string text, CultureInfo culture)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-        ArgumentNullException.ThrowIfNull(culture);
-        return text.Length == 0 || IsGeorgian(text[0]) ? text : char.ToUpper(text[0], culture) + text[1..];
-    }
+    public static string Sentence(string text, CultureInfo culture) => Letters.Initial(text, culture);
 
     private static string WordByWord(string text, CultureInfo culture)
     {
@@ -43,7 +40,7 @@ public static class HeadingCase
             if (char.IsLetter(text[start]))
                 while (end < text.Length && char.IsLetter(text[end])) end++;
             var word = text[start..end];
-            capitals.Append(IsLatinName(word) ? word.ToUpperInvariant() : word.ToUpper(culture));
+            capitals.Append(IsLatinName(word) ? word.ToUpperInvariant() : Letters.Capitals(word, culture));
             start = end;
         }
         return capitals.ToString();
@@ -57,8 +54,6 @@ public static class HeadingCase
             if (char.IsUpper(word[index]) && char.IsLower(word[index - 1])) return true;
         return false;
     }
-
-    private static bool IsGeorgian(char letter) => letter is >= '\u10d0' and <= '\u10ff';
 
     private static bool IsAccentedGreek(char letter) => letter is >= '\u0386' and <= '\u038f' or '\u0390' or '\u03b0';
 

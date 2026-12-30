@@ -128,7 +128,7 @@ public sealed class RibbonGroupView : ContentControl
     {
         var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto") };
 
-        var label = new TextBlock
+        var label = new PulseOffice.UI.Controls.Text.SnugTextBlock
         {
             Text = HeadingCase.Capitals(_group.Title),
             FontSize = Context.Metrics.FontSizeTiny,
@@ -211,7 +211,7 @@ public sealed class RibbonGroupView : ContentControl
             HorizontalAlignment = HorizontalAlignment.Center,
         };
 
-        caption.Children.Add(new TextBlock
+        caption.Children.Add(new PulseOffice.UI.Controls.Text.SnugTextBlock
         {
             Text = _group.Title,
             FontSize = Context.Metrics.FontSizeSmall,

@@ -288,10 +288,10 @@ public sealed class Workbook : Security.IMacroSignatureHolder, PulseOffice.Docum
 
     public static Workbook CreateDefault() => CreateDefault(CanonicalSheetPrefix);
 
-    public static Workbook CreateDefault(string sheetPrefix)
+    public static Workbook CreateDefault(string sheetPrefix, bool rightToLeft = false)
     {
         var wb = new Workbook();
-        wb.AddSheet(wb.UniqueSheetName(sheetPrefix));
+        wb.AddSheet(wb.UniqueSheetName(sheetPrefix)).RightToLeft = rightToLeft;
         return wb;
     }
 }

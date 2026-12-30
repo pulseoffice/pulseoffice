@@ -15,6 +15,8 @@ public sealed record CommandNode(string Segment, CommandDefinition? Command, IRe
 
 public sealed class CommandRegistry(ITextCatalog texts, IDefaultGestureChoice? gestureChoice = null)
 {
+    private readonly PulseOffice.Foundation.Text.ListText _lists = new();
+
     private readonly Dictionary<string, ICommandLayout> _layouts = [];
 
     public void Use(CommandSurface surface, ICommandLayout layout)
@@ -146,7 +148,7 @@ public sealed class CommandRegistry(ITextCatalog texts, IDefaultGestureChoice? g
 
     public IReadOnlyList<string> KeywordsOf(CommandDefinition command) =>
         texts.Contains(command.KeywordsKey)
-            ? [.. command.Keywords, .. texts[command.KeywordsKey].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)]
+            ? [.. command.Keywords, .. _lists.ByCommas(texts[command.KeywordsKey])]
             : command.Keywords;
 
     public string? DescriptionOf(CommandDefinition command)

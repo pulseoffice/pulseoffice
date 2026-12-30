@@ -1638,38 +1638,7 @@ the interface languages come first.
 - Deck: a date, footer or slide number moved on a single slide (its own position in the slide, not in master or layout) goes back to
   the place of the layout; there is also no command to move them in the master view.
 ## Found while translating (2026-12-24), to fix after the visual battery of the languages
-- Ledger, right-to-left sheets: `CellValuePainter.Paint` works out left and right before `GridViewport` mirrors the drawing, so numbers
-  and right-to-left text under General sit at the left edge of the cell, and explicit left and right look swapped too (seen in
-  the Persian budget template; same code for Arabic and Hebrew). To check together: overflow into the neighbours, wrapped
-  and rotated text, hashes, in-cell editor, links under the pointer (`GridCellLinkTarget`).
-- Ledger, printing and PDF: `PulseOffice.Sheets.Printing` never reads `Worksheet.RightToLeft`: a right-to-left sheet seems to be printed
-  from left to right. To verify on paper and in the preview.
-- Ribbon titles in Korean break inside a word when they wrap in a narrow window; the density sweep does not report it.
-- Thai (and Lao, Khmer, Burmese) line breaking: interface texts wrap only at spaces and are otherwise cut at any letter (no word
-  dictionary in the text layout); in Folio `IdeographicBreaks` knows only East Asian ranges and `LineBreaker.Choose` cuts at the
-  overflowing character, so a leading vowel can lose its consonant and ะ า ำ can start a line. At the least never cut inside a
-  syllable cluster; word breaks need a dictionary with a compatible licence.
-- Number fields always show Latin unit names ("mm", "cm") because the catalog has no texts for them; translated texts of the same
-  dialog use the local ones (Cyrillic "мм" in the labels dialog, seen in Bulgarian).
-- Turkish: the percent button gives `0.00%` (shown "50,00%") while a typed `%50` gets `%0`; NUMBERVALUE reads the sign only at the end;
-  clipart, font and agent command searches do not fold letters.
-- Smart quotes always type “ and ” whatever the language of the text (`AutoCorrect.cs`): German, Polish, Czech „ “ or „ ”, Finnish and
-  Swedish ” ”, French « » with spaces, Russian and Greek « »... The pair must follow the language of the text, as word processors do;
-  the description of the option in every catalog says what the app does today and must follow.
-- Language tags with a script (read in the code while translating Serbian, not reproduced): `OdtLanguageTag` (OdtFoundation.cs) splits the tag
-  in two, so "sr-Latn-RS" would be written with `fo:country="Latn-RS"`, and ignores `fo:script` on reading; `LanguageProperty` (cell styles)
-  would write `fo:country="LATN"`; `OdfLanguageCodec` drops the script; `LanguageTag.Parse("sr-Latn-RS").Canonical` gives "sr-RS", so Latin
-  text may get the Cyrillic dictionary. Check DOCX, XLSX and PPTX too, and uz, az, bs, zh.
-- View menu: the submenu `menu.view.layout` (normal view, page breaks, full screen) is called "View" inside the View menu, in English and most
-  languages; it needs its own name in every catalog (Estonian already has "view modes").
-- Ribbon large labels (`RibbonLargeLabel`) can leave a lone "…" on the second line in languages that write a space before the ellipsis; the
-  sweep does not report it (Slovenian uses a no-break space).
-- Folio, Protect document: a long password label narrows the choice field beside it, so a long option is cut once chosen; the sweep measures only the
-  option shown at first (found in Macedonian).
-- Deck, Header and Footer: the "Notes and handouts" tab still shows the hint about the bottom of the slides (to verify).
-- Fixed date patterns ("d MMMM yyyy" in `HeaderFooterDateFormats`, `FolioFieldOptions`) ignore the word order and the particles of the language: Catalan
-  "1 de gener de 2027", also Spanish and Portuguese "1 de enero de 2027", Hungarian, Lithuanian, Latvian, Basque, Chinese, Japanese and Korean
-  year first, Czech and others with a dot after the day. Read in the code; check also genitive month names in cells (`GetMonthName`).
-- View ribbon: the zoom box always writes "100%", while the status bar follows the order of the language (Basque "% 100", Turkish "%100").
-- Ledger: the descriptions of "Distribute horizontally" and "Distribute vertically" (`command.ledger.object.spread*.description`) say "Aligns the selected
-  objects", in English and, translated, in the other languages.
+- Armenian և in the formats "all capitals" and "small capitals": the text drawn keeps one character per character of the document (caret, spelling marks and
+  selection count on it), so the ligature stays as it is instead of ԵՎ, in Folio, Deck and shapes. The commands that change the text are right.
+- A PPTX date field inside a text (`datetime3`, `datetime6`) follows the language, but saved as ODP it becomes the fixed pattern "d MMMM yyyy" or "MMMM yy".
+- Labels of sheet ranges in the dialogs of charts and form controls still quote a sheet name with combining marks, because the same text goes into the files.

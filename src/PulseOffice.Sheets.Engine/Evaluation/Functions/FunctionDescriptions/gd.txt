@@ -1,0 +1,538 @@
+ABS|Tillidh seo luach absaloideach àireimh.
+ACCRINT|Tillidh seo an riadh cruinnichte aig urras a phàigheas riadh aig amannan cunbhalach.
+ACCRINTM|Tillidh seo an riadh cruinnichte aig urras a phàigheas riadh nuair a dh’abaicheas e.
+ACOS|Tillidh seo arc-cosine àireimh, ann an rèideanan.
+ACOSH|Tillidh seo cosine hipearbolach inbhearsach àireimh.
+ACOT|Tillidh seo arc-cotangent àireimh, ann an rèideanan.
+ACOTH|Tillidh seo cotangent hipearbolach inbhearsach àireimh.
+ADDRESS|Tillidh seo reifreans cealla mar theacsa o àireamhan ràigh is cuilbh.
+AGGREGATE|Cuiridh seo foincsean iomlanachaidh an sàs air rainse, a’ leum thar ràghan falaichte is mhearachdan ma thogras tu.
+AMORDEGRC|Tillidh seo ìsleachadh luach maoin airson gach ùine, le co-èifeachd ìsleachaidh.
+AMORLINC|Tillidh seo ìsleachadh luach loidhneach maoin airson gach ùine.
+AND|Tillidh seo TRUE ma tha gach argamaid fìor.
+ARABIC|Iompaichidh seo figear Ròmanach gu àireamh.
+AREAS|Tillidh seo an àireamh de raointean ann an reifreans.
+ARRAYTOTEXT|Tillidh seo luachan arraigh mar theacsa.
+ASC|Iompaichidh seo caractaran làn-leud gu caractaran leth-leud.
+ASIN|Tillidh seo arc-sine àireimh, ann an rèideanan.
+ASINH|Tillidh seo sine hipearbolach inbhearsach àireimh.
+ATAN|Tillidh seo arc-tangent àireimh, ann an rèideanan.
+ATAN2|Tillidh seo arc-tangent cho-chomharran x is y, ann an rèideanan.
+ATANH|Tillidh seo tangent hipearbolach inbhearsach àireimh.
+AVEDEV|Tillidh seo cuibheas nan claonaidhean absaloideach on mheadhan.
+AVERAGE|Tillidh seo meadhan àireamhachd nan argamaidean.
+AVERAGEA|Tillidh seo cuibheas nan luachan, a’ cunntadh teacsa mar 0 is TRUE mar 1.
+AVERAGEIF|Tillidh seo meadhan nan ceallan a choileanas cumha.
+AVERAGEIFS|Tillidh seo cuibheas nan ceallan a choileanas grunn shlatan-tomhais.
+B|Tillidh seo coltachd deuchainn dhà-nòmaich.
+BAHTTEXT|Iompaichidh seo àireamh gu teacsa Tàidheach leis an airgeadra baht.
+BASE|Iompaichidh seo àireamh gu teacsa ann am bun eile.
+BESSELI|Tillidh seo an fhoincsean Bessel atharraichte In(x).
+BESSELJ|Tillidh seo an fhoincsean Bessel Jn(x).
+BESSELK|Tillidh seo an fhoincsean Bessel atharraichte Kn(x).
+BESSELY|Tillidh seo an fhoincsean Bessel Yn(x).
+BETA.DIST|Tillidh seo an sgaoileadh beta.
+BETA.INV|Tillidh seo inbhears an sgaoilidh beta thionalaich.
+BETADIST|Tillidh seo an sgaoileadh beta tionalach.
+BETAINV|Tillidh seo inbhears an sgaoilidh beta thionalaich.
+BIN2DEC|Iompaichidh seo àireamh bhìnearaidh gu deicheach.
+BIN2HEX|Iompaichidh seo àireamh bhìnearaidh gu sia-dheicheach.
+BIN2OCT|Iompaichidh seo àireamh bhìnearaidh gu ochdnar.
+BINOM.DIST|Tillidh seo coltachd an sgaoilidh dhà-nòmaich.
+BINOM.INV|Tillidh seo an luach as lugha aig an ruig an sgaoileadh dà-nòmach tionalach slat-tomhais.
+BINOMDIST|Tillidh seo coltachd an sgaoilidh dhà-nòmaich.
+BITAND|Tillidh seo AND bit air bhit dà àireimh.
+BITLSHIFT|Gluaisidh seo àireamh gu clì le àireamh de bhiotan.
+BITOR|Tillidh seo OR bit air bhit dà àireimh.
+BITRSHIFT|Gluaisidh seo àireamh gu deas le àireamh de bhiotan.
+BITXOR|Tillidh seo OR às-dùnach bit air bhit dà àireimh.
+BYCOL|Cuiridh seo LAMBDA an sàs air gach colbh is tillidh e arraigh dhe na toraidhean.
+BYROW|Cuiridh seo LAMBDA an sàs air gach ràgh is tillidh e arraigh dhe na toraidhean.
+CEILING|Cruinnichidh seo àireamh suas gun iomadan as fhaisge dhen luach-cruinneachaidh.
+CEILING.MATH|Cruinnichidh seo àireamh suas gun àireamh shlàn no gun iomadan as fhaisge.
+CEILING.PRECISE|Cruinnichidh seo àireamh suas gun iomadan as fhaisge, ge b’ e dè an soidhne.
+CEILING.XCL|Cruinnichidh seo àireamh air falbh o neoni gun iomadan as fhaisge, mar ann an Excel.
+CELL|Tillidh seo fiosrachadh mu fhòrmatadh, ionad no susbaint cealla.
+CHAR|Tillidh seo an caractar airson àireamh còd.
+CHIDIST|Tillidh seo coltachd chi-cheàrnaichte an earbaill dheis.
+CHIINV|Tillidh seo inbhears coltachd chi-cheàrnaichte an earbaill dheis.
+CHISQ.DIST|Tillidh seo an sgaoileadh chi-cheàrnaichte.
+CHISQ.DIST.RT|Tillidh seo coltachd chi-cheàrnaichte an earbaill dheis.
+CHISQ.INV|Tillidh seo inbhears coltachd chi-cheàrnaichte an earbaill chlì.
+CHISQ.INV.RT|Tillidh seo inbhears coltachd chi-cheàrnaichte an earbaill dheis.
+CHISQ.TEST|Tillidh seo an deuchainn chi-cheàrnaichte airson neo-eisimeileachd.
+CHISQDIST|Tillidh seo an sgaoileadh chi-cheàrnaichte.
+CHISQINV|Tillidh seo inbhears an sgaoilidh chi-cheàrnaichte.
+CHITEST|Tillidh seo an deuchainn chi-cheàrnaichte airson neo-eisimeileachd.
+CHOOSE|Tillidh seo luach o liosta a-rèir a chlàir-amais.
+CHOOSECOLS|Tillidh seo na colbhan a thagh thu ann an arraigh.
+CHOOSEROWS|Tillidh seo na ràghan a thagh thu ann an arraigh.
+CLEAN|Bheir seo caractaran nach gabh clò-bhualadh às an teacsa.
+CODE|Tillidh seo àireamh còd a’ chiad charactair san teacsa.
+COLOR|Tillidh seo luach datha àireamhach o dhearg, uaine, gorm is alpha.
+COLUMN|Tillidh seo àireamh cuilbh aig reifreans.
+COLUMNS|Tillidh seo an àireamh de cholbhan ann an reifreans no arraigh.
+COMBIN|Tillidh seo an àireamh de cho-mheasgachaidhean gun ath-nochdadh.
+COMBINA|Tillidh seo an àireamh de cho-mheasgachaidhean le ath-nochdadh.
+COMPLEX|Togaidh seo àireamh iom-fhillte o phàirtean fìor is mac-meanmnach.
+CONCAT|Ceanglaidh seo grunn theacsaichean ’nan aon teacsa.
+CONCATENATE|Ceanglaidh seo grunn theacsaichean ’nan aon teacsa.
+CONFIDENCE|Tillidh seo eadaramh earbsa meadhan sluaigh (sgaoileadh àbhaisteach).
+CONFIDENCE.NORM|Tillidh seo eadaramh earbsa meadhan sluaigh (sgaoileadh àbhaisteach).
+CONFIDENCE.T|Tillidh seo eadaramh earbsa meadhan sluaigh (t aig Student).
+CONVERT|Iompaichidh seo luach o aon aonad tomhais gu fear eile.
+CONVERT_OOO|Iompaichidh seo luach eadar airgeadran Eòrpach le clàr.
+CORREL|Tillidh seo co-èifeachd co-dhàimh dà sheata dàta.
+COS|Tillidh seo cosine ceàirn ann an rèideanan.
+COSH|Tillidh seo cosine hipearbolach àireimh.
+COT|Tillidh seo cotangent ceàirn ann an rèideanan.
+COTH|Tillidh seo cotangent hipearbolach àireimh.
+COUNT|Cunntaidh seo na ceallan anns a bheil àireamhan.
+COUNTA|Cunntaidh seo na ceallan nach eil falamh.
+COUNTBLANK|Cunntaidh seo na ceallan falamh ann an rainse.
+COUNTIF|Cunntaidh seo na ceallan a choileanas cumha.
+COUNTIFS|Cunntaidh seo na ceallan a choileanas grunn chumhaichean.
+COUPDAYBS|Tillidh seo na làithean o thoiseach ùine a’ chùpoin gu ruige an tuineachadh.
+COUPDAYS|Tillidh seo na làithean ann an ùine a’ chùpoin anns a bheil an tuineachadh.
+COUPDAYSNC|Tillidh seo na làithean on tuineachadh gu ruige ceann-là an ath-chùpoin.
+COUPNCD|Tillidh seo ceann-là an ath-chùpoin an dèidh an tuineachaidh.
+COUPNUM|Tillidh seo an àireamh de chùponan eadar tuineachadh is abachadh.
+COUPPCD|Tillidh seo ceann-là a’ chùpoin roimhe ron tuineachadh.
+COVAR|Tillidh seo co-sheachranachd an t-sluaigh.
+COVARIANCE.P|Tillidh seo co-sheachranachd an t-sluaigh.
+COVARIANCE.S|Tillidh seo co-sheachranachd an t-sampaill.
+CRITBINOM|Tillidh seo an luach as lugha aig an ruig an sgaoileadh dà-nòmach tionalach slat-tomhais.
+CSC|Tillidh seo cosecant ceàirn ann an rèideanan.
+CSCH|Tillidh seo cosecant hipearbolach àireimh.
+CUMIPMT|Tillidh seo an riadh tionalach a phàighear eadar dà ùine.
+CUMPRINC|Tillidh seo am prionnsapal tionalach a phàighear eadar dà ùine.
+CURRENT|Tillidh seo luach làithreach na foirmle a thathar ag àireamhachadh.
+DATE|Tillidh seo an ceann-là airson bliadhna, mìos is latha.
+DATEDIF|Tillidh seo an diofar eadar dà cheann-là ann an làithean, mìosan no bliadhnaichean.
+DATEVALUE|Iompaichidh seo ceann-là a chaidh a sgrìobhadh mar theacsa gu sreath-àireamh.
+DAVERAGE|Tillidh seo cuibheas innteartan an stòir-dhàta a choileanas slatan-tomhais.
+DAY|Tillidh seo latha a’ mhìosa aig ceann-là.
+DAYS|Tillidh seo an àireamh de làithean eadar dà cheann-là.
+DAYS360|Tillidh seo na làithean eadar dà cheann-là air bliadhna 360 latha.
+DAYSINMONTH|Tillidh seo an àireamh de làithean ann am mìos cinn-là.
+DAYSINYEAR|Tillidh seo an àireamh de làithean ann am bliadhna cinn-là.
+DB|Tillidh seo an t-ìsleachadh luach a-rèir modh a’ chothromachaidh le crìonadh suidhichte.
+DCOUNT|Cunntaidh seo ceallan an stòir-dhàta le àireamhan a choileanas slatan-tomhais.
+DCOUNTA|Cunntaidh seo ceallan an stòir-dhàta nach eil falamh a choileanas slatan-tomhais.
+DDB|Tillidh seo an t-ìsleachadh luach a-rèir modh a’ chothromachaidh le crìonadh dùbailte.
+DDE|Tillidh seo toradh ceangail iomlaid dhàta dhinamaigich.
+DEC2BIN|Iompaichidh seo àireamh dheicheach gu bìnearaidh.
+DEC2HEX|Iompaichidh seo àireamh dheicheach gu sia-dheicheach.
+DEC2OCT|Iompaichidh seo àireamh dheicheach gu ochdnar.
+DECIMAL|Iompaichidh seo teacsa ann am bun sònraichte gu àireamh dheicheach.
+DEGREES|Iompaichidh seo rèideanan gu ceuman.
+DELTA|Dearbhaidh seo a bheil dà àireamh co-ionann.
+DEVSQ|Tillidh seo suim nan claonaidhean ceàrnaichte on mheadhan.
+DGET|Tillidh seo an aon innteart san stòr-dàta a choileanas slatan-tomhais.
+DISC|Tillidh seo reat lasachaidh urrais.
+DMAX|Tillidh seo an t-innteart as motha san stòr-dàta a choileanas slatan-tomhais.
+DMIN|Tillidh seo an t-innteart as lugha san stòr-dàta a choileanas slatan-tomhais.
+DOLLAR|Iompaichidh seo àireamh gu teacsa ann am fòrmat airgeadra.
+DOLLARDE|Iompaichidh seo prìs bhloigheach gu prìs dheicheach.
+DOLLARFR|Iompaichidh seo prìs dheicheach gu prìs bhloigheach.
+DPRODUCT|Iomadaichidh seo innteartan an stòir-dhàta a choileanas slatan-tomhais.
+DROP|Bheir seo ràghan no colbhan air falbh o thoiseach no deireadh arraigh.
+DSTDEV|Nì seo tuairmse air claonadh stannardach innteartan an stòir-dhàta a choileanas slatan-tomhais.
+DSTDEVP|Tillidh seo claonadh stannardach sluagh innteartan an stòir-dhàta a choileanas slatan-tomhais.
+DSUM|Cuiridh seo ri chèile innteartan an stòir-dhàta a choileanas slatan-tomhais.
+DURATION|Tillidh seo faid Macaulay urrais.
+DVAR|Nì seo tuairmse air seachranachd innteartan an stòir-dhàta a choileanas slatan-tomhais.
+DVARP|Tillidh seo seachranachd sluagh innteartan an stòir-dhàta a choileanas slatan-tomhais.
+EASTERSUNDAY|Tillidh seo ceann-là Didòmhnaich na Càisge ann am bliadhna.
+EDATE|Tillidh seo an ceann-là àireamh de mhìosan ro cheann-là no às a dhèidh.
+EFFECT|Tillidh seo an reat rèidh bliadhnail èifeachdach.
+ENCODEURL|Còdaichidh seo teacsa airson a chleachdadh ann an URL.
+EOMONTH|Tillidh seo latha mu dheireadh a’ mhìosa àireamh de mhìosan air falbh.
+ERF|Tillidh seo foincsean na mearachd.
+ERF.PRECISE|Tillidh seo foincsean na mearachd.
+ERFC|Tillidh seo foincsean co-lìontach na mearachd.
+ERFC.PRECISE|Tillidh seo foincsean co-lìontach na mearachd.
+ERROR.TYPE|Tillidh seo àireamh airson seòrsa luach mearachd.
+ERRORTYPE|Tillidh seo àireamh airson seòrsa luach mearachd.
+EUROCONVERT|Iompaichidh seo eadar airgeadran bhall an iùro.
+EVEN|Cruinnichidh seo àireamh suas gun àireamh shlàn chothrom as fhaisge.
+EXACT|Dearbhaidh seo a bheil dà theacsa dìreach co-ionann.
+EXP|Tillidh seo e air a thogail gu cumhachd.
+EXPAND|Leudaichidh seo arraigh gu na ràghan is colbhan a chaidh a thoirt seachad.
+EXPON.DIST|Tillidh seo an sgaoileadh easponantail.
+EXPONDIST|Tillidh seo an sgaoileadh easponantail.
+F.DIST|Tillidh seo sgaoileadh na coltachd F.
+F.DIST.RT|Tillidh seo sgaoileadh na coltachd F san earball dheas.
+F.INV|Tillidh seo inbhears sgaoileadh na coltachd F.
+F.INV.RT|Tillidh seo inbhears an sgaoilidh F san earball dheas.
+F.TEST|Tillidh seo toradh deuchainn F.
+FACT|Tillidh seo factarail àireimh.
+FACTDOUBLE|Tillidh seo factarail dhùbailte àireimh.
+FALSE|Tillidh seo an luach loidigeach FALSE.
+FDIST|Tillidh seo sgaoileadh na coltachd F san earball dheas.
+FILTER|Tillidh seo ràghan arraigh a choileanas cumha.
+FILTERXML|Tillidh seo luachan o theacsa XML a thaghas eas-preisean XPath.
+FIND|Tillidh seo ionad teacsa am broinn teacsa eile, le aire do litrichean mòra is beaga.
+FINDB|Tillidh seo ionad teacsa am broinn teacsa eile, air a chunntadh ann am baidhtean.
+FINV|Tillidh seo inbhears an sgaoilidh F san earball dheas.
+FISHER|Tillidh seo an cruth-atharrachadh Fisher.
+FISHERINV|Tillidh seo inbhears cruth-atharrachadh Fisher.
+FIXED|Fòrmataichidh seo àireamh mar theacsa le deicheamhan suidhichte.
+FLOOR|Cruinnichidh seo àireamh sìos gun iomadan as fhaisge dhen luach-cruinneachaidh.
+FLOOR.MATH|Cruinnichidh seo àireamh sìos gun àireamh shlàn no gun iomadan as fhaisge.
+FLOOR.PRECISE|Cruinnichidh seo àireamh sìos gun iomadan as fhaisge, ge b’ e dè an soidhne.
+FLOOR.XCL|Cruinnichidh seo àireamh a dh’ionnsaigh neoni gun iomadan as fhaisge, mar ann an Excel.
+FORECAST|Ro-innsidh seo luach le ais-cheumnachadh loidhneach.
+FORECAST.ETS.ADD|Ro-innsidh seo luach le rèidheachadh easponantail cur-ris.
+FORECAST.ETS.MULT|Ro-innsidh seo luach le rèidheachadh easponantail iomadachaidh.
+FORECAST.ETS.PI.ADD|Tillidh seo eadaramh ro-innse ro-aithris rèidheachaidh easponantail cur-ris.
+FORECAST.ETS.PI.MULT|Tillidh seo eadaramh ro-innse ro-aithris rèidheachaidh easponantail iomadachaidh.
+FORECAST.ETS.SEASONALITY|Tillidh seo faid a’ phàtrain ràitheil a chaidh a lorg ann an sreath-ama.
+FORECAST.ETS.STAT.ADD|Tillidh seo staitistig ro-aithris rèidheachaidh easponantail cur-ris.
+FORECAST.ETS.STAT.MULT|Tillidh seo staitistig ro-aithris rèidheachaidh easponantail iomadachaidh.
+FORECAST.LINEAR|Ro-innsidh seo luach le ais-cheumnachadh loidhneach.
+FORMULA|Tillidh seo foirmle cealla mar theacsa.
+FOURIER|Tillidh seo cruth-atharrachadh Fourier air leth arraigh.
+FREQUENCY|Tillidh seo co mheud luach a tha am broinn gach eadaraimh.
+FTEST|Tillidh seo toradh deuchainn F.
+FV|Tillidh seo luach in-tasgaidh san àm ri teachd.
+FVSCHEDULE|Tillidh seo luach prionnsapail san àm ri teachd an dèidh sreath reataichean.
+GAMMA|Tillidh seo luach na foincsein gamma.
+GAMMA.DIST|Tillidh seo an sgaoileadh gamma.
+GAMMA.INV|Tillidh seo inbhears an sgaoilidh gamma thionalaich.
+GAMMADIST|Tillidh seo an sgaoileadh gamma.
+GAMMAINV|Tillidh seo inbhears an sgaoilidh gamma thionalaich.
+GAMMALN|Tillidh seo log-àireamh nàdarra na foincsein gamma.
+GAMMALN.PRECISE|Tillidh seo log-àireamh nàdarra na foincsein gamma.
+GAUSS|Tillidh seo 0.5 nas lugha na an sgaoileadh tionalach àbhaisteach stannardach.
+GCD|Tillidh seo an roinneadair coitcheann as motha.
+GEOMEAN|Tillidh seo am meadhan geoimeatrach.
+GESTEP|Dearbhaidh seo a bheil àireamh nas motha na stairsneach no co-ionann rithe.
+GETPIVOTDATA|Tillidh seo dàta a tha air a stòradh ann an clàr-pivot.
+GOALSEEK|Tillidh seo an luach ion-chuir a bheir foirmle gu amas.
+GROWTH|Tillidh seo luachan air feadh treand easponantail.
+HARMEAN|Tillidh seo am meadhan harmonach.
+HEX2BIN|Iompaichidh seo àireamh shia-dheicheach gu bìnearaidh.
+HEX2DEC|Iompaichidh seo àireamh shia-dheicheach gu deicheach.
+HEX2OCT|Iompaichidh seo àireamh shia-dheicheach gu ochdnar.
+HLOOKUP|Lorgaidh seo luach sa chiad ràgh is tillidh e luach o ràgh eile.
+HOUR|Tillidh seo uair luach ama.
+HSTACK|Cruachaidh seo arraighean ri taobh a chèile.
+HYPERLINK|Cruthaichidh seo ceangal a dh’fhosglas sgrìobhainn no seòladh.
+HYPGEOM.DIST|Tillidh seo an sgaoileadh hipear-gheoimeatrach.
+HYPGEOMDIST|Tillidh seo an sgaoileadh hipear-gheoimeatrach.
+IF|Tillidh seo aon luach ma tha cumha fìor is fear eile mur eil.
+IFERROR|Tillidh seo an luach, no fear eile ma ’s e mearachd a th’ ann.
+IFNA|Tillidh seo luach a thagh thu ma ’s e #N/A a th’ anns an eas-preisean.
+IFS|Tillidh seo luach a’ chiad chumha a tha fìor.
+IMABS|Tillidh seo luach absaloideach àireimh iom-fhillte.
+IMAGINARY|Tillidh seo pàirt mac-meanmnach àireimh iom-fhillte.
+IMARGUMENT|Tillidh seo argamaid àireimh iom-fhillte, ann an rèideanan.
+IMCONJUGATE|Tillidh seo an co-naisgeach iom-fhillte.
+IMCOS|Tillidh seo cosine àireimh iom-fhillte.
+IMCOSH|Tillidh seo cosine hipearbolach àireimh iom-fhillte.
+IMCOT|Tillidh seo cotangent àireimh iom-fhillte.
+IMCSC|Tillidh seo cosecant àireimh iom-fhillte.
+IMCSCH|Tillidh seo cosecant hipearbolach àireimh iom-fhillte.
+IMDIV|Tillidh seo cuidhteas dà àireimh iom-fhillte.
+IMEXP|Tillidh seo easponant àireimh iom-fhillte.
+IMLN|Tillidh seo log-àireamh nàdarra àireimh iom-fhillte.
+IMLOG10|Tillidh seo log-àireamh bun 10 àireimh iom-fhillte.
+IMLOG2|Tillidh seo log-àireamh bun 2 àireimh iom-fhillte.
+IMPOWER|Togaidh seo àireamh iom-fhillte gu cumhachd.
+IMPRODUCT|Tillidh seo toradh iomadachaidh àireamhan iom-fhillte.
+IMREAL|Tillidh seo pàirt fìor àireimh iom-fhillte.
+IMSEC|Tillidh seo secant àireimh iom-fhillte.
+IMSECH|Tillidh seo secant hipearbolach àireimh iom-fhillte.
+IMSIN|Tillidh seo sine àireimh iom-fhillte.
+IMSINH|Tillidh seo sine hipearbolach àireimh iom-fhillte.
+IMSQRT|Tillidh seo freumh ceàrnagach àireimh iom-fhillte.
+IMSUB|Tillidh seo an diofar eadar dà àireamh iom-fhillte.
+IMSUM|Tillidh seo suim àireamhan iom-fhillte.
+IMTAN|Tillidh seo tangent àireimh iom-fhillte.
+INDEX|Tillidh seo an luach aig ràgh is colbh ann an rainse.
+INDIRECT|Tillidh seo an reifreans a bheir teacsa seachad.
+INFO|Tillidh seo fiosrachadh mun àrainneachd obrach.
+INT|Cruinnichidh seo àireamh sìos gun àireamh shlàn as fhaisge.
+INTERCEPT|Tillidh seo eadar-ghearradh loidhne an ais-cheumnachaidh loidhnich.
+INTRATE|Tillidh seo reat rèidh urrais làn-tasgte.
+IPMT|Tillidh seo am pàigheadh rèidh airson ùine.
+IRR|Tillidh seo reat tillidh inntearnail shruthan airgid.
+ISBLANK|Dearbhaidh seo a bheil cealla falamh.
+ISERR|Dearbhaidh seo an e mearachd ach #N/A a th’ ann an luach.
+ISERROR|Dearbhaidh seo an e mearachd sam bith a th’ ann an luach.
+ISEVEN|Dearbhaidh seo a bheil àireamh cothrom.
+ISFORMULA|Dearbhaidh seo a bheil foirmle ann an cealla.
+ISLEAPYEAR|Dearbhaidh seo an e bliadhna-leum a th’ ann am bliadhna cinn-là.
+ISLOGICAL|Dearbhaidh seo an e luach loidigeach a th’ ann an luach.
+ISNA|Dearbhaidh seo an e #N/A a th’ ann an luach.
+ISNONTEXT|Dearbhaidh seo nach e teacsa a th’ ann an luach.
+ISNUMBER|Dearbhaidh seo an e àireamh a th’ ann an luach.
+ISO.CEILING|Cruinnichidh seo àireamh suas gun iomadan as fhaisge, ge b’ e dè an soidhne.
+ISODD|Dearbhaidh seo a bheil àireamh corra.
+ISOMITTED|Dearbhaidh seo an deach argamaid LAMBDA fhàgail às.
+ISOWEEKNUM|Tillidh seo àireamh na seachdain ISO aig ceann-là.
+ISPMT|Tillidh seo an riadh a phàighear ann an ùine le prionnsapal loidhne dhìrich.
+ISREF|Dearbhaidh seo an e reifreans a th’ ann an luach.
+ISTEXT|Dearbhaidh seo an e teacsa a th’ ann an luach.
+JIS|Iompaichidh seo caractaran leth-leud gu caractaran làn-leud.
+KURT|Tillidh seo kurtosis seata dàta.
+LAMBDA|Cruthaichidh seo foincsean a ghabhas ath-chleachdadh o pharamadairean is foirmle.
+LARGE|Tillidh seo an luach as motha aig ionad k.
+LCM|Tillidh seo an t-iomadan coitcheann as lugha.
+LEFT|Tillidh seo a’ chiad charactaran ann an teacsa.
+LEFTB|Tillidh seo a’ chiad charactaran ann an teacsa, air an cunntadh ann am baidhtean.
+LEN|Tillidh seo an àireamh de charactaran ann an teacsa.
+LENB|Tillidh seo faid teacsa ann am baidhtean.
+LET|Bheir seo ainmean air toraidhean eadar-mheadhanach airson an cleachdadh ann am foirmle.
+LINEST|Tillidh seo staitistearachd treand loidhnich.
+LN|Tillidh seo log-àireamh nàdarra àireimh.
+LOG|Tillidh seo log-àireamh àireimh ann am bun.
+LOG10|Tillidh seo log-àireamh bun 10 àireimh.
+LOGEST|Tillidh seo staitistearachd treand easponantail.
+LOGINV|Tillidh seo inbhears an sgaoilidh log-àbhaistich.
+LOGNORM.DIST|Tillidh seo an sgaoileadh log-àbhaisteach.
+LOGNORM.INV|Tillidh seo inbhears an sgaoilidh log-àbhaistich.
+LOGNORMDIST|Tillidh seo an sgaoileadh log-àbhaisteach tionalach.
+LOOKUP|Lorgaidh seo luach ann am vector no arraigh.
+LOWER|Iompaichidh seo teacsa gu litrichean beaga.
+MAKEARRAY|Togaidh seo arraigh le bhith a’ cur LAMBDA an sàs air gach ràgh is colbh.
+MAP|Cuiridh seo LAMBDA an sàs air gach luach ann an arraighean.
+MATCH|Tillidh seo ionad luach ann an rainse.
+MAX|Tillidh seo an luach as motha am measg nan argamaidean.
+MAXA|Tillidh seo an luach as motha, a’ cunntadh teacsa mar 0 is TRUE mar 1.
+MAXIFS|Tillidh seo an luach as motha am measg cheallan a choileanas slatan-tomhais.
+MDETERM|Tillidh seo deitearmanant maitreags.
+MDURATION|Tillidh seo faid atharraichte urrais.
+MEDIAN|Tillidh seo cuibheas meadhanach nan argamaidean.
+MID|Tillidh seo caractaran o mheadhan teacsa.
+MIDB|Tillidh seo caractaran o mheadhan teacsa, air an cunntadh ann am baidhtean.
+MIN|Tillidh seo an luach as lugha am measg nan argamaidean.
+MINA|Tillidh seo an luach as lugha, a’ cunntadh teacsa mar 0 is TRUE mar 1.
+MINIFS|Tillidh seo an luach as lugha am measg cheallan a choileanas slatan-tomhais.
+MINUTE|Tillidh seo mionaid luach ama.
+MINVERSE|Tillidh seo inbhears maitreags.
+MIRR|Tillidh seo an reat tillidh inntearnail atharraichte.
+MMULT|Tillidh seo toradh iomadachaidh dà mhaitreags.
+MOD|Tillidh seo fuidheall roinnidh.
+MODE|Tillidh seo an luach as trice.
+MODE.MULT|Tillidh seo gach luach as trice mar arraigh inghearach.
+MODE.SNGL|Tillidh seo an luach as trice.
+MONTH|Tillidh seo mìos cinn-là.
+MONTHS|Tillidh seo an àireamh de mhìosan eadar dà cheann-là.
+MROUND|Cruinnichidh seo àireamh gun iomadan as fhaisge.
+MULTINOMIAL|Tillidh seo co-èifeachd ioma-nòmach seata àireamhan.
+MULTIPLE.OPERATIONS|Ath-àireamhaichidh seo foirmle le luachan eile sna ceallan ion-chuir aice.
+MULTIRANGE|Tillidh seo reifreans de ghrunn rainsean.
+MUNIT|Tillidh seo maitreags na h-ionannachd de mheud sònraichte.
+MVALUE|Tillidh seo maitreags ais-cheumnachaidh loidhnich.
+N|Iompaichidh seo luach gu àireamh.
+NA|Tillidh seo luach na mearachd #N/A.
+NEG|Tillidh seo luach àireimh leis an t-soidhne contrarra.
+NEGBINOM.DIST|Tillidh seo an sgaoileadh dà-nòmach àicheil.
+NEGBINOMDIST|Tillidh seo an sgaoileadh dà-nòmach àicheil.
+NETWORKDAYS|Tillidh seo na làithean-obrach eadar dà cheann-là.
+NETWORKDAYS.INTL|Tillidh seo na làithean-obrach eadar dà cheann-là le deiridhean-seachdain gnàthaichte.
+NOMINAL|Tillidh seo an reat rèidh bliadhnail ainmichte.
+NORM.DIST|Tillidh seo an sgaoileadh àbhaisteach.
+NORM.INV|Tillidh seo inbhears an sgaoilidh àbhaistich.
+NORM.S.DIST|Tillidh seo an sgaoileadh àbhaisteach stannardach.
+NORM.S.INV|Tillidh seo inbhears an sgaoilidh àbhaistich stannardaich.
+NORMDIST|Tillidh seo an sgaoileadh àbhaisteach.
+NORMINV|Tillidh seo inbhears an sgaoilidh àbhaistich.
+NORMSDIST|Tillidh seo an sgaoileadh àbhaisteach stannardach tionalach.
+NORMSINV|Tillidh seo inbhears an sgaoilidh àbhaistich stannardaich.
+NOT|Cuiridh seo luach loidigeach calg-dhìreach an aghaidh.
+NOW|Tillidh seo an ceann-là is an t-àm làithreach.
+NPER|Tillidh seo an àireamh de dh’ùinean ann an in-tasgadh.
+NPV|Tillidh seo luach làithreach lom shruthan airgid aig reat.
+NUMBERVALUE|Iompaichidh seo teacsa gu àireamh leis na sgaradairean a thagh thu.
+OCT2BIN|Iompaichidh seo àireamh ochdnair gu bìnearaidh.
+OCT2DEC|Iompaichidh seo àireamh ochdnair gu deicheach.
+OCT2HEX|Iompaichidh seo àireamh ochdnair gu sia-dheicheach.
+ODD|Cruinnichidh seo àireamh suas gun àireamh shlàn chorra as fhaisge.
+ODDFPRICE|Tillidh seo prìs urrais le ciad ùine neo-riaghailteach.
+ODDFYIELD|Tillidh seo toradh urrais le ciad ùine neo-riaghailteach.
+ODDLPRICE|Tillidh seo prìs urrais le ùine dheiridh neo-riaghailteach.
+ODDLYIELD|Tillidh seo toradh urrais le ùine dheiridh neo-riaghailteach.
+OFFSET|Tillidh seo reifreans a tha astar o reifreans tòiseachaidh.
+OPT_BARRIER|Tillidh seo prìs roghainn bacaidh.
+OPT_PROB_HIT|Tillidh seo an coltachd gum buail maoin bacadh.
+OPT_PROB_INMONEY|Tillidh seo an coltachd gun crìochnaich maoin eadar dà bhacadh.
+OPT_TOUCH|Tillidh seo prìs roghainn suathaidh no gun suathadh.
+OR|Tillidh seo TRUE ma tha argamaid sam bith fìor.
+PDURATION|Tillidh seo na h-ùinean a dhìth air in-tasgadh gus luach a ruigsinn.
+PEARSON|Tillidh seo co-èifeachd co-dhàimh Pearson.
+PERCENTILE|Tillidh seo ceudadamh k nan luachan.
+PERCENTILE.EXC|Tillidh seo ceudadamh k, le k eadar 0 is 1 às an aonais.
+PERCENTILE.INC|Tillidh seo ceudadamh k, le k eadar 0 is 1 ’nam broinn.
+PERCENTRANK|Tillidh seo rang ceudadach luach ann an seata dàta.
+PERCENTRANK.EXC|Tillidh seo rang ceudadach luach, às aonais 0 is 1.
+PERCENTRANK.INC|Tillidh seo rang ceudadach luach, le 0 is 1 ’na bhroinn.
+PERMUT|Tillidh seo an àireamh de dh’iomlaidean gun ath-nochdadh.
+PERMUTATIONA|Tillidh seo an àireamh de dh’iomlaidean le ath-nochdadh.
+PHI|Tillidh seo dùmhlachd an sgaoilidh àbhaistich stannardaich.
+PI|Tillidh seo luach pi.
+PMT|Tillidh seo pàigheadh cunbhalach iasaid.
+POISSON|Tillidh seo an sgaoileadh Poisson.
+POISSON.DIST|Tillidh seo an sgaoileadh Poisson.
+POWER|Togaidh seo àireamh gu cumhachd.
+PPMT|Tillidh seo pàigheadh a’ phrionnsapail airson ùine.
+PRICE|Tillidh seo a’ phrìs gach 100 luach ainmichte aig urras a phàigheas riadh aig amannan cunbhalach.
+PRICEDISC|Tillidh seo a’ phrìs gach 100 luach ainmichte aig urras le lasachadh.
+PRICEMAT|Tillidh seo a’ phrìs gach 100 luach ainmichte aig urras a phàigheas riadh nuair a dh’abaicheas e.
+PROB|Tillidh seo an coltachd gu bheil luachan eadar dà chrìoch.
+PRODUCT|Iomadaichidh seo na h-argamaidean.
+PROPER|Cuiridh seo litir mhòr aig toiseach gach facail.
+PV|Tillidh seo luach làithreach in-tasgaidh.
+QUARTILE|Tillidh seo cairteal seata dàta.
+QUARTILE.EXC|Tillidh seo cairteal seata dàta, às aonais ceudadamh 0 is 1.
+QUARTILE.INC|Tillidh seo cairteal seata dàta, le ceudadamh 0 is 1 ’na bhroinn.
+QUOTIENT|Tillidh seo pàirt shlàn roinnidh.
+RADIANS|Iompaichidh seo ceuman gu rèideanan.
+RAND|Tillidh seo àireamh air thuaiream eadar 0 is 1.
+RAND.NV|Tillidh seo àireamh air thuaiream nach atharraich le ath-àireamhachadh.
+RANDARRAY|Tillidh seo arraigh de dh’àireamhan air thuaiream.
+RANDBETWEEN|Tillidh seo àireamh shlàn air thuaiream eadar dà àireamh.
+RANDBETWEEN.NV|Tillidh seo àireamh shlàn air thuaiream eadar dà àireamh nach atharraich le ath-àireamhachadh.
+RANK|Tillidh seo rang àireimh ann an liosta.
+RANK.AVG|Tillidh seo rang àireimh, le cuibheas ma tha iad co-ionann.
+RANK.EQ|Tillidh seo rang àireimh ann an liosta.
+RATE|Tillidh seo an reat rèidh gach ùine aig suim bhliadhnail.
+RAWSUBTRACT|Bheir seo àireamhan air falbh o chèile gun an toradh a chruinneachadh.
+RECEIVED|Tillidh seo an t-suim a gheibhear aig àm abachaidh airson urras làn-tasgte.
+REDUCE|Lùghdaichidh seo arraigh gu aon luach le bhith a’ cur LAMBDA an sàs.
+REGEX|Maidsidh, às-tharraingidh no atharraichidh seo teacsa le eas-preisean riaghailteach.
+REGEXEXTRACT|Às-tharraingidh seo teacsa a mhaidseas eas-preisean riaghailteach.
+REGEXREPLACE|Cuiridh seo teacsa eile an àite teacsa a mhaidseas eas-preisean riaghailteach.
+REGEXTEST|Dearbhaidh seo a bheil teacsa a’ maidseadh eas-preisean riaghailteach.
+REPLACE|Cuiridh seo teacsa eile an àite pàirt de theacsa.
+REPLACEB|Cuiridh seo teacsa eile an àite pàirt de theacsa, air a chunntadh ann am baidhtean.
+REPT|Nochdaidh seo teacsa a-rithist àireamh de thursan.
+RIGHT|Tillidh seo na caractaran mu dheireadh ann an teacsa.
+RIGHTB|Tillidh seo na caractaran mu dheireadh ann an teacsa, air an cunntadh ann am baidhtean.
+ROMAN|Iompaichidh seo àireamh gu figear Ròmanach.
+ROT13|Còdaichidh seo teacsa le bhith a’ gluasad litrichean 13 àitean.
+ROUND|Cruinnichidh seo àireamh gu àireamh de dh’fhigearan.
+ROUNDDOWN|Cruinnichidh seo àireamh a dh’ionnsaigh neoni.
+ROUNDSIG|Cruinnichidh seo àireamh gu figearan brìgheil.
+ROUNDUP|Cruinnichidh seo àireamh air falbh o neoni.
+ROW|Tillidh seo àireamh ràigh aig reifreans.
+ROWS|Tillidh seo an àireamh de ràghan ann an reifreans no arraigh.
+RRI|Tillidh seo an reat rèidh co-ionann airson fàs in-tasgaidh.
+RSQ|Tillidh seo ceàrnag co-èifeachd co-dhàimh Pearson.
+SCAN|Tillidh seo na toraidhean ruitheach nuair a chuirear LAMBDA an sàs air arraigh.
+SEARCH|Tillidh seo ionad teacsa am broinn teacsa eile, a’ leigeil seachad litrichean mòra is beaga.
+SEARCHB|Tillidh seo ionad teacsa am broinn teacsa eile, air a chunntadh ann am baidhtean.
+SEC|Tillidh seo secant ceàirn ann an rèideanan.
+SECH|Tillidh seo secant hipearbolach àireimh.
+SECOND|Tillidh seo diogan luach ama.
+SEQUENCE|Tillidh seo arraigh de dh’àireamhan leantainneach.
+SERIESSUM|Tillidh seo suim sreatha chumhachdan.
+SHEET|Tillidh seo àireamh siota aig reifreans no ainm.
+SHEETS|Tillidh seo an àireamh de shiotaichean ann an reifreans.
+SIGN|Tillidh seo soidhne àireimh.
+SIN|Tillidh seo sine ceàirn ann an rèideanan.
+SINH|Tillidh seo sine hipearbolach àireimh.
+SKEW|Tillidh seo sgiobhachd sgaoilidh.
+SKEWP|Tillidh seo sgiobhachd sluaigh sgaoilidh.
+SLN|Tillidh seo an t-ìsleachadh luach loidhne dhìrich airson aon ùine.
+SLOPE|Tillidh seo caisead loidhne an ais-cheumnachaidh loidhnich.
+SMALL|Tillidh seo an luach as lugha aig ionad k.
+SORT|Seòrsaichidh seo susbaint arraigh.
+SORTBY|Seòrsaichidh seo arraigh a-rèir luachan arraighean eile.
+SQRT|Tillidh seo freumh ceàrnagach àireimh.
+SQRTPI|Tillidh seo freumh ceàrnagach àireimh air iomadachadh le pi.
+STANDARDIZE|Tillidh seo luach àbhaistichte.
+STDEV|Nì seo tuairmse air claonadh stannardach sampaill.
+STDEV.P|Tillidh seo claonadh stannardach sluaigh.
+STDEV.S|Nì seo tuairmse air claonadh stannardach sampaill.
+STDEVA|Nì seo tuairmse air claonadh stannardach, a’ cunntadh teacsa mar 0 is TRUE mar 1.
+STDEVP|Tillidh seo claonadh stannardach sluaigh.
+STDEVPA|Tillidh seo claonadh stannardach sluaigh, a’ cunntadh teacsa mar 0 is TRUE mar 1.
+STEYX|Tillidh seo mearachd stannardach an y ro-innsichte ann an ais-cheumnachadh.
+STYLE|Cuiridh seo stoidhle cealla an sàs air cealla na foirmle.
+SUBSTITUTE|Cuiridh seo teacsa ùr anns gach àite san nochd teacsa.
+SUBTOTAL|Tillidh seo fo-iomlan a leigeas fo-iomlain eile seachad.
+SUM|Cuiridh seo na h-argamaidean ri chèile.
+SUMIF|Cuiridh seo ri chèile na ceallan a choileanas cumha.
+SUMIFS|Cuiridh seo ri chèile na ceallan a choileanas grunn chumhaichean.
+SUMPRODUCT|Tillidh seo suim toraidhean iomadachaidh nan innteartan co-fhreagarrach.
+SUMSQ|Tillidh seo suim cheàrnagan nan argamaidean.
+SUMX2MY2|Tillidh seo suim nan diofaran eadar ceàrnagan dà arraigh.
+SUMX2PY2|Tillidh seo suim suimean ceàrnagan dà arraigh.
+SUMXMY2|Tillidh seo suim cheàrnagan nan diofaran eadar dà arraigh.
+SWITCH|Nì seo coimeas eadar luach is liosta is tillidh e an toradh a fhreagras.
+SYD|Tillidh seo an t-ìsleachadh luach a-rèir suim fhigearan nam bliadhnaichean.
+T|Tillidh seo teacsa luach, no teacsa falamh.
+T.DIST|Tillidh seo sgaoileadh t aig Student.
+T.DIST.2T|Tillidh seo sgaoileadh t aig Student le dà earball.
+T.DIST.RT|Tillidh seo sgaoileadh t aig Student san earball dheas.
+T.INV|Tillidh seo inbhears an earbaill chlì aig sgaoileadh t Student.
+T.INV.2T|Tillidh seo inbhears dà earball aig sgaoileadh t Student.
+T.TEST|Tillidh seo coltachd deuchainn t Student.
+TAKE|Tillidh seo ràghan no colbhan o thoiseach no deireadh arraigh.
+TAN|Tillidh seo tangent ceàirn ann an rèideanan.
+TANH|Tillidh seo tangent hipearbolach àireimh.
+TBILLEQ|Tillidh seo toradh co-ionann ri bann aig bile an Ionmhais.
+TBILLPRICE|Tillidh seo a’ phrìs gach 100 luach ainmichte aig bile an Ionmhais.
+TBILLYIELD|Tillidh seo toradh bile an Ionmhais.
+TDIST|Tillidh seo sgaoileadh t aig Student.
+TEXT|Fòrmataichidh seo àireamh mar theacsa le còd fòrmait.
+TEXTAFTER|Tillidh seo an teacsa an dèidh sgaradair.
+TEXTBEFORE|Tillidh seo an teacsa ro sgaradair.
+TEXTJOIN|Ceanglaidh seo teacsaichean le sgaradair.
+TEXTSPLIT|Sgoiltidh seo teacsa ’na ràghan is colbhan a-rèir sgaradairean.
+TIME|Tillidh seo àm o uairean, mionaidean is diogan.
+TIMEVALUE|Iompaichidh seo àm a chaidh a sgrìobhadh mar theacsa gu sreath-àireamh.
+TINV|Tillidh seo inbhears dà earball aig sgaoileadh t Student.
+TOCOL|Tillidh seo arraigh mar aon cholbh.
+TODAY|Tillidh seo an ceann-là an-diugh.
+TOROW|Tillidh seo arraigh mar aon ràgh.
+TRANSPOSE|Suaipidh seo ràghan is colbhan arraigh.
+TREND|Tillidh seo luachan air feadh treand loidhnich.
+TRIM|Bheir seo beàrnan a bharrachd às an teacsa.
+TRIMMEAN|Tillidh seo am meadhan às aonais cuid dhe na luachan iomallach.
+TRUE|Tillidh seo an luach loidigeach TRUE.
+TRUNC|Gearraidh seo àireamh gu àireamh shlàn no gu na deicheamhan a chaidh a thoirt seachad.
+TTEST|Tillidh seo coltachd deuchainn t Student.
+TYPE|Tillidh seo àireamh airson seòrsa dàta luach.
+UNICHAR|Tillidh seo an caractar Unicode airson puing còd.
+UNICODE|Tillidh seo puing còd a’ chiad charactair.
+UNIQUE|Tillidh seo luachan àraidh arraigh.
+UPPER|Iompaichidh seo teacsa gu litrichean mòra.
+VALUE|Iompaichidh seo teacsa gu àireamh.
+VAR|Nì seo tuairmse air seachranachd sampaill.
+VAR.P|Tillidh seo seachranachd sluaigh.
+VAR.S|Nì seo tuairmse air seachranachd sampaill.
+VARA|Nì seo tuairmse air seachranachd, a’ cunntadh teacsa mar 0 is TRUE mar 1.
+VARP|Tillidh seo seachranachd sluaigh.
+VARPA|Tillidh seo seachranachd sluaigh, a’ cunntadh teacsa mar 0 is TRUE mar 1.
+VDB|Tillidh seo an t-ìsleachadh luach airson ùine sam bith a-rèir modh cothromachaidh le crìonadh.
+VLOOKUP|Lorgaidh seo luach sa chiad cholbh de rainse is tillidh e luach on aon ràgh.
+VSTACK|Cruachaidh seo arraighean fo chèile.
+WEBSERVICE|Tillidh seo dàta o sheirbheis-lìn.
+WEEKDAY|Tillidh seo latha na seachdain aig ceann-là.
+WEEKNUM|Tillidh seo àireamh na seachdain aig ceann-là.
+WEEKNUM_OOO|Tillidh seo àireamh na seachdain aig ceann-là, a-rèir a’ ghnàthais as sine.
+WEEKS|Tillidh seo an àireamh de sheachdainean eadar dà cheann-là.
+WEEKSINYEAR|Tillidh seo an àireamh de sheachdainean ann am bliadhna cinn-là.
+WEIBULL|Tillidh seo an sgaoileadh Weibull.
+WEIBULL.DIST|Tillidh seo an sgaoileadh Weibull.
+WORKDAY|Tillidh seo an ceann-là àireamh de làithean-obrach air falbh.
+WORKDAY.INTL|Tillidh seo an ceann-là àireamh de làithean-obrach air falbh, le deiridhean-seachdain gnàthaichte.
+WRAPCOLS|Paisgidh seo ràgh no colbh ’na cholbhan.
+WRAPROWS|Paisgidh seo ràgh no colbh ’na ràghan.
+XIRR|Tillidh seo reat tillidh inntearnail shruthan airgid neo-chunbhalach.
+XLOOKUP|Lorgaidh seo luach ann an rainse is tillidh e an nì a fhreagras ann an rainse eile.
+XMATCH|Tillidh seo ionad luach ann an arraigh.
+XNPV|Tillidh seo luach làithreach lom shruthan airgid neo-chunbhalach.
+XOR|Tillidh seo TRUE ma tha àireamh chorra de dh’argamaidean fìor.
+YEAR|Tillidh seo bliadhna cinn-là.
+YEARFRAC|Tillidh seo bloigh na bliadhna eadar dà cheann-là.
+YEARS|Tillidh seo an àireamh de bhliadhnaichean eadar dà cheann-là.
+YIELD|Tillidh seo toradh urrais a phàigheas riadh aig amannan cunbhalach.
+YIELDDISC|Tillidh seo toradh bliadhnail urrais le lasachadh.
+YIELDMAT|Tillidh seo toradh bliadhnail urrais a phàigheas riadh nuair a dh’abaicheas e.
+Z.TEST|Tillidh seo coltachd aon earbaill deuchainn z.
+ZTEST|Tillidh seo coltachd aon earbaill deuchainn z.

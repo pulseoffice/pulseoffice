@@ -72,7 +72,7 @@ public sealed class FormatHints(IFormatKindClassifier classifier, ILocaleFormatC
         FormatKind.Time => "hh:mm:ss",
         FormatKind.DateTime => locale.DateTime(),
         FormatKind.Duration => "[hh]:mm:ss",
-        FormatKind.Percent => "0.00%",
+        FormatKind.Percent => locale.Percent(),
         _ => null,
     };
 

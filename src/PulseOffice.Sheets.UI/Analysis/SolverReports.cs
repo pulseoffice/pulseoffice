@@ -19,7 +19,7 @@ public interface ISolverReports
     IReadOnlyList<Worksheet> Build(IEnumerable<SolverReportKind> kinds, SolverReportInput input);
 }
 
-public sealed class SolverReports(ITextCatalog texts, ISheetRangeReferences references) : ISolverReports
+public sealed class SolverReports(ITextCatalog texts, ISheetRangeReferences references, ILocalFormulas formulas) : ISolverReports
 {
     public IReadOnlyList<SolverReportKind> Offered(SolverRequest request, SolverOutcome outcome)
     {
@@ -40,7 +40,7 @@ public sealed class SolverReports(ITextCatalog texts, ISheetRangeReferences refe
         {
             var name = Name(texts[$"solver.report.{kind}"], taken);
             taken.Add(name);
-            var page = new Page(name, input.Workbook);
+            var page = new Page(name, input.Workbook, texts.IsRightToLeft);
             page.Title(texts[$"solver.report.{kind}"]);
             page.Line(texts.FormatPlain("solver.report.sheet", input.Workbook.Sheets[input.SheetIndex].Name));
             page.Line(texts.FormatPlain("solver.report.method", texts[$"solver.method.{input.Request.Method}"]));
@@ -169,7 +169,7 @@ public sealed class SolverReports(ITextCatalog texts, ISheetRangeReferences refe
     private string Shown(SolverReportInput input, SolverConstraint constraint)
     {
         var right = constraint.Reference is { } reference ? At(input, reference)
-            : constraint.Expression ?? constraint.Value.ToString(CultureInfo.CurrentCulture);
+            : constraint.Expression is { } expression ? formulas.Shown(expression) : constraint.Value.ToString(CultureInfo.CurrentCulture);
         var symbol = constraint.Operator switch { ConstraintOperator.LessOrEqual => "≤", ConstraintOperator.GreaterOrEqual => "≥", _ => "=" };
         return $"{At(input, constraint.Cell)} {symbol} {right}";
     }
@@ -187,9 +187,9 @@ public sealed class SolverReports(ITextCatalog texts, ISheetRangeReferences refe
         return string.Join(' ', new[] { Nearest(0, 1), Nearest(1, 0) }.OfType<string>());
     }
 
-    private sealed class Page(string name, Workbook workbook)
+    private sealed class Page(string name, Workbook workbook, bool rightToLeft)
     {
-        private readonly Worksheet _sheet = new(name) { ShowGridLines = false };
+        private readonly Worksheet _sheet = new(name) { ShowGridLines = false, RightToLeft = rightToLeft };
         private readonly Dictionary<int, int> _widths = [];
         private int _row;
         private HashSet<int> _wordy = [];

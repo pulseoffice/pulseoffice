@@ -8,6 +8,8 @@ public sealed class NumberEntry(NumericBounds bounds, bool integer, CultureInfo 
 
     public bool Integer { get; } = integer;
 
+    public CultureInfo Culture { get; } = culture;
+
     public double Normalize(double value)
     {
         var clamped = Bounds.Clamp(value);
@@ -18,14 +20,14 @@ public sealed class NumberEntry(NumericBounds bounds, bool integer, CultureInfo 
     {
         value = 0;
         var trimmed = text?.Trim() ?? string.Empty;
-        if (!double.TryParse(trimmed, NumberStyles.Float, culture, out var typed) || !double.IsFinite(typed)) return false;
+        if (!double.TryParse(trimmed, NumberStyles.Float, Culture, out var typed) || !double.IsFinite(typed)) return false;
         value = Normalize(typed);
         return true;
     }
 
     public double Step(double value, int direction) => Normalize(value + direction * Bounds.Step);
 
-    public string Format(double value) => value.ToString(Integer ? "0" : "0." + new string('#', SignificantDecimals), culture);
+    public string Format(double value) => value.ToString(Integer ? "0" : "0." + new string('#', SignificantDecimals), Culture);
 
     private int SignificantDecimals
     {

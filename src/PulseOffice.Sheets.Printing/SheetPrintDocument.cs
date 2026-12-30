@@ -44,8 +44,12 @@ public sealed class SheetPrintDocument : IPrintableDocument
         ISheetObjectImages? images = null,
         IJobPageNumbering? numbering = null,
         ISheetCellTextPainter? cellText = null,
-        ISheetCommentPrinter? comments = null)
+        ISheetCommentPrinter? comments = null,
+        ISheetSparklines? sparklines = null,
+        ISheetSparklinePainter? sparklinePainter = null)
     {
+        _sparklines = sparklines ?? new SheetSparklines();
+        _sparklinePainter = sparklinePainter ?? new SheetSparklinePainter();
         _comments = comments ?? new SheetCommentPrinter();
         _cellText = cellText ?? new SheetCellTextPainter();
         _numbering = numbering ?? new OwnPageNumbering(options?.Setup.FirstPageNumber);
@@ -61,19 +65,31 @@ public sealed class SheetPrintDocument : IPrintableDocument
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _printedAt = (time ?? TimeProvider.System).GetLocalNow();
 
+        _sparklineCells = [.. _sparklines.Cells(_sheet)];
         _area = ResolvedArea();
         _scale = EffectiveScale();
+        _direction = new SheetPageDirection(_sheet.RightToLeft, new DocumentRect(
+            Setup.ContentArea.Left, Setup.ContentArea.Top,
+            new Twip((int)(Setup.ContentArea.Width.Value / _scale)), new Twip((int)(Setup.ContentArea.Height.Value / _scale))));
         Paginate();
         _commentPages = Setup.PrintComments == CommentPrinting.AtEnd && _sheet.Comments.Count > 0
             ? _comments.EndPages(_sheet, Area, Setup.ContentArea)
             : [];
     }
 
+    private readonly ISheetSparklines _sparklines;
+
+    private readonly ISheetSparklinePainter _sparklinePainter;
+
+    private readonly HashSet<CellAddress> _sparklineCells;
+
     private readonly ISheetCommentPrinter _comments;
 
     private readonly IReadOnlyList<IReadOnlyList<string>> _commentPages;
 
     private readonly double _scale = 1;
+
+    private readonly SheetPageDirection _direction;
 
     public double Scale => _scale;
 
@@ -135,20 +151,15 @@ public sealed class SheetPrintDocument : IPrintableDocument
 
     private CellRange? PrintedRange()
     {
-        var cells = _sheet.UsedRange();
-        var objects = _extent.CoverOfAll(_sheet);
-
-        if (cells is not { } used) return objects;
-        if (objects is not { } cover) return used;
-
-        return new CellRange(
-            new CellAddress(
-                Math.Min(used.Start.Row, cover.Start.Row),
-                Math.Min(used.Start.Column, cover.Start.Column)),
-            new CellAddress(
-                Math.Max(used.End.Row, cover.End.Row),
-                Math.Max(used.End.Column, cover.End.Column)));
+        CellRange? printed = null;
+        foreach (var part in new[] { _sheet.UsedRange(), _extent.CoverOfAll(_sheet) }.Concat(_sparklineCells.Select(cell => (CellRange?)CellRange.Single(cell))))
+            if (part is { } range) printed = printed is { } found ? Covering(found, range) : range;
+        return printed;
     }
+
+    private CellRange Covering(CellRange first, CellRange second) => new(
+        new CellAddress(Math.Min(first.Start.Row, second.Start.Row), Math.Min(first.Start.Column, second.Start.Column)),
+        new CellAddress(Math.Max(first.End.Row, second.End.Row), Math.Max(first.End.Column, second.End.Column)));
 
     private void Paginate()
     {
@@ -291,13 +302,13 @@ public sealed class SheetPrintDocument : IPrintableDocument
                             Visible(region.Start.Column, region.End.Column, _sheet.Layout.IsColumnHidden, ColumnWidthOf),
                             Visible(region.Start.Row, region.End.Row, _sheet.Layout.IsRowHidden, RowHeightOf));
 
-                        PaintCell(new ClippedPageCanvas(canvas, visible), region.Start, whole, firstRow, firstColumn, [], Spanned(cellTag, region));
+                        PaintCell(new ClippedPageCanvas(canvas, _direction.Placed(visible)), region.Start, _direction.Placed(whole), firstRow, firstColumn, null, Spanned(cellTag, region));
                     }
                 }
                 else
                 {
-                    PaintCell(canvas, address, new DocumentRect(x, y, width, height), firstRow, firstColumn,
-                        columns.Skip(position + 1), cellTag);
+                    PaintCell(canvas, address, _direction.Placed(new DocumentRect(x, y, width, height)), firstRow, firstColumn,
+                        (columns, position), cellTag);
                 }
 
                 firstColumn = false;
@@ -311,7 +322,7 @@ public sealed class SheetPrintDocument : IPrintableDocument
         PaintObjects(canvas, page, rows, columns, rowTops, columnLefts, origin, sheetTag);
 
         canvas.Tag(new PrintTag($"sheet:{_sheet.Name}:notes:{index}", PrintRole.Note, sheetTag));
-        if (Setup.PrintComments == CommentPrinting.AsDisplayed) _comments.PaintDisplayed(canvas, _sheet, rowTops, columnLefts);
+        if (Setup.PrintComments == CommentPrinting.AsDisplayed) _comments.PaintDisplayed(canvas, _sheet, rowTops, columnLefts, _direction);
         canvas.Tag(null);
     }
 
@@ -347,7 +358,7 @@ public sealed class SheetPrintDocument : IPrintableDocument
             y = (int)Math.Max(0, (content.Height.Value - used * _scale) / 2);
         }
 
-        return new DocumentPoint(new Twip(x), new Twip(y));
+        return new DocumentPoint(new Twip(_direction.RightToLeft ? -x : x), new Twip(y));
     }
 
     private Twip ColumnWidthOf(int column) => _sheet.Layout.ColumnWidth(column);
@@ -393,19 +404,19 @@ public sealed class SheetPrintDocument : IPrintableDocument
 
         var bodyTop = rowTops[bodyRow];
         var bodyLeft = columnLefts[bodyColumn];
-        var body = new DocumentRect(
+        var body = _direction.Placed(new DocumentRect(
             bodyLeft, bodyTop,
             origin.Left + SpanOnPage(columns, 0, int.MaxValue, ColumnWidthOf) - bodyLeft,
-            origin.Top + SpanOnPage(rows, 0, int.MaxValue, RowHeightOf) - bodyTop);
+            origin.Top + SpanOnPage(rows, 0, int.MaxValue, RowHeightOf) - bodyTop));
         var rowBase = _sheet.Layout.RowOffset(page.Rows.First).Value;
         var columnBase = _sheet.Layout.ColumnOffset(page.Columns.First).Value;
 
         foreach (var placed in _sheet.Objects.OrderBy(placed => placed.ZOrder))
         {
-            var bounds = new DocumentRect(
+            var bounds = _direction.Placed(new DocumentRect(
                 bodyLeft + new Twip(_sheet.Layout.ColumnOffset(placed.Anchor.Column).Value - columnBase) + placed.OffsetX,
                 bodyTop + new Twip(_sheet.Layout.RowOffset(placed.Anchor.Row).Value - rowBase) + placed.OffsetY,
-                placed.Size.Width, placed.Size.Height);
+                placed.Size.Width, placed.Size.Height));
 
             if (bounds.IsEmpty || !bounds.IntersectsWith(body)) continue;
 
@@ -486,7 +497,7 @@ public sealed class SheetPrintDocument : IPrintableDocument
         foreach (var column in ColumnsOf(page))
         {
             var width = _sheet.Layout.ColumnWidth(column);
-            var bounds = new DocumentRect(x, origin.Top - HeadingHeight, width, HeadingHeight);
+            var bounds = _direction.Placed(new DocumentRect(x, origin.Top - HeadingHeight, width, HeadingHeight));
 
             canvas.FillRectangle(bounds, HeadingBackground);
             canvas.DrawText(CellAddress.ColumnName(column), bounds, HeadingFont, PrintColor.Black,
@@ -500,7 +511,7 @@ public sealed class SheetPrintDocument : IPrintableDocument
         foreach (var row in RowsOf(page))
         {
             var height = _sheet.Layout.RowHeight(row);
-            var bounds = new DocumentRect(origin.Left - HeadingWidth, y, HeadingWidth, height);
+            var bounds = _direction.Placed(new DocumentRect(origin.Left - HeadingWidth, y, HeadingWidth, height));
 
             canvas.FillRectangle(bounds, HeadingBackground);
             canvas.DrawText((row + 1).ToString(System.Globalization.CultureInfo.InvariantCulture),
@@ -512,7 +523,7 @@ public sealed class SheetPrintDocument : IPrintableDocument
 
     private void PaintCell(
         IPageCanvas canvas, CellAddress address, DocumentRect bounds, bool firstRow, bool firstColumn,
-        IEnumerable<int> followingColumns, PrintTag? tag)
+        (IReadOnlyList<int> Columns, int Position)? place, PrintTag? tag)
     {
         canvas.Tag(tag);
         canvas.Tag(null);
@@ -522,28 +533,29 @@ public sealed class SheetPrintDocument : IPrintableDocument
 
         if (style.HideWhenPrinting)
         {
-            if (Setup.PrintGridLines) PaintGridLines(canvas, bounds, firstRow, firstColumn);
+            if (Setup.PrintGridLines) PaintGridLines(canvas, bounds, firstRow, firstColumn, _direction.RightToLeft);
             return;
         }
 
         if (style.BackgroundHex is { } background)
             canvas.FillRectangle(bounds, PrintColor.FromHex(background));
 
-        _conditionalPainter.PaintFill(canvas, appearance, bounds);
+        _conditionalPainter.PaintFill(canvas, appearance, bounds, _direction.RightToLeft);
 
-        if (Setup.PrintGridLines) PaintGridLines(canvas, bounds, firstRow, firstColumn);
+        if (Setup.PrintGridLines) PaintGridLines(canvas, bounds, firstRow, firstColumn, _direction.RightToLeft);
 
-        PaintBorders(canvas, style, bounds);
+        PaintBorders(canvas, style, bounds, _direction.RightToLeft);
+        if (_sparklineCells.Contains(address) && _sparklines.At(_sheet, address) is { } sparkline) _sparklinePainter.Paint(canvas, sparkline, bounds);
         if (_sheet.Protection.HidesContentOf(style)) return;
 
         if (cell.Hyperlink is { Length: > 0 } link && !link.StartsWith('#')) canvas.MarkLink(bounds, link);
 
-        _conditionalPainter.PaintIcon(canvas, appearance, bounds);
+        _conditionalPainter.PaintIcon(canvas, appearance, bounds, _direction.RightToLeft);
         if (appearance.HideValue) return;
         if (appearance.IconIndex is not null)
         {
             var reserve = _conditionalPainter.IconReserve(bounds);
-            bounds = bounds with { Left = bounds.Left + reserve, Width = bounds.Width - reserve };
+            bounds = bounds with { Left = _direction.RightToLeft ? bounds.Left : bounds.Left + reserve, Width = bounds.Width - reserve };
         }
 
         var formatted = _presenter.Present(cell, _styles, _sheet.Owner?.NumberFormats ?? _builtInFormats, CharactersIn(bounds.Width, style));
@@ -553,36 +565,48 @@ public sealed class SheetPrintDocument : IPrintableDocument
 
         var padding = Twip.FromPoints(2 + Math.Max(style.Indent, 0) * IndentPoints);
 
-        var available = SpilledWidth(address, style, bounds.Width, followingColumns);
+        var (toLeft, toRight) = Spill(address, style, place);
+        var alignment = _cellText.AlignmentOf(style, formatted);
+        var shown = new DocumentRect(bounds.Left - toLeft, bounds.Top, bounds.Width + toLeft + toRight, bounds.Height);
+        if (alignment == TextAlignment.Center) toLeft = toRight = toLeft.Value > toRight.Value ? toLeft : toRight;
+        else if (alignment == TextAlignment.Right) toRight = Twip.Zero;
+        else toLeft = Twip.Zero;
 
         var text = new DocumentRect(
-            bounds.Left + padding, bounds.Top, available - padding * 2, bounds.Height);
+            bounds.Left - toLeft + padding, bounds.Top, bounds.Width + toLeft + toRight - padding * 2, bounds.Height);
 
         canvas.Tag(tag);
+        using var clip = text.Left.Value < shown.Left.Value || text.Right.Value > shown.Right.Value ? canvas.Clip(shown) : null;
         _cellText.Paint(canvas, new SheetCellText(formatted, style, bounds, text, color));
         canvas.Tag(null);
     }
 
-    private Twip SpilledWidth(CellAddress address, CellStyle style, Twip width, IEnumerable<int> followingColumns)
+    private (Twip Left, Twip Right) Spill(CellAddress address, CellStyle style, (IReadOnlyList<int> Columns, int Position)? place)
     {
-        if (!_cellText.Spills(style) || style.Horizontal is CellHorizontalAlignment.Right) return width;
-        if (_sheet.GetValue(address).Kind != Values.ValueKind.Text) return width;
+        if (place is not { } at || !_cellText.Spills(style) || _sheet.GetValue(address).Kind != Values.ValueKind.Text) return (Twip.Zero, Twip.Zero);
 
-        var total = width.Value;
-        var expected = address.Column + 1;
+        var following = Reach(address, at.Columns.Skip(at.Position + 1), 1);
+        var preceding = Reach(address, Enumerable.Range(1, at.Position).Select(back => at.Columns[at.Position - back]), -1);
+        return _direction.RightToLeft ? (following, preceding) : (preceding, following);
+    }
 
-        foreach (var column in followingColumns.Take(32))
+    private Twip Reach(CellAddress address, IEnumerable<int> neighbours, int step)
+    {
+        var total = 0;
+        var expected = address.Column + step;
+
+        foreach (var column in neighbours.Take(32))
         {
-            if (column < expected) break;
+            if ((column - expected) * step < 0) break;
 
-            for (; expected < column; expected++)
+            for (; expected != column; expected += step)
                 if (!_sheet.Layout.IsColumnHidden(expected)) return new Twip(total);
 
             var next = new CellAddress(address.Row, column);
             if (!_sheet.IsBlank(next) || _sheet.Merges.At(next) is not null) break;
 
             total += _sheet.Layout.ColumnWidth(column).Value;
-            expected = column + 1;
+            expected = column + step;
         }
 
         return new Twip(total);
@@ -591,7 +615,7 @@ public sealed class SheetPrintDocument : IPrintableDocument
     private static double CharactersIn(Twip width, CellStyle style) =>
         Math.Max(width.ToPoints() / Math.Max(style.Font.Size * 0.55, 1), 1);
 
-    private static void PaintGridLines(IPageCanvas canvas, DocumentRect bounds, bool firstRow, bool firstColumn)
+    private static void PaintGridLines(IPageCanvas canvas, DocumentRect bounds, bool firstRow, bool firstColumn, bool rightToLeft)
     {
         var thickness = Twip.FromPoints(0.25);
 
@@ -599,9 +623,11 @@ public sealed class SheetPrintDocument : IPrintableDocument
             new DocumentPoint(bounds.Left, bounds.Bottom),
             new DocumentPoint(bounds.Right, bounds.Bottom), PrintColor.Grid, thickness);
 
+        var (leading, trailing) = rightToLeft ? (bounds.Right, bounds.Left) : (bounds.Left, bounds.Right);
+
         canvas.DrawLine(
-            new DocumentPoint(bounds.Right, bounds.Top),
-            new DocumentPoint(bounds.Right, bounds.Bottom), PrintColor.Grid, thickness);
+            new DocumentPoint(trailing, bounds.Top),
+            new DocumentPoint(trailing, bounds.Bottom), PrintColor.Grid, thickness);
 
         if (firstRow)
             canvas.DrawLine(
@@ -610,25 +636,22 @@ public sealed class SheetPrintDocument : IPrintableDocument
 
         if (firstColumn)
             canvas.DrawLine(
-                new DocumentPoint(bounds.Left, bounds.Top),
-                new DocumentPoint(bounds.Left, bounds.Bottom), PrintColor.Grid, thickness);
+                new DocumentPoint(leading, bounds.Top),
+                new DocumentPoint(leading, bounds.Bottom), PrintColor.Grid, thickness);
     }
 
-    private static void PaintBorders(IPageCanvas canvas, CellStyle style, DocumentRect bounds)
+    private static void PaintBorders(IPageCanvas canvas, CellStyle style, DocumentRect bounds, bool rightToLeft)
     {
         if (style.Borders.IsEmpty) return;
 
         Edge(style.Borders.Top, new DocumentPoint(bounds.Left, bounds.Top), new DocumentPoint(bounds.Right, bounds.Top));
         Edge(style.Borders.Bottom,
             new DocumentPoint(bounds.Left, bounds.Bottom), new DocumentPoint(bounds.Right, bounds.Bottom));
-        Edge(style.Borders.Left,
-            new DocumentPoint(bounds.Left, bounds.Top), new DocumentPoint(bounds.Left, bounds.Bottom));
-        Edge(style.Borders.Right,
-            new DocumentPoint(bounds.Right, bounds.Top), new DocumentPoint(bounds.Right, bounds.Bottom));
-        Edge(style.Borders.DiagonalUp,
-            new DocumentPoint(bounds.Left, bounds.Bottom), new DocumentPoint(bounds.Right, bounds.Top));
-        Edge(style.Borders.DiagonalDown,
-            new DocumentPoint(bounds.Left, bounds.Top), new DocumentPoint(bounds.Right, bounds.Bottom));
+        var (leading, trailing) = rightToLeft ? (bounds.Right, bounds.Left) : (bounds.Left, bounds.Right);
+        Edge(style.Borders.Left, new DocumentPoint(leading, bounds.Top), new DocumentPoint(leading, bounds.Bottom));
+        Edge(style.Borders.Right, new DocumentPoint(trailing, bounds.Top), new DocumentPoint(trailing, bounds.Bottom));
+        Edge(style.Borders.DiagonalUp, new DocumentPoint(leading, bounds.Bottom), new DocumentPoint(trailing, bounds.Top));
+        Edge(style.Borders.DiagonalDown, new DocumentPoint(leading, bounds.Top), new DocumentPoint(trailing, bounds.Bottom));
 
         void Edge(BorderEdge edge, DocumentPoint from, DocumentPoint to)
         {

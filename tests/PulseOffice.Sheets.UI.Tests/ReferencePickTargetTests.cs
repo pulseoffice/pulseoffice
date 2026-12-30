@@ -112,7 +112,7 @@ public sealed class ReferencePickTargetTests
             view.Context.SelectRange(R("A1:B3"));
         }
 
-        Assert.Equal("'Dati 2024'.A1:B3", listener.Seen[^1]);
+        Assert.Equal("'Dati 2024'!A1:B3", listener.Seen[^1]);
         Assert.Equal(0, view.Sheet);
         Assert.Equal(R("D4"), view.Selection);
         Assert.Null(view.Sink);
@@ -158,7 +158,7 @@ public sealed class ReferencePickTargetTests
 
         using (target.Begin(string.Empty, listener)) view.Context.SelectRange(R("A1:A4"));
 
-        Assert.Equal(view.Workbook.Sheets[0].Name + ".A1:A4", listener.Seen[^1]);
+        Assert.Equal(view.Workbook.Sheets[0].Name + "!A1:A4", listener.Seen[^1]);
     }
 
     [Fact]
@@ -174,11 +174,11 @@ public sealed class ReferencePickTargetTests
     }
 
     [Theory]
-    [InlineData("Foglio2", "Foglio2.A1")]
-    [InlineData("Dati 2024", "'Dati 2024'.A1")]
-    [InlineData("L'anno", "'L''anno'.A1")]
-    [InlineData("2024", "'2024'.A1")]
-    [InlineData("a.b", "'a.b'.A1")]
+    [InlineData("Foglio2", "Foglio2!A1")]
+    [InlineData("Dati 2024", "'Dati 2024'!A1")]
+    [InlineData("L'anno", "'L''anno'!A1")]
+    [InlineData("2024", "'2024'!A1")]
+    [InlineData("a.b", "'a.b'!A1")]
     public void IlNomeDelFoglioSiQuotaQuandoServeESiRilegge(string name, string expected)
     {
         var workbook = Workbook.CreateDefault();

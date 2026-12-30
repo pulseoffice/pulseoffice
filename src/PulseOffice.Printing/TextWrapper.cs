@@ -1,3 +1,4 @@
+using PulseOffice.Foundation.Text;
 using PulseOffice.Foundation.Units;
 
 namespace PulseOffice.Printing;
@@ -7,8 +8,12 @@ public interface ITextWrapper
     IReadOnlyList<string> Wrap(string text, Twip width, Func<string, Twip> measure);
 }
 
-public sealed class TextWrapper : ITextWrapper
+public sealed class TextWrapper(ISyllableClusters clusters, IUnspacedWords words) : ITextWrapper
 {
+    public TextWrapper() : this(new SyllableClusters(), new UnspacedWords())
+    {
+    }
+
     public IReadOnlyList<string> Wrap(string text, Twip width, Func<string, Twip> measure)
     {
         ArgumentNullException.ThrowIfNull(measure);
@@ -64,8 +69,9 @@ public sealed class TextWrapper : ITextWrapper
 
         while (cut < text.Length && measure(text[..(cut + 1)]).Value <= width.Value) cut++;
 
-        if (cut < text.Length && char.IsLowSurrogate(text[cut])) cut = cut > 1 ? cut - 1 : Math.Min(2, text.Length);
-
-        return cut;
+        if (cut >= text.Length) return cut;
+        for (var word = cut; word > 0; word--)
+            if (words.StartsAt(text, word)) return word;
+        return clusters.WholeEnd(text, 0, cut);
     }
 }

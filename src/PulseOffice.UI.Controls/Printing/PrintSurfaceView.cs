@@ -114,7 +114,7 @@ public sealed class PrintSurfaceView : UserControl, IDialogContent, IDialogFoote
         _printer.SelectedIndex = request.Targets.Count == 0 ? 0 : Math.Max(request.Targets.ToList().FindIndex(target => target.IsDefault), 0);
         _copies = new NumberBox(new NumberEntry(new NumericBounds(1, 999), true, System.Globalization.CultureInfo.CurrentCulture), request.InitialCopies);
         Avalonia.Automation.AutomationProperties.SetName(_copies, texts["print.copies"]);
-        _range.PlaceholderText = texts["print.range.all"];
+        _range.HoldsCode().PlaceholderText = texts.Isolated(texts["print.range.all"]);
         _rangeError.Text = texts["print.range.invalid"];
         _rangeError.Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
         _subset.ItemsSource = new[] { texts["print.subset.all"], texts["print.subset.odd"], texts["print.subset.even"] };

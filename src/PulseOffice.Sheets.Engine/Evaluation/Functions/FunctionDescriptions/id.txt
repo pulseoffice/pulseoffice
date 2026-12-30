@@ -1,0 +1,538 @@
+ABS|Mengembalikan nilai mutlak dari suatu angka.
+ACCRINT|Mengembalikan bunga akrual sekuritas yang membayar bunga berkala.
+ACCRINTM|Mengembalikan bunga akrual sekuritas yang membayar bunga saat jatuh tempo.
+ACOS|Mengembalikan arkus kosinus dari suatu angka, dalam radian.
+ACOSH|Mengembalikan invers kosinus hiperbolik dari suatu angka.
+ACOT|Mengembalikan arkus kotangen dari suatu angka, dalam radian.
+ACOTH|Mengembalikan invers kotangen hiperbolik dari suatu angka.
+ADDRESS|Mengembalikan referensi sel sebagai teks dari nomor baris dan kolom.
+AGGREGATE|Menerapkan fungsi agregat pada rentang, dengan opsi mengabaikan baris tersembunyi dan kesalahan.
+AMORDEGRC|Mengembalikan penyusutan aset untuk setiap periode, dengan koefisien penyusutan.
+AMORLINC|Mengembalikan penyusutan linear aset untuk setiap periode.
+AND|Mengembalikan TRUE jika semua argumen benar.
+ARABIC|Mengonversi angka Romawi menjadi angka biasa.
+AREAS|Mengembalikan jumlah area dalam referensi.
+ARRAYTOTEXT|Mengembalikan nilai array sebagai teks.
+ASC|Mengonversi karakter lebar penuh menjadi karakter lebar setengah.
+ASIN|Mengembalikan arkus sinus dari suatu angka, dalam radian.
+ASINH|Mengembalikan invers sinus hiperbolik dari suatu angka.
+ATAN|Mengembalikan arkus tangen dari suatu angka, dalam radian.
+ATAN2|Mengembalikan arkus tangen dari koordinat x dan y, dalam radian.
+ATANH|Mengembalikan invers tangen hiperbolik dari suatu angka.
+AVEDEV|Mengembalikan rata-rata simpangan mutlak dari rerata.
+AVERAGE|Mengembalikan rata-rata aritmetika dari argumen.
+AVERAGEA|Mengembalikan rata-rata nilai, dengan teks dihitung sebagai 0 dan TRUE sebagai 1.
+AVERAGEIF|Mengembalikan rata-rata sel yang memenuhi suatu kondisi.
+AVERAGEIFS|Mengembalikan rata-rata sel yang memenuhi beberapa kriteria.
+B|Mengembalikan probabilitas percobaan binomial.
+BAHTTEXT|Mengonversi angka menjadi teks Thai dengan mata uang baht.
+BASE|Mengonversi angka menjadi teks dalam basis lain.
+BESSELI|Mengembalikan fungsi Bessel termodifikasi In(x).
+BESSELJ|Mengembalikan fungsi Bessel Jn(x).
+BESSELK|Mengembalikan fungsi Bessel termodifikasi Kn(x).
+BESSELY|Mengembalikan fungsi Bessel Yn(x).
+BETA.DIST|Mengembalikan distribusi beta.
+BETA.INV|Mengembalikan invers distribusi beta kumulatif.
+BETADIST|Mengembalikan distribusi beta kumulatif.
+BETAINV|Mengembalikan invers distribusi beta kumulatif.
+BIN2DEC|Mengonversi bilangan biner menjadi desimal.
+BIN2HEX|Mengonversi bilangan biner menjadi heksadesimal.
+BIN2OCT|Mengonversi bilangan biner menjadi oktal.
+BINOM.DIST|Mengembalikan probabilitas distribusi binomial.
+BINOM.INV|Mengembalikan nilai terkecil yang distribusi binomial kumulatifnya mencapai suatu kriteria.
+BINOMDIST|Mengembalikan probabilitas distribusi binomial.
+BITAND|Mengembalikan operasi bit AND dari dua angka.
+BITLSHIFT|Menggeser angka ke kiri sebanyak sejumlah bit.
+BITOR|Mengembalikan operasi bit OR dari dua angka.
+BITRSHIFT|Menggeser angka ke kanan sebanyak sejumlah bit.
+BITXOR|Mengembalikan operasi bit OR eksklusif dari dua angka.
+BYCOL|Menerapkan LAMBDA pada setiap kolom dan mengembalikan array hasilnya.
+BYROW|Menerapkan LAMBDA pada setiap baris dan mengembalikan array hasilnya.
+CEILING|Membulatkan angka ke atas ke kelipatan signifikansi terdekat.
+CEILING.MATH|Membulatkan angka ke atas ke bilangan bulat atau kelipatan terdekat.
+CEILING.PRECISE|Membulatkan angka ke atas ke kelipatan terdekat, tanpa memperhatikan tandanya.
+CEILING.XCL|Membulatkan angka menjauhi nol ke kelipatan terdekat, seperti di Excel.
+CELL|Mengembalikan informasi tentang pemformatan, lokasi, atau isi sel.
+CHAR|Mengembalikan karakter untuk nomor kode.
+CHIDIST|Mengembalikan probabilitas khi kuadrat ekor kanan.
+CHIINV|Mengembalikan invers probabilitas khi kuadrat ekor kanan.
+CHISQ.DIST|Mengembalikan distribusi khi kuadrat.
+CHISQ.DIST.RT|Mengembalikan probabilitas khi kuadrat ekor kanan.
+CHISQ.INV|Mengembalikan invers probabilitas khi kuadrat ekor kiri.
+CHISQ.INV.RT|Mengembalikan invers probabilitas khi kuadrat ekor kanan.
+CHISQ.TEST|Mengembalikan uji khi kuadrat untuk independensi.
+CHISQDIST|Mengembalikan distribusi khi kuadrat.
+CHISQINV|Mengembalikan invers distribusi khi kuadrat.
+CHITEST|Mengembalikan uji khi kuadrat untuk independensi.
+CHOOSE|Mengembalikan nilai dari daftar berdasarkan indeksnya.
+CHOOSECOLS|Mengembalikan kolom yang dipilih dari array.
+CHOOSEROWS|Mengembalikan baris yang dipilih dari array.
+CLEAN|Menghapus karakter yang tidak dapat dicetak dari teks.
+CODE|Mengembalikan nomor kode karakter pertama teks.
+COLOR|Mengembalikan nilai warna numerik dari merah, hijau, biru, dan alfa.
+COLUMN|Mengembalikan nomor kolom referensi.
+COLUMNS|Mengembalikan jumlah kolom dalam referensi atau array.
+COMBIN|Mengembalikan jumlah kombinasi tanpa pengulangan.
+COMBINA|Mengembalikan jumlah kombinasi dengan pengulangan.
+COMPLEX|Menyusun bilangan kompleks dari bagian riil dan imajiner.
+CONCAT|Menggabungkan beberapa teks menjadi satu.
+CONCATENATE|Menggabungkan beberapa teks menjadi satu.
+CONFIDENCE|Mengembalikan interval kepercayaan rerata populasi (distribusi normal).
+CONFIDENCE.NORM|Mengembalikan interval kepercayaan rerata populasi (distribusi normal).
+CONFIDENCE.T|Mengembalikan interval kepercayaan rerata populasi (t Student).
+CONVERT|Mengonversi nilai dari satu satuan ukuran ke satuan lain.
+CONVERT_OOO|Mengonversi nilai antarmata uang Eropa menggunakan tabel.
+CORREL|Mengembalikan koefisien korelasi dua kumpulan data.
+COS|Mengembalikan kosinus sudut dalam radian.
+COSH|Mengembalikan kosinus hiperbolik dari suatu angka.
+COT|Mengembalikan kotangen sudut dalam radian.
+COTH|Mengembalikan kotangen hiperbolik dari suatu angka.
+COUNT|Menghitung sel yang berisi angka.
+COUNTA|Menghitung sel yang tidak kosong.
+COUNTBLANK|Menghitung sel kosong dalam rentang.
+COUNTIF|Menghitung sel yang memenuhi suatu kondisi.
+COUNTIFS|Menghitung sel yang memenuhi beberapa kondisi.
+COUPDAYBS|Mengembalikan jumlah hari dari awal periode kupon sampai penyelesaian.
+COUPDAYS|Mengembalikan jumlah hari dalam periode kupon yang memuat tanggal penyelesaian.
+COUPDAYSNC|Mengembalikan jumlah hari dari penyelesaian sampai tanggal kupon berikutnya.
+COUPNCD|Mengembalikan tanggal kupon berikutnya setelah penyelesaian.
+COUPNUM|Mengembalikan jumlah kupon antara penyelesaian dan jatuh tempo.
+COUPPCD|Mengembalikan tanggal kupon sebelumnya sebelum penyelesaian.
+COVAR|Mengembalikan kovarians populasi.
+COVARIANCE.P|Mengembalikan kovarians populasi.
+COVARIANCE.S|Mengembalikan kovarians sampel.
+CRITBINOM|Mengembalikan nilai terkecil yang distribusi binomial kumulatifnya mencapai suatu kriteria.
+CSC|Mengembalikan kosekan sudut dalam radian.
+CSCH|Mengembalikan kosekan hiperbolik dari suatu angka.
+CUMIPMT|Mengembalikan bunga kumulatif yang dibayar antara dua periode.
+CUMPRINC|Mengembalikan pokok kumulatif yang dibayar antara dua periode.
+CURRENT|Mengembalikan nilai saat ini dari rumus yang sedang dievaluasi.
+DATE|Mengembalikan tanggal dari tahun, bulan, dan hari.
+DATEDIF|Mengembalikan selisih dua tanggal dalam hari, bulan, atau tahun.
+DATEVALUE|Mengonversi tanggal yang ditulis sebagai teks menjadi nomor seri.
+DAVERAGE|Mengembalikan rata-rata entri database yang memenuhi kriteria.
+DAY|Mengembalikan hari dalam bulan dari suatu tanggal.
+DAYS|Mengembalikan jumlah hari antara dua tanggal.
+DAYS360|Mengembalikan jumlah hari antara dua tanggal dengan tahun 360 hari.
+DAYSINMONTH|Mengembalikan jumlah hari dalam bulan suatu tanggal.
+DAYSINYEAR|Mengembalikan jumlah hari dalam tahun suatu tanggal.
+DB|Mengembalikan penyusutan dengan metode saldo menurun tetap.
+DCOUNT|Menghitung sel database berisi angka yang memenuhi kriteria.
+DCOUNTA|Menghitung sel database tidak kosong yang memenuhi kriteria.
+DDB|Mengembalikan penyusutan dengan metode saldo menurun ganda.
+DDE|Mengembalikan hasil tautan pertukaran data dinamis.
+DEC2BIN|Mengonversi bilangan desimal menjadi biner.
+DEC2HEX|Mengonversi bilangan desimal menjadi heksadesimal.
+DEC2OCT|Mengonversi bilangan desimal menjadi oktal.
+DECIMAL|Mengonversi teks dalam basis tertentu menjadi bilangan desimal.
+DEGREES|Mengonversi radian menjadi derajat.
+DELTA|Menguji apakah dua angka sama.
+DEVSQ|Mengembalikan jumlah kuadrat simpangan dari rerata.
+DGET|Mengembalikan satu-satunya entri database yang memenuhi kriteria.
+DISC|Mengembalikan tingkat diskonto sekuritas.
+DMAX|Mengembalikan entri database terbesar yang memenuhi kriteria.
+DMIN|Mengembalikan entri database terkecil yang memenuhi kriteria.
+DOLLAR|Mengonversi angka menjadi teks dalam format mata uang.
+DOLLARDE|Mengonversi harga pecahan menjadi harga desimal.
+DOLLARFR|Mengonversi harga desimal menjadi harga pecahan.
+DPRODUCT|Mengalikan entri database yang memenuhi kriteria.
+DROP|Menghapus baris atau kolom dari awal atau akhir array.
+DSTDEV|Memperkirakan simpangan baku entri database yang memenuhi kriteria.
+DSTDEVP|Mengembalikan simpangan baku populasi entri database yang memenuhi kriteria.
+DSUM|Menjumlahkan entri database yang memenuhi kriteria.
+DURATION|Mengembalikan durasi Macaulay sekuritas.
+DVAR|Memperkirakan varians entri database yang memenuhi kriteria.
+DVARP|Mengembalikan varians populasi entri database yang memenuhi kriteria.
+EASTERSUNDAY|Mengembalikan tanggal Minggu Paskah dalam suatu tahun.
+EDATE|Mengembalikan tanggal sejumlah bulan sebelum atau sesudah suatu tanggal.
+EFFECT|Mengembalikan suku bunga tahunan efektif.
+ENCODEURL|Mengodekan teks untuk digunakan dalam URL.
+EOMONTH|Mengembalikan hari terakhir bulan yang berjarak sejumlah bulan.
+ERF|Mengembalikan fungsi galat.
+ERF.PRECISE|Mengembalikan fungsi galat.
+ERFC|Mengembalikan fungsi galat komplementer.
+ERFC.PRECISE|Mengembalikan fungsi galat komplementer.
+ERROR.TYPE|Mengembalikan angka untuk jenis nilai kesalahan.
+ERRORTYPE|Mengembalikan angka untuk jenis nilai kesalahan.
+EUROCONVERT|Mengonversi antarmata uang anggota euro.
+EVEN|Membulatkan angka ke atas ke bilangan bulat genap terdekat.
+EXACT|Memeriksa apakah dua teks persis sama.
+EXP|Mengembalikan e yang dipangkatkan.
+EXPAND|Memperluas array menjadi jumlah baris dan kolom yang diberikan.
+EXPON.DIST|Mengembalikan distribusi eksponensial.
+EXPONDIST|Mengembalikan distribusi eksponensial.
+F.DIST|Mengembalikan distribusi probabilitas F.
+F.DIST.RT|Mengembalikan distribusi probabilitas F ekor kanan.
+F.INV|Mengembalikan invers distribusi probabilitas F.
+F.INV.RT|Mengembalikan invers distribusi F ekor kanan.
+F.TEST|Mengembalikan hasil uji F.
+FACT|Mengembalikan faktorial dari suatu angka.
+FACTDOUBLE|Mengembalikan faktorial ganda dari suatu angka.
+FALSE|Mengembalikan nilai logika FALSE.
+FDIST|Mengembalikan distribusi probabilitas F ekor kanan.
+FILTER|Mengembalikan baris array yang memenuhi suatu kondisi.
+FILTERXML|Mengembalikan nilai dari teks XML yang dipilih dengan ekspresi XPath.
+FIND|Mengembalikan posisi teks di dalam teks, dengan membedakan huruf besar dan kecil.
+FINDB|Mengembalikan posisi teks di dalam teks, dihitung dalam byte.
+FINV|Mengembalikan invers distribusi F ekor kanan.
+FISHER|Mengembalikan transformasi Fisher.
+FISHERINV|Mengembalikan invers transformasi Fisher.
+FIXED|Memformat angka sebagai teks dengan jumlah desimal tetap.
+FLOOR|Membulatkan angka ke bawah ke kelipatan signifikansi terdekat.
+FLOOR.MATH|Membulatkan angka ke bawah ke bilangan bulat atau kelipatan terdekat.
+FLOOR.PRECISE|Membulatkan angka ke bawah ke kelipatan terdekat, tanpa memperhatikan tandanya.
+FLOOR.XCL|Membulatkan angka mendekati nol ke kelipatan terdekat, seperti di Excel.
+FORECAST|Memprediksi nilai dengan regresi linear.
+FORECAST.ETS.ADD|Memprediksi nilai dengan pemulusan eksponensial aditif.
+FORECAST.ETS.MULT|Memprediksi nilai dengan pemulusan eksponensial multiplikatif.
+FORECAST.ETS.PI.ADD|Mengembalikan interval prediksi dari prakiraan pemulusan eksponensial aditif.
+FORECAST.ETS.PI.MULT|Mengembalikan interval prediksi dari prakiraan pemulusan eksponensial multiplikatif.
+FORECAST.ETS.SEASONALITY|Mengembalikan panjang pola musiman yang ditemukan dalam deret waktu.
+FORECAST.ETS.STAT.ADD|Mengembalikan statistik dari prakiraan pemulusan eksponensial aditif.
+FORECAST.ETS.STAT.MULT|Mengembalikan statistik dari prakiraan pemulusan eksponensial multiplikatif.
+FORECAST.LINEAR|Memprediksi nilai dengan regresi linear.
+FORMULA|Mengembalikan rumus sel sebagai teks.
+FOURIER|Mengembalikan transformasi Fourier diskret dari array.
+FREQUENCY|Mengembalikan banyaknya nilai yang termasuk dalam setiap interval.
+FTEST|Mengembalikan hasil uji F.
+FV|Mengembalikan nilai masa depan investasi.
+FVSCHEDULE|Mengembalikan nilai masa depan pokok setelah serangkaian suku bunga.
+GAMMA|Mengembalikan nilai fungsi gamma.
+GAMMA.DIST|Mengembalikan distribusi gamma.
+GAMMA.INV|Mengembalikan invers distribusi gamma kumulatif.
+GAMMADIST|Mengembalikan distribusi gamma.
+GAMMAINV|Mengembalikan invers distribusi gamma kumulatif.
+GAMMALN|Mengembalikan logaritma natural dari fungsi gamma.
+GAMMALN.PRECISE|Mengembalikan logaritma natural dari fungsi gamma.
+GAUSS|Mengembalikan nilai 0,5 kurang dari distribusi normal baku kumulatif.
+GCD|Mengembalikan faktor persekutuan terbesar.
+GEOMEAN|Mengembalikan rata-rata geometrik.
+GESTEP|Menguji apakah angka lebih besar dari atau sama dengan ambang.
+GETPIVOTDATA|Mengembalikan data yang tersimpan dalam tabel pivot.
+GOALSEEK|Mengembalikan nilai input yang membuat rumus mencapai target.
+GROWTH|Mengembalikan nilai di sepanjang tren eksponensial.
+HARMEAN|Mengembalikan rata-rata harmonik.
+HEX2BIN|Mengonversi bilangan heksadesimal menjadi biner.
+HEX2DEC|Mengonversi bilangan heksadesimal menjadi desimal.
+HEX2OCT|Mengonversi bilangan heksadesimal menjadi oktal.
+HLOOKUP|Mencari nilai di baris pertama dan mengembalikan nilai dari baris lain.
+HOUR|Mengembalikan jam dari nilai waktu.
+HSTACK|Menyusun array secara berdampingan.
+HYPERLINK|Membuat tautan yang membuka dokumen atau alamat.
+HYPGEOM.DIST|Mengembalikan distribusi hipergeometrik.
+HYPGEOMDIST|Mengembalikan distribusi hipergeometrik.
+IF|Mengembalikan satu nilai jika kondisi benar dan nilai lain jika salah.
+IFERROR|Mengembalikan nilai tersebut, atau alternatifnya jika nilainya berupa kesalahan.
+IFNA|Mengembalikan nilai pilihan jika ekspresinya #N/A.
+IFS|Mengembalikan nilai dari kondisi pertama yang benar.
+IMABS|Mengembalikan nilai mutlak bilangan kompleks.
+IMAGINARY|Mengembalikan bagian imajiner bilangan kompleks.
+IMARGUMENT|Mengembalikan argumen bilangan kompleks, dalam radian.
+IMCONJUGATE|Mengembalikan konjugat kompleks.
+IMCOS|Mengembalikan kosinus bilangan kompleks.
+IMCOSH|Mengembalikan kosinus hiperbolik bilangan kompleks.
+IMCOT|Mengembalikan kotangen bilangan kompleks.
+IMCSC|Mengembalikan kosekan bilangan kompleks.
+IMCSCH|Mengembalikan kosekan hiperbolik bilangan kompleks.
+IMDIV|Mengembalikan hasil bagi dua bilangan kompleks.
+IMEXP|Mengembalikan eksponensial bilangan kompleks.
+IMLN|Mengembalikan logaritma natural bilangan kompleks.
+IMLOG10|Mengembalikan logaritma basis 10 bilangan kompleks.
+IMLOG2|Mengembalikan logaritma basis 2 bilangan kompleks.
+IMPOWER|Memangkatkan bilangan kompleks.
+IMPRODUCT|Mengembalikan hasil kali bilangan kompleks.
+IMREAL|Mengembalikan bagian riil bilangan kompleks.
+IMSEC|Mengembalikan sekan bilangan kompleks.
+IMSECH|Mengembalikan sekan hiperbolik bilangan kompleks.
+IMSIN|Mengembalikan sinus bilangan kompleks.
+IMSINH|Mengembalikan sinus hiperbolik bilangan kompleks.
+IMSQRT|Mengembalikan akar kuadrat bilangan kompleks.
+IMSUB|Mengembalikan selisih dua bilangan kompleks.
+IMSUM|Mengembalikan jumlah bilangan kompleks.
+IMTAN|Mengembalikan tangen bilangan kompleks.
+INDEX|Mengembalikan nilai di baris dan kolom tertentu dalam rentang.
+INDIRECT|Mengembalikan referensi yang diberikan oleh teks.
+INFO|Mengembalikan informasi tentang lingkungan kerja.
+INT|Membulatkan angka ke bawah ke bilangan bulat terdekat.
+INTERCEPT|Mengembalikan intersep garis regresi linear.
+INTRATE|Mengembalikan suku bunga sekuritas yang diinvestasikan penuh.
+IPMT|Mengembalikan pembayaran bunga untuk suatu periode.
+IRR|Mengembalikan tingkat pengembalian internal arus kas.
+ISBLANK|Memeriksa apakah sel kosong.
+ISERR|Memeriksa apakah nilai merupakan kesalahan selain #N/A.
+ISERROR|Memeriksa apakah nilai merupakan kesalahan apa pun.
+ISEVEN|Memeriksa apakah angka genap.
+ISFORMULA|Memeriksa apakah sel berisi rumus.
+ISLEAPYEAR|Memeriksa apakah tahun suatu tanggal merupakan tahun kabisat.
+ISLOGICAL|Memeriksa apakah nilai merupakan nilai logika.
+ISNA|Memeriksa apakah nilai adalah #N/A.
+ISNONTEXT|Memeriksa apakah nilai bukan teks.
+ISNUMBER|Memeriksa apakah nilai merupakan angka.
+ISO.CEILING|Membulatkan angka ke atas ke kelipatan terdekat, tanpa memperhatikan tandanya.
+ISODD|Memeriksa apakah angka ganjil.
+ISOMITTED|Memeriksa apakah argumen LAMBDA tidak diisi.
+ISOWEEKNUM|Mengembalikan nomor minggu ISO dari suatu tanggal.
+ISPMT|Mengembalikan bunga yang dibayar dalam suatu periode dengan pokok garis lurus.
+ISREF|Memeriksa apakah nilai merupakan referensi.
+ISTEXT|Memeriksa apakah nilai merupakan teks.
+JIS|Mengonversi karakter lebar setengah menjadi karakter lebar penuh.
+KURT|Mengembalikan kurtosis kumpulan data.
+LAMBDA|Membuat fungsi yang dapat digunakan kembali dari parameter dan rumus.
+LARGE|Mengembalikan nilai terbesar ke-k.
+LCM|Mengembalikan kelipatan persekutuan terkecil.
+LEFT|Mengembalikan karakter-karakter pertama teks.
+LEFTB|Mengembalikan karakter-karakter pertama teks, dihitung dalam byte.
+LEN|Mengembalikan jumlah karakter dalam teks.
+LENB|Mengembalikan panjang teks dalam byte.
+LET|Menamai hasil antara untuk digunakan dalam rumus.
+LINEST|Mengembalikan statistik tren linear.
+LN|Mengembalikan logaritma natural dari suatu angka.
+LOG|Mengembalikan logaritma suatu angka dalam basis tertentu.
+LOG10|Mengembalikan logaritma basis 10 dari suatu angka.
+LOGEST|Mengembalikan statistik tren eksponensial.
+LOGINV|Mengembalikan invers distribusi lognormal.
+LOGNORM.DIST|Mengembalikan distribusi lognormal.
+LOGNORM.INV|Mengembalikan invers distribusi lognormal.
+LOGNORMDIST|Mengembalikan distribusi lognormal kumulatif.
+LOOKUP|Mencari nilai dalam vektor atau array.
+LOWER|Mengonversi teks menjadi huruf kecil.
+MAKEARRAY|Menyusun array dengan menerapkan LAMBDA pada setiap baris dan kolom.
+MAP|Menerapkan LAMBDA pada setiap nilai array.
+MATCH|Mengembalikan posisi nilai dalam rentang.
+MAX|Mengembalikan nilai terbesar di antara argumen.
+MAXA|Mengembalikan nilai terbesar, dengan teks dihitung sebagai 0 dan TRUE sebagai 1.
+MAXIFS|Mengembalikan nilai terbesar di antara sel yang memenuhi kriteria.
+MDETERM|Mengembalikan determinan matriks.
+MDURATION|Mengembalikan durasi termodifikasi sekuritas.
+MEDIAN|Mengembalikan median argumen.
+MID|Mengembalikan karakter dari tengah teks.
+MIDB|Mengembalikan karakter dari tengah teks, dihitung dalam byte.
+MIN|Mengembalikan nilai terkecil di antara argumen.
+MINA|Mengembalikan nilai terkecil, dengan teks dihitung sebagai 0 dan TRUE sebagai 1.
+MINIFS|Mengembalikan nilai terkecil di antara sel yang memenuhi kriteria.
+MINUTE|Mengembalikan menit dari nilai waktu.
+MINVERSE|Mengembalikan invers matriks.
+MIRR|Mengembalikan tingkat pengembalian internal termodifikasi.
+MMULT|Mengembalikan hasil kali dua matriks.
+MOD|Mengembalikan sisa pembagian.
+MODE|Mengembalikan nilai yang paling sering muncul.
+MODE.MULT|Mengembalikan semua nilai yang paling sering muncul sebagai array vertikal.
+MODE.SNGL|Mengembalikan nilai yang paling sering muncul.
+MONTH|Mengembalikan bulan dari suatu tanggal.
+MONTHS|Mengembalikan jumlah bulan antara dua tanggal.
+MROUND|Membulatkan angka ke kelipatan terdekat.
+MULTINOMIAL|Mengembalikan koefisien multinomial dari sekumpulan angka.
+MULTIPLE.OPERATIONS|Menghitung ulang rumus dengan nilai lain di sel inputnya.
+MULTIRANGE|Mengembalikan referensi yang terdiri dari beberapa rentang.
+MUNIT|Mengembalikan matriks identitas berukuran tertentu.
+MVALUE|Mengembalikan matriks regresi linear.
+N|Mengonversi nilai menjadi angka.
+NA|Mengembalikan nilai kesalahan #N/A.
+NEG|Mengembalikan nilai negasi dari suatu angka.
+NEGBINOM.DIST|Mengembalikan distribusi binomial negatif.
+NEGBINOMDIST|Mengembalikan distribusi binomial negatif.
+NETWORKDAYS|Mengembalikan jumlah hari kerja antara dua tanggal.
+NETWORKDAYS.INTL|Mengembalikan jumlah hari kerja antara dua tanggal dengan akhir pekan kustom.
+NOMINAL|Mengembalikan suku bunga tahunan nominal.
+NORM.DIST|Mengembalikan distribusi normal.
+NORM.INV|Mengembalikan invers distribusi normal.
+NORM.S.DIST|Mengembalikan distribusi normal baku.
+NORM.S.INV|Mengembalikan invers distribusi normal baku.
+NORMDIST|Mengembalikan distribusi normal.
+NORMINV|Mengembalikan invers distribusi normal.
+NORMSDIST|Mengembalikan distribusi normal baku kumulatif.
+NORMSINV|Mengembalikan invers distribusi normal baku.
+NOT|Membalikkan nilai logika.
+NOW|Mengembalikan tanggal dan waktu saat ini.
+NPER|Mengembalikan jumlah periode investasi.
+NPV|Mengembalikan nilai bersih sekarang dari arus kas pada suatu suku bunga.
+NUMBERVALUE|Mengonversi teks menjadi angka dengan pemisah yang dipilih.
+OCT2BIN|Mengonversi bilangan oktal menjadi biner.
+OCT2DEC|Mengonversi bilangan oktal menjadi desimal.
+OCT2HEX|Mengonversi bilangan oktal menjadi heksadesimal.
+ODD|Membulatkan angka ke atas ke bilangan bulat ganjil terdekat.
+ODDFPRICE|Mengembalikan harga sekuritas dengan periode pertama tidak biasa.
+ODDFYIELD|Mengembalikan imbal hasil sekuritas dengan periode pertama tidak biasa.
+ODDLPRICE|Mengembalikan harga sekuritas dengan periode terakhir tidak biasa.
+ODDLYIELD|Mengembalikan imbal hasil sekuritas dengan periode terakhir tidak biasa.
+OFFSET|Mengembalikan referensi yang bergeser dari referensi awal.
+OPT_BARRIER|Mengembalikan harga opsi penghalang.
+OPT_PROB_HIT|Mengembalikan probabilitas aset menyentuh penghalang.
+OPT_PROB_INMONEY|Mengembalikan probabilitas aset berakhir di antara dua penghalang.
+OPT_TOUCH|Mengembalikan harga opsi sentuh atau tanpa sentuh.
+OR|Mengembalikan TRUE jika ada argumen yang benar.
+PDURATION|Mengembalikan jumlah periode yang diperlukan investasi untuk mencapai suatu nilai.
+PEARSON|Mengembalikan koefisien korelasi Pearson.
+PERCENTILE|Mengembalikan persentil ke-k dari nilai.
+PERCENTILE.EXC|Mengembalikan persentil ke-k, k antara 0 dan 1 eksklusif.
+PERCENTILE.INC|Mengembalikan persentil ke-k, k antara 0 dan 1 inklusif.
+PERCENTRANK|Mengembalikan peringkat persentase nilai dalam kumpulan data.
+PERCENTRANK.EXC|Mengembalikan peringkat persentase nilai, 0 dan 1 eksklusif.
+PERCENTRANK.INC|Mengembalikan peringkat persentase nilai, 0 dan 1 inklusif.
+PERMUT|Mengembalikan jumlah permutasi tanpa pengulangan.
+PERMUTATIONA|Mengembalikan jumlah permutasi dengan pengulangan.
+PHI|Mengembalikan kepadatan distribusi normal baku.
+PI|Mengembalikan nilai pi.
+PMT|Mengembalikan pembayaran berkala pinjaman.
+POISSON|Mengembalikan distribusi Poisson.
+POISSON.DIST|Mengembalikan distribusi Poisson.
+POWER|Memangkatkan suatu angka.
+PPMT|Mengembalikan pembayaran pokok untuk suatu periode.
+PRICE|Mengembalikan harga per 100 nilai nominal sekuritas yang membayar bunga berkala.
+PRICEDISC|Mengembalikan harga per 100 nilai nominal sekuritas berdiskonto.
+PRICEMAT|Mengembalikan harga per 100 nilai nominal sekuritas yang membayar bunga saat jatuh tempo.
+PROB|Mengembalikan probabilitas nilai berada di antara dua batas.
+PRODUCT|Mengalikan argumen.
+PROPER|Mengapitalkan huruf pertama setiap kata.
+PV|Mengembalikan nilai sekarang investasi.
+QUARTILE|Mengembalikan kuartil kumpulan data.
+QUARTILE.EXC|Mengembalikan kuartil kumpulan data, persentil 0 dan 1 eksklusif.
+QUARTILE.INC|Mengembalikan kuartil kumpulan data, persentil 0 dan 1 inklusif.
+QUOTIENT|Mengembalikan bagian bilangan bulat dari pembagian.
+RADIANS|Mengonversi derajat menjadi radian.
+RAND|Mengembalikan angka acak antara 0 dan 1.
+RAND.NV|Mengembalikan angka acak yang tidak berubah saat dihitung ulang.
+RANDARRAY|Mengembalikan array angka acak.
+RANDBETWEEN|Mengembalikan bilangan bulat acak antara dua angka.
+RANDBETWEEN.NV|Mengembalikan bilangan bulat acak antara dua angka yang tidak berubah saat dihitung ulang.
+RANK|Mengembalikan peringkat angka dalam daftar.
+RANK.AVG|Mengembalikan peringkat angka, dengan rata-rata untuk nilai yang sama.
+RANK.EQ|Mengembalikan peringkat angka dalam daftar.
+RATE|Mengembalikan suku bunga per periode anuitas.
+RAWSUBTRACT|Mengurangkan angka tanpa membulatkan hasilnya.
+RECEIVED|Mengembalikan jumlah yang diterima saat jatuh tempo untuk sekuritas yang diinvestasikan penuh.
+REDUCE|Meringkas array menjadi satu nilai dengan menerapkan LAMBDA.
+REGEX|Mencocokkan, mengekstrak, atau mengganti teks dengan ekspresi reguler.
+REGEXEXTRACT|Mengekstrak teks yang cocok dengan ekspresi reguler.
+REGEXREPLACE|Mengganti teks yang cocok dengan ekspresi reguler.
+REGEXTEST|Memeriksa apakah teks cocok dengan ekspresi reguler.
+REPLACE|Mengganti sebagian teks dengan teks lain.
+REPLACEB|Mengganti sebagian teks, dihitung dalam byte.
+REPT|Mengulang teks beberapa kali.
+RIGHT|Mengembalikan karakter-karakter terakhir teks.
+RIGHTB|Mengembalikan karakter-karakter terakhir teks, dihitung dalam byte.
+ROMAN|Mengonversi angka menjadi angka Romawi.
+ROT13|Mengodekan teks dengan menggeser huruf 13 posisi.
+ROUND|Membulatkan angka ke sejumlah digit.
+ROUNDDOWN|Membulatkan angka mendekati nol.
+ROUNDSIG|Membulatkan angka ke digit signifikan.
+ROUNDUP|Membulatkan angka menjauhi nol.
+ROW|Mengembalikan nomor baris referensi.
+ROWS|Mengembalikan jumlah baris dalam referensi atau array.
+RRI|Mengembalikan suku bunga ekuivalen untuk pertumbuhan investasi.
+RSQ|Mengembalikan kuadrat koefisien korelasi Pearson.
+SCAN|Mengembalikan hasil berjalan dari penerapan LAMBDA pada array.
+SEARCH|Mengembalikan posisi teks di dalam teks, tanpa membedakan huruf besar dan kecil.
+SEARCHB|Mengembalikan posisi teks di dalam teks, dihitung dalam byte.
+SEC|Mengembalikan sekan sudut dalam radian.
+SECH|Mengembalikan sekan hiperbolik dari suatu angka.
+SECOND|Mengembalikan detik dari nilai waktu.
+SEQUENCE|Mengembalikan array angka berurutan.
+SERIESSUM|Mengembalikan jumlah deret pangkat.
+SHEET|Mengembalikan nomor lembar dari referensi atau nama.
+SHEETS|Mengembalikan jumlah lembar dalam referensi.
+SIGN|Mengembalikan tanda dari suatu angka.
+SIN|Mengembalikan sinus sudut dalam radian.
+SINH|Mengembalikan sinus hiperbolik dari suatu angka.
+SKEW|Mengembalikan kemencengan distribusi.
+SKEWP|Mengembalikan kemencengan populasi distribusi.
+SLN|Mengembalikan penyusutan garis lurus untuk satu periode.
+SLOPE|Mengembalikan kemiringan garis regresi linear.
+SMALL|Mengembalikan nilai terkecil ke-k.
+SORT|Mengurutkan isi array.
+SORTBY|Mengurutkan array menurut nilai array lain.
+SQRT|Mengembalikan akar kuadrat dari suatu angka.
+SQRTPI|Mengembalikan akar kuadrat dari suatu angka dikali pi.
+STANDARDIZE|Mengembalikan nilai yang dinormalkan.
+STDEV|Memperkirakan simpangan baku sampel.
+STDEV.P|Mengembalikan simpangan baku populasi.
+STDEV.S|Memperkirakan simpangan baku sampel.
+STDEVA|Memperkirakan simpangan baku, dengan teks dihitung sebagai 0 dan TRUE sebagai 1.
+STDEVP|Mengembalikan simpangan baku populasi.
+STDEVPA|Mengembalikan simpangan baku populasi, dengan teks dihitung sebagai 0 dan TRUE sebagai 1.
+STEYX|Mengembalikan galat baku nilai y yang diprediksi dalam regresi.
+STYLE|Menerapkan gaya sel pada sel rumus.
+SUBSTITUTE|Mengganti kemunculan teks dengan teks baru.
+SUBTOTAL|Mengembalikan subtotal yang mengabaikan subtotal lain.
+SUM|Menjumlahkan argumen.
+SUMIF|Menjumlahkan sel yang memenuhi suatu kondisi.
+SUMIFS|Menjumlahkan sel yang memenuhi beberapa kondisi.
+SUMPRODUCT|Mengembalikan jumlah hasil kali entri yang bersesuaian.
+SUMSQ|Mengembalikan jumlah kuadrat argumen.
+SUMX2MY2|Mengembalikan jumlah selisih kuadrat dari dua array.
+SUMX2PY2|Mengembalikan jumlah dari penjumlahan kuadrat dua array.
+SUMXMY2|Mengembalikan jumlah kuadrat selisih dari dua array.
+SWITCH|Membandingkan nilai dengan daftar dan mengembalikan hasil yang cocok.
+SYD|Mengembalikan penyusutan jumlah angka tahun.
+T|Mengembalikan teks dari suatu nilai, atau teks kosong.
+T.DIST|Mengembalikan distribusi t Student.
+T.DIST.2T|Mengembalikan distribusi t Student dua ekor.
+T.DIST.RT|Mengembalikan distribusi t Student ekor kanan.
+T.INV|Mengembalikan invers distribusi t Student ekor kiri.
+T.INV.2T|Mengembalikan invers distribusi t Student dua ekor.
+T.TEST|Mengembalikan probabilitas uji t Student.
+TAKE|Mengembalikan baris atau kolom dari awal atau akhir array.
+TAN|Mengembalikan tangen sudut dalam radian.
+TANH|Mengembalikan tangen hiperbolik dari suatu angka.
+TBILLEQ|Mengembalikan imbal hasil setara obligasi dari surat utang negara jangka pendek.
+TBILLPRICE|Mengembalikan harga per 100 nilai nominal surat utang negara jangka pendek.
+TBILLYIELD|Mengembalikan imbal hasil surat utang negara jangka pendek.
+TDIST|Mengembalikan distribusi t Student.
+TEXT|Memformat angka sebagai teks dengan kode format.
+TEXTAFTER|Mengembalikan teks setelah pembatas.
+TEXTBEFORE|Mengembalikan teks sebelum pembatas.
+TEXTJOIN|Menggabungkan teks dengan pembatas.
+TEXTSPLIT|Memisahkan teks menjadi baris dan kolom menurut pembatas.
+TIME|Mengembalikan waktu dari jam, menit, dan detik.
+TIMEVALUE|Mengonversi waktu yang ditulis sebagai teks menjadi nomor seri.
+TINV|Mengembalikan invers distribusi t Student dua ekor.
+TOCOL|Mengembalikan array sebagai satu kolom.
+TODAY|Mengembalikan tanggal saat ini.
+TOROW|Mengembalikan array sebagai satu baris.
+TRANSPOSE|Menukar baris dan kolom array.
+TREND|Mengembalikan nilai di sepanjang tren linear.
+TRIM|Menghapus spasi berlebih dari teks.
+TRIMMEAN|Mengembalikan rerata setelah mengecualikan sebagian nilai ekstrem.
+TRUE|Mengembalikan nilai logika TRUE.
+TRUNC|Memotong angka menjadi bilangan bulat atau sejumlah desimal tertentu.
+TTEST|Mengembalikan probabilitas uji t Student.
+TYPE|Mengembalikan angka untuk jenis data suatu nilai.
+UNICHAR|Mengembalikan karakter Unicode untuk titik kode.
+UNICODE|Mengembalikan titik kode karakter pertama.
+UNIQUE|Mengembalikan nilai unik dari array.
+UPPER|Mengonversi teks menjadi huruf besar.
+VALUE|Mengonversi teks menjadi angka.
+VAR|Memperkirakan varians sampel.
+VAR.P|Mengembalikan varians populasi.
+VAR.S|Memperkirakan varians sampel.
+VARA|Memperkirakan varians, dengan teks dihitung sebagai 0 dan TRUE sebagai 1.
+VARP|Mengembalikan varians populasi.
+VARPA|Mengembalikan varians populasi, dengan teks dihitung sebagai 0 dan TRUE sebagai 1.
+VDB|Mengembalikan penyusutan untuk periode apa pun dengan metode saldo menurun.
+VLOOKUP|Mencari nilai di kolom pertama rentang dan mengembalikan nilai dari baris yang sama.
+VSTACK|Menyusun array secara bertumpuk ke bawah.
+WEBSERVICE|Mengembalikan data dari layanan web.
+WEEKDAY|Mengembalikan hari dalam minggu dari suatu tanggal.
+WEEKNUM|Mengembalikan nomor minggu dari suatu tanggal.
+WEEKNUM_OOO|Mengembalikan nomor minggu dari suatu tanggal, konvensi lama.
+WEEKS|Mengembalikan jumlah minggu antara dua tanggal.
+WEEKSINYEAR|Mengembalikan jumlah minggu dalam tahun suatu tanggal.
+WEIBULL|Mengembalikan distribusi Weibull.
+WEIBULL.DIST|Mengembalikan distribusi Weibull.
+WORKDAY|Mengembalikan tanggal yang berjarak sejumlah hari kerja.
+WORKDAY.INTL|Mengembalikan tanggal yang berjarak sejumlah hari kerja, dengan akhir pekan kustom.
+WRAPCOLS|Membungkus baris atau kolom menjadi beberapa kolom.
+WRAPROWS|Membungkus baris atau kolom menjadi beberapa baris.
+XIRR|Mengembalikan tingkat pengembalian internal arus kas tidak teratur.
+XLOOKUP|Mencari nilai dalam rentang dan mengembalikan item yang cocok dari rentang lain.
+XMATCH|Mengembalikan posisi nilai dalam array.
+XNPV|Mengembalikan nilai bersih sekarang dari arus kas tidak teratur.
+XOR|Mengembalikan TRUE jika argumen yang benar berjumlah ganjil.
+YEAR|Mengembalikan tahun dari suatu tanggal.
+YEARFRAC|Mengembalikan pecahan tahun antara dua tanggal.
+YEARS|Mengembalikan jumlah tahun antara dua tanggal.
+YIELD|Mengembalikan imbal hasil sekuritas yang membayar bunga berkala.
+YIELDDISC|Mengembalikan imbal hasil tahunan sekuritas berdiskonto.
+YIELDMAT|Mengembalikan imbal hasil tahunan sekuritas yang membayar bunga saat jatuh tempo.
+Z.TEST|Mengembalikan probabilitas satu ekor dari uji z.
+ZTEST|Mengembalikan probabilitas satu ekor dari uji z.

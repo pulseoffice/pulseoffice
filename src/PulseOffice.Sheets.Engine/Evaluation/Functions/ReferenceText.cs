@@ -49,9 +49,10 @@ public sealed class ReferenceText
         var colon = local.IndexOf(':');
         if (colon < 0) return local;
         var second = local[(colon + 1)..];
-        var prefix = sheetPrefix.Trim() + ".";
-        return second.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || second.StartsWith("." , StringComparison.Ordinal)
-            ? local[..(colon + 1)] + second[(second.IndexOf('.') + 1)..]
+        if (second.StartsWith('.')) return local[..(colon + 1)] + second[1..];
+        var prefix = sheetPrefix.Trim();
+        return second.Length > prefix.Length && second[prefix.Length] is '.' or '!' && second.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+            ? local[..(colon + 1)] + second[(prefix.Length + 1)..]
             : local;
     }
 

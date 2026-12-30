@@ -84,8 +84,8 @@ internal sealed class ListCommandsTool(IAgentCommands commands, IAgentCommandPol
 
     public override async Task<AgentToolResult> InvokeAsync(AgentArguments arguments, CancellationToken ct)
     {
-        var terms = (arguments.OptionalText("search") ?? string.Empty)
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        PulseOffice.Foundation.Text.ISearchQuery[] terms = [.. (arguments.OptionalText("search") ?? string.Empty)
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(new PulseOffice.Foundation.Text.SearchFolding().Query)];
         var listed = await commands.ListAsync(arguments.Flag("includeDisabled", false), ct).ConfigureAwait(true);
 
         var result = new JsonArray();
@@ -106,12 +106,8 @@ internal sealed class ListCommandsTool(IAgentCommands commands, IAgentCommandPol
         return AgentToolResult.Json(result);
     }
 
-    private static bool Matches(AgentCommandInfo command, string[] terms) =>
-        terms.All(term =>
-            command.Id.Contains(term, StringComparison.OrdinalIgnoreCase)
-            || command.Title.Contains(term, StringComparison.OrdinalIgnoreCase)
-            || command.Description?.Contains(term, StringComparison.OrdinalIgnoreCase) == true
-            || command.Category?.Contains(term, StringComparison.OrdinalIgnoreCase) == true);
+    private static bool Matches(AgentCommandInfo command, PulseOffice.Foundation.Text.ISearchQuery[] terms) =>
+        terms.All(term => term.Finds(command.Id) || term.Finds(command.Title) || term.Finds(command.Description) || term.Finds(command.Category));
 }
 
 internal sealed class RunCommandTool(IAgentCommands commands, IAgentCommandPolicy policy, Security.IAgentPreferences preferences, Security.IAgentLevelRefusal refusal) : AgentTool

@@ -40,7 +40,7 @@ public sealed class FillEditor : UserControl
         _stopColour = new ColorFieldControl(CurrentStop.ColorHex, false, texts);
         AutomationProperties.SetName(_stopColour, texts["fillEditor.stop.color"]);
         _stopColour.Changed += (_, _) => { if (_stopColour.Value != CurrentStop.ColorHex) _model.RecolorStop(_stopColour.Value); };
-        _stopPosition = new NumberBox(new NumberEntry(new NumericBounds(0, 100, 1), true, CultureInfo.CurrentCulture), CurrentStop.Position * 100, unit: "%", boxWidth: 48);
+        _stopPosition = new NumberBox(new NumberEntry(new NumericBounds(0, 100, 1), true, CultureInfo.CurrentCulture), CurrentStop.Position * 100, unit: new PulseOffice.UI.Controls.Fields.MeasureUnits(_texts).Caption("%"), boxWidth: 48);
         AutomationProperties.SetName(_stopPosition, texts["fillEditor.stop.position"]);
         _stopPosition.ValueCommitted += (_, value) => _model.MoveStop(value / 100);
 
@@ -146,7 +146,7 @@ public sealed class FillEditor : UserControl
             [.. kinds.Select(kind => _texts[$"shape.gradient.kind.{Lower(kind)}"])],
             Array.IndexOf(kinds, _model.Fill.Gradient.Kind),
             index => _model.SetGradientKind(kinds[index]))));
-        var angle = new NumberBox(new NumberEntry(new NumericBounds(0, 359, 5), true, CultureInfo.CurrentCulture), _model.Fill.Gradient.AngleDegrees, unit: "°", boxWidth: 48);
+        var angle = new NumberBox(new NumberEntry(new NumericBounds(0, 359, 5), true, CultureInfo.CurrentCulture), _model.Fill.Gradient.AngleDegrees, unit: new PulseOffice.UI.Controls.Fields.MeasureUnits(_texts).Caption("°"), boxWidth: 48);
         AutomationProperties.SetName(angle, _texts["fillEditor.gradient.angle"]);
         angle.ValueCommitted += (_, value) => _model.SetGradientAngle(value);
         panel.Children.Add(Row("fillEditor.gradient.angle", angle));
@@ -196,11 +196,11 @@ public sealed class FillEditor : UserControl
             [.. kinds.Select(kind => _texts[$"shape.hatch.kind.{Lower(kind)}"])],
             Array.IndexOf(kinds, _model.Fill.Hatch.Kind),
             index => _model.SetHatch(hatch => hatch with { Kind = kinds[index] }))));
-        var angle = new NumberBox(new NumberEntry(new NumericBounds(0, 179, 5), true, CultureInfo.CurrentCulture), _model.Fill.Hatch.AngleDegrees, unit: "°", boxWidth: 48);
+        var angle = new NumberBox(new NumberEntry(new NumericBounds(0, 179, 5), true, CultureInfo.CurrentCulture), _model.Fill.Hatch.AngleDegrees, unit: new PulseOffice.UI.Controls.Fields.MeasureUnits(_texts).Caption("°"), boxWidth: 48);
         AutomationProperties.SetName(angle, _texts["fillEditor.hatch.angle"]);
         angle.ValueCommitted += (_, value) => _model.SetHatch(hatch => hatch with { AngleDegrees = value });
         panel.Children.Add(Row("fillEditor.hatch.angle", angle));
-        var distance = new NumberBox(new NumberEntry(new NumericBounds(1, 40, 0.5), false, CultureInfo.CurrentCulture), _model.Fill.Hatch.Distance.ToPoints(), unit: "pt", boxWidth: 48);
+        var distance = new NumberBox(new NumberEntry(new NumericBounds(1, 40, 0.5), false, CultureInfo.CurrentCulture), _model.Fill.Hatch.Distance.ToPoints(), unit: new PulseOffice.UI.Controls.Fields.MeasureUnits(_texts).Caption("pt"), boxWidth: 48);
         AutomationProperties.SetName(distance, _texts["fillEditor.hatch.distance"]);
         distance.ValueCommitted += (_, value) => _model.SetHatchDistance(value);
         panel.Children.Add(Row("fillEditor.hatch.distance", distance));

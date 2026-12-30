@@ -20,6 +20,7 @@ public sealed class NumericText(ISpreadsheetLocale locale, IDateEpoch epochs)
     private static readonly string[] TimeFormats = [@"h\:mm", @"h\:mm\:ss", @"hh\:mm", @"hh\:mm\:ss", @"h\:mm\:ss\.FFF"];
 
     private readonly PercentNotation _percents = new();
+    private readonly DigitGrouping _grouping = new();
 
     private readonly ISpreadsheetLocale _locale = locale ?? throw new ArgumentNullException(nameof(locale));
 
@@ -51,7 +52,7 @@ public sealed class NumericText(ISpreadsheetLocale locale, IDateEpoch epochs)
         var trimmed = text.Trim();
         var percent = _percents.Read(trimmed, Culture);
         if (percent is not null) trimmed = percent.Number;
-        if (WithoutThousands(trimmed, culture.NumberFormat) is not { } ungrouped
+        if (WithoutThousands(trimmed, culture) is not { } ungrouped
             || !double.TryParse(ungrouped, Styles, culture, out number) || !double.IsFinite(number))
         {
             number = 0;
@@ -108,8 +109,9 @@ public sealed class NumericText(ISpreadsheetLocale locale, IDateEpoch epochs)
             && double.TryParse(text, Styles, CultureInfo.InvariantCulture, out number);
     }
 
-    private static string? WithoutThousands(string text, NumberFormatInfo format)
+    private string? WithoutThousands(string text, CultureInfo culture)
     {
+        var format = culture.NumberFormat;
         var separator = format.NumberGroupSeparator;
         if (separator.Length != 1) return null;
         char[] separators = char.IsWhiteSpace(separator[0]) ? [' ', '\u00A0', '\u202F'] : [separator[0]];
@@ -122,8 +124,7 @@ public sealed class NumericText(ISpreadsheetLocale locale, IDateEpoch epochs)
         if (digits.IndexOfAny(separators) < 0) return null;
 
         var groups = digits.Split(separators);
-        if (groups[0].Length is < 1 or > 3 || !groups[0].All(char.IsAsciiDigit)) return null;
-        if (groups.Skip(1).Any(group => group.Length != 3 || !group.All(char.IsAsciiDigit))) return null;
+        if (!_grouping.Accepts(groups, culture)) return null;
         return integral[..signLength] + string.Concat(groups) + (decimalAt < 0 ? string.Empty : text[decimalAt..]);
     }
 

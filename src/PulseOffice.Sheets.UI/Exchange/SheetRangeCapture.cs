@@ -86,6 +86,7 @@ public sealed class SheetRangeCapture(ICellPresenter presenter, ISpreadsheetForm
     {
         var portion = new Workbook();
         var target = portion.AddSheet(sheet.Name);
+        target.RightToLeft = sheet.RightToLeft;
         foreach (var address in range.Cells())
         {
             var cell = disclosure.Disclosed(sheet, address);

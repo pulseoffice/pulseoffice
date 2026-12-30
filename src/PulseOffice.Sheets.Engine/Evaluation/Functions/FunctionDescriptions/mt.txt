@@ -1,0 +1,538 @@
+ABS|Tagħti il-valur assolut ta’ numru.
+ACCRINT|Tagħti l-imgħax akkumulat ta’ titolu li jħallas imgħax perjodiku.
+ACCRINTM|Tagħti l-imgħax akkumulat ta’ titolu li jħallas l-imgħax mal-maturità.
+ACOS|Tagħti l-arkukosenu ta’ numru, f’radjani.
+ACOSH|Tagħti il-kosenu iperboliku invers ta’ numru.
+ACOT|Tagħti l-arkukotanġent ta’ numru, f’radjani.
+ACOTH|Tagħti il-kotanġent iperboliku invers ta’ numru.
+ADDRESS|Tagħti referenza ta’ ċellola bħala test min-numri tar-ringiela u l-kolonna.
+AGGREGATE|Tapplika funzjoni ta’ aggregazzjoni fuq firxa, bl-għażla li tinjora r-ringieli moħbija u l-iżbalji.
+AMORDEGRC|Tagħti id-deprezzament ta’ assi għal kull perjodu, b’koeffiċjent tad-deprezzament.
+AMORLINC|Tagħti id-deprezzament lineari ta’ assi għal kull perjodu.
+AND|Tagħti TRUE jekk l-argumenti kollha huma veri.
+ARABIC|Tikkonverti numru Ruman f’numru.
+AREAS|Tagħti l-għadd ta’ żoni f’referenza.
+ARRAYTOTEXT|Tagħti il-valuri ta’ matriċi bħala test.
+ASC|Tikkonverti karattri ta’ wisa’ sħiħ f’karattri ta’ nofs wisa’.
+ASIN|Tagħti l-arkusenu ta’ numru, f’radjani.
+ASINH|Tagħti is-senu iperboliku invers ta’ numru.
+ATAN|Tagħti l-arkutanġent ta’ numru, f’radjani.
+ATAN2|Tagħti l-arkutanġent tal-koordinati x u y, f’radjani.
+ATANH|Tagħti it-tanġent iperboliku invers ta’ numru.
+AVEDEV|Tagħti il-medja tad-devjazzjonijiet assoluti mill-medja.
+AVERAGE|Tagħti il-medja aritmetika tal-argumenti.
+AVERAGEA|Tagħti il-medja tal-valuri, fejn it-test jgħodd 0 u TRUE jgħodd 1.
+AVERAGEIF|Tagħti il-medja taċ-ċelloli li jissodisfaw kondizzjoni.
+AVERAGEIFS|Tagħti il-medja taċ-ċelloli li jissodisfaw diversi kriterji.
+B|Tagħti il-probabbiltà ta’ esperiment binomjali.
+BAHTTEXT|Tikkonverti numru f’test Tajlandiż bil-munita baht.
+BASE|Tikkonverti numru f’test f’bażi oħra.
+BESSELI|Tagħti il-funzjoni ta’ Bessel modifikata In(x).
+BESSELJ|Tagħti il-funzjoni ta’ Bessel Jn(x).
+BESSELK|Tagħti il-funzjoni ta’ Bessel modifikata Kn(x).
+BESSELY|Tagħti il-funzjoni ta’ Bessel Yn(x).
+BETA.DIST|Tagħti id-distribuzzjoni beta.
+BETA.INV|Tagħti l-invers tad-distribuzzjoni beta kumulattiva.
+BETADIST|Tagħti id-distribuzzjoni beta kumulattiva.
+BETAINV|Tagħti l-invers tad-distribuzzjoni beta kumulattiva.
+BIN2DEC|Tikkonverti numru binarju f’deċimali.
+BIN2HEX|Tikkonverti numru binarju f’eżadeċimali.
+BIN2OCT|Tikkonverti numru binarju f’ottali.
+BINOM.DIST|Tagħti il-probabbiltà tad-distribuzzjoni binomjali.
+BINOM.INV|Tagħti l-iżgħar valur li d-distribuzzjoni binomjali kumulattiva tiegħu tilħaq kriterju.
+BINOMDIST|Tagħti il-probabbiltà tad-distribuzzjoni binomjali.
+BITAND|Tagħti l-AND bit b’bit ta’ żewġ numri.
+BITLSHIFT|Tmexxi numru lejn ix-xellug b’għadd ta’ bits.
+BITOR|Tagħti l-OR bit b’bit ta’ żewġ numri.
+BITRSHIFT|Tmexxi numru lejn il-lemin b’għadd ta’ bits.
+BITXOR|Tagħti l-OR esklussiv bit b’bit ta’ żewġ numri.
+BYCOL|Tapplika LAMBDA fuq kull kolonna u tagħti matriċi tar-riżultati.
+BYROW|Tapplika LAMBDA fuq kull ringiela u tagħti matriċi tar-riżultati.
+CEILING|Tqarreb numru ’l fuq għall-eqreb multiplu tas-sinifikat.
+CEILING.MATH|Tqarreb numru ’l fuq għall-eqreb numru sħiħ jew multiplu.
+CEILING.PRECISE|Tqarreb numru ’l fuq għall-eqreb multiplu, ikun xi jkun is-sinjal.
+CEILING.XCL|Tqarreb numru ’l bogħod miż-żero għall-eqreb multiplu, bħal f’Excel.
+CELL|Tagħti informazzjoni dwar l-ifformattjar, il-pożizzjoni jew il-kontenut ta’ ċellola.
+CHAR|Tagħti il-karattru ta’ numru tal-kodiċi.
+CHIDIST|Tagħti il-probabbiltà chi-kwadru tad-denb tal-lemin.
+CHIINV|Tagħti l-invers tal-probabbiltà chi-kwadru tad-denb tal-lemin.
+CHISQ.DIST|Tagħti id-distribuzzjoni chi-kwadru.
+CHISQ.DIST.RT|Tagħti il-probabbiltà chi-kwadru tad-denb tal-lemin.
+CHISQ.INV|Tagħti l-invers tal-probabbiltà chi-kwadru tad-denb tax-xellug.
+CHISQ.INV.RT|Tagħti l-invers tal-probabbiltà chi-kwadru tad-denb tal-lemin.
+CHISQ.TEST|Tagħti it-test chi-kwadru tal-indipendenza.
+CHISQDIST|Tagħti id-distribuzzjoni chi-kwadru.
+CHISQINV|Tagħti l-invers tad-distribuzzjoni chi-kwadru.
+CHITEST|Tagħti it-test chi-kwadru tal-indipendenza.
+CHOOSE|Tagħti valur minn lista skont l-indiċi tiegħu.
+CHOOSECOLS|Tagħti il-kolonni magħżula ta’ matriċi.
+CHOOSEROWS|Tagħti ir-ringieli magħżula ta’ matriċi.
+CLEAN|Tneħħi mit-test il-karattri li ma jiġux ipprintjati.
+CODE|Tagħti in-numru tal-kodiċi tal-ewwel karattru tat-test.
+COLOR|Tagħti valur numeriku tal-kulur mill-aħmar, l-aħdar, il-blu u l-alfa.
+COLUMN|Tagħti in-numru tal-kolonna ta’ referenza.
+COLUMNS|Tagħti l-għadd ta’ kolonni f’referenza jew matriċi.
+COMBIN|Tagħti l-għadd ta’ kombinazzjonijiet mingħajr ripetizzjoni.
+COMBINA|Tagħti l-għadd ta’ kombinazzjonijiet b’ripetizzjoni.
+COMPLEX|Tibni numru kompless mill-parti reali u l-parti immaġinarja.
+CONCAT|Tgħaqqad diversi testi f’wieħed.
+CONCATENATE|Tgħaqqad diversi testi f’wieħed.
+CONFIDENCE|Tagħti l-intervall ta’ kunfidenza tal-medja ta’ popolazzjoni (distribuzzjoni normali).
+CONFIDENCE.NORM|Tagħti l-intervall ta’ kunfidenza tal-medja ta’ popolazzjoni (distribuzzjoni normali).
+CONFIDENCE.T|Tagħti l-intervall ta’ kunfidenza tal-medja ta’ popolazzjoni (t ta’ Student).
+CONVERT|Tikkonverti valur minn unità tal-kejl għal oħra.
+CONVERT_OOO|Tikkonverti valur bejn muniti Ewropej permezz ta’ tabella.
+CORREL|Tagħti il-koeffiċjent ta’ korrelazzjoni ta’ żewġ settijiet ta’ dejta.
+COS|Tagħti il-kosenu ta’ angolu f’radjani.
+COSH|Tagħti il-kosenu iperboliku ta’ numru.
+COT|Tagħti il-kotanġent ta’ angolu f’radjani.
+COTH|Tagħti il-kotanġent iperboliku ta’ numru.
+COUNT|Tgħodd iċ-ċelloli li fihom numri.
+COUNTA|Tgħodd iċ-ċelloli li mhumiex vojta.
+COUNTBLANK|Tgħodd iċ-ċelloli vojta f’firxa.
+COUNTIF|Tgħodd iċ-ċelloli li jissodisfaw kondizzjoni.
+COUNTIFS|Tgħodd iċ-ċelloli li jissodisfaw diversi kondizzjonijiet.
+COUPDAYBS|Tagħti il-jiem mill-bidu tal-perjodu tal-kupun sas-saldu.
+COUPDAYS|Tagħti il-jiem fil-perjodu tal-kupun li fih jaqa’ s-saldu.
+COUPDAYSNC|Tagħti il-jiem mis-saldu sad-data tal-kupun li jmiss.
+COUPNCD|Tagħti id-data tal-kupun li jmiss wara s-saldu.
+COUPNUM|Tagħti l-għadd ta’ kupuni bejn is-saldu u l-maturità.
+COUPPCD|Tagħti id-data tal-kupun ta’ qabel is-saldu.
+COVAR|Tagħti il-kovarjanza tal-popolazzjoni.
+COVARIANCE.P|Tagħti il-kovarjanza tal-popolazzjoni.
+COVARIANCE.S|Tagħti il-kovarjanza tal-kampjun.
+CRITBINOM|Tagħti l-iżgħar valur li d-distribuzzjoni binomjali kumulattiva tiegħu tilħaq kriterju.
+CSC|Tagħti il-kosekant ta’ angolu f’radjani.
+CSCH|Tagħti il-kosekant iperboliku ta’ numru.
+CUMIPMT|Tagħti l-imgħax kumulattiv imħallas bejn żewġ perjodi.
+CUMPRINC|Tagħti il-kapital kumulattiv imħallas bejn żewġ perjodi.
+CURRENT|Tagħti il-valur attwali tal-formula li qed tiġi kkalkulata.
+DATE|Tagħti id-data ta’ sena, xahar u jum.
+DATEDIF|Tagħti id-differenza bejn żewġ dati f’jiem, xhur jew snin.
+DATEVALUE|Tikkonverti data miktuba bħala test f’numru serjali.
+DAVERAGE|Tagħti il-medja tal-entrati tal-bażi tad-dejta li jissodisfaw il-kriterji.
+DAY|Tagħti il-jum tax-xahar ta’ data.
+DAYS|Tagħti l-għadd ta’ jiem bejn żewġ dati.
+DAYS360|Tagħti il-jiem bejn żewġ dati b’sena ta’ 360 jum.
+DAYSINMONTH|Tagħti l-għadd ta’ jiem fix-xahar ta’ data.
+DAYSINYEAR|Tagħti l-għadd ta’ jiem fis-sena ta’ data.
+DB|Tagħti id-deprezzament bil-metodu tal-bilanċ li jonqos b’rata fissa.
+DCOUNT|Tgħodd iċ-ċelloli tal-bażi tad-dejta b’numri li jissodisfaw il-kriterji.
+DCOUNTA|Tgħodd iċ-ċelloli mhux vojta tal-bażi tad-dejta li jissodisfaw il-kriterji.
+DDB|Tagħti id-deprezzament bil-metodu tal-bilanċ li jonqos b’rata doppja.
+DDE|Tagħti ir-riżultat ta’ link ta’ skambju dinamiku tad-dejta.
+DEC2BIN|Tikkonverti numru deċimali f’binarju.
+DEC2HEX|Tikkonverti numru deċimali f’eżadeċimali.
+DEC2OCT|Tikkonverti numru deċimali f’ottali.
+DECIMAL|Tikkonverti test f’bażi mogħtija f’numru deċimali.
+DEGREES|Tikkonverti radjani fi gradi.
+DELTA|Tivverifika jekk żewġ numri huma ndaqs.
+DEVSQ|Tagħti is-somma tal-kwadrati tad-devjazzjonijiet mill-medja.
+DGET|Tagħti l-unika entrata tal-bażi tad-dejta li tissodisfa l-kriterji.
+DISC|Tagħti ir-rata tal-iskont ta’ titolu.
+DMAX|Tagħti l-akbar entrata tal-bażi tad-dejta li tissodisfa l-kriterji.
+DMIN|Tagħti l-iżgħar entrata tal-bażi tad-dejta li tissodisfa l-kriterji.
+DOLLAR|Tikkonverti numru f’test fil-format tal-munita.
+DOLLARDE|Tikkonverti prezz bi frazzjoni f’prezz deċimali.
+DOLLARFR|Tikkonverti prezz deċimali f’prezz bi frazzjoni.
+DPRODUCT|Timmultiplika l-entrati tal-bażi tad-dejta li jissodisfaw il-kriterji.
+DROP|Tneħħi ringieli jew kolonni mill-bidu jew mit-tmiem ta’ matriċi.
+DSTDEV|Tistma d-devjazzjoni standard tal-entrati tal-bażi tad-dejta li jissodisfaw il-kriterji.
+DSTDEVP|Tagħti id-devjazzjoni standard tal-popolazzjoni tal-entrati tal-bażi tad-dejta li jissodisfaw il-kriterji.
+DSUM|Tgħodd flimkien l-entrati tal-bażi tad-dejta li jissodisfaw il-kriterji.
+DURATION|Tagħti id-durata ta’ Macaulay ta’ titolu.
+DVAR|Tistma l-varjanza tal-entrati tal-bażi tad-dejta li jissodisfaw il-kriterji.
+DVARP|Tagħti il-varjanza tal-popolazzjoni tal-entrati tal-bażi tad-dejta li jissodisfaw il-kriterji.
+EASTERSUNDAY|Tagħti id-data ta’ Ħadd il-Għid f’sena.
+EDATE|Tagħti id-data ta’ għadd ta’ xhur qabel jew wara data.
+EFFECT|Tagħti ir-rata annwali effettiva tal-imgħax.
+ENCODEURL|Tikkodifika test għall-użu f’URL.
+EOMONTH|Tagħti l-aħħar jum tax-xahar li jiġi wara għadd ta’ xhur.
+ERF|Tagħti il-funzjoni tal-iżball.
+ERF.PRECISE|Tagħti il-funzjoni tal-iżball.
+ERFC|Tagħti il-funzjoni kumplimentari tal-iżball.
+ERFC.PRECISE|Tagħti il-funzjoni kumplimentari tal-iżball.
+ERROR.TYPE|Tagħti numru għat-tip ta’ valur ta’ żball.
+ERRORTYPE|Tagħti numru għat-tip ta’ valur ta’ żball.
+EUROCONVERT|Tikkonverti bejn il-muniti tal-membri tal-euro.
+EVEN|Tqarreb numru ’l fuq għall-eqreb numru sħiħ żewġ.
+EXACT|Tivverifika jekk żewġ testi huma eżattament l-istess.
+EXP|Tagħti e mgħolli għal potenza.
+EXPAND|Tespandi matriċi għar-ringieli u l-kolonni mogħtija.
+EXPON.DIST|Tagħti id-distribuzzjoni esponenzjali.
+EXPONDIST|Tagħti id-distribuzzjoni esponenzjali.
+F.DIST|Tagħti id-distribuzzjoni tal-probabbiltà F.
+F.DIST.RT|Tagħti id-distribuzzjoni tal-probabbiltà F tad-denb tal-lemin.
+F.INV|Tagħti l-invers tad-distribuzzjoni tal-probabbiltà F.
+F.INV.RT|Tagħti l-invers tad-distribuzzjoni F tad-denb tal-lemin.
+F.TEST|Tagħti ir-riżultat ta’ test F.
+FACT|Tagħti il-fattorjal ta’ numru.
+FACTDOUBLE|Tagħti il-fattorjal doppju ta’ numru.
+FALSE|Tagħti il-valur loġiku FALSE.
+FDIST|Tagħti id-distribuzzjoni tal-probabbiltà F tad-denb tal-lemin.
+FILTER|Tagħti ir-ringieli ta’ matriċi li jissodisfaw kondizzjoni.
+FILTERXML|Tagħti valuri minn test XML magħżula b’espressjoni XPath.
+FIND|Tagħti il-pożizzjoni ta’ test ġewwa test ieħor, b’distinzjoni bejn ittri kbar u żgħar.
+FINDB|Tagħti il-pożizzjoni ta’ test ġewwa test ieħor, magħduda f’bytes.
+FINV|Tagħti l-invers tad-distribuzzjoni F tad-denb tal-lemin.
+FISHER|Tagħti it-trasformazzjoni ta’ Fisher.
+FISHERINV|Tagħti l-invers tat-trasformazzjoni ta’ Fisher.
+FIXED|Tifformattja numru bħala test b’deċimali fissi.
+FLOOR|Tqarreb numru ’l isfel għall-eqreb multiplu tas-sinifikat.
+FLOOR.MATH|Tqarreb numru ’l isfel għall-eqreb numru sħiħ jew multiplu.
+FLOOR.PRECISE|Tqarreb numru ’l isfel għall-eqreb multiplu, ikun xi jkun is-sinjal.
+FLOOR.XCL|Tqarreb numru lejn iż-żero għall-eqreb multiplu, bħal f’Excel.
+FORECAST|Tbassar valur b’rigressjoni lineari.
+FORECAST.ETS.ADD|Tbassar valur bi twittija esponenzjali additiva.
+FORECAST.ETS.MULT|Tbassar valur bi twittija esponenzjali multiplikattiva.
+FORECAST.ETS.PI.ADD|Tagħti l-intervall ta’ tbassir ta’ tbassir bi twittija esponenzjali additiva.
+FORECAST.ETS.PI.MULT|Tagħti l-intervall ta’ tbassir ta’ tbassir bi twittija esponenzjali multiplikattiva.
+FORECAST.ETS.SEASONALITY|Tagħti it-tul tal-mudell staġjonali misjub f’serje taż-żmien.
+FORECAST.ETS.STAT.ADD|Tagħti statistika ta’ tbassir bi twittija esponenzjali additiva.
+FORECAST.ETS.STAT.MULT|Tagħti statistika ta’ tbassir bi twittija esponenzjali multiplikattiva.
+FORECAST.LINEAR|Tbassar valur b’rigressjoni lineari.
+FORMULA|Tagħti il-formula ta’ ċellola bħala test.
+FOURIER|Tagħti it-trasformata diskreta ta’ Fourier ta’ matriċi.
+FREQUENCY|Tagħti kemm valuri jaqgħu f’kull intervall.
+FTEST|Tagħti ir-riżultat ta’ test F.
+FV|Tagħti il-valur futur ta’ investiment.
+FVSCHEDULE|Tagħti il-valur futur ta’ kapital wara serje ta’ rati.
+GAMMA|Tagħti il-valur tal-funzjoni gamma.
+GAMMA.DIST|Tagħti id-distribuzzjoni gamma.
+GAMMA.INV|Tagħti l-invers tad-distribuzzjoni gamma kumulattiva.
+GAMMADIST|Tagħti id-distribuzzjoni gamma.
+GAMMAINV|Tagħti l-invers tad-distribuzzjoni gamma kumulattiva.
+GAMMALN|Tagħti il-logaritmu naturali tal-funzjoni gamma.
+GAMMALN.PRECISE|Tagħti il-logaritmu naturali tal-funzjoni gamma.
+GAUSS|Tagħti 0.5 inqas mid-distribuzzjoni normali standard kumulattiva.
+GCD|Tagħti l-akbar diviżur komuni.
+GEOMEAN|Tagħti il-medja ġeometrika.
+GESTEP|Tivverifika jekk numru huwa akbar minn limitu jew ugwali għalih.
+GETPIVOTDATA|Tagħti dejta maħżuna f’tabella pivot.
+GOALSEEK|Tagħti il-valur tal-input li bih formula tilħaq mira.
+GROWTH|Tagħti valuri tul tendenza esponenzjali.
+HARMEAN|Tagħti il-medja armonika.
+HEX2BIN|Tikkonverti numru eżadeċimali f’binarju.
+HEX2DEC|Tikkonverti numru eżadeċimali f’deċimali.
+HEX2OCT|Tikkonverti numru eżadeċimali f’ottali.
+HLOOKUP|Tfittex valur fl-ewwel ringiela u tagħti valur minn ringiela oħra.
+HOUR|Tagħti is-siegħa ta’ valur tal-ħin.
+HSTACK|Tqiegħed matriċijiet ħdejn xulxin.
+HYPERLINK|Toħloq link li jiftaħ dokument jew indirizz.
+HYPGEOM.DIST|Tagħti id-distribuzzjoni ipperġeometrika.
+HYPGEOMDIST|Tagħti id-distribuzzjoni ipperġeometrika.
+IF|Tagħti valur wieħed jekk kondizzjoni hija vera u ieħor jekk hija falza.
+IFERROR|Tagħti il-valur, jew alternattiva jekk il-valur huwa żball.
+IFNA|Tagħti valur magħżul jekk l-espressjoni hija #N/A.
+IFS|Tagħti il-valur tal-ewwel kondizzjoni li hija vera.
+IMABS|Tagħti il-valur assolut ta’ numru kompless.
+IMAGINARY|Tagħti il-parti immaġinarja ta’ numru kompless.
+IMARGUMENT|Tagħti l-argument ta’ numru kompless, f’radjani.
+IMCONJUGATE|Tagħti il-konjugat kompless.
+IMCOS|Tagħti il-kosenu ta’ numru kompless.
+IMCOSH|Tagħti il-kosenu iperboliku ta’ numru kompless.
+IMCOT|Tagħti il-kotanġent ta’ numru kompless.
+IMCSC|Tagħti il-kosekant ta’ numru kompless.
+IMCSCH|Tagħti il-kosekant iperboliku ta’ numru kompless.
+IMDIV|Tagħti il-kwozjent ta’ żewġ numri komplessi.
+IMEXP|Tagħti l-esponenzjal ta’ numru kompless.
+IMLN|Tagħti il-logaritmu naturali ta’ numru kompless.
+IMLOG10|Tagħti il-logaritmu f’bażi 10 ta’ numru kompless.
+IMLOG2|Tagħti il-logaritmu f’bażi 2 ta’ numru kompless.
+IMPOWER|Tgħolli numru kompless għal potenza.
+IMPRODUCT|Tagħti il-prodott ta’ numri komplessi.
+IMREAL|Tagħti il-parti reali ta’ numru kompless.
+IMSEC|Tagħti is-sekant ta’ numru kompless.
+IMSECH|Tagħti is-sekant iperboliku ta’ numru kompless.
+IMSIN|Tagħti is-senu ta’ numru kompless.
+IMSINH|Tagħti is-senu iperboliku ta’ numru kompless.
+IMSQRT|Tagħti l-għerq kwadrat ta’ numru kompless.
+IMSUB|Tagħti id-differenza ta’ żewġ numri komplessi.
+IMSUM|Tagħti is-somma ta’ numri komplessi.
+IMTAN|Tagħti it-tanġent ta’ numru kompless.
+INDEX|Tagħti il-valur f’ringiela u kolonna ta’ firxa.
+INDIRECT|Tagħti ir-referenza mogħtija minn test.
+INFO|Tagħti informazzjoni dwar l-ambjent tax-xogħol.
+INT|Tqarreb numru ’l isfel għall-eqreb numru sħiħ.
+INTERCEPT|Tagħti l-interċetta tal-linja ta’ rigressjoni lineari.
+INTRATE|Tagħti ir-rata tal-imgħax ta’ titolu investit kollu.
+IPMT|Tagħti il-ħlas tal-imgħax għal perjodu.
+IRR|Tagħti ir-rata interna ta’ qligħ tal-flussi tal-flus.
+ISBLANK|Tivverifika jekk ċellola hija vojta.
+ISERR|Tivverifika jekk valur huwa żball li mhuwiex #N/A.
+ISERROR|Tivverifika jekk valur huwa xi żball.
+ISEVEN|Tivverifika jekk numru huwa żewġ.
+ISFORMULA|Tivverifika jekk ċellola fiha formula.
+ISLEAPYEAR|Tivverifika jekk is-sena ta’ data hija bisestili.
+ISLOGICAL|Tivverifika jekk valur huwa valur loġiku.
+ISNA|Tivverifika jekk valur huwa #N/A.
+ISNONTEXT|Tivverifika jekk valur mhuwiex test.
+ISNUMBER|Tivverifika jekk valur huwa numru.
+ISO.CEILING|Tqarreb numru ’l fuq għall-eqreb multiplu, ikun xi jkun is-sinjal.
+ISODD|Tivverifika jekk numru huwa fard.
+ISOMITTED|Tivverifika jekk argument ta’ LAMBDA tħalla barra.
+ISOWEEKNUM|Tagħti in-numru ISO tal-ġimgħa ta’ data.
+ISPMT|Tagħti l-imgħax imħallas f’perjodu bi ħlas lineari tal-kapital.
+ISREF|Tivverifika jekk valur huwa referenza.
+ISTEXT|Tivverifika jekk valur huwa test.
+JIS|Tikkonverti karattri ta’ nofs wisa’ f’karattri ta’ wisa’ sħiħ.
+KURT|Tagħti il-kurtożi ta’ sett ta’ dejta.
+LAMBDA|Toħloq funzjoni li terġa’ tintuża minn parametri u formula.
+LARGE|Tagħti il-k-akbar valur.
+LCM|Tagħti l-iżgħar multiplu komuni.
+LEFT|Tagħti l-ewwel karattri ta’ test.
+LEFTB|Tagħti l-ewwel karattri ta’ test, magħduda f’bytes.
+LEN|Tagħti l-għadd ta’ karattri f’test.
+LENB|Tagħti it-tul ta’ test f’bytes.
+LET|Tagħti isem lil riżultati intermedji għall-użu f’formula.
+LINEST|Tagħti l-istatistika ta’ tendenza lineari.
+LN|Tagħti il-logaritmu naturali ta’ numru.
+LOG|Tagħti il-logaritmu ta’ numru f’bażi.
+LOG10|Tagħti il-logaritmu f’bażi 10 ta’ numru.
+LOGEST|Tagħti l-istatistika ta’ tendenza esponenzjali.
+LOGINV|Tagħti l-invers tad-distribuzzjoni lognormali.
+LOGNORM.DIST|Tagħti id-distribuzzjoni lognormali.
+LOGNORM.INV|Tagħti l-invers tad-distribuzzjoni lognormali.
+LOGNORMDIST|Tagħti id-distribuzzjoni lognormali kumulattiva.
+LOOKUP|Tfittex valur f’vettur jew matriċi.
+LOWER|Tikkonverti test f’ittri żgħar.
+MAKEARRAY|Tibni matriċi billi tapplika LAMBDA fuq kull ringiela u kolonna.
+MAP|Tapplika LAMBDA fuq kull valur ta’ matriċijiet.
+MATCH|Tagħti il-pożizzjoni ta’ valur f’firxa.
+MAX|Tagħti l-akbar valur fost l-argumenti.
+MAXA|Tagħti l-akbar valur, fejn it-test jgħodd 0 u TRUE jgħodd 1.
+MAXIFS|Tagħti l-akbar valur fost iċ-ċelloli li jissodisfaw il-kriterji.
+MDETERM|Tagħti id-determinant ta’ matriċi.
+MDURATION|Tagħti id-durata modifikata ta’ titolu.
+MEDIAN|Tagħti il-medjan tal-argumenti.
+MID|Tagħti karattri min-nofs ta’ test.
+MIDB|Tagħti karattri min-nofs ta’ test, magħduda f’bytes.
+MIN|Tagħti l-iżgħar valur fost l-argumenti.
+MINA|Tagħti l-iżgħar valur, fejn it-test jgħodd 0 u TRUE jgħodd 1.
+MINIFS|Tagħti l-iżgħar valur fost iċ-ċelloli li jissodisfaw il-kriterji.
+MINUTE|Tagħti il-minuta ta’ valur tal-ħin.
+MINVERSE|Tagħti l-invers ta’ matriċi.
+MIRR|Tagħti ir-rata interna ta’ qligħ modifikata.
+MMULT|Tagħti il-prodott ta’ żewġ matriċijiet.
+MOD|Tagħti il-bqija ta’ diviżjoni.
+MODE|Tagħti l-aktar valur frekwenti.
+MODE.MULT|Tagħti l-aktar valuri frekwenti kollha bħala matriċi vertikali.
+MODE.SNGL|Tagħti l-aktar valur frekwenti.
+MONTH|Tagħti ix-xahar ta’ data.
+MONTHS|Tagħti l-għadd ta’ xhur bejn żewġ dati.
+MROUND|Tqarreb numru għall-eqreb multiplu.
+MULTINOMIAL|Tagħti il-koeffiċjent multinomjali ta’ sett ta’ numri.
+MULTIPLE.OPERATIONS|Tikkalkula formula mill-ġdid b’valuri oħra fiċ-ċelloli tal-input tagħha.
+MULTIRANGE|Tagħti referenza magħmula minn diversi firxiet.
+MUNIT|Tagħti il-matriċi identità ta’ daqs mogħti.
+MVALUE|Tagħti il-matriċi ta’ rigressjoni lineari.
+N|Tikkonverti valur f’numru.
+NA|Tagħti il-valur ta’ żball #N/A.
+NEG|Tagħti in-numru bis-sinjal maqlub.
+NEGBINOM.DIST|Tagħti id-distribuzzjoni binomjali negattiva.
+NEGBINOMDIST|Tagħti id-distribuzzjoni binomjali negattiva.
+NETWORKDAYS|Tagħti il-jiem tax-xogħol bejn żewġ dati.
+NETWORKDAYS.INTL|Tagħti il-jiem tax-xogħol bejn żewġ dati bi tmiem il-ġimgħa personalizzat.
+NOMINAL|Tagħti ir-rata annwali nominali tal-imgħax.
+NORM.DIST|Tagħti id-distribuzzjoni normali.
+NORM.INV|Tagħti l-invers tad-distribuzzjoni normali.
+NORM.S.DIST|Tagħti id-distribuzzjoni normali standard.
+NORM.S.INV|Tagħti l-invers tad-distribuzzjoni normali standard.
+NORMDIST|Tagħti id-distribuzzjoni normali.
+NORMINV|Tagħti l-invers tad-distribuzzjoni normali.
+NORMSDIST|Tagħti id-distribuzzjoni normali standard kumulattiva.
+NORMSINV|Tagħti l-invers tad-distribuzzjoni normali standard.
+NOT|Taqleb valur loġiku.
+NOW|Tagħti id-data u l-ħin attwali.
+NPER|Tagħti l-għadd ta’ perjodi ta’ investiment.
+NPV|Tagħti il-valur preżenti nett ta’ flussi tal-flus b’rata mogħtija.
+NUMBERVALUE|Tikkonverti test f’numru b’separaturi magħżula.
+OCT2BIN|Tikkonverti numru ottali f’binarju.
+OCT2DEC|Tikkonverti numru ottali f’deċimali.
+OCT2HEX|Tikkonverti numru ottali f’eżadeċimali.
+ODD|Tqarreb numru ’l fuq għall-eqreb numru sħiħ fard.
+ODDFPRICE|Tagħti il-prezz ta’ titolu bl-ewwel perjodu irregolari.
+ODDFYIELD|Tagħti ir-rendiment ta’ titolu bl-ewwel perjodu irregolari.
+ODDLPRICE|Tagħti il-prezz ta’ titolu bl-aħħar perjodu irregolari.
+ODDLYIELD|Tagħti ir-rendiment ta’ titolu bl-aħħar perjodu irregolari.
+OFFSET|Tagħti referenza mċaqilqa minn referenza tal-bidu.
+OPT_BARRIER|Tagħti il-prezz ta’ opzjoni b’limitu.
+OPT_PROB_HIT|Tagħti il-probabbiltà li assi jilħaq limitu.
+OPT_PROB_INMONEY|Tagħti il-probabbiltà li assi jispiċċa bejn żewġ limiti.
+OPT_TOUCH|Tagħti il-prezz ta’ opzjoni touch jew no-touch.
+OR|Tagħti TRUE jekk xi argument huwa veru.
+PDURATION|Tagħti il-perjodi meħtieġa biex investiment jilħaq valur.
+PEARSON|Tagħti il-koeffiċjent ta’ korrelazzjoni ta’ Pearson.
+PERCENTILE|Tagħti il-k-perċentil tal-valuri.
+PERCENTILE.EXC|Tagħti il-k-perċentil, b’k bejn 0 u 1, mingħajrhom.
+PERCENTILE.INC|Tagħti il-k-perċentil, b’k bejn 0 u 1, inklużi.
+PERCENTRANK|Tagħti il-klassifika perċentwali ta’ valur f’sett ta’ dejta.
+PERCENTRANK.EXC|Tagħti il-klassifika perċentwali ta’ valur, mingħajr 0 u 1.
+PERCENTRANK.INC|Tagħti il-klassifika perċentwali ta’ valur, inklużi 0 u 1.
+PERMUT|Tagħti l-għadd ta’ permutazzjonijiet mingħajr ripetizzjoni.
+PERMUTATIONA|Tagħti l-għadd ta’ permutazzjonijiet b’ripetizzjoni.
+PHI|Tagħti id-densità tad-distribuzzjoni normali standard.
+PI|Tagħti il-valur ta’ pi.
+PMT|Tagħti il-ħlas perjodiku ta’ self.
+POISSON|Tagħti id-distribuzzjoni ta’ Poisson.
+POISSON.DIST|Tagħti id-distribuzzjoni ta’ Poisson.
+POWER|Tgħolli numru għal potenza.
+PPMT|Tagħti il-ħlas tal-kapital għal perjodu.
+PRICE|Tagħti il-prezz għal kull 100 ta’ valur nominali ta’ titolu li jħallas imgħax perjodiku.
+PRICEDISC|Tagħti il-prezz għal kull 100 ta’ valur nominali ta’ titolu bi skont.
+PRICEMAT|Tagħti il-prezz għal kull 100 ta’ valur nominali ta’ titolu li jħallas l-imgħax mal-maturità.
+PROB|Tagħti il-probabbiltà li valuri jaqgħu bejn żewġ limiti.
+PRODUCT|Timmultiplika l-argumenti.
+PROPER|Tikteb b’ittra kbira l-ewwel ittra ta’ kull kelma.
+PV|Tagħti il-valur preżenti ta’ investiment.
+QUARTILE|Tagħti il-kwartil ta’ sett ta’ dejta.
+QUARTILE.EXC|Tagħti il-kwartil ta’ sett ta’ dejta, mingħajr il-perċentili 0 u 1.
+QUARTILE.INC|Tagħti il-kwartil ta’ sett ta’ dejta, inklużi l-perċentili 0 u 1.
+QUOTIENT|Tagħti il-parti sħiħa ta’ diviżjoni.
+RADIANS|Tikkonverti gradi f’radjani.
+RAND|Tagħti numru każwali bejn 0 u 1.
+RAND.NV|Tagħti numru każwali li ma jinbidilx meta jerġa’ jsir il-kalkolu.
+RANDARRAY|Tagħti matriċi ta’ numri każwali.
+RANDBETWEEN|Tagħti numru sħiħ każwali bejn żewġ numri.
+RANDBETWEEN.NV|Tagħti numru sħiħ każwali bejn żewġ numri li ma jinbidilx meta jerġa’ jsir il-kalkolu.
+RANK|Tagħti il-klassifika ta’ numru f’lista.
+RANK.AVG|Tagħti il-klassifika ta’ numru, bil-medja għal valuri ndaqs.
+RANK.EQ|Tagħti il-klassifika ta’ numru f’lista.
+RATE|Tagħti ir-rata tal-imgħax għal kull perjodu ta’ annwalità.
+RAWSUBTRACT|Tnaqqas numri mingħajr ma tqarreb ir-riżultat.
+RECEIVED|Tagħti l-ammont riċevut mal-maturità għal titolu investit kollu.
+REDUCE|Tnaqqas matriċi għal valur wieħed billi tapplika LAMBDA.
+REGEX|Tqabbel, toħroġ jew tissostitwixxi test b’espressjoni regolari.
+REGEXEXTRACT|Toħroġ test li jaqbel ma’ espressjoni regolari.
+REGEXREPLACE|Tissostitwixxi test li jaqbel ma’ espressjoni regolari.
+REGEXTEST|Tivverifika jekk test jaqbel ma’ espressjoni regolari.
+REPLACE|Tissostitwixxi parti minn test b’test ieħor.
+REPLACEB|Tissostitwixxi parti minn test, magħduda f’bytes.
+REPT|Tirrepeti test għadd ta’ drabi.
+RIGHT|Tagħti l-aħħar karattri ta’ test.
+RIGHTB|Tagħti l-aħħar karattri ta’ test, magħduda f’bytes.
+ROMAN|Tikkonverti numru f’numru Ruman.
+ROT13|Tikkodifika test billi tmexxi l-ittri 13-il post.
+ROUND|Tqarreb numru għal għadd ta’ ċifri.
+ROUNDDOWN|Tqarreb numru lejn iż-żero.
+ROUNDSIG|Tqarreb numru għal ċifri sinifikanti.
+ROUNDUP|Tqarreb numru ’l bogħod miż-żero.
+ROW|Tagħti in-numru tar-ringiela ta’ referenza.
+ROWS|Tagħti l-għadd ta’ ringieli f’referenza jew matriċi.
+RRI|Tagħti ir-rata ekwivalenti tal-imgħax għat-tkabbir ta’ investiment.
+RSQ|Tagħti il-kwadrat tal-koeffiċjent ta’ korrelazzjoni ta’ Pearson.
+SCAN|Tagħti ir-riżultati progressivi tal-applikazzjoni ta’ LAMBDA fuq matriċi.
+SEARCH|Tagħti il-pożizzjoni ta’ test ġewwa test ieħor, mingħajr distinzjoni bejn ittri kbar u żgħar.
+SEARCHB|Tagħti il-pożizzjoni ta’ test ġewwa test ieħor, magħduda f’bytes.
+SEC|Tagħti is-sekant ta’ angolu f’radjani.
+SECH|Tagħti is-sekant iperboliku ta’ numru.
+SECOND|Tagħti is-sekondi ta’ valur tal-ħin.
+SEQUENCE|Tagħti matriċi ta’ numri wara xulxin.
+SERIESSUM|Tagħti is-somma ta’ serje ta’ potenzi.
+SHEET|Tagħti in-numru tal-folja ta’ referenza jew isem.
+SHEETS|Tagħti l-għadd ta’ folji f’referenza.
+SIGN|Tagħti is-sinjal ta’ numru.
+SIN|Tagħti is-senu ta’ angolu f’radjani.
+SINH|Tagħti is-senu iperboliku ta’ numru.
+SKEW|Tagħti l-asimmetrija ta’ distribuzzjoni.
+SKEWP|Tagħti l-asimmetrija tal-popolazzjoni ta’ distribuzzjoni.
+SLN|Tagħti id-deprezzament lineari għal perjodu wieħed.
+SLOPE|Tagħti l-inklinazzjoni tal-linja ta’ rigressjoni lineari.
+SMALL|Tagħti il-k-iżgħar valur.
+SORT|Tissortja l-kontenut ta’ matriċi.
+SORTBY|Tissortja matriċi skont il-valuri ta’ matriċijiet oħra.
+SQRT|Tagħti l-għerq kwadrat ta’ numru.
+SQRTPI|Tagħti l-għerq kwadrat ta’ numru mmultiplikat b’pi.
+STANDARDIZE|Tagħti valur normalizzat.
+STDEV|Tistma d-devjazzjoni standard ta’ kampjun.
+STDEV.P|Tagħti id-devjazzjoni standard ta’ popolazzjoni.
+STDEV.S|Tistma d-devjazzjoni standard ta’ kampjun.
+STDEVA|Tistma d-devjazzjoni standard, fejn it-test jgħodd 0 u TRUE jgħodd 1.
+STDEVP|Tagħti id-devjazzjoni standard ta’ popolazzjoni.
+STDEVPA|Tagħti id-devjazzjoni standard tal-popolazzjoni, fejn it-test jgħodd 0 u TRUE jgħodd 1.
+STEYX|Tagħti l-iżball standard tal-y imbassar f’rigressjoni.
+STYLE|Tapplika stil taċ-ċelloli fuq iċ-ċellola tal-formula.
+SUBSTITUTE|Tissostitwixxi l-okkorrenzi ta’ test b’test ġdid.
+SUBTOTAL|Tagħti subtotal li jinjora subtotali oħra.
+SUM|Tgħodd flimkien l-argumenti.
+SUMIF|Tgħodd flimkien iċ-ċelloli li jissodisfaw kondizzjoni.
+SUMIFS|Tgħodd flimkien iċ-ċelloli li jissodisfaw diversi kondizzjonijiet.
+SUMPRODUCT|Tagħti is-somma tal-prodotti tal-entrati korrispondenti.
+SUMSQ|Tagħti is-somma tal-kwadrati tal-argumenti.
+SUMX2MY2|Tagħti is-somma tad-differenzi tal-kwadrati ta’ żewġ matriċijiet.
+SUMX2PY2|Tagħti is-somma tas-somom tal-kwadrati ta’ żewġ matriċijiet.
+SUMXMY2|Tagħti is-somma tal-kwadrati tad-differenzi ta’ żewġ matriċijiet.
+SWITCH|Tqabbel valur ma’ lista u tagħti r-riżultat li jaqbel.
+SYD|Tagħti id-deprezzament bil-metodu tas-somma taċ-ċifri tas-snin.
+T|Tagħti it-test ta’ valur, jew test vojt.
+T.DIST|Tagħti id-distribuzzjoni t ta’ Student.
+T.DIST.2T|Tagħti id-distribuzzjoni t ta’ Student b’żewġ dnub.
+T.DIST.RT|Tagħti id-distribuzzjoni t ta’ Student tad-denb tal-lemin.
+T.INV|Tagħti l-invers tad-distribuzzjoni t ta’ Student tad-denb tax-xellug.
+T.INV.2T|Tagħti l-invers tad-distribuzzjoni t ta’ Student b’żewġ dnub.
+T.TEST|Tagħti il-probabbiltà ta’ test t ta’ Student.
+TAKE|Tagħti ringieli jew kolonni mill-bidu jew mit-tmiem ta’ matriċi.
+TAN|Tagħti it-tanġent ta’ angolu f’radjani.
+TANH|Tagħti it-tanġent iperboliku ta’ numru.
+TBILLEQ|Tagħti ir-rendiment ekwivalenti għal bond ta’ kambjala tat-Teżor.
+TBILLPRICE|Tagħti il-prezz għal kull 100 ta’ valur nominali ta’ kambjala tat-Teżor.
+TBILLYIELD|Tagħti ir-rendiment ta’ kambjala tat-Teżor.
+TDIST|Tagħti id-distribuzzjoni t ta’ Student.
+TEXT|Tifformattja numru bħala test b’kodiċi tal-format.
+TEXTAFTER|Tagħti it-test wara delimitatur.
+TEXTBEFORE|Tagħti it-test qabel delimitatur.
+TEXTJOIN|Tgħaqqad testi b’delimitatur.
+TEXTSPLIT|Taqsam test f’ringieli u kolonni skont id-delimitaturi.
+TIME|Tagħti ħin minn sigħat, minuti u sekondi.
+TIMEVALUE|Tikkonverti ħin miktub bħala test f’numru serjali.
+TINV|Tagħti l-invers tad-distribuzzjoni t ta’ Student b’żewġ dnub.
+TOCOL|Tagħti matriċi bħala kolonna waħda.
+TODAY|Tagħti id-data tal-lum.
+TOROW|Tagħti matriċi bħala ringiela waħda.
+TRANSPOSE|Taqleb ir-ringieli u l-kolonni ta’ matriċi.
+TREND|Tagħti valuri tul tendenza lineari.
+TRIM|Tneħħi l-ispazji żejda minn test.
+TRIMMEAN|Tagħti il-medja wara li jitneħħa sehem tal-valuri estremi.
+TRUE|Tagħti il-valur loġiku TRUE.
+TRUNC|Taqta’ numru għal numru sħiħ jew għal għadd ta’ deċimali.
+TTEST|Tagħti il-probabbiltà ta’ test t ta’ Student.
+TYPE|Tagħti numru għat-tip ta’ dejta ta’ valur.
+UNICHAR|Tagħti il-karattru Unicode ta’ punt tal-kodiċi.
+UNICODE|Tagħti il-punt tal-kodiċi tal-ewwel karattru.
+UNIQUE|Tagħti il-valuri uniċi ta’ matriċi.
+UPPER|Tikkonverti test f’ittri kbar.
+VALUE|Tikkonverti test f’numru.
+VAR|Tistma l-varjanza ta’ kampjun.
+VAR.P|Tagħti il-varjanza ta’ popolazzjoni.
+VAR.S|Tistma l-varjanza ta’ kampjun.
+VARA|Tistma l-varjanza, fejn it-test jgħodd 0 u TRUE jgħodd 1.
+VARP|Tagħti il-varjanza ta’ popolazzjoni.
+VARPA|Tagħti il-varjanza tal-popolazzjoni, fejn it-test jgħodd 0 u TRUE jgħodd 1.
+VDB|Tagħti id-deprezzament għal kwalunkwe perjodu b’metodu tal-bilanċ li jonqos.
+VLOOKUP|Tfittex valur fl-ewwel kolonna ta’ firxa u tagħti valur mill-istess ringiela.
+VSTACK|Tqiegħed matriċijiet taħt xulxin.
+WEBSERVICE|Tagħti dejta minn servizz tal-web.
+WEEKDAY|Tagħti il-jum tal-ġimgħa ta’ data.
+WEEKNUM|Tagħti in-numru tal-ġimgħa ta’ data.
+WEEKNUM_OOO|Tagħti in-numru tal-ġimgħa ta’ data, bil-konvenzjoni l-qadima.
+WEEKS|Tagħti l-għadd ta’ ġimgħat bejn żewġ dati.
+WEEKSINYEAR|Tagħti l-għadd ta’ ġimgħat fis-sena ta’ data.
+WEIBULL|Tagħti id-distribuzzjoni ta’ Weibull.
+WEIBULL.DIST|Tagħti id-distribuzzjoni ta’ Weibull.
+WORKDAY|Tagħti id-data li tiġi wara għadd ta’ jiem tax-xogħol.
+WORKDAY.INTL|Tagħti id-data li tiġi wara għadd ta’ jiem tax-xogħol, bi tmiem il-ġimgħa personalizzat.
+WRAPCOLS|Tqassam ringiela jew kolonna f’kolonni.
+WRAPROWS|Tqassam ringiela jew kolonna f’ringieli.
+XIRR|Tagħti ir-rata interna ta’ qligħ ta’ flussi tal-flus irregolari.
+XLOOKUP|Tfittex valur f’firxa u tagħti l-element korrispondenti ta’ firxa oħra.
+XMATCH|Tagħti il-pożizzjoni ta’ valur f’matriċi.
+XNPV|Tagħti il-valur preżenti nett ta’ flussi tal-flus irregolari.
+XOR|Tagħti TRUE jekk għadd fard ta’ argumenti huma veri.
+YEAR|Tagħti is-sena ta’ data.
+YEARFRAC|Tagħti il-frazzjoni ta’ sena bejn żewġ dati.
+YEARS|Tagħti l-għadd ta’ snin bejn żewġ dati.
+YIELD|Tagħti ir-rendiment ta’ titolu li jħallas imgħax perjodiku.
+YIELDDISC|Tagħti ir-rendiment annwali ta’ titolu bi skont.
+YIELDMAT|Tagħti ir-rendiment annwali ta’ titolu li jħallas l-imgħax mal-maturità.
+Z.TEST|Tagħti il-probabbiltà ta’ test z b’denb wieħed.
+ZTEST|Tagħti il-probabbiltà ta’ test z b’denb wieħed.

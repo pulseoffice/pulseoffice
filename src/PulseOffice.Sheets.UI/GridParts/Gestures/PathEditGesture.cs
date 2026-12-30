@@ -27,6 +27,7 @@ internal sealed class PathEditGesture(
 
         var bounds = viewport.BoundsOf(placed);
         if (bounds.Width <= 0 || bounds.Height <= 0) return;
+        point = viewport.Upright(bounds, point);
 
         var local = new ShapePoint(
             (point.X - bounds.X) / bounds.Width, (point.Y - bounds.Y) / bounds.Height);

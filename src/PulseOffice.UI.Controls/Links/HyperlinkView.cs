@@ -415,7 +415,7 @@ public sealed class HyperlinkView : UserControl, IDialogContent, IDialogFooterOw
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
-                new TextBlock { Text = _texts["link.kind." + KeyOf(kind)], FontWeight = FontWeight.SemiBold }.Sized(TextBlock.FontSizeProperty, m => m.FontSize),
+                new TextBlock { Text = _texts["link.kind." + KeyOf(kind)], FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(100)).Sized(TextBlock.FontSizeProperty, m => m.FontSize),
                 new TextBlock { Text = _texts["link.kind." + KeyOf(kind) + ".hint"], TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Left }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(100)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
                     .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
             },

@@ -1,0 +1,538 @@
+ABS|Gëtt den absolutte Wäert vun enger Zuel zeréck.
+ACCRINT|Gëtt déi ugelafen Zënse vun engem Wäertpabeier mat periodeschen Zënsen zeréck.
+ACCRINTM|Gëtt déi ugelafen Zënse vun engem Wäertpabeier zeréck, dat d’Zënsen um Enn vun der Lafzäit bezilt.
+ACOS|Gëtt den Arkuskosinus vun enger Zuel zeréck, a Bouemooss.
+ACOSH|Gëtt den Areakosinus hyperbolicus vun enger Zuel zeréck.
+ACOT|Gëtt den Arkuskotangens vun enger Zuel zeréck, a Bouemooss.
+ACOTH|Gëtt den Areakotangens hyperbolicus vun enger Zuel zeréck.
+ADDRESS|Gëtt en Zellbezuch als Text aus der Zeilen- an der Kolonnennummer zeréck.
+AGGREGATE|Wennt eng Aggregatfunktioun op e Beräich un a ka verstoppten Zeilen a Feeler ignoréieren.
+AMORDEGRC|Gëtt d’Ofschreiwung vun engem Géigestand fir all Period zeréck, mat engem Ofschreiwungskoeffizient.
+AMORLINC|Gëtt déi linear Ofschreiwung vun engem Géigestand fir all Period zeréck.
+AND|Gëtt TRUE zeréck, wann all Argumenter wouer sinn.
+ARABIC|Wandelt eng réimesch Zuel an eng Zuel ëm.
+AREAS|Gëtt d’Unzuel vun de Beräicher an engem Bezuch zeréck.
+ARRAYTOTEXT|Gëtt d’Wäerter vun enger Matrix als Text zeréck.
+ASC|Wandelt Zeechen a voller Breet an Zeechen an hallwer Breet ëm.
+ASIN|Gëtt den Arkussinus vun enger Zuel zeréck, a Bouemooss.
+ASINH|Gëtt den Areasinus hyperbolicus vun enger Zuel zeréck.
+ATAN|Gëtt den Arkustangens vun enger Zuel zeréck, a Bouemooss.
+ATAN2|Gëtt den Arkustangens vu x- an y-Koordinaten zeréck, a Bouemooss.
+ATANH|Gëtt den Areatangens hyperbolicus vun enger Zuel zeréck.
+AVEDEV|Gëtt den Duerchschnëtt vun den absolutten Ofwäichunge vum Mëttelwäert zeréck.
+AVERAGE|Gëtt den arithmeetesche Mëttel vun den Argumenter zeréck.
+AVERAGEA|Gëtt den Duerchschnëtt vu Wäerter zeréck, mat Text als 0 an TRUE als 1.
+AVERAGEIF|Gëtt de Mëttelwäert vun den Zellen zeréck, déi eng Bedéngung erfëllen.
+AVERAGEIFS|Gëtt den Duerchschnëtt vun den Zellen zeréck, déi méi Kritären erfëllen.
+B|Gëtt d’Wahrscheinlechkeet vun engem binomiale Versuch zeréck.
+BAHTTEXT|Wandelt eng Zuel an thailänneschen Text mat der Währung Baht ëm.
+BASE|Wandelt eng Zuel an Text an engem aneren Zuelesystem ëm.
+BESSELI|Gëtt déi modifizéiert Bessel-Funktioun In(x) zeréck.
+BESSELJ|Gëtt d’Bessel-Funktioun Jn(x) zeréck.
+BESSELK|Gëtt déi modifizéiert Bessel-Funktioun Kn(x) zeréck.
+BESSELY|Gëtt d’Bessel-Funktioun Yn(x) zeréck.
+BETA.DIST|Gëtt d’Betaverdeelung zeréck.
+BETA.INV|Gëtt den Invers vun der kumulativer Betaverdeelung zeréck.
+BETADIST|Gëtt déi kumulativ Betaverdeelung zeréck.
+BETAINV|Gëtt den Invers vun der kumulativer Betaverdeelung zeréck.
+BIN2DEC|Wandelt eng binär Zuel an eng dezimal ëm.
+BIN2HEX|Wandelt eng binär Zuel an eng hexadezimal ëm.
+BIN2OCT|Wandelt eng binär Zuel an eng oktal ëm.
+BINOM.DIST|Gëtt d’Wahrscheinlechkeet vun der Binomialverdeelung zeréck.
+BINOM.INV|Gëtt de klengste Wäert zeréck, bei deem déi kumulativ Binomialverdeelung e Kritär erreecht.
+BINOMDIST|Gëtt d’Wahrscheinlechkeet vun der Binomialverdeelung zeréck.
+BITAND|Gëtt dat bitweist AN vun zwou Zuelen zeréck.
+BITLSHIFT|Verréckelt eng Zuel ëm eng Unzuel Bits no lénks.
+BITOR|Gëtt dat bitweist ODER vun zwou Zuelen zeréck.
+BITRSHIFT|Verréckelt eng Zuel ëm eng Unzuel Bits no riets.
+BITXOR|Gëtt dat bitweist exklusiivt ODER vun zwou Zuelen zeréck.
+BYCOL|Wennt eng LAMBDA op all Kolonn un a gëtt eng Matrix mat de Resultater zeréck.
+BYROW|Wennt eng LAMBDA op all Zeil un a gëtt eng Matrix mat de Resultater zeréck.
+CEILING|Ronnt eng Zuel op dat nächst Villfacht op.
+CEILING.MATH|Ronnt eng Zuel op déi nächst ganz Zuel oder dat nächst Villfacht op.
+CEILING.PRECISE|Ronnt eng Zuel op dat nächst Villfacht op, egal wéi en Zeeche se huet.
+CEILING.XCL|Ronnt eng Zuel vun null ewech op dat nächst Villfacht, wéi an Excel.
+CELL|Gëtt Informatiounen iwwer Formatéierung zeréck, Plaz oder Inhalt vun enger Zell.
+CHAR|Gëtt d’Zeechen zu enger Codenummer zeréck.
+CHIDIST|Gëtt déi rietssäiteg Wahrscheinlechkeet vun der Chi-Quadrat-Verdeelung zeréck.
+CHIINV|Gëtt den Invers vun der rietssäiteger Chi-Quadrat-Wahrscheinlechkeet zeréck.
+CHISQ.DIST|Gëtt d’Chi-Quadrat-Verdeelung zeréck.
+CHISQ.DIST.RT|Gëtt déi rietssäiteg Wahrscheinlechkeet vun der Chi-Quadrat-Verdeelung zeréck.
+CHISQ.INV|Gëtt den Invers vun der lénkssäiteger Chi-Quadrat-Wahrscheinlechkeet zeréck.
+CHISQ.INV.RT|Gëtt den Invers vun der rietssäiteger Chi-Quadrat-Wahrscheinlechkeet zeréck.
+CHISQ.TEST|Gëtt de Chi-Quadrat-Test op Onofhängegkeet zeréck.
+CHISQDIST|Gëtt d’Chi-Quadrat-Verdeelung zeréck.
+CHISQINV|Gëtt den Invers vun der Chi-Quadrat-Verdeelung zeréck.
+CHITEST|Gëtt de Chi-Quadrat-Test op Onofhängegkeet zeréck.
+CHOOSE|Gëtt e Wäert aus enger Lëscht no sengem Index zeréck.
+CHOOSECOLS|Gëtt déi gewielte Kolonne vun enger Matrix zeréck.
+CHOOSEROWS|Gëtt déi gewielten Zeile vun enger Matrix zeréck.
+CLEAN|Hëlt Zeechen, déi net gedréckt kënne ginn, aus engem Text ewech.
+CODE|Gëtt d’Codenummer vum éischten Zeeche vun engem Text zeréck.
+COLOR|Gëtt en numeresche Faarfwäert aus rout zeréck, gréng, blo an Alpha.
+COLUMN|Gëtt d’Kolonnennummer vun engem Bezuch zeréck.
+COLUMNS|Gëtt d’Unzuel vun de Kolonnen an engem Bezuch oder enger Matrix zeréck.
+COMBIN|Gëtt d’Unzuel vun de Kombinatiounen ouni Widderhuelung zeréck.
+COMBINA|Gëtt d’Unzuel vun de Kombinatioune mat Widderhuelung zeréck.
+COMPLEX|Setzt eng komplex Zuel aus Real- an Imaginärdeel zesummen.
+CONCAT|Setzt méi Texter zu engem zesummen.
+CONCATENATE|Setzt méi Texter zu engem zesummen.
+CONFIDENCE|Gëtt de Konfidenzintervall vum Mëttelwäert vun enger Grondgesamtheet (Normalverdeelung) zeréck.
+CONFIDENCE.NORM|Gëtt de Konfidenzintervall vum Mëttelwäert vun enger Grondgesamtheet (Normalverdeelung) zeréck.
+CONFIDENCE.T|Gëtt de Konfidenzintervall vum Mëttelwäert vun enger Grondgesamtheet (Student-t-Verdeelung) zeréck.
+CONVERT|Wandelt e Wäert vun enger Moosseenheet an eng aner ëm.
+CONVERT_OOO|Wandelt e Wäert tëscht europäesche Währungen no enger Tabell ëm.
+CORREL|Gëtt de Korrelatiounskoeffizient vun zwou Datereien zeréck.
+COS|Gëtt de Kosinus vun engem Wénkel a Bouemooss zeréck.
+COSH|Gëtt de Kosinus hyperbolicus vun enger Zuel zeréck.
+COT|Gëtt de Kotangens vun engem Wénkel a Bouemooss zeréck.
+COTH|Gëtt de Kotangens hyperbolicus vun enger Zuel zeréck.
+COUNT|Zielt d’Zellen, déi Zuelen enthalen.
+COUNTA|Zielt d’Zellen, déi net eidel sinn.
+COUNTBLANK|Zielt déi eidel Zellen an engem Beräich.
+COUNTIF|Zielt d’Zellen, déi eng Bedéngung erfëllen.
+COUNTIFS|Zielt d’Zellen, déi méi Bedéngungen erfëllen.
+COUPDAYBS|Gëtt d’Deeg vum Ufank vun der Zënsperiod bis zur Ofrechnung zeréck.
+COUPDAYS|Gëtt d’Deeg vun der Zënsperiod zeréck, an där d’Ofrechnung läit.
+COUPDAYSNC|Gëtt d’Deeg vun der Ofrechnung bis zum nächsten Zënstermin zeréck.
+COUPNCD|Gëtt den nächsten Zënstermin no der Ofrechnung zeréck.
+COUPNUM|Gëtt d’Unzuel vun den Zënsterminer tëscht Ofrechnung a Fällegkeet zeréck.
+COUPPCD|Gëtt de virechten Zënstermin virun der Ofrechnung zeréck.
+COVAR|Gëtt d’Kovarianz vun enger Grondgesamtheet zeréck.
+COVARIANCE.P|Gëtt d’Kovarianz vun enger Grondgesamtheet zeréck.
+COVARIANCE.S|Gëtt d’Kovarianz vun enger Prouf zeréck.
+CRITBINOM|Gëtt de klengste Wäert zeréck, bei deem déi kumulativ Binomialverdeelung e Kritär erreecht.
+CSC|Gëtt de Kosekans vun engem Wénkel a Bouemooss zeréck.
+CSCH|Gëtt de Kosekans hyperbolicus vun enger Zuel zeréck.
+CUMIPMT|Gëtt déi kumuléiert Zënsen zeréck, déi tëscht zwou Periode bezuelt ginn.
+CUMPRINC|Gëtt dat kumuléiert Kapital zeréck, dat tëscht zwou Perioden zeréckbezuelt gëtt.
+CURRENT|Gëtt den aktuelle Wäert vun der Formel zeréck, déi grad berechent gëtt.
+DATE|Gëtt den Datum zu engem Joer zeréck, Mount an Dag.
+DATEDIF|Gëtt den Ënnerscheed tëscht zwee Datumen an Deeg zeréck, Méint oder Joren.
+DATEVALUE|Wandelt en Datum, deen als Text geschriwwen ass, an eng Seriennummer ëm.
+DAVERAGE|Gëtt den Duerchschnëtt vun den Datebankanträg zeréck, déi d’Kritären erfëllen.
+DAY|Gëtt den Dag vum Mount vun engem Datum zeréck.
+DAYS|Gëtt d’Unzuel vun den Deeg tëscht zwee Datumen zeréck.
+DAYS360|Gëtt d’Deeg tëscht zwee Datumen an engem Joer mat 360 Deeg zeréck.
+DAYSINMONTH|Gëtt d’Unzuel vun den Deeg am Mount vun engem Datum zeréck.
+DAYSINYEAR|Gëtt d’Unzuel vun den Deeg am Joer vun engem Datum zeréck.
+DB|Gëtt d’geometresch degressiv Ofschreiwung mat festem Saz zeréck.
+DCOUNT|Zielt d’Datebankzelle mat Zuelen, déi d’Kritären erfëllen.
+DCOUNTA|Zielt déi net eidel Datebankzellen, déi d’Kritären erfëllen.
+DDB|Gëtt d’Ofschreiwung mat der duebeler degressiver Method zeréck.
+DDE|Gëtt d’Resultat vun enger DDE-Verbindung zeréck.
+DEC2BIN|Wandelt eng dezimal Zuel an eng binär ëm.
+DEC2HEX|Wandelt eng dezimal Zuel an eng hexadezimal ëm.
+DEC2OCT|Wandelt eng dezimal Zuel an eng oktal ëm.
+DECIMAL|Wandelt Text aus engem uginnen Zuelesystem an eng dezimal Zuel ëm.
+DEGREES|Wandelt Bouemooss a Grad ëm.
+DELTA|Préift, ob zwou Zuele gläich sinn.
+DEVSQ|Gëtt d’Zomm vun de quadréierten Ofwäichunge vum Mëttelwäert zeréck.
+DGET|Gëtt deen eenzegen Datebankantrag zeréck, deen d’Kritären erfëllt.
+DISC|Gëtt den Disagio vun engem Wäertpabeier zeréck.
+DMAX|Gëtt de gréissten Datebankantrag zeréck, deen d’Kritären erfëllt.
+DMIN|Gëtt de klengsten Datebankantrag zeréck, deen d’Kritären erfëllt.
+DOLLAR|Wandelt eng Zuel an Text am Währungsformat ëm.
+DOLLARDE|Wandelt e Präis a Brécher an en dezimale Präis ëm.
+DOLLARFR|Wandelt en dezimale Präis an e Präis a Brécher ëm.
+DPRODUCT|Multiplizéiert d’Datebankanträg, déi d’Kritären erfëllen.
+DROP|Hëlt Zeilen oder Kolonnen um Ufank oder um Enn vun enger Matrix ewech.
+DSTDEV|Schätzt d’Standardofwäichung vun den Datebankanträg, déi d’Kritären erfëllen.
+DSTDEVP|Gëtt d’Standardofwäichung vun der Grondgesamtheet vun den Datebankanträg zeréck, déi d’Kritären erfëllen.
+DSUM|Addéiert d’Datebankanträg, déi d’Kritären erfëllen.
+DURATION|Gëtt d’Macaulay-Duration vun engem Wäertpabeier zeréck.
+DVAR|Schätzt d’Varianz vun den Datebankanträg, déi d’Kritären erfëllen.
+DVARP|Gëtt d’Varianz vun der Grondgesamtheet vun den Datebankanträg zeréck, déi d’Kritären erfëllen.
+EASTERSUNDAY|Gëtt den Datum vum Ouschtersonndeg an engem Joer zeréck.
+EDATE|Gëtt den Datum zeréck, deen eng Unzuel Méint virun oder no engem Datum läit.
+EFFECT|Gëtt den effektive Joreszënssaz zeréck.
+ENCODEURL|Kodéiert Text fir d’Benotzung an enger URL.
+EOMONTH|Gëtt de leschten Dag vum Mount zeréck, deen eng Unzuel Méint ewech läit.
+ERF|Gëtt d’Feelerfunktioun zeréck.
+ERF.PRECISE|Gëtt d’Feelerfunktioun zeréck.
+ERFC|Gëtt déi komplementar Feelerfunktioun zeréck.
+ERFC.PRECISE|Gëtt déi komplementar Feelerfunktioun zeréck.
+ERROR.TYPE|Gëtt eng Zuel fir den Typ vun engem Feelerwäert zeréck.
+ERRORTYPE|Gëtt eng Zuel fir den Typ vun engem Feelerwäert zeréck.
+EUROCONVERT|Rechent tëscht de Währunge vun den Euro-Memberlänner ëm.
+EVEN|Ronnt eng Zuel op déi nächst gerued ganz Zuel op.
+EXACT|Préift, ob zwee Texter genee d’selwecht sinn.
+EXP|Gëtt e mat engem Exponent potenzéiert zeréck.
+EXPAND|Erweidert eng Matrix op déi uginn Zeilen a Kolonnen.
+EXPON.DIST|Gëtt d’Exponentialverdeelung zeréck.
+EXPONDIST|Gëtt d’Exponentialverdeelung zeréck.
+F.DIST|Gëtt d’F-Verdeelung zeréck.
+F.DIST.RT|Gëtt déi rietssäiteg F-Verdeelung zeréck.
+F.INV|Gëtt den Invers vun der F-Verdeelung zeréck.
+F.INV.RT|Gëtt den Invers vun der rietssäiteger F-Verdeelung zeréck.
+F.TEST|Gëtt d’Resultat vun engem F-Test zeréck.
+FACT|Gëtt d’Fakultéit vun enger Zuel zeréck.
+FACTDOUBLE|Gëtt déi duebel Fakultéit vun enger Zuel zeréck.
+FALSE|Gëtt de Wouerheetswäert FALSE zeréck.
+FDIST|Gëtt déi rietssäiteg F-Verdeelung zeréck.
+FILTER|Gëtt d’Zeile vun enger Matrix zeréck, déi eng Bedéngung erfëllen.
+FILTERXML|Gëtt Wäerter aus engem XML-Text zeréck, déi mat engem XPath-Ausdrock ausgewielt ginn.
+FIND|Gëtt d’Positioun vun engem Text an engem aneren zeréck, mat Ënnerscheed tëscht Grouss- a Klengbuschtawen.
+FINDB|Gëtt d’Positioun vun engem Text an engem aneren zeréck, a Bytes gezielt.
+FINV|Gëtt den Invers vun der rietssäiteger F-Verdeelung zeréck.
+FISHER|Gëtt d’Fisher-Transformatioun zeréck.
+FISHERINV|Gëtt den Invers vun der Fisher-Transformatioun zeréck.
+FIXED|Formatéiert eng Zuel als Text mat fester Unzuel vun Dezimalstellen.
+FLOOR|Ronnt eng Zuel op dat nächst Villfacht of.
+FLOOR.MATH|Ronnt eng Zuel op déi nächst ganz Zuel oder dat nächst Villfacht of.
+FLOOR.PRECISE|Ronnt eng Zuel op dat nächst Villfacht of, egal wéi en Zeeche se huet.
+FLOOR.XCL|Ronnt eng Zuel a Richtung null op dat nächst Villfacht, wéi an Excel.
+FORECAST|Schätzt e Wäert mat linearer Regressioun.
+FORECAST.ETS.ADD|Schätzt e Wäert mat additiver exponentieller Glättung.
+FORECAST.ETS.MULT|Schätzt e Wäert mat multiplikativer exponentieller Glättung.
+FORECAST.ETS.PI.ADD|Gëtt de Prognosintervall vun enger additiver exponentieller Glättung zeréck.
+FORECAST.ETS.PI.MULT|Gëtt de Prognosintervall vun enger multiplikativer exponentieller Glättung zeréck.
+FORECAST.ETS.SEASONALITY|Gëtt d’Längt vum saisonale Muster an enger Zäitrei zeréck.
+FORECAST.ETS.STAT.ADD|Gëtt eng Statistik vun enger Prognos mat additiver exponentieller Glättung zeréck.
+FORECAST.ETS.STAT.MULT|Gëtt eng Statistik vun enger Prognos mat multiplikativer exponentieller Glättung zeréck.
+FORECAST.LINEAR|Schätzt e Wäert mat linearer Regressioun.
+FORMULA|Gëtt d’Formel vun enger Zell als Text zeréck.
+FOURIER|Gëtt déi diskreet Fourier-Transformatioun vun enger Matrix zeréck.
+FREQUENCY|Zielt, wéi vill Wäerter an all Intervall falen.
+FTEST|Gëtt d’Resultat vun engem F-Test zeréck.
+FV|Gëtt den zukünftege Wäert vun enger Investitioun zeréck.
+FVSCHEDULE|Gëtt den zukünftege Wäert vun engem Kapital no enger Rei vun Zënssätz zeréck.
+GAMMA|Gëtt de Wäert vun der Gammafunktioun zeréck.
+GAMMA.DIST|Gëtt d’Gammaverdeelung zeréck.
+GAMMA.INV|Gëtt den Invers vun der kumulativer Gammaverdeelung zeréck.
+GAMMADIST|Gëtt d’Gammaverdeelung zeréck.
+GAMMAINV|Gëtt den Invers vun der kumulativer Gammaverdeelung zeréck.
+GAMMALN|Gëtt den natierleche Logarithmus vun der Gammafunktioun zeréck.
+GAMMALN.PRECISE|Gëtt den natierleche Logarithmus vun der Gammafunktioun zeréck.
+GAUSS|Gëtt 0,5 manner wéi déi kumulativ Standardnormalverdeelung zeréck.
+GCD|Gëtt de gréisste gemeinsamen Deeler zeréck.
+GEOMEAN|Gëtt de geometresche Mëttel zeréck.
+GESTEP|Préift, ob eng Zuel méi grouss oder gläich engem Grenzwäert ass.
+GETPIVOTDATA|Gëtt Daten aus enger Pivottabell zeréck.
+GOALSEEK|Gëtt den Agabwäert zeréck, mat deem eng Formel en Zilwäert erreecht.
+GROWTH|Gëtt Wäerter laanscht en exponentiellen Trend zeréck.
+HARMEAN|Gëtt den harmonesche Mëttel zeréck.
+HEX2BIN|Wandelt eng hexadezimal Zuel an eng binär ëm.
+HEX2DEC|Wandelt eng hexadezimal Zuel an eng dezimal ëm.
+HEX2OCT|Wandelt eng hexadezimal Zuel an eng oktal ëm.
+HLOOKUP|Sicht e Wäert an der éischter Zeil a gëtt e Wäert aus enger anerer Zeil zeréck.
+HOUR|Gëtt d’Stonn vun engem Zäitwäert zeréck.
+HSTACK|Setzt Matrizen niewentenee.
+HYPERLINK|Leet e Link un, deen en Dokument oder eng Adress opmécht.
+HYPGEOM.DIST|Gëtt déi hypergeometresch Verdeelung zeréck.
+HYPGEOMDIST|Gëtt déi hypergeometresch Verdeelung zeréck.
+IF|Gëtt ee Wäert zeréck, wann eng Bedéngung wouer ass, an en aneren, wa se falsch ass.
+IFERROR|Gëtt de Wäert zeréck, oder eng Alternativ, wann de Wäert e Feeler ass.
+IFNA|Gëtt e gewielte Wäert zeréck, wann den Ausdrock #N/A ass.
+IFS|Gëtt de Wäert vun der éischter Bedéngung zeréck, déi wouer ass.
+IMABS|Gëtt den absolutte Wäert vun enger komplexer Zuel zeréck.
+IMAGINARY|Gëtt den Imaginärdeel vun enger komplexer Zuel zeréck.
+IMARGUMENT|Gëtt d’Argument vun enger komplexer Zuel zeréck, a Bouemooss.
+IMCONJUGATE|Gëtt déi komplex konjugéiert Zuel zeréck.
+IMCOS|Gëtt de Kosinus vun enger komplexer Zuel zeréck.
+IMCOSH|Gëtt de Kosinus hyperbolicus vun enger komplexer Zuel zeréck.
+IMCOT|Gëtt de Kotangens vun enger komplexer Zuel zeréck.
+IMCSC|Gëtt de Kosekans vun enger komplexer Zuel zeréck.
+IMCSCH|Gëtt de Kosekans hyperbolicus vun enger komplexer Zuel zeréck.
+IMDIV|Gëtt de Quotient vun zwou komplexen Zuelen zeréck.
+IMEXP|Gëtt d’Exponentialfunktioun vun enger komplexer Zuel zeréck.
+IMLN|Gëtt den natierleche Logarithmus vun enger komplexer Zuel zeréck.
+IMLOG10|Gëtt de Logarithmus zur Basis 10 vun enger komplexer Zuel zeréck.
+IMLOG2|Gëtt de Logarithmus zur Basis 2 vun enger komplexer Zuel zeréck.
+IMPOWER|Potenzéiert eng komplex Zuel.
+IMPRODUCT|Gëtt d’Produkt vu komplexen Zuelen zeréck.
+IMREAL|Gëtt de Realdeel vun enger komplexer Zuel zeréck.
+IMSEC|Gëtt de Sekans vun enger komplexer Zuel zeréck.
+IMSECH|Gëtt de Sekans hyperbolicus vun enger komplexer Zuel zeréck.
+IMSIN|Gëtt de Sinus vun enger komplexer Zuel zeréck.
+IMSINH|Gëtt de Sinus hyperbolicus vun enger komplexer Zuel zeréck.
+IMSQRT|Gëtt d’Quadratwuerzel vun enger komplexer Zuel zeréck.
+IMSUB|Gëtt d’Differenz vun zwou komplexen Zuelen zeréck.
+IMSUM|Gëtt d’Zomm vu komplexen Zuelen zeréck.
+IMTAN|Gëtt den Tangens vun enger komplexer Zuel zeréck.
+INDEX|Gëtt de Wäert an enger Zeil a Kolonn vun engem Beräich zeréck.
+INDIRECT|Gëtt de Bezuch zeréck, deen en Text ugëtt.
+INFO|Gëtt Informatiounen iwwer d’Aarbechtsëmfeld zeréck.
+INT|Ronnt eng Zuel op déi nächst ganz Zuel of.
+INTERCEPT|Gëtt den Ordinatenofschnëtt vun der linearer Regressiounslinn zeréck.
+INTRATE|Gëtt den Zënssaz vun engem voll investéierte Wäertpabeier zeréck.
+IPMT|Gëtt d’Zënszuelung fir eng Period zeréck.
+IRR|Gëtt den internen Zënssaz vu Geldstréim zeréck.
+ISBLANK|Préift, ob eng Zell eidel ass.
+ISERR|Préift, ob e Wäert en anere Feeler wéi #N/A ass.
+ISERROR|Préift, ob e Wäert iergendee Feeler ass.
+ISEVEN|Préift, ob eng Zuel gerued ass.
+ISFORMULA|Préift, ob eng Zell eng Formel enthält.
+ISLEAPYEAR|Préift, ob d’Joer vun engem Datum e Schaltjoer ass.
+ISLOGICAL|Préift, ob e Wäert e Wouerheetswäert ass.
+ISNA|Préift, ob e Wäert #N/A ass.
+ISNONTEXT|Préift, ob e Wäert keen Text ass.
+ISNUMBER|Préift, ob e Wäert eng Zuel ass.
+ISO.CEILING|Ronnt eng Zuel op dat nächst Villfacht op, egal wéi en Zeeche se huet.
+ISODD|Préift, ob eng Zuel ongerued ass.
+ISOMITTED|Préift, ob en Argument vun enger LAMBDA ewechgelooss gouf.
+ISOWEEKNUM|Gëtt d’ISO-Wochennummer vun engem Datum zeréck.
+ISPMT|Gëtt d’Zënse vun enger Period bei gläichméissegem Zeréckbezuelen zeréck.
+ISREF|Préift, ob e Wäert e Bezuch ass.
+ISTEXT|Préift, ob e Wäert Text ass.
+JIS|Wandelt Zeechen an hallwer Breet an Zeechen a voller Breet ëm.
+KURT|Gëtt d’Kurtosis vun enger Daterei zeréck.
+LAMBDA|Leet aus Parameteren an enger Formel eng Funktioun un, déi ee kann erëmbenotzen.
+LARGE|Gëtt de k-gréisste Wäert zeréck.
+LCM|Gëtt dat klengst gemeinsamt Villfacht zeréck.
+LEFT|Gëtt déi éischt Zeeche vun engem Text zeréck.
+LEFTB|Gëtt déi éischt Zeeche vun engem Text zeréck, a Bytes gezielt.
+LEN|Gëtt d’Unzuel vun den Zeechen an engem Text zeréck.
+LENB|Gëtt d’Längt vun engem Text a Bytes zeréck.
+LET|Gëtt Zwëscheresultater Nimm, fir se an enger Formel ze benotzen.
+LINEST|Gëtt d’Statistike vun engem linearen Trend zeréck.
+LN|Gëtt den natierleche Logarithmus vun enger Zuel zeréck.
+LOG|Gëtt de Logarithmus vun enger Zuel zu enger Basis zeréck.
+LOG10|Gëtt de Logarithmus zur Basis 10 vun enger Zuel zeréck.
+LOGEST|Gëtt d’Statistike vun engem exponentiellen Trend zeréck.
+LOGINV|Gëtt den Invers vun der Lognormalverdeelung zeréck.
+LOGNORM.DIST|Gëtt d’Lognormalverdeelung zeréck.
+LOGNORM.INV|Gëtt den Invers vun der Lognormalverdeelung zeréck.
+LOGNORMDIST|Gëtt déi kumulativ Lognormalverdeelung zeréck.
+LOOKUP|Sicht e Wäert an engem Vektor oder enger Matrix.
+LOWER|Wandelt en Text a Klengbuschtawen ëm.
+MAKEARRAY|Baut eng Matrix op, andeems eng LAMBDA op all Zeil a Kolonn ugewannt gëtt.
+MAP|Wennt eng LAMBDA op all Wäert vu Matrizen un.
+MATCH|Gëtt d’Positioun vun engem Wäert an engem Beräich zeréck.
+MAX|Gëtt de gréisste Wäert ënner den Argumenter zeréck.
+MAXA|Gëtt de gréisste Wäert zeréck, mat Text als 0 an TRUE als 1.
+MAXIFS|Gëtt de gréisste Wäert ënner den Zellen zeréck, déi d’Kritären erfëllen.
+MDETERM|Gëtt d’Determinant vun enger Matrix zeréck.
+MDURATION|Gëtt déi modifizéiert Duration vun engem Wäertpabeier zeréck.
+MEDIAN|Gëtt de Median vun den Argumenter zeréck.
+MID|Gëtt Zeechen aus der Mëtt vun engem Text zeréck.
+MIDB|Gëtt Zeechen aus der Mëtt vun engem Text zeréck, a Bytes gezielt.
+MIN|Gëtt de klengste Wäert ënner den Argumenter zeréck.
+MINA|Gëtt de klengste Wäert zeréck, mat Text als 0 an TRUE als 1.
+MINIFS|Gëtt de klengste Wäert ënner den Zellen zeréck, déi d’Kritären erfëllen.
+MINUTE|Gëtt d’Minutt vun engem Zäitwäert zeréck.
+MINVERSE|Gëtt den Invers vun enger Matrix zeréck.
+MIRR|Gëtt de modifizéierten internen Zënssaz zeréck.
+MMULT|Gëtt d’Produkt vun zwou Matrizen zeréck.
+MOD|Gëtt de Rescht vun enger Divisioun zeréck.
+MODE|Gëtt den heefegste Wäert zeréck.
+MODE.MULT|Gëtt all déi heefegst Wäerter als vertikal Matrix zeréck.
+MODE.SNGL|Gëtt den heefegste Wäert zeréck.
+MONTH|Gëtt de Mount vun engem Datum zeréck.
+MONTHS|Gëtt d’Unzuel vun de Méint tëscht zwee Datumen zeréck.
+MROUND|Ronnt eng Zuel op dat noost Villfacht.
+MULTINOMIAL|Gëtt de Multinomialkoeffizient vun enger Rei Zuelen zeréck.
+MULTIPLE.OPERATIONS|Berechent eng Formel mat anere Wäerter an hiren Agabzellen nei.
+MULTIRANGE|Gëtt e Bezuch aus méi Beräicher zeréck.
+MUNIT|Gëtt d’Eenheetsmatrix vun enger uginner Gréisst zeréck.
+MVALUE|Gëtt d’Matrix vun enger linearer Regressioun zeréck.
+N|Wandelt e Wäert an eng Zuel ëm.
+NA|Gëtt de Feelerwäert #N/A zeréck.
+NEG|Gëtt de Wäert vun enger Zuel mat ëmgedréintem Zeechen zeréck.
+NEGBINOM.DIST|Gëtt déi negativ Binomialverdeelung zeréck.
+NEGBINOMDIST|Gëtt déi negativ Binomialverdeelung zeréck.
+NETWORKDAYS|Gëtt d’Aarbechtsdeeg tëscht zwee Datumen zeréck.
+NETWORKDAYS.INTL|Gëtt d’Aarbechtsdeeg tëscht zwee Datumen zeréck, mat eegene Weekender.
+NOMINAL|Gëtt den nominale Joreszënssaz zeréck.
+NORM.DIST|Gëtt d’Normalverdeelung zeréck.
+NORM.INV|Gëtt den Invers vun der Normalverdeelung zeréck.
+NORM.S.DIST|Gëtt d’Standardnormalverdeelung zeréck.
+NORM.S.INV|Gëtt den Invers vun der Standardnormalverdeelung zeréck.
+NORMDIST|Gëtt d’Normalverdeelung zeréck.
+NORMINV|Gëtt den Invers vun der Normalverdeelung zeréck.
+NORMSDIST|Gëtt déi kumulativ Standardnormalverdeelung zeréck.
+NORMSINV|Gëtt den Invers vun der Standardnormalverdeelung zeréck.
+NOT|Dréit e Wouerheetswäert ëm.
+NOW|Gëtt den aktuellen Datum an d’Auerzäit zeréck.
+NPER|Gëtt d’Unzuel vun de Periode vun enger Investitioun zeréck.
+NPV|Gëtt den Nettokapitalwäert vu Geldstréim zu engem Zënssaz zeréck.
+NUMBERVALUE|Wandelt Text mat gewielten Trennzeechen an eng Zuel ëm.
+OCT2BIN|Wandelt eng oktal Zuel an eng binär ëm.
+OCT2DEC|Wandelt eng oktal Zuel an eng dezimal ëm.
+OCT2HEX|Wandelt eng oktal Zuel an eng hexadezimal ëm.
+ODD|Ronnt eng Zuel op déi nächst ongerued ganz Zuel op.
+ODDFPRICE|Gëtt de Präis vun engem Wäertpabeier mat onreegelméisseger éischter Period zeréck.
+ODDFYIELD|Gëtt d’Rendite vun engem Wäertpabeier mat onreegelméisseger éischter Period zeréck.
+ODDLPRICE|Gëtt de Präis vun engem Wäertpabeier mat onreegelméisseger leschter Period zeréck.
+ODDLYIELD|Gëtt d’Rendite vun engem Wäertpabeier mat onreegelméisseger leschter Period zeréck.
+OFFSET|Gëtt e Bezuch zeréck, dee vun engem Startbezuch aus verréckelt ass.
+OPT_BARRIER|Gëtt de Präis vun enger Barrièrenoptioun zeréck.
+OPT_PROB_HIT|Gëtt d’Wahrscheinlechkeet zeréck, datt e Wäert eng Barrière beréiert.
+OPT_PROB_INMONEY|Gëtt d’Wahrscheinlechkeet zeréck, datt e Wäert um Enn tëscht zwou Barrière läit.
+OPT_TOUCH|Gëtt de Präis vun enger Touch- oder No-Touch-Optioun zeréck.
+OR|Gëtt TRUE zeréck, wann ee vun den Argumenter wouer ass.
+PDURATION|Gëtt d’Perioden zeréck, déi eng Investitioun brauch, fir e Wäert z’erreechen.
+PEARSON|Gëtt de Pearson-Korrelatiounskoeffizient zeréck.
+PERCENTILE|Gëtt dat k-t Perzentil vun de Wäerter zeréck.
+PERCENTILE.EXC|Gëtt dat k-t Perzentil zeréck, mat k tëscht 0 an 1, déi ausgeschloss sinn.
+PERCENTILE.INC|Gëtt dat k-t Perzentil zeréck, mat k tëscht 0 an 1, déi abegraff sinn.
+PERCENTRANK|Gëtt de prozentuale Rang vun engem Wäert an enger Daterei zeréck.
+PERCENTRANK.EXC|Gëtt de prozentuale Rang vun engem Wäert zeréck, ouni 0 an 1.
+PERCENTRANK.INC|Gëtt de prozentuale Rang vun engem Wäert zeréck, mat 0 an 1.
+PERMUT|Gëtt d’Unzuel vun de Permutatiounen ouni Widderhuelung zeréck.
+PERMUTATIONA|Gëtt d’Unzuel vun de Permutatioune mat Widderhuelung zeréck.
+PHI|Gëtt d’Dicht vun der Standardnormalverdeelung zeréck.
+PI|Gëtt de Wäert vu Pi zeréck.
+PMT|Gëtt déi periodesch Zuelung vun engem Prêt zeréck.
+POISSON|Gëtt d’Poisson-Verdeelung zeréck.
+POISSON.DIST|Gëtt d’Poisson-Verdeelung zeréck.
+POWER|Potenzéiert eng Zuel.
+PPMT|Gëtt d’Kapitalzuelung fir eng Period zeréck.
+PRICE|Gëtt de Präis pro 100 Nennwäert vun engem Wäertpabeier mat periodeschen Zënsen zeréck.
+PRICEDISC|Gëtt de Präis pro 100 Nennwäert vun engem ofgezënste Wäertpabeier zeréck.
+PRICEMAT|Gëtt de Präis pro 100 Nennwäert vun engem Wäertpabeier zeréck, dat d’Zënsen um Enn vun der Lafzäit bezilt.
+PROB|Gëtt d’Wahrscheinlechkeet zeréck, datt Wäerter tëscht zwou Grenze leien.
+PRODUCT|Multiplizéiert d’Argumenter.
+PROPER|Schreift den éischte Buschtaf vun all Wuert grouss.
+PV|Gëtt den aktuelle Wäert vun enger Investitioun zeréck.
+QUARTILE|Gëtt de Quartil vun enger Daterei zeréck.
+QUARTILE.EXC|Gëtt de Quartil vun enger Daterei zeréck, ouni d’Perzentiller 0 an 1.
+QUARTILE.INC|Gëtt de Quartil vun enger Daterei zeréck, mat de Perzentiller 0 an 1.
+QUOTIENT|Gëtt de ganzzulegen Deel vun enger Divisioun zeréck.
+RADIANS|Wandelt Grad a Bouemooss ëm.
+RAND|Gëtt eng Zoufallszuel tëscht 0 an 1 zeréck.
+RAND.NV|Gëtt eng Zoufallszuel zeréck, déi beim Neiberechnen net ännert.
+RANDARRAY|Gëtt eng Matrix mat Zoufallszuelen zeréck.
+RANDBETWEEN|Gëtt eng ganz Zoufallszuel tëscht zwou Zuelen zeréck.
+RANDBETWEEN.NV|Gëtt eng ganz Zoufallszuel tëscht zwou Zuelen zeréck, déi beim Neiberechnen net ännert.
+RANK|Gëtt de Rang vun enger Zuel an enger Lëscht zeréck.
+RANK.AVG|Gëtt de Rang vun enger Zuel zeréck, mat dem Duerchschnëtt bei gläiche Wäerter.
+RANK.EQ|Gëtt de Rang vun enger Zuel an enger Lëscht zeréck.
+RATE|Gëtt den Zënssaz pro Period vun enger Annuitéit zeréck.
+RAWSUBTRACT|Subtrahéiert Zuelen, ouni d’Resultat ze ronnen.
+RECEIVED|Gëtt de Betrag zeréck, dee fir e voll investéiert Wäertpabeier bei der Fällegkeet ausbezuelt gëtt.
+REDUCE|Reduzéiert eng Matrix op ee Wäert, andeems eng LAMBDA ugewannt gëtt.
+REGEX|Sicht, extrahéiert oder ersetzt Text mat engem regulären Ausdrock.
+REGEXEXTRACT|Extrahéiert Text, deen op e regulären Ausdrock passt.
+REGEXREPLACE|Ersetzt Text, deen op e regulären Ausdrock passt.
+REGEXTEST|Préift, ob en Text op e regulären Ausdrock passt.
+REPLACE|Ersetzt en Deel vun engem Text duerch en aneren.
+REPLACEB|Ersetzt en Deel vun engem Text, a Bytes gezielt.
+REPT|Widderhëlt en Text eng Unzuel Mol.
+RIGHT|Gëtt déi lescht Zeeche vun engem Text zeréck.
+RIGHTB|Gëtt déi lescht Zeeche vun engem Text zeréck, a Bytes gezielt.
+ROMAN|Wandelt eng Zuel an eng réimesch Zuel ëm.
+ROT13|Kodéiert Text, andeems d’Buschtawen ëm 13 Plaze verréckelt ginn.
+ROUND|Ronnt eng Zuel op eng Unzuel vu Stellen.
+ROUNDDOWN|Ronnt eng Zuel a Richtung null.
+ROUNDSIG|Ronnt eng Zuel op signifikant Stellen.
+ROUNDUP|Ronnt eng Zuel vun null ewech.
+ROW|Gëtt d’Zeilennummer vun engem Bezuch zeréck.
+ROWS|Gëtt d’Unzuel vun den Zeilen an engem Bezuch oder enger Matrix zeréck.
+RRI|Gëtt de gläichwäertegen Zënssaz fir de Wuesstem vun enger Investitioun zeréck.
+RSQ|Gëtt de Quadrat vum Pearson-Korrelatiounskoeffizient zeréck.
+SCAN|Gëtt d’Zwëscheresultater zeréck, wann eng LAMBDA op eng Matrix ugewannt gëtt.
+SEARCH|Gëtt d’Positioun vun engem Text an engem aneren zeréck, ouni Ënnerscheed tëscht Grouss- a Klengbuschtawen.
+SEARCHB|Gëtt d’Positioun vun engem Text an engem aneren zeréck, a Bytes gezielt.
+SEC|Gëtt de Sekans vun engem Wénkel a Bouemooss zeréck.
+SECH|Gëtt de Sekans hyperbolicus vun enger Zuel zeréck.
+SECOND|Gëtt d’Sekonne vun engem Zäitwäert zeréck.
+SEQUENCE|Gëtt eng Matrix mat lafenden Zuelen zeréck.
+SERIESSUM|Gëtt d’Zomm vun enger Potenzrei zeréck.
+SHEET|Gëtt d’Blattnummer vun engem Bezuch oder Numm zeréck.
+SHEETS|Gëtt d’Unzuel vun de Blieder an engem Bezuch zeréck.
+SIGN|Gëtt d’Zeeche vun enger Zuel (plus oder minus) zeréck.
+SIN|Gëtt de Sinus vun engem Wénkel a Bouemooss zeréck.
+SINH|Gëtt de Sinus hyperbolicus vun enger Zuel zeréck.
+SKEW|Gëtt d’Schiefheet vun enger Verdeelung zeréck.
+SKEWP|Gëtt d’Schiefheet vun enger Verdeelung fir d’Grondgesamtheet zeréck.
+SLN|Gëtt déi linear Ofschreiwung fir eng Period zeréck.
+SLOPE|Gëtt d’Steigung vun der linearer Regressiounslinn zeréck.
+SMALL|Gëtt de k-klengste Wäert zeréck.
+SORT|Zortéiert den Inhalt vun enger Matrix.
+SORTBY|Zortéiert eng Matrix no de Wäerter vun anere Matrizen.
+SQRT|Gëtt d’Quadratwuerzel vun enger Zuel zeréck.
+SQRTPI|Gëtt d’Quadratwuerzel vun enger Zuel mol Pi zeréck.
+STANDARDIZE|Gëtt e standardiséierte Wäert zeréck.
+STDEV|Schätzt d’Standardofwäichung vun enger Prouf.
+STDEV.P|Gëtt d’Standardofwäichung vun enger Grondgesamtheet zeréck.
+STDEV.S|Schätzt d’Standardofwäichung vun enger Prouf.
+STDEVA|Schätzt d’Standardofwäichung, mat Text als 0 an TRUE als 1.
+STDEVP|Gëtt d’Standardofwäichung vun enger Grondgesamtheet zeréck.
+STDEVPA|Gëtt d’Standardofwäichung vun enger Grondgesamtheet zeréck, mat Text als 0 an TRUE als 1.
+STEYX|Gëtt de Standardfeeler vum geschätzten y an enger Regressioun zeréck.
+STYLE|Wennt en Zellstil op d’Zell mat der Formel un.
+SUBSTITUTE|Ersetzt Text, dee virkënnt, duerch neien Text.
+SUBTOTAL|Gëtt eng Tëschenzomm zeréck, déi aner Tëschenzommen ignoréiert.
+SUM|Addéiert d’Argumenter.
+SUMIF|Addéiert d’Zellen, déi eng Bedéngung erfëllen.
+SUMIFS|Addéiert d’Zellen, déi méi Bedéngungen erfëllen.
+SUMPRODUCT|Gëtt d’Zomm vun de Produkter vun den entspriechende Wäerter zeréck.
+SUMSQ|Gëtt d’Zomm vun de Quadrater vun den Argumenter zeréck.
+SUMX2MY2|Gëtt d’Zomm vun den Differenze vun de Quadrater vun zwou Matrizen zeréck.
+SUMX2PY2|Gëtt d’Zomm vun de Quadratzomme vun zwou Matrizen zeréck.
+SUMXMY2|Gëtt d’Zomm vun de quadréierten Differenze vun zwou Matrizen zeréck.
+SWITCH|Vergläicht e Wäert mat enger Lëscht a gëtt dat passend Resultat zeréck.
+SYD|Gëtt d’digital degressiv Ofschreiwung zeréck.
+T|Gëtt den Text vun engem Wäert zeréck, oder en eidelen Text.
+T.DIST|Gëtt d’Student-t-Verdeelung zeréck.
+T.DIST.2T|Gëtt déi zweesäiteg Student-t-Verdeelung zeréck.
+T.DIST.RT|Gëtt déi rietssäiteg Student-t-Verdeelung zeréck.
+T.INV|Gëtt de lénkssäitegen Invers vun der Student-t-Verdeelung zeréck.
+T.INV.2T|Gëtt den zweesäitegen Invers vun der Student-t-Verdeelung zeréck.
+T.TEST|Gëtt d’Wahrscheinlechkeet vun engem Student-t-Test zeréck.
+TAKE|Gëtt Zeilen oder Kolonne vum Ufank oder Enn vun enger Matrix zeréck.
+TAN|Gëtt den Tangens vun engem Wénkel a Bouemooss zeréck.
+TANH|Gëtt den Tangens hyperbolicus vun enger Zuel zeréck.
+TBILLEQ|Gëtt d’Rendite vun engem Schatzwiessel zeréck, déi där vun enger Obligatioun entsprécht.
+TBILLPRICE|Gëtt de Präis pro 100 Nennwäert vun engem Schatzwiessel zeréck.
+TBILLYIELD|Gëtt d’Rendite vun engem Schatzwiessel zeréck.
+TDIST|Gëtt d’Student-t-Verdeelung zeréck.
+TEXT|Formatéiert eng Zuel mat engem Formatcode als Text.
+TEXTAFTER|Gëtt den Text no engem Trennzeechen zeréck.
+TEXTBEFORE|Gëtt den Text virun engem Trennzeechen zeréck.
+TEXTJOIN|Setzt Texter mat engem Trennzeechen zesummen.
+TEXTSPLIT|Deelt Text no Trennzeechen an Zeilen a Kolonnen op.
+TIME|Gëtt eng Auerzäit aus Stonnen zeréck, Minutten a Sekonnen.
+TIMEVALUE|Wandelt eng Auerzäit, déi als Text geschriwwen ass, an eng Seriennummer ëm.
+TINV|Gëtt den zweesäitegen Invers vun der Student-t-Verdeelung zeréck.
+TOCOL|Gëtt eng Matrix als eng eenzeg Kolonn zeréck.
+TODAY|Gëtt den aktuellen Datum zeréck.
+TOROW|Gëtt eng Matrix als eng eenzeg Zeil zeréck.
+TRANSPOSE|Vertauscht Zeilen a Kolonne vun enger Matrix.
+TREND|Gëtt Wäerter laanscht e linearen Trend zeréck.
+TRIM|Hëlt iwwerflësseg Leerzeechen aus engem Text ewech.
+TRIMMEAN|Gëtt de Mëttelwäert ouni en Undeel vun den Extremwäerter zeréck.
+TRUE|Gëtt de Wouerheetswäert TRUE zeréck.
+TRUNC|Schneit eng Zuel op eng ganz Zuel oder eng Unzuel vun Dezimalstellen of.
+TTEST|Gëtt d’Wahrscheinlechkeet vun engem Student-t-Test zeréck.
+TYPE|Gëtt eng Zuel fir den Datentyp vun engem Wäert zeréck.
+UNICHAR|Gëtt d’Unicode-Zeechen zu engem Codepunkt zeréck.
+UNICODE|Gëtt de Codepunkt vum éischten Zeechen zeréck.
+UNIQUE|Gëtt déi eemoleg Wäerter vun enger Matrix zeréck.
+UPPER|Wandelt en Text a Groussbuschtawen ëm.
+VALUE|Wandelt Text an eng Zuel ëm.
+VAR|Schätzt d’Varianz vun enger Prouf.
+VAR.P|Gëtt d’Varianz vun enger Grondgesamtheet zeréck.
+VAR.S|Schätzt d’Varianz vun enger Prouf.
+VARA|Schätzt d’Varianz, mat Text als 0 an TRUE als 1.
+VARP|Gëtt d’Varianz vun enger Grondgesamtheet zeréck.
+VARPA|Gëtt d’Varianz vun enger Grondgesamtheet zeréck, mat Text als 0 an TRUE als 1.
+VDB|Gëtt d’Ofschreiwung fir eng beliibeg Period mat enger degressiver Method zeréck.
+VLOOKUP|Sicht e Wäert an der éischter Kolonn vun engem Beräich a gëtt e Wäert aus där selwechter Zeil zeréck.
+VSTACK|Setzt Matrizen ënnerteneen.
+WEBSERVICE|Gëtt Date vun engem Webdéngscht zeréck.
+WEEKDAY|Gëtt de Wochendag vun engem Datum zeréck.
+WEEKNUM|Gëtt d’Wochennummer vun engem Datum zeréck.
+WEEKNUM_OOO|Gëtt d’Wochennummer vun engem Datum zeréck, no der aler Zielweis.
+WEEKS|Gëtt d’Unzuel vun de Wochen tëscht zwee Datumen zeréck.
+WEEKSINYEAR|Gëtt d’Unzuel vun de Wochen am Joer vun engem Datum zeréck.
+WEIBULL|Gëtt d’Weibull-Verdeelung zeréck.
+WEIBULL.DIST|Gëtt d’Weibull-Verdeelung zeréck.
+WORKDAY|Gëtt den Datum zeréck, deen eng Unzuel Aarbechtsdeeg ewech läit.
+WORKDAY.INTL|Gëtt den Datum zeréck, deen eng Unzuel Aarbechtsdeeg ewech läit, mat eegene Weekender.
+WRAPCOLS|Brécht eng Zeil oder Kolonn a Kolonnen ëm.
+WRAPROWS|Brécht eng Zeil oder Kolonn an Zeilen ëm.
+XIRR|Gëtt den internen Zënssaz vun onreegelméissege Geldstréim zeréck.
+XLOOKUP|Sicht e Wäert an engem Beräich a gëtt dat entspriechend Element aus engem anere Beräich zeréck.
+XMATCH|Gëtt d’Positioun vun engem Wäert an enger Matrix zeréck.
+XNPV|Gëtt den Nettokapitalwäert vun onreegelméissege Geldstréim zeréck.
+XOR|Gëtt TRUE zeréck, wann eng ongerued Unzuel vun Argumenter wouer ass.
+YEAR|Gëtt d’Joer vun engem Datum zeréck.
+YEARFRAC|Gëtt de Broch vum Joer tëscht zwee Datumen zeréck.
+YEARS|Gëtt d’Unzuel vun de Joren tëscht zwee Datumen zeréck.
+YIELD|Gëtt d’Rendite vun engem Wäertpabeier mat periodeschen Zënsen zeréck.
+YIELDDISC|Gëtt d’jäerlech Rendite vun engem ofgezënste Wäertpabeier zeréck.
+YIELDMAT|Gëtt d’jäerlech Rendite vun engem Wäertpabeier zeréck, dat d’Zënsen um Enn vun der Lafzäit bezilt.
+Z.TEST|Gëtt déi eesäiteg Wahrscheinlechkeet vun engem z-Test zeréck.
+ZTEST|Gëtt déi eesäiteg Wahrscheinlechkeet vun engem z-Test zeréck.

@@ -104,16 +104,20 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
         _slidesPage = SlidesPage();
         _notesPage = NotesPage();
         var tabs = new PageTabStrip([Texts["deck.headerFooter.slidesTab"], Texts["deck.headerFooter.notesTab"]]) { ListName = Texts["a11y.sections"] };
-        tabs.SelectionChanged += (_, index) => _page.Content = index == 1 ? _notesPage : _slidesPage;
+        Footer = new DialogFooter()
+            .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
+            .WithNote(Texts["deck.headerFooter.explanation"], out var note)
+            .WithAction(Texts["deck.headerFooter.apply"], () => Completed?.Invoke(this, Result() with { CurrentSlideOnly = true }))
+            .WithAction(Texts["deck.motion.applyAll"], () => Completed?.Invoke(this, Result()), primary: true);
+        tabs.SelectionChanged += (_, index) =>
+        {
+            _page.Content = index == 1 ? _notesPage : _slidesPage;
+            note.Text = Texts[index == 1 ? "deck.headerFooter.notesExplanation" : "deck.headerFooter.explanation"];
+        };
         Tabs = tabs;
         _page.Content = _slidesPage;
 
         Content = new StackPanel { Children = { tabs, _page } }.Sized(StackPanel.SpacingProperty, m => m.SpacingMedium);
-        Footer = new DialogFooter()
-            .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
-            .WithNote(Texts["deck.headerFooter.explanation"])
-            .WithAction(Texts["deck.headerFooter.apply"], () => Completed?.Invoke(this, Result() with { CurrentSlideOnly = true }))
-            .WithAction(Texts["deck.motion.applyAll"], () => Completed?.Invoke(this, Result()), primary: true);
         Refresh();
     }
 

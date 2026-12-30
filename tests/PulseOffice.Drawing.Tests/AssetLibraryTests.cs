@@ -69,6 +69,15 @@ public class AssetLibraryTests : IDisposable
     }
 
     [Fact]
+    public async Task The_search_folds_letters()
+    {
+        Pack("mie", null, "yıldız", "cœur");
+
+        Assert.Single(await Library().SearchAsync("YILDIZ", ct: TestContext.Current.CancellationToken));
+        Assert.Single(await Library().SearchAsync("coeur", ct: TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task LaRicercaSenzaTestoTrovaTutto()
     {
         Pack("mie", null, "casa", "cuore", "stella");

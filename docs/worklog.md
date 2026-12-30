@@ -21470,3 +21470,92 @@ Defects brought to light by the Turkish interface; the rules are in [languages.m
 ### Six more languages (2026-12-28)
 mk, ca, gl, eu, af and is, delivered and checked as the others: 47 of 79. Seen on the way and queued: fixed date patterns that ignore the order of the
 language, the percent order of the zoom box, two dialog details, the descriptions of the distribute commands.
+
+## SQL Server without the proprietary network library (2026-12-29)
+- Microsoft.Data.SqlClient brings `Microsoft.Data.SqlClient.SNI.runtime`, a proprietary Windows library, unfit for a GPL package and for a signature given to
+  open source projects. The driver has a managed network layer of its own, the one it always uses on Linux and macOS.
+- Compared on Windows 11, native against managed, the managed one with the library removed: SQL Server 2022 and 2025 over TCP (through an SSH tunnel), LocalDB and named
+  pipes with a Windows account; optional, mandatory and strict encryption, pinned and untrusted certificates, MARS, types, 200000 rows, transactions,
+  cancel, timeouts, 16 connections at once, wrong password, unreachable servers. Same results. `strict` needs SQL Server 2025 on Linux: 2022 refuses it from any client.
+- Known differences: a pooled connection takes about 15 ms to reopen over TCP instead of 0.1; the raw pipe address of a LocalDB instance
+  (`np:\\.\pipe\LOCALDB#…`, new at each start) is refused, `(localdb)\name` works; a pinned certificate is accepted even when expired.
+- The app now sets `UseManagedNetworkingOnWindows` in its runtime configuration and excludes the library from the packages; `SqlServerNetworkLayerTests` guards both.
+  Seen in the published app on Windows: connection test, tables, preview.
+- Not tried: a domain account (Kerberos) on a remote server, a server reached without a tunnel, Windows on arm64.
+
+
+## Right-to-left sheets (2026-12-29)
+- **Cause on screen**: the grid is laid out from left to right and drawn through a mirror; `CellValuePainter` chose the side before the mirror. Each cell is
+  now painted upright inside its own bounds (`GridViewport.Unmirrored`), so alignment, indent, wrapping, rotation, hashes and spelling marks mean
+  the side that is seen, and `CellOverflow` runs into the following or the preceding columns by the direction of the sheet. Checked against
+  the reference suite's output: numbers and right-to-left text under General at the right, Latin text at the left, explicit sides physical, a left border on
+  the side of column A, data bars from the right, sparklines not mirrored. Not followed: it also mirrors the angle of rotated text; here the angle stays.
+- **Same mirror, other places**: links answer where their text is seen; frame of a turned object, adjust handles, path points, slicers, form controls and
+  freehand drawing work on what is drawn; watermark of the page break view and conditional icons are upright; filter menu and object panels
+  open beside their cell (at a zoom other than 100% too); arrow keys, nudges, the horizontal wheel and the commands that align objects follow what is seen.
+- **Cell editor**: stands at the right edge of its cell and grows to the left; the text has the direction and side of the cell, a formula stays left to right.
+- **Print, preview, PDF, range pictures**: `SheetPageDirection` mirrors places, never drawings: columns from the right margin, row numbers and repeated
+  columns at the right, objects, notes, grid lines and borders in place, the first page with the first columns. Headers and footers keep their sides.
+- **Left-to-right sheets, printed**: right-aligned, centred and right-to-left text that overflows now runs over the empty cells on its own side, as on
+  screen (it was cut or moved); wrapped right-to-left text under General stands at the right on screen, as it did on paper.
+- **New sheets** start in the direction of the interface; opened files, templates and copies keep theirs.
+
+### All 79 languages (2026-12-29)
+fo, lb, sq, mt, ga, cy, gd, br, az, kk, hy, eo, ka, bn, id, vi, te, ms, mr, ta, gu, ne, ml, kn, pa, as, or, sa, ur, fil, ckb and sw, delivered and checked as the
+others: every language of the table has a catalog. The Armenian ligature և has its capitals in `HeadingCase`. No native speaker has read them.
+## Ledger entry and display in every language (2026-12-29)
+- **Sheet separator `!` everywhere** (user decision): `FormulaPunctuationConvention` gives it to the languages with a decimal comma too. `ISheetRangeReferences.Qualify`,
+  which writes what dialogs, the solver, pivots and picked ranges show, still wrote a dot, also in English; it now shares `SheetNameQuoting.Displayed`
+  with pointing in formulas (names that look like a cell are quoted). A sheet called like a logical word of the language (`Vero!A1`) stays a sheet.
+- **Dot still read**: `SheetReferenceText` (charts, form controls) knew only `!`, so a range picked with the mouse or a linked cell given with a dot was
+  refused or lost on saving; it reads both, and leaves names with a dot alone. The macro reference gave such an example (`Sheet2.B2`).
+- **Canonical formulas were shown as they are** in recorded changes, the navigator, scenarios (also read back unconverted), version comparison and
+  solver reports: all go through `ILocalFormulas`. Link tips show `!`; the link stored in the cell keeps its form. Examples corrected in every catalog.
+- **Percent**: commands, ribbon list and the format of formula results write `%0.00` where the language writes the sign first (Turkish, Basque), and the
+  Format Cells dialog knows that form (`IPercentFormatCodes`). NUMBERVALUE reads the sign on both sides.
+- **Grouping on entry** (`IDigitGrouping`): cells, VALUE, CSV and chart data read 12,34,567 in every Indian region and where the culture groups so.
+  `PlainCultures` groups currencies as numbers where these are 3-2 (Odia, Marathi, Malayalam) and writes Odia's short date with the day first.
+- **Names**: a new pivot sheet is called after the catalog's own "PivotTable". Charts, tables, scenarios and solver reports were already localized.
+- **Searches**: clipart, fonts and the agent's command list fold letters. **Typed lists** (`IListText`): page ranges, allowed ranges, range lists, sort lists, column
+  breaks and chart points accept `،` `؛` `，` `、` `；`; the search keywords of the Persian, Urdu and Kurdish catalogs, separated by `،`, were one single word.
+- **Sparklines printed**: `SparklineLayout` (Sheets, no Avalonia) computes the marks once for the grid (`SparklinePainter`) and for paper
+  (`SheetSparklinePainter`), so preview, print, PDF and range pictures match the screen, in right-to-left sheets too. Cells holding only a
+  sparkline now belong to the printed area.
+
+## Text of documents in every language (2026-12-29)
+- **Capitals**: `IDocumentCapitals` (Foundation) serves autocorrect, grammar, change case, small and word capitals, merge fields, index letters, flash fill,
+  series, filter months, PROPER and spelled numbers; `HeadingCase` uses it too. Georgian changes only under an explicit "all capitals"; և becomes ԵՎ or Եվ.
+  Small capitals in Folio follow the language of the run (Turkish i). The grammar check no longer asks for a capital in Georgian.
+- **Smart quotes**: marks per language in a data file, double, single and apostrophe, checked letter by letter as they are typed. A mark after a digit with
+  nothing open stays straight (inches, feet); links keep theirs. The option's description says so in the 78 catalogs present.
+- **Dates**: day, month and year in the order of the language in Folio's fields and in Deck's footer and fields; sheet cells write the genitive month beside a day.
+  .NET takes the d of a quoted word (Catalan "del") for a day and then writes the genitive: `LanguageDatePatterns.Render` avoids it.
+- **Language tags**: script, region and variants cross ODT, ODS, ODP (text, cells, number formats, currencies), DOCX and PPTX. Before, ODT wrote
+  `fo:country="Latn-RS"` and ODS `fo:country="LATN"`. `LanguageTag` has a script, so a Serbian text in Latin letters no longer takes the Cyrillic dictionary
+  or lists. The language of a cell in XLSX stays a declared loss: the format has no place for it.
+- **Thai, Lao, Khmer, Burmese**: lines break between words, found with the ICU word lists (Unicode and BSD licences, about 410 KB, read on first use), in Folio,
+  shapes, print text and interface texts; a forced cut never falls inside a syllable cluster.
+
+
+## Interface details in every language (2026-12-29)
+- **Units** in number fields came from the code ("cm", "pt") whatever the language, and labels ending in a local unit ("Поле (мм)") were not recognised, so those
+  fields lost the unit menu, the presets and the slider. The catalogs hold `unit.*`; `IMeasureUnits` writes them and reads the local and the Latin form, before or after the
+  number, in `MeasureField`, `NumberBox` (which read no unit at all) and the ribbon. Paper sizes and file sizes written in code go through the catalog too.
+- **Percentages** in the ribbon's zoom box and in the preset menus follow the order of the language (`PercentText.Around`); both orders are read.
+- **View menu**: the submenu of normal view, page breaks and full screen is called "View modes". "Distribute" commands say that they leave equal gaps. Deck's
+  Header and Footer has a hint of its own for notes and handouts: the one about slides was shown on both tabs.
+- **Large ribbon labels**: the width was computed for a break at a space, but the text was then wrapped by the general line breaker, which in Korean breaks inside a word and
+  could leave "…" alone. The label now breaks exactly at the chosen space, never leaving a line without a letter; text without spaces stays on one line.
+- **Choice fields** in dialogs are measured by their longest option (`DialogRow.EditorWidth`) instead of 7 px per letter, and panels of tabbed dialogs count the label column shared
+  by all tabs, which narrowed the fields of a tab with short labels. A label on two lines no longer stretches its field (versions dialog).
+- **Page ranges** are typed and exemplified from left to right in right-to-left interfaces.
+- **ADDRESS** writes the sheet with `!` in both notations, as Excel does (user decision); names like a cell are quoted. OpenFormula lets INDIRECT read both separators; it now
+  reads `Sheet1!A1:Sheet1!A3` too. Results are recalculated on opening (kept as stored in a workbook with manual calculation), formulas in the files do not change.
+- **Names with combining marks** (Hindi, Thai; also joiners of Persian) need no quotes in formulas and are valid defined names (`NameLetters`). Files keep the quotes around such sheet names.
+- **Tall scripts**: with the fonts the app uses (Noto Sans Arabic has lines of 1.9 times the size), group titles and labels of the ribbon were cut by 3 to 7 px and choice
+  fields and footer buttons stood higher than their neighbours. `SnugTextBlock` holds the lines of ribbon labels to 1.4 times the font size without clipping the ink;
+  choice fields get their height from `MinHeight`, not from padding.
+- **Density sweep**: uses the fonts of the script as the app does and reports broken words, a mark alone on a line and options that do not fit their field.
+- **Sweep, one language per script**, after the fixes: ar fa ur hi bn gu pa or ta te kn ml th ka hy ja ko zh-Hans el he, and Italian. Clean except: Thai, where long texts of three
+  surfaces are cut inside a syllable (text layout, still queued); one long Japanese help text broken inside "MIN" by the text layout. ta, te, kn, ml, ka, ja, ko and el still had
+  a few findings, corrected later and not swept again in those languages. Two Georgian texts shortened.

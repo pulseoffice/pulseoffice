@@ -16,12 +16,14 @@ public interface ISheetReferenceReader
 
 public sealed class SheetReferenceReader(ISheetRangeReferences references) : ISheetReferenceReader
 {
+    private readonly PulseOffice.Foundation.Text.ListText _lists = new();
+
     public IReadOnlyList<SheetRangeReference>? Read(Workbook workbook, string text, int currentSheet, ReferenceShape shape)
     {
         ArgumentNullException.ThrowIfNull(workbook);
 
         var parts = shape == ReferenceShape.RangeList
-            ? (text ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            ? _lists.BySemicolons(text)
             : [(text ?? string.Empty).Trim()];
 
         if (parts.Length == 0 || parts.Any(part => part.Length == 0)) return null;

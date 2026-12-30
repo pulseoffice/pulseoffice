@@ -17,7 +17,7 @@ public sealed class FolioFieldOptionsTests
     {
         var current = new TextRun("01/03/2020") { Field = TextFieldKind.Date, FieldDetail = new FieldDetail { Fixed = true, Value = "2020-03-01" } };
         var context = new FieldOptionsContext(null!, null!, new DateTime(2026, 11, 7), System.Globalization.CultureInfo.InvariantCulture);
-        var values = new Dictionary<string, object> { ["format"] = 6, ["fixed"] = true };
+        var values = new Dictionary<string, object> { ["format"] = 5, ["fixed"] = true };
 
         var composed = _clock.Compose(_date, current, values, context);
 

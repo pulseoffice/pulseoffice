@@ -13,13 +13,15 @@ public sealed class NumberBox : PulseOffice.UI.Controls.Accessibility.NamedField
 {
     private readonly NumberEntry _entry;
     private readonly TextBox _box;
+    private readonly UnitCaption? _unit;
     private double _value;
 
     public NumberBox(
         NumberEntry entry, double initial,
-        string? unit = null, double boxWidth = 64)
+        UnitCaption? unit = null, double boxWidth = 64)
     {
         _entry = entry ?? throw new ArgumentNullException(nameof(entry));
+        _unit = unit;
         _value = entry.Normalize(initial);
 
         _box = new TextBox
@@ -37,7 +39,7 @@ public sealed class NumberBox : PulseOffice.UI.Controls.Accessibility.NamedField
         _box.LostFocus += (_, _) => Accept();
         _box.TextChanged += (_, _) =>
         {
-            if (_box.IsFocused && _entry.TryParse(_box.Text, out var typed)) ValueTyped?.Invoke(this, typed);
+            if (_box.IsFocused && TryRead(out var typed)) ValueTyped?.Invoke(this, typed);
         };
         _box.KeyDown += (_, e) =>
         {
@@ -57,10 +59,10 @@ public sealed class NumberBox : PulseOffice.UI.Controls.Accessibility.NamedField
         var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         row.Children.Add(_box);
 
-        if (unit is { Length: > 0 })
+        if (unit is not null)
             row.Children.Add(new TextBlock
             {
-                Text = unit,
+                Text = unit.Label,
                 VerticalAlignment = VerticalAlignment.Center,
             }
                 .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
@@ -113,13 +115,20 @@ public sealed class NumberBox : PulseOffice.UI.Controls.Accessibility.NamedField
     private void Accept()
     {
         if (_box.Text == _entry.Format(_value)) return;
-        if (!_entry.TryParse(_box.Text, out var typed))
+        if (!TryRead(out var typed))
         {
             Show();
             return;
         }
 
         Set(typed);
+    }
+
+    private bool TryRead(out double value)
+    {
+        if (_entry.TryParse(_box.Text, out value)) return true;
+        var typed = TypedMeasure.Split(_box.Text, _entry.Culture);
+        return typed.Unit.Length > 0 && _unit?.Answers(typed.Unit) == true && _entry.TryParse(typed.Number, out value);
     }
 
     private void Step(int direction) => Set(_entry.Step(_value, direction));

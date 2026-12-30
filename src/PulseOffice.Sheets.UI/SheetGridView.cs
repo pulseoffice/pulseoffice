@@ -54,7 +54,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         PulseOffice.UI.Controls.Objects.IPackagedObjectRenderer? packagedRenderer = null,
         IPathEditing? pathEditing = null,
         ISignatureLineRenderer? signatureRenderer = null,
-        Engine.Operations.ISparklineData? sparklines = null,
+        ISparklineData? sparklines = null,
         IAdjustHandleChrome? adjusting = null,
         IObjectFrameChrome? frame = null,
         IGroupChildLinks? groupLinks = null,
@@ -84,7 +84,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
             packagedRenderer ?? new PulseOffice.UI.Controls.Objects.PackagedObjectRenderer(),
             pathEditing ?? new PathEditing(),
             signatureRenderer ?? new SignatureLineRenderer(),
-            sparklines ?? new Engine.Operations.SparklineData(),
+            sparklines ?? new SparklineData(),
             adjusting ?? new AdjustHandleChrome(),
             frame ?? new ObjectFrameChrome(handles, new FrameStyles().Filled),
             groupLinks ?? new GroupChildLinks(),
@@ -112,12 +112,10 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         get
         {
             var address = _selection.Active;
-            var place = _sheetQuoting.Quoted(_engine.Workbook.Sheets[Viewport.SheetIndex].Name) + SheetSeparator() + address;
+            var place = _sheetQuoting.Displayed(_engine.Workbook.Sheets[Viewport.SheetIndex].Name, address.ToA1());
             return PresentedText(address) is { Length: > 0 } shown ? $"{place}: {shown}" : place;
         }
     }
-
-    public Func<char> SheetSeparator { get; init; } = () => '.';
 
     public event EventHandler? AccessibleValueChanged;
 
@@ -176,8 +174,6 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     public event EventHandler? PointerSelectionEnded;
 
     public GridGeometry Geometry => Viewport.Geometry;
-
-    public Rect ObjectBounds(PlacedObject placed) => Viewport.BoundsOf(placed);
 
     public Rect ActiveCellBounds() => CellBounds(_selection.Active);
 

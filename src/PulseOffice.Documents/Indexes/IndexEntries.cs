@@ -5,6 +5,7 @@ using PulseOffice.Documents.Blocks;
 using PulseOffice.Documents.Editing;
 using PulseOffice.Documents.Fields;
 using PulseOffice.Documents.Marks;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Documents.Indexes;
@@ -70,9 +71,13 @@ public sealed class ContentsEntrySource(IIndexScope scope, IDocumentOutline outl
     }
 }
 
-public sealed class AlphabeticalEntrySource(IIndexScope scope, ITextCultures cultures) : IIndexEntrySource
+public sealed class AlphabeticalEntrySource(IIndexScope scope, ITextCultures cultures, IDocumentCapitals capitals) : IIndexEntrySource
 {
-    public AlphabeticalEntrySource(IIndexScope scope) : this(scope, new TextCultures())
+    public AlphabeticalEntrySource(IIndexScope scope, ITextCultures cultures) : this(scope, cultures, new DocumentCapitals())
+    {
+    }
+
+    public AlphabeticalEntrySource(IIndexScope scope) : this(scope, new TextCultures(), new DocumentCapitals())
     {
     }
 
@@ -133,7 +138,7 @@ public sealed class AlphabeticalEntrySource(IIndexScope scope, ITextCultures cul
     {
         if (text.Length == 0) return string.Empty;
         return Rune.DecodeFromUtf16(text, out var first, out var length) == OperationStatus.Done
-            ? Rune.ToUpper(first, culture).ToString()
+            ? capitals.Initial(first.ToString(), culture)
             : text[..length];
     }
 

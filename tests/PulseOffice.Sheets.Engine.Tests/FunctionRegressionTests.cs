@@ -183,8 +183,8 @@ public class FunctionRegressionTests(EngineFixture fixture) : IClassFixture<Engi
     [Theory]
     [InlineData("=ADDRESS(2;3;1;0)", "R2C3")]
     [InlineData("=ADDRESS(2;3;4;0)", "R[2]C[3]")]
-    [InlineData("=ADDRESS(2;3;1;1;\"Dati 2024\")", "'Dati 2024'.$C$2")]
-    [InlineData("=ADDRESS(2;3;1;1;\"Dati\")", "Dati.$C$2")]
+    [InlineData("=ADDRESS(2;3;1;1;\"Dati 2024\")", "'Dati 2024'!$C$2")]
+    [InlineData("=ADDRESS(2;3;1;1;\"Dati\")", "Dati!$C$2")]
     public void AddressRispettaLoStileELeVirgolette(string formula, string atteso) =>
         Assert.Equal(atteso, Valuta(formula).AsText());
 

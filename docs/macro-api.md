@@ -1141,7 +1141,7 @@ Charts, shapes, images and other objects placed on the active sheet. Identifiers
 
 - `SetControlLink(id, linkedCell, sourceRange): boolean`: Sets the cell a form control writes to and the range its items come from.
   - `id`: The identifier returned by AddChart or AddShape
-  - `linkedCell`: The cell that receives the control's value, such as B2 or Sheet2.B2; empty unlinks it
+  - `linkedCell`: The cell that receives the control's value, such as B2 or Sheet2!B2; empty unlinks it
   - `sourceRange`: The range that lists the items, such as A1:A5; empty for none
   - Example: `objects.SetControlLink(id, linkedCell, sourceRange)`
 

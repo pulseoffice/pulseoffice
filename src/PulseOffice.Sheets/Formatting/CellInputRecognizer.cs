@@ -39,6 +39,8 @@ public sealed class CellInputRecognizer(ISpreadsheetLocale locale, ISystemDateCo
     private static readonly string[] TimesWithSeconds = [@"h\:mm\:ss", @"hh\:mm\:ss"];
 
     private readonly PercentNotation _percents = new();
+    private readonly PercentFormatCodes _percentCodes = new();
+    private readonly DigitGrouping _grouping = new();
 
     public CellInputRecognizer() : this(new SystemSpreadsheetLocale()) { }
 
@@ -91,13 +93,7 @@ public sealed class CellInputRecognizer(ISpreadsheetLocale locale, ISystemDateCo
     private bool WellGrouped(string text, CultureInfo culture)
     {
         var integral = text.Split(culture.NumberFormat.NumberDecimalSeparator)[0].TrimStart('-', '+', ' ');
-        var groups = integral.Split(culture.NumberFormat.NumberGroupSeparator);
-        var sizes = culture.NumberFormat.NumberGroupSizes;
-        if (groups[0].Length is < 1 or > 3) return false;
-        var tail = groups.Skip(1).Reverse().ToList();
-        return HasSizes([3]) || sizes is [3, 2] && groups[0].Length <= 2 && HasSizes(sizes);
-
-        bool HasSizes(int[] expected) => tail.Select((part, position) => part.Length == expected[Math.Min(position, expected.Length - 1)] && part.All(char.IsAsciiDigit)).All(fits => fits);
+        return _grouping.Accepts(integral.Split(culture.NumberFormat.NumberGroupSeparator), culture);
     }
 
     private RecognizedInput? Percent(string text, CultureInfo culture)
@@ -105,13 +101,7 @@ public sealed class CellInputRecognizer(ISpreadsheetLocale locale, ISystemDateCo
         if (_percents.Read(text, culture) is not { Number: var body } percent) return null;
         if (!double.TryParse(body, GroupedStyles, culture, out var number) || !double.IsFinite(number)) return null;
         var decimals = body.Contains(culture.NumberFormat.NumberDecimalSeparator, StringComparison.Ordinal);
-        return new RecognizedInput(CellValue.Number(number / 100), (decimals, percent.Leading) switch
-        {
-            (true, true) => "%0.00",
-            (false, true) => "%0",
-            (true, false) => "0.00%",
-            _ => "0%",
-        });
+        return new RecognizedInput(CellValue.Number(number / 100), _percentCodes.Of(percent.Leading, decimals ? 2 : 0));
     }
 
     private RecognizedInput? Currency(string text, CultureInfo culture)

@@ -180,7 +180,7 @@ public sealed class GuiBatteryL21Tests
         sheet.Scenarios.AddRange([new Scenario { Name = "Low", Range = range, Values = new Dictionary<CellAddress, CellValue>() }, new Scenario { Name = "High", Range = range, Values = new Dictionary<CellAddress, CellValue>() }]);
         var source = new Panels.LedgerScenarioSource(scene.Context, Fake<Engine.Operations.IScenarioManager>(), new Dialogs.ScenarioPlanner(), Fake<IDialogService>(),
             scene.Status, Fake<Dialogs.ISheetReferenceSources>(), Fake<Dialogs.ISheetReferenceReader>(), new SheetEditGuard(), new Engine.Operations.StoredCellSearchText(),
-            PulseOffice.Sheets.Formatting.FixedSpreadsheetLocale.Invariant(), Texts);
+            PulseOffice.Sheets.Formatting.FixedSpreadsheetLocale.Invariant(), Texts, new LocalFormulas(new Engine.Localization.FormulaLocalization(new Engine.Parsing.FormulaParser(), new Engine.Localization.FunctionNameVocabulary()), new Engine.Parsing.FormulaParser(), Texts));
         using var model = new PulseOffice.UI.Controls.Panels.ListPanelModel(source);
         model.Attach();
 
@@ -209,7 +209,7 @@ public sealed class GuiBatteryL21Tests
         var dialogs = new EditingDialogs();
         var source = new Panels.LedgerScenarioSource(scene.Context, Fake<Engine.Operations.IScenarioManager>(), new Dialogs.ScenarioPlanner(), dialogs,
             scene.Status, Fake<Dialogs.ISheetReferenceSources>(), Fake<Dialogs.ISheetReferenceReader>(), new SheetEditGuard(), new Engine.Operations.StoredCellSearchText(),
-            PulseOffice.Sheets.Formatting.FixedSpreadsheetLocale.Invariant(), Texts);
+            PulseOffice.Sheets.Formatting.FixedSpreadsheetLocale.Invariant(), Texts, new LocalFormulas(new Engine.Localization.FormulaLocalization(new Engine.Parsing.FormulaParser(), new Engine.Localization.FunctionNameVocabulary()), new Engine.Parsing.FormulaParser(), Texts));
         using var model = new PulseOffice.UI.Controls.Panels.ListPanelModel(source);
         model.Attach();
         model.Select(0);

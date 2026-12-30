@@ -101,7 +101,7 @@ internal sealed class SheetSeriesSource : ISeriesSource
 
     private string Reference(int top, int bottom, int left, int right)
     {
-        var sheet = _quoting.Quoted(definition.SourceSheet);
+        var sheet = _quoting.QuotedInFile(definition.SourceSheet);
         return $"{sheet}!{new CellAddress(top, left).ToA1(true, true)}:{new CellAddress(bottom, right).ToA1(true, true)}";
     }
 }

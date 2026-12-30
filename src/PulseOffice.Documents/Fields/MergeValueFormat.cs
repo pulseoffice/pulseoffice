@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Documents.Fields;
@@ -19,8 +20,14 @@ public interface IMergeValueFormat
     string Shown(string? value, FieldDetail? detail, CultureInfo culture);
 }
 
-public sealed class MergeValueFormat(IWordNumberPictures numbers) : IMergeValueFormat
+public sealed class MergeValueFormat(IWordNumberPictures numbers, IDocumentCapitals capitals) : IMergeValueFormat
 {
+    public MergeValueFormat(IWordNumberPictures numbers) : this(numbers, new DocumentCapitals())
+    {
+    }
+
+    private readonly DigitGrouping _grouping = new();
+
     public string Shown(string? value, FieldDetail? detail, CultureInfo culture)
     {
         ArgumentNullException.ThrowIfNull(culture);
@@ -50,27 +57,27 @@ public sealed class MergeValueFormat(IWordNumberPictures numbers) : IMergeValueF
         return Parsed(value, culture) is { } number ? numbers.Format(number, picture, culture) : value;
     }
 
-    private static decimal? Parsed(string value, CultureInfo culture)
+    private decimal? Parsed(string value, CultureInfo culture)
     {
         const NumberStyles plain = NumberStyles.Number & ~NumberStyles.AllowThousands;
         if (decimal.TryParse(value, plain, culture, out var number)) return number;
-        if (GroupedWell(value, culture.NumberFormat) && decimal.TryParse(value, NumberStyles.Number, culture, out number)) return number;
+        if (GroupedWell(value, culture) && decimal.TryParse(value, NumberStyles.Number, culture, out number)) return number;
         return decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out number) ? number : null;
     }
 
-    private static bool GroupedWell(string value, NumberFormatInfo format)
+    private bool GroupedWell(string value, CultureInfo culture)
     {
-        var whole = value.Trim().Split(format.NumberDecimalSeparator)[0];
-        var groups = whole.Split(format.NumberGroupSeparator);
-        return groups.Length > 1 && groups.Skip(1).All(group => group.Length == 3) && groups[0].TrimStart('-', '+').Length is > 0 and <= 3;
+        var whole = value.Trim().Split(culture.NumberFormat.NumberDecimalSeparator)[0].TrimStart('-', '+');
+        var groups = whole.Split(culture.NumberFormat.NumberGroupSeparator);
+        return groups.Length > 1 && _grouping.Accepts(groups, culture);
     }
 
     private string Cased(string value, string? casing, CultureInfo culture) => casing switch
     {
-        MergeCases.Upper => value.ToUpper(culture),
+        MergeCases.Upper => capitals.Capitals(value, culture),
         MergeCases.Lower => value.ToLower(culture),
         MergeCases.Caps => Words(value, culture),
-        MergeCases.FirstCap => value.Length == 0 ? value : char.ToUpper(value[0], culture) + value[1..],
+        MergeCases.FirstCap => capitals.Initial(value, culture),
         _ => value,
     };
 
@@ -80,7 +87,7 @@ public sealed class MergeValueFormat(IWordNumberPictures numbers) : IMergeValueF
         var start = true;
         foreach (var character in value)
         {
-            builder.Append(start ? char.ToUpper(character, culture) : character);
+            builder.Append(start ? capitals.Initial(character.ToString(), culture) : character.ToString());
             start = char.IsWhiteSpace(character) || character == '-';
         }
         return builder.ToString();

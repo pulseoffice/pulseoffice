@@ -32,7 +32,7 @@ public sealed class LedgerSheetCommands(
         Sheet("ledger.worksheet.insert", workbook =>
         {
             var index = Context.SheetIndex + 1;
-            var sheet = new Worksheet(workbook.UniqueSheetName(texts["sheet.defaultName"]));
+            var sheet = new Worksheet(workbook.UniqueSheetName(texts["sheet.defaultName"])) { RightToLeft = texts.IsRightToLeft };
 
             return new SheetChange(
                 texts["history.sheet.insert"],

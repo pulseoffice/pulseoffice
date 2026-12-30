@@ -68,6 +68,8 @@ public sealed class PrintImpositionTests
     [Theory]
     [InlineData("1-3,5", 6, "0,1,2,4")]
     [InlineData("4-", 6, "3,4,5")]
+    [InlineData("1-2\u060C 4\u061B 6", 6, "0,1,3,5")]
+    [InlineData("1\uFF0C2\u30013\uFF1B5", 6, "0,1,2,4")]
     [InlineData("-2", 6, "0,1")]
     [InlineData("5-3", 6, "4,3,2")]
     [InlineData("", 3, "0,1,2")]

@@ -33,6 +33,7 @@
   <ItemGroup Label="Basi di dati">
     <PackageVersion Include="System.Data.Odbc" Version="10.0.12" />
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.1.0" />
+    <PackageVersion Include="Microsoft.Data.SqlClient.SNI.runtime" Version="7.1.0" />
     <PackageVersion Include="Npgsql" Version="10.0.3" />
     <PackageVersion Include="MySqlConnector" Version="2.6.2" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.12" />

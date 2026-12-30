@@ -1,0 +1,538 @@
+ABS|Trả về giá trị tuyệt đối của một số.
+ACCRINT|Trả về tiền lãi tích lũy của chứng khoán trả lãi định kỳ.
+ACCRINTM|Trả về tiền lãi tích lũy của chứng khoán trả lãi khi đáo hạn.
+ACOS|Trả về arccosin của một số, tính bằng radian.
+ACOSH|Trả về cosin hyperbolic nghịch đảo của một số.
+ACOT|Trả về arccotang của một số, tính bằng radian.
+ACOTH|Trả về cotang hyperbolic nghịch đảo của một số.
+ADDRESS|Trả về tham chiếu ô dưới dạng văn bản từ số hàng và số cột.
+AGGREGATE|Áp dụng một hàm tổng hợp cho phạm vi, có thể bỏ qua hàng ẩn và lỗi.
+AMORDEGRC|Trả về khấu hao của tài sản cho từng kỳ, có dùng hệ số khấu hao.
+AMORLINC|Trả về khấu hao tuyến tính của tài sản cho từng kỳ.
+AND|Trả về TRUE nếu mọi đối số đều đúng.
+ARABIC|Chuyển số La Mã thành số.
+AREAS|Trả về số vùng trong một tham chiếu.
+ARRAYTOTEXT|Trả về các giá trị của mảng dưới dạng văn bản.
+ASC|Chuyển ký tự toàn chiều rộng thành ký tự nửa chiều rộng.
+ASIN|Trả về arcsin của một số, tính bằng radian.
+ASINH|Trả về sin hyperbolic nghịch đảo của một số.
+ATAN|Trả về arctang của một số, tính bằng radian.
+ATAN2|Trả về arctang của tọa độ x và y, tính bằng radian.
+ATANH|Trả về tang hyperbolic nghịch đảo của một số.
+AVEDEV|Trả về trung bình của các độ lệch tuyệt đối so với giá trị trung bình.
+AVERAGE|Trả về trung bình cộng của các đối số.
+AVERAGEA|Trả về trung bình của các giá trị, tính văn bản là 0 và TRUE là 1.
+AVERAGEIF|Trả về trung bình của các ô thỏa một điều kiện.
+AVERAGEIFS|Trả về trung bình của các ô thỏa nhiều tiêu chí.
+B|Trả về xác suất của phép thử nhị thức.
+BAHTTEXT|Chuyển một số thành văn bản tiếng Thái với đơn vị tiền tệ baht.
+BASE|Chuyển một số thành văn bản ở cơ số khác.
+BESSELI|Trả về hàm Bessel biến đổi In(x).
+BESSELJ|Trả về hàm Bessel Jn(x).
+BESSELK|Trả về hàm Bessel biến đổi Kn(x).
+BESSELY|Trả về hàm Bessel Yn(x).
+BETA.DIST|Trả về phân phối beta.
+BETA.INV|Trả về nghịch đảo của phân phối beta tích lũy.
+BETADIST|Trả về phân phối beta tích lũy.
+BETAINV|Trả về nghịch đảo của phân phối beta tích lũy.
+BIN2DEC|Chuyển số nhị phân thành số thập phân.
+BIN2HEX|Chuyển số nhị phân thành số thập lục phân.
+BIN2OCT|Chuyển số nhị phân thành số bát phân.
+BINOM.DIST|Trả về xác suất của phân phối nhị thức.
+BINOM.INV|Trả về giá trị nhỏ nhất có phân phối nhị thức tích lũy đạt đến một tiêu chí.
+BINOMDIST|Trả về xác suất của phân phối nhị thức.
+BITAND|Trả về phép AND theo bit của hai số.
+BITLSHIFT|Dịch một số sang trái một số bit.
+BITOR|Trả về phép OR theo bit của hai số.
+BITRSHIFT|Dịch một số sang phải một số bit.
+BITXOR|Trả về phép OR loại trừ theo bit của hai số.
+BYCOL|Áp dụng LAMBDA cho từng cột và trả về mảng kết quả.
+BYROW|Áp dụng LAMBDA cho từng hàng và trả về mảng kết quả.
+CEILING|Làm tròn một số lên bội số gần nhất của mức làm tròn.
+CEILING.MATH|Làm tròn một số lên số nguyên hoặc bội số gần nhất.
+CEILING.PRECISE|Làm tròn một số lên bội số gần nhất, bất kể dấu.
+CEILING.XCL|Làm tròn một số ra xa số 0 đến bội số gần nhất, như trong Excel.
+CELL|Trả về thông tin về định dạng, vị trí hoặc nội dung của ô.
+CHAR|Trả về ký tự ứng với một mã số.
+CHIDIST|Trả về xác suất chi bình phương phía phải.
+CHIINV|Trả về nghịch đảo của xác suất chi bình phương phía phải.
+CHISQ.DIST|Trả về phân phối chi bình phương.
+CHISQ.DIST.RT|Trả về xác suất chi bình phương phía phải.
+CHISQ.INV|Trả về nghịch đảo của xác suất chi bình phương phía trái.
+CHISQ.INV.RT|Trả về nghịch đảo của xác suất chi bình phương phía phải.
+CHISQ.TEST|Trả về kiểm định chi bình phương về tính độc lập.
+CHISQDIST|Trả về phân phối chi bình phương.
+CHISQINV|Trả về nghịch đảo của phân phối chi bình phương.
+CHITEST|Trả về kiểm định chi bình phương về tính độc lập.
+CHOOSE|Trả về một giá trị trong danh sách theo chỉ số.
+CHOOSECOLS|Trả về các cột đã chọn của mảng.
+CHOOSEROWS|Trả về các hàng đã chọn của mảng.
+CLEAN|Loại bỏ các ký tự không in được khỏi văn bản.
+CODE|Trả về mã số của ký tự đầu tiên trong văn bản.
+COLOR|Trả về giá trị màu dạng số từ đỏ, xanh lá, xanh dương và alpha.
+COLUMN|Trả về số cột của một tham chiếu.
+COLUMNS|Trả về số lượng cột trong tham chiếu hoặc mảng.
+COMBIN|Trả về số tổ hợp không lặp.
+COMBINA|Trả về số tổ hợp lặp.
+COMPLEX|Tạo số phức từ phần thực và phần ảo.
+CONCAT|Nối nhiều văn bản thành một.
+CONCATENATE|Nối nhiều văn bản thành một.
+CONFIDENCE|Trả về khoảng tin cậy của trung bình tổng thể (phân phối chuẩn).
+CONFIDENCE.NORM|Trả về khoảng tin cậy của trung bình tổng thể (phân phối chuẩn).
+CONFIDENCE.T|Trả về khoảng tin cậy của trung bình tổng thể (t Student).
+CONVERT|Chuyển một giá trị từ đơn vị đo này sang đơn vị đo khác.
+CONVERT_OOO|Chuyển một giá trị giữa các đơn vị tiền tệ châu Âu bằng một bảng.
+CORREL|Trả về hệ số tương quan của hai tập dữ liệu.
+COS|Trả về cosin của một góc tính bằng radian.
+COSH|Trả về cosin hyperbolic của một số.
+COT|Trả về cotang của một góc tính bằng radian.
+COTH|Trả về cotang hyperbolic của một số.
+COUNT|Đếm các ô chứa số.
+COUNTA|Đếm các ô không trống.
+COUNTBLANK|Đếm các ô trống trong phạm vi.
+COUNTIF|Đếm các ô thỏa một điều kiện.
+COUNTIFS|Đếm các ô thỏa nhiều điều kiện.
+COUPDAYBS|Trả về số ngày từ đầu kỳ phiếu lãi đến ngày thanh toán.
+COUPDAYS|Trả về số ngày trong kỳ phiếu lãi chứa ngày thanh toán.
+COUPDAYSNC|Trả về số ngày từ ngày thanh toán đến ngày phiếu lãi tiếp theo.
+COUPNCD|Trả về ngày phiếu lãi tiếp theo sau ngày thanh toán.
+COUPNUM|Trả về số phiếu lãi giữa ngày thanh toán và ngày đáo hạn.
+COUPPCD|Trả về ngày phiếu lãi gần nhất trước ngày thanh toán.
+COVAR|Trả về hiệp phương sai tổng thể.
+COVARIANCE.P|Trả về hiệp phương sai tổng thể.
+COVARIANCE.S|Trả về hiệp phương sai mẫu.
+CRITBINOM|Trả về giá trị nhỏ nhất có phân phối nhị thức tích lũy đạt đến một tiêu chí.
+CSC|Trả về cosec của một góc tính bằng radian.
+CSCH|Trả về cosec hyperbolic của một số.
+CUMIPMT|Trả về tiền lãi tích lũy đã trả giữa hai kỳ.
+CUMPRINC|Trả về tiền gốc tích lũy đã trả giữa hai kỳ.
+CURRENT|Trả về giá trị hiện tại của công thức đang được tính.
+DATE|Trả về ngày ứng với năm, tháng và ngày đã cho.
+DATEDIF|Trả về chênh lệch giữa hai ngày tính bằng ngày, tháng hoặc năm.
+DATEVALUE|Chuyển ngày viết dưới dạng văn bản thành số sê-ri.
+DAVERAGE|Trả về trung bình của các mục cơ sở dữ liệu thỏa tiêu chí.
+DAY|Trả về ngày trong tháng của một ngày.
+DAYS|Trả về số ngày giữa hai ngày.
+DAYS360|Trả về số ngày giữa hai ngày theo năm 360 ngày.
+DAYSINMONTH|Trả về số ngày trong tháng của một ngày.
+DAYSINYEAR|Trả về số ngày trong năm của một ngày.
+DB|Trả về khấu hao theo phương pháp số dư giảm dần cố định.
+DCOUNT|Đếm các ô cơ sở dữ liệu chứa số thỏa tiêu chí.
+DCOUNTA|Đếm các ô cơ sở dữ liệu không trống thỏa tiêu chí.
+DDB|Trả về khấu hao theo phương pháp số dư giảm dần kép.
+DDE|Trả về kết quả của một liên kết trao đổi dữ liệu động.
+DEC2BIN|Chuyển số thập phân thành số nhị phân.
+DEC2HEX|Chuyển số thập phân thành số thập lục phân.
+DEC2OCT|Chuyển số thập phân thành số bát phân.
+DECIMAL|Chuyển văn bản ở cơ số đã cho thành số thập phân.
+DEGREES|Chuyển radian thành độ.
+DELTA|Kiểm tra hai số có bằng nhau không.
+DEVSQ|Trả về tổng bình phương các độ lệch so với giá trị trung bình.
+DGET|Trả về mục cơ sở dữ liệu duy nhất thỏa tiêu chí.
+DISC|Trả về tỷ lệ chiết khấu của chứng khoán.
+DMAX|Trả về mục cơ sở dữ liệu lớn nhất thỏa tiêu chí.
+DMIN|Trả về mục cơ sở dữ liệu nhỏ nhất thỏa tiêu chí.
+DOLLAR|Chuyển một số thành văn bản theo định dạng tiền tệ.
+DOLLARDE|Chuyển giá dạng phân số thành giá dạng thập phân.
+DOLLARFR|Chuyển giá dạng thập phân thành giá dạng phân số.
+DPRODUCT|Nhân các mục cơ sở dữ liệu thỏa tiêu chí.
+DROP|Bỏ các hàng hoặc cột ở đầu hoặc cuối mảng.
+DSTDEV|Ước tính độ lệch chuẩn của các mục cơ sở dữ liệu thỏa tiêu chí.
+DSTDEVP|Trả về độ lệch chuẩn tổng thể của các mục cơ sở dữ liệu thỏa tiêu chí.
+DSUM|Cộng các mục cơ sở dữ liệu thỏa tiêu chí.
+DURATION|Trả về thời hạn Macaulay của chứng khoán.
+DVAR|Ước tính phương sai của các mục cơ sở dữ liệu thỏa tiêu chí.
+DVARP|Trả về phương sai tổng thể của các mục cơ sở dữ liệu thỏa tiêu chí.
+EASTERSUNDAY|Trả về ngày Chủ nhật Phục sinh của một năm.
+EDATE|Trả về ngày cách một ngày đã cho một số tháng về trước hoặc về sau.
+EFFECT|Trả về lãi suất hiệu dụng hằng năm.
+ENCODEURL|Mã hóa văn bản để dùng trong URL.
+EOMONTH|Trả về ngày cuối cùng của tháng cách một số tháng.
+ERF|Trả về hàm lỗi.
+ERF.PRECISE|Trả về hàm lỗi.
+ERFC|Trả về hàm lỗi bù.
+ERFC.PRECISE|Trả về hàm lỗi bù.
+ERROR.TYPE|Trả về một số ứng với loại giá trị lỗi.
+ERRORTYPE|Trả về một số ứng với loại giá trị lỗi.
+EUROCONVERT|Chuyển đổi giữa các đơn vị tiền tệ thành viên của euro.
+EVEN|Làm tròn một số lên số nguyên chẵn gần nhất.
+EXACT|Kiểm tra hai văn bản có giống hệt nhau không.
+EXP|Trả về e lũy thừa một số.
+EXPAND|Mở rộng mảng đến số hàng và số cột đã cho.
+EXPON.DIST|Trả về phân phối mũ.
+EXPONDIST|Trả về phân phối mũ.
+F.DIST|Trả về phân phối xác suất F.
+F.DIST.RT|Trả về phân phối xác suất F phía phải.
+F.INV|Trả về nghịch đảo của phân phối xác suất F.
+F.INV.RT|Trả về nghịch đảo của phân phối F phía phải.
+F.TEST|Trả về kết quả của kiểm định F.
+FACT|Trả về giai thừa của một số.
+FACTDOUBLE|Trả về giai thừa kép của một số.
+FALSE|Trả về giá trị lôgic FALSE.
+FDIST|Trả về phân phối xác suất F phía phải.
+FILTER|Trả về các hàng của mảng thỏa một điều kiện.
+FILTERXML|Trả về các giá trị từ văn bản XML được chọn bằng biểu thức XPath.
+FIND|Trả về vị trí của văn bản trong văn bản khác, phân biệt chữ hoa/thường.
+FINDB|Trả về vị trí của văn bản trong văn bản khác, tính bằng byte.
+FINV|Trả về nghịch đảo của phân phối F phía phải.
+FISHER|Trả về phép biến đổi Fisher.
+FISHERINV|Trả về nghịch đảo của phép biến đổi Fisher.
+FIXED|Định dạng một số thành văn bản với số chữ số thập phân cố định.
+FLOOR|Làm tròn một số xuống bội số gần nhất của mức làm tròn.
+FLOOR.MATH|Làm tròn một số xuống số nguyên hoặc bội số gần nhất.
+FLOOR.PRECISE|Làm tròn một số xuống bội số gần nhất, bất kể dấu.
+FLOOR.XCL|Làm tròn một số về phía số 0 đến bội số gần nhất, như trong Excel.
+FORECAST|Dự báo một giá trị bằng hồi quy tuyến tính.
+FORECAST.ETS.ADD|Dự báo một giá trị bằng làm trơn hàm mũ dạng cộng.
+FORECAST.ETS.MULT|Dự báo một giá trị bằng làm trơn hàm mũ dạng nhân.
+FORECAST.ETS.PI.ADD|Trả về khoảng dự báo của dự báo làm trơn hàm mũ dạng cộng.
+FORECAST.ETS.PI.MULT|Trả về khoảng dự báo của dự báo làm trơn hàm mũ dạng nhân.
+FORECAST.ETS.SEASONALITY|Trả về độ dài của mẫu mùa vụ tìm thấy trong chuỗi thời gian.
+FORECAST.ETS.STAT.ADD|Trả về một thống kê của dự báo làm trơn hàm mũ dạng cộng.
+FORECAST.ETS.STAT.MULT|Trả về một thống kê của dự báo làm trơn hàm mũ dạng nhân.
+FORECAST.LINEAR|Dự báo một giá trị bằng hồi quy tuyến tính.
+FORMULA|Trả về công thức của ô dưới dạng văn bản.
+FOURIER|Trả về biến đổi Fourier rời rạc của mảng.
+FREQUENCY|Trả về số giá trị nằm trong mỗi khoảng.
+FTEST|Trả về kết quả của kiểm định F.
+FV|Trả về giá trị tương lai của khoản đầu tư.
+FVSCHEDULE|Trả về giá trị tương lai của vốn gốc sau một loạt lãi suất.
+GAMMA|Trả về giá trị của hàm gamma.
+GAMMA.DIST|Trả về phân phối gamma.
+GAMMA.INV|Trả về nghịch đảo của phân phối gamma tích lũy.
+GAMMADIST|Trả về phân phối gamma.
+GAMMAINV|Trả về nghịch đảo của phân phối gamma tích lũy.
+GAMMALN|Trả về lôgarit tự nhiên của hàm gamma.
+GAMMALN.PRECISE|Trả về lôgarit tự nhiên của hàm gamma.
+GAUSS|Trả về phân phối chuẩn tắc tích lũy trừ đi 0,5.
+GCD|Trả về ước số chung lớn nhất.
+GEOMEAN|Trả về trung bình nhân.
+GESTEP|Kiểm tra một số có lớn hơn hoặc bằng ngưỡng không.
+GETPIVOTDATA|Trả về dữ liệu lưu trong bảng Pivot.
+GOALSEEK|Trả về giá trị đầu vào giúp công thức đạt đến mục tiêu.
+GROWTH|Trả về các giá trị theo xu hướng hàm mũ.
+HARMEAN|Trả về trung bình điều hòa.
+HEX2BIN|Chuyển số thập lục phân thành số nhị phân.
+HEX2DEC|Chuyển số thập lục phân thành số thập phân.
+HEX2OCT|Chuyển số thập lục phân thành số bát phân.
+HLOOKUP|Tra cứu một giá trị ở hàng đầu tiên và trả về giá trị ở hàng khác.
+HOUR|Trả về giờ của một giá trị thời gian.
+HSTACK|Xếp các mảng cạnh nhau.
+HYPERLINK|Tạo liên kết mở một tài liệu hoặc địa chỉ.
+HYPGEOM.DIST|Trả về phân phối siêu bội.
+HYPGEOMDIST|Trả về phân phối siêu bội.
+IF|Trả về một giá trị nếu điều kiện đúng và giá trị khác nếu điều kiện sai.
+IFERROR|Trả về giá trị, hoặc một giá trị thay thế nếu giá trị đó là lỗi.
+IFNA|Trả về giá trị đã chọn nếu biểu thức là #N/A.
+IFS|Trả về giá trị của điều kiện đầu tiên đúng.
+IMABS|Trả về giá trị tuyệt đối của số phức.
+IMAGINARY|Trả về phần ảo của số phức.
+IMARGUMENT|Trả về đối số của số phức, tính bằng radian.
+IMCONJUGATE|Trả về số phức liên hợp.
+IMCOS|Trả về cosin của số phức.
+IMCOSH|Trả về cosin hyperbolic của số phức.
+IMCOT|Trả về cotang của số phức.
+IMCSC|Trả về cosec của số phức.
+IMCSCH|Trả về cosec hyperbolic của số phức.
+IMDIV|Trả về thương của hai số phức.
+IMEXP|Trả về hàm mũ của số phức.
+IMLN|Trả về lôgarit tự nhiên của số phức.
+IMLOG10|Trả về lôgarit cơ số 10 của số phức.
+IMLOG2|Trả về lôgarit cơ số 2 của số phức.
+IMPOWER|Nâng số phức lên lũy thừa.
+IMPRODUCT|Trả về tích của các số phức.
+IMREAL|Trả về phần thực của số phức.
+IMSEC|Trả về sec của số phức.
+IMSECH|Trả về sec hyperbolic của số phức.
+IMSIN|Trả về sin của số phức.
+IMSINH|Trả về sin hyperbolic của số phức.
+IMSQRT|Trả về căn bậc hai của số phức.
+IMSUB|Trả về hiệu của hai số phức.
+IMSUM|Trả về tổng của các số phức.
+IMTAN|Trả về tang của số phức.
+INDEX|Trả về giá trị tại một hàng và một cột của phạm vi.
+INDIRECT|Trả về tham chiếu được cho bằng văn bản.
+INFO|Trả về thông tin về môi trường làm việc.
+INT|Làm tròn một số xuống số nguyên gần nhất.
+INTERCEPT|Trả về hệ số chặn của đường hồi quy tuyến tính.
+INTRATE|Trả về lãi suất của chứng khoán đầu tư toàn phần.
+IPMT|Trả về tiền lãi phải trả cho một kỳ.
+IRR|Trả về tỷ suất hoàn vốn nội bộ của dòng tiền.
+ISBLANK|Kiểm tra ô có trống không.
+ISERR|Kiểm tra giá trị có phải là lỗi khác #N/A không.
+ISERROR|Kiểm tra giá trị có phải là lỗi bất kỳ không.
+ISEVEN|Kiểm tra số có phải là số chẵn không.
+ISFORMULA|Kiểm tra ô có chứa công thức không.
+ISLEAPYEAR|Kiểm tra năm của một ngày có phải là năm nhuận không.
+ISLOGICAL|Kiểm tra giá trị có phải là giá trị lôgic không.
+ISNA|Kiểm tra giá trị có phải là #N/A không.
+ISNONTEXT|Kiểm tra giá trị có phải không là văn bản không.
+ISNUMBER|Kiểm tra giá trị có phải là số không.
+ISO.CEILING|Làm tròn một số lên bội số gần nhất, bất kể dấu.
+ISODD|Kiểm tra số có phải là số lẻ không.
+ISOMITTED|Kiểm tra một đối số của LAMBDA có bị bỏ qua không.
+ISOWEEKNUM|Trả về số tuần theo ISO của một ngày.
+ISPMT|Trả về tiền lãi đã trả trong một kỳ với tiền gốc trả đều.
+ISREF|Kiểm tra giá trị có phải là tham chiếu không.
+ISTEXT|Kiểm tra giá trị có phải là văn bản không.
+JIS|Chuyển ký tự nửa chiều rộng thành ký tự toàn chiều rộng.
+KURT|Trả về độ nhọn của tập dữ liệu.
+LAMBDA|Tạo hàm dùng lại được từ các tham số và một công thức.
+LARGE|Trả về giá trị lớn thứ k.
+LCM|Trả về bội số chung nhỏ nhất.
+LEFT|Trả về các ký tự đầu của văn bản.
+LEFTB|Trả về các ký tự đầu của văn bản, tính bằng byte.
+LEN|Trả về số ký tự trong văn bản.
+LENB|Trả về độ dài văn bản tính bằng byte.
+LET|Đặt tên cho các kết quả trung gian để dùng trong công thức.
+LINEST|Trả về các thống kê của xu hướng tuyến tính.
+LN|Trả về lôgarit tự nhiên của một số.
+LOG|Trả về lôgarit của một số theo cơ số đã cho.
+LOG10|Trả về lôgarit cơ số 10 của một số.
+LOGEST|Trả về các thống kê của xu hướng hàm mũ.
+LOGINV|Trả về nghịch đảo của phân phối lôgarit chuẩn.
+LOGNORM.DIST|Trả về phân phối lôgarit chuẩn.
+LOGNORM.INV|Trả về nghịch đảo của phân phối lôgarit chuẩn.
+LOGNORMDIST|Trả về phân phối lôgarit chuẩn tích lũy.
+LOOKUP|Tra cứu một giá trị trong vectơ hoặc mảng.
+LOWER|Chuyển văn bản thành chữ thường.
+MAKEARRAY|Tạo mảng bằng cách áp dụng LAMBDA cho từng hàng và cột.
+MAP|Áp dụng LAMBDA cho từng giá trị của các mảng.
+MATCH|Trả về vị trí của một giá trị trong phạm vi.
+MAX|Trả về giá trị lớn nhất trong các đối số.
+MAXA|Trả về giá trị lớn nhất, tính văn bản là 0 và TRUE là 1.
+MAXIFS|Trả về giá trị lớn nhất trong các ô thỏa tiêu chí.
+MDETERM|Trả về định thức của ma trận.
+MDURATION|Trả về thời hạn điều chỉnh của chứng khoán.
+MEDIAN|Trả về trung vị của các đối số.
+MID|Trả về các ký tự ở giữa văn bản.
+MIDB|Trả về các ký tự ở giữa văn bản, tính bằng byte.
+MIN|Trả về giá trị nhỏ nhất trong các đối số.
+MINA|Trả về giá trị nhỏ nhất, tính văn bản là 0 và TRUE là 1.
+MINIFS|Trả về giá trị nhỏ nhất trong các ô thỏa tiêu chí.
+MINUTE|Trả về phút của một giá trị thời gian.
+MINVERSE|Trả về nghịch đảo của ma trận.
+MIRR|Trả về tỷ suất hoàn vốn nội bộ điều chỉnh.
+MMULT|Trả về tích của hai ma trận.
+MOD|Trả về số dư của phép chia.
+MODE|Trả về giá trị xuất hiện nhiều nhất.
+MODE.MULT|Trả về tất cả các giá trị xuất hiện nhiều nhất dưới dạng mảng dọc.
+MODE.SNGL|Trả về giá trị xuất hiện nhiều nhất.
+MONTH|Trả về tháng của một ngày.
+MONTHS|Trả về số tháng giữa hai ngày.
+MROUND|Làm tròn một số đến bội số gần nhất.
+MULTINOMIAL|Trả về hệ số đa thức của một tập các số.
+MULTIPLE.OPERATIONS|Tính lại công thức với các giá trị khác trong các ô nhập.
+MULTIRANGE|Trả về tham chiếu gồm nhiều phạm vi.
+MUNIT|Trả về ma trận đơn vị có kích thước đã cho.
+MVALUE|Trả về ma trận của hồi quy tuyến tính.
+N|Chuyển một giá trị thành số.
+NA|Trả về giá trị lỗi #N/A.
+NEG|Trả về giá trị đổi dấu của một số.
+NEGBINOM.DIST|Trả về phân phối nhị thức âm.
+NEGBINOMDIST|Trả về phân phối nhị thức âm.
+NETWORKDAYS|Trả về số ngày làm việc giữa hai ngày.
+NETWORKDAYS.INTL|Trả về số ngày làm việc giữa hai ngày với ngày cuối tuần tùy chỉnh.
+NOMINAL|Trả về lãi suất danh nghĩa hằng năm.
+NORM.DIST|Trả về phân phối chuẩn.
+NORM.INV|Trả về nghịch đảo của phân phối chuẩn.
+NORM.S.DIST|Trả về phân phối chuẩn tắc.
+NORM.S.INV|Trả về nghịch đảo của phân phối chuẩn tắc.
+NORMDIST|Trả về phân phối chuẩn.
+NORMINV|Trả về nghịch đảo của phân phối chuẩn.
+NORMSDIST|Trả về phân phối chuẩn tắc tích lũy.
+NORMSINV|Trả về nghịch đảo của phân phối chuẩn tắc.
+NOT|Đảo một giá trị lôgic.
+NOW|Trả về ngày và giờ hiện tại.
+NPER|Trả về số kỳ của khoản đầu tư.
+NPV|Trả về giá trị hiện tại thuần của dòng tiền theo một lãi suất.
+NUMBERVALUE|Chuyển văn bản thành số với các dấu phân cách đã chọn.
+OCT2BIN|Chuyển số bát phân thành số nhị phân.
+OCT2DEC|Chuyển số bát phân thành số thập phân.
+OCT2HEX|Chuyển số bát phân thành số thập lục phân.
+ODD|Làm tròn một số lên số nguyên lẻ gần nhất.
+ODDFPRICE|Trả về giá của chứng khoán có kỳ đầu tiên lẻ.
+ODDFYIELD|Trả về lợi suất của chứng khoán có kỳ đầu tiên lẻ.
+ODDLPRICE|Trả về giá của chứng khoán có kỳ cuối cùng lẻ.
+ODDLYIELD|Trả về lợi suất của chứng khoán có kỳ cuối cùng lẻ.
+OFFSET|Trả về tham chiếu lệch so với tham chiếu bắt đầu.
+OPT_BARRIER|Trả về giá của quyền chọn có rào cản.
+OPT_PROB_HIT|Trả về xác suất tài sản chạm vào rào cản.
+OPT_PROB_INMONEY|Trả về xác suất tài sản kết thúc giữa hai rào cản.
+OPT_TOUCH|Trả về giá của quyền chọn chạm hoặc không chạm.
+OR|Trả về TRUE nếu có đối số bất kỳ đúng.
+PDURATION|Trả về số kỳ cần thiết để khoản đầu tư đạt đến một giá trị.
+PEARSON|Trả về hệ số tương quan Pearson.
+PERCENTILE|Trả về phân vị thứ k của các giá trị.
+PERCENTILE.EXC|Trả về phân vị thứ k, với k từ 0 đến 1, không gồm hai đầu.
+PERCENTILE.INC|Trả về phân vị thứ k, với k từ 0 đến 1, gồm cả hai đầu.
+PERCENTRANK|Trả về thứ hạng phần trăm của một giá trị trong tập dữ liệu.
+PERCENTRANK.EXC|Trả về thứ hạng phần trăm của một giá trị, không gồm 0 và 1.
+PERCENTRANK.INC|Trả về thứ hạng phần trăm của một giá trị, gồm cả 0 và 1.
+PERMUT|Trả về số chỉnh hợp không lặp.
+PERMUTATIONA|Trả về số chỉnh hợp lặp.
+PHI|Trả về mật độ của phân phối chuẩn tắc.
+PI|Trả về giá trị của số pi.
+PMT|Trả về khoản thanh toán định kỳ của khoản vay.
+POISSON|Trả về phân phối Poisson.
+POISSON.DIST|Trả về phân phối Poisson.
+POWER|Nâng một số lên lũy thừa.
+PPMT|Trả về tiền gốc phải trả cho một kỳ.
+PRICE|Trả về giá trên 100 mệnh giá của chứng khoán trả lãi định kỳ.
+PRICEDISC|Trả về giá trên 100 mệnh giá của chứng khoán chiết khấu.
+PRICEMAT|Trả về giá trên 100 mệnh giá của chứng khoán trả lãi khi đáo hạn.
+PROB|Trả về xác suất các giá trị nằm giữa hai giới hạn.
+PRODUCT|Nhân các đối số.
+PROPER|Viết hoa chữ cái đầu của mỗi từ.
+PV|Trả về giá trị hiện tại của khoản đầu tư.
+QUARTILE|Trả về tứ phân vị của tập dữ liệu.
+QUARTILE.EXC|Trả về tứ phân vị của tập dữ liệu, không gồm phân vị 0 và 1.
+QUARTILE.INC|Trả về tứ phân vị của tập dữ liệu, gồm cả phân vị 0 và 1.
+QUOTIENT|Trả về phần nguyên của phép chia.
+RADIANS|Chuyển độ thành radian.
+RAND|Trả về số ngẫu nhiên từ 0 đến 1.
+RAND.NV|Trả về số ngẫu nhiên không thay đổi khi tính lại.
+RANDARRAY|Trả về mảng số ngẫu nhiên.
+RANDBETWEEN|Trả về số nguyên ngẫu nhiên giữa hai số.
+RANDBETWEEN.NV|Trả về số nguyên ngẫu nhiên giữa hai số, không thay đổi khi tính lại.
+RANK|Trả về thứ hạng của một số trong danh sách.
+RANK.AVG|Trả về thứ hạng của một số, lấy trung bình khi bằng nhau.
+RANK.EQ|Trả về thứ hạng của một số trong danh sách.
+RATE|Trả về lãi suất mỗi kỳ của niên kim.
+RAWSUBTRACT|Trừ các số mà không làm tròn kết quả.
+RECEIVED|Trả về số tiền nhận được khi đáo hạn của chứng khoán đầu tư toàn phần.
+REDUCE|Rút gọn mảng thành một giá trị bằng cách áp dụng LAMBDA.
+REGEX|So khớp, trích xuất hoặc thay thế văn bản bằng biểu thức chính quy.
+REGEXEXTRACT|Trích xuất văn bản khớp với biểu thức chính quy.
+REGEXREPLACE|Thay thế văn bản khớp với biểu thức chính quy.
+REGEXTEST|Kiểm tra văn bản có khớp với biểu thức chính quy không.
+REPLACE|Thay thế một phần văn bản bằng văn bản khác.
+REPLACEB|Thay thế một phần văn bản, tính bằng byte.
+REPT|Lặp lại văn bản một số lần.
+RIGHT|Trả về các ký tự cuối của văn bản.
+RIGHTB|Trả về các ký tự cuối của văn bản, tính bằng byte.
+ROMAN|Chuyển một số thành số La Mã.
+ROT13|Mã hóa văn bản bằng cách dịch các chữ cái 13 vị trí.
+ROUND|Làm tròn một số đến số chữ số đã cho.
+ROUNDDOWN|Làm tròn một số về phía số 0.
+ROUNDSIG|Làm tròn một số đến số chữ số có nghĩa.
+ROUNDUP|Làm tròn một số ra xa số 0.
+ROW|Trả về số hàng của một tham chiếu.
+ROWS|Trả về số lượng hàng trong tham chiếu hoặc mảng.
+RRI|Trả về lãi suất tương đương cho mức tăng trưởng của khoản đầu tư.
+RSQ|Trả về bình phương của hệ số tương quan Pearson.
+SCAN|Trả về các kết quả lũy tiến khi áp dụng LAMBDA cho mảng.
+SEARCH|Trả về vị trí của văn bản trong văn bản khác, không phân biệt chữ hoa/thường.
+SEARCHB|Trả về vị trí của văn bản trong văn bản khác, tính bằng byte.
+SEC|Trả về sec của một góc tính bằng radian.
+SECH|Trả về sec hyperbolic của một số.
+SECOND|Trả về giây của một giá trị thời gian.
+SEQUENCE|Trả về mảng các số liên tiếp.
+SERIESSUM|Trả về tổng của chuỗi lũy thừa.
+SHEET|Trả về số thứ tự trang tính của tham chiếu hoặc tên.
+SHEETS|Trả về số lượng trang tính trong tham chiếu.
+SIGN|Trả về dấu của một số.
+SIN|Trả về sin của một góc tính bằng radian.
+SINH|Trả về sin hyperbolic của một số.
+SKEW|Trả về độ lệch của phân phối.
+SKEWP|Trả về độ lệch tổng thể của phân phối.
+SLN|Trả về khấu hao đường thẳng cho một kỳ.
+SLOPE|Trả về độ dốc của đường hồi quy tuyến tính.
+SMALL|Trả về giá trị nhỏ thứ k.
+SORT|Sắp xếp nội dung của mảng.
+SORTBY|Sắp xếp mảng theo giá trị của các mảng khác.
+SQRT|Trả về căn bậc hai của một số.
+SQRTPI|Trả về căn bậc hai của một số nhân với pi.
+STANDARDIZE|Trả về giá trị chuẩn hóa.
+STDEV|Ước tính độ lệch chuẩn của mẫu.
+STDEV.P|Trả về độ lệch chuẩn của tổng thể.
+STDEV.S|Ước tính độ lệch chuẩn của mẫu.
+STDEVA|Ước tính độ lệch chuẩn, tính văn bản là 0 và TRUE là 1.
+STDEVP|Trả về độ lệch chuẩn của tổng thể.
+STDEVPA|Trả về độ lệch chuẩn tổng thể, tính văn bản là 0 và TRUE là 1.
+STEYX|Trả về sai số chuẩn của giá trị y dự báo trong hồi quy.
+STYLE|Áp dụng một kiểu ô cho ô chứa công thức.
+SUBSTITUTE|Thay thế các lần xuất hiện của văn bản bằng văn bản mới.
+SUBTOTAL|Trả về tổng phụ bỏ qua các tổng phụ khác.
+SUM|Cộng các đối số.
+SUMIF|Cộng các ô thỏa một điều kiện.
+SUMIFS|Cộng các ô thỏa nhiều điều kiện.
+SUMPRODUCT|Trả về tổng của tích các mục tương ứng.
+SUMSQ|Trả về tổng bình phương của các đối số.
+SUMX2MY2|Trả về tổng các hiệu bình phương của hai mảng.
+SUMX2PY2|Trả về tổng các tổng bình phương của hai mảng.
+SUMXMY2|Trả về tổng bình phương các hiệu của hai mảng.
+SWITCH|So sánh một giá trị với danh sách và trả về kết quả khớp.
+SYD|Trả về khấu hao theo tổng số năm sử dụng.
+T|Trả về văn bản của một giá trị, hoặc văn bản trống.
+T.DIST|Trả về phân phối t Student.
+T.DIST.2T|Trả về phân phối t Student hai phía.
+T.DIST.RT|Trả về phân phối t Student phía phải.
+T.INV|Trả về nghịch đảo phía trái của phân phối t Student.
+T.INV.2T|Trả về nghịch đảo hai phía của phân phối t Student.
+T.TEST|Trả về xác suất của kiểm định t Student.
+TAKE|Trả về các hàng hoặc cột ở đầu hoặc cuối mảng.
+TAN|Trả về tang của một góc tính bằng radian.
+TANH|Trả về tang hyperbolic của một số.
+TBILLEQ|Trả về lợi suất tương đương trái phiếu của tín phiếu kho bạc.
+TBILLPRICE|Trả về giá trên 100 mệnh giá của tín phiếu kho bạc.
+TBILLYIELD|Trả về lợi suất của tín phiếu kho bạc.
+TDIST|Trả về phân phối t Student.
+TEXT|Định dạng một số thành văn bản bằng mã định dạng.
+TEXTAFTER|Trả về văn bản sau dấu phân cách.
+TEXTBEFORE|Trả về văn bản trước dấu phân cách.
+TEXTJOIN|Nối các văn bản bằng dấu phân cách.
+TEXTSPLIT|Tách văn bản thành hàng và cột theo các dấu phân cách.
+TIME|Trả về thời gian từ giờ, phút và giây.
+TIMEVALUE|Chuyển giờ viết dưới dạng văn bản thành số sê-ri.
+TINV|Trả về nghịch đảo hai phía của phân phối t Student.
+TOCOL|Trả về mảng dưới dạng một cột.
+TODAY|Trả về ngày hiện tại.
+TOROW|Trả về mảng dưới dạng một hàng.
+TRANSPOSE|Hoán đổi hàng và cột của mảng.
+TREND|Trả về các giá trị theo xu hướng tuyến tính.
+TRIM|Loại bỏ các dấu cách thừa khỏi văn bản.
+TRIMMEAN|Trả về trung bình sau khi loại một tỷ lệ giá trị cực đoan.
+TRUE|Trả về giá trị lôgic TRUE.
+TRUNC|Cắt một số thành số nguyên hoặc đến số chữ số thập phân đã cho.
+TTEST|Trả về xác suất của kiểm định t Student.
+TYPE|Trả về một số ứng với kiểu dữ liệu của giá trị.
+UNICHAR|Trả về ký tự Unicode ứng với một điểm mã.
+UNICODE|Trả về điểm mã của ký tự đầu tiên.
+UNIQUE|Trả về các giá trị duy nhất của mảng.
+UPPER|Chuyển văn bản thành chữ hoa.
+VALUE|Chuyển văn bản thành số.
+VAR|Ước tính phương sai của mẫu.
+VAR.P|Trả về phương sai của tổng thể.
+VAR.S|Ước tính phương sai của mẫu.
+VARA|Ước tính phương sai, tính văn bản là 0 và TRUE là 1.
+VARP|Trả về phương sai của tổng thể.
+VARPA|Trả về phương sai tổng thể, tính văn bản là 0 và TRUE là 1.
+VDB|Trả về khấu hao cho kỳ bất kỳ theo phương pháp số dư giảm dần.
+VLOOKUP|Tra cứu một giá trị ở cột đầu tiên của phạm vi và trả về giá trị trên cùng hàng.
+VSTACK|Xếp các mảng chồng lên nhau.
+WEBSERVICE|Trả về dữ liệu từ một dịch vụ web.
+WEEKDAY|Trả về ngày trong tuần của một ngày.
+WEEKNUM|Trả về số tuần của một ngày.
+WEEKNUM_OOO|Trả về số tuần của một ngày, theo quy ước cũ.
+WEEKS|Trả về số tuần giữa hai ngày.
+WEEKSINYEAR|Trả về số tuần trong năm của một ngày.
+WEIBULL|Trả về phân phối Weibull.
+WEIBULL.DIST|Trả về phân phối Weibull.
+WORKDAY|Trả về ngày cách một số ngày làm việc.
+WORKDAY.INTL|Trả về ngày cách một số ngày làm việc, với ngày cuối tuần tùy chỉnh.
+WRAPCOLS|Ngắt một hàng hoặc cột thành nhiều cột.
+WRAPROWS|Ngắt một hàng hoặc cột thành nhiều hàng.
+XIRR|Trả về tỷ suất hoàn vốn nội bộ của dòng tiền không đều.
+XLOOKUP|Tra cứu một giá trị trong phạm vi và trả về mục khớp của phạm vi khác.
+XMATCH|Trả về vị trí của một giá trị trong mảng.
+XNPV|Trả về giá trị hiện tại thuần của dòng tiền không đều.
+XOR|Trả về TRUE nếu có một số lẻ đối số đúng.
+YEAR|Trả về năm của một ngày.
+YEARFRAC|Trả về phần của năm giữa hai ngày.
+YEARS|Trả về số năm giữa hai ngày.
+YIELD|Trả về lợi suất của chứng khoán trả lãi định kỳ.
+YIELDDISC|Trả về lợi suất hằng năm của chứng khoán chiết khấu.
+YIELDMAT|Trả về lợi suất hằng năm của chứng khoán trả lãi khi đáo hạn.
+Z.TEST|Trả về xác suất một phía của kiểm định z.
+ZTEST|Trả về xác suất một phía của kiểm định z.

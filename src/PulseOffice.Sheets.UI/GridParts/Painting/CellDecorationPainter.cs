@@ -9,7 +9,7 @@ using PulseOffice.UI.Theming;
 namespace PulseOffice.Sheets.UI.GridParts.Painting;
 
 internal sealed class CellDecorationPainter(
-    IGridTheme theme, GridRenderServices services, Engine.Operations.ISparklineData sparklines)
+    IGridTheme theme, GridRenderServices services, ISparklineData sparklines)
 {
     private static readonly IBrush CommentMarkBrush = new SolidColorBrush(Color.FromRgb(220, 38, 38));
 

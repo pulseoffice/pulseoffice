@@ -45,6 +45,8 @@ public static class LayoutServiceCollectionExtensions
         services.AddSingleton<IParagraphShaper, ParagraphShaper>();
         services.AddSingleton<IBulletPictureSizing, BulletPictureSizing>();
         services.AddSingleton<ITabResolver, TabResolver>();
+        services.TryAddSingleton<PulseOffice.Foundation.Text.ISyllableClusters, PulseOffice.Foundation.Text.SyllableClusters>();
+        services.TryAddSingleton<PulseOffice.Foundation.Text.IUnspacedWords, PulseOffice.Foundation.Text.UnspacedWords>();
         services.TryAddSingleton<ILineBreakOpportunities, IdeographicBreaks>();
         services.AddSingleton<ILineBreaker, LineBreaker>();
         services.TryAddSingleton<PulseOffice.Text.Rich.Bidi.IBidiClasses, PulseOffice.Text.Rich.Bidi.UnicodeBidiClasses>();

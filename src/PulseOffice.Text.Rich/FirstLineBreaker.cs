@@ -1,4 +1,5 @@
 using System.Text;
+using PulseOffice.Foundation.Text;
 
 namespace PulseOffice.Text.Rich;
 
@@ -11,8 +12,12 @@ public interface IFirstLineBreaker
     LineSplit Break(string content, int start, double available, Func<int, double> prefixWidth);
 }
 
-public sealed class FirstLineBreaker : IFirstLineBreaker
+public sealed class FirstLineBreaker(IUnspacedWords words) : IFirstLineBreaker
 {
+    public FirstLineBreaker() : this(new UnspacedWords())
+    {
+    }
+
     private const string HardBreaks = "\n\r\v\u2028";
 
     public LineSplit Break(string content, double available, Func<int, double> prefixWidth) => Break(content, 0, available, prefixWidth);
@@ -72,7 +77,8 @@ public sealed class FirstLineBreaker : IFirstLineBreaker
     private bool IsCandidate(string content, int start, int index)
     {
         var at = start + index;
-        return char.IsWhiteSpace(content[at - 1]) && !char.IsWhiteSpace(content[at]) || Ideographic(content, start, at);
+        return char.IsWhiteSpace(content[at - 1]) && !char.IsWhiteSpace(content[at]) || Ideographic(content, start, at)
+            || words.StartsAt(content, at) && !NoLineEnd.Contains(content[at - 1]);
     }
 
     private bool Ideographic(string content, int start, int index)

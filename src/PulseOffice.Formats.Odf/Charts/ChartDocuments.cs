@@ -360,7 +360,7 @@ internal sealed class SheetChartDocumentBuilder(OdfChartVocabulary vocabulary, O
                 : (DataLeft <= _range.End.Column ? Range(new CellAddress(_range.Start.Row, DataLeft), new CellAddress(_range.Start.Row, _range.End.Column)) : null);
 
         private string Cell(CellAddress address) =>
-            string.IsNullOrEmpty(definition.SourceSheet) ? "." + address.ToA1() : _quoting.Qualified(definition.SourceSheet, address.ToA1());
+            string.IsNullOrEmpty(definition.SourceSheet) ? "." + address.ToA1() : _quoting.QualifiedInFile(definition.SourceSheet, address.ToA1());
 
         private string Range(CellAddress from, CellAddress to) => $"{Cell(from)}:{Cell(to)}";
     }

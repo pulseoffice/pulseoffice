@@ -85,8 +85,11 @@ public sealed record FontFamilyInfo
     public IReadOnlyList<string> StyleNames =>
         [.. Faces.Select(face => $"{face.Weight}{(face.Italic ? "i" : string.Empty)}").Distinct(StringComparer.Ordinal)];
 
-    public bool Matches(string query) =>
-        string.IsNullOrWhiteSpace(query) || Family.Contains(query.Trim(), StringComparison.OrdinalIgnoreCase);
+    public bool Matches(PulseOffice.Foundation.Text.ISearchQuery query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return query.Finds(Family);
+    }
 }
 
 public sealed record FontProgress(int CompletedFiles, int TotalFiles, long Bytes)

@@ -1,0 +1,538 @@
+ABS|Gevur tølvirðið av einum tali.
+ACCRINT|Gevur áfalnu rentuna av einum virðisbrævi, sum gevur rentu regluliga.
+ACCRINTM|Gevur áfalnu rentuna av einum virðisbrævi, sum gevur rentu á gjaldkomudegnum.
+ACOS|Gevur arcuscosinus til eitt tal, í radianum.
+ACOSH|Gevur umvenda hyperbolska cosinus til eitt tal.
+ACOT|Gevur arcuscotangens til eitt tal, í radianum.
+ACOTH|Gevur umvenda hyperbolska cotangens til eitt tal.
+ADDRESS|Gevur eina puntatilvísing sum tekst út frá rað- og teigatali.
+AGGREGATE|Nýtir eina samandráttarfunktión á eitt øki og leypur um fjald røð og villur, um ynskt.
+AMORDEGRC|Gevur avskrivingina av eini ogn fyri hvørt tíðarskeið, við einum avskrivingarfaktori.
+AMORLINC|Gevur javnu avskrivingina av eini ogn fyri hvørt tíðarskeið.
+AND|Gevur TRUE, um øll argument eru sonn.
+ARABIC|Ger eitt rómartal til eitt tal.
+AREAS|Gevur talið av økjum í eini tilvísing.
+ARRAYTOTEXT|Gevur virðini í einum fylki sum tekst.
+ASC|Ger tekn í fullari breidd til tekn í hálvari breidd.
+ASIN|Gevur arcussinus til eitt tal, í radianum.
+ASINH|Gevur umvenda hyperbolska sinus til eitt tal.
+ATAN|Gevur arcustangens til eitt tal, í radianum.
+ATAN2|Gevur arcustangens til x- og y-krosstøl, í radianum.
+ATANH|Gevur umvenda hyperbolska tangens til eitt tal.
+AVEDEV|Gevur miðaltalið av tølvirðunum av frávikunum frá miðaltalinum.
+AVERAGE|Gevur miðaltalið av argumentunum.
+AVERAGEA|Gevur miðaltalið av virðum, har tekstur telur sum 0 og TRUE sum 1.
+AVERAGEIF|Gevur miðaltalið av puntunum, sum lúka eina treyt.
+AVERAGEIFS|Gevur miðaltalið av puntunum, sum lúka fleiri treytir.
+B|Gevur sannlíkindini fyri einum úrsliti í eini binomialroynd.
+BAHTTEXT|Ger eitt tal til teilendskan tekst við gjaldoyranum baht.
+BASE|Ger eitt tal til tekst í eini aðrari talskipan.
+BESSELI|Gevur broyttu Besselfunktiónina In(x).
+BESSELJ|Gevur Besselfunktiónina Jn(x).
+BESSELK|Gevur broyttu Besselfunktiónina Kn(x).
+BESSELY|Gevur Besselfunktiónina Yn(x).
+BETA.DIST|Gevur betabýtið.
+BETA.INV|Gevur umvenda virðið av savnaða betabýtinum.
+BETADIST|Gevur savnaða betabýtið.
+BETAINV|Gevur umvenda virðið av savnaða betabýtinum.
+BIN2DEC|Ger eitt tvítal til tíggjutal.
+BIN2HEX|Ger eitt tvítal til sekstandatal.
+BIN2OCT|Ger eitt tvítal til áttatal.
+BINOM.DIST|Gevur sannlíkindini í binomialbýtinum.
+BINOM.INV|Gevur minsta virðið, har savnaða binomialbýtið røkkur einum marki.
+BINOMDIST|Gevur sannlíkindini í binomialbýtinum.
+BITAND|Gevur bitvíst OG av tveimum tølum.
+BITLSHIFT|Flytir eitt tal til vinstru við einum tali av bitum.
+BITOR|Gevur bitvíst ELLA av tveimum tølum.
+BITRSHIFT|Flytir eitt tal til høgru við einum tali av bitum.
+BITXOR|Gevur bitvíst útihýsandi ELLA av tveimum tølum.
+BYCOL|Nýtir eina LAMBDA á hvønn teig og gevur eitt fylki við úrslitunum.
+BYROW|Nýtir eina LAMBDA á hvørt rað og gevur eitt fylki við úrslitunum.
+CEILING|Rundar eitt tal upp til næsta margfald av týdninginum.
+CEILING.MATH|Rundar eitt tal upp til næsta heiltal ella margfald.
+CEILING.PRECISE|Rundar eitt tal upp til næsta margfald, uttan mun til forteknið.
+CEILING.XCL|Rundar eitt tal burtur frá null til næsta margfald, sum í Excel.
+CELL|Gevur upplýsingar um snið, stað ella innihald í einum punti.
+CHAR|Gevur teknið hjá einum kotutali.
+CHIDIST|Gevur høgru sannlíkindini í chi í øðrum-býtinum.
+CHIINV|Gevur umvenda virðið av høgru sannlíkindunum í chi í øðrum-býtinum.
+CHISQ.DIST|Gevur chi í øðrum-býtið.
+CHISQ.DIST.RT|Gevur høgru sannlíkindini í chi í øðrum-býtinum.
+CHISQ.INV|Gevur umvenda virðið av vinstru sannlíkindunum í chi í øðrum-býtinum.
+CHISQ.INV.RT|Gevur umvenda virðið av høgru sannlíkindunum í chi í øðrum-býtinum.
+CHISQ.TEST|Gevur chi í øðrum-royndina fyri óheftni.
+CHISQDIST|Gevur chi í øðrum-býtið.
+CHISQINV|Gevur umvenda virðið av chi í øðrum-býtinum.
+CHITEST|Gevur chi í øðrum-royndina fyri óheftni.
+CHOOSE|Gevur eitt virði úr einum lista eftir vísitalinum.
+CHOOSECOLS|Gevur valdu teigarnar í einum fylki.
+CHOOSEROWS|Gevur valdu røðini í einum fylki.
+CLEAN|Tekur tekn, sum ikki kunnu prentast, burtur úr teksti.
+CODE|Gevur kotutalið hjá fyrsta tekninum í einum teksti.
+COLOR|Gevur eitt litvirði sum tal úr reyðum, grønum, bláum og alfa.
+COLUMN|Gevur teigatalið í eini tilvísing.
+COLUMNS|Gevur talið av teigum í eini tilvísing ella einum fylki.
+COMBIN|Gevur talið av samansetingum uttan endurtøku.
+COMBINA|Gevur talið av samansetingum við endurtøku.
+COMPLEX|Ger eitt komplekst tal úr einum reellum og einum imaginerum parti.
+CONCAT|Setir fleiri tekstir saman til ein.
+CONCATENATE|Setir fleiri tekstir saman til ein.
+CONFIDENCE|Gevur trygdarbilið fyri miðaltalið í eini heild (normalbýti).
+CONFIDENCE.NORM|Gevur trygdarbilið fyri miðaltalið í eini heild (normalbýti).
+CONFIDENCE.T|Gevur trygdarbilið fyri miðaltalið í eini heild (t-býti Students).
+CONVERT|Umroknar eitt virði frá eini máleind til eina aðra.
+CONVERT_OOO|Umroknar eitt virði millum evropeisk gjaldoyru við eini talvu.
+CORREL|Gevur samsvarskoefficientin millum tvey dátusett.
+COS|Gevur cosinus til ein vinkul í radianum.
+COSH|Gevur hyperbolska cosinus til eitt tal.
+COT|Gevur cotangens til ein vinkul í radianum.
+COTH|Gevur hyperbolska cotangens til eitt tal.
+COUNT|Telur puntarnar, sum hava tøl.
+COUNTA|Telur puntarnar, sum ikki eru tómir.
+COUNTBLANK|Telur teir tómu puntarnar í einum øki.
+COUNTIF|Telur puntarnar, sum lúka eina treyt.
+COUNTIFS|Telur puntarnar, sum lúka fleiri treytir.
+COUPDAYBS|Gevur dagarnar frá byrjan av rentuskeiðinum til avrokningardagin.
+COUPDAYS|Gevur dagarnar í rentuskeiðinum, sum avrokningardagurin er í.
+COUPDAYSNC|Gevur dagarnar frá avrokningardegnum til næsta rentudag.
+COUPNCD|Gevur næsta rentudag eftir avrokningardagin.
+COUPNUM|Gevur talið av rentudøgum millum avrokningardag og gjaldkomudag.
+COUPPCD|Gevur undanfarna rentudag fyri avrokningardagin.
+COVAR|Gevur kovariansin í eini heild.
+COVARIANCE.P|Gevur kovariansin í eini heild.
+COVARIANCE.S|Gevur kovariansin í eini stakroynd.
+CRITBINOM|Gevur minsta virðið, har savnaða binomialbýtið røkkur einum marki.
+CSC|Gevur cosecans til ein vinkul í radianum.
+CSCH|Gevur hyperbolska cosecans til eitt tal.
+CUMIPMT|Gevur samanløgdu rentuna, sum er goldin millum tvey tíðarskeið.
+CUMPRINC|Gevur samanlagda avdráttin, sum er goldin millum tvey tíðarskeið.
+CURRENT|Gevur núverandi virðið av formlinum, sum verður roknaður.
+DATE|Gevur dagfestingina úr ári, mánaði og degi.
+DATEDIF|Gevur munin millum tvær dagfestingar í døgum, mánaðum ella árum.
+DATEVALUE|Ger eina dagfesting, sum er skrivað sum tekstur, til eitt raðtal.
+DAVERAGE|Gevur miðaltalið av innsláttunum í dátugrunninum, sum lúka treytirnar.
+DAY|Gevur dagin í mánaðinum hjá eini dagfesting.
+DAYS|Gevur talið av døgum millum tvær dagfestingar.
+DAYS360|Gevur dagarnar millum tvær dagfestingar við einum ári upp á 360 dagar.
+DAYSINMONTH|Gevur talið av døgum í mánaðinum hjá eini dagfesting.
+DAYSINYEAR|Gevur talið av døgum í árinum hjá eini dagfesting.
+DB|Gevur avskrivingina við fastari prosentvísari lækking.
+DCOUNT|Telur puntarnar við tølum í dátugrunninum, sum lúka treytirnar.
+DCOUNTA|Telur teir ikki tómu puntarnar í dátugrunninum, sum lúka treytirnar.
+DDB|Gevur avskrivingina við dupultari lækkandi saldo.
+DDE|Gevur úrslitið av einum leinki til dynamisk dátuskifti.
+DEC2BIN|Ger eitt tíggjutal til tvítal.
+DEC2HEX|Ger eitt tíggjutal til sekstandatal.
+DEC2OCT|Ger eitt tíggjutal til áttatal.
+DECIMAL|Ger tekst í eini givnari talskipan til eitt tíggjutal.
+DEGREES|Ger radianar til stig.
+DELTA|Kannar, um tvey tøl eru eins.
+DEVSQ|Gevur samløguna av frávikunum í øðrum frá miðaltalinum.
+DGET|Gevur tann einasta innsláttin í dátugrunninum, sum lýkur treytirnar.
+DISC|Gevur avsláttarprosentið hjá einum virðisbrævi.
+DMAX|Gevur størsta innsláttin í dátugrunninum, sum lýkur treytirnar.
+DMIN|Gevur minsta innsláttin í dátugrunninum, sum lýkur treytirnar.
+DOLLAR|Ger eitt tal til tekst í gjaldoyrasniði.
+DOLLARDE|Ger ein prís við broti til ein prís við desimalum.
+DOLLARFR|Ger ein prís við desimalum til ein prís við broti.
+DPRODUCT|Margfaldar innsláttirnar í dátugrunninum, sum lúka treytirnar.
+DROP|Tekur røð ella teigar burtur fremst ella aftast í einum fylki.
+DSTDEV|Metir um standardfrávikið hjá innsláttunum í dátugrunninum, sum lúka treytirnar.
+DSTDEVP|Gevur standardfrávikið í heildini hjá innsláttunum í dátugrunninum, sum lúka treytirnar.
+DSUM|Leggur saman innsláttirnar í dátugrunninum, sum lúka treytirnar.
+DURATION|Gevur Macaulay-longdina hjá einum virðisbrævi.
+DVAR|Metir um variansin hjá innsláttunum í dátugrunninum, sum lúka treytirnar.
+DVARP|Gevur variansin í heildini hjá innsláttunum í dátugrunninum, sum lúka treytirnar.
+EASTERSUNDAY|Gevur dagfestingina hjá páskadegi í einum ári.
+EDATE|Gevur dagfestingina eitt tal av mánaðum fyri ella eftir eina dagfesting.
+EFFECT|Gevur veruligu ársrentuna.
+ENCODEURL|Kotar tekst til brúks í eini URL.
+EOMONTH|Gevur seinasta dagin í mánaðinum, sum er eitt tal av mánaðum burturi.
+ERF|Gevur villufunktiónina.
+ERF.PRECISE|Gevur villufunktiónina.
+ERFC|Gevur uppískoytisvillufunktiónina.
+ERFC.PRECISE|Gevur uppískoytisvillufunktiónina.
+ERROR.TYPE|Gevur eitt tal fyri slagið av einum villuvirði.
+ERRORTYPE|Gevur eitt tal fyri slagið av einum villuvirði.
+EUROCONVERT|Umroknar millum gjaldoyruni hjá evrulondunum.
+EVEN|Rundar eitt tal upp til næsta javna heiltal.
+EXACT|Kannar, um tveir tekstir eru púra eins.
+EXP|Gevur e í einum potensi.
+EXPAND|Víðkar eitt fylki til givnu røðini og teigarnar.
+EXPON.DIST|Gevur eksponentialbýtið.
+EXPONDIST|Gevur eksponentialbýtið.
+F.DIST|Gevur F-býtið.
+F.DIST.RT|Gevur høgra F-býtið.
+F.INV|Gevur umvenda virðið av F-býtinum.
+F.INV.RT|Gevur umvenda virðið av høgra F-býtinum.
+F.TEST|Gevur úrslitið av eini F-roynd.
+FACT|Gevur fakultetið av einum tali.
+FACTDOUBLE|Gevur dupulta fakultetið av einum tali.
+FALSE|Gevur sannvirðið FALSE.
+FDIST|Gevur høgra F-býtið.
+FILTER|Gevur røðini í einum fylki, sum lúka eina treyt.
+FILTERXML|Gevur virði úr XML-teksti, sum eitt XPath-úttrykk velur.
+FIND|Gevur plássið hjá teksti í øðrum teksti og ger mun á stórum og smáum stavum.
+FINDB|Gevur plássið hjá teksti í øðrum teksti, talt í býtum.
+FINV|Gevur umvenda virðið av høgra F-býtinum.
+FISHER|Gevur Fisher-umskapanina.
+FISHERINV|Gevur umvenda virðið av Fisher-umskapanini.
+FIXED|Sniðgevur eitt tal sum tekst við føstum tali av desimalum.
+FLOOR|Rundar eitt tal niður til næsta margfald av týdninginum.
+FLOOR.MATH|Rundar eitt tal niður til næsta heiltal ella margfald.
+FLOOR.PRECISE|Rundar eitt tal niður til næsta margfald, uttan mun til forteknið.
+FLOOR.XCL|Rundar eitt tal ímóti null til næsta margfald, sum í Excel.
+FORECAST|Metir um eitt virði fram í tíðina við linjurættari regressión.
+FORECAST.ETS.ADD|Metir um eitt virði fram í tíðina við additivari eksponentiellari javning.
+FORECAST.ETS.MULT|Metir um eitt virði fram í tíðina við multiplikativari eksponentiellari javning.
+FORECAST.ETS.PI.ADD|Gevur óvissubilið hjá eini forsøgn við additivari eksponentiellari javning.
+FORECAST.ETS.PI.MULT|Gevur óvissubilið hjá eini forsøgn við multiplikativari eksponentiellari javning.
+FORECAST.ETS.SEASONALITY|Gevur longdina á árstíðarmynstrinum, sum er funnið í eini tíðarrøð.
+FORECAST.ETS.STAT.ADD|Gevur eitt hagtal hjá eini forsøgn við additivari eksponentiellari javning.
+FORECAST.ETS.STAT.MULT|Gevur eitt hagtal hjá eini forsøgn við multiplikativari eksponentiellari javning.
+FORECAST.LINEAR|Metir um eitt virði fram í tíðina við linjurættari regressión.
+FORMULA|Gevur formilin í einum punti sum tekst.
+FOURIER|Gevur diskretu Fourier-umskapanina av einum fylki.
+FREQUENCY|Gevur hvussu nógv virði eru í hvørjum bili.
+FTEST|Gevur úrslitið av eini F-roynd.
+FV|Gevur framtíðarvirðið av eini íløgu.
+FVSCHEDULE|Gevur framtíðarvirðið av einum høvuðsstóli eftir eina røð av rentum.
+GAMMA|Gevur virðið av gammafunktiónini.
+GAMMA.DIST|Gevur gammabýtið.
+GAMMA.INV|Gevur umvenda virðið av savnaða gammabýtinum.
+GAMMADIST|Gevur gammabýtið.
+GAMMAINV|Gevur umvenda virðið av savnaða gammabýtinum.
+GAMMALN|Gevur natúrliga logaritmuna av gammafunktiónini.
+GAMMALN.PRECISE|Gevur natúrliga logaritmuna av gammafunktiónini.
+GAUSS|Gevur savnaða standardnormalbýtið, 0,5 minni.
+GCD|Gevur størsta felags deilaran.
+GEOMEAN|Gevur geometriska miðaltalið.
+GESTEP|Kannar, um eitt tal er størri enn ella javnt við eitt mark.
+GETPIVOTDATA|Gevur dátur, sum eru goymdar í eini pivottalvu.
+GOALSEEK|Gevur inntaksvirðið, sum fær ein formil at røkka einum máli.
+GROWTH|Gevur virði fram við einum eksponentiellum rák.
+HARMEAN|Gevur harmoniska miðaltalið.
+HEX2BIN|Ger eitt sekstandatal til tvítal.
+HEX2DEC|Ger eitt sekstandatal til tíggjutal.
+HEX2OCT|Ger eitt sekstandatal til áttatal.
+HLOOKUP|Leitar eftir einum virði í fyrsta raðinum og gevur eitt virði úr einum øðrum raði.
+HOUR|Gevur tíman í einum tíðarvirði.
+HSTACK|Leggur fylki hvørt við síðuna av øðrum.
+HYPERLINK|Ger eitt leinki, sum opnar eitt skjal ella eitt atsetur.
+HYPGEOM.DIST|Gevur hypergeometriska býtið.
+HYPGEOMDIST|Gevur hypergeometriska býtið.
+IF|Gevur eitt virði, um ein treyt er sonn, og eitt annað, um hon er ósonn.
+IFERROR|Gevur virðið, ella eitt annað virði, um tað er ein villa.
+IFNA|Gevur eitt valt virði, um úttrykkið er #N/A.
+IFS|Gevur virðið hjá fyrstu treytini, sum er sonn.
+IMABS|Gevur tølvirðið av einum kompleksum tali.
+IMAGINARY|Gevur imaginera partin av einum kompleksum tali.
+IMARGUMENT|Gevur argumentið av einum kompleksum tali, í radianum.
+IMCONJUGATE|Gevur kompleksu konjugeringina.
+IMCOS|Gevur cosinus til eitt komplekst tal.
+IMCOSH|Gevur hyperbolska cosinus til eitt komplekst tal.
+IMCOT|Gevur cotangens til eitt komplekst tal.
+IMCSC|Gevur cosecans til eitt komplekst tal.
+IMCSCH|Gevur hyperbolska cosecans til eitt komplekst tal.
+IMDIV|Gevur kvotientin av tveimum kompleksum tølum.
+IMEXP|Gevur eksponentialfunktiónina av einum kompleksum tali.
+IMLN|Gevur natúrliga logaritmuna av einum kompleksum tali.
+IMLOG10|Gevur logaritmuna av einum kompleksum tali við stovni 10.
+IMLOG2|Gevur logaritmuna av einum kompleksum tali við stovni 2.
+IMPOWER|Hevjar eitt komplekst tal í eitt potens.
+IMPRODUCT|Gevur produktið av kompleksum tølum.
+IMREAL|Gevur reella partin av einum kompleksum tali.
+IMSEC|Gevur secans til eitt komplekst tal.
+IMSECH|Gevur hyperbolska secans til eitt komplekst tal.
+IMSIN|Gevur sinus til eitt komplekst tal.
+IMSINH|Gevur hyperbolska sinus til eitt komplekst tal.
+IMSQRT|Gevur kvadratrótina av einum kompleksum tali.
+IMSUB|Gevur munin millum tvey kompleks tøl.
+IMSUM|Gevur samløguna av kompleksum tølum.
+IMTAN|Gevur tangens til eitt komplekst tal.
+INDEX|Gevur virðið í einum raði og einum teigi í einum øki.
+INDIRECT|Gevur tilvísingina, sum ein tekstur nevnir.
+INFO|Gevur upplýsingar um arbeiðsumhvørvið.
+INT|Rundar eitt tal niður til næsta heiltal.
+INTERCEPT|Gevur skeringina við ásin hjá regressiónslinjuni.
+INTRATE|Gevur rentuna hjá einum fult íløgdum virðisbrævi.
+IPMT|Gevur rentugjaldið fyri eitt tíðarskeið.
+IRR|Gevur innara rentufótin hjá pengastreymum.
+ISBLANK|Kannar, um ein puntur er tómur.
+ISERR|Kannar, um eitt virði er ein onnur villa enn #N/A.
+ISERROR|Kannar, um eitt virði er ein og hvør villa.
+ISEVEN|Kannar, um eitt tal er javnt.
+ISFORMULA|Kannar, um ein puntur hevur ein formil.
+ISLEAPYEAR|Kannar, um árið hjá eini dagfesting er leypár.
+ISLOGICAL|Kannar, um eitt virði er eitt sannvirði.
+ISNA|Kannar, um eitt virði er #N/A.
+ISNONTEXT|Kannar, um eitt virði ikki er tekstur.
+ISNUMBER|Kannar, um eitt virði er eitt tal.
+ISO.CEILING|Rundar eitt tal upp til næsta margfald, uttan mun til forteknið.
+ISODD|Kannar, um eitt tal er ójavnt.
+ISOMITTED|Kannar, um eitt LAMBDA-argument er slept.
+ISOWEEKNUM|Gevur ISO-vikutalið hjá eini dagfesting.
+ISPMT|Gevur rentuna, sum er goldin í einum tíðarskeiði við javnum avdrátti.
+ISREF|Kannar, um eitt virði er ein tilvísing.
+ISTEXT|Kannar, um eitt virði er tekstur.
+JIS|Ger tekn í hálvari breidd til tekn í fullari breidd.
+KURT|Gevur kurtosuna hjá einum dátusetti.
+LAMBDA|Ger eina endurnýtiliga funktión úr parametrum og einum formli.
+LARGE|Gevur k. størsta virðið.
+LCM|Gevur minsta felags margfaldið.
+LEFT|Gevur fyrstu teknini í einum teksti.
+LEFTB|Gevur fyrstu teknini í einum teksti, tald í býtum.
+LEN|Gevur talið av teknum í einum teksti.
+LENB|Gevur longdina á einum teksti í býtum.
+LET|Gevur millumúrslitum navn til brúks í einum formli.
+LINEST|Gevur hagtølini hjá einum linjurættum ráki.
+LN|Gevur natúrliga logaritmuna av einum tali.
+LOG|Gevur logaritmuna av einum tali við einum givnum stovni.
+LOG10|Gevur logaritmuna av einum tali við stovni 10.
+LOGEST|Gevur hagtølini hjá einum eksponentiellum ráki.
+LOGINV|Gevur umvenda virðið av lognormalbýtinum.
+LOGNORM.DIST|Gevur lognormalbýtið.
+LOGNORM.INV|Gevur umvenda virðið av lognormalbýtinum.
+LOGNORMDIST|Gevur savnaða lognormalbýtið.
+LOOKUP|Leitar eftir einum virði í einum vektori ella fylki.
+LOWER|Ger allan tekst til smáar stavir.
+MAKEARRAY|Ger eitt fylki við at nýta eina LAMBDA á hvørt rað og hvønn teig.
+MAP|Nýtir eina LAMBDA á hvørt virði í fylkjum.
+MATCH|Gevur plássið hjá einum virði í einum øki.
+MAX|Gevur størsta virðið millum argumentini.
+MAXA|Gevur størsta virðið, har tekstur telur sum 0 og TRUE sum 1.
+MAXIFS|Gevur størsta virðið í puntunum, sum lúka treytirnar.
+MDETERM|Gevur determinantin hjá eini matrisu.
+MDURATION|Gevur tillagaðu longdina hjá einum virðisbrævi.
+MEDIAN|Gevur mitvirðið av argumentunum.
+MID|Gevur tekn úr miðjuni á einum teksti.
+MIDB|Gevur tekn úr miðjuni á einum teksti, tald í býtum.
+MIN|Gevur minsta virðið millum argumentini.
+MINA|Gevur minsta virðið, har tekstur telur sum 0 og TRUE sum 1.
+MINIFS|Gevur minsta virðið í puntunum, sum lúka treytirnar.
+MINUTE|Gevur minuttin í einum tíðarvirði.
+MINVERSE|Gevur umvendu matrisuna av eini matrisu.
+MIRR|Gevur tillagaða innara rentufótin.
+MMULT|Gevur produktið av tveimum matrisum.
+MOD|Gevur restina av einum býti.
+MODE|Gevur virðið, sum kemur oftast fyri.
+MODE.MULT|Gevur øll virði, sum koma oftast fyri, sum eitt loddrætt fylki.
+MODE.SNGL|Gevur virðið, sum kemur oftast fyri.
+MONTH|Gevur mánaðin hjá eini dagfesting.
+MONTHS|Gevur talið av mánaðum millum tvær dagfestingar.
+MROUND|Rundar eitt tal til næsta margfald.
+MULTINOMIAL|Gevur multinomialkoefficientin hjá einum setti av tølum.
+MULTIPLE.OPERATIONS|Roknar ein formil umaftur við øðrum virðum í inntakspuntunum.
+MULTIRANGE|Gevur eina tilvísing, sum er gjørd av fleiri økjum.
+MUNIT|Gevur eindarmatrisuna í givnari stødd.
+MVALUE|Gevur matrisuna hjá eini linjurættari regressión.
+N|Ger eitt virði til eitt tal.
+NA|Gevur villuvirðið #N/A.
+NEG|Gevur eitt tal við umvendum fortekni.
+NEGBINOM.DIST|Gevur negativa binomialbýtið.
+NEGBINOMDIST|Gevur negativa binomialbýtið.
+NETWORKDAYS|Gevur arbeiðsdagarnar millum tvær dagfestingar.
+NETWORKDAYS.INTL|Gevur arbeiðsdagarnar millum tvær dagfestingar við egnum vikuskiftum.
+NOMINAL|Gevur nominellu ársrentuna.
+NORM.DIST|Gevur normalbýtið.
+NORM.INV|Gevur umvenda virðið av normalbýtinum.
+NORM.S.DIST|Gevur standardnormalbýtið.
+NORM.S.INV|Gevur umvenda virðið av standardnormalbýtinum.
+NORMDIST|Gevur normalbýtið.
+NORMINV|Gevur umvenda virðið av normalbýtinum.
+NORMSDIST|Gevur savnaða standardnormalbýtið.
+NORMSINV|Gevur umvenda virðið av standardnormalbýtinum.
+NOT|Vendir einum sannvirði.
+NOW|Gevur núverandi dagfesting og tíð.
+NPER|Gevur talið av tíðarskeiðum í eini íløgu.
+NPV|Gevur netto nútíðarvirðið av pengastreymum við eini rentu.
+NUMBERVALUE|Ger tekst til eitt tal við valdum skiljiteknum.
+OCT2BIN|Ger eitt áttatal til tvítal.
+OCT2DEC|Ger eitt áttatal til tíggjutal.
+OCT2HEX|Ger eitt áttatal til sekstandatal.
+ODD|Rundar eitt tal upp til næsta ójavna heiltal.
+ODDFPRICE|Gevur prísin á einum virðisbrævi við óregluligum fyrsta skeiði.
+ODDFYIELD|Gevur avkastið av einum virðisbrævi við óregluligum fyrsta skeiði.
+ODDLPRICE|Gevur prísin á einum virðisbrævi við óregluligum seinasta skeiði.
+ODDLYIELD|Gevur avkastið av einum virðisbrævi við óregluligum seinasta skeiði.
+OFFSET|Gevur eina tilvísing, sum er flutt frá eini byrjanartilvísing.
+OPT_BARRIER|Gevur prísin á eini barrieruoptión.
+OPT_PROB_HIT|Gevur sannlíkindini fyri, at ein ogn rakar eina barrieru.
+OPT_PROB_INMONEY|Gevur sannlíkindini fyri, at ein ogn endar millum tvær barrierur.
+OPT_TOUCH|Gevur prísin á eini optión, sum rakar ella ikki rakar eina barrieru.
+OR|Gevur TRUE, um eitthvørt argument er satt.
+PDURATION|Gevur tíðarskeiðini, sum ein íløga tørvar fyri at røkka einum virði.
+PEARSON|Gevur samsvarskoefficientin hjá Pearson.
+PERCENTILE|Gevur k. prosentilin av virðum.
+PERCENTILE.EXC|Gevur k. prosentilin, har k er millum 0 og 1, tey ikki tikin við.
+PERCENTILE.INC|Gevur k. prosentilin, har k er millum 0 og 1, tey tikin við.
+PERCENTRANK|Gevur støðið hjá einum virði í einum dátusetti í prosentum.
+PERCENTRANK.EXC|Gevur støðið hjá einum virði í prosentum, 0 og 1 ikki tikin við.
+PERCENTRANK.INC|Gevur støðið hjá einum virði í prosentum, 0 og 1 tikin við.
+PERMUT|Gevur talið av umbýtingum uttan endurtøku.
+PERMUTATIONA|Gevur talið av umbýtingum við endurtøku.
+PHI|Gevur tættleikan í standardnormalbýtinum.
+PI|Gevur virðið av pi.
+PMT|Gevur regluliga gjaldið av einum láni.
+POISSON|Gevur Poisson-býtið.
+POISSON.DIST|Gevur Poisson-býtið.
+POWER|Hevjar eitt tal í eitt potens.
+PPMT|Gevur avdráttin fyri eitt tíðarskeið.
+PRICE|Gevur prísin fyri hvørjar 100 í áljóðandi virði á einum virðisbrævi, sum gevur rentu regluliga.
+PRICEDISC|Gevur prísin fyri hvørjar 100 í áljóðandi virði á einum virðisbrævi við avslátti.
+PRICEMAT|Gevur prísin fyri hvørjar 100 í áljóðandi virði á einum virðisbrævi, sum gevur rentu á gjaldkomudegnum.
+PROB|Gevur sannlíkindini fyri, at virði eru millum tvey mørk.
+PRODUCT|Margfaldar argumentini.
+PROPER|Ger fyrsta bókstavin í hvørjum orði til stóran stav.
+PV|Gevur nútíðarvirðið av eini íløgu.
+QUARTILE|Gevur kvartilin í einum dátusetti.
+QUARTILE.EXC|Gevur kvartilin í einum dátusetti, prosentil 0 og 1 ikki tikin við.
+QUARTILE.INC|Gevur kvartilin í einum dátusetti, prosentil 0 og 1 tikin við.
+QUOTIENT|Gevur heiltalspartin av einum býti.
+RADIANS|Ger stig til radianar.
+RAND|Gevur eitt tilvildarligt tal millum 0 og 1.
+RAND.NV|Gevur eitt tilvildarligt tal, sum ikki broytist, tá ið roknað verður umaftur.
+RANDARRAY|Gevur eitt fylki av tilvildarligum tølum.
+RANDBETWEEN|Gevur eitt tilvildarligt heiltal millum tvey tøl.
+RANDBETWEEN.NV|Gevur eitt tilvildarligt heiltal millum tvey tøl, sum ikki broytist, tá ið roknað verður umaftur.
+RANK|Gevur støðið hjá einum tali í einum lista.
+RANK.AVG|Gevur støðið hjá einum tali, har eins tøl fáa miðalstøðið.
+RANK.EQ|Gevur støðið hjá einum tali í einum lista.
+RATE|Gevur rentuna fyri hvørt tíðarskeið av einum føstum afturgjaldi.
+RAWSUBTRACT|Dregur tøl frá uttan at runda úrslitið.
+RECEIVED|Gevur upphæddina, sum verður goldin á gjaldkomudegnum fyri eitt fult íløgt virðisbræv.
+REDUCE|Minkar eitt fylki til eitt virði við at nýta eina LAMBDA.
+REGEX|Finnur, tekur út ella skiftir út tekst við einum regluligum úttrykki.
+REGEXEXTRACT|Tekur tekst út, sum samsvarar við eitt regluligt úttrykk.
+REGEXREPLACE|Skiftir tekst út, sum samsvarar við eitt regluligt úttrykk.
+REGEXTEST|Kannar, um tekstur samsvarar við eitt regluligt úttrykk.
+REPLACE|Skiftir ein part av einum teksti út við annan tekst.
+REPLACEB|Skiftir ein part av einum teksti út, taldan í býtum.
+REPT|Endurtekur tekst eitt tal av ferðum.
+RIGHT|Gevur seinastu teknini í einum teksti.
+RIGHTB|Gevur seinastu teknini í einum teksti, tald í býtum.
+ROMAN|Ger eitt tal til rómartal.
+ROT13|Kotar tekst við at flyta bókstavir 13 pláss.
+ROUND|Rundar eitt tal til eitt tal av siffrum.
+ROUNDDOWN|Rundar eitt tal ímóti null.
+ROUNDSIG|Rundar eitt tal til týðandi siffur.
+ROUNDUP|Rundar eitt tal burtur frá null.
+ROW|Gevur raðtalið í eini tilvísing.
+ROWS|Gevur talið av røðum í eini tilvísing ella einum fylki.
+RRI|Gevur javngóðu rentuna fyri vøksturin í eini íløgu.
+RSQ|Gevur samsvarskoefficientin hjá Pearson í øðrum.
+SCAN|Gevur millumúrslitini, tá ið ein LAMBDA verður nýtt á eitt fylki.
+SEARCH|Gevur plássið hjá teksti í øðrum teksti og ger ikki mun á stórum og smáum stavum.
+SEARCHB|Gevur plássið hjá teksti í øðrum teksti, talt í býtum.
+SEC|Gevur secans til ein vinkul í radianum.
+SECH|Gevur hyperbolska secans til eitt tal.
+SECOND|Gevur sekundini í einum tíðarvirði.
+SEQUENCE|Gevur eitt fylki av tølum í raðfylgju.
+SERIESSUM|Gevur samløguna av eini potensrøð.
+SHEET|Gevur arkatalið hjá eini tilvísing ella einum navni.
+SHEETS|Gevur talið av ørkum í eini tilvísing.
+SIGN|Gevur forteknið á einum tali.
+SIN|Gevur sinus til ein vinkul í radianum.
+SINH|Gevur hyperbolska sinus til eitt tal.
+SKEW|Gevur skeivleikan í einum býti.
+SKEWP|Gevur skeivleikan í heildini í einum býti.
+SLN|Gevur javnu avskrivingina fyri eitt tíðarskeið.
+SLOPE|Gevur hallið á regressiónslinjuni.
+SMALL|Gevur k. minsta virðið.
+SORT|Raðar innihaldið í einum fylki.
+SORTBY|Raðar eitt fylki eftir virðunum í øðrum fylkjum.
+SQRT|Gevur kvadratrótina av einum tali.
+SQRTPI|Gevur kvadratrótina av einum tali ferðir pi.
+STANDARDIZE|Gevur eitt normaliserað virði.
+STDEV|Metir um standardfrávikið út frá eini stakroynd.
+STDEV.P|Gevur standardfrávikið í eini heild.
+STDEV.S|Metir um standardfrávikið út frá eini stakroynd.
+STDEVA|Metir um standardfrávikið, har tekstur telur sum 0 og TRUE sum 1.
+STDEVP|Gevur standardfrávikið í eini heild.
+STDEVPA|Gevur standardfrávikið í eini heild, har tekstur telur sum 0 og TRUE sum 1.
+STEYX|Gevur standardvilluna hjá mettum y í eini regressión.
+STYLE|Nýtir ein puntastíl á puntin við formlinum.
+SUBSTITUTE|Skiftir tekst út við nýggjan tekst, har hann er.
+SUBTOTAL|Gevur eina undirsamløgu, sum leypur um aðrar undirsamløgur.
+SUM|Leggur argumentini saman.
+SUMIF|Leggur saman puntarnar, sum lúka eina treyt.
+SUMIFS|Leggur saman puntarnar, sum lúka fleiri treytir.
+SUMPRODUCT|Gevur samløguna av produktunum av samsvarandi virðum.
+SUMSQ|Gevur samløguna av argumentunum í øðrum.
+SUMX2MY2|Gevur samløguna av mununum millum virðini í øðrum í tveimum fylkjum.
+SUMX2PY2|Gevur samløguna av samløgunum av virðunum í øðrum í tveimum fylkjum.
+SUMXMY2|Gevur samløguna av mununum í øðrum millum tvey fylki.
+SWITCH|Samanber eitt virði við ein lista og gevur úrslitið, sum samsvarar.
+SYD|Gevur avskrivingina eftir samløguni av árstølunum.
+T|Gevur tekstin í einum virði, ella tóman tekst.
+T.DIST|Gevur t-býtið hjá Student.
+T.DIST.2T|Gevur tvísíðaða t-býtið hjá Student.
+T.DIST.RT|Gevur høgra t-býtið hjá Student.
+T.INV|Gevur vinstra umvenda virðið av t-býtinum hjá Student.
+T.INV.2T|Gevur tvísíðaða umvenda virðið av t-býtinum hjá Student.
+T.TEST|Gevur sannlíkindini í eini t-roynd hjá Student.
+TAKE|Gevur røð ella teigar fremst ella aftast í einum fylki.
+TAN|Gevur tangens til ein vinkul í radianum.
+TANH|Gevur hyperbolska tangens til eitt tal.
+TBILLEQ|Gevur avkastið av einum skattgrunsbrævi, sett sum fyri eitt lánsbræv.
+TBILLPRICE|Gevur prísin fyri hvørjar 100 í áljóðandi virði á einum skattgrunsbrævi.
+TBILLYIELD|Gevur avkastið av einum skattgrunsbrævi.
+TDIST|Gevur t-býtið hjá Student.
+TEXT|Sniðgevur eitt tal sum tekst við eini sniðkotu.
+TEXTAFTER|Gevur tekstin aftan á eitt skiljitekn.
+TEXTBEFORE|Gevur tekstin framman fyri eitt skiljitekn.
+TEXTJOIN|Setir tekstir saman við einum skiljitekni.
+TEXTSPLIT|Kloyvir tekst í røð og teigar við skiljiteknum.
+TIME|Gevur eina tíð úr tímum, minuttum og sekundum.
+TIMEVALUE|Ger eina tíð, sum er skrivað sum tekstur, til eitt raðtal.
+TINV|Gevur tvísíðaða umvenda virðið av t-býtinum hjá Student.
+TOCOL|Gevur eitt fylki sum ein einstakan teig.
+TODAY|Gevur dagsins dagfesting.
+TOROW|Gevur eitt fylki sum eitt einstakt rað.
+TRANSPOSE|Býtir um røðini og teigarnar í einum fylki.
+TREND|Gevur virði fram við einum linjurættum ráki.
+TRIM|Tekur óneyðug glopp burtur úr einum teksti.
+TRIMMEAN|Gevur miðaltalið, tá ið ein lutur av teimum ytstu virðunum er tikin burtur.
+TRUE|Gevur sannvirðið TRUE.
+TRUNC|Styttir eitt tal til eitt heiltal ella til givin desimal.
+TTEST|Gevur sannlíkindini í eini t-roynd hjá Student.
+TYPE|Gevur eitt tal fyri dátuslagið hjá einum virði.
+UNICHAR|Gevur Unicode-teknið hjá einum kotutali.
+UNICODE|Gevur Unicode-kotutalið hjá fyrsta tekninum.
+UNIQUE|Gevur tey ymisku virðini í einum fylki.
+UPPER|Ger allan tekst til stórar stavir.
+VALUE|Ger tekst til eitt tal.
+VAR|Metir um variansin út frá eini stakroynd.
+VAR.P|Gevur variansin í eini heild.
+VAR.S|Metir um variansin út frá eini stakroynd.
+VARA|Metir um variansin, har tekstur telur sum 0 og TRUE sum 1.
+VARP|Gevur variansin í eini heild.
+VARPA|Gevur variansin í eini heild, har tekstur telur sum 0 og TRUE sum 1.
+VDB|Gevur avskrivingina fyri eitt og hvørt tíðarskeið við lækkandi saldo.
+VLOOKUP|Leitar eftir einum virði í fyrsta teiginum í einum øki og gevur eitt virði úr sama raði.
+VSTACK|Leggur fylki hvørt undir annað.
+WEBSERVICE|Gevur dátur frá eini vevtænastu.
+WEEKDAY|Gevur vikudagin hjá eini dagfesting.
+WEEKNUM|Gevur vikutalið hjá eini dagfesting.
+WEEKNUM_OOO|Gevur vikutalið hjá eini dagfesting eftir eldri mannagongd.
+WEEKS|Gevur talið av vikum millum tvær dagfestingar.
+WEEKSINYEAR|Gevur talið av vikum í árinum hjá eini dagfesting.
+WEIBULL|Gevur Weibull-býtið.
+WEIBULL.DIST|Gevur Weibull-býtið.
+WORKDAY|Gevur dagfestingina, sum er eitt tal av arbeiðsdøgum burturi.
+WORKDAY.INTL|Gevur dagfestingina, sum er eitt tal av arbeiðsdøgum burturi, við egnum vikuskiftum.
+WRAPCOLS|Brýtur eitt rað ella ein teig um í teigar.
+WRAPROWS|Brýtur eitt rað ella ein teig um í røð.
+XIRR|Gevur innara rentufótin hjá óregluligum pengastreymum.
+XLOOKUP|Leitar eftir einum virði í einum øki og gevur samsvarandi virðið úr einum øðrum øki.
+XMATCH|Gevur plássið hjá einum virði í einum fylki.
+XNPV|Gevur netto nútíðarvirðið av óregluligum pengastreymum.
+XOR|Gevur TRUE, um eitt ójavnt tal av argumentum er satt.
+YEAR|Gevur árið hjá eini dagfesting.
+YEARFRAC|Gevur partin av einum ári millum tvær dagfestingar.
+YEARS|Gevur talið av árum millum tvær dagfestingar.
+YIELD|Gevur avkastið av einum virðisbrævi, sum gevur rentu regluliga.
+YIELDDISC|Gevur árliga avkastið av einum virðisbrævi við avslátti.
+YIELDMAT|Gevur árliga avkastið av einum virðisbrævi, sum gevur rentu á gjaldkomudegnum.
+Z.TEST|Gevur eittsíðaðu sannlíkindini í eini z-roynd.
+ZTEST|Gevur eittsíðaðu sannlíkindini í eini z-roynd.

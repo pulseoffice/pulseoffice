@@ -366,16 +366,7 @@ internal sealed class ShapeTextPropertiesBuilder(OdfMeasure measure)
         if (text.Bold) properties.Add(new XAttribute(Namespaces.Fo + "font-weight", "bold"));
         if (text.Italic) properties.Add(new XAttribute(Namespaces.Fo + "font-style", "italic"));
         if (text.Underline) properties.Add(new XAttribute(Namespaces.Style + "text-underline-style", "solid"));
-        if (text.Language is { Length: > 0 } language) AddLanguage(properties, language);
+        if (text.Language is { Length: > 0 } language) properties.Add(new TextCodecs.OdfLanguageAttributes().Write(language, TextCodecs.OdfLanguageNames.Western, statesNoCountry: false));
         return properties;
-    }
-
-    private static void AddLanguage(XElement properties, string language)
-    {
-        var parts = language.Split('-', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length == 0) return;
-        properties.Add(new XAttribute(Namespaces.Fo + "language", parts[0]));
-        if (parts.Length > 2) properties.Add(new XAttribute(Namespaces.Fo + "script", parts[1]));
-        if (parts.Length > 1) properties.Add(new XAttribute(Namespaces.Fo + "country", parts[^1]));
     }
 }

@@ -7,6 +7,7 @@ public sealed class MetricResources : ResourceDictionary
 {
     public const string MetricsKey = "PulseMetrics";
     public const string FontSizeKey = "PulseFontSize";
+    public const string ChoicePaddingKey = "PulseChoicePadding";
     public const string HintFontSizeKey = "PulseHintFontSize";
     public const string SectionFontSizeKey = "PulseSectionFontSize";
     public const string FieldHeightKey = "PulseFieldHeight";
@@ -30,6 +31,7 @@ public sealed class MetricResources : ResourceDictionary
 
         this[MetricsKey] = metrics;
         this[FontSizeKey] = metrics.FontSize;
+        this[ChoicePaddingKey] = new Thickness(metrics.SpacingMedium, 0);
         this[HintFontSizeKey] = metrics.FontSize - 1;
         this[SectionFontSizeKey] = metrics.FontSize + 2;
         this[FieldHeightKey] = metrics.ControlHeight;

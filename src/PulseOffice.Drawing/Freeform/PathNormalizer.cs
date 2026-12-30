@@ -11,6 +11,8 @@ public interface IPathNormalizer
     PathBounds Measure(FreeformPath path);
 
     NormalizedPath ToUnitBox(FreeformPath path);
+
+    FreeformPath Mirrored(FreeformPath unitPath);
 }
 
 public sealed class PathNormalizer : IPathNormalizer
@@ -51,23 +53,29 @@ public sealed class PathNormalizer : IPathNormalizer
         var scaleX = width > 0 ? 1 / width : 1;
         var scaleY = height > 0 ? 1 / height : 1;
 
-        ShapePoint Map(ShapePoint point) => new(
+        return new NormalizedPath(Mapped(path, point => new(
             Math.Round((point.X - bounds.X) * scaleX, 6),
-            Math.Round((point.Y - bounds.Y) * scaleY, 6));
-
-        return new NormalizedPath(path with
-        {
-            Figures = [.. path.Figures.Select(figure => figure with
-            {
-                Nodes = [.. figure.Nodes.Select(node => node with
-                {
-                    Point = Map(node.Point),
-                    Before = node.Before is { } before ? Map(before) : null,
-                    After = node.After is { } after ? Map(after) : null,
-                })],
-            })],
-        }, bounds);
+            Math.Round((point.Y - bounds.Y) * scaleY, 6))), bounds);
     }
+
+    public FreeformPath Mirrored(FreeformPath unitPath)
+    {
+        ArgumentNullException.ThrowIfNull(unitPath);
+        return Mapped(unitPath, point => point with { X = Math.Round(1 - point.X, 6) });
+    }
+
+    private FreeformPath Mapped(FreeformPath path, Func<ShapePoint, ShapePoint> map) => path with
+    {
+        Figures = [.. path.Figures.Select(figure => figure with
+        {
+            Nodes = [.. figure.Nodes.Select(node => node with
+            {
+                Point = map(node.Point),
+                Before = node.Before is { } before ? map(before) : null,
+                After = node.After is { } after ? map(after) : null,
+            })],
+        })],
+    };
 
     private IEnumerable<ShapePoint> Points(FreeformPath path)
     {

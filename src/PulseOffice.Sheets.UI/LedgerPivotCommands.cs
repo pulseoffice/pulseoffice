@@ -386,12 +386,14 @@ public sealed class LedgerPivotCommands(
             : BoundedToUsed(sheet, selection);
     }
 
-    private static string UniqueSheetName(Workbook workbook)
+    private string UniqueSheetName(Workbook workbook)
     {
+        var title = texts["ribbon.pivot"];
+        var stem = title.Contains(' ', StringComparison.Ordinal) ? title + " " : title;
         var index = 1;
 
-        while (workbook.FindSheet($"Pivot{index}") is not null) index++;
+        while (workbook.FindSheet($"{stem}{index}") is not null) index++;
 
-        return $"Pivot{index}";
+        return $"{stem}{index}";
     }
 }

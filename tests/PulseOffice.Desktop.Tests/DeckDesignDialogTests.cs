@@ -2,11 +2,13 @@ using PulseOffice.Testing;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using PulseOffice.Desktop.Composition;
 using PulseOffice.Drawing.Shapes;
+using PulseOffice.Localization;
 using PulseOffice.Presentations;
 using PulseOffice.Presentations.UI;
 using PulseOffice.Presentations.UI.Design;
@@ -120,8 +122,13 @@ public sealed class DeckDesignDialogTests : IDisposable
         Assert.Equal(HeaderFooterDateFormat.Time24, view.Settings().DateFormat);
         Assert.True(view.DateFormat.IsVisible);
 
+        var texts = shell.Service<ITextCatalog>();
+        var notes = ((Control)view.Footer!).GetLogicalDescendants().OfType<TextBlock>().Select(block => block.Text);
+        Assert.Contains(texts["deck.headerFooter.explanation"], notes);
         view.Tabs.Select(1);
         Assert.NotNull(view.NotesPreview.Sketch);
+        Assert.Contains(texts["deck.headerFooter.notesExplanation"], notes);
+        Assert.DoesNotContain(texts["deck.headerFooter.explanation"], notes);
         var result = view.Result();
         Assert.Equal("Riservato", result.Slides.FooterText);
         Assert.True(result.Slides.ShowSlideNumber);

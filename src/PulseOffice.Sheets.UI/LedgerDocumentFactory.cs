@@ -82,8 +82,7 @@ public sealed class LedgerDocumentFactory(
     PulseOffice.UI.Controls.Spelling.ISpellingMenu? spellingMenu = null,
     IPivotPageChoices? pivotPages = null,
     Slicers.ILedgerSlicerInput? slicers = null,
-    INameBoxDefinition? nameDefinition = null,
-    Engine.Localization.IFormulaPunctuationConvention? punctuation = null) : ILedgerDocumentFactory, IDocumentViewSource
+    INameBoxDefinition? nameDefinition = null) : ILedgerDocumentFactory, IDocumentViewSource
 {
     public ModuleKind Module => ModuleKind.Sheets;
 
@@ -92,7 +91,7 @@ public sealed class LedgerDocumentFactory(
     private Pivot.PivotLabels PivotLabelsFor() => new LedgerPivotLabels(texts).Create();
 
     public OpenDocument CreateEmpty() =>
-        Present(Engined(Languaged(Workbook.CreateDefault(texts["sheet.defaultName"]))), names.Next(ModuleIdentity.Sheets.BrandName));
+        Present(Engined(Languaged(Workbook.CreateDefault(texts["sheet.defaultName"], texts.IsRightToLeft))), names.Next(ModuleIdentity.Sheets.BrandName));
 
     public OpenDocument CreateFrom(Workbook workbook, string title) => CreateFrom(Prepare(workbook, CancellationToken.None), title);
 
@@ -157,7 +156,7 @@ public sealed class LedgerDocumentFactory(
         copyMarquee.Follow(history);
         var view = new LedgerView(
             workbook, engine, presenter, conditional, sheetContext, workspace, history, status, texts,
-            validator, contextMenus, design, tools, spelling, autoCorrect, autoCorrectSettings, autoInput: autoInput, formBinding: formBinding, linkTips: linkTips, nudges: nudges, punctuation: punctuation)
+            validator, contextMenus, design, tools, spelling, autoCorrect, autoCorrectSettings, autoInput: autoInput, formBinding: formBinding, linkTips: linkTips, nudges: nudges)
         {
             FormEvents = formEvents,
             SheetEvents = sheetEvents,

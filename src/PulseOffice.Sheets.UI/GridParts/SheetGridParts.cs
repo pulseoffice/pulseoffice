@@ -33,7 +33,7 @@ internal sealed record SheetGridDependencies(
     PulseOffice.UI.Controls.Objects.IPackagedObjectRenderer PackagedRenderer,
     IPathEditing PathEditing,
     ISignatureLineRenderer SignatureRenderer,
-    Engine.Operations.ISparklineData Sparklines,
+    ISparklineData Sparklines,
     IAdjustHandleChrome Adjusting,
     IObjectFrameChrome Frame,
     IGroupChildLinks GroupLinks,

@@ -74,6 +74,7 @@ internal sealed class DensityStage : IAsyncDisposable
         _provider.GetRequiredService<ITextCatalog>().Use(language);
         System.Globalization.CultureInfo.CurrentCulture = _provider.GetRequiredService<IInterfaceCulture>().Culture;
         _provider.GetRequiredService<IInterfaceDirection>().Use(RightToLeft ? "ar" : language.Tag);
+        _provider.GetRequiredService<UI.Controls.Fonts.IInterfaceFontFallbacks>().Use(language.Tag);
         Settle();
         if (RightToLeft && !Window.IsMirrored()) throw new InvalidOperationException("the window is not mirrored");
     }
@@ -193,7 +194,7 @@ internal sealed class DensityReport(string? pictures)
 
     private readonly Dictionary<string, Row> _rows = [];
     private readonly ILayoutRule[] _rules =
-        [new MissingTextRule(), new CutTextRule(), new OutsideRule(), new OverlapRule(), new ScrollBarRule(), new RowRule(), new TouchTargetRule(), new UnreachableRule()];
+        [new MissingTextRule(), new CutTextRule(), new BrokenWordRule(), new CutOptionRule(), new OutsideRule(), new OverlapRule(), new ScrollBarRule(), new RowRule(), new TouchTargetRule(), new UnreachableRule()];
     private readonly IDensityGrowthRule _growth = new DensityGrowthRule();
     private readonly Dictionary<string, LayoutScene> _compact = [];
 

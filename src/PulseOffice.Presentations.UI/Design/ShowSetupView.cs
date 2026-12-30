@@ -50,7 +50,7 @@ public sealed class ShowSetupView : UserControl, IDialogContent, IDialogFooterOw
     private readonly MeasureField _loopPause;
     private readonly MeasureField _kioskRestart;
     private readonly SwatchStrip _pen;
-    private readonly ComboBox _screens = new() { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly ComboBox _screens = new() { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch, ItemTemplate = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Trimmed };
     private readonly int _initialMonitor;
     private readonly CustomShowsView _shows;
     private readonly PageTabStrip _tabs;

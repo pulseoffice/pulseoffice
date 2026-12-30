@@ -3,6 +3,7 @@ using Avalonia.Media;
 using PulseOffice.Sheets.Addressing;
 using PulseOffice.Sheets.Engine.Operations;
 using PulseOffice.Sheets.Formatting;
+using PulseOffice.Sheets.Styling;
 using PulseOffice.Sheets.Values;
 
 namespace PulseOffice.Sheets.UI.GridParts.Input;
@@ -59,13 +60,22 @@ internal sealed class GridCellLinkTarget(
         if (own && !bounds.Contains(point)) return null;
         var presented = presenter.Present(cell with { StyleId = sheet.StyleIdAt(address) }, styles, viewport.Engine.Workbook.NumberFormats, bounds.Width / GridViewport.CharacterWidth);
         var text = services.TextComposer.Compose(services.Reading.Read(presented, style).Text, style.Font, Brushes.Transparent);
+        var alignsRight = style.GeneralAlignsRight(presented.AlignRight, presented.Text);
+        var alignment = style.Horizontal == CellHorizontalAlignment.General && alignsRight ? CellHorizontalAlignment.Right : style.Horizontal;
         var padding = 3.0 + style.Indent * 8;
         var wraps = style.WrapText || style.RotationDegrees % 360 != 0;
         var overflows = !wraps && sheet.Merges.At(address) is null && cell.Value.Kind == ValueKind.Text && text.Width > bounds.Width - padding * 2;
 
         var span = overflows
-            ? area.Spilled(bounds.X, bounds.Right, services.Overflow.Span(sheet, address, style, bounds.X, bounds.Right, viewport.Geometry.ColumnWidth), text.Width, padding, style.Horizontal)
-            : own ? area.Span(bounds.X, bounds.Right, text.Width, padding, style.Horizontal, style.GeneralAlignsRight(presented.AlignRight, presented.Text), wraps) : null;
-        return span is not null && span.Contains(point.X) && point.Y >= bounds.Y && point.Y <= bounds.Bottom ? link : null;
+            ? area.Spilled(bounds.X, bounds.Right, Spill(sheet, address, style, bounds), text.Width, padding, alignment)
+            : own ? area.Span(bounds.X, bounds.Right, text.Width, padding, style.Horizontal, alignsRight, wraps) : null;
+        return span is not null && span.Contains(viewport.Upright(bounds, point).X) && point.Y >= bounds.Y && point.Y <= bounds.Bottom ? link : null;
+    }
+
+    private OverflowSpan Spill(Worksheet sheet, CellAddress address, CellStyle style, Rect bounds)
+    {
+        var span = services.Overflow.Span(sheet, address, style, bounds.X, bounds.Right, viewport.Geometry.ColumnWidth);
+        var upright = viewport.Upright(bounds, new Rect(span.Left, bounds.Y, span.Right - span.Left, bounds.Height));
+        return new OverflowSpan(upright.X, upright.Right);
     }
 }

@@ -320,7 +320,7 @@ class Validator:
             yield f"{text.count(chr(10))} line breaks instead of {english.count(chr(10))}"
         if english.endswith("…") != text.endswith("…"):
             yield "the final ellipsis differs"
-        if english.rstrip().endswith(":") != text.rstrip().endswith((":", "：", "։")):
+        if english.rstrip().endswith(":") != text.rstrip().endswith((":", "：", "՝")):
             yield "the final colon differs"
         if (english != english.lstrip(), english != english.rstrip()) != (text != text.lstrip(), text != text.rstrip()):
             yield "the spaces at the ends differ"

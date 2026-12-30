@@ -68,7 +68,11 @@ public sealed class PivotCoordinator(IPivotEngine engine, IPivotRenderer rendere
             return OperationResult<CellRange>.Fail(Diagnostic.Error("PVT005", "The destination already contains data.", definition.DestinationSheet));
         if (previous is { } range) Clear(previousSheet!, range);
 
-        destination ??= workbook.AddSheet(definition.DestinationSheet);
+        if (destination is null)
+        {
+            destination = workbook.AddSheet(definition.DestinationSheet);
+            destination.RightToLeft = labels.NewSheetsRightToLeft;
+        }
 
         var written = renderer.Render(table, definition, destination, workbook.Styles, labels, workbook.NumberFormats, SourceFormats(workbook, source, definition));
 

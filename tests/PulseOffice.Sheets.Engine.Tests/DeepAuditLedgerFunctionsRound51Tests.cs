@@ -48,6 +48,8 @@ public class DeepAuditLedgerFunctionsRound51Tests(EngineFixture fixture) : IClas
     [InlineData("=SUM(OFFSET(B1,1,0,3,1))", 9)]
     [InlineData("=SUM(INDIRECT(\"R2C2:R4C2\",FALSE))", 9)]
     [InlineData("=SUM(INDIRECT(\"Sheet1!B1:B2\"))", 3)]
+    [InlineData("=SUM(INDIRECT(\"Sheet1!B1:Sheet1!B2\"))", 3)]
+    [InlineData("=SUM(INDIRECT(\"$Sheet1.$B$1:$Sheet1.$B$2\"))", 3)]
     [InlineData("=XLOOKUP(5,{7,5,3,1},{70,50,30,10},,0,-2)", 50)]
     [InlineData("=XLOOKUP(4,{1,3,5,7},{10,30,50,70},,-1,2)", 30)]
     [InlineData("=SUMIFS(B1:B6,A1:A6,\">15\")", 10)]

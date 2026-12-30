@@ -127,7 +127,7 @@ public sealed class LedgerCellFormatCommands(
         NumberFormat("ledger.number.integer", "#,##0"),
         NumberFormat("ledger.number.decimal", "#,##0.00"),
         NumberFormat("ledger.number.currency", () => localeFormats.Currency()) with { DefaultGesture = "Ctrl+Shift+4", MacGesture = "Control+Shift+4" },
-        NumberFormat("ledger.number.percent", "0.00%") with { DefaultGesture = "Ctrl+Shift+5", MacGesture = "Control+Shift+5" },
+        NumberFormat("ledger.number.percent", () => localeFormats.Percent()) with { DefaultGesture = "Ctrl+Shift+5", MacGesture = "Control+Shift+5" },
         NumberFormat("ledger.number.scientific", "0.00E+00"),
         NumberFormat("ledger.number.date", () => localeFormats.ShortDate()),
         NumberFormat("ledger.number.time", "hh:mm:ss"),

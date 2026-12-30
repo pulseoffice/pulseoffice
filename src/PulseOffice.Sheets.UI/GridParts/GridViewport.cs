@@ -138,6 +138,14 @@ internal sealed class GridViewport
     public Avalonia.Media.DrawingContext.PushedState Unmirrored(Avalonia.Media.DrawingContext context, Rect area) =>
         context.PushTransform(Mirrored ? new Matrix(-1, 0, 0, 1, area.X * 2 + area.Width, 0) : Matrix.Identity);
 
+    public Rect Upright(Rect frame, Rect part) => Mirrored ? part.WithX(frame.X + frame.Right - part.Right) : part;
+
+    public Point Upright(Rect frame, Point point) => Mirrored ? point.WithX(frame.X + frame.Right - point.X) : point;
+
+    public int ColumnsTowards(int step) => Mirrored ? -step : step;
+
+    public double LocalRotation(double degrees) => Mirrored && degrees != 0 ? (360 - degrees) % 360 : degrees;
+
     public void DrawText(Avalonia.Media.DrawingContext context, Avalonia.Media.FormattedText text, Point origin)
     {
         using (Unmirrored(context, new Rect(origin.X, origin.Y, text.WidthIncludingTrailingWhitespace, text.Height)))
@@ -148,12 +156,11 @@ internal sealed class GridViewport
     {
         if (text.BuildGeometry(origin) is not { } outline)
         {
-            DrawText(context, text, origin);
+            context.DrawText(text, origin);
             return;
         }
 
-        using (Unmirrored(context, new Rect(origin.X, origin.Y, text.WidthIncludingTrailingWhitespace, text.Height)))
-            context.DrawGeometry(null, new Avalonia.Media.Pen(ink, 0.9), outline);
+        context.DrawGeometry(null, new Avalonia.Media.Pen(ink, 0.9), outline);
     }
 
     public void ApplyFrozenPanes()
@@ -435,7 +442,8 @@ internal sealed class GridViewport
 
     public bool ShowsObjectAt(PlacedObject placed, Point point) =>
         ObjectPanes(placed).Any(pane => pane.Bounds.Contains(point) && pane.Clip.Contains(point)
-            && _strokes.Hits(placed.Content, new StrokeFrame(pane.Bounds.X, pane.Bounds.Y, pane.Bounds.Width, pane.Bounds.Height), point.X, point.Y, new StrokeHolder(false, false, RotationOf(placed))));
+            && Upright(pane.Bounds, point) is var upright
+            && _strokes.Hits(placed.Content, new StrokeFrame(pane.Bounds.X, pane.Bounds.Y, pane.Bounds.Width, pane.Bounds.Height), upright.X, upright.Y, new StrokeHolder(false, false, RotationOf(placed))));
 
     public double RotationOf(PlacedObject placed) => placed.Content switch
     {
@@ -458,7 +466,7 @@ internal sealed class GridViewport
             GridGeometry.ToTwips(box.X - anchor.X),
             GridGeometry.ToTwips(box.Y - anchor.Y),
             new DocumentSize(GridGeometry.ToTwips(box.Width), GridGeometry.ToTwips(box.Height)),
-            rotation);
+            rotation is { } turned ? LocalRotation(turned) : null);
     }
 
     public VisibleRange VisibleCells()
@@ -513,6 +521,7 @@ internal sealed class GridViewport
 
     public bool ScrollPane(Point point, Vector delta)
     {
+        delta = Across(delta);
         var inRows = InFrozenRows(point);
         var inColumns = InFrozenColumns(point);
 
@@ -574,6 +583,11 @@ internal sealed class GridViewport
         return snapped <= current && wanted > current ? offsetOf(index + 1) - frozen : snapped;
     }
 
-    public void ScrollBy(Vector delta) =>
+    public void ScrollBy(Vector delta)
+    {
+        delta = Across(delta);
         ScrollTo(new Vector(Scroll.X - delta.X * ScrollStep.X, Scroll.Y - delta.Y * ScrollStep.Y * 3));
+    }
+
+    private Vector Across(Vector delta) => Mirrored ? delta.WithX(-delta.X) : delta;
 }

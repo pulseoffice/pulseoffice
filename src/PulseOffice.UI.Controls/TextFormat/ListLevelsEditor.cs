@@ -117,6 +117,7 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
         {
             ItemsSource = request.Numberings.Select(numbering => texts[$"textFormat.list.numbering.{numbering.ToString().ToLowerInvariant()}"]).ToList(),
             HorizontalAlignment = HorizontalAlignment.Stretch,
+            ItemTemplate = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Trimmed,
         };
         _numbering.SelectionChanged += (_, _) => Edit(level => level with { Numbering = request.Numberings[Math.Max(0, _numbering.SelectedIndex)] });
         _bullet.TextChanged += (_, _) => Edit(level => level with { Bullet = _bullet.Text is { Length: > 0 } bullet ? bullet : level.Bullet });
@@ -281,7 +282,7 @@ public sealed class ListLevelsEditor : UserControl, Choices.INaturalWidth
 
     private static ComboBox Choice(IReadOnlyList<string> items, string name)
     {
-        var box = new ComboBox { ItemsSource = items, HorizontalAlignment = HorizontalAlignment.Stretch, SelectedIndex = 0 };
+        var box = new ComboBox { ItemsSource = items, HorizontalAlignment = HorizontalAlignment.Stretch, SelectedIndex = 0, ItemTemplate = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Trimmed };
         AutomationProperties.SetName(box, name);
         return box;
     }

@@ -15,9 +15,11 @@ public sealed class LedgerNavigatorSource : INavigatorSource
     private readonly IActiveSheetContext _context;
     private readonly Dialogs.ISheetReferenceReader _reader;
     private readonly ITextCatalog _texts;
+    private readonly ILocalFormulas? _formulas;
 
-    public LedgerNavigatorSource(IActiveSheetContext context, Dialogs.ISheetReferenceReader reader, ITextCatalog texts)
+    public LedgerNavigatorSource(IActiveSheetContext context, Dialogs.ISheetReferenceReader reader, ITextCatalog texts, ILocalFormulas? formulas = null)
     {
+        _formulas = formulas;
         _context = context;
         _reader = reader;
         _texts = texts;
@@ -35,7 +37,7 @@ public sealed class LedgerNavigatorSource : INavigatorSource
         return category switch
         {
             Sheets => [.. workbook.Sheets.Select((sheet, index) => new NavigatorItem(index.ToString(System.Globalization.CultureInfo.InvariantCulture), sheet.Name, 0) { Movable = true })],
-            Names => [.. workbook.DefinedNames.OrderBy(name => name.Name, StringComparer.CurrentCultureIgnoreCase).Select(name => new NavigatorItem(name.Name, name.Name + "  " + name.Expression, 0))],
+            Names => [.. workbook.DefinedNames.OrderBy(name => name.Name, StringComparer.CurrentCultureIgnoreCase).Select(name => new NavigatorItem(name.Name, name.Name + "  " + (_formulas?.Shown(name.Expression) ?? name.Expression), 0))],
             Objects => [.. workbook.Sheets.SelectMany((sheet, index) => sheet.Objects.Select(item => new NavigatorItem(index + ":" + item.Id, sheet.Name + " · " + (item.Content.Name is { Length: > 0 } name ? name : item.Id), 0)))],
             _ => [.. workbook.Sheets.SelectMany((sheet, index) => sheet.Comments.OrderBy(pair => pair.Key).Select(pair =>
                 new NavigatorItem(index + ":" + pair.Key.ToA1(), sheet.Name + "!" + pair.Key.ToA1() + "  " + pair.Value.Text, 0)))],

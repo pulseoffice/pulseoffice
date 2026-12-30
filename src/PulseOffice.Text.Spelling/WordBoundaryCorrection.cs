@@ -47,7 +47,12 @@ public sealed class WordBoundaryCorrection(IAutoCorrect corrector) : IWordBounda
         var start = wordEnd;
         while (start > 0 && !char.IsWhiteSpace(text[start - 1])) start--;
         if (start == end) return null;
+        return CorrectFrom(text, start, end, caret, options)
+            ?? (start == wordEnd && start > 0 && text[start - 1] == ' ' ? CorrectFrom(text, start - 1, end, caret, options) : null);
+    }
 
+    private BoundaryCorrection? CorrectFrom(string text, int start, int end, int caret, AutoCorrectOptions options)
+    {
         var head = text[..start];
         var whole = corrector.Apply(text[..end], options);
         var correctedHead = corrector.Apply(head, options);

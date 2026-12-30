@@ -269,7 +269,7 @@ public sealed class LedgerChartCommands(
 
         var originIndex = Context.SheetIndex;
         var index = originIndex + 1;
-        var target = new Worksheet(workbook.UniqueSheetName(texts["chart.sheetName"]));
+        var target = new Worksheet(workbook.UniqueSheetName(texts["chart.sheetName"])) { RightToLeft = texts.IsRightToLeft };
         var moved = placed with { Anchor = CellAddress.First, OffsetX = default, OffsetY = default };
 
         void Forward()

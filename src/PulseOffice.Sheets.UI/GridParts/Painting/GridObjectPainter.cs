@@ -53,7 +53,7 @@ internal sealed class GridObjectPainter(
             if (!objects.Contains(placed)) continue;
 
             var area = drag?.Preview ?? ToBox(bounds);
-            var degrees = drag?.RotationPreview ?? viewport.RotationOf(placed);
+            var degrees = drag?.RotationPreview ?? viewport.LocalRotation(viewport.RotationOf(placed));
             frame.Draw(context, new FrameScene(area, degrees, theme.Accent));
 
             if (drag?.Preview is null && drag?.RotationPreview is null) PaintAdjustHandles(context, placed, bounds, adjust);
@@ -126,6 +126,7 @@ internal sealed class GridObjectPainter(
 
     private void PaintAdjustHandles(DrawingContext context, PlacedObject placed, Rect bounds, ShapeAdjustGesture? adjust)
     {
+        using var upright = viewport.Unmirrored(context, bounds);
         if (adjust is not null && ReferenceEquals(adjust.Placed, placed))
             adjusting.DrawPreview(context, adjust.Grip, new(bounds, viewport.RotationOf(placed)), AdjustSize, 1.2);
         else if (objects.Adjustable(placed) is { } shape)
@@ -151,6 +152,7 @@ internal sealed class GridObjectPainter(
         Point Map(ShapePoint point) =>
             new(bounds.X + (point.X * bounds.Width), bounds.Y + (point.Y * bounds.Height));
 
+        using var upright = viewport.Unmirrored(context, bounds);
         var handlePen = new Pen(accent, 1);
 
         foreach (var figure in freeform.Path.Figures)

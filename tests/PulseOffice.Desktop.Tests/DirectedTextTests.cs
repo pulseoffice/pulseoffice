@@ -43,6 +43,27 @@ public sealed class DirectedTextTests(HeadlessDesktopSession headless)
         }
     }, CancellationToken.None);
 
+    [Theory]
+    [InlineData(FlowDirection.LeftToRight, TextAlignment.Start)]
+    [InlineData(FlowDirection.LeftToRight, TextAlignment.Center)]
+    public Task A_text_without_spaces_breaks_between_its_words(FlowDirection flow, TextAlignment alignment) => headless.Session.Dispatch(() =>
+    {
+        const string text = "เอกสารภาษาไทยก็มีความสุขเอกสารภาษาไทยก็มีความสุข";
+        var words = new PulseOffice.Foundation.Text.UnspacedWords();
+        for (var width = 90; width < 130; width += 5)
+        {
+            var block = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, TextAlignment = alignment, FlowDirection = flow };
+            block.Measure(new Size(width, double.PositiveInfinity));
+            block.Arrange(new Rect(0, 0, width, 500));
+            var lines = block.TextLayout.TextLines;
+
+            Assert.True(lines.Count > 1);
+            Assert.Equal(text, string.Concat(lines.SelectMany(line => line.TextRuns).OfType<ShapedTextRun>().Select(run => run.Text.ToString())));
+            Assert.All(lines.Skip(1), line => Assert.True(words.StartsAt(text, line.FirstTextSourceIndex)));
+            Assert.All(lines, line => Assert.True(line.Start >= 0 && line.Start + line.Width <= width + 0.01));
+        }
+    }, CancellationToken.None);
+
     [Fact]
     public Task The_frames_of_date_and_number_follow_the_master_and_are_never_mirrored() => headless.Session.Dispatch(() =>
     {

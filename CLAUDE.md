@@ -113,7 +113,8 @@ The rules below apply to every build and test run, by hand or by agents:
 - **One build or test run at a time** (user rule, 2026-12-13): `tools/run-tests.py` itself takes an exclusive lock on
   `/tmp/pulse-build.lock` (`TESTS_LOCK`; the temporary folder on Windows), shared by every checkout and worktree, and
   waits while another run holds it; a killed run frees it. Any other `dotnet build` or `dotnet publish` goes through
-  `flock /tmp/pulse-build.lock`. A run started inside that `flock` uses the lock it already holds. A new worktree gets a
+  `flock /tmp/pulse-build.lock` with the options of the next rule: a compiler server left behind inherits the lock and holds it
+  for everybody (2026-12-29). A run started inside that `flock` uses the lock it already holds. A new worktree gets a
   copy of `artifacts/test-runs/cache.json`, whose recorded peaks size the memory caps.
 - **Build with few nodes and no resident servers**: `-m:2`, `-nodeReuse:false` and `MSBUILDDISABLENODEREUSE=1` (no
   MSBuild worker processes left behind), `-p:UseSharedCompilation=false` (no VBCSCompiler server holding 1–2 GB), and
@@ -185,6 +186,8 @@ Central package management in `Directory.Packages.props`: **versions are never w
    never enter the document nor any file of ours: they live in the operating system's store. The former option to keep
    a connection password in clear text in the connections file was removed (round 345, 2026-12-22); a password found
    in an older connections file is moved to the system store when the file is read.
+   SQL Server uses the driver's managed network layer on Windows too, and the proprietary `Microsoft.Data.SqlClient.SNI.runtime`
+   is left out of the packages (2026-12-29); both are set in `PulseOffice.Desktop.csproj`.
 10. **Cross-app objects**: charts, images, shapes, tables and sheet ranges are
     `EmbeddedObject`, belong to no module, and are exchanged **only** via `PulseOffice.Exchange`
     (since 2026-10-16): a neutral `ExchangePackage` (objects or sheet range + native JSON, ODF, OOXML,
@@ -233,7 +236,8 @@ Central package management in `Directory.Packages.props`: **versions are never w
     language too (`InterfaceSpreadsheetLocale`; the system region is kept when its language matches).
     With the English convention CEILING and FLOOR take Excel's meaning (user decision, 2026-12-22): they map to the canonical
     CEILING.XCL/FLOOR.XCL, and the OpenFormula variants are shown as CEILING.ODF/FLOOR.ODF (`FunctionNameVocabulary`, English table).
-    Since round 346 the English convention also shows the sheet separator as `!` (`FormulaPunctuation.Sheet`); the canonical form keeps the dot.
+    Every language shows the sheet separator as `!`, as in Excel (user decision, 2026-12-29; `FormulaPunctuation.Sheet`): formulas, names, dialogs, picked
+    ranges, links, messages, the text ADDRESS returns. A dot is still read wherever a reference is typed, and stays the canonical form in the model and the files.
 
 18. **AI agent via MCP** (2026-10-24): MCP server built into `PulseOffice.Agent` (our own protocol, no SDK;
     local HTTP on 127.0.0.1 with an access code in a 0600 file, never in the keychain) and `PulseOffice.Agent.UI`
@@ -582,20 +586,22 @@ Central package management in `Directory.Packages.props`: **versions are never w
     catalog exists (`IInterfaceLanguages`), so adding one needs only `Resources/<tag>.json`. `UiLanguage` is a tag, not an
     enum. Catalogs are gzip-compressed by the build and only the chosen one is read (English on the first missing key).
     `ITextCatalog.Format` picks the plural form (`key.few`, `key.few1` for the second argument; the base key is
-    `other`): code never chooses a singular itself and passes counts as numbers. Function names, descriptions, argument
+    `other`): code never chooses a singular itself and passes counts as numbers. Units of number fields are catalog texts
+    (`unit.*`, `IMeasureUnits`), read in the local and the Latin form. Function names, descriptions, argument
     names and cell words (TRUE, errors, colours, date letters) are optional files per language that fall back to English.
     `IPlainCultures` gives every culture Latin digits, plain signs and the Gregorian calendar; the five first languages are
     untouched. `InterfaceFontFallbacks` supplies the system's fonts for the script of the interface language.
     `tools/translations` exports, imports and validates catalogs; a test validates every catalog present. Headings in
     capitals go through `HeadingCase` (Turkish, Greek, Georgian); localized words are compared with `IWordMatching`, searches fold with
-    `ISearchFolding`, capitals in document text follow the language of the text. Steps and
+    `ISearchFolding`, capitals in document text follow the language of the text (`IDocumentCapitals`), as do smart quotes (`IQuotationMarks`), dates in words
+    (`ILanguageDatePatterns`) and the line breaks of scripts without spaces (`IUnspacedWords`, ICU word lists in Foundation). Steps and
     rules: [docs/languages.md](docs/languages.md).
 
 48. **Right-to-left interface** (user request, 2026-12-24): `IInterfaceDirection` publishes the direction of the language as one
     resource that the theme sets on every `TopLevel`; everything inherits it and changes live. Pages, slides, grids, rulers,
     previews and charts stay as they are (`PictureSurface`, `KeepsLeftToRight`), code-like text too (`HoldsCode`); only the icons in
     `MirroredIcons` turn round; `ITextCatalog.Format` isolates string arguments (`FormatPlain` for text that enters documents);
-    `IInterfaceArrowKeys` swaps Left and Right in mirrored controls. New documents, masters and shape texts start right to left. `DirectedTextFormatter`
+    `IInterfaceArrowKeys` swaps Left and Right in mirrored controls. New documents, workbooks, sheets, masters and shape texts start right to left. `DirectedTextFormatter`
     corrects two faults of Avalonia's bidirectional layout for every control. Guarded by `LeftToRightRuleTests`; rules in [docs/languages.md](docs/languages.md).
 
 49. **Date, footer and slide number have places** (2026-12-24): `SlideMaster.Chrome` and the chrome placeholders of a layout hold

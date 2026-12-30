@@ -19,7 +19,7 @@ public sealed class LeftToRightRuleTests
         "AgentConnectionField", "AllowedRangesView", "CertificatePicker", "ChartEditorFields", "ChartSeriesRanges", "ColorPickerView",
         "ConditionalRuleEditorView", "ConnectionManagerView", "DataImportView", "DirectedElement", "Entry", "ExternalQueryConsentView", "FormPromptView", "FormulaEditorView",
         "FunctionWizardView", "GoalSeekView", "HyperlinkView", "KeyCapsView", "LedgerCellEditing", "LedgerDialogView", "MacroEditorView",
-        "NumberFormatPage", "PivotFieldPanel", "PivotFormulaEditor", "RangeFieldControl", "ReferencePickBar", "RemoteBrowserView", "RemoteView",
+        "NumberFormatPage", "PdfExportView", "PivotFieldPanel", "PivotFormulaEditor", "PrintSurfaceView", "RangeFieldControl", "ReferencePickBar", "RemoteBrowserView", "RemoteView",
         "SeriesView", "ShortcutEditorView", "SolverOptionField", "SparklineBoundField", "StartView", "TitleBar", "ValidationCriteriaEditor",
         "WorkbookLinksView",
     };
@@ -32,7 +32,7 @@ public sealed class LeftToRightRuleTests
 
     private static readonly HashSet<string> LeftToRightText = new(StringComparer.Ordinal)
     {
-        "CellTextComposer", "ChartAnalysisPainter", "ChromePainter", "DirectedElement", "DrawingSurface", "FontFileRunPainter",
+        "CellEditorFacing", "CellTextComposer", "ChartAnalysisPainter", "ChromePainter", "DirectedElement", "DrawingSurface", "FontFileRunPainter",
         "FontworkRenderer", "FormattedRunPainter", "FormulaPainter", "GridHeaderPainter", "GridScrollBars", "InterfaceDirection",
         "LabelWidth", "LineNumberSampleView", "ListSampleView", "OutlineGutterPainter", "OutlineSlideMarks", "PageThumbnail",
         "ParagraphTypesetter", "ReadingDirection", "RulerStrip", "ScenePainter", "ThemePaletteThumbnail", "TypefaceMetrics",

@@ -226,7 +226,7 @@ public sealed class AutoCorrectTests
     [Fact]
     public void LeVirgoletteTipograficheNonFermanoLaMaiuscola()
     {
-        Assert.StartsWith("\u201CA", Apply("\"a\" disse"));
+        Assert.StartsWith("\u00ABA", Apply("\"a\" disse"));
     }
 
     [Fact]
@@ -274,7 +274,7 @@ public sealed class AutoCorrectTests
     [Fact]
     public void LeVirgoletteDiventanoTipografiche()
     {
-        Assert.Equal("Dice “ciao”", Apply("Dice \"ciao\""));
+        Assert.Equal("Dice «ciao»", Apply("Dice \"ciao\""));
     }
 
     [Fact]
@@ -314,9 +314,9 @@ public sealed class AutoCorrectTests
         Assert.Equal(expected, Apply(input));
 
     [Theory]
-    [InlineData("ecco \"a\" e \"b\"", "Ecco “a” e “b”")]
-    [InlineData("disse (\"no\")", "Disse (“no”)")]
-    [InlineData("alto 5\" largo", "Alto 5” largo")]
+    [InlineData("ecco \"a\" e \"b\"", "Ecco «a» e «b»")]
+    [InlineData("disse (\"no\")", "Disse («no»)")]
+    [InlineData("alto 5\" largo", "Alto 5\" largo")]
     public void LeVirgoletteSiApronoOChiudonoSecondoIlContesto(string input, string expected) =>
         Assert.Equal(expected, Apply(input));
 

@@ -118,7 +118,9 @@ public sealed class DialogFooter : UserControl
         {
             Content = label,
             FontWeight = primary ? FontWeight.SemiBold : FontWeight.Normal,
+            VerticalAlignment = VerticalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
             ContentTemplate = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Wrapped,
             IsDefault = primary,
             IsCancel = cancel,

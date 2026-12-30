@@ -10,7 +10,7 @@ public interface ISheetCommentPrinter
 
     void PaintEndPage(IPageCanvas canvas, IReadOnlyList<string> lines, DocumentRect content);
 
-    void PaintDisplayed(IPageCanvas canvas, Worksheet sheet, IReadOnlyDictionary<int, Twip> rowTops, IReadOnlyDictionary<int, Twip> columnLefts);
+    void PaintDisplayed(IPageCanvas canvas, Worksheet sheet, IReadOnlyDictionary<int, Twip> rowTops, IReadOnlyDictionary<int, Twip> columnLefts, SheetPageDirection direction = default);
 }
 
 public sealed class SheetCommentPrinter(IPrintTextMeasure measure) : ISheetCommentPrinter
@@ -57,7 +57,7 @@ public sealed class SheetCommentPrinter(IPrintTextMeasure measure) : ISheetComme
         }
     }
 
-    public void PaintDisplayed(IPageCanvas canvas, Worksheet sheet, IReadOnlyDictionary<int, Twip> rowTops, IReadOnlyDictionary<int, Twip> columnLefts)
+    public void PaintDisplayed(IPageCanvas canvas, Worksheet sheet, IReadOnlyDictionary<int, Twip> rowTops, IReadOnlyDictionary<int, Twip> columnLefts, SheetPageDirection direction = default)
     {
         var onCanvas = new CanvasTextMeasure(canvas);
         foreach (var (address, comment) in sheet.Comments)
@@ -66,11 +66,11 @@ public sealed class SheetCommentPrinter(IPrintTextMeasure measure) : ISheetComme
 
             var box = comment.Box ?? CommentBox.Default;
             var cellRight = left + sheet.Layout.ColumnWidth(address.Column);
-            var bounds = new DocumentRect(
+            var bounds = direction.Placed(new DocumentRect(
                 cellRight + Twip.FromPoints(box.OffsetX), Max(top + Twip.FromPoints(box.OffsetY), top),
-                Twip.FromPoints(box.Width), Twip.FromPoints(box.Height));
+                Twip.FromPoints(box.Width), Twip.FromPoints(box.Height)));
 
-            canvas.DrawLine(new DocumentPoint(cellRight, top), new DocumentPoint(bounds.Left, bounds.Top), Edge, Twip.FromPoints(0.5));
+            canvas.DrawLine(direction.Placed(new DocumentPoint(cellRight, top)), new DocumentPoint(direction.RightToLeft ? bounds.Right : bounds.Left, bounds.Top), Edge, Twip.FromPoints(0.5));
             canvas.FillRectangle(bounds, Fill);
             canvas.DrawLine(new DocumentPoint(bounds.Left, bounds.Top), new DocumentPoint(bounds.Right, bounds.Top), Edge, Twip.FromPoints(0.5));
             canvas.DrawLine(new DocumentPoint(bounds.Right, bounds.Top), new DocumentPoint(bounds.Right, bounds.Bottom), Edge, Twip.FromPoints(0.5));

@@ -1,0 +1,538 @@
+ABS|Kthen vlerën absolute të një numri.
+ACCRINT|Kthen interesin e përllogaritur të një letre me vlerë që paguan interes periodik.
+ACCRINTM|Kthen interesin e përllogaritur të një letre me vlerë që paguan interes në maturim.
+ACOS|Kthen arkkosinusin e një numri, në radianë.
+ACOSH|Kthen kosinusin hiperbolik të anasjellë të një numri.
+ACOT|Kthen arkkotangjentin e një numri, në radianë.
+ACOTH|Kthen kotangjentin hiperbolik të anasjellë të një numri.
+ADDRESS|Kthen një referencë qelize si tekst nga numrat e rreshtit dhe të kolonës.
+AGGREGATE|Zbaton një funksion përmbledhës mbi një diapazon, sipas dëshirës duke shpërfillur rreshtat e fshehur dhe gabimet.
+AMORDEGRC|Kthen amortizimin e një aktivi për çdo periudhë, me një koeficient amortizimi.
+AMORLINC|Kthen amortizimin linear të një aktivi për çdo periudhë.
+AND|Kthen TRUE nëse të gjitha argumentet janë të vërteta.
+ARABIC|Shndërron një numër romak në numër.
+AREAS|Kthen numrin e zonave në një referencë.
+ARRAYTOTEXT|Kthen vlerat e një matrice si tekst.
+ASC|Shndërron shkronjat me gjerësi të plotë në shkronja me gjysmë gjerësi.
+ASIN|Kthen arksinusin e një numri, në radianë.
+ASINH|Kthen sinusin hiperbolik të anasjellë të një numri.
+ATAN|Kthen arktangjentin e një numri, në radianë.
+ATAN2|Kthen arktangjentin e koordinatave x dhe y, në radianë.
+ATANH|Kthen tangjentin hiperbolik të anasjellë të një numri.
+AVEDEV|Kthen mesataren e shmangieve absolute nga mesatarja.
+AVERAGE|Kthen mesataren aritmetike të argumenteve.
+AVERAGEA|Kthen mesataren e vlerave, duke numëruar tekstin si 0 dhe TRUE si 1.
+AVERAGEIF|Kthen mesataren e qelizave që plotësojnë një kusht.
+AVERAGEIFS|Kthen mesataren e qelizave që plotësojnë disa kritere.
+B|Kthen probabilitetin e një prove binomiale.
+BAHTTEXT|Shndërron një numër në tekst tajlandez me monedhën baht.
+BASE|Shndërron një numër në tekst në një bazë tjetër.
+BESSELI|Kthen funksionin e modifikuar të Beselit In(x).
+BESSELJ|Kthen funksionin e Beselit Jn(x).
+BESSELK|Kthen funksionin e modifikuar të Beselit Kn(x).
+BESSELY|Kthen funksionin e Beselit Yn(x).
+BETA.DIST|Kthen shpërndarjen beta.
+BETA.INV|Kthen të anasjelltën e shpërndarjes kumulative beta.
+BETADIST|Kthen shpërndarjen kumulative beta.
+BETAINV|Kthen të anasjelltën e shpërndarjes kumulative beta.
+BIN2DEC|Shndërron një numër binar në dhjetor.
+BIN2HEX|Shndërron një numër binar në heksadecimal.
+BIN2OCT|Shndërron një numër binar në oktal.
+BINOM.DIST|Kthen probabilitetin e shpërndarjes binomiale.
+BINOM.INV|Kthen vlerën më të vogël, shpërndarja kumulative binomiale e së cilës arrin një kriter.
+BINOMDIST|Kthen probabilitetin e shpërndarjes binomiale.
+BITAND|Kthen AND-in bit për bit të dy numrave.
+BITLSHIFT|E zhvendos një numër majtas me një numër bitësh.
+BITOR|Kthen OR-in bit për bit të dy numrave.
+BITRSHIFT|E zhvendos një numër djathtas me një numër bitësh.
+BITXOR|Kthen OR-in përjashtues bit për bit të dy numrave.
+BYCOL|I zbaton një LAMBDA çdo kolone dhe kthen një matricë me rezultatet.
+BYROW|I zbaton një LAMBDA çdo rreshti dhe kthen një matricë me rezultatet.
+CEILING|E rrumbullakon një numër lart te shumëfishi më i afërt i hapit.
+CEILING.MATH|E rrumbullakon një numër lart te numri i plotë ose shumëfishi më i afërt.
+CEILING.PRECISE|E rrumbullakon një numër lart te shumëfishi më i afërt, pavarësisht nga shenja.
+CEILING.XCL|E rrumbullakon një numër larg zeros te shumëfishi më i afërt, si në Excel.
+CELL|Kthen të dhëna për formatimin, vendndodhjen ose përmbajtjen e një qelize.
+CHAR|Kthen shenjën për një numër kodi.
+CHIDIST|Kthen probabilitetin hi-katror me bisht djathtas.
+CHIINV|Kthen të anasjelltën e probabilitetit hi-katror me bisht djathtas.
+CHISQ.DIST|Kthen shpërndarjen hi-katror.
+CHISQ.DIST.RT|Kthen probabilitetin hi-katror me bisht djathtas.
+CHISQ.INV|Kthen të anasjelltën e probabilitetit hi-katror me bisht majtas.
+CHISQ.INV.RT|Kthen të anasjelltën e probabilitetit hi-katror me bisht djathtas.
+CHISQ.TEST|Kthen testin hi-katror të pavarësisë.
+CHISQDIST|Kthen shpërndarjen hi-katror.
+CHISQINV|Kthen të anasjelltën e shpërndarjes hi-katror.
+CHITEST|Kthen testin hi-katror të pavarësisë.
+CHOOSE|Kthen një vlerë nga një listë sipas treguesit të saj.
+CHOOSECOLS|Kthen kolonat e zgjedhura të një matrice.
+CHOOSEROWS|Kthen rreshtat e zgjedhur të një matrice.
+CLEAN|Heq nga teksti shenjat që nuk printohen.
+CODE|Kthen numrin e kodit të shenjës së parë të tekstit.
+COLOR|Kthen një vlerë numerike ngjyre nga e kuqja, e gjelbra, bluja dhe alfa.
+COLUMN|Kthen numrin e kolonës së një reference.
+COLUMNS|Kthen numrin e kolonave në një referencë ose matricë.
+COMBIN|Kthen numrin e kombinimeve pa përsëritje.
+COMBINA|Kthen numrin e kombinimeve me përsëritje.
+COMPLEX|Ndërton një numër kompleks nga pjesa reale dhe ajo imagjinare.
+CONCAT|Bashkon disa tekste në një.
+CONCATENATE|Bashkon disa tekste në një.
+CONFIDENCE|Kthen intervalin e besimit të mesatares së një popullate (shpërndarja normale).
+CONFIDENCE.NORM|Kthen intervalin e besimit të mesatares së një popullate (shpërndarja normale).
+CONFIDENCE.T|Kthen intervalin e besimit të mesatares së një popullate (t e Studentit).
+CONVERT|Shndërron një vlerë nga një njësi matëse në një tjetër.
+CONVERT_OOO|Shndërron një vlerë mes monedhave europiane me anë të një tabele.
+CORREL|Kthen koeficientin e korrelacionit të dy grupeve të dhënash.
+COS|Kthen kosinusin e një këndi në radianë.
+COSH|Kthen kosinusin hiperbolik të një numri.
+COT|Kthen kotangjentin e një këndi në radianë.
+COTH|Kthen kotangjentin hiperbolik të një numri.
+COUNT|Numëron qelizat që përmbajnë numra.
+COUNTA|Numëron qelizat që nuk janë bosh.
+COUNTBLANK|Numëron qelizat bosh në një diapazon.
+COUNTIF|Numëron qelizat që plotësojnë një kusht.
+COUNTIFS|Numëron qelizat që plotësojnë disa kushte.
+COUPDAYBS|Kthen ditët nga fillimi i periudhës së kuponit deri në shlyerje.
+COUPDAYS|Kthen ditët në periudhën e kuponit që përmban shlyerjen.
+COUPDAYSNC|Kthen ditët nga shlyerja deri te data tjetër e kuponit.
+COUPNCD|Kthen datën tjetër të kuponit pas shlyerjes.
+COUPNUM|Kthen numrin e kuponëve ndërmjet shlyerjes dhe maturimit.
+COUPPCD|Kthen datën e mëparshme të kuponit para shlyerjes.
+COVAR|Kthen kovariancën e popullatës.
+COVARIANCE.P|Kthen kovariancën e popullatës.
+COVARIANCE.S|Kthen kovariancën e kampionit.
+CRITBINOM|Kthen vlerën më të vogël, shpërndarja kumulative binomiale e së cilës arrin një kriter.
+CSC|Kthen kosekantin e një këndi në radianë.
+CSCH|Kthen kosekantin hiperbolik të një numri.
+CUMIPMT|Kthen interesin kumulativ të paguar ndërmjet dy periudhave.
+CUMPRINC|Kthen principalin kumulativ të paguar ndërmjet dy periudhave.
+CURRENT|Kthen vlerën aktuale të formulës që po llogaritet.
+DATE|Kthen datën për një vit, muaj dhe ditë.
+DATEDIF|Kthen diferencën ndërmjet dy datave në ditë, muaj ose vite.
+DATEVALUE|Shndërron një datë të shkruar si tekst në numër rendor.
+DAVERAGE|Kthen mesataren e zërave të bazës së të dhënave që plotësojnë kriteret.
+DAY|Kthen ditën e muajit të një date.
+DAYS|Kthen numrin e ditëve ndërmjet dy datave.
+DAYS360|Kthen ditët ndërmjet dy datave në një vit me 360 ditë.
+DAYSINMONTH|Kthen numrin e ditëve në muajin e një date.
+DAYSINYEAR|Kthen numrin e ditëve në vitin e një date.
+DB|Kthen amortizimin me metodën e bilancit zbritës fiks.
+DCOUNT|Numëron qelizat me numra të bazës së të dhënave që plotësojnë kriteret.
+DCOUNTA|Numëron qelizat jo bosh të bazës së të dhënave që plotësojnë kriteret.
+DDB|Kthen amortizimin me metodën e bilancit zbritës të dyfishtë.
+DDE|Kthen rezultatin e një lidhjeje për shkëmbim dinamik të dhënash.
+DEC2BIN|Shndërron një numër dhjetor në binar.
+DEC2HEX|Shndërron një numër dhjetor në heksadecimal.
+DEC2OCT|Shndërron një numër dhjetor në oktal.
+DECIMAL|Shndërron në numër dhjetor një tekst në një bazë të dhënë.
+DEGREES|Shndërron radianët në gradë.
+DELTA|Provon nëse dy numra janë të barabartë.
+DEVSQ|Kthen shumën e katrorëve të shmangieve nga mesatarja.
+DGET|Kthen zërin e vetëm të bazës së të dhënave që plotëson kriteret.
+DISC|Kthen normën e skontimit të një letre me vlerë.
+DMAX|Kthen zërin më të madh të bazës së të dhënave që plotëson kriteret.
+DMIN|Kthen zërin më të vogël të bazës së të dhënave që plotëson kriteret.
+DOLLAR|Shndërron një numër në tekst në format monedhe.
+DOLLARDE|Shndërron një çmim thyesor në çmim dhjetor.
+DOLLARFR|Shndërron një çmim dhjetor në çmim thyesor.
+DPRODUCT|Shumëzon zërat e bazës së të dhënave që plotësojnë kriteret.
+DROP|Heq rreshta ose kolona nga fillimi ose fundi i një matrice.
+DSTDEV|Vlerëson shmangien standarde të zërave të bazës së të dhënave që plotësojnë kriteret.
+DSTDEVP|Kthen shmangien standarde të popullatës për zërat e bazës së të dhënave që plotësojnë kriteret.
+DSUM|Mbledh zërat e bazës së të dhënave që plotësojnë kriteret.
+DURATION|Kthen kohëzgjatjen sipas Makolit të një letre me vlerë.
+DVAR|Vlerëson variancën e zërave të bazës së të dhënave që plotësojnë kriteret.
+DVARP|Kthen variancën e popullatës për zërat e bazës së të dhënave që plotësojnë kriteret.
+EASTERSUNDAY|Kthen datën e së dielës së Pashkëve në një vit.
+EDATE|Kthen datën një numër muajsh para ose pas një date.
+EFFECT|Kthen normën vjetore efektive të interesit.
+ENCODEURL|Kodon një tekst për përdorim në një URL.
+EOMONTH|Kthen ditën e fundit të muajit që ndodhet disa muaj larg.
+ERF|Kthen funksionin e gabimit.
+ERF.PRECISE|Kthen funksionin e gabimit.
+ERFC|Kthen funksionin plotësues të gabimit.
+ERFC.PRECISE|Kthen funksionin plotësues të gabimit.
+ERROR.TYPE|Kthen një numër për llojin e një vlere gabimi.
+ERRORTYPE|Kthen një numër për llojin e një vlere gabimi.
+EUROCONVERT|Shndërron mes monedhave të vendeve anëtare të euros.
+EVEN|E rrumbullakon një numër lart te numri i plotë çift më i afërt.
+EXACT|Kontrollon nëse dy tekste janë saktësisht të njëjta.
+EXP|Kthen e-në të ngritur në një fuqi.
+EXPAND|E zgjeron një matricë në rreshtat dhe kolonat e dhëna.
+EXPON.DIST|Kthen shpërndarjen eksponenciale.
+EXPONDIST|Kthen shpërndarjen eksponenciale.
+F.DIST|Kthen shpërndarjen e probabilitetit F.
+F.DIST.RT|Kthen shpërndarjen e probabilitetit F me bisht djathtas.
+F.INV|Kthen të anasjelltën e shpërndarjes së probabilitetit F.
+F.INV.RT|Kthen të anasjelltën e shpërndarjes F me bisht djathtas.
+F.TEST|Kthen rezultatin e një testi F.
+FACT|Kthen faktorialin e një numri.
+FACTDOUBLE|Kthen faktorialin e dyfishtë të një numri.
+FALSE|Kthen vlerën logjike FALSE.
+FDIST|Kthen shpërndarjen e probabilitetit F me bisht djathtas.
+FILTER|Kthen rreshtat e një matrice që plotësojnë një kusht.
+FILTERXML|Kthen vlerat e një teksti XML të zgjedhura nga një shprehje XPath.
+FIND|Kthen pozicionin e një teksti brenda një teksti, duke dalluar shkronjat e mëdha.
+FINDB|Kthen pozicionin e një teksti brenda një teksti, të numëruar në bajte.
+FINV|Kthen të anasjelltën e shpërndarjes F me bisht djathtas.
+FISHER|Kthen transformimin e Fisherit.
+FISHERINV|Kthen të anasjelltën e transformimit të Fisherit.
+FIXED|Formaton një numër si tekst me shifra dhjetore fikse.
+FLOOR|E rrumbullakon një numër poshtë te shumëfishi më i afërt i hapit.
+FLOOR.MATH|E rrumbullakon një numër poshtë te numri i plotë ose shumëfishi më i afërt.
+FLOOR.PRECISE|E rrumbullakon një numër poshtë te shumëfishi më i afërt, pavarësisht nga shenja.
+FLOOR.XCL|E rrumbullakon një numër drejt zeros te shumëfishi më i afërt, si në Excel.
+FORECAST|Parashikon një vlerë me regresion linear.
+FORECAST.ETS.ADD|Parashikon një vlerë me lëmim eksponencial shtues.
+FORECAST.ETS.MULT|Parashikon një vlerë me lëmim eksponencial shumëzues.
+FORECAST.ETS.PI.ADD|Kthen intervalin e parashikimit të një parashikimi me lëmim eksponencial shtues.
+FORECAST.ETS.PI.MULT|Kthen intervalin e parashikimit të një parashikimi me lëmim eksponencial shumëzues.
+FORECAST.ETS.SEASONALITY|Kthen gjatësinë e modelit sezonal të gjetur në një seri kohore.
+FORECAST.ETS.STAT.ADD|Kthen një statistikë të një parashikimi me lëmim eksponencial shtues.
+FORECAST.ETS.STAT.MULT|Kthen një statistikë të një parashikimi me lëmim eksponencial shumëzues.
+FORECAST.LINEAR|Parashikon një vlerë me regresion linear.
+FORMULA|Kthen formulën e një qelize si tekst.
+FOURIER|Kthen transformimin diskret të Furierit të një matrice.
+FREQUENCY|Kthen sa vlera bien brenda çdo intervali.
+FTEST|Kthen rezultatin e një testi F.
+FV|Kthen vlerën e ardhshme të një investimi.
+FVSCHEDULE|Kthen vlerën e ardhshme të një principali pas një serie normash interesi.
+GAMMA|Kthen vlerën e funksionit gama.
+GAMMA.DIST|Kthen shpërndarjen gama.
+GAMMA.INV|Kthen të anasjelltën e shpërndarjes kumulative gama.
+GAMMADIST|Kthen shpërndarjen gama.
+GAMMAINV|Kthen të anasjelltën e shpërndarjes kumulative gama.
+GAMMALN|Kthen logaritmin natyror të funksionit gama.
+GAMMALN.PRECISE|Kthen logaritmin natyror të funksionit gama.
+GAUSS|Kthen shpërndarjen normale standarde kumulative minus 0,5.
+GCD|Kthen pjesëtuesin më të madh të përbashkët.
+GEOMEAN|Kthen mesataren gjeometrike.
+GESTEP|Provon nëse një numër është më i madh ose i barabartë me një prag.
+GETPIVOTDATA|Kthen të dhëna të ruajtura në një tabelë pivot.
+GOALSEEK|Kthen vlerën hyrëse me të cilën një formulë arrin një synim.
+GROWTH|Kthen vlera përgjatë një tendence eksponenciale.
+HARMEAN|Kthen mesataren harmonike.
+HEX2BIN|Shndërron një numër heksadecimal në binar.
+HEX2DEC|Shndërron një numër heksadecimal në dhjetor.
+HEX2OCT|Shndërron një numër heksadecimal në oktal.
+HLOOKUP|Kërkon një vlerë në rreshtin e parë dhe kthen një vlerë nga një rresht tjetër.
+HOUR|Kthen orën e një vlere kohore.
+HSTACK|Vendos matrica krah njëra-tjetrës.
+HYPERLINK|Krijon një lidhje që hap një dokument ose një adresë.
+HYPGEOM.DIST|Kthen shpërndarjen hipergjeometrike.
+HYPGEOMDIST|Kthen shpërndarjen hipergjeometrike.
+IF|Kthen një vlerë nëse kushti është i vërtetë dhe një tjetër nëse është i rremë.
+IFERROR|Kthen vlerën, ose një alternativë nëse vlera është gabim.
+IFNA|Kthen një vlerë të zgjedhur nëse shprehja është #N/A.
+IFS|Kthen vlerën e kushtit të parë që është i vërtetë.
+IMABS|Kthen vlerën absolute të një numri kompleks.
+IMAGINARY|Kthen pjesën imagjinare të një numri kompleks.
+IMARGUMENT|Kthen argumentin e një numri kompleks, në radianë.
+IMCONJUGATE|Kthen të konjuguarin kompleks.
+IMCOS|Kthen kosinusin e një numri kompleks.
+IMCOSH|Kthen kosinusin hiperbolik të një numri kompleks.
+IMCOT|Kthen kotangjentin e një numri kompleks.
+IMCSC|Kthen kosekantin e një numri kompleks.
+IMCSCH|Kthen kosekantin hiperbolik të një numri kompleks.
+IMDIV|Kthen herësin e dy numrave kompleksë.
+IMEXP|Kthen eksponencialin e një numri kompleks.
+IMLN|Kthen logaritmin natyror të një numri kompleks.
+IMLOG10|Kthen logaritmin me bazë 10 të një numri kompleks.
+IMLOG2|Kthen logaritmin me bazë 2 të një numri kompleks.
+IMPOWER|E ngre një numër kompleks në një fuqi.
+IMPRODUCT|Kthen prodhimin e numrave kompleksë.
+IMREAL|Kthen pjesën reale të një numri kompleks.
+IMSEC|Kthen sekantin e një numri kompleks.
+IMSECH|Kthen sekantin hiperbolik të një numri kompleks.
+IMSIN|Kthen sinusin e një numri kompleks.
+IMSINH|Kthen sinusin hiperbolik të një numri kompleks.
+IMSQRT|Kthen rrënjën katrore të një numri kompleks.
+IMSUB|Kthen diferencën e dy numrave kompleksë.
+IMSUM|Kthen shumën e numrave kompleksë.
+IMTAN|Kthen tangjentin e një numri kompleks.
+INDEX|Kthen vlerën në një rresht dhe kolonë të një diapazoni.
+INDIRECT|Kthen referencën e dhënë nga një tekst.
+INFO|Kthen të dhëna për mjedisin e punës.
+INT|E rrumbullakon një numër poshtë te numri i plotë më i afërt.
+INTERCEPT|Kthen prerjen me boshtin të drejtëzës së regresionit linear.
+INTRATE|Kthen normën e interesit të një letre me vlerë plotësisht të investuar.
+IPMT|Kthen pagesën e interesit për një periudhë.
+IRR|Kthen normën e brendshme të kthimit të flukseve të parave.
+ISBLANK|Kontrollon nëse një qelizë është bosh.
+ISERR|Kontrollon nëse një vlerë është gabim tjetër nga #N/A.
+ISERROR|Kontrollon nëse një vlerë është çfarëdo gabimi.
+ISEVEN|Kontrollon nëse një numër është çift.
+ISFORMULA|Kontrollon nëse një qelizë përmban formulë.
+ISLEAPYEAR|Kontrollon nëse viti i një date është i brishtë.
+ISLOGICAL|Kontrollon nëse një vlerë është vlerë logjike.
+ISNA|Kontrollon nëse një vlerë është #N/A.
+ISNONTEXT|Kontrollon nëse një vlerë nuk është tekst.
+ISNUMBER|Kontrollon nëse një vlerë është numër.
+ISO.CEILING|E rrumbullakon një numër lart te shumëfishi më i afërt, pavarësisht nga shenja.
+ISODD|Kontrollon nëse një numër është tek.
+ISOMITTED|Kontrollon nëse një argument i LAMBDA-s është lënë jashtë.
+ISOWEEKNUM|Kthen numrin ISO të javës së një date.
+ISPMT|Kthen interesin e paguar në një periudhë me principal linear.
+ISREF|Kontrollon nëse një vlerë është referencë.
+ISTEXT|Kontrollon nëse një vlerë është tekst.
+JIS|Shndërron shkronjat me gjysmë gjerësi në shkronja me gjerësi të plotë.
+KURT|Kthen kurtozën e një grupi të dhënash.
+LAMBDA|Krijon një funksion të ripërdorshëm nga parametra dhe një formulë.
+LARGE|Kthen vlerën e k-të më të madhe.
+LCM|Kthen shumëfishin më të vogël të përbashkët.
+LEFT|Kthen shkronjat e para të një teksti.
+LEFTB|Kthen shkronjat e para të një teksti, të numëruara në bajte.
+LEN|Kthen numrin e shkronjave në një tekst.
+LENB|Kthen gjatësinë e një teksti në bajte.
+LET|Emërton rezultate të ndërmjetme për përdorim në një formulë.
+LINEST|Kthen statistikat e një tendence lineare.
+LN|Kthen logaritmin natyror të një numri.
+LOG|Kthen logaritmin e një numri në një bazë.
+LOG10|Kthen logaritmin me bazë 10 të një numri.
+LOGEST|Kthen statistikat e një tendence eksponenciale.
+LOGINV|Kthen të anasjelltën e shpërndarjes lognormale.
+LOGNORM.DIST|Kthen shpërndarjen lognormale.
+LOGNORM.INV|Kthen të anasjelltën e shpërndarjes lognormale.
+LOGNORMDIST|Kthen shpërndarjen kumulative lognormale.
+LOOKUP|Kërkon një vlerë në një vektor ose matricë.
+LOWER|Shndërron një tekst në shkronja të vogla.
+MAKEARRAY|Ndërton një matricë duke i zbatuar një LAMBDA çdo rreshti dhe kolone.
+MAP|I zbaton një LAMBDA çdo vlere të matricave.
+MATCH|Kthen pozicionin e një vlere në një diapazon.
+MAX|Kthen vlerën më të madhe mes argumenteve.
+MAXA|Kthen vlerën më të madhe, duke numëruar tekstin si 0 dhe TRUE si 1.
+MAXIFS|Kthen vlerën më të madhe mes qelizave që plotësojnë kriteret.
+MDETERM|Kthen përcaktorin e një matrice.
+MDURATION|Kthen kohëzgjatjen e modifikuar të një letre me vlerë.
+MEDIAN|Kthen medianën e argumenteve.
+MID|Kthen shkronja nga mesi i një teksti.
+MIDB|Kthen shkronja nga mesi i një teksti, të numëruara në bajte.
+MIN|Kthen vlerën më të vogël mes argumenteve.
+MINA|Kthen vlerën më të vogël, duke numëruar tekstin si 0 dhe TRUE si 1.
+MINIFS|Kthen vlerën më të vogël mes qelizave që plotësojnë kriteret.
+MINUTE|Kthen minutat e një vlere kohore.
+MINVERSE|Kthen të anasjelltën e një matrice.
+MIRR|Kthen normën e modifikuar të brendshme të kthimit.
+MMULT|Kthen prodhimin e dy matricave.
+MOD|Kthen mbetjen e një pjesëtimi.
+MODE|Kthen vlerën më të shpeshtë.
+MODE.MULT|Kthen të gjitha vlerat më të shpeshta si matricë vertikale.
+MODE.SNGL|Kthen vlerën më të shpeshtë.
+MONTH|Kthen muajin e një date.
+MONTHS|Kthen numrin e muajve ndërmjet dy datave.
+MROUND|E rrumbullakon një numër te shumëfishi më i afërt.
+MULTINOMIAL|Kthen koeficientin multinomial të një grupi numrash.
+MULTIPLE.OPERATIONS|Rillogarit një formulë me vlera të tjera në qelizat hyrëse.
+MULTIRANGE|Kthen një referencë të përbërë nga disa diapazone.
+MUNIT|Kthen matricën njësi të një madhësie të dhënë.
+MVALUE|Kthen matricën e një regresioni linear.
+N|Shndërron një vlerë në numër.
+NA|Kthen vlerën e gabimit #N/A.
+NEG|Kthen një numër me shenjë të kundërt.
+NEGBINOM.DIST|Kthen shpërndarjen binomiale negative.
+NEGBINOMDIST|Kthen shpërndarjen binomiale negative.
+NETWORKDAYS|Kthen ditët e punës ndërmjet dy datave.
+NETWORKDAYS.INTL|Kthen ditët e punës ndërmjet dy datave me fundjava të personalizuara.
+NOMINAL|Kthen normën vjetore nominale të interesit.
+NORM.DIST|Kthen shpërndarjen normale.
+NORM.INV|Kthen të anasjelltën e shpërndarjes normale.
+NORM.S.DIST|Kthen shpërndarjen normale standarde.
+NORM.S.INV|Kthen të anasjelltën e shpërndarjes normale standarde.
+NORMDIST|Kthen shpërndarjen normale.
+NORMINV|Kthen të anasjelltën e shpërndarjes normale.
+NORMSDIST|Kthen shpërndarjen kumulative normale standarde.
+NORMSINV|Kthen të anasjelltën e shpërndarjes normale standarde.
+NOT|E përmbys një vlerë logjike.
+NOW|Kthen datën dhe orën aktuale.
+NPER|Kthen numrin e periudhave të një investimi.
+NPV|Kthen vlerën aktuale neto të flukseve të parave me një normë.
+NUMBERVALUE|Shndërron një tekst në numër me ndarës të zgjedhur.
+OCT2BIN|Shndërron një numër oktal në binar.
+OCT2DEC|Shndërron një numër oktal në dhjetor.
+OCT2HEX|Shndërron një numër oktal në heksadecimal.
+ODD|E rrumbullakon një numër lart te numri i plotë tek më i afërt.
+ODDFPRICE|Kthen çmimin e një letre me vlerë me periudhë të parë të parregullt.
+ODDFYIELD|Kthen rendimentin e një letre me vlerë me periudhë të parë të parregullt.
+ODDLPRICE|Kthen çmimin e një letre me vlerë me periudhë të fundit të parregullt.
+ODDLYIELD|Kthen rendimentin e një letre me vlerë me periudhë të fundit të parregullt.
+OFFSET|Kthen një referencë të zhvendosur nga një referencë fillestare.
+OPT_BARRIER|Kthen çmimin e një opsioni me barrierë.
+OPT_PROB_HIT|Kthen probabilitetin që një aktiv të prekë një barrierë.
+OPT_PROB_INMONEY|Kthen probabilitetin që një aktiv të përfundojë ndërmjet dy barrierave.
+OPT_TOUCH|Kthen çmimin e një opsioni me prekje ose pa prekje.
+OR|Kthen TRUE nëse ndonjë argument është i vërtetë.
+PDURATION|Kthen periudhat që i duhen një investimi për të arritur një vlerë.
+PEARSON|Kthen koeficientin e korrelacionit të Pirsonit.
+PERCENTILE|Kthen përqindëshin e k-të të vlerave.
+PERCENTILE.EXC|Kthen përqindëshin e k-të, k ndërmjet 0 dhe 1 pa i përfshirë.
+PERCENTILE.INC|Kthen përqindëshin e k-të, k ndërmjet 0 dhe 1 duke i përfshirë.
+PERCENTRANK|Kthen rendin në përqindje të një vlere në një grup të dhënash.
+PERCENTRANK.EXC|Kthen rendin në përqindje të një vlere, pa përfshirë 0 dhe 1.
+PERCENTRANK.INC|Kthen rendin në përqindje të një vlere, duke përfshirë 0 dhe 1.
+PERMUT|Kthen numrin e permutacioneve pa përsëritje.
+PERMUTATIONA|Kthen numrin e permutacioneve me përsëritje.
+PHI|Kthen dendësinë e shpërndarjes normale standarde.
+PI|Kthen vlerën e pi-së.
+PMT|Kthen pagesën periodike të një huaje.
+POISSON|Kthen shpërndarjen e Puasonit.
+POISSON.DIST|Kthen shpërndarjen e Puasonit.
+POWER|E ngre një numër në një fuqi.
+PPMT|Kthen pagesën e principalit për një periudhë.
+PRICE|Kthen çmimin për 100 vlerë nominale të një letre me vlerë që paguan interes periodik.
+PRICEDISC|Kthen çmimin për 100 vlerë nominale të një letre me vlerë të skontuar.
+PRICEMAT|Kthen çmimin për 100 vlerë nominale të një letre me vlerë që paguan interes në maturim.
+PROB|Kthen probabilitetin që vlerat të ndodhen ndërmjet dy kufijve.
+PRODUCT|Shumëzon argumentet.
+PROPER|E bën të madhe shkronjën e parë të çdo fjale.
+PV|Kthen vlerën aktuale të një investimi.
+QUARTILE|Kthen kuartilin e një grupi të dhënash.
+QUARTILE.EXC|Kthen kuartilin e një grupi të dhënash, pa përfshirë përqindëshat 0 dhe 1.
+QUARTILE.INC|Kthen kuartilin e një grupi të dhënash, duke përfshirë përqindëshat 0 dhe 1.
+QUOTIENT|Kthen pjesën e plotë të një pjesëtimi.
+RADIANS|Shndërron gradët në radianë.
+RAND|Kthen një numër të rastësishëm ndërmjet 0 dhe 1.
+RAND.NV|Kthen një numër të rastësishëm që nuk ndryshon gjatë rillogaritjes.
+RANDARRAY|Kthen një matricë me numra të rastësishëm.
+RANDBETWEEN|Kthen një numër të plotë të rastësishëm ndërmjet dy numrave.
+RANDBETWEEN.NV|Kthen një numër të plotë të rastësishëm ndërmjet dy numrave që nuk ndryshon gjatë rillogaritjes.
+RANK|Kthen rendin e një numri në një listë.
+RANK.AVG|Kthen rendin e një numri, me mesataren për vlerat e barabarta.
+RANK.EQ|Kthen rendin e një numri në një listë.
+RATE|Kthen normën e interesit për periudhë të një anuiteti.
+RAWSUBTRACT|Zbret numra pa e rrumbullakosur rezultatin.
+RECEIVED|Kthen shumën e marrë në maturim për një letër me vlerë plotësisht të investuar.
+REDUCE|E kthen një matricë në një vlerë të vetme duke zbatuar një LAMBDA.
+REGEX|Gjen, nxjerr ose zëvendëson tekst me një shprehje të rregullt.
+REGEXEXTRACT|Nxjerr tekstin që përputhet me një shprehje të rregullt.
+REGEXREPLACE|Zëvendëson tekstin që përputhet me një shprehje të rregullt.
+REGEXTEST|Kontrollon nëse teksti përputhet me një shprehje të rregullt.
+REPLACE|Zëvendëson një pjesë të tekstit me tekst tjetër.
+REPLACEB|Zëvendëson një pjesë të tekstit, të numëruar në bajte.
+REPT|E përsërit një tekst një numër herësh.
+RIGHT|Kthen shkronjat e fundit të një teksti.
+RIGHTB|Kthen shkronjat e fundit të një teksti, të numëruara në bajte.
+ROMAN|Shndërron një numër në numër romak.
+ROT13|E kodon një tekst duke i zhvendosur shkronjat me 13 vende.
+ROUND|E rrumbullakon një numër në një numër shifrash.
+ROUNDDOWN|E rrumbullakon një numër drejt zeros.
+ROUNDSIG|E rrumbullakon një numër në shifra kuptimplote.
+ROUNDUP|E rrumbullakon një numër larg zeros.
+ROW|Kthen numrin e rreshtit të një reference.
+ROWS|Kthen numrin e rreshtave në një referencë ose matricë.
+RRI|Kthen normën ekuivalente të interesit për rritjen e një investimi.
+RSQ|Kthen katrorin e koeficientit të korrelacionit të Pirsonit.
+SCAN|Kthen rezultatet e njëpasnjëshme të zbatimit të një LAMBDA-je mbi një matricë.
+SEARCH|Kthen pozicionin e një teksti brenda një teksti, pa dalluar shkronjat e mëdha.
+SEARCHB|Kthen pozicionin e një teksti brenda një teksti, të numëruar në bajte.
+SEC|Kthen sekantin e një këndi në radianë.
+SECH|Kthen sekantin hiperbolik të një numri.
+SECOND|Kthen sekondat e një vlere kohore.
+SEQUENCE|Kthen një matricë me numra të njëpasnjëshëm.
+SERIESSUM|Kthen shumën e një serie fuqish.
+SHEET|Kthen numrin e fletës së një reference ose emri.
+SHEETS|Kthen numrin e fletëve në një referencë.
+SIGN|Kthen shenjën e një numri.
+SIN|Kthen sinusin e një këndi në radianë.
+SINH|Kthen sinusin hiperbolik të një numri.
+SKEW|Kthen asimetrinë e një shpërndarjeje.
+SKEWP|Kthen asimetrinë e popullatës së një shpërndarjeje.
+SLN|Kthen amortizimin linear për një periudhë.
+SLOPE|Kthen pjerrësinë e drejtëzës së regresionit linear.
+SMALL|Kthen vlerën e k-të më të vogël.
+SORT|Rendit përmbajtjen e një matrice.
+SORTBY|Rendit një matricë sipas vlerave të matricave të tjera.
+SQRT|Kthen rrënjën katrore të një numri.
+SQRTPI|Kthen rrënjën katrore të një numri të shumëzuar me pi.
+STANDARDIZE|Kthen një vlerë të normalizuar.
+STDEV|Vlerëson shmangien standarde të një kampioni.
+STDEV.P|Kthen shmangien standarde të një popullate.
+STDEV.S|Vlerëson shmangien standarde të një kampioni.
+STDEVA|Vlerëson shmangien standarde, duke numëruar tekstin si 0 dhe TRUE si 1.
+STDEVP|Kthen shmangien standarde të një popullate.
+STDEVPA|Kthen shmangien standarde të popullatës, duke numëruar tekstin si 0 dhe TRUE si 1.
+STEYX|Kthen gabimin standard të y-së së parashikuar në një regresion.
+STYLE|I zbaton një stil qelize qelizës së formulës.
+SUBSTITUTE|Zëvendëson shfaqjet e një teksti me tekst të ri.
+SUBTOTAL|Kthen një nëntotal që i shpërfill nëntotalet e tjera.
+SUM|Mbledh argumentet.
+SUMIF|Mbledh qelizat që plotësojnë një kusht.
+SUMIFS|Mbledh qelizat që plotësojnë disa kushte.
+SUMPRODUCT|Kthen shumën e prodhimeve të zërave përkatës.
+SUMSQ|Kthen shumën e katrorëve të argumenteve.
+SUMX2MY2|Kthen shumën e diferencave të katrorëve të dy matricave.
+SUMX2PY2|Kthen shumën e shumave të katrorëve të dy matricave.
+SUMXMY2|Kthen shumën e katrorëve të diferencave të dy matricave.
+SWITCH|Krahason një vlerë me një listë dhe kthen rezultatin përkatës.
+SYD|Kthen amortizimin sipas shumës së shifrave të viteve.
+T|Kthen tekstin e një vlere, ose tekst bosh.
+T.DIST|Kthen shpërndarjen t të Studentit.
+T.DIST.2T|Kthen shpërndarjen t të Studentit me dy bishta.
+T.DIST.RT|Kthen shpërndarjen t të Studentit me bisht djathtas.
+T.INV|Kthen të anasjelltën me bisht majtas të shpërndarjes t të Studentit.
+T.INV.2T|Kthen të anasjelltën me dy bishta të shpërndarjes t të Studentit.
+T.TEST|Kthen probabilitetin e një testi t të Studentit.
+TAKE|Kthen rreshta ose kolona nga fillimi ose fundi i një matrice.
+TAN|Kthen tangjentin e një këndi në radianë.
+TANH|Kthen tangjentin hiperbolik të një numri.
+TBILLEQ|Kthen rendimentin ekuivalent me obligacionin të një bonoje thesari.
+TBILLPRICE|Kthen çmimin për 100 vlerë nominale të një bonoje thesari.
+TBILLYIELD|Kthen rendimentin e një bonoje thesari.
+TDIST|Kthen shpërndarjen t të Studentit.
+TEXT|Formaton një numër si tekst me një kod formati.
+TEXTAFTER|Kthen tekstin pas një ndarësi.
+TEXTBEFORE|Kthen tekstin para një ndarësi.
+TEXTJOIN|Bashkon tekste me një ndarës.
+TEXTSPLIT|E ndan një tekst në rreshta dhe kolona sipas ndarësve.
+TIME|Kthen një kohë nga orët, minutat dhe sekondat.
+TIMEVALUE|Shndërron një orë të shkruar si tekst në numër rendor.
+TINV|Kthen të anasjelltën me dy bishta të shpërndarjes t të Studentit.
+TOCOL|Kthen një matricë si një kolonë të vetme.
+TODAY|Kthen datën aktuale.
+TOROW|Kthen një matricë si një rresht të vetëm.
+TRANSPOSE|Këmben rreshtat dhe kolonat e një matrice.
+TREND|Kthen vlera përgjatë një tendence lineare.
+TRIM|Heq hapësirat e tepërta nga një tekst.
+TRIMMEAN|Kthen mesataren pas përjashtimit të një pjese të vlerave të skajshme.
+TRUE|Kthen vlerën logjike TRUE.
+TRUNC|E shkurton një numër në numër të plotë ose në shifrat dhjetore të dhëna.
+TTEST|Kthen probabilitetin e një testi t të Studentit.
+TYPE|Kthen një numër për llojin e të dhënave të një vlere.
+UNICHAR|Kthen shenjën Unicode për një pikë kodi.
+UNICODE|Kthen pikën e kodit të shenjës së parë.
+UNIQUE|Kthen vlerat unike të një matrice.
+UPPER|Shndërron një tekst në shkronja të mëdha.
+VALUE|Shndërron një tekst në numër.
+VAR|Vlerëson variancën e një kampioni.
+VAR.P|Kthen variancën e një popullate.
+VAR.S|Vlerëson variancën e një kampioni.
+VARA|Vlerëson variancën, duke numëruar tekstin si 0 dhe TRUE si 1.
+VARP|Kthen variancën e një popullate.
+VARPA|Kthen variancën e popullatës, duke numëruar tekstin si 0 dhe TRUE si 1.
+VDB|Kthen amortizimin për çfarëdo periudhe me metodën e bilancit zbritës.
+VLOOKUP|Kërkon një vlerë në kolonën e parë të një diapazoni dhe kthen një vlerë nga i njëjti rresht.
+VSTACK|Vendos matrica njëra poshtë tjetrës.
+WEBSERVICE|Kthen të dhëna nga një shërbim uebi.
+WEEKDAY|Kthen ditën e javës së një date.
+WEEKNUM|Kthen numrin e javës së një date.
+WEEKNUM_OOO|Kthen numrin e javës së një date, sipas konventës së vjetër.
+WEEKS|Kthen numrin e javëve ndërmjet dy datave.
+WEEKSINYEAR|Kthen numrin e javëve në vitin e një date.
+WEIBULL|Kthen shpërndarjen e Vejbullit.
+WEIBULL.DIST|Kthen shpërndarjen e Vejbullit.
+WORKDAY|Kthen datën që ndodhet një numër ditësh pune larg.
+WORKDAY.INTL|Kthen datën që ndodhet një numër ditësh pune larg, me fundjava të personalizuara.
+WRAPCOLS|E thyen një rresht ose kolonë në kolona.
+WRAPROWS|E thyen një rresht ose kolonë në rreshta.
+XIRR|Kthen normën e brendshme të kthimit të flukseve të parregullta të parave.
+XLOOKUP|Kërkon një vlerë në një diapazon dhe kthen elementin përkatës të një diapazoni tjetër.
+XMATCH|Kthen pozicionin e një vlere në një matricë.
+XNPV|Kthen vlerën aktuale neto të flukseve të parregullta të parave.
+XOR|Kthen TRUE nëse një numër tek argumentesh janë të vërteta.
+YEAR|Kthen vitin e një date.
+YEARFRAC|Kthen pjesën e një viti ndërmjet dy datave.
+YEARS|Kthen numrin e viteve ndërmjet dy datave.
+YIELD|Kthen rendimentin e një letre me vlerë që paguan interes periodik.
+YIELDDISC|Kthen rendimentin vjetor të një letre me vlerë të skontuar.
+YIELDMAT|Kthen rendimentin vjetor të një letre me vlerë që paguan interes në maturim.
+Z.TEST|Kthen probabilitetin me një bisht të një testi z.
+ZTEST|Kthen probabilitetin me një bisht të një testi z.

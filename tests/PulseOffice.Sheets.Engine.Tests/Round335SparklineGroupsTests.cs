@@ -35,9 +35,9 @@ public sealed class Round335SparklineGroupsTests
         Assert.Equal("Other Data", group.DateSheet);
 
         var text = _groups.Describe(workbook, 0, group);
-        Assert.Equal("'Other Data'.A1:C2", text.Data);
+        Assert.Equal("'Other Data'!A1:C2", text.Data);
         Assert.Equal("E1:E2", text.Destination);
-        Assert.Equal("'Other Data'.A6:C6", text.Dates);
+        Assert.Equal("'Other Data'!A6:C6", text.Dates);
     }
 
     [Fact]

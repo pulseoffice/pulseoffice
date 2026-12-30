@@ -36,6 +36,8 @@ internal sealed class MonthToken(int length) : DateTimeToken
 {
     public int Length => length;
 
+    public bool StandsBesideDay { get; init; }
+
     public override void Render(DateTimeMoment moment, StringBuilder text)
     {
         var format = moment.Culture.DateTimeFormat;
@@ -45,7 +47,7 @@ internal sealed class MonthToken(int length) : DateTimeToken
             1 => month.ToString(CultureInfo.InvariantCulture),
             2 => month.ToString("00", CultureInfo.InvariantCulture),
             3 => format.GetAbbreviatedMonthName(month),
-            4 => format.GetMonthName(month),
+            4 => StandsBesideDay ? format.MonthGenitiveNames[month - 1] : format.GetMonthName(month),
             _ => format.GetMonthName(month)[..1],
         });
     }
@@ -53,6 +55,8 @@ internal sealed class MonthToken(int length) : DateTimeToken
 
 internal sealed class DayToken(int length) : DateTimeToken
 {
+    public int Length => length;
+
     public override void Render(DateTimeMoment moment, StringBuilder text)
     {
         var format = moment.Culture.DateTimeFormat;
@@ -272,6 +276,10 @@ internal sealed class DateTimeTokenizer
             if (previous is HourToken or ElapsedToken { Unit: 'h' } || next is SecondToken or ElapsedToken { Unit: 's' })
                 tokens[i] = new MinuteToken(month.Length);
         }
+
+        if (tokens.Any(token => token is DayToken { Length: <= 2 }))
+            for (var i = 0; i < tokens.Count; i++)
+                if (tokens[i] is MonthToken { Length: 4 }) tokens[i] = new MonthToken(4) { StandsBesideDay = true };
 
         return tokens;
     }

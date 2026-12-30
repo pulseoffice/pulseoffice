@@ -11,6 +11,8 @@ public interface ILocaleFormatCodes
     string Currency();
 
     string Accounting();
+
+    string Percent();
 }
 
 public sealed class LocaleFormatCodes(ISpreadsheetLocale locale, ISystemDateCode dates) : ILocaleFormatCodes
@@ -32,6 +34,10 @@ public sealed class LocaleFormatCodes(ISpreadsheetLocale locale, ISystemDateCode
         var positive = Placed(symbol, "#,##0.00", pattern);
         return $"{positive};-{positive};{Placed(symbol, "\"-\"", pattern)}";
     }
+
+    public string Percent() => _percents.Of(locale.Culture, decimals: 2);
+
+    private readonly PercentFormatCodes _percents = new();
 
     private string? Symbol()
     {

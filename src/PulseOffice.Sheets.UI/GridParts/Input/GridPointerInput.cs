@@ -50,6 +50,10 @@ internal sealed class GridPointerInput(
 
     public GridGesture? Gesture { get; private set; }
 
+    private readonly PulseOffice.Sheets.Addressing.SheetReferenceText _references = new();
+
+    private string? Displayed(string? link) => link is null ? null : _references.DisplayedLink(link);
+
     public void AbandonForReferencePick()
     {
         if (Gesture is { EndsWithReferencePick: true }) Gesture = null;
@@ -265,7 +269,8 @@ internal sealed class GridPointerInput(
     private StandardCursorType? NoteCursor(Point point)
     {
         if (options.DesignMode || notes.NoteAt(point) is not { } note) return null;
-        return noteDrag.EdgesAt(note.Bounds.Width, note.Bounds.Height, point.X - note.Bounds.X, point.Y - note.Bounds.Y, NoteGrip) switch
+        var upright = viewport.Upright(note.Bounds, point);
+        return noteDrag.EdgesAt(note.Bounds.Width, note.Bounds.Height, upright.X - note.Bounds.X, upright.Y - note.Bounds.Y, NoteGrip) switch
         {
             NoteBoxEdges.Left | NoteBoxEdges.Top => StandardCursorType.TopLeftCorner,
             NoteBoxEdges.Right | NoteBoxEdges.Top => StandardCursorType.TopRightCorner,
@@ -336,7 +341,7 @@ internal sealed class GridPointerInput(
         if (ObjectAt(point) is { } placed)
         {
             var objectLink = LinkAt(placed, point);
-            surface.ShowTip(linkTips.Text(objectLink, objectLink == placed.Hyperlink ? placed.HyperlinkTip : null));
+            surface.ShowTip(linkTips.Text(Displayed(objectLink), objectLink == placed.Hyperlink ? placed.HyperlinkTip : null));
             return;
         }
 
@@ -354,7 +359,7 @@ internal sealed class GridPointerInput(
             return;
         }
 
-        surface.ShowTip(linkTips.Text(sheet[address].Hyperlink, sheet[address].HyperlinkTip)
+        surface.ShowTip(linkTips.Text(Displayed(sheet[address].Hyperlink), sheet[address].HyperlinkTip)
                         ?? options.ErrorTips.Text(viewport.Engine.GetValue(new SheetCell(viewport.SheetIndex, address))));
     }
 
@@ -369,7 +374,7 @@ internal sealed class GridPointerInput(
         var box = decorations.FilterButtonBox(viewport.CellRect(address));
         if (!box.Contains(point)) return false;
 
-        notifications.Filter(new SheetGridView.FilterButtonRequest(offset, box));
+        notifications.Filter(new SheetGridView.FilterButtonRequest(offset, viewport.ToScreen(box)));
         return true;
     }
 
@@ -468,6 +473,7 @@ internal sealed class GridPointerInput(
     private string? LinkAt(PlacedObject placed, Point point)
     {
         var bounds = viewport.BoundsOf(placed);
+        point = viewport.Upright(bounds, point);
         if (placed.Content is ShapeGroupObject group && bounds.Width > 0 && bounds.Height > 0
             && groupLinks.MemberAt(group, (point.X - bounds.X) / bounds.Width, (point.Y - bounds.Y) / bounds.Height) is { } member
             && groupLinks.EffectiveLink(group, member) is { } own)
@@ -496,6 +502,7 @@ internal sealed class GridPointerInput(
 
         var bounds = viewport.BoundsOf(placed);
         if (bounds.Width <= 0 || bounds.Height <= 0) return false;
+        point = viewport.Upright(bounds, point);
 
         var local = new PulseOffice.Drawing.Shapes.ShapePoint(
             (point.X - bounds.X) / bounds.Width, (point.Y - bounds.Y) / bounds.Height);
@@ -518,6 +525,7 @@ internal sealed class GridPointerInput(
 
         var bounds = viewport.BoundsOf(placed);
         if (bounds.Width <= 0 || bounds.Height <= 0) return;
+        point = viewport.Upright(bounds, point);
 
         var relativeX = (point.X - bounds.X) / bounds.Width;
         var relativeY = (point.Y - bounds.Y) / bounds.Height;
@@ -527,7 +535,7 @@ internal sealed class GridPointerInput(
         var changed = formInteraction.Press(
             form.ControlKind, form.Properties, relativeX, relativeY, items.Count, horizontal, bounds.Height);
         if (host is not null && fieldEditor.Edits(form.ControlKind, form.Properties))
-            fieldEditor.Edit(host, bounds, form.ControlKind, form.Properties with { Items = items }, edited =>
+            fieldEditor.Edit(host, viewport.ToScreen(bounds), form.ControlKind, form.Properties with { Items = items }, edited =>
                 notifications.FormControl(new FormControlInteractionEventArgs(placed, edited with { Items = form.Properties.Items })));
 
         if (form.ControlKind == FormControlKind.ScrollBar) Begin(gestures.FormControlScroll(placed), e.Pointer);
@@ -542,8 +550,9 @@ internal sealed class GridPointerInput(
     private bool BeginAdjust(Point point, PointerPressedEventArgs e)
     {
         if (objects.Last is not { } placed || objects.Adjustable(placed) is not { } shape) return false;
-        var frame = new AdjustFrame(viewport.BoundsOf(placed), viewport.RotationOf(placed));
-        if (adjusting.Grip(shape, frame, point, AdjustSize + 1) is not { } grip) return false;
+        var bounds = viewport.BoundsOf(placed);
+        var frame = new AdjustFrame(bounds, viewport.RotationOf(placed));
+        if (adjusting.Grip(shape, frame, viewport.Upright(bounds, point), AdjustSize + 1) is not { } grip) return false;
 
         Begin(gestures.ShapeAdjust(placed, grip), e.Pointer);
         e.Handled = true;
@@ -556,7 +565,7 @@ internal sealed class GridPointerInput(
 
         var bounds = viewport.BoundsOf(placed);
         var box = new ObjectBox(bounds.X, bounds.Y, bounds.Width, bounds.Height);
-        var rotation = viewport.RotationOf(placed);
+        var rotation = viewport.LocalRotation(viewport.RotationOf(placed));
         var handle = frame.HandleAt(new FrameScene(box, rotation, Brushes.Transparent), point);
 
         if (handle is ObjectHandle.None) return false;

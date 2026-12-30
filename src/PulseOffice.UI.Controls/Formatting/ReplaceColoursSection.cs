@@ -172,7 +172,7 @@ public sealed class ReplaceColoursSection : UserControl
             var texts = owner._services.Texts;
             _source = new ColorFieldControl(string.Empty, allowNone: true, texts);
             _replacement = new ColorFieldControl("#FFFFFF", allowNone: false, texts);
-            _tolerance = new NumberBox(new NumberEntry(new NumericBounds(0, 100), false, System.Globalization.CultureInfo.CurrentCulture), 10, "%", 72);
+            _tolerance = new NumberBox(new NumberEntry(new NumericBounds(0, 100), false, System.Globalization.CultureInfo.CurrentCulture), 10, new PulseOffice.UI.Controls.Fields.MeasureUnits(texts).Caption("%"), 72);
             _transparent = new CheckBox { Content = texts["colorReplacer.transparent"] }.Sized(CheckBox.FontSizeProperty, m => m.FontSizeSmall);
             Avalonia.Automation.AutomationProperties.SetName(_source, texts["format.colours.source"]);
             Avalonia.Automation.AutomationProperties.SetName(_replacement, texts["format.colours.target"]);

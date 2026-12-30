@@ -169,6 +169,17 @@ public sealed class ToolTests
     }
 
     [Fact]
+    public async Task Commands_are_found_without_accents_and_dotted_letters()
+    {
+        var harness = new Harness();
+        harness.Commands.Commands.Add(new("ledger.format.percent", "Yüzde biçimi", null, "Biçim", "format", PulseOffice.Foundation.Modules.ModuleKind.Sheets, true));
+
+        var listed = JsonNode.Parse(((AgentText)(await harness.CallAsync("list_commands", new JsonObject { ["search"] = "yuzde BICIM" })).Content[0]).Text)!.AsArray();
+
+        Assert.Equal("ledger.format.percent", Assert.Single(listed)!["id"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task Un_comando_che_l_app_rifiuta_non_si_dice_eseguito()
     {
         var harness = new Harness();

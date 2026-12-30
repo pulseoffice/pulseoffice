@@ -244,8 +244,10 @@ public sealed class TextToColumnsEditor : UserControl
 
     public IReadOnlyList<ComboBox> TypeBoxes => [.. _preview.Children.OfType<ComboBox>()];
 
+    private readonly PulseOffice.Foundation.Text.ListText _lists = new();
+
     private IReadOnlyList<int> Breaks() =>
-        [.. (_breaks.Text ?? string.Empty).Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries)
+        [.. _lists.Words(_breaks.Text)
             .Select(part => int.TryParse(part, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var position) ? position : 0)
             .Where(position => position > 0).Distinct().Order()];
 

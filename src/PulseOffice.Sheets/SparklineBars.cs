@@ -1,6 +1,4 @@
-using PulseOffice.Sheets.Engine.Operations;
-
-namespace PulseOffice.Sheets.UI;
+namespace PulseOffice.Sheets;
 
 public readonly record struct SparklineBar(int Index, double Top, double Bottom, bool Negative);
 

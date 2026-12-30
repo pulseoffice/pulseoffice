@@ -141,7 +141,7 @@ public sealed class FolioRibbonCommands(
             Surface = CommandSurface.Ribbon,
             RibbonControl = new NumberBoxSpec(() => Context.Target is { } t ? Math.Round(t.EffectiveZoom() * 100) : null, ZoomSteps, ZoomLimits.Pages.Minimum * 100, ZoomLimits.Pages.Maximum * 100)
             {
-                Suffix = "%",
+                Unit = "%",
                 Width = 72,
             },
             Execute = async (ctx, ct) =>

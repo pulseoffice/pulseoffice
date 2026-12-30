@@ -1,7 +1,7 @@
 using PulseOffice.Sheets.Addressing;
 using PulseOffice.Sheets.Values;
 
-namespace PulseOffice.Sheets.Engine.Operations;
+namespace PulseOffice.Sheets;
 
 public sealed record SparklinePoints(IReadOnlyList<double?> Values, double Minimum, double Maximum)
 {

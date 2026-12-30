@@ -28,7 +28,7 @@ public sealed class FormatFields(ITextCatalog texts, IDialogParts? parts = null)
     {
         var box = new NumberBox(
             new NumberEntry(new NumericBounds(minimum, maximum), false, System.Globalization.CultureInfo.CurrentCulture),
-            double.IsFinite(value) ? value : minimum, unit, 96);
+            double.IsFinite(value) ? value : minimum, new PulseOffice.UI.Controls.Fields.MeasureUnits(texts).Caption(unit), 96);
         Avalonia.Automation.AutomationProperties.SetName(box, texts[labelKey]);
         box.ValueCommitted += (_, current) => change(current);
         box.ValueTyped += (_, typed) => change(typed);

@@ -206,13 +206,15 @@ public sealed class FilterMenuModel
     public const int ListedLimit = 1000;
 
     private readonly List<FilterValueItem> _items;
+    private readonly IDocumentCapitals _capitals;
     private string _search = string.Empty;
     private IReadOnlyList<FilterValueItem>? _visible;
     private readonly HashSet<string>? _passingBaseline;
 
-    public FilterMenuModel(FilterColumnFacts facts, ColumnFilter? current, IReadOnlySet<string>? passing = null)
+    public FilterMenuModel(FilterColumnFacts facts, ColumnFilter? current, IReadOnlySet<string>? passing = null, IDocumentCapitals? capitals = null)
     {
         ArgumentNullException.ThrowIfNull(facts);
+        _capitals = capitals ?? new DocumentCapitals();
         Facts = facts;
         _items = [.. facts.Values.Select(value => new FilterValueItem(value,
             (current?.AllowedValues is null || current.AllowedValues.Contains(value.Value)) && (passing is null || passing.Contains(value.Value))))];
@@ -253,7 +255,7 @@ public sealed class FilterMenuModel
                 [.. year.GroupBy(item => item.Value.Date!.Value.Month).OrderBy(month => month.Key)
                     .Select(month => new FilterDateGroup(
                         year.Key.ToString(CultureInfo.InvariantCulture) + "-" + month.Key.ToString(CultureInfo.InvariantCulture), 1, month.Key,
-                        culture.TextInfo.ToTitleCase(culture.DateTimeFormat.GetMonthName(month.Key)), [.. month],
+                        _capitals.Titles(culture.DateTimeFormat.GetMonthName(month.Key), culture), [.. month],
                         [.. month.OrderBy(item => item.Value.Date)
                             .Select(item => new FilterDateGroup(item.Value.Value, 2, item.Value.Date!.Value.Day, item.Value.Date!.Value.Day.ToString(culture), [item], []))]))]))];
     }

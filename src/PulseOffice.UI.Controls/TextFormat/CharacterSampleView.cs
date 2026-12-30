@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Text.Rich;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
@@ -27,9 +28,13 @@ public interface ICharacterSampleLayout
     FontFamily Family(string font);
 }
 
-public sealed class CharacterSampleLayout(Fonts.IDisplayFonts? fonts) : ICharacterSampleLayout
+public sealed class CharacterSampleLayout(Fonts.IDisplayFonts? fonts, IDocumentCapitals capitals) : ICharacterSampleLayout
 {
-    public CharacterSampleLayout() : this(null)
+    public CharacterSampleLayout(Fonts.IDisplayFonts? fonts) : this(fonts, new DocumentCapitals())
+    {
+    }
+
+    public CharacterSampleLayout() : this(null, new DocumentCapitals())
     {
     }
 
@@ -45,9 +50,9 @@ public sealed class CharacterSampleLayout(Fonts.IDisplayFonts? fonts) : ICharact
         var culture = CultureInfo.CurrentCulture;
         return textCase switch
         {
-            TextCase.Upper => sample.ToUpper(culture),
+            TextCase.Upper => capitals.Capitals(sample, culture),
             TextCase.Lower => sample.ToLower(culture),
-            TextCase.Capitalize => culture.TextInfo.ToTitleCase(sample.ToLower(culture)),
+            TextCase.Capitalize => capitals.Titles(sample.ToLower(culture), culture),
             _ => sample,
         };
     }
@@ -56,8 +61,8 @@ public sealed class CharacterSampleLayout(Fonts.IDisplayFonts? fonts) : ICharact
     {
         ArgumentNullException.ThrowIfNull(text);
         var culture = CultureInfo.CurrentCulture;
-        return [.. text.Select(character => smallCaps && char.IsLower(character)
-            ? (char.ToUpper(character, culture).ToString(), true)
+        return [.. text.Select(character => smallCaps && char.IsLower(character) && !capitals.HasOneCase(character)
+            ? (capitals.Capitals(character.ToString(), culture), true)
             : (character.ToString(), false))];
     }
 

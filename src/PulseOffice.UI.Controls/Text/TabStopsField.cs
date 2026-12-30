@@ -96,7 +96,7 @@ public sealed class TabStopsControl : UserControl
         }.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft)).Themed(Border.BorderBrushProperty, Palette.Keys.Border)
          .Themed(Border.BackgroundProperty, Palette.Keys.Surface));
 
-        var position = new NumberBox(new NumberEntry(new NumericBounds(0, 100, 0.25), false, CultureInfo.CurrentCulture), Next(), unit: "cm", boxWidth: 72);
+        var position = new NumberBox(new NumberEntry(new NumericBounds(0, 100, 0.25), false, CultureInfo.CurrentCulture), Next(), unit: new PulseOffice.UI.Controls.Fields.MeasureUnits(_texts).Caption("cm"), boxWidth: 72);
         Avalonia.Automation.AutomationProperties.SetName(position, texts["tabs.position"]);
         var add = new Button { Content = texts["tabs.add"], VerticalAlignment = VerticalAlignment.Center };
         add.Classes.Add("dialogQuiet");
@@ -169,7 +169,7 @@ public sealed class TabStopsControl : UserControl
         var stop = _list.Stops[index];
         var grid = Columns();
         grid.Sized(Grid.MinHeightProperty, m => m.ControlHeight + 6);
-        var position = new NumberBox(new NumberEntry(new NumericBounds(0, 100, 0.25), false, CultureInfo.CurrentCulture), Math.Round(stop.Position / PointsPerCentimetre, 3), unit: "cm", boxWidth: 64);
+        var position = new NumberBox(new NumberEntry(new NumericBounds(0, 100, 0.25), false, CultureInfo.CurrentCulture), Math.Round(stop.Position / PointsPerCentimetre, 3), unit: new PulseOffice.UI.Controls.Fields.MeasureUnits(_texts).Caption("cm"), boxWidth: 64);
         position.ValueCommitted += (_, value) => _list.Replace(index, stop with { Position = value * PointsPerCentimetre });
         var alignment = new ComboBox
         {

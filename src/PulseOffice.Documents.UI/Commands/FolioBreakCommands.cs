@@ -31,7 +31,7 @@ public sealed class FolioBreakCommands(IActiveFolioContext context, IFolioForms 
         [
             new TextField("addressee", texts["folio.envelope.addressee"]) { Multiline = true },
             new TextField("sender", texts["folio.envelope.sender"]) { Multiline = true },
-            new ChoiceField("format", texts["folio.envelope.format"], [.. formats.Select(format => $"{format.Name} ({format.WidthMillimetres:0.#} × {format.HeightMillimetres:0.#} mm)")]),
+            new ChoiceField("format", texts["folio.envelope.format"], [.. formats.Select(format => texts.Format("print.paper.size", format.Name, format.WidthMillimetres.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture), format.HeightMillimetres.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)))]),
         ];
         IReadOnlyList<string> columns = records?.Data(Editor.Document)?.Columns ?? [];
         var explanation = texts["folio.envelope.explanation"] + " "

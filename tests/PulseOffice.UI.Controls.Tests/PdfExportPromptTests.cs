@@ -10,6 +10,19 @@ namespace PulseOffice.UI.Controls.Tests;
 public sealed class PdfExportPromptTests
 {
     [Fact]
+    public Task The_page_range_field_and_the_example_of_its_hint_run_left_to_right() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var view = new PdfExportView(new PdfExportDefaults("t", "a", "s", "k", 4), new PulseOffice.Printing.PageRangeParser(), new TextCatalog(UiLanguage.Of("ar")), new AvaloniaPageCanvasFactory(new DefaultDisplayFonts()));
+        var window = new Window { Content = view, Width = 900, Height = 600, FlowDirection = Avalonia.Media.FlowDirection.RightToLeft };
+        window.Show();
+        var field = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(view).OfType<TextBox>().Single(box => box.PlaceholderText?.Contains("1-3", StringComparison.Ordinal) == true);
+
+        Assert.Equal(Avalonia.Media.FlowDirection.LeftToRight, field.FlowDirection);
+        Assert.Contains("\u20661-3, 5, 8-", field.PlaceholderText, StringComparison.Ordinal);
+        window.Close();
+    }, CancellationToken.None);
+
+    [Fact]
     public Task Un_intervallo_senza_pagine_blocca_l_esportazione_sotto_il_campo() => MacroEventsViewTests.Session.Dispatch(() =>
     {
         var view = new PdfExportView(new PdfExportDefaults("t", "a", "s", "k", 4), new PulseOffice.Printing.PageRangeParser(), new TextCatalog(UiLanguage.Italian), new AvaloniaPageCanvasFactory(new DefaultDisplayFonts()));

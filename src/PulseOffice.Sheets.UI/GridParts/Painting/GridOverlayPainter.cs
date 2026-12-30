@@ -260,7 +260,7 @@ internal sealed class GridOverlayPainter(
                     PageWatermarkSize(box), theme.Brush(Palette.Keys.TextSecondary, theme.Accent));
                 var visibleBox = box.Intersect(area);
                 using (context.PushOpacity(PageWatermarkOpacity))
-                    context.DrawText(label, new Point(visibleBox.Center.X - label.Width / 2, visibleBox.Center.Y - label.Height / 2));
+                    viewport.DrawText(context, label, new Point(visibleBox.Center.X - label.Width / 2, visibleBox.Center.Y - label.Height / 2));
             }
         }
     }

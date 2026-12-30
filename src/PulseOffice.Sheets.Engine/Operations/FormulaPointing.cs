@@ -19,6 +19,8 @@ public sealed class FormulaPointing : IFormulaPointing
     private const string Openers = "=(,;+-*/^&<>:{|";
     private const string Closers = "),;+-*/^&<>:}|";
 
+    private readonly Parsing.SheetNameQuoting _quoting = new();
+
     public bool AcceptsReference(string text, int caret)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -38,15 +40,8 @@ public sealed class FormulaPointing : IFormulaPointing
     {
         ArgumentNullException.ThrowIfNull(sheetName);
         ArgumentNullException.ThrowIfNull(reference);
-        var plain = sheetName.Length > 0 && (char.IsLetter(sheetName[0]) || sheetName[0] == '_')
-            && sheetName.All(letter => char.IsLetterOrDigit(letter) || letter is '_' or '.')
-            && !LooksLikeCell(sheetName);
-        var sheet = plain ? sheetName : "'" + sheetName.Replace("'", "''", StringComparison.Ordinal) + "'";
-        return sheet + "!" + reference;
+        return _quoting.Displayed(sheetName, reference);
     }
-
-    private bool LooksLikeCell(string name) =>
-        System.Text.RegularExpressions.Regex.IsMatch(name, "^([A-Za-z]{1,3}[0-9]+|[Rr][0-9]*[Cc]?[0-9]*)$");
 
     public PointedReference Place(string text, int start, int length, string reference)
     {

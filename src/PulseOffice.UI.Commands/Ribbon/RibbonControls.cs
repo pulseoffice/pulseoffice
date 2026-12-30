@@ -39,7 +39,7 @@ public sealed record FontFamilySpec(Func<string?> Current) : RibbonControlSpec
 public sealed record NumberBoxSpec(
     Func<double?> Current, IReadOnlyList<double> Presets, double Minimum, double Maximum) : RibbonControlSpec
 {
-    public string Suffix { get; init; } = string.Empty;
+    public string? Unit { get; init; }
 
     public double Width { get; init; } = 64;
 

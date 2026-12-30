@@ -186,7 +186,7 @@ public sealed class SheetPageSetupView
         IReadOnlyList<PaperSize> papers = known >= 0 ? listed : [.. listed, _setup.Paper];
         var paperBox = new ComboBox
         {
-            ItemsSource = papers.Select(item => PaperName(item, listed) + "  ·  " + Size(item)).ToList(),
+            ItemsSource = papers.Select(item => Described(item, listed)).ToList(),
             SelectedIndex = known >= 0 ? known : papers.Count - 1,
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
@@ -417,6 +417,6 @@ public sealed class SheetPageSetupView
     private string PaperName(PaperSize paper, IReadOnlyList<PaperSize> listed) =>
         listed.Contains(paper) ? _texts[$"page.paper.{paper.Id}"] : _texts["page.paper.custom"];
 
-    private string Size(PaperSize paper) =>
-        string.Format(CultureInfo.CurrentCulture, "{0:0} × {1:0} mm", Mm(paper.Width), Mm(paper.Height));
+    private string Described(PaperSize paper, IReadOnlyList<PaperSize> listed) =>
+        _texts.Format("print.paper.size", PaperName(paper, listed), Mm(paper.Width).ToString("0", CultureInfo.CurrentCulture), Mm(paper.Height).ToString("0", CultureInfo.CurrentCulture));
 }

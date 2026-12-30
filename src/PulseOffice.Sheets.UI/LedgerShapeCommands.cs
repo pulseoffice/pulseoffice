@@ -314,7 +314,14 @@ public sealed class LedgerShapeCommands(
     }
 
     private CommandDefinition Align(string id, ObjectAlignmentEdge edge) =>
-        ObjectLayout(id, sheet => alignment.Align(sheet, Context.SelectedObjects, edge));
+        ObjectLayout(id, sheet => alignment.Align(sheet, Context.SelectedObjects, EdgeOn(sheet, edge)));
+
+    private ObjectAlignmentEdge EdgeOn(Worksheet sheet, ObjectAlignmentEdge seen) => (sheet.RightToLeft, seen) switch
+    {
+        (true, ObjectAlignmentEdge.Left) => ObjectAlignmentEdge.Right,
+        (true, ObjectAlignmentEdge.Right) => ObjectAlignmentEdge.Left,
+        _ => seen,
+    };
 
     private CommandDefinition Distribute(string id, ObjectDistribution direction) =>
         ObjectLayout(id, sheet => alignment.Distribute(sheet, Context.SelectedObjects, direction));

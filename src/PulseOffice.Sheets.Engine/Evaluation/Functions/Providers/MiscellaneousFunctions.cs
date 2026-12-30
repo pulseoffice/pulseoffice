@@ -154,8 +154,12 @@ public sealed class MiscellaneousFunctions(IDateSystem dates, IRangeMaterializer
         }
 
         var normalized = builder.ToString();
-        var percents = normalized.Length - normalized.TrimEnd('%').Length;
-        normalized = normalized[..^percents];
+        var sign = normalized is ['-' or '+', ..] ? normalized[..1] : string.Empty;
+        var unsigned = normalized[sign.Length..];
+        var number = unsigned.StartsWith('%') ? unsigned.TrimStart('%') : unsigned.TrimEnd('%');
+        var percents = unsigned.Length - number.Length;
+        if (percents > 0 && number.Length > 0 && sign.Length > 0 && number[0] is '-' or '+') return null;
+        normalized = sign + number;
         if (normalized.Length == 0) return percents == 0 ? 0 : null;
 
         return double.TryParse(normalized, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && double.IsFinite(value)

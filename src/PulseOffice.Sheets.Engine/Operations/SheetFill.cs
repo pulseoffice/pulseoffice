@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Sheets;
 using PulseOffice.Sheets.Addressing;
 using PulseOffice.Sheets.Values;
@@ -336,8 +337,12 @@ internal sealed class SingleDateFillRule : FillRule
             : null;
 }
 
-internal sealed class NamedListFillRule(PulseOffice.Sheets.Formatting.ISpreadsheetLocale locale, IFillLists userLists) : FillRule
+internal sealed class NamedListFillRule(PulseOffice.Sheets.Formatting.ISpreadsheetLocale locale, IFillLists userLists, IDocumentCapitals capitals) : FillRule
 {
+    public NamedListFillRule(PulseOffice.Sheets.Formatting.ISpreadsheetLocale locale, IFillLists userLists) : this(locale, userLists, new DocumentCapitals())
+    {
+    }
+
     public override Cell? Produce(FillStep step)
     {
         var template = step.Template;
@@ -371,8 +376,8 @@ internal sealed class NamedListFillRule(PulseOffice.Sheets.Formatting.ISpreadshe
     }
 
     private string Cased(string typed, string next) =>
-        typed.Any(char.IsLetter) && typed.Where(char.IsLetter).All(char.IsUpper) ? next.ToUpper(locale.Culture)
-        : typed.Length > 0 && char.IsUpper(typed[0]) ? char.ToUpper(next[0], locale.Culture) + next[1..]
+        typed.Any(char.IsLetter) && typed.Where(char.IsLetter).All(char.IsUpper) ? capitals.Capitals(next, locale.Culture)
+        : typed.Length > 0 && char.IsUpper(typed[0]) ? capitals.Initial(next, locale.Culture)
         : typed.Where(char.IsLetter).All(char.IsLower) ? next.ToLower(locale.Culture)
         : next;
 }

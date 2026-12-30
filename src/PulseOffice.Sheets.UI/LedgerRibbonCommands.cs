@@ -166,7 +166,7 @@ public sealed class LedgerRibbonCommands(
             EnabledWhen = _ => Context.HasTarget,
             RibbonControl = new NumberBoxSpec(() => Math.Round(Context.Zoom * 100), ZoomSteps, 25, 400)
             {
-                Suffix = "%",
+                Unit = "%",
                 Width = 72,
             },
             Execute = async (ctx, ct) =>
@@ -271,6 +271,7 @@ public sealed class LedgerRibbonCommands(
             "shortDate" => (entry.Key, localeFormats.ShortDate()),
             "currency" => (entry.Key, localeFormats.Currency()),
             "accounting" => (entry.Key, localeFormats.Accounting()),
+            "percent" => (entry.Key, localeFormats.Percent()),
             _ => entry,
         });
 

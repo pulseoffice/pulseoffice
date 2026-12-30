@@ -67,7 +67,7 @@ public sealed class AllowedRangesView : LedgerDialogView
 
     public static IReadOnlyList<CellRange>? ParseRanges(string? text)
     {
-        var pieces = (text ?? string.Empty).Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var pieces = new PulseOffice.Foundation.Text.ListText().Items(text);
         if (pieces.Length == 0) return null;
         var ranges = new List<CellRange>();
         foreach (var piece in pieces)

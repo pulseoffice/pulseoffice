@@ -1,11 +1,14 @@
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
+using PulseOffice.Foundation.Text;
 
 namespace PulseOffice.UI.Theming;
 
 public sealed class DirectedTextFormatter(TextFormatter formatter) : TextFormatter
 {
+    private readonly UnspacedLineEnds _ends = new(new SyllableClusters(), new UnspacedWords());
+
     public override TextLine? FormatLine(
         ITextSource textSource, int firstTextSourceIndex, double paragraphWidth, TextParagraphProperties paragraphProperties, TextLineBreak? previousLineBreak = null) =>
         FormatLine(textSource, firstTextSourceIndex, paragraphWidth, paragraphProperties, previousLineBreak, null);
@@ -16,7 +19,13 @@ public sealed class DirectedTextFormatter(TextFormatter formatter) : TextFormatt
     {
         ArgumentNullException.ThrowIfNull(paragraphProperties);
         var source = new SeparatedSource(textSource);
+        if (_ends.WasMoved(previousLineBreak)) (previousLineBreak, textRunCache) = (null, null);
         var line = formatter.FormatLine(source, firstTextSourceIndex, paragraphWidth, paragraphProperties, previousLineBreak, textRunCache);
+        if (line is not null && double.IsFinite(paragraphWidth) && _ends.Settle(formatter, source, line, firstTextSourceIndex, paragraphWidth, paragraphProperties) is { } whole)
+        {
+            line.Dispose();
+            return whole;
+        }
         if (line is null || paragraphProperties.FlowDirection != FlowDirection.RightToLeft || !PushedOut(line, paragraphWidth)) return line;
 
         var end = firstTextSourceIndex + line.Length;

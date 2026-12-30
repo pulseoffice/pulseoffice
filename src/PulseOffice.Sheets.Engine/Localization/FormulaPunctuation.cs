@@ -23,7 +23,7 @@ public sealed class FormulaPunctuationConvention(ILanguageTable languages) : IFo
     private const string DecimalComma = ",";
 
     private readonly FormulaPunctuation _english = new(',', ',', ';', '.', '!');
-    private readonly FormulaPunctuation _continental = new(';', ';', '|', ',');
+    private readonly FormulaPunctuation _continental = new(';', ';', '|', ',', '!');
     private readonly ConcurrentDictionary<string, bool> _decimalCommas = new(StringComparer.OrdinalIgnoreCase);
 
     public FormulaPunctuationConvention() : this(LanguageTable.Shared)

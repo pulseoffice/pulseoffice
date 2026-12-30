@@ -103,15 +103,15 @@ public sealed class PivotFieldPanelTests
             WriteSelectedObjects = _ => { }, SelectSheet = _ => { }, WriteSelectedObject = _ => { },
         };
 
-    private static LedgerPivotCommands Commands(ActiveSheetContext context, ISidePanelHost host, IPivotUpdateCost? cost = null, string sheetName = "Pivot1") =>
+    private static LedgerPivotCommands Commands(ActiveSheetContext context, ISidePanelHost host, IPivotUpdateCost? cost = null, string sheetName = "Pivot1", PulseOffice.Localization.ITextCatalog? texts = null, AnsweringPopovers? popovers = null) =>
         new(context, new PivotCoordinator(PivotEngine, new PivotRenderer()),
             new StatusBarService(TimeProvider.System, new PulseOffice.UI.Controls.Notifications.NotificationCenter(TimeProvider.System),
                 new PulseOffice.UI.Controls.Notifications.NotificationHistory(TimeProvider.System)),
-            Texts, new Engine.Operations.WorkbookCheckpoints(new Engine.Operations.SheetSnapshots()),
+            texts ?? Texts, new Engine.Operations.WorkbookCheckpoints(new Engine.Operations.SheetSnapshots()),
             new DataDialogs.LedgerDialogKit(Texts, System.Reflection.DispatchProxy.Create<PulseOffice.UI.Icons.IIconCatalog, LedgerCommandsAuditTests.Inert>(),
                 new PulseOffice.UI.Controls.Dialogs.HelpTextSplitter()),
             PivotEngine, new WorksheetTabPolicy(), panel: host, pivotUpdateCost: cost ?? new CalibratedPivotUpdateCost(),
-            popovers: new AnsweringPopovers(new Dictionary<string, object> { ["sheet"] = sheetName }));
+            popovers: popovers ?? new AnsweringPopovers(new Dictionary<string, object> { ["sheet"] = sheetName }));
 
     private static Task Run(LedgerPivotCommands commands, string id) =>
         commands.GetCommands().Single(command => command.Id.Value == id).Execute(null!, CancellationToken.None);
@@ -213,6 +213,21 @@ public sealed class PivotFieldPanelTests
         Assert.Equal("Summary", workbook.Pivots.Single().DestinationSheet);
         Assert.NotNull(workbook.FindSheet("Summary"));
     }
+
+    [Theory]
+    [InlineData("en", "PivotTable1")]
+    [InlineData("it", "Tabella pivot 2")]
+    public Task The_suggested_sheet_is_named_in_the_interface_language(string language, string expected) => Session.Dispatch(async () =>
+    {
+        var (workbook, _, context) = Scene(0, new CellRange(new(0, 0), new(2, 2)));
+        workbook.AddSheet("Tabella pivot 1");
+        var popovers = new AnsweringPopovers(null);
+
+        await Run(Commands(context, new RecordingPanelHost(), texts: new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.Of(language)), popovers: popovers), "ledger.data.pivotCreate");
+
+        Assert.Contains(expected, Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(popovers.Shown!).OfType<TextBox>().Select(box => box.Text));
+        return true;
+    }, CancellationToken.None);
 
     [Fact]
     public async Task Creating_on_an_existing_sheet_name_is_refused()

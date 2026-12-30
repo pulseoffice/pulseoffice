@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using PulseOffice.Documents.Blocks;
+using PulseOffice.Foundation.Text;
 
 namespace PulseOffice.Documents.Editing;
 
@@ -19,13 +20,17 @@ public interface IDocumentSearch
     bool IsValid(SearchQuery query);
 }
 
-public sealed class DocumentSearch(ISearchTextBuilder builder, IWordWildcards wildcards, PulseOffice.Documents.Styles.IStyleResolver styles) : IDocumentSearch
+public sealed class DocumentSearch(ISearchTextBuilder builder, IWordWildcards wildcards, PulseOffice.Documents.Styles.IStyleResolver styles, IStraightQuotes quotes) : IDocumentSearch
 {
+    public DocumentSearch(ISearchTextBuilder builder, IWordWildcards wildcards, PulseOffice.Documents.Styles.IStyleResolver styles) : this(builder, wildcards, styles, new StraightQuotes())
+    {
+    }
+
     private static readonly TimeSpan MatchTimeout = TimeSpan.FromSeconds(1);
 
     private const string AnyCharacter = "[^\\n\\f\\u000E\\u001D]";
 
-    public DocumentSearch() : this(new SearchTextBuilder(), new WordWildcards(), new PulseOffice.Documents.Styles.StyleResolver())
+    public DocumentSearch() : this(new SearchTextBuilder(), new WordWildcards(), new PulseOffice.Documents.Styles.StyleResolver(), new StraightQuotes())
     {
     }
 
@@ -279,6 +284,7 @@ public sealed class DocumentSearch(ISearchTextBuilder builder, IWordWildcards wi
 
     private IEnumerable<(int Start, int End, Match? Match)> Literally(string text, SearchQuery query, string literal)
     {
+        text = quotes.Comparable(text, literal);
         var compare = CultureInfo.CurrentCulture.CompareInfo;
         var options = query.MatchCase ? CompareOptions.Ordinal : CompareOptions.IgnoreCase;
         var from = 0;

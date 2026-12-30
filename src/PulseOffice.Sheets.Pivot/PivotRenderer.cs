@@ -21,6 +21,8 @@ public sealed record PivotLabels(string GrandTotal, string SubtotalFormat, strin
 
     public string Values { get; init; } = "Values";
 
+    public bool NewSheetsRightToLeft { get; init; }
+
     public System.Globalization.CultureInfo? Culture { get; init; }
 
     public IReadOnlyDictionary<PivotAggregation, string> AggregationNames { get; init; } = new Dictionary<PivotAggregation, string>();

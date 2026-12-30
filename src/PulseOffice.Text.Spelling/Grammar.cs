@@ -79,21 +79,24 @@ public sealed partial class SpaceBeforePunctuationRule : IGrammarRule
     private partial Regex Before();
 }
 
-public sealed partial class SentenceStartRule : IGrammarRule
+public sealed partial class SentenceStartRule(IDocumentCapitals capitals) : IGrammarRule
 {
+    public SentenceStartRule() : this(new DocumentCapitals())
+    {
+    }
+
     public IEnumerable<GrammarIssue> Find(string text, LanguageTag language)
     {
         foreach (Match match in Start().Matches(text))
         {
             var word = match.Groups["word"];
-            if (!char.IsLower(word.Value[0]) || word.Value.Length < 2 || Abbreviation(text, match.Index)) continue;
-            var fixedWord = char.ToUpper(word.Value[0], _cultures.Of(language.Canonical)) + word.Value[1..];
+            if (!char.IsLower(word.Value[0]) || capitals.HasOneCase(word.Value[0]) || word.Value.Length < 2 || Abbreviation(text, match.Index)) continue;
+            var fixedWord = capitals.Initial(word.Value, _cultures.Of(language.Canonical));
             yield return new GrammarIssue(new WordSpan(word.Index, word.Length, word.Value), "sentenceCapital", [fixedWord]);
         }
     }
 
     private readonly LanguageCultures _cultures = new();
-
     private bool Abbreviation(string text, int dot)
     {
         var start = dot;

@@ -15,10 +15,13 @@ public sealed class LedgerReviewSource : IReviewSource
     private readonly CommentMentions _mentions = new();
     private readonly ILedgerCommentProtection _protection;
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Workbook, string> _workbookTokens = new();
+    private readonly Engine.Parsing.SheetNameQuoting _quoting = new();
+    private readonly ILocalFormulas? _formulas;
     private long _nextToken;
 
-    public LedgerReviewSource(IActiveSheetContext context, ILedgerChangeResolution resolution, PulseOffice.Foundation.Review.IAuthorPalette palette, ITextCatalog texts, PulseOffice.Foundation.Identity.IUserIdentity identity, ILedgerCommentProtection protection)
+    public LedgerReviewSource(IActiveSheetContext context, ILedgerChangeResolution resolution, PulseOffice.Foundation.Review.IAuthorPalette palette, ITextCatalog texts, PulseOffice.Foundation.Identity.IUserIdentity identity, ILedgerCommentProtection protection, ILocalFormulas? formulas = null)
     {
+        _formulas = formulas;
         _protection = protection;
         _identity = identity;
         _context = context;
@@ -202,7 +205,7 @@ public sealed class LedgerReviewSource : IReviewSource
     }
 
     private string Place(Workbook workbook, int index, CellAddress address) =>
-        index < workbook.Sheets.Count ? workbook.Sheets[index].Name + "." + address.ToA1() : address.ToA1();
+        index < workbook.Sheets.Count ? _quoting.Displayed(workbook.Sheets[index].Name, address.ToA1()) : address.ToA1();
 
     private List<(int Index, CellAddress Address)> Editable(Workbook workbook, IEnumerable<string> roots)
     {
@@ -230,5 +233,5 @@ public sealed class LedgerReviewSource : IReviewSource
     }
 
     private string Describe(Values.CellValue value, string? formula) =>
-        formula is { Length: > 0 } ? formula : value.IsEmpty ? "—" : value.ToString();
+        formula is { Length: > 0 } ? _formulas?.Shown(formula) ?? formula : value.IsEmpty ? "—" : value.ToString();
 }

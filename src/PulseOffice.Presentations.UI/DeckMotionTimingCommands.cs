@@ -23,7 +23,7 @@ public sealed class DeckMotionTimingCommands(IActiveDeckContext context, Motion.
         },
         Editing("deck.anim.duration", t => Effects(t).Count > 0) with
         {
-            RibbonControl = new NumberBoxSpec(() => Effects(Context.Target)?.FirstOrDefault()?.DurationMs / 1000.0, _seconds, 0.05, LongestSeconds) { Suffix = " s" },
+            RibbonControl = new NumberBoxSpec(() => Effects(Context.Target)?.FirstOrDefault()?.DurationMs / 1000.0, _seconds, 0.05, LongestSeconds) { Unit = "s" },
             Execute = (ctx, _) =>
             {
                 if (ctx.Argument is double seconds) EditEffects(effect => effect with { DurationMs = Milliseconds(seconds) });
@@ -32,7 +32,7 @@ public sealed class DeckMotionTimingCommands(IActiveDeckContext context, Motion.
         },
         Editing("deck.anim.delay", t => Effects(t).Count > 0) with
         {
-            RibbonControl = new NumberBoxSpec(() => Effects(Context.Target)?.FirstOrDefault()?.DelayMs / 1000.0, _seconds, 0, LongestSeconds) { Suffix = " s" },
+            RibbonControl = new NumberBoxSpec(() => Effects(Context.Target)?.FirstOrDefault()?.DelayMs / 1000.0, _seconds, 0, LongestSeconds) { Unit = "s" },
             Execute = (ctx, _) =>
             {
                 if (ctx.Argument is double seconds) EditEffects(effect => effect with { DelayMs = Milliseconds(seconds) });
@@ -41,7 +41,7 @@ public sealed class DeckMotionTimingCommands(IActiveDeckContext context, Motion.
         },
         Editing("deck.transition.duration", t => t.CurrentSlide() is { Transition.IsNone: false }) with
         {
-            RibbonControl = new NumberBoxSpec(() => Context.Target?.CurrentSlide() is { Transition.IsNone: false } slide ? slide.Transition.DurationMs / 1000.0 : null, _seconds, 0.05, 60) { Suffix = " s" },
+            RibbonControl = new NumberBoxSpec(() => Context.Target?.CurrentSlide() is { Transition.IsNone: false } slide ? slide.Transition.DurationMs / 1000.0 : null, _seconds, 0.05, 60) { Unit = "s" },
             Execute = (ctx, _) =>
             {
                 if (ctx.Argument is double seconds && Context.Target is { } t && t.CurrentSlide() is { } slide)

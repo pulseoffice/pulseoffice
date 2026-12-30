@@ -359,7 +359,7 @@ public sealed class ThumbnailGallery<T> : UserControl
 
     private double CaptionSize(string caption, double width, double size, double smallest)
     {
-        var widest = caption.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(word => WordWidth(word, size)).DefaultIfEmpty(0).Max();
+        var widest = PulseOffice.UI.Controls.Text.LineWords.Of(caption).Select(word => WordWidth(word, size)).DefaultIfEmpty(0).Max();
         return widest <= width ? size : Math.Clamp(Math.Floor(size * width / widest * 2) / 2, Math.Min(smallest, size), size);
     }
 
@@ -400,7 +400,7 @@ public sealed class ThumbnailGallery<T> : UserControl
                     Children =
                     {
                         frame,
-                        new TextBlock
+                        new PulseOffice.UI.Controls.Text.WordFittedTextBlock
                         {
                             Text = item.Caption,
                             TextWrapping = TextWrapping.Wrap,

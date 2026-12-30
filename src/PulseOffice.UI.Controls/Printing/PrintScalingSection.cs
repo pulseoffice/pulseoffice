@@ -24,7 +24,7 @@ public sealed class PrintScalingSection
         var parts = new DialogParts(null);
         _mode.ItemsSource = new[] { texts["page.scale.percent"], texts["page.scale.fit"] };
         _mode.SelectedIndex = initial.Fits ? 1 : 0;
-        _percent = new NumberBox(new NumberEntry(new NumericBounds(10, 400), true, culture), Math.Round(initial.Scale * 100), "%");
+        _percent = new NumberBox(new NumberEntry(new NumericBounds(10, 400), true, culture), Math.Round(initial.Scale * 100), new PulseOffice.UI.Controls.Fields.MeasureUnits(texts).Caption("%"));
         _wide = new NumberBox(new NumberEntry(new NumericBounds(0, 100), true, culture), initial.PagesWide ?? (initial.Fits ? 0 : 1));
         _tall = new NumberBox(new NumberEntry(new NumericBounds(0, 100), true, culture), initial.PagesTall ?? 0);
         Avalonia.Automation.AutomationProperties.SetName(_mode, texts["page.section.scaling"]);

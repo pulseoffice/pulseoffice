@@ -66,9 +66,10 @@ public sealed class ChartPieSplitEditor : UserControl
         }
     }
 
+    private readonly PulseOffice.Foundation.Text.ListText _lists = new();
+
     private int[] Points(string? text) =>
-        [.. (text ?? string.Empty)
-            .Split([' ', ',', ';'], StringSplitOptions.RemoveEmptyEntries)
+        [.. _lists.Words(text)
             .Select(item => int.TryParse(item, NumberStyles.Integer, _fields.Culture, out var point) ? point - 1 : -1)
             .Where(point => point >= 0)
             .Distinct()

@@ -1,0 +1,538 @@
+ABS|Yn dychwelyd gwerth absoliwt rhif.
+ACCRINT|Yn dychwelyd llog cronedig gwarant sy'n talu llog cyfnodol.
+ACCRINTM|Yn dychwelyd llog cronedig gwarant sy'n talu llog ar aeddfedrwydd.
+ACOS|Yn dychwelyd arccosin rhif, mewn radianau.
+ACOSH|Yn dychwelyd cosin hyperbolig gwrthdro rhif.
+ACOT|Yn dychwelyd arccotangiad rhif, mewn radianau.
+ACOTH|Yn dychwelyd cotangiad hyperbolig gwrthdro rhif.
+ADDRESS|Yn dychwelyd cyfeirnod cell fel testun o rifau rhes a cholofn.
+AGGREGATE|Yn defnyddio ffwythiant agregu ar ystod, gan anwybyddu rhesi cudd a gwallau os dymunir.
+AMORDEGRC|Yn dychwelyd dibrisiant ased ar gyfer pob cyfnod, gyda chyfernod dibrisiant.
+AMORLINC|Yn dychwelyd dibrisiant llinol ased ar gyfer pob cyfnod.
+AND|Yn dychwelyd TRUE os yw pob arg yn wir.
+ARABIC|Yn trosi rhifolyn Rhufeinig yn rhif.
+AREAS|Yn dychwelyd nifer yr ardaloedd mewn cyfeirnod.
+ARRAYTOTEXT|Yn dychwelyd gwerthoedd arae fel testun.
+ASC|Yn trosi nodau lled llawn yn nodau hanner lled.
+ASIN|Yn dychwelyd arcsin rhif, mewn radianau.
+ASINH|Yn dychwelyd sin hyperbolig gwrthdro rhif.
+ATAN|Yn dychwelyd arctangiad rhif, mewn radianau.
+ATAN2|Yn dychwelyd arctangiad cyfesurynnau x ac y, mewn radianau.
+ATANH|Yn dychwelyd tangiad hyperbolig gwrthdro rhif.
+AVEDEV|Yn dychwelyd cyfartaledd y gwyriadau absoliwt o'r cymedr.
+AVERAGE|Yn dychwelyd cymedr rhifyddol yr argiau.
+AVERAGEA|Yn dychwelyd cyfartaledd gwerthoedd, gan gyfrif testun fel 0 a TRUE fel 1.
+AVERAGEIF|Yn dychwelyd cymedr y celloedd sy'n bodloni amod.
+AVERAGEIFS|Yn dychwelyd cyfartaledd y celloedd sy'n bodloni sawl maen prawf.
+B|Yn dychwelyd tebygolrwydd treial binomaidd.
+BAHTTEXT|Yn trosi rhif yn destun Thai gyda'r arian baht.
+BASE|Yn trosi rhif yn destun mewn bôn arall.
+BESSELI|Yn dychwelyd y ffwythiant Bessel addasedig In(x).
+BESSELJ|Yn dychwelyd y ffwythiant Bessel Jn(x).
+BESSELK|Yn dychwelyd y ffwythiant Bessel addasedig Kn(x).
+BESSELY|Yn dychwelyd y ffwythiant Bessel Yn(x).
+BETA.DIST|Yn dychwelyd y dosraniad beta.
+BETA.INV|Yn dychwelyd gwrthdro'r dosraniad beta cronnus.
+BETADIST|Yn dychwelyd y dosraniad beta cronnus.
+BETAINV|Yn dychwelyd gwrthdro'r dosraniad beta cronnus.
+BIN2DEC|Yn trosi rhif deuaidd yn ddegol.
+BIN2HEX|Yn trosi rhif deuaidd yn hecsadegol.
+BIN2OCT|Yn trosi rhif deuaidd yn wythol.
+BINOM.DIST|Yn dychwelyd tebygolrwydd y dosraniad binomaidd.
+BINOM.INV|Yn dychwelyd y gwerth lleiaf y mae ei ddosraniad binomaidd cronnus yn cyrraedd maen prawf.
+BINOMDIST|Yn dychwelyd tebygolrwydd y dosraniad binomaidd.
+BITAND|Yn dychwelyd AND didol dau rif.
+BITLSHIFT|Yn symud didau rhif nifer o safleoedd i'r chwith.
+BITOR|Yn dychwelyd OR didol dau rif.
+BITRSHIFT|Yn symud didau rhif nifer o safleoedd i'r dde.
+BITXOR|Yn dychwelyd OR neilltuol didol dau rif.
+BYCOL|Yn defnyddio LAMBDA ar bob colofn ac yn dychwelyd arae o'r canlyniadau.
+BYROW|Yn defnyddio LAMBDA ar bob rhes ac yn dychwelyd arae o'r canlyniadau.
+CEILING|Yn talgrynnu rhif i fyny i'r lluosrif agosaf o'r arwyddocâd.
+CEILING.MATH|Yn talgrynnu rhif i fyny i'r cyfanrif neu'r lluosrif agosaf.
+CEILING.PRECISE|Yn talgrynnu rhif i fyny i'r lluosrif agosaf, waeth beth yw'r arwydd.
+CEILING.XCL|Yn talgrynnu rhif oddi wrth sero i'r lluosrif agosaf, fel yn Excel.
+CELL|Yn dychwelyd gwybodaeth am fformatio, lleoliad neu gynnwys cell.
+CHAR|Yn dychwelyd y nod ar gyfer rhif cod.
+CHIDIST|Yn dychwelyd tebygolrwydd cynffon dde chi-sgwâr.
+CHIINV|Yn dychwelyd gwrthdro tebygolrwydd cynffon dde chi-sgwâr.
+CHISQ.DIST|Yn dychwelyd y dosraniad chi-sgwâr.
+CHISQ.DIST.RT|Yn dychwelyd tebygolrwydd cynffon dde chi-sgwâr.
+CHISQ.INV|Yn dychwelyd gwrthdro tebygolrwydd cynffon chwith chi-sgwâr.
+CHISQ.INV.RT|Yn dychwelyd gwrthdro tebygolrwydd cynffon dde chi-sgwâr.
+CHISQ.TEST|Yn dychwelyd y prawf chi-sgwâr ar gyfer annibyniaeth.
+CHISQDIST|Yn dychwelyd y dosraniad chi-sgwâr.
+CHISQINV|Yn dychwelyd gwrthdro'r dosraniad chi-sgwâr.
+CHITEST|Yn dychwelyd y prawf chi-sgwâr ar gyfer annibyniaeth.
+CHOOSE|Yn dychwelyd gwerth o restr yn ôl ei indecs.
+CHOOSECOLS|Yn dychwelyd colofnau dewisol arae.
+CHOOSEROWS|Yn dychwelyd rhesi dewisol arae.
+CLEAN|Yn tynnu nodau nad oes modd eu hargraffu o destun.
+CODE|Yn dychwelyd rhif cod nod cyntaf testun.
+COLOR|Yn dychwelyd gwerth lliw rhifol o goch, gwyrdd, glas ac alffa.
+COLUMN|Yn dychwelyd rhif colofn cyfeirnod.
+COLUMNS|Yn dychwelyd nifer y colofnau mewn cyfeirnod neu arae.
+COMBIN|Yn dychwelyd nifer y cyfuniadau heb ailadrodd.
+COMBINA|Yn dychwelyd nifer y cyfuniadau gydag ailadrodd.
+COMPLEX|Yn llunio rhif cymhlyg o'r rhannau real a dychmygol.
+CONCAT|Yn uno sawl testun yn un.
+CONCATENATE|Yn uno sawl testun yn un.
+CONFIDENCE|Yn dychwelyd cyfwng hyder cymedr poblogaeth (dosraniad normal).
+CONFIDENCE.NORM|Yn dychwelyd cyfwng hyder cymedr poblogaeth (dosraniad normal).
+CONFIDENCE.T|Yn dychwelyd cyfwng hyder cymedr poblogaeth (t Student).
+CONVERT|Yn trosi gwerth o un uned fesur i un arall.
+CONVERT_OOO|Yn trosi gwerth rhwng arian cyfred Ewropeaidd gan ddefnyddio tabl.
+CORREL|Yn dychwelyd cyfernod cydberthyniad dwy set ddata.
+COS|Yn dychwelyd cosin ongl mewn radianau.
+COSH|Yn dychwelyd cosin hyperbolig rhif.
+COT|Yn dychwelyd cotangiad ongl mewn radianau.
+COTH|Yn dychwelyd cotangiad hyperbolig rhif.
+COUNT|Yn cyfrif y celloedd sy'n cynnwys rhifau.
+COUNTA|Yn cyfrif y celloedd nad ydynt yn wag.
+COUNTBLANK|Yn cyfrif y celloedd gwag mewn ystod.
+COUNTIF|Yn cyfrif y celloedd sy'n bodloni amod.
+COUNTIFS|Yn cyfrif y celloedd sy'n bodloni sawl amod.
+COUPDAYBS|Yn dychwelyd y diwrnodau o ddechrau'r cyfnod cwpon hyd at y setliad.
+COUPDAYS|Yn dychwelyd y diwrnodau yn y cyfnod cwpon sy'n cynnwys y setliad.
+COUPDAYSNC|Yn dychwelyd y diwrnodau o'r setliad hyd at y dyddiad cwpon nesaf.
+COUPNCD|Yn dychwelyd y dyddiad cwpon nesaf ar ôl y setliad.
+COUPNUM|Yn dychwelyd nifer y cwponau rhwng y setliad a'r aeddfedrwydd.
+COUPPCD|Yn dychwelyd y dyddiad cwpon blaenorol cyn y setliad.
+COVAR|Yn dychwelyd cydamrywiant y boblogaeth.
+COVARIANCE.P|Yn dychwelyd cydamrywiant y boblogaeth.
+COVARIANCE.S|Yn dychwelyd cydamrywiant y sampl.
+CRITBINOM|Yn dychwelyd y gwerth lleiaf y mae ei ddosraniad binomaidd cronnus yn cyrraedd maen prawf.
+CSC|Yn dychwelyd cosecant ongl mewn radianau.
+CSCH|Yn dychwelyd cosecant hyperbolig rhif.
+CUMIPMT|Yn dychwelyd y llog cronnus a dalwyd rhwng dau gyfnod.
+CUMPRINC|Yn dychwelyd y prifswm cronnus a dalwyd rhwng dau gyfnod.
+CURRENT|Yn dychwelyd gwerth cyfredol y fformiwla sy'n cael ei chyfrifo.
+DATE|Yn dychwelyd y dyddiad ar gyfer blwyddyn, mis a diwrnod.
+DATEDIF|Yn dychwelyd y gwahaniaeth rhwng dau ddyddiad mewn diwrnodau, misoedd neu flynyddoedd.
+DATEVALUE|Yn trosi dyddiad a ysgrifennwyd fel testun yn rhif cyfresol.
+DAVERAGE|Yn dychwelyd cyfartaledd y cofnodion cronfa ddata sy'n bodloni meini prawf.
+DAY|Yn dychwelyd diwrnod y mis ar gyfer dyddiad.
+DAYS|Yn dychwelyd nifer y diwrnodau rhwng dau ddyddiad.
+DAYS360|Yn dychwelyd y diwrnodau rhwng dau ddyddiad ar sail blwyddyn 360 diwrnod.
+DAYSINMONTH|Yn dychwelyd nifer y diwrnodau ym mis dyddiad.
+DAYSINYEAR|Yn dychwelyd nifer y diwrnodau ym mlwyddyn dyddiad.
+DB|Yn dychwelyd dibrisiant drwy'r dull balans gostyngol sefydlog.
+DCOUNT|Yn cyfrif y celloedd cronfa ddata â rhifau sy'n bodloni meini prawf.
+DCOUNTA|Yn cyfrif y celloedd cronfa ddata nad ydynt yn wag sy'n bodloni meini prawf.
+DDB|Yn dychwelyd dibrisiant drwy'r dull balans gostyngol dwbl.
+DDE|Yn dychwelyd canlyniad dolen cyfnewid data dynamig.
+DEC2BIN|Yn trosi rhif degol yn ddeuaidd.
+DEC2HEX|Yn trosi rhif degol yn hecsadegol.
+DEC2OCT|Yn trosi rhif degol yn wythol.
+DECIMAL|Yn trosi testun mewn bôn penodol yn rhif degol.
+DEGREES|Yn trosi radianau yn raddau.
+DELTA|Yn profi a yw dau rif yn hafal.
+DEVSQ|Yn dychwelyd swm sgwariau'r gwyriadau o'r cymedr.
+DGET|Yn dychwelyd yr un cofnod cronfa ddata sy'n bodloni meini prawf.
+DISC|Yn dychwelyd cyfradd ddisgownt gwarant.
+DMAX|Yn dychwelyd y cofnod cronfa ddata mwyaf sy'n bodloni meini prawf.
+DMIN|Yn dychwelyd y cofnod cronfa ddata lleiaf sy'n bodloni meini prawf.
+DOLLAR|Yn trosi rhif yn destun mewn fformat arian cyfred.
+DOLLARDE|Yn trosi pris ffracsiynol yn bris degol.
+DOLLARFR|Yn trosi pris degol yn bris ffracsiynol.
+DPRODUCT|Yn lluosi'r cofnodion cronfa ddata sy'n bodloni meini prawf.
+DROP|Yn tynnu rhesi neu golofnau o ddechrau neu ddiwedd arae.
+DSTDEV|Yn amcangyfrif gwyriad safonol y cofnodion cronfa ddata sy'n bodloni meini prawf.
+DSTDEVP|Yn dychwelyd gwyriad safonol poblogaeth y cofnodion cronfa ddata sy'n bodloni meini prawf.
+DSUM|Yn adio'r cofnodion cronfa ddata sy'n bodloni meini prawf.
+DURATION|Yn dychwelyd parhad Macaulay gwarant.
+DVAR|Yn amcangyfrif amrywiant y cofnodion cronfa ddata sy'n bodloni meini prawf.
+DVARP|Yn dychwelyd amrywiant poblogaeth y cofnodion cronfa ddata sy'n bodloni meini prawf.
+EASTERSUNDAY|Yn dychwelyd dyddiad Sul y Pasg mewn blwyddyn.
+EDATE|Yn dychwelyd y dyddiad nifer o fisoedd cyn neu ar ôl dyddiad.
+EFFECT|Yn dychwelyd y gyfradd llog flynyddol effeithiol.
+ENCODEURL|Yn amgodio testun i'w ddefnyddio mewn URL.
+EOMONTH|Yn dychwelyd diwrnod olaf y mis nifer o fisoedd i ffwrdd.
+ERF|Yn dychwelyd y ffwythiant gwall.
+ERF.PRECISE|Yn dychwelyd y ffwythiant gwall.
+ERFC|Yn dychwelyd y ffwythiant gwall cyflenwol.
+ERFC.PRECISE|Yn dychwelyd y ffwythiant gwall cyflenwol.
+ERROR.TYPE|Yn dychwelyd rhif ar gyfer math o werth gwall.
+ERRORTYPE|Yn dychwelyd rhif ar gyfer math o werth gwall.
+EUROCONVERT|Yn trosi rhwng arian cyfred aelodau'r ewro.
+EVEN|Yn talgrynnu rhif i fyny i'r eilrif agosaf.
+EXACT|Yn gwirio a yw dau destun yn union yr un fath.
+EXP|Yn dychwelyd e wedi'i godi i bŵer.
+EXPAND|Yn ehangu arae i'r rhesi a'r colofnau a roddwyd.
+EXPON.DIST|Yn dychwelyd y dosraniad esbonyddol.
+EXPONDIST|Yn dychwelyd y dosraniad esbonyddol.
+F.DIST|Yn dychwelyd y dosraniad tebygolrwydd F.
+F.DIST.RT|Yn dychwelyd dosraniad tebygolrwydd F y gynffon dde.
+F.INV|Yn dychwelyd gwrthdro'r dosraniad tebygolrwydd F.
+F.INV.RT|Yn dychwelyd gwrthdro dosraniad F y gynffon dde.
+F.TEST|Yn dychwelyd canlyniad prawf F.
+FACT|Yn dychwelyd ffactorial rhif.
+FACTDOUBLE|Yn dychwelyd ffactorial dwbl rhif.
+FALSE|Yn dychwelyd y gwerth rhesymegol FALSE.
+FDIST|Yn dychwelyd dosraniad tebygolrwydd F y gynffon dde.
+FILTER|Yn dychwelyd rhesi arae sy'n bodloni amod.
+FILTERXML|Yn dychwelyd gwerthoedd o destun XML a ddewiswyd gan fynegiad XPath.
+FIND|Yn dychwelyd safle testun o fewn testun, gan wahaniaethu rhwng llythrennau mawr a bach.
+FINDB|Yn dychwelyd safle testun o fewn testun, wedi'i gyfrif mewn beitiau.
+FINV|Yn dychwelyd gwrthdro dosraniad F y gynffon dde.
+FISHER|Yn dychwelyd y trawsffurfiad Fisher.
+FISHERINV|Yn dychwelyd gwrthdro'r trawsffurfiad Fisher.
+FIXED|Yn fformatio rhif fel testun â nifer sefydlog o ddegolion.
+FLOOR|Yn talgrynnu rhif i lawr i'r lluosrif agosaf o'r arwyddocâd.
+FLOOR.MATH|Yn talgrynnu rhif i lawr i'r cyfanrif neu'r lluosrif agosaf.
+FLOOR.PRECISE|Yn talgrynnu rhif i lawr i'r lluosrif agosaf, waeth beth yw'r arwydd.
+FLOOR.XCL|Yn talgrynnu rhif tuag at sero i'r lluosrif agosaf, fel yn Excel.
+FORECAST|Yn rhagfynegi gwerth drwy atchweliad llinol.
+FORECAST.ETS.ADD|Yn rhagfynegi gwerth drwy lyfnhau esbonyddol adiol.
+FORECAST.ETS.MULT|Yn rhagfynegi gwerth drwy lyfnhau esbonyddol lluosol.
+FORECAST.ETS.PI.ADD|Yn dychwelyd cyfwng rhagfynegi rhagolwg llyfnhau esbonyddol adiol.
+FORECAST.ETS.PI.MULT|Yn dychwelyd cyfwng rhagfynegi rhagolwg llyfnhau esbonyddol lluosol.
+FORECAST.ETS.SEASONALITY|Yn dychwelyd hyd y patrwm tymhorol a ganfuwyd mewn cyfres amser.
+FORECAST.ETS.STAT.ADD|Yn dychwelyd ystadegyn rhagolwg llyfnhau esbonyddol adiol.
+FORECAST.ETS.STAT.MULT|Yn dychwelyd ystadegyn rhagolwg llyfnhau esbonyddol lluosol.
+FORECAST.LINEAR|Yn rhagfynegi gwerth drwy atchweliad llinol.
+FORMULA|Yn dychwelyd fformiwla cell fel testun.
+FOURIER|Yn dychwelyd trawsffurfiad Fourier arwahanol arae.
+FREQUENCY|Yn dychwelyd faint o werthoedd sydd ym mhob cyfwng.
+FTEST|Yn dychwelyd canlyniad prawf F.
+FV|Yn dychwelyd gwerth buddsoddiad yn y dyfodol.
+FVSCHEDULE|Yn dychwelyd gwerth prifswm yn y dyfodol ar ôl cyfres o gyfraddau.
+GAMMA|Yn dychwelyd gwerth y ffwythiant gama.
+GAMMA.DIST|Yn dychwelyd y dosraniad gama.
+GAMMA.INV|Yn dychwelyd gwrthdro'r dosraniad gama cronnus.
+GAMMADIST|Yn dychwelyd y dosraniad gama.
+GAMMAINV|Yn dychwelyd gwrthdro'r dosraniad gama cronnus.
+GAMMALN|Yn dychwelyd logarithm naturiol y ffwythiant gama.
+GAMMALN.PRECISE|Yn dychwelyd logarithm naturiol y ffwythiant gama.
+GAUSS|Yn dychwelyd 0.5 yn llai na'r dosraniad cronnus normal safonol.
+GCD|Yn dychwelyd y rhannydd cyffredin mwyaf.
+GEOMEAN|Yn dychwelyd y cymedr geometrig.
+GESTEP|Yn profi a yw rhif yn fwy na throthwy neu'n hafal iddo.
+GETPIVOTDATA|Yn dychwelyd data a storiwyd mewn tabl colyn.
+GOALSEEK|Yn dychwelyd y gwerth mewnbwn sy'n gwneud i fformiwla gyrraedd targed.
+GROWTH|Yn dychwelyd gwerthoedd ar hyd tuedd esbonyddol.
+HARMEAN|Yn dychwelyd y cymedr harmonig.
+HEX2BIN|Yn trosi rhif hecsadegol yn ddeuaidd.
+HEX2DEC|Yn trosi rhif hecsadegol yn ddegol.
+HEX2OCT|Yn trosi rhif hecsadegol yn wythol.
+HLOOKUP|Yn chwilio am werth yn y rhes gyntaf ac yn dychwelyd gwerth o res arall.
+HOUR|Yn dychwelyd awr gwerth amser.
+HSTACK|Yn pentyrru araeau ochr yn ochr.
+HYPERLINK|Yn creu dolen sy'n agor dogfen neu gyfeiriad.
+HYPGEOM.DIST|Yn dychwelyd y dosraniad hypergeometrig.
+HYPGEOMDIST|Yn dychwelyd y dosraniad hypergeometrig.
+IF|Yn dychwelyd un gwerth os yw amod yn wir ac un arall os yw'n anwir.
+IFERROR|Yn dychwelyd y gwerth, neu ddewis arall os yw'r gwerth yn wall.
+IFNA|Yn dychwelyd gwerth dewisol os yw'r mynegiad yn #N/A.
+IFS|Yn dychwelyd gwerth yr amod cyntaf sy'n wir.
+IMABS|Yn dychwelyd gwerth absoliwt rhif cymhlyg.
+IMAGINARY|Yn dychwelyd rhan ddychmygol rhif cymhlyg.
+IMARGUMENT|Yn dychwelyd arg rhif cymhlyg, mewn radianau.
+IMCONJUGATE|Yn dychwelyd y cyfiau cymhlyg.
+IMCOS|Yn dychwelyd cosin rhif cymhlyg.
+IMCOSH|Yn dychwelyd cosin hyperbolig rhif cymhlyg.
+IMCOT|Yn dychwelyd cotangiad rhif cymhlyg.
+IMCSC|Yn dychwelyd cosecant rhif cymhlyg.
+IMCSCH|Yn dychwelyd cosecant hyperbolig rhif cymhlyg.
+IMDIV|Yn dychwelyd cyniferydd dau rif cymhlyg.
+IMEXP|Yn dychwelyd esbonyddol rhif cymhlyg.
+IMLN|Yn dychwelyd logarithm naturiol rhif cymhlyg.
+IMLOG10|Yn dychwelyd logarithm bôn 10 rhif cymhlyg.
+IMLOG2|Yn dychwelyd logarithm bôn 2 rhif cymhlyg.
+IMPOWER|Yn codi rhif cymhlyg i bŵer.
+IMPRODUCT|Yn dychwelyd lluoswm rhifau cymhlyg.
+IMREAL|Yn dychwelyd rhan real rhif cymhlyg.
+IMSEC|Yn dychwelyd secant rhif cymhlyg.
+IMSECH|Yn dychwelyd secant hyperbolig rhif cymhlyg.
+IMSIN|Yn dychwelyd sin rhif cymhlyg.
+IMSINH|Yn dychwelyd sin hyperbolig rhif cymhlyg.
+IMSQRT|Yn dychwelyd ail isradd rhif cymhlyg.
+IMSUB|Yn dychwelyd gwahaniaeth dau rif cymhlyg.
+IMSUM|Yn dychwelyd swm rhifau cymhlyg.
+IMTAN|Yn dychwelyd tangiad rhif cymhlyg.
+INDEX|Yn dychwelyd y gwerth mewn rhes a cholofn o ystod.
+INDIRECT|Yn dychwelyd y cyfeirnod a roddir gan destun.
+INFO|Yn dychwelyd gwybodaeth am yr amgylchedd gwaith.
+INT|Yn talgrynnu rhif i lawr i'r cyfanrif agosaf.
+INTERCEPT|Yn dychwelyd rhyngdoriad y llinell atchweliad llinol.
+INTRATE|Yn dychwelyd cyfradd llog gwarant sydd wedi'i buddsoddi'n llawn.
+IPMT|Yn dychwelyd y taliad llog ar gyfer cyfnod.
+IRR|Yn dychwelyd cyfradd adennill fewnol llifoedd arian.
+ISBLANK|Yn gwirio a yw cell yn wag.
+ISERR|Yn gwirio a yw gwerth yn wall heblaw #N/A.
+ISERROR|Yn gwirio a yw gwerth yn unrhyw wall.
+ISEVEN|Yn gwirio a yw rhif yn eilrif.
+ISFORMULA|Yn gwirio a yw cell yn cynnwys fformiwla.
+ISLEAPYEAR|Yn gwirio a yw blwyddyn dyddiad yn flwyddyn naid.
+ISLOGICAL|Yn gwirio a yw gwerth yn werth rhesymegol.
+ISNA|Yn gwirio a yw gwerth yn #N/A.
+ISNONTEXT|Yn gwirio nad yw gwerth yn destun.
+ISNUMBER|Yn gwirio a yw gwerth yn rhif.
+ISO.CEILING|Yn talgrynnu rhif i fyny i'r lluosrif agosaf, waeth beth yw'r arwydd.
+ISODD|Yn gwirio a yw rhif yn odrif.
+ISOMITTED|Yn gwirio a gafodd arg LAMBDA ei gadael allan.
+ISOWEEKNUM|Yn dychwelyd rhif wythnos ISO dyddiad.
+ISPMT|Yn dychwelyd y llog a dalwyd mewn cyfnod ag ad-daliadau prifswm cyfartal.
+ISREF|Yn gwirio a yw gwerth yn gyfeirnod.
+ISTEXT|Yn gwirio a yw gwerth yn destun.
+JIS|Yn trosi nodau hanner lled yn nodau lled llawn.
+KURT|Yn dychwelyd cwrtosis set ddata.
+LAMBDA|Yn creu ffwythiant y gellir ei ailddefnyddio o baramedrau a fformiwla.
+LARGE|Yn dychwelyd y k-fed gwerth mwyaf.
+LCM|Yn dychwelyd y lluosrif cyffredin lleiaf.
+LEFT|Yn dychwelyd nodau cyntaf testun.
+LEFTB|Yn dychwelyd nodau cyntaf testun, wedi'u cyfrif mewn beitiau.
+LEN|Yn dychwelyd nifer y nodau mewn testun.
+LENB|Yn dychwelyd hyd testun mewn beitiau.
+LET|Yn enwi canlyniadau canolradd i'w defnyddio mewn fformiwla.
+LINEST|Yn dychwelyd ystadegau tuedd linol.
+LN|Yn dychwelyd logarithm naturiol rhif.
+LOG|Yn dychwelyd logarithm rhif mewn bôn.
+LOG10|Yn dychwelyd logarithm bôn 10 rhif.
+LOGEST|Yn dychwelyd ystadegau tuedd esbonyddol.
+LOGINV|Yn dychwelyd gwrthdro'r dosraniad lognormal.
+LOGNORM.DIST|Yn dychwelyd y dosraniad lognormal.
+LOGNORM.INV|Yn dychwelyd gwrthdro'r dosraniad lognormal.
+LOGNORMDIST|Yn dychwelyd y dosraniad lognormal cronnus.
+LOOKUP|Yn chwilio am werth mewn fector neu arae.
+LOWER|Yn trosi testun yn llythrennau bach.
+MAKEARRAY|Yn llunio arae drwy ddefnyddio LAMBDA ar bob rhes a cholofn.
+MAP|Yn defnyddio LAMBDA ar bob gwerth mewn araeau.
+MATCH|Yn dychwelyd safle gwerth mewn ystod.
+MAX|Yn dychwelyd y gwerth mwyaf ymhlith yr argiau.
+MAXA|Yn dychwelyd y gwerth mwyaf, gan gyfrif testun fel 0 a TRUE fel 1.
+MAXIFS|Yn dychwelyd y gwerth mwyaf ymhlith y celloedd sy'n bodloni meini prawf.
+MDETERM|Yn dychwelyd determinant matrics.
+MDURATION|Yn dychwelyd parhad addasedig gwarant.
+MEDIAN|Yn dychwelyd canolrif yr argiau.
+MID|Yn dychwelyd nodau o ganol testun.
+MIDB|Yn dychwelyd nodau o ganol testun, wedi'u cyfrif mewn beitiau.
+MIN|Yn dychwelyd y gwerth lleiaf ymhlith yr argiau.
+MINA|Yn dychwelyd y gwerth lleiaf, gan gyfrif testun fel 0 a TRUE fel 1.
+MINIFS|Yn dychwelyd y gwerth lleiaf ymhlith y celloedd sy'n bodloni meini prawf.
+MINUTE|Yn dychwelyd munud gwerth amser.
+MINVERSE|Yn dychwelyd gwrthdro matrics.
+MIRR|Yn dychwelyd y gyfradd adennill fewnol addasedig.
+MMULT|Yn dychwelyd lluoswm dau fatrics.
+MOD|Yn dychwelyd gweddill rhaniad.
+MODE|Yn dychwelyd y gwerth mwyaf aml.
+MODE.MULT|Yn dychwelyd pob un o'r gwerthoedd mwyaf aml fel arae fertigol.
+MODE.SNGL|Yn dychwelyd y gwerth mwyaf aml.
+MONTH|Yn dychwelyd mis dyddiad.
+MONTHS|Yn dychwelyd nifer y misoedd rhwng dau ddyddiad.
+MROUND|Yn talgrynnu rhif i'r lluosrif agosaf.
+MULTINOMIAL|Yn dychwelyd cyfernod amlnomaidd set o rifau.
+MULTIPLE.OPERATIONS|Yn ailgyfrifo fformiwla â gwerthoedd eraill yn ei chelloedd mewnbwn.
+MULTIRANGE|Yn dychwelyd cyfeirnod wedi'i wneud o sawl ystod.
+MUNIT|Yn dychwelyd matrics unfathiant o faint penodol.
+MVALUE|Yn dychwelyd matrics atchweliad llinol.
+N|Yn trosi gwerth yn rhif.
+NA|Yn dychwelyd y gwerth gwall #N/A.
+NEG|Yn dychwelyd gwerth negyddol rhif.
+NEGBINOM.DIST|Yn dychwelyd y dosraniad binomaidd negatif.
+NEGBINOMDIST|Yn dychwelyd y dosraniad binomaidd negatif.
+NETWORKDAYS|Yn dychwelyd y diwrnodau gwaith rhwng dau ddyddiad.
+NETWORKDAYS.INTL|Yn dychwelyd y diwrnodau gwaith rhwng dau ddyddiad gyda phenwythnosau cyfaddas.
+NOMINAL|Yn dychwelyd y gyfradd llog flynyddol enwol.
+NORM.DIST|Yn dychwelyd y dosraniad normal.
+NORM.INV|Yn dychwelyd gwrthdro'r dosraniad normal.
+NORM.S.DIST|Yn dychwelyd y dosraniad normal safonol.
+NORM.S.INV|Yn dychwelyd gwrthdro'r dosraniad normal safonol.
+NORMDIST|Yn dychwelyd y dosraniad normal.
+NORMINV|Yn dychwelyd gwrthdro'r dosraniad normal.
+NORMSDIST|Yn dychwelyd y dosraniad normal safonol cronnus.
+NORMSINV|Yn dychwelyd gwrthdro'r dosraniad normal safonol.
+NOT|Yn gwrthdroi gwerth rhesymegol.
+NOW|Yn dychwelyd y dyddiad a'r amser cyfredol.
+NPER|Yn dychwelyd nifer cyfnodau buddsoddiad.
+NPV|Yn dychwelyd gwerth presennol net llifoedd arian ar gyfradd benodol.
+NUMBERVALUE|Yn trosi testun yn rhif gyda gwahanyddion dewisol.
+OCT2BIN|Yn trosi rhif wythol yn ddeuaidd.
+OCT2DEC|Yn trosi rhif wythol yn ddegol.
+OCT2HEX|Yn trosi rhif wythol yn hecsadegol.
+ODD|Yn talgrynnu rhif i fyny i'r odrif agosaf.
+ODDFPRICE|Yn dychwelyd pris gwarant â chyfnod cyntaf afreolaidd.
+ODDFYIELD|Yn dychwelyd arenillion gwarant â chyfnod cyntaf afreolaidd.
+ODDLPRICE|Yn dychwelyd pris gwarant â chyfnod olaf afreolaidd.
+ODDLYIELD|Yn dychwelyd arenillion gwarant â chyfnod olaf afreolaidd.
+OFFSET|Yn dychwelyd cyfeirnod wedi'i atredu o gyfeirnod cychwynnol.
+OPT_BARRIER|Yn dychwelyd pris opsiwn rhwystr.
+OPT_PROB_HIT|Yn dychwelyd y tebygolrwydd y bydd ased yn taro rhwystr.
+OPT_PROB_INMONEY|Yn dychwelyd y tebygolrwydd y bydd ased yn gorffen rhwng dau rwystr.
+OPT_TOUCH|Yn dychwelyd pris opsiwn cyffwrdd neu ddim cyffwrdd.
+OR|Yn dychwelyd TRUE os yw unrhyw arg yn wir.
+PDURATION|Yn dychwelyd y cyfnodau sydd eu hangen i fuddsoddiad gyrraedd gwerth.
+PEARSON|Yn dychwelyd cyfernod cydberthyniad Pearson.
+PERCENTILE|Yn dychwelyd k-fed ganradd gwerthoedd.
+PERCENTILE.EXC|Yn dychwelyd y k-fed ganradd, k rhwng 0 ac 1 heb eu cynnwys.
+PERCENTILE.INC|Yn dychwelyd y k-fed ganradd, k rhwng 0 ac 1 gan eu cynnwys.
+PERCENTRANK|Yn dychwelyd safle canrannol gwerth mewn set ddata.
+PERCENTRANK.EXC|Yn dychwelyd safle canrannol gwerth, heb gynnwys 0 ac 1.
+PERCENTRANK.INC|Yn dychwelyd safle canrannol gwerth, gan gynnwys 0 ac 1.
+PERMUT|Yn dychwelyd nifer y trynewidiadau heb ailadrodd.
+PERMUTATIONA|Yn dychwelyd nifer y trynewidiadau gydag ailadrodd.
+PHI|Yn dychwelyd dwysedd y dosraniad normal safonol.
+PI|Yn dychwelyd gwerth pi.
+PMT|Yn dychwelyd taliad cyfnodol benthyciad.
+POISSON|Yn dychwelyd y dosraniad Poisson.
+POISSON.DIST|Yn dychwelyd y dosraniad Poisson.
+POWER|Yn codi rhif i bŵer.
+PPMT|Yn dychwelyd y taliad prifswm ar gyfer cyfnod.
+PRICE|Yn dychwelyd y pris am bob 100 o wyneb-werth gwarant sy'n talu llog cyfnodol.
+PRICEDISC|Yn dychwelyd y pris am bob 100 o wyneb-werth gwarant ddisgownt.
+PRICEMAT|Yn dychwelyd y pris am bob 100 o wyneb-werth gwarant sy'n talu llog ar aeddfedrwydd.
+PROB|Yn dychwelyd y tebygolrwydd bod gwerthoedd rhwng dau derfyn.
+PRODUCT|Yn lluosi'r argiau.
+PROPER|Yn rhoi priflythyren ar ddechrau pob gair.
+PV|Yn dychwelyd gwerth presennol buddsoddiad.
+QUARTILE|Yn dychwelyd chwartel set ddata.
+QUARTILE.EXC|Yn dychwelyd chwartel set ddata, heb gynnwys canraddau 0 ac 1.
+QUARTILE.INC|Yn dychwelyd chwartel set ddata, gan gynnwys canraddau 0 ac 1.
+QUOTIENT|Yn dychwelyd rhan gyfanrifol rhaniad.
+RADIANS|Yn trosi graddau yn radianau.
+RAND|Yn dychwelyd haprif rhwng 0 ac 1.
+RAND.NV|Yn dychwelyd haprif nad yw'n newid wrth ailgyfrifo.
+RANDARRAY|Yn dychwelyd arae o haprifau.
+RANDBETWEEN|Yn dychwelyd cyfanrif ar hap rhwng dau rif.
+RANDBETWEEN.NV|Yn dychwelyd cyfanrif ar hap rhwng dau rif nad yw'n newid wrth ailgyfrifo.
+RANK|Yn dychwelyd safle rhif mewn rhestr.
+RANK.AVG|Yn dychwelyd safle rhif, gan gymryd cyfartaledd safleoedd cyfartal.
+RANK.EQ|Yn dychwelyd safle rhif mewn rhestr.
+RATE|Yn dychwelyd cyfradd llog blwydd-dal fesul cyfnod.
+RAWSUBTRACT|Yn tynnu rhifau heb dalgrynnu'r canlyniad.
+RECEIVED|Yn dychwelyd y swm a dderbynnir ar aeddfedrwydd am warant sydd wedi'i buddsoddi'n llawn.
+REDUCE|Yn lleihau arae i un gwerth drwy ddefnyddio LAMBDA.
+REGEX|Yn cyfateb, yn echdynnu neu'n disodli testun gyda mynegiad rheolaidd.
+REGEXEXTRACT|Yn echdynnu testun sy'n cyfateb i fynegiad rheolaidd.
+REGEXREPLACE|Yn disodli testun sy'n cyfateb i fynegiad rheolaidd.
+REGEXTEST|Yn gwirio a yw testun yn cyfateb i fynegiad rheolaidd.
+REPLACE|Yn disodli rhan o destun â thestun arall.
+REPLACEB|Yn disodli rhan o destun, wedi'i chyfrif mewn beitiau.
+REPT|Yn ailadrodd testun nifer o weithiau.
+RIGHT|Yn dychwelyd nodau olaf testun.
+RIGHTB|Yn dychwelyd nodau olaf testun, wedi'u cyfrif mewn beitiau.
+ROMAN|Yn trosi rhif yn rhifolyn Rhufeinig.
+ROT13|Yn amgodio testun drwy symud llythrennau 13 safle.
+ROUND|Yn talgrynnu rhif i nifer o ddigidau.
+ROUNDDOWN|Yn talgrynnu rhif tuag at sero.
+ROUNDSIG|Yn talgrynnu rhif i ddigidau ystyrlon.
+ROUNDUP|Yn talgrynnu rhif oddi wrth sero.
+ROW|Yn dychwelyd rhif rhes cyfeirnod.
+ROWS|Yn dychwelyd nifer y rhesi mewn cyfeirnod neu arae.
+RRI|Yn dychwelyd y gyfradd llog gywerth ar gyfer twf buddsoddiad.
+RSQ|Yn dychwelyd sgwâr cyfernod cydberthyniad Pearson.
+SCAN|Yn dychwelyd canlyniadau cronnus defnyddio LAMBDA ar arae.
+SEARCH|Yn dychwelyd safle testun o fewn testun, heb wahaniaethu rhwng llythrennau mawr a bach.
+SEARCHB|Yn dychwelyd safle testun o fewn testun, wedi'i gyfrif mewn beitiau.
+SEC|Yn dychwelyd secant ongl mewn radianau.
+SECH|Yn dychwelyd secant hyperbolig rhif.
+SECOND|Yn dychwelyd eiliadau gwerth amser.
+SEQUENCE|Yn dychwelyd arae o rifau dilyniannol.
+SERIESSUM|Yn dychwelyd swm cyfres bŵer.
+SHEET|Yn dychwelyd rhif dalen cyfeirnod neu enw.
+SHEETS|Yn dychwelyd nifer y dalennau mewn cyfeirnod.
+SIGN|Yn dychwelyd arwydd rhif.
+SIN|Yn dychwelyd sin ongl mewn radianau.
+SINH|Yn dychwelyd sin hyperbolig rhif.
+SKEW|Yn dychwelyd sgiwedd dosraniad.
+SKEWP|Yn dychwelyd sgiwedd poblogaeth dosraniad.
+SLN|Yn dychwelyd dibrisiant llinell syth ar gyfer un cyfnod.
+SLOPE|Yn dychwelyd goledd y llinell atchweliad llinol.
+SMALL|Yn dychwelyd y k-fed gwerth lleiaf.
+SORT|Yn trefnu cynnwys arae.
+SORTBY|Yn trefnu arae yn ôl gwerthoedd araeau eraill.
+SQRT|Yn dychwelyd ail isradd rhif.
+SQRTPI|Yn dychwelyd ail isradd rhif wedi'i luosi â pi.
+STANDARDIZE|Yn dychwelyd gwerth wedi'i normaleiddio.
+STDEV|Yn amcangyfrif gwyriad safonol sampl.
+STDEV.P|Yn dychwelyd gwyriad safonol poblogaeth.
+STDEV.S|Yn amcangyfrif gwyriad safonol sampl.
+STDEVA|Yn amcangyfrif gwyriad safonol, gan gyfrif testun fel 0 a TRUE fel 1.
+STDEVP|Yn dychwelyd gwyriad safonol poblogaeth.
+STDEVPA|Yn dychwelyd gwyriad safonol poblogaeth, gan gyfrif testun fel 0 a TRUE fel 1.
+STEYX|Yn dychwelyd cyfeiliornad safonol yr y a ragfynegir mewn atchweliad.
+STYLE|Yn gosod arddull cell ar gell y fformiwla.
+SUBSTITUTE|Yn disodli pob achos o destun â thestun newydd.
+SUBTOTAL|Yn dychwelyd is-gyfanswm sy'n anwybyddu is-gyfansymiau eraill.
+SUM|Yn adio'r argiau.
+SUMIF|Yn adio'r celloedd sy'n bodloni amod.
+SUMIFS|Yn adio'r celloedd sy'n bodloni sawl amod.
+SUMPRODUCT|Yn dychwelyd swm lluosymiau cofnodion cyfatebol.
+SUMSQ|Yn dychwelyd swm sgwariau'r argiau.
+SUMX2MY2|Yn dychwelyd swm gwahaniaethau sgwariau dwy arae.
+SUMX2PY2|Yn dychwelyd swm symiau sgwariau dwy arae.
+SUMXMY2|Yn dychwelyd swm sgwariau gwahaniaethau dwy arae.
+SWITCH|Yn cymharu gwerth â rhestr ac yn dychwelyd y canlyniad cyfatebol.
+SYD|Yn dychwelyd dibrisiant yn ôl swm digidau'r blynyddoedd.
+T|Yn dychwelyd testun gwerth, neu destun gwag.
+T.DIST|Yn dychwelyd dosraniad t Student.
+T.DIST.2T|Yn dychwelyd dosraniad t Student dwy gynffon.
+T.DIST.RT|Yn dychwelyd dosraniad t Student y gynffon dde.
+T.INV|Yn dychwelyd gwrthdro cynffon chwith dosraniad t Student.
+T.INV.2T|Yn dychwelyd gwrthdro dwy gynffon dosraniad t Student.
+T.TEST|Yn dychwelyd tebygolrwydd prawf t Student.
+TAKE|Yn dychwelyd rhesi neu golofnau o ddechrau neu ddiwedd arae.
+TAN|Yn dychwelyd tangiad ongl mewn radianau.
+TANH|Yn dychwelyd tangiad hyperbolig rhif.
+TBILLEQ|Yn dychwelyd arenillion bil y Trysorlys sy'n gyfwerth â bond.
+TBILLPRICE|Yn dychwelyd y pris am bob 100 o wyneb-werth bil y Trysorlys.
+TBILLYIELD|Yn dychwelyd arenillion bil y Trysorlys.
+TDIST|Yn dychwelyd dosraniad t Student.
+TEXT|Yn fformatio rhif fel testun gyda chod fformat.
+TEXTAFTER|Yn dychwelyd y testun ar ôl amffinydd.
+TEXTBEFORE|Yn dychwelyd y testun cyn amffinydd.
+TEXTJOIN|Yn uno testunau gydag amffinydd.
+TEXTSPLIT|Yn hollti testun yn rhesi a cholofnau yn ôl amffinyddion.
+TIME|Yn dychwelyd amser o oriau, munudau ac eiliadau.
+TIMEVALUE|Yn trosi amser a ysgrifennwyd fel testun yn rhif cyfresol.
+TINV|Yn dychwelyd gwrthdro dwy gynffon dosraniad t Student.
+TOCOL|Yn dychwelyd arae fel un golofn.
+TODAY|Yn dychwelyd y dyddiad cyfredol.
+TOROW|Yn dychwelyd arae fel un rhes.
+TRANSPOSE|Yn cyfnewid rhesi a cholofnau arae.
+TREND|Yn dychwelyd gwerthoedd ar hyd tuedd linol.
+TRIM|Yn tynnu bylchau ychwanegol o destun.
+TRIMMEAN|Yn dychwelyd y cymedr ar ôl hepgor cyfran o'r gwerthoedd eithaf.
+TRUE|Yn dychwelyd y gwerth rhesymegol TRUE.
+TRUNC|Yn cwtogi rhif i gyfanrif neu i nifer penodol o ddegolion.
+TTEST|Yn dychwelyd tebygolrwydd prawf t Student.
+TYPE|Yn dychwelyd rhif ar gyfer math data gwerth.
+UNICHAR|Yn dychwelyd y nod Unicode ar gyfer pwynt cod.
+UNICODE|Yn dychwelyd pwynt cod y nod cyntaf.
+UNIQUE|Yn dychwelyd gwerthoedd unigryw arae.
+UPPER|Yn trosi testun yn briflythrennau.
+VALUE|Yn trosi testun yn rhif.
+VAR|Yn amcangyfrif amrywiant sampl.
+VAR.P|Yn dychwelyd amrywiant poblogaeth.
+VAR.S|Yn amcangyfrif amrywiant sampl.
+VARA|Yn amcangyfrif amrywiant, gan gyfrif testun fel 0 a TRUE fel 1.
+VARP|Yn dychwelyd amrywiant poblogaeth.
+VARPA|Yn dychwelyd amrywiant poblogaeth, gan gyfrif testun fel 0 a TRUE fel 1.
+VDB|Yn dychwelyd dibrisiant ar gyfer unrhyw gyfnod gyda dull balans gostyngol.
+VLOOKUP|Yn chwilio am werth yng ngholofn gyntaf ystod ac yn dychwelyd gwerth o'r un rhes.
+VSTACK|Yn pentyrru araeau un o dan y llall.
+WEBSERVICE|Yn dychwelyd data o wasanaeth gwe.
+WEEKDAY|Yn dychwelyd diwrnod yr wythnos ar gyfer dyddiad.
+WEEKNUM|Yn dychwelyd rhif wythnos dyddiad.
+WEEKNUM_OOO|Yn dychwelyd rhif wythnos dyddiad, yn ôl confensiwn hŷn.
+WEEKS|Yn dychwelyd nifer yr wythnosau rhwng dau ddyddiad.
+WEEKSINYEAR|Yn dychwelyd nifer yr wythnosau ym mlwyddyn dyddiad.
+WEIBULL|Yn dychwelyd y dosraniad Weibull.
+WEIBULL.DIST|Yn dychwelyd y dosraniad Weibull.
+WORKDAY|Yn dychwelyd y dyddiad nifer o ddiwrnodau gwaith i ffwrdd.
+WORKDAY.INTL|Yn dychwelyd y dyddiad nifer o ddiwrnodau gwaith i ffwrdd, gyda phenwythnosau cyfaddas.
+WRAPCOLS|Yn lapio rhes neu golofn yn golofnau.
+WRAPROWS|Yn lapio rhes neu golofn yn rhesi.
+XIRR|Yn dychwelyd cyfradd adennill fewnol llifoedd arian afreolaidd.
+XLOOKUP|Yn chwilio am werth mewn ystod ac yn dychwelyd yr eitem gyfatebol o ystod arall.
+XMATCH|Yn dychwelyd safle gwerth mewn arae.
+XNPV|Yn dychwelyd gwerth presennol net llifoedd arian afreolaidd.
+XOR|Yn dychwelyd TRUE os yw nifer odrif o argiau yn wir.
+YEAR|Yn dychwelyd blwyddyn dyddiad.
+YEARFRAC|Yn dychwelyd y ffracsiwn o flwyddyn rhwng dau ddyddiad.
+YEARS|Yn dychwelyd nifer y blynyddoedd rhwng dau ddyddiad.
+YIELD|Yn dychwelyd arenillion gwarant sy'n talu llog cyfnodol.
+YIELDDISC|Yn dychwelyd arenillion blynyddol gwarant ddisgownt.
+YIELDMAT|Yn dychwelyd arenillion blynyddol gwarant sy'n talu llog ar aeddfedrwydd.
+Z.TEST|Yn dychwelyd tebygolrwydd un gynffon prawf z.
+ZTEST|Yn dychwelyd tebygolrwydd un gynffon prawf z.

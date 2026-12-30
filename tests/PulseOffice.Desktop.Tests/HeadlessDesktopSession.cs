@@ -10,11 +10,14 @@ public sealed class HeadlessDesktopApp
 {
     private static readonly string[] ThemeFamilies = ["Arial", "Courier New", "Georgia", "Trebuchet MS", "Verdana"];
 
+    public static PulseOffice.UI.Controls.Fonts.InterfaceFontFallbacks FontFallbacks { get; } = new();
+
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>().UseSkia().WithInterFont().WithDirectedText()
             .With(new Avalonia.Media.FontManagerOptions
             {
                 FontFamilyMappings = ThemeFamilies.ToDictionary(family => family, _ => new Avalonia.Media.FontFamily("fonts:Inter#Inter"), StringComparer.OrdinalIgnoreCase),
+                FontFallbacks = FontFallbacks,
             })
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }

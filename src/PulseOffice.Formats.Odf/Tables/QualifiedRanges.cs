@@ -9,9 +9,9 @@ internal sealed class OdfQualifiedRanges
     private readonly SheetNameQuoting _quoting = new();
 
     public string Write(string sheet, CellRange range) =>
-        $"{_quoting.Qualified(sheet, range.Start.ToA1())}:{_quoting.Qualified(sheet, range.End.ToA1())}";
+        $"{_quoting.QualifiedInFile(sheet, range.Start.ToA1())}:{_quoting.QualifiedInFile(sheet, range.End.ToA1())}";
 
-    public string WriteAddress(string sheet, CellAddress address) => _quoting.Qualified(sheet, address.ToA1());
+    public string WriteAddress(string sheet, CellAddress address) => _quoting.QualifiedInFile(sheet, address.ToA1());
 
     public (string Sheet, CellRange Range)? Read(string? reference)
     {

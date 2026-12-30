@@ -7,6 +7,8 @@ namespace PulseOffice.Sheets.Engine.Evaluation.Functions.Providers;
 
 public sealed class LookupFunctions(IRangeMaterializer ranges) : IFunctionProvider
 {
+    private readonly Parsing.SheetNameQuoting _quoting = new();
+
     private readonly SortedVectorSearch _sortedSearch = new(StringComparison.CurrentCultureIgnoreCase);
 
     public string Category => "Ricerca e riferimento";
@@ -119,7 +121,7 @@ public sealed class LookupFunctions(IRangeMaterializer ranges) : IFunctionProvid
                 ? new CellAddress(row - 1, column - 1).ToA1(absoluteColumn, absoluteRow)
                 : R1C1(row, column, absoluteRow, absoluteColumn);
             if (string.IsNullOrEmpty(sheet)) return CellValue.Text(address);
-            return CellValue.Text($"{QuoteSheet(sheet)}{(a1 ? "." : "!")}{address}");
+            return CellValue.Text(_quoting.Displayed(sheet, address));
         })
 
         .Build();
@@ -202,12 +204,6 @@ public sealed class LookupFunctions(IRangeMaterializer ranges) : IFunctionProvid
     private static string R1C1(int row, int column, bool absoluteRow, bool absoluteColumn) =>
         $"R{(absoluteRow ? row.ToString(System.Globalization.CultureInfo.InvariantCulture) : $"[{row}]")}" +
         $"C{(absoluteColumn ? column.ToString(System.Globalization.CultureInfo.InvariantCulture) : $"[{column}]")}";
-
-    private static string QuoteSheet(string sheet)
-    {
-        var plain = !char.IsDigit(sheet[0]) && sheet.All(c => char.IsLetterOrDigit(c) || c == '_');
-        return plain ? sheet : $"'{sheet.Replace("'", "''", StringComparison.Ordinal)}'";
-    }
 
     private static int FindExactWithWildcards(IReadOnlyList<CellValue> values, CellValue needle, TextRules rules)
     {

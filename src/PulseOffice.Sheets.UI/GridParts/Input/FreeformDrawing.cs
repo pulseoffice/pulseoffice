@@ -105,7 +105,7 @@ internal sealed class FreeformDrawing(
             var cell = viewport.CellRect(address);
 
             notifications.Freeform(new FreeformCompletedEventArgs(
-                normalized.Path,
+                viewport.Mirrored ? normalizer.Mirrored(normalized.Path) : normalized.Path,
                 address,
                 GridGeometry.ToTwips(box.X - cell.X),
                 GridGeometry.ToTwips(box.Y - cell.Y),

@@ -29,11 +29,13 @@ public interface ISortListText
 
 public sealed class SortListText : ISortListText
 {
+    private readonly PulseOffice.Foundation.Text.ListText _lists = new();
+
     public IReadOnlyList<IReadOnlyList<string>> Parse(string? text) =>
         string.IsNullOrWhiteSpace(text)
             ? []
-            : [.. text.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Select(list => (IReadOnlyList<string>)[.. list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)])
+            : [.. _lists.BySemicolons(text)
+                .Select(list => (IReadOnlyList<string>)_lists.ByCommas(list))
                 .Where(items => items.Count > 1)];
 }
 

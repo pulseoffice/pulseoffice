@@ -56,8 +56,8 @@ public sealed class FormulaLocalizationTests
 
     [Theory]
     [InlineData("en", "=BESSELJ(1.5; 1)", "=BESSELJ(1.5, 1)")]
-    [InlineData("it", "=SUM(A1; \"a;b\"; 'Foglio 1'.B2)", "=SOMMA(A1; \"a;b\"; 'Foglio 1'.B2)")]
-    [InlineData("de", "=ROUND(Sheet2.A1*2.25; 1)", "=RUNDEN(Sheet2.A1*2,25; 1)")]
+    [InlineData("it", "=SUM(A1; \"a;b\"; 'Foglio 1'.B2)", "=SOMMA(A1; \"a;b\"; 'Foglio 1'!B2)")]
+    [InlineData("de", "=ROUND(Sheet2.A1*2.25; 1)", "=RUNDEN(Sheet2!A1*2,25; 1)")]
     public void LaVisualizzazioneConservaGliSpaziITestiEIRiferimentiAiFogli(string language, string canonical, string shown)
     {
         Assert.Equal(shown, _localization.ToDisplay(canonical, language));

@@ -59,7 +59,7 @@ public sealed class DeckViewCommands(IActiveDeckContext context) : DeckCommandSe
             RibbonControl = new NumberBoxSpec(
                 () => Context.Target is { } t ? Math.Round(t.Options.OnionSkinOpacity * 100) : null, [15, 30, 50, 70], 5, 90)
             {
-                Suffix = "%",
+                Unit = "%",
                 Width = 64,
             },
             Execute = (ctx, _) =>

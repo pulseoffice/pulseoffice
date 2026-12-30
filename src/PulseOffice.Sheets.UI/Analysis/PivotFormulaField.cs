@@ -1,11 +1,12 @@
-using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia;
 using PulseOffice.Localization;
-using PulseOffice.UI.Controls;
+using PulseOffice.Sheets.Addressing;
 using PulseOffice.UI.Controls.Theming;
+using PulseOffice.UI.Controls;
 using PulseOffice.UI.Theming;
 
 namespace PulseOffice.Sheets.UI.Analysis;
@@ -56,7 +57,7 @@ public sealed class PivotFormulaEditor : UserControl
     {
         var text = _box.Text ?? string.Empty;
         var caret = Math.Clamp(_box.CaretIndex, 0, text.Length);
-        var token = header.Any(character => !char.IsLetterOrDigit(character) && character != '_') ? "'" + header + "'" : header;
+        var token = NameLetters.IsPlain(header) ? header : "'" + header + "'";
         _box.Text = text.Insert(caret, token);
         _box.CaretIndex = caret + token.Length;
         _box.Focus();

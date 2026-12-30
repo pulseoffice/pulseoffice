@@ -1,4 +1,5 @@
 using PulseOffice.Documents.Layout.Inline;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Documents.Layout.Lines;
@@ -27,7 +28,7 @@ public interface ILineBreaker
     LineSpan BreakLine(ShapedParagraph paragraph, ParagraphFrame frame, int start, int index, double available);
 }
 
-public sealed class LineBreaker(ITabResolver tabs, ILineBreakOpportunities opportunities) : ILineBreaker
+public sealed class LineBreaker(ITabResolver tabs, ILineBreakOpportunities opportunities, ISyllableClusters clusters) : ILineBreaker
 {
     private const double Epsilon = 0.001;
 
@@ -134,9 +135,7 @@ public sealed class LineBreaker(ITabResolver tabs, ILineBreakOpportunities oppor
         }
         hyphenated = false;
         if (breakAt > start) return breakAt;
-        var end = Math.Max(start + 1, overflow);
-        if (end < text.Length && char.IsLowSurrogate(text[end]) && char.IsHighSurrogate(text[end - 1])) end = end - 1 > start ? end - 1 : end + 1;
-        return end;
+        return clusters.WholeEnd(text, start, Math.Max(start + 1, overflow));
     }
 
     private double Sum(List<double> widths, int count)

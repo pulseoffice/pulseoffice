@@ -53,4 +53,11 @@ public sealed class Round296MergeTests
         Assert.Equal("5 March 2026", shown);
         Assert.Equal("abc", new MergeValueFormat(new WordNumberPictures()).Shown("abc", new FieldDetail { DatePicture = "yyyy" }, CultureInfo.InvariantCulture));
     }
+
+    [Theory]
+    [InlineData("12,34,567.5", "kn-IN", "0.00", "1234567.50")]
+    [InlineData("1,234,567.5", "kn-IN", "0.00", "1234567.50")]
+    [InlineData("1.234.567,5", "it-IT", "0,00", "1234567,50")]
+    public void Merge_values_read_the_digit_groups_of_the_region(string value, string culture, string picture, string expected) =>
+        Assert.Equal(expected, new MergeValueFormat(new WordNumberPictures()).Shown(value, new FieldDetail { Value = picture }, CultureInfo.GetCultureInfo(culture)));
 }

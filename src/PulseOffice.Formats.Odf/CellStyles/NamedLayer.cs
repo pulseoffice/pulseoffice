@@ -28,7 +28,7 @@ internal sealed class OdfNamedStyleLayer(OdfPropertySetPlacement placement)
         Text(CellStyleProperties.Outline, Namespaces.Style + "text-outline", "false"),
         Text(CellStyleProperties.Script, Namespaces.Style + "text-position", "0% 100%"),
         Text(CellStyleProperties.FontColor, Namespaces.Style + "use-window-font-color", "true", Namespaces.Fo + "color"),
-        Text(CellStyleProperties.Language, Namespaces.Fo + "language", LanguageProperty.NoLanguage, Namespaces.Fo + "country"),
+        Text(CellStyleProperties.Language, Namespaces.Fo + "language", LanguageProperty.NoLanguage, Namespaces.Fo + "country", Namespaces.Fo + "script", Namespaces.Style + "rfc-language-tag"),
         Cell(CellStyleProperties.Background, Namespaces.Fo + "background-color", "transparent"),
         Cell(CellStyleProperties.BorderLeft, Namespaces.Fo + "border-left", "none", Namespaces.Fo + "border"),
         Cell(CellStyleProperties.BorderTop, Namespaces.Fo + "border-top", "none", Namespaces.Fo + "border"),

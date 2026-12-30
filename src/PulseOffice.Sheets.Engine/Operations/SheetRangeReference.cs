@@ -41,7 +41,7 @@ public sealed class SheetRangeReferences : ISheetRangeReferences
 
         if (sheetIndex == currentSheet || sheetIndex < 0 || sheetIndex >= workbook.Sheets.Count) return address;
 
-        return _quoting.Qualified(workbook.Sheets[sheetIndex].Name, address);
+        return _quoting.Displayed(workbook.Sheets[sheetIndex].Name, address);
     }
 
     private readonly Parsing.SheetNameQuoting _quoting = new();

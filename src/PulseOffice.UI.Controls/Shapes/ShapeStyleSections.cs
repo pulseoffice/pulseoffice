@@ -335,6 +335,7 @@ public sealed class ShapeStyleSections(
             ItemsSource = options,
             SelectedIndex = Math.Max(0, selected),
             HorizontalAlignment = HorizontalAlignment.Stretch,
+            ItemTemplate = new PulseOffice.UI.Controls.Text.FittedTextTemplates().Trimmed,
         }.Sized(ComboBox.FontSizeProperty, m => m.FontSize);
 
         box.SelectionChanged += (_, _) =>

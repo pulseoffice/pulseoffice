@@ -73,11 +73,13 @@ public interface IPageRangeParser
 
 public sealed class PageRangeParser : IPageRangeParser
 {
+    private readonly PulseOffice.Foundation.Text.ListText _lists = new();
+
     public IReadOnlyList<int>? Parse(string? range, int pageCount)
     {
         if (string.IsNullOrWhiteSpace(range)) return [.. Enumerable.Range(0, Math.Max(0, pageCount))];
         var pages = new List<int>();
-        foreach (var raw in range.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (var raw in _lists.Items(range))
         {
             var dash = raw.IndexOfAny(['-', '–']);
             if (dash < 0)

@@ -6,6 +6,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using Avalonia.Layout;
+using Avalonia.Media;
 using PulseOffice.Localization;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
@@ -98,6 +99,8 @@ public sealed class ChecklistControl : UserControl
 
         _empty = new TextBlock
         {
+            TextWrapping = TextWrapping.Wrap,
+            TextAlignment = TextAlignment.Center,
             Text = texts["list.noMatch"],
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,

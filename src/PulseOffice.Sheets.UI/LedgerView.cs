@@ -51,7 +51,6 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     private readonly SheetSelection _selection = new();
     private readonly SheetGridView _grid;
     private readonly ITextCatalog _texts;
-    private readonly Engine.Localization.IFormulaPunctuationConvention _punctuation;
 
     private readonly SheetTabStrip _sheetTabs;
     private readonly SheetTabSurface _tabSurface;
@@ -233,11 +232,9 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         IContextMenuKey? menuKey = null,
         Drawing.Shapes.IShapeTextParagraphs? shapeParagraphs = null,
         PulseOffice.UI.Controls.Links.ILinkTips? linkTips = null,
-        PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys? nudges = null,
-        Engine.Localization.IFormulaPunctuationConvention? punctuation = null)
+        PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys? nudges = null)
     {
         Avalonia.Automation.AutomationProperties.SetControlTypeOverride(this, Avalonia.Automation.Peers.AutomationControlType.Pane);
-        _punctuation = punctuation ?? new Engine.Localization.FormulaPunctuationConvention();
         _menuKey = menuKey ?? new ContextMenuKey();
         _contextMenus = contextMenus;
 
@@ -259,7 +256,6 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             SlicerRenderer = new PulseOffice.UI.Controls.Slicers.SlicerRenderer(_texts),
             ChartData = new Engine.Operations.ChartDataExtractor(new LocalizedSeriesNames(_texts), new Engine.Operations.PresentedChartCellText(presenter)),
             PageLabelFormat = _texts["ledger.pageBreaks.page"],
-            SheetSeparator = () => _punctuation.For(_texts.Language.Tag).Sheet,
         };
         new PulseOffice.UI.Controls.LiveLanguage.LiveTexts(_texts).Name(_grid, catalog => catalog["a11y.sheetGrid"]);
 
@@ -603,7 +599,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
             Reveal = _grid.EnsureVisible,
             VisibleCells = _grid.VisibleCells,
             EditShapeText = _shapeText.Begin,
-            PlaceOf = placed => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Formatting.ObjectPlace(_grid, _grid.ObjectBounds(placed)) : null,
+            PlaceOf = placed => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Formatting.ObjectPlace(_grid, _grid.ScreenBoundsOf(placed)) : null,
             SelectionPlace = () => _grid.IsEffectivelyVisible ? new PulseOffice.UI.Controls.Formatting.ObjectPlace(_grid, _grid.CellBounds(_selection.Range.End)) : null,
             CommentAnchor = address => !_grid.IsEffectivelyVisible ? null
                 : _grid.NoteBounds(address) is { } note ? new PulseOffice.UI.Controls.Review.CommentPlace(_grid, note)

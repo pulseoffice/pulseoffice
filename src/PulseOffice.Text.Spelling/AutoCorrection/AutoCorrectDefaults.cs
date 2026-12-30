@@ -49,6 +49,7 @@ public sealed class AutoCorrectDefaults : IAutoCorrectDefaults
 
         return Find(available, tag)
             ?? Find(available, primary)
+            ?? OfTheSameScript(available, tag)
             ?? Find(available, $"{primary}-{region}")
             ?? Find(available, $"{primary}-{primary.ToUpperInvariant()}")
             ?? (Fallback.StartsWith(primary + "-", StringComparison.OrdinalIgnoreCase) ? Find(available, Fallback) : null)
@@ -57,6 +58,9 @@ public sealed class AutoCorrectDefaults : IAutoCorrectDefaults
             ?? available.FirstOrDefault()
             ?? Fallback;
     }
+
+    private string? OfTheSameScript(IReadOnlyList<string> available, string tag) =>
+        LanguageTag.Parse(tag) is { Script: not null } asked ? available.FirstOrDefault(candidate => LanguageTag.Parse(candidate).Matches(asked)) : null;
 
     private string? Find(IEnumerable<string> available, string tag) =>
         available.FirstOrDefault(candidate => string.Equals(candidate, tag, StringComparison.OrdinalIgnoreCase));

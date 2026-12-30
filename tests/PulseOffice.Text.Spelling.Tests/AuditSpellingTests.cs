@@ -24,8 +24,8 @@ public sealed class AuditSpellingTests
     [Fact]
     public void LaSottoetichettaDiScritturaNonDiventaLaRegione()
     {
-        Assert.Equal("sr-RS", LanguageTag.Parse("sr-Latn-RS").Canonical);
-        Assert.Equal("zh", LanguageTag.Parse("zh-Hans").Canonical);
+        Assert.Equal(("sr-Latn-RS", "RS"), (LanguageTag.Parse("sr-Latn-RS").Canonical, LanguageTag.Parse("sr-Latn-RS").Region));
+        Assert.Null(LanguageTag.Parse("zh-Hans").Region);
         Assert.Equal("de-DE", LanguageTag.Parse("de_DE.UTF-8").Canonical);
         Assert.Equal("es-419", LanguageTag.Parse("es-419").Canonical);
     }

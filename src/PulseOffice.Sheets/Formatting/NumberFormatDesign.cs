@@ -22,6 +22,8 @@ public sealed record NumberFormatChoice
     public CurrencySymbol Currency { get; init; } = new("€", false);
 
     public string Code { get; init; } = "General";
+
+    public bool? PercentLeads { get; init; }
 }
 
 public interface INumberFormatDesigner
@@ -51,11 +53,16 @@ public interface INumberFormatDesigner
     double SampleNumber(NumberCategory category);
 }
 
-public sealed partial class NumberFormatDesigner : INumberFormatDesigner
+public sealed partial class NumberFormatDesigner(ISpreadsheetLocale locale) : INumberFormatDesigner
 {
     public const int MaximumDecimals = 10;
 
     private readonly CurrencyFormatCodes _currencies = new();
+    private readonly PercentFormatCodes _percents = new();
+
+    public NumberFormatDesigner() : this(FixedSpreadsheetLocale.Invariant())
+    {
+    }
 
     private static readonly string[] DatePresets =
     [
@@ -125,7 +132,7 @@ public sealed partial class NumberFormatDesigner : INumberFormatDesigner
         {
             NumberCategory.General => "General",
             NumberCategory.Text => "@",
-            NumberCategory.Percent => "0" + fraction + "%",
+            NumberCategory.Percent => choice.PercentLeads is { } leads ? _percents.Of(leads, decimals) : _percents.Of(locale.Culture, decimals),
             NumberCategory.Scientific => "0" + fraction + "E+00",
             NumberCategory.Number => WithNegative((choice.Thousands ? "#,##0" : "0") + fraction, choice.Negative),
             NumberCategory.Currency => WithNegative(Currency("#,##0" + fraction, choice.Currency), choice.Negative),
@@ -144,7 +151,7 @@ public sealed partial class NumberFormatDesigner : INumberFormatDesigner
         if (Matches(FractionPresets, code)) return new NumberFormatChoice { Category = NumberCategory.Fraction, Code = code };
 
         if (PercentPattern().Match(code) is { Success: true } percent)
-            return new NumberFormatChoice { Category = NumberCategory.Percent, Decimals = percent.Groups["d"].Length, Code = code };
+            return new NumberFormatChoice { Category = NumberCategory.Percent, Decimals = percent.Groups["d"].Length, Code = code, PercentLeads = code.StartsWith('%') };
         if (ScientificPattern().Match(code) is { Success: true } scientific)
             return new NumberFormatChoice { Category = NumberCategory.Scientific, Decimals = scientific.Groups["d"].Length, Code = code };
 
@@ -212,7 +219,7 @@ public sealed partial class NumberFormatDesigner : INumberFormatDesigner
     [GeneratedRegex("^(?:\"(?<before>[^\"]+)\")?(?<int>#,##0|0)(?:\\.(?<d>0+))?(?: \"(?<after>[^\"]+)\")?$")]
     private static partial Regex NumberPattern();
 
-    [GeneratedRegex("^0(?:\\.(?<d>0+))?%$")]
+    [GeneratedRegex("^(?:0(?:\\.(?<d>0+))?%|%0(?:\\.(?<d>0+))?)$")]
     private static partial Regex PercentPattern();
 
     [GeneratedRegex("^0(?:\\.(?<d>0+))?E\\+00$", RegexOptions.IgnoreCase)]

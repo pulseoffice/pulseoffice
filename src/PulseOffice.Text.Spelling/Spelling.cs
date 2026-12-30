@@ -1,12 +1,16 @@
+using PulseOffice.Foundation.Languages;
+
 namespace PulseOffice.Text.Spelling;
 
 public sealed record LanguageTag
 {
     public required string Language { get; init; }
 
+    public string? Script { get; init; }
+
     public string? Region { get; init; }
 
-    public string Canonical => Region is null ? Language : $"{Language}-{Region}";
+    public string Canonical => string.Join('-', new[] { Language, Script, Region }.OfType<string>());
 
     public static readonly LanguageTag None = new() { Language = string.Empty };
 
@@ -20,6 +24,9 @@ public sealed record LanguageTag
         return new LanguageTag
         {
             Language = parts[0].ToLowerInvariant(),
+            Script = parts.Length > 1 && parts[1].Length == 4 && parts[1].All(char.IsAsciiLetter)
+                ? char.ToUpperInvariant(parts[1][0]) + parts[1][1..].ToLowerInvariant()
+                : null,
             Region = parts.Skip(1)
                 .TakeWhile(part => part.Length is 2 or 3 or 4 && part.All(char.IsAsciiLetterOrDigit))
                 .FirstOrDefault(part => part.Length == 2 && part.All(char.IsAsciiLetter) || part.Length == 3 && part.All(char.IsAsciiDigit))
@@ -33,9 +40,13 @@ public sealed record LanguageTag
 
         if (!string.Equals(Language, other.Language, StringComparison.Ordinal)) return false;
 
+        if ((Script is not null || other.Script is not null) && WrittenScript() is { } own && other.WrittenScript() is { } asked && own != asked) return false;
+
         return Region is null || other.Region is null
             || string.Equals(Region, other.Region, StringComparison.Ordinal);
     }
+
+    private string? WrittenScript() => Script ?? LanguageTable.Shared.Nearest(Canonical)?.Script;
 
     public override string ToString() => Canonical;
 }

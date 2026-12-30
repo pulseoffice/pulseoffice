@@ -139,7 +139,7 @@ internal sealed class GridCellPainter(
 
                 decorations.DrawStyleBackground(context, style, bounds);
                 decorations.DrawConditionalFill(context, style, appearance, bounds);
-                icons.Draw(context, appearance, bounds);
+                using (viewport.Unmirrored(context, bounds)) icons.Draw(context, appearance, bounds, viewport.Mirrored);
                 decorations.DrawStyleBorders(context, style, bounds);
 
                 if (engine.Workbook.Changes.ShowChanges
@@ -147,7 +147,8 @@ internal sealed class GridCellPainter(
                     decorations.DrawChangeMark(context, bounds);
 
                 if (sheet.Sparklines.At(address) is { } spark)
-                    decorations.DrawSparkline(context, bounds, sheet, spark.Group, spark.Sparkline);
+                    using (viewport.Unmirrored(context, bounds))
+                        decorations.DrawSparkline(context, bounds, sheet, spark.Group, spark.Sparkline);
 
                 if (decorations.FilterButtonAt(sheet, address) is { } filterColumn)
                     decorations.DrawFilterButton(context, bounds, sheet.AutoFilter.IsFiltered(filterColumn));

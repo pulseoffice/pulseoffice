@@ -316,7 +316,7 @@ internal sealed class XlsxPivotChartLink
     {
         if (pivot is null) return;
 
-        var name = string.IsNullOrEmpty(sheet) ? $"[]{pivot.PivotName}" : $"[]{_quoting.Quoted(sheet)}!{pivot.PivotName}";
+        var name = string.IsNullOrEmpty(sheet) ? $"[]{pivot.PivotName}" : $"[]{_quoting.QuotedInFile(sheet)}!{pivot.PivotName}";
         var source = new C.PivotSource(
             new C.PivotTableName(name),
             new C.FormatId { Val = (uint)Math.Max(0, pivot.FormatId) });

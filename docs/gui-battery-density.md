@@ -101,7 +101,8 @@ media, pivot table and slicer, every menu of the menu bar with its submenus, eve
 page, Settings on every page with the advanced settings on, the start page at the three widths, and every command
 whose title ends with an ellipsis or that is listed in `SurfaceCommands`, at each tab of tabbed dialogs. The command
 sweep fails when a command opens a dialog or a panel without being announced that way, so new ones are covered by
-themselves. It reports text cut or trimmed without a tooltip, controls out of their container, siblings that overlap,
+themselves. It reports text cut or trimmed without a tooltip, a word broken at the end of a line, a mark alone on the last line, a choice field too narrow for its
+longest option, controls out of their container, siblings that overlap,
 content under a scroll bar, controls of one row with different heights or centres, controls, text and icons that do
 not grow from Compact, Touch targets under 40 px, and buttons whose centre another drawn element takes when
 hit-tested (`unreachable`); with the ribbon it also inspects the key tip badges of every width; findings already present in Compact are marked apart. It finds
@@ -109,6 +110,7 @@ candidates before the visual pass; it does not replace it. Exhaustive mode: `PUL
 one TSV per slice instead of failing, `PULSEOFFICE_DENSITY_ALL=1` runs every enabled command,
 `PULSEOFFICE_DENSITY_LANGUAGE=<tag>`, `PULSEOFFICE_DENSITY_DIRECTION=rtl` (mirrored interface, whatever the language), `PULSEOFFICE_DENSITY_WINDOW=1000,700`, `PULSEOFFICE_DENSITY_ONLY=<ids>` and
 `PULSEOFFICE_DENSITY_PICTURES=<folder>` (one picture per surface and density, in a folder per module).
+Since 2026-12-29 it uses the fonts of the script of the language, as the app does.
 Since 2026-12-25 the pictures are the composed frame with the app's own palette and the number formats of the language, as on screen.
 
 ### Look at these first: what the sweep cannot reach

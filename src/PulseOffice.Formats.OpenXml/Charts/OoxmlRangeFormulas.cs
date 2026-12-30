@@ -56,6 +56,6 @@ internal sealed class OoxmlRangeFormulas(IChartSourceReferences references)
 
     private string Area(ChartSourceReference reference) =>
         reference.Range.IsSingleCell
-            ? $"{_quoting.Quoted(reference.Sheet)}!{reference.Range.Start.ToA1(true, true)}"
-            : $"{_quoting.Quoted(reference.Sheet)}!{reference.Range.Start.ToA1(true, true)}:{reference.Range.End.ToA1(true, true)}";
+            ? $"{_quoting.QuotedInFile(reference.Sheet)}!{reference.Range.Start.ToA1(true, true)}"
+            : $"{_quoting.QuotedInFile(reference.Sheet)}!{reference.Range.Start.ToA1(true, true)}:{reference.Range.End.ToA1(true, true)}";
 }

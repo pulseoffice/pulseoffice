@@ -1,4 +1,5 @@
 using System.Globalization;
+using PulseOffice.Foundation.Text;
 
 namespace PulseOffice.Text.Rich;
 
@@ -10,8 +11,12 @@ public interface IFieldClockFormatter
     string Format(TextFieldKind kind, DateTime moment, string? pattern, CultureInfo culture);
 }
 
-public sealed class FieldClockFormatter : IFieldClockFormatter
+public sealed class FieldClockFormatter(ILanguageDatePatterns dates) : IFieldClockFormatter
 {
+    public FieldClockFormatter() : this(new LanguageDatePatterns())
+    {
+    }
+
     public string Format(TextFieldKind kind, DateTime moment, string? pattern, CultureInfo culture)
     {
         ArgumentNullException.ThrowIfNull(culture);
@@ -19,13 +24,20 @@ public sealed class FieldClockFormatter : IFieldClockFormatter
         if (string.IsNullOrEmpty(pattern)) return moment.ToString(fallback, culture);
         try
         {
-            return moment.ToString(Extended(pattern, moment, culture), culture);
+            return dates.Render(moment, Extended(OfTheLanguage(pattern, culture), moment, culture), culture);
         }
         catch (FormatException)
         {
             return moment.ToString(fallback, culture);
         }
     }
+
+    private string OfTheLanguage(string pattern, CultureInfo culture) => pattern switch
+    {
+        DateFieldFormats.LanguageDayMonthYear => dates.DayMonthYear(culture),
+        DateFieldFormats.LanguageMonthShortYear => dates.MonthShortYear(culture),
+        _ => pattern,
+    };
 
     private string Extended(string pattern, DateTime moment, CultureInfo culture)
     {
@@ -113,14 +125,18 @@ public interface IDateFieldFormats
 
 public sealed class DateFieldFormats : IDateFieldFormats
 {
+    public const string LanguageDayMonthYear = "d' 'MMMM' 'yyyy";
+
+    public const string LanguageMonthShortYear = "MMMM' 'yy";
+
     private readonly IReadOnlyList<DateFieldFormat> _table =
     [
         new("datetime1", TextFieldKind.Date, "d"),
         new("datetime2", TextFieldKind.Date, "D"),
-        new("datetime3", TextFieldKind.Date, "d' 'MMMM' 'yyyy"),
+        new("datetime3", TextFieldKind.Date, LanguageDayMonthYear),
         new("datetime4", TextFieldKind.Date, "MMMM' 'd', 'yyyy"),
         new("datetime5", TextFieldKind.Date, "d'-'MMM'-'yy"),
-        new("datetime6", TextFieldKind.Date, "MMMM' 'yy"),
+        new("datetime6", TextFieldKind.Date, LanguageMonthShortYear),
         new("datetime7", TextFieldKind.Date, "MMM'-'yy"),
         new("datetime8", TextFieldKind.Date, "MM'/'dd'/'yyyy' 'h':'mm tt"),
         new("datetime9", TextFieldKind.Date, "MM'/'dd'/'yyyy' 'h':'mm':'ss tt"),

@@ -77,13 +77,21 @@ public sealed class SheetRangePicture(
         workbook.Styles.CopyTo(frozen.Styles);
         workbook.NumberFormats.CopyTo(frozen.NumberFormats);
         var target = frozen.AddSheet(sheet.Name);
+        target.RightToLeft = sheet.RightToLeft;
         sheet.Layout.CopyTo(target.Layout);
         foreach (var (address, cell) in sheet.NonEmptyCellsIn(range).ToList()) target[address] = cell;
         target.Merges.AddRange(sheet.Merges.All.Where(range.IntersectsWith));
 
         var setup = new PageSetup { Paper = new PaperSize("range", size), Margins = _margins, HeaderHeight = Twip.Zero, FooterHeight = Twip.Zero };
         return new SheetPrintDocument(target, frozen.Styles, presenter, fields, new SheetPrintOptions { Setup = setup, Area = range },
-            conditional: Appearance(workbook, sheet, range, engine));
+            conditional: Appearance(workbook, sheet, range, engine), sparklines: Sparklines(sheet, range));
+    }
+
+    private FrozenSheetSparklines Sparklines(Worksheet sheet, CellRange range)
+    {
+        var live = new SheetSparklines();
+        return new FrozenSheetSparklines(live.Cells(sheet).Where(range.Contains).Distinct()
+            .ToDictionary(address => address, address => live.At(sheet, address)!));
     }
 
     private IConditionalAppearanceSource Appearance(Workbook workbook, Worksheet sheet, CellRange range, CalculationEngine? engine)

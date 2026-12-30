@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using PulseOffice.Sheets.Addressing;
 using PulseOffice.Sheets.Formatting;
 
 namespace PulseOffice.Sheets.Engine.Localization;
@@ -193,6 +194,12 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
                     index = close;
                     continue;
                 }
+                if (end < text.Length && text[end] == '!' && StartsReference(text, end + 1))
+                {
+                    builder.Append(name);
+                    index = end;
+                    continue;
+                }
                 var called = end < text.Length && text[end] == '(';
                 if (!called && sheet != '.' && SheetQualified(name, end < text.Length && text[end] == ':') is { } dot)
                     builder.Append(name, 0, dot).Append(sheet).Append(name, dot + 1, name.Length - dot - 1);
@@ -247,5 +254,5 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
 
     private bool IsNameStart(char character) => char.IsLetter(character) || character is '_' or '$';
 
-    private bool IsNamePart(char character) => char.IsLetterOrDigit(character) || character is '_' or '$';
+    private bool IsNamePart(char character) => NameLetters.Holds(character) || character is '_' or '$';
 }

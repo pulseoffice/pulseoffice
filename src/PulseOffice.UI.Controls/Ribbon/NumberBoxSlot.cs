@@ -3,7 +3,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
+using PulseOffice.Localization;
 using PulseOffice.UI.Commands;
+using PulseOffice.UI.Controls.Fields;
 
 namespace PulseOffice.UI.Controls.Ribbon;
 
@@ -25,6 +27,8 @@ public sealed class NumberBoxSlot : RibbonSlot
         : base(item, form, context) => Initialise();
 
     private NumberBoxSpec Spec => (NumberBoxSpec)Item.Control!;
+
+    private UnitCaption? Unit => new MeasureUnits(Context.Texts).Caption(Spec.Unit);
 
     protected override Control Build()
     {
@@ -119,7 +123,7 @@ public sealed class NumberBoxSlot : RibbonSlot
     private void Commit(bool inPlace)
     {
         _edited = false;
-        var text = WithoutSuffix(_box.Text ?? string.Empty).Trim();
+        var text = WithoutUnit(_box.Text ?? string.Empty);
 
         if ((double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var value)
             || double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value))
@@ -134,8 +138,8 @@ public sealed class NumberBoxSlot : RibbonSlot
             ShowCurrent();
     }
 
-    private string WithoutSuffix(string text) =>
-        Spec.Suffix.Length > 0 ? text.Replace(Spec.Suffix, string.Empty, StringComparison.Ordinal) : text;
+    private string WithoutUnit(string text) =>
+        TypedMeasure.Split(text, CultureInfo.CurrentCulture) is { Unit.Length: > 0 } typed && Unit?.Answers(typed.Unit) == true ? typed.Number : text.Trim();
 
     private void ShowCurrent() => Show(Spec.Current() is { } value ? Format(value) : string.Empty);
 
@@ -147,6 +151,10 @@ public sealed class NumberBoxSlot : RibbonSlot
         _edited = false;
     }
 
-    private string Format(double value) =>
-        value.ToString("0.#", CultureInfo.CurrentCulture) + Spec.Suffix;
+    private string Format(double value)
+    {
+        var number = value.ToString("0.#", CultureInfo.CurrentCulture);
+        if (Unit is not { } unit) return number;
+        return Spec.Unit == "%" ? PercentText.Around(number, CultureInfo.CurrentCulture) : $"{number} {unit.Label}";
+    }
 }

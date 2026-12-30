@@ -16,6 +16,7 @@ public sealed class DialogRow : Grid
     public const string LabelColumnGroup = "PulseDialogLabel";
 
     private const double TallEditor = 1.8;
+    private const int OptionsMeasured = 40;
 
     private readonly double _editorWidth;
     private bool? _stacked;
@@ -52,6 +53,7 @@ public sealed class DialogRow : Grid
                 if (change.Property == IsEnabledProperty) DimLabel();
             };
             Children.Add(Label);
+            if (!alignTop && !editor.IsSet(VerticalAlignmentProperty)) editor.VerticalAlignment = VerticalAlignment.Center;
             if (string.IsNullOrEmpty(AutomationProperties.GetName(editor))) AutomationProperties.SetName(editor, label);
             AutomationProperties.SetLabeledBy(editor, Label);
         }
@@ -71,9 +73,26 @@ public sealed class DialogRow : Grid
 
     public Control Editor { get; }
 
-    public double EditorWidth => Editor is INaturalWidth { NaturalWidth: > 0 } natural
-        ? Math.Max(_editorWidth, Math.Min(natural.NaturalWidth, DialogLayoutMeasures.WidestEditor))
-        : _editorWidth;
+    public double EditorWidth => Editor switch
+    {
+        INaturalWidth { NaturalWidth: > 0 } natural => Math.Max(_editorWidth, Math.Min(natural.NaturalWidth, DialogLayoutMeasures.WidestEditor)),
+        ComboBox choice => Math.Max(_editorWidth, Math.Min(WidthOfOptions(choice), DialogLayoutMeasures.WidestChoice)),
+        _ => _editorWidth,
+    };
+
+    private static double WidthOfOptions(ComboBox choice)
+    {
+        var longest = choice.Items.Select(item => item switch { string text => text, DescribedChoice described => described.Label, _ => string.Empty })
+            .Where(text => text.Length > 0).OrderByDescending(text => text.Length).Take(OptionsMeasured).ToList();
+        return longest.Count == 0 ? 0 : Math.Ceiling(longest.Max(WidthOf)) + DialogLayoutMeasures.ChoiceFrame;
+    }
+
+    private static double WidthOf(string text)
+    {
+        var block = new TextBlock { Text = text, FontSize = DesignTokens.For(InterfaceDensity.Compact).FontSize };
+        block.Measure(Size.Infinity);
+        return block.DesiredSize.Width;
+    }
 
     public bool AlignTop { get; private set; }
 
@@ -85,7 +104,7 @@ public sealed class DialogRow : Grid
         {
             if (Label is null) return 0;
             Label.Measure(Size.Infinity);
-            return Math.Min(Label.MaxWidth, Label.DesiredSize.Width - Label.Margin.Right);
+            return Math.Max(Math.Min(Label.MaxWidth, Label.DesiredSize.Width - Label.Margin.Right), LabelColumnMinimum - Label.Margin.Right);
         }
     }
 

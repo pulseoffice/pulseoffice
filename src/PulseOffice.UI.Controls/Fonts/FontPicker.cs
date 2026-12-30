@@ -45,6 +45,7 @@ public sealed class FontPicker : UserControl
 {
     private const int MaximumOnlineRows = 200;
 
+    private readonly SearchFolding _folding = new();
     private readonly FontPickerServices _services;
     private readonly TextBlock _name = new();
     private readonly Button _face;
@@ -305,10 +306,11 @@ public sealed class FontPicker : UserControl
             yield break;
         }
 
-        var local = _families.Where(family => family.Origin != FontOrigin.Online && family.Matches(query)).ToList();
+        var wanted = _folding.Query(query);
+        var local = _families.Where(family => family.Origin != FontOrigin.Online && family.Matches(wanted)).ToList();
         foreach (var family in local) yield return PickerRow.Of(family);
 
-        var online = _families.Where(family => family.Origin == FontOrigin.Online && family.Matches(query)).Take(MaximumOnlineRows).ToList();
+        var online = _families.Where(family => family.Origin == FontOrigin.Online && family.Matches(wanted)).Take(MaximumOnlineRows).ToList();
         if (online.Count > 0)
         {
             yield return PickerRow.Header(texts["font.picker.online"]);

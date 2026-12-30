@@ -1,0 +1,538 @@
+ABS|Ədədin mütləq qiymətini qaytarır.
+ACCRINT|Dövri faiz ödəyən qiymətli kağızın yığılmış faizini qaytarır.
+ACCRINTM|Faizi ödəniş vaxtında ödəyən qiymətli kağızın yığılmış faizini qaytarır.
+ACOS|Ədədin arkkosinusunu radianla qaytarır.
+ACOSH|Ədədin tərs hiperbolik kosinusunu qaytarır.
+ACOT|Ədədin arkkotangensini radianla qaytarır.
+ACOTH|Ədədin tərs hiperbolik kotangensini qaytarır.
+ADDRESS|Sətir və sütun nömrələrinə görə xana istinadını mətn kimi qaytarır.
+AGGREGATE|Diapazona aqreqat funksiya tətbiq edir, istəyə görə gizli sətirləri və xətaları nəzərə almır.
+AMORDEGRC|Amortizasiya əmsalı ilə aktivin hər dövr üçün köhnəlməsini qaytarır.
+AMORLINC|Aktivin hər dövr üçün xətti köhnəlməsini qaytarır.
+AND|Bütün arqumentlər doğrudursa, TRUE qaytarır.
+ARABIC|Rum rəqəmini ədədə çevirir.
+AREAS|İstinaddakı sahələrin sayını qaytarır.
+ARRAYTOTEXT|Massivin dəyərlərini mətn kimi qaytarır.
+ASC|Tam enli simvolları yarım enli simvollara çevirir.
+ASIN|Ədədin arksinusunu radianla qaytarır.
+ASINH|Ədədin tərs hiperbolik sinusunu qaytarır.
+ATAN|Ədədin arktangensini radianla qaytarır.
+ATAN2|x və y koordinatlarının arktangensini radianla qaytarır.
+ATANH|Ədədin tərs hiperbolik tangensini qaytarır.
+AVEDEV|Ortadan mütləq kənarlaşmaların ortasını qaytarır.
+AVERAGE|Arqumentlərin ədədi ortasını qaytarır.
+AVERAGEA|Mətni 0, TRUE dəyərini 1 sayaraq dəyərlərin ortasını qaytarır.
+AVERAGEIF|Şərti ödəyən xanaların ortasını qaytarır.
+AVERAGEIFS|Bir neçə meyarı ödəyən xanaların ortasını qaytarır.
+B|Binomial sınağın ehtimalını qaytarır.
+BAHTTEXT|Ədədi baht valyutası ilə Tay dilində mətnə çevirir.
+BASE|Ədədi başqa say sistemində mətnə çevirir.
+BESSELI|Dəyişdirilmiş Bessel funksiyası In(x) qiymətini qaytarır.
+BESSELJ|Bessel funksiyası Jn(x) qiymətini qaytarır.
+BESSELK|Dəyişdirilmiş Bessel funksiyası Kn(x) qiymətini qaytarır.
+BESSELY|Bessel funksiyası Yn(x) qiymətini qaytarır.
+BETA.DIST|Beta paylanmasını qaytarır.
+BETA.INV|Kumulyativ beta paylanmasının tərsini qaytarır.
+BETADIST|Kumulyativ beta paylanmasını qaytarır.
+BETAINV|Kumulyativ beta paylanmasının tərsini qaytarır.
+BIN2DEC|İkilik ədədi onluğa çevirir.
+BIN2HEX|İkilik ədədi onaltılığa çevirir.
+BIN2OCT|İkilik ədədi səkkizliyə çevirir.
+BINOM.DIST|Binomial paylanmanın ehtimalını qaytarır.
+BINOM.INV|Kumulyativ binomial paylanması meyara çatan ən kiçik dəyəri qaytarır.
+BINOMDIST|Binomial paylanmanın ehtimalını qaytarır.
+BITAND|İki ədədin bit üzrə “VƏ” nəticəsini qaytarır.
+BITLSHIFT|Ədədi verilmiş sayda bit sola sürüşdürür.
+BITOR|İki ədədin bit üzrə “VƏ YA” nəticəsini qaytarır.
+BITRSHIFT|Ədədi verilmiş sayda bit sağa sürüşdürür.
+BITXOR|İki ədədin bit üzrə istisnalı “VƏ YA” nəticəsini qaytarır.
+BYCOL|Hər sütuna LAMBDA tətbiq edir və nəticələr massivini qaytarır.
+BYROW|Hər sətrə LAMBDA tətbiq edir və nəticələr massivini qaytarır.
+CEILING|Ədədi əsasın ən yaxın mislinə qədər yuxarı yuvarlaqlaşdırır.
+CEILING.MATH|Ədədi ən yaxın tam ədədə və ya misilə qədər yuxarı yuvarlaqlaşdırır.
+CEILING.PRECISE|İşarəsindən asılı olmayaraq ədədi ən yaxın misilə qədər yuxarı yuvarlaqlaşdırır.
+CEILING.XCL|Excel-də olduğu kimi, ədədi sıfırdan uzağa, ən yaxın misilə yuvarlaqlaşdırır.
+CELL|Xananın formatı, yeri və ya məzmunu haqqında məlumatı qaytarır.
+CHAR|Kod nömrəsinə uyğun simvolu qaytarır.
+CHIDIST|Sağtərəfli xi-kvadrat ehtimalını qaytarır.
+CHIINV|Sağtərəfli xi-kvadrat ehtimalının tərsini qaytarır.
+CHISQ.DIST|Xi-kvadrat paylanmasını qaytarır.
+CHISQ.DIST.RT|Sağtərəfli xi-kvadrat ehtimalını qaytarır.
+CHISQ.INV|Soltərəfli xi-kvadrat ehtimalının tərsini qaytarır.
+CHISQ.INV.RT|Sağtərəfli xi-kvadrat ehtimalının tərsini qaytarır.
+CHISQ.TEST|Xi-kvadrat asılılıq testinin nəticəsini qaytarır.
+CHISQDIST|Xi-kvadrat paylanmasını qaytarır.
+CHISQINV|Xi-kvadrat paylanmasının tərsini qaytarır.
+CHITEST|Xi-kvadrat asılılıq testinin nəticəsini qaytarır.
+CHOOSE|İndeksinə görə siyahıdan dəyəri qaytarır.
+CHOOSECOLS|Massivin seçilmiş sütunlarını qaytarır.
+CHOOSEROWS|Massivin seçilmiş sətirlərini qaytarır.
+CLEAN|Mətndən çap olunmayan simvolları silir.
+CODE|Mətnin ilk simvolunun kod nömrəsini qaytarır.
+COLOR|Qırmızı, yaşıl, göy və alfa dəyərlərindən rəngin ədədi dəyərini qaytarır.
+COLUMN|İstinadın sütun nömrəsini qaytarır.
+COLUMNS|İstinad və ya massivdəki sütunların sayını qaytarır.
+COMBIN|Təkrarsız kombinasiyaların sayını qaytarır.
+COMBINA|Təkrarlı kombinasiyaların sayını qaytarır.
+COMPLEX|Həqiqi və xəyali hissələrdən kompleks ədəd qurur.
+CONCAT|Bir neçə mətni birləşdirir.
+CONCATENATE|Bir neçə mətni birləşdirir.
+CONFIDENCE|Baş məcmunun ortası üçün etibarlılıq intervalını (normal paylanma) qaytarır.
+CONFIDENCE.NORM|Baş məcmunun ortası üçün etibarlılıq intervalını (normal paylanma) qaytarır.
+CONFIDENCE.T|Baş məcmunun ortası üçün etibarlılıq intervalını (Student t paylanması) qaytarır.
+CONVERT|Dəyəri bir ölçü vahidindən digərinə çevirir.
+CONVERT_OOO|Cədvəldən istifadə edərək dəyəri Avropa valyutaları arasında çevirir.
+CORREL|İki verilənlər toplusunun korrelyasiya əmsalını qaytarır.
+COS|Radianla verilmiş bucağın kosinusunu qaytarır.
+COSH|Ədədin hiperbolik kosinusunu qaytarır.
+COT|Radianla verilmiş bucağın kotangensini qaytarır.
+COTH|Ədədin hiperbolik kotangensini qaytarır.
+COUNT|Ədəd olan xanaları sayır.
+COUNTA|Boş olmayan xanaları sayır.
+COUNTBLANK|Diapazondakı boş xanaları sayır.
+COUNTIF|Şərti ödəyən xanaları sayır.
+COUNTIFS|Bir neçə şərti ödəyən xanaları sayır.
+COUPDAYBS|Kupon dövrünün əvvəlindən hesablaşmaya qədər günlərin sayını qaytarır.
+COUPDAYS|Hesablaşma tarixi düşən kupon dövründəki günlərin sayını qaytarır.
+COUPDAYSNC|Hesablaşmadan növbəti kupon tarixinə qədər günlərin sayını qaytarır.
+COUPNCD|Hesablaşmadan sonrakı kupon tarixini qaytarır.
+COUPNUM|Hesablaşma ilə ödəniş tarixi arasındakı kuponların sayını qaytarır.
+COUPPCD|Hesablaşmadan əvvəlki kupon tarixini qaytarır.
+COVAR|Baş məcmunun kovariasiyasını qaytarır.
+COVARIANCE.P|Baş məcmunun kovariasiyasını qaytarır.
+COVARIANCE.S|Seçmənin kovariasiyasını qaytarır.
+CRITBINOM|Kumulyativ binomial paylanması meyara çatan ən kiçik dəyəri qaytarır.
+CSC|Radianla verilmiş bucağın kosekansını qaytarır.
+CSCH|Ədədin hiperbolik kosekansını qaytarır.
+CUMIPMT|İki dövr arasında ödənilən faizlərin cəmini qaytarır.
+CUMPRINC|İki dövr arasında ödənilən əsas borcun cəmini qaytarır.
+CURRENT|Hesablanan düsturun cari dəyərini qaytarır.
+DATE|İl, ay və günə uyğun tarixi qaytarır.
+DATEDIF|İki tarix arasındakı fərqi gün, ay və ya illə qaytarır.
+DATEVALUE|Mətn kimi yazılmış tarixi sıra nömrəsinə çevirir.
+DAVERAGE|Verilənlər bazasında meyarlara uyğun yazıların ortasını qaytarır.
+DAY|Tarixin ayın neçənci günü olduğunu qaytarır.
+DAYS|İki tarix arasındakı günlərin sayını qaytarır.
+DAYS360|360 günlük ilə görə iki tarix arasındakı günlərin sayını qaytarır.
+DAYSINMONTH|Tarixin ayındakı günlərin sayını qaytarır.
+DAYSINYEAR|Tarixin ilindəki günlərin sayını qaytarır.
+DB|Sabit azalan qalıq üsulu ilə köhnəlməni qaytarır.
+DCOUNT|Verilənlər bazasında meyarlara uyğun ədədli xanaları sayır.
+DCOUNTA|Verilənlər bazasında meyarlara uyğun boş olmayan xanaları sayır.
+DDB|İkiqat azalan qalıq üsulu ilə köhnəlməni qaytarır.
+DDE|Dinamik verilən mübadiləsi əlaqəsinin nəticəsini qaytarır.
+DEC2BIN|Onluq ədədi ikiliyə çevirir.
+DEC2HEX|Onluq ədədi onaltılığa çevirir.
+DEC2OCT|Onluq ədədi səkkizliyə çevirir.
+DECIMAL|Verilmiş say sistemindəki mətni onluq ədədə çevirir.
+DEGREES|Radianı dərəcəyə çevirir.
+DELTA|İki ədədin bərabər olub-olmadığını yoxlayır.
+DEVSQ|Ortadan kənarlaşmaların kvadratları cəmini qaytarır.
+DGET|Verilənlər bazasında meyarlara uyğun tək yazını qaytarır.
+DISC|Qiymətli kağızın diskont dərəcəsini qaytarır.
+DMAX|Verilənlər bazasında meyarlara uyğun ən böyük dəyəri qaytarır.
+DMIN|Verilənlər bazasında meyarlara uyğun ən kiçik dəyəri qaytarır.
+DOLLAR|Ədədi valyuta formatında mətnə çevirir.
+DOLLARDE|Adi kəsrlə yazılmış qiyməti onluq qiymətə çevirir.
+DOLLARFR|Onluq qiyməti adi kəsrlə yazılmış qiymətə çevirir.
+DPRODUCT|Verilənlər bazasında meyarlara uyğun dəyərləri bir-birinə vurur.
+DROP|Massivin əvvəlindən və ya sonundan sətir və ya sütunları çıxarır.
+DSTDEV|Verilənlər bazasında meyarlara uyğun yazıların standart kənarlaşmasını qiymətləndirir.
+DSTDEVP|Verilənlər bazasında meyarlara uyğun yazıların baş məcmu üzrə standart kənarlaşmasını qaytarır.
+DSUM|Verilənlər bazasında meyarlara uyğun dəyərləri toplayır.
+DURATION|Qiymətli kağızın Makoley dürasiyasını qaytarır.
+DVAR|Verilənlər bazasında meyarlara uyğun yazıların dispersiyasını qiymətləndirir.
+DVARP|Verilənlər bazasında meyarlara uyğun yazıların baş məcmu üzrə dispersiyasını qaytarır.
+EASTERSUNDAY|İlin Pasxa bazarının tarixini qaytarır.
+EDATE|Tarixdən verilmiş sayda ay əvvəlki və ya sonrakı tarixi qaytarır.
+EFFECT|Effektiv illik faiz dərəcəsini qaytarır.
+ENCODEURL|Mətni URL-də istifadə üçün kodlaşdırır.
+EOMONTH|Verilmiş sayda ay uzaqdakı ayın son gününü qaytarır.
+ERF|Xəta funksiyasının qiymətini qaytarır.
+ERF.PRECISE|Xəta funksiyasının qiymətini qaytarır.
+ERFC|Tamamlayıcı xəta funksiyasının qiymətini qaytarır.
+ERFC.PRECISE|Tamamlayıcı xəta funksiyasının qiymətini qaytarır.
+ERROR.TYPE|Xəta dəyərinin növünə uyğun ədədi qaytarır.
+ERRORTYPE|Xəta dəyərinin növünə uyğun ədədi qaytarır.
+EUROCONVERT|Avro ölkələrinin valyutaları arasında çevirir.
+EVEN|Ədədi ən yaxın cüt tam ədədə qədər yuxarı yuvarlaqlaşdırır.
+EXACT|İki mətnin tam eyni olub-olmadığını yoxlayır.
+EXP|e ədədinin verilmiş qüvvətini qaytarır.
+EXPAND|Massivi verilmiş sətir və sütun sayına qədər genişləndirir.
+EXPON.DIST|Eksponensial paylanmanı qaytarır.
+EXPONDIST|Eksponensial paylanmanı qaytarır.
+F.DIST|F ehtimal paylanmasını qaytarır.
+F.DIST.RT|Sağtərəfli F ehtimal paylanmasını qaytarır.
+F.INV|F ehtimal paylanmasının tərsini qaytarır.
+F.INV.RT|Sağtərəfli F paylanmasının tərsini qaytarır.
+F.TEST|F testinin nəticəsini qaytarır.
+FACT|Ədədin faktorialını qaytarır.
+FACTDOUBLE|Ədədin ikiqat faktorialını qaytarır.
+FALSE|FALSE məntiqi dəyərini qaytarır.
+FDIST|Sağtərəfli F ehtimal paylanmasını qaytarır.
+FILTER|Massivin şərti ödəyən sətirlərini qaytarır.
+FILTERXML|XPath ifadəsi ilə seçilmiş dəyərləri XML mətnindən qaytarır.
+FIND|Registrə həssas olaraq mətnin başqa mətndəki mövqeyini qaytarır.
+FINDB|Mətnin başqa mətndə baytla sayılan mövqeyini qaytarır.
+FINV|Sağtərəfli F paylanmasının tərsini qaytarır.
+FISHER|Fişer çevrilməsini qaytarır.
+FISHERINV|Fişer çevrilməsinin tərsini qaytarır.
+FIXED|Ədədi sabit onluq rəqəmli mətn kimi formatlayır.
+FLOOR|Ədədi əsasın ən yaxın mislinə qədər aşağı yuvarlaqlaşdırır.
+FLOOR.MATH|Ədədi ən yaxın tam ədədə və ya misilə qədər aşağı yuvarlaqlaşdırır.
+FLOOR.PRECISE|İşarəsindən asılı olmayaraq ədədi ən yaxın misilə qədər aşağı yuvarlaqlaşdırır.
+FLOOR.XCL|Excel-də olduğu kimi, ədədi sıfıra tərəf, ən yaxın misilə yuvarlaqlaşdırır.
+FORECAST|Xətti reqressiya ilə dəyəri proqnozlaşdırır.
+FORECAST.ETS.ADD|Additiv eksponensial hamarlama ilə dəyəri proqnozlaşdırır.
+FORECAST.ETS.MULT|Multiplikativ eksponensial hamarlama ilə dəyəri proqnozlaşdırır.
+FORECAST.ETS.PI.ADD|Additiv eksponensial hamarlama proqnozunun intervalını qaytarır.
+FORECAST.ETS.PI.MULT|Multiplikativ eksponensial hamarlama proqnozunun intervalını qaytarır.
+FORECAST.ETS.SEASONALITY|Zaman sırasında tapılan mövsümi dövrün uzunluğunu qaytarır.
+FORECAST.ETS.STAT.ADD|Additiv eksponensial hamarlama proqnozunun statistikasını qaytarır.
+FORECAST.ETS.STAT.MULT|Multiplikativ eksponensial hamarlama proqnozunun statistikasını qaytarır.
+FORECAST.LINEAR|Xətti reqressiya ilə dəyəri proqnozlaşdırır.
+FORMULA|Xananın düsturunu mətn kimi qaytarır.
+FOURIER|Massivin diskret Furye çevrilməsini qaytarır.
+FREQUENCY|Hər intervala neçə dəyər düşdüyünü qaytarır.
+FTEST|F testinin nəticəsini qaytarır.
+FV|İnvestisiyanın gələcək dəyərini qaytarır.
+FVSCHEDULE|Ardıcıl faiz dərəcələrindən sonra əsas məbləğin gələcək dəyərini qaytarır.
+GAMMA|Qamma funksiyasının qiymətini qaytarır.
+GAMMA.DIST|Qamma paylanmasını qaytarır.
+GAMMA.INV|Kumulyativ qamma paylanmasının tərsini qaytarır.
+GAMMADIST|Qamma paylanmasını qaytarır.
+GAMMAINV|Kumulyativ qamma paylanmasının tərsini qaytarır.
+GAMMALN|Qamma funksiyasının natural loqarifmini qaytarır.
+GAMMALN.PRECISE|Qamma funksiyasının natural loqarifmini qaytarır.
+GAUSS|Standart normal kumulyativ paylanmadan 0,5 az olan qiyməti qaytarır.
+GCD|Ən böyük ortaq böləni qaytarır.
+GEOMEAN|Həndəsi ortanı qaytarır.
+GESTEP|Ədədin həddən böyük və ya ona bərabər olub-olmadığını yoxlayır.
+GETPIVOTDATA|Pivot cədvəldə saxlanan verilənləri qaytarır.
+GOALSEEK|Düsturu hədəfə çatdıran giriş dəyərini qaytarır.
+GROWTH|Eksponensial trend üzrə dəyərləri qaytarır.
+HARMEAN|Harmonik ortanı qaytarır.
+HEX2BIN|Onaltılıq ədədi ikiliyə çevirir.
+HEX2DEC|Onaltılıq ədədi onluğa çevirir.
+HEX2OCT|Onaltılıq ədədi səkkizliyə çevirir.
+HLOOKUP|Dəyəri birinci sətirdə axtarır və başqa sətirdən dəyər qaytarır.
+HOUR|Vaxt dəyərinin saatını qaytarır.
+HSTACK|Massivləri yan-yana birləşdirir.
+HYPERLINK|Sənədi və ya ünvanı açan keçid yaradır.
+HYPGEOM.DIST|Hiperhəndəsi paylanmanı qaytarır.
+HYPGEOMDIST|Hiperhəndəsi paylanmanı qaytarır.
+IF|Şərt doğrudursa bir dəyəri, yanlışdırsa digərini qaytarır.
+IFERROR|Dəyəri, xəta olduqda isə alternativini qaytarır.
+IFNA|İfadə #N/A olduqda seçilmiş dəyəri qaytarır.
+IFS|Doğru olan ilk şərtin dəyərini qaytarır.
+IMABS|Kompleks ədədin mütləq qiymətini qaytarır.
+IMAGINARY|Kompleks ədədin xəyali hissəsini qaytarır.
+IMARGUMENT|Kompleks ədədin arqumentini radianla qaytarır.
+IMCONJUGATE|Kompleks ədədin qoşmasını qaytarır.
+IMCOS|Kompleks ədədin kosinusunu qaytarır.
+IMCOSH|Kompleks ədədin hiperbolik kosinusunu qaytarır.
+IMCOT|Kompleks ədədin kotangensini qaytarır.
+IMCSC|Kompleks ədədin kosekansını qaytarır.
+IMCSCH|Kompleks ədədin hiperbolik kosekansını qaytarır.
+IMDIV|İki kompleks ədədin nisbətini qaytarır.
+IMEXP|Kompleks ədədin eksponentini qaytarır.
+IMLN|Kompleks ədədin natural loqarifmini qaytarır.
+IMLOG10|Kompleks ədədin 10 əsaslı loqarifmini qaytarır.
+IMLOG2|Kompleks ədədin 2 əsaslı loqarifmini qaytarır.
+IMPOWER|Kompleks ədədi qüvvətə yüksəldir.
+IMPRODUCT|Kompleks ədədlərin hasilini qaytarır.
+IMREAL|Kompleks ədədin həqiqi hissəsini qaytarır.
+IMSEC|Kompleks ədədin sekansını qaytarır.
+IMSECH|Kompleks ədədin hiperbolik sekansını qaytarır.
+IMSIN|Kompleks ədədin sinusunu qaytarır.
+IMSINH|Kompleks ədədin hiperbolik sinusunu qaytarır.
+IMSQRT|Kompleks ədədin kvadrat kökünü qaytarır.
+IMSUB|İki kompleks ədədin fərqini qaytarır.
+IMSUM|Kompleks ədədlərin cəmini qaytarır.
+IMTAN|Kompleks ədədin tangensini qaytarır.
+INDEX|Diapazonun verilmiş sətir və sütunundakı dəyəri qaytarır.
+INDIRECT|Mətnlə verilmiş istinadı qaytarır.
+INFO|İş mühiti haqqında məlumatı qaytarır.
+INT|Ədədi ən yaxın tam ədədə qədər aşağı yuvarlaqlaşdırır.
+INTERCEPT|Xətti reqressiya xəttinin kəsişmə nöqtəsini qaytarır.
+INTRATE|Tam investisiya edilmiş qiymətli kağızın faiz dərəcəsini qaytarır.
+IPMT|Dövr üçün faiz ödənişini qaytarır.
+IRR|Pul axınlarının daxili gəlirlilik dərəcəsini qaytarır.
+ISBLANK|Xananın boş olub-olmadığını yoxlayır.
+ISERR|Dəyərin #N/A istisna olmaqla xəta olub-olmadığını yoxlayır.
+ISERROR|Dəyərin hər hansı xəta olub-olmadığını yoxlayır.
+ISEVEN|Ədədin cüt olub-olmadığını yoxlayır.
+ISFORMULA|Xanada düstur olub-olmadığını yoxlayır.
+ISLEAPYEAR|Tarixin ilinin uzun il olub-olmadığını yoxlayır.
+ISLOGICAL|Dəyərin məntiqi dəyər olub-olmadığını yoxlayır.
+ISNA|Dəyərin #N/A olub-olmadığını yoxlayır.
+ISNONTEXT|Dəyərin mətndən fərqli olub-olmadığını yoxlayır.
+ISNUMBER|Dəyərin ədəd olub-olmadığını yoxlayır.
+ISO.CEILING|İşarəsindən asılı olmayaraq ədədi ən yaxın misilə qədər yuxarı yuvarlaqlaşdırır.
+ISODD|Ədədin tək olub-olmadığını yoxlayır.
+ISOMITTED|LAMBDA arqumentinin buraxılıb-buraxılmadığını yoxlayır.
+ISOWEEKNUM|Tarixin ISO həftə nömrəsini qaytarır.
+ISPMT|Əsas borc bərabər hissələrlə ödənildikdə dövr üçün ödənilən faizi qaytarır.
+ISREF|Dəyərin istinad olub-olmadığını yoxlayır.
+ISTEXT|Dəyərin mətn olub-olmadığını yoxlayır.
+JIS|Yarım enli simvolları tam enli simvollara çevirir.
+KURT|Verilənlər toplusunun ekssesini qaytarır.
+LAMBDA|Parametrlərdən və düsturdan təkrar istifadə edilə bilən funksiya yaradır.
+LARGE|k-cı ən böyük dəyəri qaytarır.
+LCM|Ən kiçik ortaq bölünəni qaytarır.
+LEFT|Mətnin ilk simvollarını qaytarır.
+LEFTB|Mətnin baytla sayılan ilk simvollarını qaytarır.
+LEN|Mətndəki simvolların sayını qaytarır.
+LENB|Mətnin baytla uzunluğunu qaytarır.
+LET|Düsturda istifadə üçün aralıq nəticələrə ad verir.
+LINEST|Xətti trendin statistikasını qaytarır.
+LN|Ədədin natural loqarifmini qaytarır.
+LOG|Ədədin verilmiş əsasa görə loqarifmini qaytarır.
+LOG10|Ədədin 10 əsaslı loqarifmini qaytarır.
+LOGEST|Eksponensial trendin statistikasını qaytarır.
+LOGINV|Loqnormal paylanmanın tərsini qaytarır.
+LOGNORM.DIST|Loqnormal paylanmanı qaytarır.
+LOGNORM.INV|Loqnormal paylanmanın tərsini qaytarır.
+LOGNORMDIST|Kumulyativ loqnormal paylanmanı qaytarır.
+LOOKUP|Dəyəri vektorda və ya massivdə axtarır.
+LOWER|Mətni kiçik hərflərə çevirir.
+MAKEARRAY|Hər sətir və sütuna LAMBDA tətbiq edərək massiv qurur.
+MAP|Massivlərin hər dəyərinə LAMBDA tətbiq edir.
+MATCH|Dəyərin diapazondakı mövqeyini qaytarır.
+MAX|Arqumentlərin ən böyüyünü qaytarır.
+MAXA|Mətni 0, TRUE dəyərini 1 sayaraq ən böyük dəyəri qaytarır.
+MAXIFS|Meyarları ödəyən xanaların ən böyük dəyərini qaytarır.
+MDETERM|Matrisin determinantını qaytarır.
+MDURATION|Qiymətli kağızın dəyişdirilmiş dürasiyasını qaytarır.
+MEDIAN|Arqumentlərin medianını qaytarır.
+MID|Mətnin ortasından simvolları qaytarır.
+MIDB|Mətnin ortasından baytla sayılan simvolları qaytarır.
+MIN|Arqumentlərin ən kiçiyini qaytarır.
+MINA|Mətni 0, TRUE dəyərini 1 sayaraq ən kiçik dəyəri qaytarır.
+MINIFS|Meyarları ödəyən xanaların ən kiçik dəyərini qaytarır.
+MINUTE|Vaxt dəyərinin dəqiqəsini qaytarır.
+MINVERSE|Matrisin tərsini qaytarır.
+MIRR|Dəyişdirilmiş daxili gəlirlilik dərəcəsini qaytarır.
+MMULT|İki matrisin hasilini qaytarır.
+MOD|Bölmənin qalığını qaytarır.
+MODE|Ən çox təkrarlanan dəyəri qaytarır.
+MODE.MULT|Ən çox təkrarlanan bütün dəyərləri şaquli massiv kimi qaytarır.
+MODE.SNGL|Ən çox təkrarlanan dəyəri qaytarır.
+MONTH|Tarixin ayını qaytarır.
+MONTHS|İki tarix arasındakı ayların sayını qaytarır.
+MROUND|Ədədi ən yaxın misilə yuvarlaqlaşdırır.
+MULTINOMIAL|Ədədlər toplusunun multinomial əmsalını qaytarır.
+MULTIPLE.OPERATIONS|Giriş xanalarında başqa dəyərlərlə düsturu yenidən hesablayır.
+MULTIRANGE|Bir neçə diapazondan ibarət istinadı qaytarır.
+MUNIT|Verilmiş ölçüdə vahid matrisi qaytarır.
+MVALUE|Xətti reqressiyanın matrisini qaytarır.
+N|Dəyəri ədədə çevirir.
+NA|#N/A xəta dəyərini qaytarır.
+NEG|Ədədin əks işarəli qiymətini qaytarır.
+NEGBINOM.DIST|Mənfi binomial paylanmanı qaytarır.
+NEGBINOMDIST|Mənfi binomial paylanmanı qaytarır.
+NETWORKDAYS|İki tarix arasındakı iş günlərinin sayını qaytarır.
+NETWORKDAYS.INTL|Fərdi istirahət günləri ilə iki tarix arasındakı iş günlərinin sayını qaytarır.
+NOMINAL|Nominal illik faiz dərəcəsini qaytarır.
+NORM.DIST|Normal paylanmanı qaytarır.
+NORM.INV|Normal paylanmanın tərsini qaytarır.
+NORM.S.DIST|Standart normal paylanmanı qaytarır.
+NORM.S.INV|Standart normal paylanmanın tərsini qaytarır.
+NORMDIST|Normal paylanmanı qaytarır.
+NORMINV|Normal paylanmanın tərsini qaytarır.
+NORMSDIST|Kumulyativ standart normal paylanmanı qaytarır.
+NORMSINV|Standart normal paylanmanın tərsini qaytarır.
+NOT|Məntiqi dəyəri əksinə çevirir.
+NOW|Cari tarix və vaxtı qaytarır.
+NPER|İnvestisiyanın dövrlərinin sayını qaytarır.
+NPV|Verilmiş dərəcə ilə pul axınlarının xalis cari dəyərini qaytarır.
+NUMBERVALUE|Seçilmiş ayırıcılarla mətni ədədə çevirir.
+OCT2BIN|Səkkizlik ədədi ikiliyə çevirir.
+OCT2DEC|Səkkizlik ədədi onluğa çevirir.
+OCT2HEX|Səkkizlik ədədi onaltılığa çevirir.
+ODD|Ədədi ən yaxın tək tam ədədə qədər yuxarı yuvarlaqlaşdırır.
+ODDFPRICE|İlk dövrü qeyri-standart olan qiymətli kağızın qiymətini qaytarır.
+ODDFYIELD|İlk dövrü qeyri-standart olan qiymətli kağızın gəlirliliyini qaytarır.
+ODDLPRICE|Son dövrü qeyri-standart olan qiymətli kağızın qiymətini qaytarır.
+ODDLYIELD|Son dövrü qeyri-standart olan qiymətli kağızın gəlirliliyini qaytarır.
+OFFSET|Başlanğıc istinaddan sürüşdürülmüş istinadı qaytarır.
+OPT_BARRIER|Baryer opsionunun qiymətini qaytarır.
+OPT_PROB_HIT|Aktivin baryerə çatma ehtimalını qaytarır.
+OPT_PROB_INMONEY|Aktivin iki baryer arasında bitmə ehtimalını qaytarır.
+OPT_TOUCH|Toxunma və ya toxunmama opsionunun qiymətini qaytarır.
+OR|Hər hansı arqument doğrudursa, TRUE qaytarır.
+PDURATION|İnvestisiyanın verilmiş dəyərə çatması üçün lazım olan dövrlərin sayını qaytarır.
+PEARSON|Pirson korrelyasiya əmsalını qaytarır.
+PERCENTILE|Dəyərlərin k-cı persentilini qaytarır.
+PERCENTILE.EXC|k-cı persentili (k 0 və 1 arasında, hədlər istisna) qaytarır.
+PERCENTILE.INC|k-cı persentili (k 0 və 1 arasında, hədlər daxil) qaytarır.
+PERCENTRANK|Dəyərin verilənlər toplusundakı faiz rütbəsini qaytarır.
+PERCENTRANK.EXC|Dəyərin faiz rütbəsini (0 və 1 istisna) qaytarır.
+PERCENTRANK.INC|Dəyərin faiz rütbəsini (0 və 1 daxil) qaytarır.
+PERMUT|Təkrarsız yerləşdirmələrin sayını qaytarır.
+PERMUTATIONA|Təkrarlı yerləşdirmələrin sayını qaytarır.
+PHI|Standart normal paylanmanın sıxlığını qaytarır.
+PI|Pi ədədinin qiymətini qaytarır.
+PMT|Kreditin dövri ödənişini qaytarır.
+POISSON|Puasson paylanmasını qaytarır.
+POISSON.DIST|Puasson paylanmasını qaytarır.
+POWER|Ədədi qüvvətə yüksəldir.
+PPMT|Dövr üçün əsas borc ödənişini qaytarır.
+PRICE|Dövri faiz ödəyən qiymətli kağızın 100 nominal dəyər üçün qiymətini qaytarır.
+PRICEDISC|Diskontlu qiymətli kağızın 100 nominal dəyər üçün qiymətini qaytarır.
+PRICEMAT|Faizi ödəniş vaxtında ödəyən qiymətli kağızın 100 nominal dəyər üçün qiymətini qaytarır.
+PROB|Dəyərlərin iki hədd arasında olması ehtimalını qaytarır.
+PRODUCT|Arqumentləri bir-birinə vurur.
+PROPER|Hər sözün ilk hərfini böyük edir.
+PV|İnvestisiyanın cari dəyərini qaytarır.
+QUARTILE|Verilənlər toplusunun kvartilini qaytarır.
+QUARTILE.EXC|Verilənlər toplusunun kvartilini (0 və 1 persentilləri istisna) qaytarır.
+QUARTILE.INC|Verilənlər toplusunun kvartilini (0 və 1 persentilləri daxil) qaytarır.
+QUOTIENT|Bölmənin tam hissəsini qaytarır.
+RADIANS|Dərəcəni radiana çevirir.
+RAND|0 və 1 arasında təsadüfi ədədi qaytarır.
+RAND.NV|Yenidən hesablama zamanı dəyişməyən təsadüfi ədədi qaytarır.
+RANDARRAY|Təsadüfi ədədlər massivini qaytarır.
+RANDBETWEEN|İki ədəd arasında təsadüfi tam ədədi qaytarır.
+RANDBETWEEN.NV|İki ədəd arasında yenidən hesablama zamanı dəyişməyən təsadüfi tam ədədi qaytarır.
+RANK|Ədədin siyahıdakı rütbəsini qaytarır.
+RANK.AVG|Bərabər dəyərləri ortalayaraq ədədin rütbəsini qaytarır.
+RANK.EQ|Ədədin siyahıdakı rütbəsini qaytarır.
+RATE|Annuitetin hər dövr üçün faiz dərəcəsini qaytarır.
+RAWSUBTRACT|Nəticəni yuvarlaqlaşdırmadan ədədləri çıxır.
+RECEIVED|Tam investisiya edilmiş qiymətli kağız üçün ödəniş vaxtında alınan məbləği qaytarır.
+REDUCE|LAMBDA tətbiq edərək massivi bir dəyərə endirir.
+REGEX|Müntəzəm ifadə ilə mətni tapır, çıxarır və ya əvəz edir.
+REGEXEXTRACT|Müntəzəm ifadəyə uyğun mətni çıxarır.
+REGEXREPLACE|Müntəzəm ifadəyə uyğun mətni əvəz edir.
+REGEXTEST|Mətnin müntəzəm ifadəyə uyğun olub-olmadığını yoxlayır.
+REPLACE|Mətnin bir hissəsini başqa mətnlə əvəz edir.
+REPLACEB|Mətnin baytla sayılan hissəsini əvəz edir.
+REPT|Mətni verilmiş sayda təkrarlayır.
+RIGHT|Mətnin son simvollarını qaytarır.
+RIGHTB|Mətnin baytla sayılan son simvollarını qaytarır.
+ROMAN|Ədədi Rum rəqəminə çevirir.
+ROT13|Hərfləri 13 mövqe sürüşdürərək mətni kodlaşdırır.
+ROUND|Ədədi verilmiş rəqəm sayına qədər yuvarlaqlaşdırır.
+ROUNDDOWN|Ədədi sıfıra tərəf yuvarlaqlaşdırır.
+ROUNDSIG|Ədədi əhəmiyyətli rəqəmlərə qədər yuvarlaqlaşdırır.
+ROUNDUP|Ədədi sıfırdan uzağa yuvarlaqlaşdırır.
+ROW|İstinadın sətir nömrəsini qaytarır.
+ROWS|İstinad və ya massivdəki sətirlərin sayını qaytarır.
+RRI|İnvestisiyanın artımına ekvivalent faiz dərəcəsini qaytarır.
+RSQ|Pirson korrelyasiya əmsalının kvadratını qaytarır.
+SCAN|Massivə LAMBDA tətbiqinin aralıq nəticələrini qaytarır.
+SEARCH|Registri nəzərə almadan mətnin başqa mətndəki mövqeyini qaytarır.
+SEARCHB|Mətnin başqa mətndə baytla sayılan mövqeyini qaytarır.
+SEC|Radianla verilmiş bucağın sekansını qaytarır.
+SECH|Ədədin hiperbolik sekansını qaytarır.
+SECOND|Vaxt dəyərinin saniyəsini qaytarır.
+SEQUENCE|Ardıcıl ədədlər massivini qaytarır.
+SERIESSUM|Qüvvət sırasının cəmini qaytarır.
+SHEET|İstinadın və ya adın vərəq nömrəsini qaytarır.
+SHEETS|İstinaddakı vərəqlərin sayını qaytarır.
+SIGN|Ədədin işarəsini qaytarır.
+SIN|Radianla verilmiş bucağın sinusunu qaytarır.
+SINH|Ədədin hiperbolik sinusunu qaytarır.
+SKEW|Paylanmanın asimmetriyasını qaytarır.
+SKEWP|Baş məcmu üzrə paylanmanın asimmetriyasını qaytarır.
+SLN|Bir dövr üçün xətti köhnəlməni qaytarır.
+SLOPE|Xətti reqressiya xəttinin meylini qaytarır.
+SMALL|k-cı ən kiçik dəyəri qaytarır.
+SORT|Massivin məzmununu çeşidləyir.
+SORTBY|Massivi digər massivlərin dəyərlərinə görə çeşidləyir.
+SQRT|Ədədin kvadrat kökünü qaytarır.
+SQRTPI|Ədədin pi ilə hasilinin kvadrat kökünü qaytarır.
+STANDARDIZE|Normallaşdırılmış dəyəri qaytarır.
+STDEV|Seçmənin standart kənarlaşmasını qiymətləndirir.
+STDEV.P|Baş məcmunun standart kənarlaşmasını qaytarır.
+STDEV.S|Seçmənin standart kənarlaşmasını qiymətləndirir.
+STDEVA|Mətni 0, TRUE dəyərini 1 sayaraq standart kənarlaşmanı qiymətləndirir.
+STDEVP|Baş məcmunun standart kənarlaşmasını qaytarır.
+STDEVPA|Mətni 0, TRUE dəyərini 1 sayaraq baş məcmunun standart kənarlaşmasını qaytarır.
+STEYX|Reqressiyada proqnozlaşdırılan y üçün standart xətanı qaytarır.
+STYLE|Düsturun xanasına xana üslubu tətbiq edir.
+SUBSTITUTE|Mətnin rast gəlinmələrini yeni mətnlə əvəz edir.
+SUBTOTAL|Digər aralıq cəmləri nəzərə almayan aralıq cəmi qaytarır.
+SUM|Arqumentləri toplayır.
+SUMIF|Şərti ödəyən xanaları toplayır.
+SUMIFS|Bir neçə şərti ödəyən xanaları toplayır.
+SUMPRODUCT|Uyğun elementlərin hasilləri cəmini qaytarır.
+SUMSQ|Arqumentlərin kvadratları cəmini qaytarır.
+SUMX2MY2|İki massivin kvadratları fərqlərinin cəmini qaytarır.
+SUMX2PY2|İki massivin kvadratları cəmlərinin cəmini qaytarır.
+SUMXMY2|İki massivin fərqlərinin kvadratları cəmini qaytarır.
+SWITCH|Dəyəri siyahı ilə müqayisə edir və uyğun nəticəni qaytarır.
+SYD|İllərin rəqəmləri cəmi üsulu ilə köhnəlməni qaytarır.
+T|Dəyərin mətnini və ya boş mətni qaytarır.
+T.DIST|Student t paylanmasını qaytarır.
+T.DIST.2T|İkitərəfli Student t paylanmasını qaytarır.
+T.DIST.RT|Sağtərəfli Student t paylanmasını qaytarır.
+T.INV|Student t paylanmasının soltərəfli tərsini qaytarır.
+T.INV.2T|Student t paylanmasının ikitərəfli tərsini qaytarır.
+T.TEST|Student t testinin ehtimalını qaytarır.
+TAKE|Massivin əvvəlindən və ya sonundan sətir və ya sütunları qaytarır.
+TAN|Radianla verilmiş bucağın tangensini qaytarır.
+TANH|Ədədin hiperbolik tangensini qaytarır.
+TBILLEQ|Xəzinə vekselinin istiqraza ekvivalent gəlirliliyini qaytarır.
+TBILLPRICE|Xəzinə vekselinin 100 nominal dəyər üçün qiymətini qaytarır.
+TBILLYIELD|Xəzinə vekselinin gəlirliliyini qaytarır.
+TDIST|Student t paylanmasını qaytarır.
+TEXT|Ədədi format kodu ilə mətn kimi formatlayır.
+TEXTAFTER|Ayırıcıdan sonrakı mətni qaytarır.
+TEXTBEFORE|Ayırıcıdan əvvəlki mətni qaytarır.
+TEXTJOIN|Mətnləri ayırıcı ilə birləşdirir.
+TEXTSPLIT|Mətni ayırıcılara görə sətir və sütunlara bölür.
+TIME|Saat, dəqiqə və saniyədən ibarət vaxtı qaytarır.
+TIMEVALUE|Mətn kimi yazılmış vaxtı sıra nömrəsinə çevirir.
+TINV|Student t paylanmasının ikitərəfli tərsini qaytarır.
+TOCOL|Massivi tək sütun kimi qaytarır.
+TODAY|Cari tarixi qaytarır.
+TOROW|Massivi tək sətir kimi qaytarır.
+TRANSPOSE|Massivin sətir və sütunlarının yerini dəyişir.
+TREND|Xətti trend üzrə dəyərləri qaytarır.
+TRIM|Mətndən artıq boşluqları silir.
+TRIMMEAN|Kənar dəyərlərin bir hissəsi çıxarıldıqdan sonra ortanı qaytarır.
+TRUE|TRUE məntiqi dəyərini qaytarır.
+TRUNC|Ədədi tam ədədə və ya verilmiş onluq rəqəmlərə qədər kəsir.
+TTEST|Student t testinin ehtimalını qaytarır.
+TYPE|Dəyərin verilən tipinə uyğun ədədi qaytarır.
+UNICHAR|Kod nöqtəsinə uyğun Unicode simvolunu qaytarır.
+UNICODE|İlk simvolun kod nöqtəsini qaytarır.
+UNIQUE|Massivin unikal dəyərlərini qaytarır.
+UPPER|Mətni böyük hərflərə çevirir.
+VALUE|Mətni ədədə çevirir.
+VAR|Seçmənin dispersiyasını qiymətləndirir.
+VAR.P|Baş məcmunun dispersiyasını qaytarır.
+VAR.S|Seçmənin dispersiyasını qiymətləndirir.
+VARA|Mətni 0, TRUE dəyərini 1 sayaraq dispersiyanı qiymətləndirir.
+VARP|Baş məcmunun dispersiyasını qaytarır.
+VARPA|Mətni 0, TRUE dəyərini 1 sayaraq baş məcmunun dispersiyasını qaytarır.
+VDB|Azalan qalıq üsulu ilə istənilən dövr üçün köhnəlməni qaytarır.
+VLOOKUP|Dəyəri diapazonun birinci sütununda axtarır və eyni sətirdən dəyər qaytarır.
+VSTACK|Massivləri alt-alta birləşdirir.
+WEBSERVICE|Veb-xidmətdən verilənləri qaytarır.
+WEEKDAY|Tarixin həftə gününü qaytarır.
+WEEKNUM|Tarixin həftə nömrəsini qaytarır.
+WEEKNUM_OOO|Köhnə qayda üzrə tarixin həftə nömrəsini qaytarır.
+WEEKS|İki tarix arasındakı həftələrin sayını qaytarır.
+WEEKSINYEAR|Tarixin ilindəki həftələrin sayını qaytarır.
+WEIBULL|Veybull paylanmasını qaytarır.
+WEIBULL.DIST|Veybull paylanmasını qaytarır.
+WORKDAY|Verilmiş sayda iş günü uzaqdakı tarixi qaytarır.
+WORKDAY.INTL|Fərdi istirahət günləri ilə verilmiş sayda iş günü uzaqdakı tarixi qaytarır.
+WRAPCOLS|Sətri və ya sütunu sütunlara bölür.
+WRAPROWS|Sətri və ya sütunu sətirlərə bölür.
+XIRR|Qeyri-müntəzəm pul axınlarının daxili gəlirlilik dərəcəsini qaytarır.
+XLOOKUP|Dəyəri diapazonda axtarır və başqa diapazonun uyğun elementini qaytarır.
+XMATCH|Dəyərin massivdəki mövqeyini qaytarır.
+XNPV|Qeyri-müntəzəm pul axınlarının xalis cari dəyərini qaytarır.
+XOR|Doğru arqumentlərin sayı təkdirsə, TRUE qaytarır.
+YEAR|Tarixin ilini qaytarır.
+YEARFRAC|İki tarix arasındakı müddəti ilin hissəsi kimi qaytarır.
+YEARS|İki tarix arasındakı illərin sayını qaytarır.
+YIELD|Dövri faiz ödəyən qiymətli kağızın gəlirliliyini qaytarır.
+YIELDDISC|Diskontlu qiymətli kağızın illik gəlirliliyini qaytarır.
+YIELDMAT|Faizi ödəniş vaxtında ödəyən qiymətli kağızın illik gəlirliliyini qaytarır.
+Z.TEST|z testinin birtərəfli ehtimalını qaytarır.
+ZTEST|z testinin birtərəfli ehtimalını qaytarır.

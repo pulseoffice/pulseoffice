@@ -5,6 +5,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Data/quotation-marks.json" LogicalName="PulseOffice.Text.Spelling.QuotationMarks.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="Data/autocorrect/**/*" Link="autocorrect/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="Data/autocorrect-pulseoffice/**/*" Link="autocorrect-pulseoffice/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

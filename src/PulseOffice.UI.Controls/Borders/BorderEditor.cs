@@ -50,7 +50,7 @@ public sealed class BorderEditor : UserControl
             if (_dashes.SelectedIndex >= 0) _model.SetDash(_model.Scope.Dashes[_dashes.SelectedIndex]);
         };
 
-        _width = new NumberBox(new NumberEntry(new NumericBounds(0.25, 12, 0.25), false, CultureInfo.CurrentCulture), model.Stroke.WidthPoints, unit: "pt", boxWidth: 56);
+        _width = new NumberBox(new NumberEntry(new NumericBounds(0.25, 12, 0.25), false, CultureInfo.CurrentCulture), model.Stroke.WidthPoints, unit: new PulseOffice.UI.Controls.Fields.MeasureUnits(texts).Caption("pt"), boxWidth: 56);
         AutomationProperties.SetName(_width, texts["borderEditor.width"]);
         _width.ValueCommitted += (_, value) => _model.SetWidth(value);
 

@@ -137,7 +137,7 @@ public sealed class ChoiceSlot : RibbonSlot
                 ? icon
                 : chosen?.Sample is { } sample
                     ? Sampled(chosen.Title, sample)
-                    : new TextBlock
+                    : new PulseOffice.UI.Controls.Text.SnugTextBlock
                 {
                     Text = chosen?.Title ?? Item.Title,
                     FontSize = Context.Metrics.FontSize,
@@ -332,13 +332,12 @@ public sealed class ChoiceSlot : RibbonSlot
         {
             CornerRadius = new CornerRadius(2),
             Padding = new Thickness(4, 1),
-            ClipToBounds = true,
             Background = Backdrop(sample),
             Child = text,
         };
     }
 
-    private TextBlock Label(string text, double width) => new()
+    private TextBlock Label(string text, double width) => new PulseOffice.UI.Controls.Text.SnugTextBlock
     {
         Text = text,
         FontSize = Context.Metrics.FontSizeSmall,
@@ -350,7 +349,7 @@ public sealed class ChoiceSlot : RibbonSlot
 
     private TextBlock Styled(RibbonSample sample, string content, double available)
     {
-        var text = new TextBlock
+        var text = new PulseOffice.UI.Controls.Text.SnugTextBlock
         {
             Text = content,
             FontSize = _scale.Fit(sample.FontSize, Context.Metrics.FontSize, available),

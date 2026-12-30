@@ -7,6 +7,15 @@ namespace PulseOffice.Sheets.UI.LedgerViewParts;
 
 internal sealed class LedgerEntryKeys
 {
+    public (int Rows, int Columns) ArrowStep(Key key, bool mirrored) => key switch
+    {
+        Key.Left => (0, mirrored ? 1 : -1),
+        Key.Right => (0, mirrored ? -1 : 1),
+        Key.Up => (-1, 0),
+        Key.Down => (1, 0),
+        _ => (0, 0),
+    };
+
     public Engine.Operations.IReferenceCycler References { get; set; } = new Engine.Operations.ReferenceCycler();
 
     public bool CycleReference(TextBox box, KeyEventArgs e)

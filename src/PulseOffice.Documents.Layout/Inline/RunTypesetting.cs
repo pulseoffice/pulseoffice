@@ -1,6 +1,7 @@
 using System.Globalization;
 using PulseOffice.Documents.Layout.Flow;
 using PulseOffice.Documents.Layout.Measurement;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Text.Redaction;
 using PulseOffice.Text.Rich;
 
@@ -19,10 +20,16 @@ public sealed record TypesetRun(string Text, IReadOnlyList<TypesetSpan> Spans, d
 public interface ITextCaseMapping
 {
     string Map(string text, TextCase textCase, string? language);
+
+    char? SmallCapital(char letter, string? language);
 }
 
-public sealed class TextCaseMapping : ITextCaseMapping
+public sealed class TextCaseMapping(IDocumentCapitals capitals) : ITextCaseMapping
 {
+    public TextCaseMapping() : this(new DocumentCapitals())
+    {
+    }
+
     public string Map(string text, TextCase textCase, string? language)
     {
         if (textCase == TextCase.None || text.Length == 0) return text;
@@ -35,11 +42,14 @@ public sealed class TextCaseMapping : ITextCaseMapping
             {
                 TextCase.Upper => char.ToUpper(character, culture),
                 TextCase.Lower => char.ToLower(character, culture),
-                _ => StartsWord(text, i) ? char.ToUpper(character, culture) : character,
+                _ => StartsWord(text, i) ? capitals.Letter(character, culture) : character,
             };
         }
         return new string(characters);
     }
+
+    public char? SmallCapital(char letter, string? language) =>
+        char.IsLower(letter) && !capitals.HasOneCase(letter) ? capitals.Letter(letter, Culture(language)) : null;
 
     private bool StartsWord(string text, int index) =>
         char.IsLetter(text[index]) && (index == 0 || !char.IsLetterOrDigit(text[index - 1]) && text[index - 1] != '\'' && text[index - 1] != '’');
@@ -69,7 +79,7 @@ public sealed class RunTypesetter(
     public TypesetRun Typeset(TextRun run, FontKey font)
     {
         var text = cases.Map(run.Text, run.Case ?? TextCase.None, run.Language);
-        IReadOnlyList<TypesetSpan> spans = run.SmallCaps ? SmallCapitals(run.Text, ref text, font) : [new TypesetSpan(0, text.Length, font)];
+        IReadOnlyList<TypesetSpan> spans = run.SmallCaps ? SmallCapitals(run.Text, ref text, font, run.Language) : [new TypesetSpan(0, text.Length, font)];
         if (run.AsianFont is { Length: > 0 } asian) spans = Asian(spans, text, asian);
         spans = Covered(spans, text);
         var advances = new double[text.Length];
@@ -136,7 +146,7 @@ public sealed class RunTypesetter(
             .Select(part => new TypesetSpan(part.Start, part.Start + part.Length, part.Asian ? span.Font with { Family = asian } : span.Font)))
             .ToList();
 
-    private IReadOnlyList<TypesetSpan> SmallCapitals(string source, ref string text, FontKey font)
+    private IReadOnlyList<TypesetSpan> SmallCapitals(string source, ref string text, FontKey font, string? language)
     {
         var characters = text.ToCharArray();
         var spans = new List<TypesetSpan>();
@@ -145,8 +155,9 @@ public sealed class RunTypesetter(
         bool? lowered = null;
         for (var i = 0; i < characters.Length; i++)
         {
-            var lower = char.IsLower(source[i]) && char.IsLower(characters[i]);
-            if (lower) characters[i] = char.ToUpperInvariant(characters[i]);
+            var capital = char.IsLower(source[i]) ? cases.SmallCapital(characters[i], language) : null;
+            var lower = capital is not null;
+            characters[i] = capital ?? characters[i];
             if (lowered is { } previous && previous != lower)
             {
                 spans.Add(new TypesetSpan(start, i, previous ? small : font));

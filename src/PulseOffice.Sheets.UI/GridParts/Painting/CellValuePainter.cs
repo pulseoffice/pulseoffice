@@ -21,6 +21,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
         DrawingContext context, FormattedCell presented, CellStyle style, CellForeground ink, Rect bounds,
         Rect? spill = null, CellAddress? address = null, IReadOnlyList<Color>? painted = null)
     {
+        using var upright = viewport.Unmirrored(context, bounds);
         var brush = Ink(presented, style, ink, painted ?? []);
 
         var read = services.Reading.Read(presented, style);
@@ -52,12 +53,13 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
             && text.Width > bounds.Width - padding * 2)
         {
             var hanging = services.AsianText.Hangs(presented.Text, style.Asian) ? text.Height * 0.8 : 0;
-            services.TextComposer.Wrap(text, bounds.Width - padding * 2 + hanging, style.Horizontal);
+            services.TextComposer.Wrap(text, bounds.Width - padding * 2 + hanging,
+                style.Horizontal == CellHorizontalAlignment.General && alignRight ? CellHorizontalAlignment.Right : style.Horizontal);
             var wrappedOrigin = new Point(bounds.X + padding, placement.Top(box, text.Height, style.Vertical, 1));
             using (context.PushClip(bounds))
             {
                 DrawAnnotated(context, text, shown, address, wrappedOrigin);
-                viewport.DrawText(context, text, wrappedOrigin);
+                context.DrawText(text, wrappedOrigin);
             }
             return;
         }
@@ -72,7 +74,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
                        Matrix.CreateTranslation(-centreX, -centreY)
                        * Matrix.CreateRotation(-style.RotationDegrees * Math.PI / 180)
                        * Matrix.CreateTranslation(centreX, centreY)))
-                viewport.DrawText(context, text, new Point(centreX - text.Width / 2, centreY - text.Height / 2));
+                context.DrawText(text, new Point(centreX - text.Width / 2, centreY - text.Height / 2));
             return;
         }
 
@@ -83,11 +85,11 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
             var hashes = Layout(new string('#', count), brush, style.Font);
 
             using (context.PushClip(bounds))
-                viewport.DrawText(context, hashes, new Point(bounds.Right - padding - hashes.Width, placement.Top(box, hashes.Height, style.Vertical, 1)));
+                context.DrawText(hashes, new Point(bounds.Right - padding - hashes.Width, placement.Top(box, hashes.Height, style.Vertical, 1)));
             return;
         }
 
-        var clip = spill ?? bounds;
+        var clip = viewport.Upright(bounds, spill ?? bounds);
 
         if (clip.Width > bounds.Width && style.Horizontal == CellHorizontalAlignment.Center)
             x = bounds.X + (bounds.Width - text.Width) / 2;
@@ -107,12 +109,12 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
             if (style.Font.Shadow)
             {
                 var shadow = Layout(shown, services.Paints.Brush(ShadowInk), style.Font, read.RightToLeft);
-                viewport.DrawText(context, shadow, new Point(x + ShadowOffset, top + ShadowOffset));
+                context.DrawText(shadow, new Point(x + ShadowOffset, top + ShadowOffset));
             }
 
             DrawAnnotated(context, text, shown, address, new Point(x, top));
             if (style.Font.Outline) viewport.DrawOutlinedText(context, text, new Point(x, top), brush);
-            else viewport.DrawText(context, text, new Point(x, top));
+            else context.DrawText(text, new Point(x, top));
 
             if (style.Font.DoubleUnderline)
             {
@@ -123,7 +125,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
                 context.DrawLine(pen, new Point(x, baseline + 2), new Point(x + text.Width, baseline + 2));
             }
 
-            if (address is { } cell) DrawSpellingMarks(context, presented.Text, style, cell, x, top, top + text.Height);
+            if (address is { } cell) DrawSpellingMarks(context, presented.Text, style, cell, bounds, new Rect(x, top, text.Width, text.Height), read.RightToLeft);
         }
     }
 
@@ -150,7 +152,7 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
     }
 
     private void DrawSpellingMarks(
-        DrawingContext context, string text, CellStyle style, CellAddress address, double left, double top, double baseline)
+        DrawingContext context, string text, CellStyle style, CellAddress address, Rect bounds, Rect shown, bool rightToLeft)
     {
         if (options.Spelling is not { Enabled: true } spelling) return;
         if (viewport.Sheet is not { } sheet) return;
@@ -164,11 +166,12 @@ internal sealed class CellValuePainter(GridViewport viewport, GridRenderServices
         {
             if (mistake.Word.Start < 0 || mistake.Word.End > text.Length || mistake.Word.Start > mistake.Word.End) continue;
 
-            var start = left + Measure(text[..mistake.Word.Start], style.Font);
-            var end = left + Measure(text[..mistake.Word.End], style.Font);
+            var before = Measure(text[..mistake.Word.Start], style.Font);
+            var after = Measure(text[..mistake.Word.End], style.Font);
+            var (start, end) = rightToLeft ? (shown.Right - after, shown.Right - before) : (shown.X + before, shown.X + after);
 
-            DrawWave(context, pen, start, end, baseline - 1);
-            options.SpellingSpans.Add(new Rect(start, top, Math.Max(end - start, 1), Math.Max(baseline - top, 1)), address, mistake.Word);
+            DrawWave(context, pen, start, end, shown.Bottom - 1);
+            options.SpellingSpans.Add(viewport.Upright(bounds, new Rect(start, shown.Y, Math.Max(end - start, 1), Math.Max(shown.Height, 1))), address, mistake.Word);
         }
     }
 

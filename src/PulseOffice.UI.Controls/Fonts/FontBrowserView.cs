@@ -20,6 +20,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
 
     private readonly FontPickerServices _services;
     private readonly FontDescriptions _describe;
+    private readonly PulseOffice.Foundation.Text.SearchFolding _folding = new();
     private readonly TextBox _search = new();
     private readonly ListBox _list = new();
     private readonly TextBlock _count = new();
@@ -357,7 +358,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
 
     private void Fill()
     {
-        var query = (_search.Text ?? string.Empty).Trim();
+        var query = _folding.Query(_search.Text);
         var origin = Picked(_origins) is var index and > 0 ? (FontOrigin?)Enum.GetValues<FontOrigin>()[index - 1] : null;
         var categories = Enum.GetValues<FontCategory>().Where(category => category != FontCategory.Unknown).ToArray();
         var category = Picked(_categories) is var chosen and > 0 ? (FontCategory?)categories[chosen - 1] : null;

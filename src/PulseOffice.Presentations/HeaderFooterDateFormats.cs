@@ -1,4 +1,5 @@
 using System.Globalization;
+using PulseOffice.Foundation.Text;
 
 namespace PulseOffice.Presentations;
 
@@ -62,8 +63,12 @@ public interface IHeaderFooterDateFormats
     HeaderFooterDateFormat Nearest(IReadOnlyCollection<DateFieldPartKind> kinds, bool textualMonth, bool longMonth);
 }
 
-public sealed class HeaderFooterDateFormats : IHeaderFooterDateFormats
+public sealed class HeaderFooterDateFormats(ILanguageDatePatterns dates) : IHeaderFooterDateFormats
 {
+    public HeaderFooterDateFormats() : this(new LanguageDatePatterns())
+    {
+    }
+
     private static readonly DateFieldPart Space = new(DateFieldPartKind.Literal, Text: " ");
     private static readonly DateFieldPart Slash = new(DateFieldPartKind.Literal, Text: "/");
     private static readonly DateFieldPart Dash = new(DateFieldPartKind.Literal, Text: "-");
@@ -86,10 +91,10 @@ public sealed class HeaderFooterDateFormats : IHeaderFooterDateFormats
         new(HeaderFooterDateFormat.ShortDate, "shortDate", "d", true, [Day, Slash, NumericMonth, Slash, LongYear]),
         new(HeaderFooterDateFormat.LongDate, "longDate", "D", true,
             [new DateFieldPart(DateFieldPartKind.DayOfWeek, Long: true), Comma, Day, Space, LongMonth, Space, LongYear]),
-        new(HeaderFooterDateFormat.DayMonthYear, "dayMonthYear", "d MMMM yyyy", false, [Day, Space, LongMonth, Space, LongYear]),
+        new(HeaderFooterDateFormat.DayMonthYear, "dayMonthYear", "d MMMM yyyy", true, [Day, Space, LongMonth, Space, LongYear]),
         new(HeaderFooterDateFormat.MonthDayYear, "monthDayYear", "MMMM d, yyyy", false, [LongMonth, Space, Day, Comma, LongYear]),
         new(HeaderFooterDateFormat.DayShortMonthShortYear, "dayShortMonth", "d-MMM-yy", false, [Day, Dash, ShortMonth, Dash, ShortYear]),
-        new(HeaderFooterDateFormat.MonthShortYear, "monthYear", "MMMM yy", false, [LongMonth, Space, ShortYear]),
+        new(HeaderFooterDateFormat.MonthShortYear, "monthYear", "MMMM yy", true, [LongMonth, Space, ShortYear]),
         new(HeaderFooterDateFormat.ShortMonthShortYear, "shortMonthYear", "MMM-yy", false, [ShortMonth, Dash, ShortYear]),
         new(HeaderFooterDateFormat.DateAndTime, "dateTime", "d HH:mm", true,
             [Day, Slash, NumericMonth, Slash, LongYear, Space, Hours24, Colon, Minutes]),
@@ -114,6 +119,8 @@ public sealed class HeaderFooterDateFormats : IHeaderFooterDateFormats
             "d HH:mm" => moment.ToString("d", culture) + " " + moment.ToString("HH:mm", culture),
             "d HH:mm:ss" => moment.ToString("d", culture) + " " + moment.ToString("HH:mm:ss", culture),
             "h:mm tt" or "h:mm:ss tt" => moment.ToString(info.Pattern, TwelveHour(culture)),
+            "d MMMM yyyy" => dates.Render(moment, dates.DayMonthYear(culture), culture),
+            "MMMM yy" => dates.Render(moment, dates.MonthShortYear(culture), culture),
             _ => moment.ToString(info.Pattern, culture),
         };
     }

@@ -156,6 +156,8 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
 
     public ICellEditorFit EditorFit { get; set; } = new CellEditorFit();
 
+    public ICellEditorFacing EditorFacing { get; set; } = new CellEditorFacing();
+
     public Engine.Operations.IReferenceCycler References { get => _keys.References; set => _keys.References = value; }
 
     public Engine.Operations.IFormulaPointing Pointing { get; set; } = new Engine.Operations.FormulaPointing();
@@ -264,14 +266,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
 
     private bool PointByKey(KeyEventArgs e)
     {
-        var (rows, columns) = e.Key switch
-        {
-            Key.Left => (0, -1),
-            Key.Right => (0, 1),
-            Key.Up => (-1, 0),
-            Key.Down => (1, 0),
-            _ => (0, 0),
-        };
+        var (rows, columns) = _keys.ArrowStep(e.Key, _grid.Mirrored);
         if (rows == 0 && columns == 0) return false;
         if (!_enterMode || (e.KeyModifiers & ~KeyModifiers.Shift) != KeyModifiers.None) return false;
 
@@ -442,7 +437,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         _editedCell = cell;
         foreach (var part in new Control[] { CellEditor, AnnotatedRange })
         {
-            Canvas.SetLeft(part, cell.X);
+            Canvas.SetLeft(part, _grid.Mirrored ? cell.Right - (double.IsNaN(CellEditor.Width) ? cell.Width : CellEditor.Width) : cell.X);
             Canvas.SetTop(part, cell.Y);
         }
         var shown = _grid.ShowsCell(_editingAddress) || !IsEditing;
@@ -466,12 +461,16 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     private void FitEditor()
     {
         if (!IsEditing || _editingSheet < 0 || _editingSheet >= _workbook.Sheets.Count) return;
-        var keepsColumn = CellEditor.Text?.StartsWith('=') != true
-                          && _workbook.Styles.Get(_workbook.Sheets[_editingSheet].StyleIdAt(_editingAddress)).WrapText;
-        var box = EditorFit.Fit(CellEditor, _editedCell, _grid.Bounds.Size, keepsColumn);
+        var style = _workbook.Styles.Get(_workbook.Sheets[_editingSheet].StyleIdAt(_editingAddress));
+        var keepsColumn = CellEditor.Text?.StartsWith('=') != true && style.WrapText;
+        var mirrored = _workbook.Sheets[_editingSheet].RightToLeft;
+        var room = mirrored ? _editedCell.WithX(_grid.Bounds.Width - _editedCell.Right) : _editedCell;
+        var box = EditorFit.Fit(CellEditor, room, _grid.Bounds.Size, keepsColumn);
         CellEditor.TextWrapping = box.Wraps ? Avalonia.Media.TextWrapping.Wrap : Avalonia.Media.TextWrapping.NoWrap;
         (CellEditor.Width, CellEditor.Height) = (box.Size.Width, box.Size.Height);
         (AnnotatedRange.Width, AnnotatedRange.Height) = (box.Size.Width, box.Size.Height);
+        EditorFacing.Turn(CellEditor, style, mirrored);
+        if (mirrored) PlaceEditor(_editedCell);
     }
 
     public void FollowLanguage()
@@ -771,14 +770,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         if ((e.KeyModifiers & ~KeyModifiers.Shift) != KeyModifiers.None) return false;
         if (!_crossSheet && !(IsFormulaBarPointing
             && (_pointed is not null || Pointing.AcceptsReference(FormulaBox.Text ?? string.Empty, FormulaBox.CaretIndex)))) return false;
-        var (rows, columns) = e.Key switch
-        {
-            Key.Left => (0, -1),
-            Key.Right => (0, 1),
-            Key.Up => (-1, 0),
-            Key.Down => (1, 0),
-            _ => (0, 0),
-        };
+        var (rows, columns) = _keys.ArrowStep(e.Key, _grid.Mirrored);
         if (rows == 0 && columns == 0) return false;
         _selection.Move(rows, columns, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
         e.Handled = true;

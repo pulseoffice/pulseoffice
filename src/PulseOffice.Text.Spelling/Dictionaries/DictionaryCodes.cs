@@ -59,10 +59,5 @@ public sealed class DictionaryCodes : IDictionaryCodes
 
     public string FileStem(string code) => code.Replace('-', '_');
 
-    public LanguageTag Language(string code)
-    {
-        var segments = code.Split('-');
-        var region = segments.Skip(1).FirstOrDefault(segment => segment.Length != 4);
-        return LanguageTag.Parse(region is null ? segments[0] : $"{segments[0]}-{region}");
-    }
+    public LanguageTag Language(string code) => LanguageTag.Parse(code);
 }

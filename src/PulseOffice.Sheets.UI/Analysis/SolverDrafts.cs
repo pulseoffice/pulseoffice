@@ -37,13 +37,15 @@ public interface ISolverDrafts
 public sealed class SolverDrafts(
     ISheetReferenceReader reader, ISheetRangeReferences references, ISolverRequests requests, IFormulaLocalization formulas, ITextCatalog texts) : ISolverDrafts
 {
+    private readonly Engine.Parsing.SheetNameQuoting _quoting = new();
+
     public SolverDraft Of(Workbook workbook, int sheetIndex, SolverModel? model, string suggestedObjective)
     {
         ArgumentNullException.ThrowIfNull(workbook);
         if (model is null) return new SolverDraft(suggestedObjective, SolverGoal.Maximum, 0, string.Empty, [], SolverMethod.Nonlinear, SolverOptions.Default);
 
         string Shown(SolverArea area) => area.Sheet is { } name
-            ? workbook.FindSheet(name) is { } sheet ? references.Qualify(workbook, workbook.IndexOf(sheet), A1(area.Range), sheetIndex) : $"{name}.{A1(area.Range)}"
+            ? workbook.FindSheet(name) is { } sheet ? references.Qualify(workbook, workbook.IndexOf(sheet), A1(area.Range), sheetIndex) : _quoting.Displayed(name, A1(area.Range))
             : A1(area.Range);
 
         return new SolverDraft(

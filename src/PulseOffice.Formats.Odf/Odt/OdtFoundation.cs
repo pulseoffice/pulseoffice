@@ -97,20 +97,13 @@ internal sealed partial class OdtStyleNames
     private static partial Regex Escaped();
 }
 
-internal sealed class OdtLanguageTag
+internal sealed class OdtLanguageTag(TextCodecs.IOdfLanguageAttributes attributes)
 {
-    public IEnumerable<XAttribute> Attributes(string tag)
+    public OdtLanguageTag() : this(new TextCodecs.OdfLanguageAttributes())
     {
-        var parts = tag.Split('-', 2);
-        yield return new XAttribute(OdfPackage.Namespaces.Fo + "language", parts[0]);
-        yield return new XAttribute(OdfPackage.Namespaces.Fo + "country", parts.Length > 1 ? parts[1] : "none");
     }
 
-    public string? Read(XElement properties)
-    {
-        var language = (string?)properties.Attribute(OdfPackage.Namespaces.Fo + "language");
-        if (string.IsNullOrEmpty(language) || language == "none") return null;
-        var country = (string?)properties.Attribute(OdfPackage.Namespaces.Fo + "country");
-        return string.IsNullOrEmpty(country) || country == "none" ? language : language + "-" + country;
-    }
+    public IEnumerable<XAttribute> Attributes(string tag) => attributes.Write(tag, TextCodecs.OdfLanguageNames.Western);
+
+    public string? Read(XElement properties) => attributes.Read(properties, TextCodecs.OdfLanguageNames.Western);
 }

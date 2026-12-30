@@ -1,0 +1,538 @@
+ABS|Daskor a ra talvoud absolut un niver.
+ACCRINT|Daskor a ra kampi dastumet un dalvoudenn a bae kampi bep prantad.
+ACCRINTM|Daskor a ra kampi dastumet un dalvoudenn a bae he c'hampi d'an termen.
+ACOS|Daskor a ra ark kosinus un niver, e radianoù.
+ACOSH|Daskor a ra kosinus hiperbolek gin un niver.
+ACOT|Daskor a ra ark kotangent un niver, e radianoù.
+ACOTH|Daskor a ra kotangent hiperbolek gin un niver.
+ADDRESS|Daskor a ra dave ur gellig evel testenn diwar niverennoù ar renk hag ar bann.
+AGGREGATE|Arloañ a ra un arc'hwel bodañ ouzh ul lijorenn, en ur lezel a-gostez ar renkoù kuzhet hag ar fazioù mar karer.
+AMORDEGRC|Daskor a ra digresk talvoud un aktiv evit pep prantad, gant ur c'henefeder digreskiñ.
+AMORLINC|Daskor a ra digresk talvoud linennek un aktiv evit pep prantad.
+AND|Daskor a ra TRUE mard eo gwir an holl arguzennoù.
+ARABIC|Amdreiñ a ra un niver roman en un niver.
+AREAS|Daskor a ra an niver a vaezioù en un dave.
+ARRAYTOTEXT|Daskor a ra talvoudoù un oged evel testenn.
+ASC|Amdreiñ a ra arouezennoù led klok en arouezennoù hanterled.
+ASIN|Daskor a ra ark sinus un niver, e radianoù.
+ASINH|Daskor a ra sinus hiperbolek gin un niver.
+ATAN|Daskor a ra ark tangent un niver, e radianoù.
+ATAN2|Daskor a ra ark tangent an daveennoù x ha y, e radianoù.
+ATANH|Daskor a ra tangent hiperbolek gin un niver.
+AVEDEV|Daskor a ra keitad ar forc'hadoù absolut diouzh ar c'heitad.
+AVERAGE|Daskor a ra keitad aritmetikel an arguzennoù.
+AVERAGEA|Daskor a ra keitad an talvoudoù, gant an testennoù kontet evel 0 ha TRUE evel 1.
+AVERAGEIF|Daskor a ra keitad ar c'helligoù a zoujont d'un amplegad.
+AVERAGEIFS|Daskor a ra keitad ar c'helligoù a zoujont da veur a zezverk.
+B|Daskor a ra tebegezh un arnod binomel.
+BAHTTEXT|Amdreiñ a ra un niver en un destenn thaiek gant ar moneiz baht.
+BASE|Amdreiñ a ra un niver en un destenn en ur bon all.
+BESSELI|Daskor a ra an arc'hwel Bessel kemmet In(x).
+BESSELJ|Daskor a ra an arc'hwel Bessel Jn(x).
+BESSELK|Daskor a ra an arc'hwel Bessel kemmet Kn(x).
+BESSELY|Daskor a ra an arc'hwel Bessel Yn(x).
+BETA.DIST|Daskor a ra an dasparzhadur beta.
+BETA.INV|Daskor a ra gin an dasparzhadur beta berniet.
+BETADIST|Daskor a ra an dasparzhadur beta berniet.
+BETAINV|Daskor a ra gin an dasparzhadur beta berniet.
+BIN2DEC|Amdreiñ a ra un niver binarel en un niver dekvedennel.
+BIN2HEX|Amdreiñ a ra un niver binarel en un niver c'hwezekvedennel.
+BIN2OCT|Amdreiñ a ra un niver binarel en un niver eizhvedennel.
+BINOM.DIST|Daskor a ra tebegezh an dasparzhadur binomel.
+BINOM.INV|Daskor a ra an talvoud bihanañ a dizh un dezverk gant he dasparzhadur binomel berniet.
+BINOMDIST|Daskor a ra tebegezh an dasparzhadur binomel.
+BITAND|Daskor a ra an AND bit ha bit daou niver.
+BITLSHIFT|Dilec'hiañ a ra un niver war-gleiz eus un niver a vitoù.
+BITOR|Daskor a ra an OR bit ha bit daou niver.
+BITRSHIFT|Dilec'hiañ a ra un niver war-zehou eus un niver a vitoù.
+BITXOR|Daskor a ra an OR forc'hus bit ha bit daou niver.
+BYCOL|Arloañ a ra ul LAMBDA ouzh pep bann ha daskor a ra un oged gant an disoc'hoù.
+BYROW|Arloañ a ra ul LAMBDA ouzh pep renk ha daskor a ra un oged gant an disoc'hoù.
+CEILING|Rontaat a ra un niver war-laez d'al lieskementad tostañ eus ar c'hementad roet.
+CEILING.MATH|Rontaat a ra un niver war-laez d'an niver anterin pe d'al lieskementad tostañ.
+CEILING.PRECISE|Rontaat a ra un niver war-laez d'al lieskementad tostañ, ne vern an arouez.
+CEILING.XCL|Rontaat a ra un niver en tu enep da vann d'al lieskementad tostañ, evel en Excel.
+CELL|Daskor a ra titouroù diwar-benn mentrezh, lec'hiadur pe endalc'had ur gellig.
+CHAR|Daskor a ra arouezenn a glot gant un niver kod.
+CHIDIST|Daskor a ra an debegezh c'hi-karrez al lost dehou.
+CHIINV|Daskor a ra gin an debegezh c'hi-karrez al lost dehou.
+CHISQ.DIST|Daskor a ra an dasparzhadur c'hi-karrez.
+CHISQ.DIST.RT|Daskor a ra an debegezh c'hi-karrez al lost dehou.
+CHISQ.INV|Daskor a ra gin an debegezh c'hi-karrez al lost kleiz.
+CHISQ.INV.RT|Daskor a ra gin an debegezh c'hi-karrez al lost dehou.
+CHISQ.TEST|Daskor a ra disoc'h an amprouenn c'hi-karrez evit an dizalc'hted.
+CHISQDIST|Daskor a ra an dasparzhadur c'hi-karrez.
+CHISQINV|Daskor a ra gin an dasparzhadur c'hi-karrez.
+CHITEST|Daskor a ra disoc'h an amprouenn c'hi-karrez evit an dizalc'hted.
+CHOOSE|Daskor a ra un talvoud eus ur roll dre e ibil.
+CHOOSECOLS|Daskor a ra bannoù dibabet un oged.
+CHOOSEROWS|Daskor a ra renkoù dibabet un oged.
+CLEAN|Dilemel a ra an arouezennoù na c'haller ket moullañ eus un destenn.
+CODE|Daskor a ra niver kod arouezenn gentañ un destenn.
+COLOR|Daskor a ra talvoud niverel ul liv diwar ar ruz, ar gwer, ar glas hag an alfa.
+COLUMN|Daskor a ra niverenn bann un dave.
+COLUMNS|Daskor a ra an niver a vannoù en un dave pe un oged.
+COMBIN|Daskor a ra an niver a gombinadurioù hep adlavar.
+COMBINA|Daskor a ra an niver a gombinadurioù gant adlavar.
+COMPLEX|Sevel a ra un niver kemplezh diwar e rannoù gwirion ha faltaziek.
+CONCAT|Stagañ a ra meur a destenn en unan.
+CONCATENATE|Stagañ a ra meur a destenn en unan.
+CONFIDENCE|Daskor a ra etremez fiziañs keitad ur boblañs (dasparzhadur normal).
+CONFIDENCE.NORM|Daskor a ra etremez fiziañs keitad ur boblañs (dasparzhadur normal).
+CONFIDENCE.T|Daskor a ra etremez fiziañs keitad ur boblañs (t Student).
+CONVERT|Amdreiñ a ra un talvoud eus un unanenn vuzuliañ d'un all.
+CONVERT_OOO|Amdreiñ a ra un talvoud etre moneizoù Europa gant un daolenn.
+CORREL|Daskor a ra kenefeder kengerzhout daou strollad roadennoù.
+COS|Daskor a ra kosinus ur c'horn e radianoù.
+COSH|Daskor a ra kosinus hiperbolek un niver.
+COT|Daskor a ra kotangent ur c'horn e radianoù.
+COTH|Daskor a ra kotangent hiperbolek un niver.
+COUNT|Kontañ a ra ar c'helligoù gant niveroù enno.
+COUNTA|Kontañ a ra ar c'helligoù n'int ket goullo.
+COUNTBLANK|Kontañ a ra ar c'helligoù goullo en ul lijorenn.
+COUNTIF|Kontañ a ra ar c'helligoù a zoujont d'un amplegad.
+COUNTIFS|Kontañ a ra ar c'helligoù a zoujont da veur a amplegad.
+COUPDAYBS|Daskor a ra an deizioù etre derou prantad ar c'houpon hag ar reoliañ.
+COUPDAYS|Daskor a ra an deizioù e prantad ar c'houpon m'emañ ar reoliañ ennañ.
+COUPDAYSNC|Daskor a ra an deizioù etre ar reoliañ ha deiziad ar c'houpon da heul.
+COUPNCD|Daskor a ra deiziad ar c'houpon da heul goude ar reoliañ.
+COUPNUM|Daskor a ra an niver a gouponoù etre ar reoliañ hag an termen.
+COUPPCD|Daskor a ra deiziad ar c'houpon kent a-raok ar reoliañ.
+COVAR|Daskor a ra kenvariañs ar boblañs.
+COVARIANCE.P|Daskor a ra kenvariañs ar boblañs.
+COVARIANCE.S|Daskor a ra kenvariañs ar skouer.
+CRITBINOM|Daskor a ra an talvoud bihanañ a dizh un dezverk gant he dasparzhadur binomel berniet.
+CSC|Daskor a ra kosekant ur c'horn e radianoù.
+CSCH|Daskor a ra kosekant hiperbolek un niver.
+CUMIPMT|Daskor a ra ar c'hampi berniet paeet etre daou brantad.
+CUMPRINC|Daskor a ra ar c'hapital berniet paeet etre daou brantad.
+CURRENT|Daskor a ra talvoud bremañ ar formulenn o vezañ jedet.
+DATE|Daskor a ra deiziad ur bloavezh, ur miz hag un deiz.
+DATEDIF|Daskor a ra diforc'h etre daou zeiziad e deizioù, mizioù pe bloavezhioù.
+DATEVALUE|Amdreiñ a ra un deiziad skrivet evel testenn en un niverenn steud.
+DAVERAGE|Daskor a ra keitad an enankadoù stlennvon a zoujont d'an dezverkoù.
+DAY|Daskor a ra deiz ar miz un deiziad.
+DAYS|Daskor a ra an niver a zeizioù etre daou zeiziad.
+DAYS360|Daskor a ra an deizioù etre daou zeiziad war ur bloavezh a 360 deiz.
+DAYSINMONTH|Daskor a ra an niver a zeizioù e miz un deiziad.
+DAYSINYEAR|Daskor a ra an niver a zeizioù e bloavezh un deiziad.
+DB|Daskor a ra digresk talvoud gant an hentenn digresk war feur difiñv.
+DCOUNT|Kontañ a ra kelligoù ar stlennvon gant niveroù a zoujont d'an dezverkoù.
+DCOUNTA|Kontañ a ra kelligoù ar stlennvon n'int ket goullo hag a zoujont d'an dezverkoù.
+DDB|Daskor a ra digresk talvoud gant an hentenn digresk doubl.
+DDE|Daskor a ra disoc'h un ere eskemm roadennoù dinamek.
+DEC2BIN|Amdreiñ a ra un niver dekvedennel en un niver binarel.
+DEC2HEX|Amdreiñ a ra un niver dekvedennel en un niver c'hwezekvedennel.
+DEC2OCT|Amdreiñ a ra un niver dekvedennel en un niver eizhvedennel.
+DECIMAL|Amdreiñ a ra un destenn en ur bon roet en un niver dekvedennel.
+DEGREES|Amdreiñ a ra radianoù e derezioù.
+DELTA|Amprouiñ a ra hag-eñ eo par daou niver.
+DEVSQ|Daskor a ra sammad karrezioù ar forc'hadoù diouzh ar c'heitad.
+DGET|Daskor a ra enankad nemetañ ar stlennvon a zouj d'an dezverkoù.
+DISC|Daskor a ra feur distaol un dalvoudenn.
+DMAX|Daskor a ra enankad brasañ ar stlennvon a zouj d'an dezverkoù.
+DMIN|Daskor a ra enankad bihanañ ar stlennvon a zouj d'an dezverkoù.
+DOLLAR|Amdreiñ a ra un niver en un destenn er mentrezh moneiz.
+DOLLARDE|Amdreiñ a ra ur priz e rannoù en ur priz dekvedennel.
+DOLLARFR|Amdreiñ a ra ur priz dekvedennel en ur priz e rannoù.
+DPRODUCT|Lieskementiñ a ra enankadoù ar stlennvon a zoujont d'an dezverkoù.
+DROP|Dilemel a ra renkoù pe vannoù eus derou pe dibenn un oged.
+DSTDEV|Istimañ a ra forc'had standard an enankadoù stlennvon a zoujont d'an dezverkoù.
+DSTDEVP|Daskor a ra forc'had standard poblañs an enankadoù stlennvon a zoujont d'an dezverkoù.
+DSUM|Sammañ a ra enankadoù ar stlennvon a zoujont d'an dezverkoù.
+DURATION|Daskor a ra padelezh Macaulay un dalvoudenn.
+DVAR|Istimañ a ra variañs an enankadoù stlennvon a zoujont d'an dezverkoù.
+DVARP|Daskor a ra variañs poblañs an enankadoù stlennvon a zoujont d'an dezverkoù.
+EASTERSUNDAY|Daskor a ra deiziad Sul Fask ur bloavezh.
+EDATE|Daskor a ra an deiziad un niver a vizioù a-raok pe goude un deiziad.
+EFFECT|Daskor a ra ar feur kampi bloaziek gwirion.
+ENCODEURL|Enkodañ a ra un destenn evit he implijout en un URL.
+EOMONTH|Daskor a ra deiz diwezhañ ar miz un niver a vizioù pelloc'h.
+ERF|Daskor a ra an arc'hwel fazi.
+ERF.PRECISE|Daskor a ra an arc'hwel fazi.
+ERFC|Daskor a ra an arc'hwel fazi klokaus.
+ERFC.PRECISE|Daskor a ra an arc'hwel fazi klokaus.
+ERROR.TYPE|Daskor a ra un niver evit rizh un talvoud fazi.
+ERRORTYPE|Daskor a ra un niver evit rizh un talvoud fazi.
+EUROCONVERT|Amdreiñ a ra etre moneizoù izili an euro.
+EVEN|Rontaat a ra un niver war-laez d'an niver anterin par tostañ.
+EXACT|Gwiriañ a ra hag-eñ eo heñvel-mik div destenn.
+EXP|Daskor a ra e savet d'ur galloud.
+EXPAND|Astenn a ra un oged d'ar renkoù ha d'ar bannoù roet.
+EXPON.DIST|Daskor a ra an dasparzhadur mac'hektek.
+EXPONDIST|Daskor a ra an dasparzhadur mac'hektek.
+F.DIST|Daskor a ra an dasparzhadur tebegezh F.
+F.DIST.RT|Daskor a ra an dasparzhadur tebegezh F al lost dehou.
+F.INV|Daskor a ra gin an dasparzhadur tebegezh F.
+F.INV.RT|Daskor a ra gin an dasparzhadur F al lost dehou.
+F.TEST|Daskor a ra disoc'h un amprouenn F.
+FACT|Daskor a ra faktoriel un niver.
+FACTDOUBLE|Daskor a ra faktoriel doubl un niver.
+FALSE|Daskor a ra an talvoud poellek FALSE.
+FDIST|Daskor a ra an dasparzhadur tebegezh F al lost dehou.
+FILTER|Daskor a ra renkoù un oged a zoujont d'un amplegad.
+FILTERXML|Daskor a ra talvoudoù un destenn XML diuzet gant ur bomm XPath.
+FIND|Daskor a ra lec'hiadur un destenn en un destenn all, en ur zerc'hel kont eus an direnneg.
+FINDB|Daskor a ra lec'hiadur un destenn en un destenn all, kontet en oktedoù.
+FINV|Daskor a ra gin an dasparzhadur F al lost dehou.
+FISHER|Daskor a ra an treuzfurmadur Fisher.
+FISHERINV|Daskor a ra gin an treuzfurmadur Fisher.
+FIXED|Mentrezhañ a ra un niver evel testenn gant un niver difiñv a zekvedennoù.
+FLOOR|Rontaat a ra un niver war-draoñ d'al lieskementad tostañ eus ar c'hementad roet.
+FLOOR.MATH|Rontaat a ra un niver war-draoñ d'an niver anterin pe d'al lieskementad tostañ.
+FLOOR.PRECISE|Rontaat a ra un niver war-draoñ d'al lieskementad tostañ, ne vern an arouez.
+FLOOR.XCL|Rontaat a ra un niver war-zu mann d'al lieskementad tostañ, evel en Excel.
+FORECAST|Diawelout a ra un talvoud dre argizañ linennek.
+FORECAST.ETS.ADD|Diawelout a ra un talvoud dre levnadur mac'hektek sammus.
+FORECAST.ETS.MULT|Diawelout a ra un talvoud dre levnadur mac'hektek lieskementus.
+FORECAST.ETS.PI.ADD|Daskor a ra etremez diawelout un diawel dre levnadur mac'hektek sammus.
+FORECAST.ETS.PI.MULT|Daskor a ra etremez diawelout un diawel dre levnadur mac'hektek lieskementus.
+FORECAST.ETS.SEASONALITY|Daskor a ra hirder ar patrom koulzadel kavet en ur steudad amzer.
+FORECAST.ETS.STAT.ADD|Daskor a ra ur stadegenn eus un diawel dre levnadur mac'hektek sammus.
+FORECAST.ETS.STAT.MULT|Daskor a ra ur stadegenn eus un diawel dre levnadur mac'hektek lieskementus.
+FORECAST.LINEAR|Diawelout a ra un talvoud dre argizañ linennek.
+FORMULA|Daskor a ra formulenn ur gellig evel testenn.
+FOURIER|Daskor a ra treuzfurmadur Fourier diskred un oged.
+FREQUENCY|Daskor a ra pet talvoud a zo e pep etremez.
+FTEST|Daskor a ra disoc'h un amprouenn F.
+FV|Daskor a ra talvoud da zont ur postadur.
+FVSCHEDULE|Daskor a ra talvoud da zont ur c'hapital goude ur steudad feurioù.
+GAMMA|Daskor a ra talvoud an arc'hwel gamma.
+GAMMA.DIST|Daskor a ra an dasparzhadur gamma.
+GAMMA.INV|Daskor a ra gin an dasparzhadur gamma berniet.
+GAMMADIST|Daskor a ra an dasparzhadur gamma.
+GAMMAINV|Daskor a ra gin an dasparzhadur gamma berniet.
+GAMMALN|Daskor a ra logaritm naturel an arc'hwel gamma.
+GAMMALN.PRECISE|Daskor a ra logaritm naturel an arc'hwel gamma.
+GAUSS|Daskor a ra 0,5 nebeutoc'h eget an dasparzhadur normal standard berniet.
+GCD|Daskor a ra ar rannus boutin brasañ.
+GEOMEAN|Daskor a ra ar c'heitad geometrek.
+GESTEP|Amprouiñ a ra hag-eñ eo un niver brasoc'h pe bar d'un treuzoù.
+GETPIVOTDATA|Daskor a ra roadennoù stoket en un daolenn groaz.
+GOALSEEK|Daskor a ra an talvoud enmont a ra d'ur formulenn tizhout ur pal.
+GROWTH|Daskor a ra talvoudoù a-hed un duadur mac'hektek.
+HARMEAN|Daskor a ra ar c'heitad harmonek.
+HEX2BIN|Amdreiñ a ra un niver c'hwezekvedennel en un niver binarel.
+HEX2DEC|Amdreiñ a ra un niver c'hwezekvedennel en un niver dekvedennel.
+HEX2OCT|Amdreiñ a ra un niver c'hwezekvedennel en un niver eizhvedennel.
+HLOOKUP|Klask a ra un talvoud er renk kentañ ha daskor a ra un talvoud eus ur renk all.
+HOUR|Daskor a ra eur un talvoud amzer.
+HSTACK|Lakaat a ra ogedoù kichen-ha-kichen.
+HYPERLINK|Krouiñ a ra un ere a zigor un teul pe ur chomlec'h.
+HYPGEOM.DIST|Daskor a ra an dasparzhadur hipergeometrek.
+HYPGEOMDIST|Daskor a ra an dasparzhadur hipergeometrek.
+IF|Daskor a ra un talvoud mard eo gwir un amplegad hag un all mard eo gaou.
+IFERROR|Daskor a ra an talvoud, pe unan all mard eo ur fazi an talvoud.
+IFNA|Daskor a ra un talvoud dibabet mard eo #N/A ar bomm-jediñ.
+IFS|Daskor a ra talvoud an amplegad gwir kentañ.
+IMABS|Daskor a ra talvoud absolut un niver kemplezh.
+IMAGINARY|Daskor a ra rann faltaziek un niver kemplezh.
+IMARGUMENT|Daskor a ra arguzenn un niver kemplezh, e radianoù.
+IMCONJUGATE|Daskor a ra niver kemplezh kenyevet.
+IMCOS|Daskor a ra kosinus un niver kemplezh.
+IMCOSH|Daskor a ra kosinus hiperbolek un niver kemplezh.
+IMCOT|Daskor a ra kotangent un niver kemplezh.
+IMCSC|Daskor a ra kosekant un niver kemplezh.
+IMCSCH|Daskor a ra kosekant hiperbolek un niver kemplezh.
+IMDIV|Daskor a ra rannad daou niver kemplezh.
+IMEXP|Daskor a ra mac'hek un niver kemplezh.
+IMLN|Daskor a ra logaritm naturel un niver kemplezh.
+IMLOG10|Daskor a ra logaritm bon 10 un niver kemplezh.
+IMLOG2|Daskor a ra logaritm bon 2 un niver kemplezh.
+IMPOWER|Sevel a ra un niver kemplezh d'ur galloud.
+IMPRODUCT|Daskor a ra liesad niveroù kemplezh.
+IMREAL|Daskor a ra rann wirion un niver kemplezh.
+IMSEC|Daskor a ra sekant un niver kemplezh.
+IMSECH|Daskor a ra sekant hiperbolek un niver kemplezh.
+IMSIN|Daskor a ra sinus un niver kemplezh.
+IMSINH|Daskor a ra sinus hiperbolek un niver kemplezh.
+IMSQRT|Daskor a ra gwrizienn garrez un niver kemplezh.
+IMSUB|Daskor a ra diforc'h daou niver kemplezh.
+IMSUM|Daskor a ra sammad niveroù kemplezh.
+IMTAN|Daskor a ra tangent un niver kemplezh.
+INDEX|Daskor a ra an talvoud en ur renk hag ur bann eus ul lijorenn.
+INDIRECT|Daskor a ra an dave roet gant un destenn.
+INFO|Daskor a ra titouroù diwar-benn an endro labour.
+INT|Rontaat a ra un niver war-draoñ d'an niver anterin tostañ.
+INTERCEPT|Daskor a ra troc'hadenn al linenn argizañ linennek.
+INTRATE|Daskor a ra feur kampi un dalvoudenn bostet penn-da-benn.
+IPMT|Daskor a ra paeamant ar c'hampi evit ur prantad.
+IRR|Daskor a ra feur gounid diabarzh froudoù arc'hant.
+ISBLANK|Gwiriañ a ra hag-eñ eo goullo ur gellig.
+ISERR|Gwiriañ a ra hag-eñ eo un talvoud ur fazi all eget #N/A.
+ISERROR|Gwiriañ a ra hag-eñ eo un talvoud ur fazi bennak.
+ISEVEN|Gwiriañ a ra hag-eñ eo par un niver.
+ISFORMULA|Gwiriañ a ra hag-eñ ez eus ur formulenn en ur gellig.
+ISLEAPYEAR|Gwiriañ a ra hag-eñ eo bizeost bloavezh un deiziad.
+ISLOGICAL|Gwiriañ a ra hag-eñ eo un talvoud un talvoud poellek.
+ISNA|Gwiriañ a ra hag-eñ eo un talvoud #N/A.
+ISNONTEXT|Gwiriañ a ra hag-eñ n'eo ket un destenn un talvoud.
+ISNUMBER|Gwiriañ a ra hag-eñ eo un niver un talvoud.
+ISO.CEILING|Rontaat a ra un niver war-laez d'al lieskementad tostañ, ne vern an arouez.
+ISODD|Gwiriañ a ra hag-eñ eo ampar un niver.
+ISOMITTED|Gwiriañ a ra hag-eñ eo bet lezet a-gostez un arguzenn LAMBDA.
+ISOWEEKNUM|Daskor a ra niverenn sizhun ISO un deiziad.
+ISPMT|Daskor a ra ar c'hampi paeet en ur prantad gant ur c'hapital linennek.
+ISREF|Gwiriañ a ra hag-eñ eo un dave un talvoud.
+ISTEXT|Gwiriañ a ra hag-eñ eo un destenn un talvoud.
+JIS|Amdreiñ a ra arouezennoù hanterled en arouezennoù led klok.
+KURT|Daskor a ra kurtoz ur strollad roadennoù.
+LAMBDA|Krouiñ a ra un arc'hwel adimplijadus gant arventennoù hag ur formulenn.
+LARGE|Daskor a ra an talvoud brasañ e renk k.
+LCM|Daskor a ra al lieskementad boutin bihanañ.
+LEFT|Daskor a ra arouezennoù kentañ un destenn.
+LEFTB|Daskor a ra arouezennoù kentañ un destenn, kontet en oktedoù.
+LEN|Daskor a ra an niver a arouezennoù en un destenn.
+LENB|Daskor a ra hirder un destenn en oktedoù.
+LET|Reiñ a ra anvioù da zisoc'hoù etre evit o implijout en ur formulenn.
+LINEST|Daskor a ra stadegoù un duadur linennek.
+LN|Daskor a ra logaritm naturel un niver.
+LOG|Daskor a ra logaritm un niver en ur bon.
+LOG10|Daskor a ra logaritm bon 10 un niver.
+LOGEST|Daskor a ra stadegoù un duadur mac'hektek.
+LOGINV|Daskor a ra gin an dasparzhadur lognormal.
+LOGNORM.DIST|Daskor a ra an dasparzhadur lognormal.
+LOGNORM.INV|Daskor a ra gin an dasparzhadur lognormal.
+LOGNORMDIST|Daskor a ra an dasparzhadur lognormal berniet.
+LOOKUP|Klask a ra un talvoud en ur sturiadell pe un oged.
+LOWER|Amdreiñ a ra un destenn e lizherennoù bihan.
+MAKEARRAY|Sevel a ra un oged en ur arloañ ul LAMBDA ouzh pep renk ha pep bann.
+MAP|Arloañ a ra ul LAMBDA ouzh pep talvoud ogedoù.
+MATCH|Daskor a ra lec'hiadur un talvoud en ul lijorenn.
+MAX|Daskor a ra an talvoud brasañ e-touez an arguzennoù.
+MAXA|Daskor a ra an talvoud brasañ, gant an testennoù kontet evel 0 ha TRUE evel 1.
+MAXIFS|Daskor a ra an talvoud brasañ e-touez ar c'helligoù a zoujont d'an dezverkoù.
+MDETERM|Daskor a ra determinant ur matriks.
+MDURATION|Daskor a ra padelezh kemmet un dalvoudenn.
+MEDIAN|Daskor a ra kreizad an arguzennoù.
+MID|Daskor a ra arouezennoù eus kreiz un destenn.
+MIDB|Daskor a ra arouezennoù eus kreiz un destenn, kontet en oktedoù.
+MIN|Daskor a ra an talvoud bihanañ e-touez an arguzennoù.
+MINA|Daskor a ra an talvoud bihanañ, gant an testennoù kontet evel 0 ha TRUE evel 1.
+MINIFS|Daskor a ra an talvoud bihanañ e-touez ar c'helligoù a zoujont d'an dezverkoù.
+MINUTE|Daskor a ra munutenn un talvoud amzer.
+MINVERSE|Daskor a ra gin ur matriks.
+MIRR|Daskor a ra ar feur gounid diabarzh kemmet.
+MMULT|Daskor a ra liesad daou vatriks.
+MOD|Daskor a ra rest ur rannadenn.
+MODE|Daskor a ra an talvoud stankañ.
+MODE.MULT|Daskor a ra an holl dalvoudoù stankañ evel un oged a-serzh.
+MODE.SNGL|Daskor a ra an talvoud stankañ.
+MONTH|Daskor a ra miz un deiziad.
+MONTHS|Daskor a ra an niver a vizioù etre daou zeiziad.
+MROUND|Rontaat a ra un niver d'al lieskementad tostañ.
+MULTINOMIAL|Daskor a ra kenefeder liestermenel ur strollad niveroù.
+MULTIPLE.OPERATIONS|Adjediñ a ra ur formulenn gant talvoudoù all en he c'helligoù enmont.
+MULTIRANGE|Daskor a ra un dave graet gant meur a lijorenn.
+MUNIT|Daskor a ra ar matriks identelezh gant ur vent roet.
+MVALUE|Daskor a ra matriks un argizañ linennek.
+N|Amdreiñ a ra un talvoud en un niver.
+NA|Daskor a ra an talvoud fazi #N/A.
+NEG|Daskor a ra talvoud enebet un niver.
+NEGBINOM.DIST|Daskor a ra an dasparzhadur binomel negativel.
+NEGBINOMDIST|Daskor a ra an dasparzhadur binomel negativel.
+NETWORKDAYS|Daskor a ra an devezhioù labour etre daou zeiziad.
+NETWORKDAYS.INTL|Daskor a ra an devezhioù labour etre daou zeiziad gant dibennoù sizhun personelaet.
+NOMINAL|Daskor a ra ar feur kampi bloaziek anvel.
+NORM.DIST|Daskor a ra an dasparzhadur normal.
+NORM.INV|Daskor a ra gin an dasparzhadur normal.
+NORM.S.DIST|Daskor a ra an dasparzhadur normal standard.
+NORM.S.INV|Daskor a ra gin an dasparzhadur normal standard.
+NORMDIST|Daskor a ra an dasparzhadur normal.
+NORMINV|Daskor a ra gin an dasparzhadur normal.
+NORMSDIST|Daskor a ra an dasparzhadur normal standard berniet.
+NORMSINV|Daskor a ra gin an dasparzhadur normal standard.
+NOT|Eilpennañ a ra un talvoud poellek.
+NOW|Daskor a ra an deiziad hag an eur bremañ.
+NPER|Daskor a ra an niver a brantadoù ur postadur.
+NPV|Daskor a ra talvoud bremañ rik froudoù arc'hant gant ur feur.
+NUMBERVALUE|Amdreiñ a ra un destenn en un niver gant dispartierien dibabet.
+OCT2BIN|Amdreiñ a ra un niver eizhvedennel en un niver binarel.
+OCT2DEC|Amdreiñ a ra un niver eizhvedennel en un niver dekvedennel.
+OCT2HEX|Amdreiñ a ra un niver eizhvedennel en un niver c'hwezekvedennel.
+ODD|Rontaat a ra un niver war-laez d'an niver anterin ampar tostañ.
+ODDFPRICE|Daskor a ra priz un dalvoudenn gant ur prantad kentañ direizh.
+ODDFYIELD|Daskor a ra gounid un dalvoudenn gant ur prantad kentañ direizh.
+ODDLPRICE|Daskor a ra priz un dalvoudenn gant ur prantad diwezhañ direizh.
+ODDLYIELD|Daskor a ra gounid un dalvoudenn gant ur prantad diwezhañ direizh.
+OFFSET|Daskor a ra un dave linket diouzh un dave loc'hañ.
+OPT_BARRIER|Daskor a ra priz un dibarzh gant harz.
+OPT_PROB_HIT|Daskor a ra an debegezh ma tizho un aktiv un harz.
+OPT_PROB_INMONEY|Daskor a ra an debegezh ma echuo un aktiv etre daou harz.
+OPT_TOUCH|Daskor a ra priz un dibarzh gant pe hep stokañ.
+OR|Daskor a ra TRUE mard eo gwir unan eus an arguzennoù.
+PDURATION|Daskor a ra ar prantadoù a zo ezhomm evit ma tizho ur postadur un talvoud.
+PEARSON|Daskor a ra ar c'henefeder kengerzhout Pearson.
+PERCENTILE|Daskor a ra ar gantvedenn k an talvoudoù.
+PERCENTILE.EXC|Daskor a ra ar gantvedenn k, gant k etre 0 hag 1 er-maez.
+PERCENTILE.INC|Daskor a ra ar gantvedenn k, gant k etre 0 hag 1 enno.
+PERCENTRANK|Daskor a ra renk un talvoud e dregantad en ur strollad roadennoù.
+PERCENTRANK.EXC|Daskor a ra renk un talvoud e dregantad, 0 hag 1 er-maez.
+PERCENTRANK.INC|Daskor a ra renk un talvoud e dregantad, 0 hag 1 enno.
+PERMUT|Daskor a ra an niver a drevoudadurioù hep adlavar.
+PERMUTATIONA|Daskor a ra an niver a drevoudadurioù gant adlavar.
+PHI|Daskor a ra stankter an dasparzhadur normal standard.
+PI|Daskor a ra talvoud pi.
+PMT|Daskor a ra paeamant ur prest evit pep prantad.
+POISSON|Daskor a ra an dasparzhadur Poisson.
+POISSON.DIST|Daskor a ra an dasparzhadur Poisson.
+POWER|Sevel a ra un niver d'ur galloud.
+PPMT|Daskor a ra paeamant ar c'hapital evit ur prantad.
+PRICE|Daskor a ra priz evit 100 a dalvoud anvel un dalvoudenn a bae kampi bep prantad.
+PRICEDISC|Daskor a ra priz evit 100 a dalvoud anvel un dalvoudenn gant distaol.
+PRICEMAT|Daskor a ra priz evit 100 a dalvoud anvel un dalvoudenn a bae he c'hampi d'an termen.
+PROB|Daskor a ra an debegezh m'emañ an talvoudoù etre div vevenn.
+PRODUCT|Lieskementiñ a ra an arguzennoù.
+PROPER|Lakaat a ra lizherenn gentañ pep ger e pennlizherenn.
+PV|Daskor a ra talvoud bremañ ur postadur.
+QUARTILE|Daskor a ra kard ur strollad roadennoù.
+QUARTILE.EXC|Daskor a ra kard ur strollad roadennoù, kantvedennoù 0 hag 1 er-maez.
+QUARTILE.INC|Daskor a ra kard ur strollad roadennoù, kantvedennoù 0 hag 1 enno.
+QUOTIENT|Daskor a ra rann anterin ur rannadenn.
+RADIANS|Amdreiñ a ra derezioù e radianoù.
+RAND|Daskor a ra un niver dre zegouezh etre 0 hag 1.
+RAND.NV|Daskor a ra un niver dre zegouezh na gemm ket pa adjeder.
+RANDARRAY|Daskor a ra un oged niveroù dre zegouezh.
+RANDBETWEEN|Daskor a ra un niver anterin dre zegouezh etre daou niver.
+RANDBETWEEN.NV|Daskor a ra un niver anterin dre zegouezh etre daou niver na gemm ket pa adjeder.
+RANK|Daskor a ra renk un niver en ur roll.
+RANK.AVG|Daskor a ra renk un niver, gant ar c'heitad evit ar re par.
+RANK.EQ|Daskor a ra renk un niver en ur roll.
+RATE|Daskor a ra ar feur kampi dre brantad ur steudad paeamantoù.
+RAWSUBTRACT|Lemel a ra niveroù hep rontaat an disoc'h.
+RECEIVED|Daskor a ra ar sammad resevet d'an termen evit un dalvoudenn bostet penn-da-benn.
+REDUCE|Digreskiñ a ra un oged d'un talvoud en ur arloañ ul LAMBDA.
+REGEX|Kavout, eztennañ pe erlec'hiañ a ra testenn gant ur bomm reoliek.
+REGEXEXTRACT|Eztennañ a ra an destenn a glot gant ur bomm reoliek.
+REGEXREPLACE|Erlec'hiañ a ra an destenn a glot gant ur bomm reoliek.
+REGEXTEST|Gwiriañ a ra hag-eñ e klot un destenn gant ur bomm reoliek.
+REPLACE|Erlec'hiañ a ra ur rann eus un destenn gant un destenn all.
+REPLACEB|Erlec'hiañ a ra ur rann eus un destenn, kontet en oktedoù.
+REPT|Adlavarout a ra un destenn un niver a wechoù.
+RIGHT|Daskor a ra arouezennoù diwezhañ un destenn.
+RIGHTB|Daskor a ra arouezennoù diwezhañ un destenn, kontet en oktedoù.
+ROMAN|Amdreiñ a ra un niver en un niver roman.
+ROT13|Enkodañ a ra un destenn en ur zilec'hiañ al lizherennoù 13 lec'h.
+ROUND|Rontaat a ra un niver d'un niver a sifroù.
+ROUNDDOWN|Rontaat a ra un niver war-zu mann.
+ROUNDSIG|Rontaat a ra un niver d'e sifroù talvoudus.
+ROUNDUP|Rontaat a ra un niver en tu enep da vann.
+ROW|Daskor a ra niverenn renk un dave.
+ROWS|Daskor a ra an niver a renkoù en un dave pe un oged.
+RRI|Daskor a ra ar feur kampi kevatal kresk ur postadur.
+RSQ|Daskor a ra karrez ar c'henefeder kengerzhout Pearson.
+SCAN|Daskor a ra disoc'hoù war-gerzh ul LAMBDA arloet ouzh un oged.
+SEARCH|Daskor a ra lec'hiadur un destenn en un destenn all, hep derc'hel kont eus an direnneg.
+SEARCHB|Daskor a ra lec'hiadur un destenn en un destenn all, kontet en oktedoù.
+SEC|Daskor a ra sekant ur c'horn e radianoù.
+SECH|Daskor a ra sekant hiperbolek un niver.
+SECOND|Daskor a ra eilennoù un talvoud amzer.
+SEQUENCE|Daskor a ra un oged niveroù diouzh renk.
+SERIESSUM|Daskor a ra sammad ur steudad galloudoù.
+SHEET|Daskor a ra niverenn follenn un dave pe un anv.
+SHEETS|Daskor a ra an niver a follennoù en un dave.
+SIGN|Daskor a ra arouez un niver.
+SIN|Daskor a ra sinus ur c'horn e radianoù.
+SINH|Daskor a ra sinus hiperbolek un niver.
+SKEW|Daskor a ra asimetriezh un dasparzhadur.
+SKEWP|Daskor a ra asimetriezh poblañs un dasparzhadur.
+SLN|Daskor a ra digresk talvoud linennek evit ur prantad.
+SLOPE|Daskor a ra naou al linenn argizañ linennek.
+SMALL|Daskor a ra an talvoud bihanañ e renk k.
+SORT|Rummañ a ra endalc'had un oged.
+SORTBY|Rummañ a ra un oged dre dalvoudoù ogedoù all.
+SQRT|Daskor a ra gwrizienn garrez un niver.
+SQRTPI|Daskor a ra gwrizienn garrez un niver lieskementet gant pi.
+STANDARDIZE|Daskor a ra un talvoud normalaet.
+STDEV|Istimañ a ra forc'had standard ur skouer.
+STDEV.P|Daskor a ra forc'had standard ur boblañs.
+STDEV.S|Istimañ a ra forc'had standard ur skouer.
+STDEVA|Istimañ a ra ar forc'had standard, gant an testennoù kontet evel 0 ha TRUE evel 1.
+STDEVP|Daskor a ra forc'had standard ur boblañs.
+STDEVPA|Daskor a ra forc'had standard ur boblañs, gant an testennoù kontet evel 0 ha TRUE evel 1.
+STEYX|Daskor a ra fazi standard an y diawelet en un argizañ.
+STYLE|Arloañ a ra ur stil kellig ouzh kellig ar formulenn.
+SUBSTITUTE|Erlec'hiañ a ra degouezhioù un destenn gant un destenn nevez.
+SUBTOTAL|Daskor a ra un ishollad na zalc'h ket kont eus an isholladoù all.
+SUM|Sammañ a ra an arguzennoù.
+SUMIF|Sammañ a ra ar c'helligoù a zoujont d'un amplegad.
+SUMIFS|Sammañ a ra ar c'helligoù a zoujont da veur a amplegad.
+SUMPRODUCT|Daskor a ra sammad liesadoù an enankadoù a glot.
+SUMSQ|Daskor a ra sammad karrezioù an arguzennoù.
+SUMX2MY2|Daskor a ra sammad diforc'hoù karrezioù daou oged.
+SUMX2PY2|Daskor a ra sammad sammadoù karrezioù daou oged.
+SUMXMY2|Daskor a ra sammad karrezioù diforc'hoù daou oged.
+SWITCH|Keñveriañ a ra un talvoud gant ur roll ha daskor a ra an disoc'h a glot.
+SYD|Daskor a ra digresk talvoud dre sammad sifroù ar bloavezhioù.
+T|Daskor a ra testenn un talvoud, pe un destenn c'houllo.
+T.DIST|Daskor a ra an dasparzhadur t Student.
+T.DIST.2T|Daskor a ra an dasparzhadur t Student an daou lost.
+T.DIST.RT|Daskor a ra an dasparzhadur t Student al lost dehou.
+T.INV|Daskor a ra gin an dasparzhadur t Student al lost kleiz.
+T.INV.2T|Daskor a ra gin an dasparzhadur t Student an daou lost.
+T.TEST|Daskor a ra tebegezh un amprouenn t Student.
+TAKE|Daskor a ra renkoù pe vannoù eus derou pe dibenn un oged.
+TAN|Daskor a ra tangent ur c'horn e radianoù.
+TANH|Daskor a ra tangent hiperbolek un niver.
+TBILLEQ|Daskor a ra gounid kevatal d'un endalc'hell evit ur bon Teñzor.
+TBILLPRICE|Daskor a ra priz evit 100 a dalvoud anvel ur bon Teñzor.
+TBILLYIELD|Daskor a ra gounid ur bon Teñzor.
+TDIST|Daskor a ra an dasparzhadur t Student.
+TEXT|Mentrezhañ a ra un niver evel testenn gant ur c'hod mentrezh.
+TEXTAFTER|Daskor a ra an destenn goude ur bevenner.
+TEXTBEFORE|Daskor a ra an destenn a-raok ur bevenner.
+TEXTJOIN|Stagañ a ra testennoù gant ur bevenner.
+TEXTSPLIT|Disrannañ a ra un destenn e renkoù hag e bannoù dre vevennerioù.
+TIME|Daskor a ra un amzer diwar eurioù, munutennoù hag eilennoù.
+TIMEVALUE|Amdreiñ a ra un amzer skrivet evel testenn en un niverenn steud.
+TINV|Daskor a ra gin an dasparzhadur t Student an daou lost.
+TOCOL|Daskor a ra un oged evel ur bann hepken.
+TODAY|Daskor a ra an deiziad bremañ.
+TOROW|Daskor a ra un oged evel ur renk hepken.
+TRANSPOSE|Eskemm a ra renkoù ha bannoù un oged.
+TREND|Daskor a ra talvoudoù a-hed un duadur linennek.
+TRIM|Dilemel a ra an esaouennoù en re eus un destenn.
+TRIMMEAN|Daskor a ra ar c'heitad goude bezañ lezet a-gostez ul lodenn eus an talvoudoù pellañ.
+TRUE|Daskor a ra an talvoud poellek TRUE.
+TRUNC|Troc'hañ a ra un niver d'un niver anterin pe d'an dekvedennoù roet.
+TTEST|Daskor a ra tebegezh un amprouenn t Student.
+TYPE|Daskor a ra un niver evit rizh roadennoù un talvoud.
+UNICHAR|Daskor a ra arouezenn Unicode ur poent kod.
+UNICODE|Daskor a ra poent kod an arouezenn gentañ.
+UNIQUE|Daskor a ra talvoudoù dibar un oged.
+UPPER|Amdreiñ a ra un destenn e pennlizherennoù.
+VALUE|Amdreiñ a ra un destenn en un niver.
+VAR|Istimañ a ra variañs ur skouer.
+VAR.P|Daskor a ra variañs ur boblañs.
+VAR.S|Istimañ a ra variañs ur skouer.
+VARA|Istimañ a ra ar variañs, gant an testennoù kontet evel 0 ha TRUE evel 1.
+VARP|Daskor a ra variañs ur boblañs.
+VARPA|Daskor a ra variañs ur boblañs, gant an testennoù kontet evel 0 ha TRUE evel 1.
+VDB|Daskor a ra digresk talvoud evit forzh peseurt prantad gant un hentenn war zigresk.
+VLOOKUP|Klask a ra un talvoud e bann kentañ ul lijorenn ha daskor a ra un talvoud eus an hevelep renk.
+VSTACK|Lakaat a ra ogedoù an eil dindan egile.
+WEBSERVICE|Daskor a ra roadennoù eus ur servij web.
+WEEKDAY|Daskor a ra deiz ar sizhun un deiziad.
+WEEKNUM|Daskor a ra niverenn sizhun un deiziad.
+WEEKNUM_OOO|Daskor a ra niverenn sizhun un deiziad, hervez an emglev kozh.
+WEEKS|Daskor a ra an niver a sizhunioù etre daou zeiziad.
+WEEKSINYEAR|Daskor a ra an niver a sizhunioù e bloavezh un deiziad.
+WEIBULL|Daskor a ra an dasparzhadur Weibull.
+WEIBULL.DIST|Daskor a ra an dasparzhadur Weibull.
+WORKDAY|Daskor a ra an deiziad un niver a zevezhioù labour pelloc'h.
+WORKDAY.INTL|Daskor a ra an deiziad un niver a zevezhioù labour pelloc'h, gant dibennoù sizhun personelaet.
+WRAPCOLS|Plegañ a ra ur renk pe ur bann e bannoù.
+WRAPROWS|Plegañ a ra ur renk pe ur bann e renkoù.
+XIRR|Daskor a ra feur gounid diabarzh froudoù arc'hant direoliek.
+XLOOKUP|Klask a ra un talvoud en ul lijorenn ha daskor a ra an elfenn a glot eus ul lijorenn all.
+XMATCH|Daskor a ra lec'hiadur un talvoud en un oged.
+XNPV|Daskor a ra talvoud bremañ rik froudoù arc'hant direoliek.
+XOR|Daskor a ra TRUE mard eo gwir un niver ampar a arguzennoù.
+YEAR|Daskor a ra bloavezh un deiziad.
+YEARFRAC|Daskor a ra lodenn ur bloavezh etre daou zeiziad.
+YEARS|Daskor a ra an niver a vloavezhioù etre daou zeiziad.
+YIELD|Daskor a ra gounid un dalvoudenn a bae kampi bep prantad.
+YIELDDISC|Daskor a ra gounid bloaziek un dalvoudenn gant distaol.
+YIELDMAT|Daskor a ra gounid bloaziek un dalvoudenn a bae he c'hampi d'an termen.
+Z.TEST|Daskor a ra tebegezh unlostek un amprouenn z.
+ZTEST|Daskor a ra tebegezh unlostek un amprouenn z.

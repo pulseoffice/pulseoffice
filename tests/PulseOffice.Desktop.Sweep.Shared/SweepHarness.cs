@@ -115,6 +115,7 @@ internal sealed class SweepHost
     public ServiceCollection Register()
     {
         var services = ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable());
+        services.AddSingleton<IInterfaceFontFallbacks>(HeadlessDesktopApp.FontFallbacks);
         services.AddSingleton<IFileDialogService>(FileDialogs);
         services.AddSingleton<IPrintServiceProvider>(new NoPrinters());
         services.AddSingleton<IShellOpener>(new NoShell());

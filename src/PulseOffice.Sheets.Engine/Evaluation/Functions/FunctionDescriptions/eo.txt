@@ -1,0 +1,538 @@
+ABS|Redonas la absolutan valoron de nombro.
+ACCRINT|Redonas la akumulitan interezon de valorpapero kun perioda interezo.
+ACCRINTM|Redonas la akumulitan interezon de valorpapero, kiu pagas interezon je maturiĝo.
+ACOS|Redonas la arkkosinuson de nombro, en radianoj.
+ACOSH|Redonas la inversan hiperbolan kosinuson de nombro.
+ACOT|Redonas la arkkotangenton de nombro, en radianoj.
+ACOTH|Redonas la inversan hiperbolan kotangenton de nombro.
+ADDRESS|Redonas referencon al ĉelo kiel tekston laŭ numeroj de vico kaj kolumno.
+AGGREGATE|Aplikas agregan funkcion al ĉelaro, laŭvole ignorante kaŝitajn vicojn kaj erarojn.
+AMORDEGRC|Redonas la amortizon de aktivo por ĉiu periodo, kun amortiza koeficiento.
+AMORLINC|Redonas la linearan amortizon de aktivo por ĉiu periodo.
+AND|Redonas TRUE, se ĉiuj argumentoj estas veraj.
+ARABIC|Konvertas romian numeron al nombro.
+AREAS|Redonas la nombron de areoj en referenco.
+ARRAYTOTEXT|Redonas la valorojn de matrico kiel tekston.
+ASC|Konvertas plenlarĝajn signojn al duonlarĝaj signoj.
+ASIN|Redonas la arksinuson de nombro, en radianoj.
+ASINH|Redonas la inversan hiperbolan sinuson de nombro.
+ATAN|Redonas la arktangenton de nombro, en radianoj.
+ATAN2|Redonas la arktangenton de la koordinatoj x kaj y, en radianoj.
+ATANH|Redonas la inversan hiperbolan tangenton de nombro.
+AVEDEV|Redonas la averaĝon de la absolutaj devioj disde la averaĝo.
+AVERAGE|Redonas la aritmetikan averaĝon de la argumentoj.
+AVERAGEA|Redonas la averaĝon de valoroj, kalkulante tekston kiel 0 kaj TRUE kiel 1.
+AVERAGEIF|Redonas la averaĝon de la ĉeloj, kiuj plenumas kondiĉon.
+AVERAGEIFS|Redonas la averaĝon de la ĉeloj, kiuj plenumas plurajn kriteriojn.
+B|Redonas la probablon de duterma provo.
+BAHTTEXT|Konvertas nombron al taja teksto kun la valuto bahto.
+BASE|Konvertas nombron al teksto en alia bazo.
+BESSELI|Redonas la modifitan funkcion de Bessel In(x).
+BESSELJ|Redonas la funkcion de Bessel Jn(x).
+BESSELK|Redonas la modifitan funkcion de Bessel Kn(x).
+BESSELY|Redonas la funkcion de Bessel Yn(x).
+BETA.DIST|Redonas la betan distribuon.
+BETA.INV|Redonas la inverson de la akumula beta distribuo.
+BETADIST|Redonas la akumulan betan distribuon.
+BETAINV|Redonas la inverson de la akumula beta distribuo.
+BIN2DEC|Konvertas duuman nombron al dekuma.
+BIN2HEX|Konvertas duuman nombron al deksesuma.
+BIN2OCT|Konvertas duuman nombron al okuma.
+BINOM.DIST|Redonas la probablon laŭ la duterma distribuo.
+BINOM.INV|Redonas la plej malgrandan valoron, kies akumula duterma distribuo atingas kriterion.
+BINOMDIST|Redonas la probablon laŭ la duterma distribuo.
+BITAND|Redonas la laŭbitan KAJ de du nombroj.
+BITLSHIFT|Ŝovas nombron maldekstren je nombro da bitoj.
+BITOR|Redonas la laŭbitan AŬ de du nombroj.
+BITRSHIFT|Ŝovas nombron dekstren je nombro da bitoj.
+BITXOR|Redonas la laŭbitan ekskluzivan AŬ de du nombroj.
+BYCOL|Aplikas LAMBDA al ĉiu kolumno kaj redonas matricon de la rezultoj.
+BYROW|Aplikas LAMBDA al ĉiu vico kaj redonas matricon de la rezultoj.
+CEILING|Rondigas nombron supren al la plej proksima oblo de la paŝo.
+CEILING.MATH|Rondigas nombron supren al la plej proksima entjero aŭ oblo.
+CEILING.PRECISE|Rondigas nombron supren al la plej proksima oblo, sendepende de la signumo.
+CEILING.XCL|Rondigas nombron for de nulo al la plej proksima oblo, kiel en Excel.
+CELL|Redonas informojn pri la formatado, loko aŭ enhavo de ĉelo.
+CHAR|Redonas la signon por koda numero.
+CHIDIST|Redonas la dekstravostan probablon de ĥi-kvadrato.
+CHIINV|Redonas la inverson de la dekstravosta probablo de ĥi-kvadrato.
+CHISQ.DIST|Redonas la distribuon de ĥi-kvadrato.
+CHISQ.DIST.RT|Redonas la dekstravostan probablon de ĥi-kvadrato.
+CHISQ.INV|Redonas la inverson de la maldekstravosta probablo de ĥi-kvadrato.
+CHISQ.INV.RT|Redonas la inverson de la dekstravosta probablo de ĥi-kvadrato.
+CHISQ.TEST|Redonas la rezulton de la ĥi-kvadrata testo de sendependeco.
+CHISQDIST|Redonas la distribuon de ĥi-kvadrato.
+CHISQINV|Redonas la inverson de la distribuo de ĥi-kvadrato.
+CHITEST|Redonas la rezulton de la ĥi-kvadrata testo de sendependeco.
+CHOOSE|Redonas valoron el listo laŭ ĝia indico.
+CHOOSECOLS|Redonas la elektitajn kolumnojn de matrico.
+CHOOSEROWS|Redonas la elektitajn vicojn de matrico.
+CLEAN|Forigas nepreseblajn signojn el teksto.
+CODE|Redonas la kodan numeron de la unua signo de teksto.
+COLOR|Redonas nombran valoron de koloro el ruĝa, verda, blua kaj alfa.
+COLUMN|Redonas la numeron de kolumno de referenco.
+COLUMNS|Redonas la nombron de kolumnoj en referenco aŭ matrico.
+COMBIN|Redonas la nombron de kombinaĵoj sen ripeto.
+COMBINA|Redonas la nombron de kombinaĵoj kun ripeto.
+COMPLEX|Konstruas kompleksan nombron el reela kaj imaginara partoj.
+CONCAT|Kunigas plurajn tekstojn en unu.
+CONCATENATE|Kunigas plurajn tekstojn en unu.
+CONFIDENCE|Redonas la konfidencan intervalon de averaĝo de populacio (normala distribuo).
+CONFIDENCE.NORM|Redonas la konfidencan intervalon de averaĝo de populacio (normala distribuo).
+CONFIDENCE.T|Redonas la konfidencan intervalon de averaĝo de populacio (t de Student).
+CONVERT|Konvertas valoron de unu mezurunuo al alia.
+CONVERT_OOO|Konvertas valoron inter eŭropaj valutoj per tabelo.
+CORREL|Redonas la korelacian koeficienton de du datumaroj.
+COS|Redonas la kosinuson de angulo en radianoj.
+COSH|Redonas la hiperbolan kosinuson de nombro.
+COT|Redonas la kotangenton de angulo en radianoj.
+COTH|Redonas la hiperbolan kotangenton de nombro.
+COUNT|Nombras la ĉelojn, kiuj enhavas nombrojn.
+COUNTA|Nombras la ĉelojn, kiuj ne estas malplenaj.
+COUNTBLANK|Nombras la malplenajn ĉelojn en ĉelaro.
+COUNTIF|Nombras la ĉelojn, kiuj plenumas kondiĉon.
+COUNTIFS|Nombras la ĉelojn, kiuj plenumas plurajn kondiĉojn.
+COUPDAYBS|Redonas la tagojn de la komenco de la kupona periodo ĝis la kvitigo.
+COUPDAYS|Redonas la tagojn en la kupona periodo, kiu enhavas la kvitigon.
+COUPDAYSNC|Redonas la tagojn de la kvitigo ĝis la sekva kupona dato.
+COUPNCD|Redonas la sekvan kuponan daton post la kvitigo.
+COUPNUM|Redonas la nombron de kuponoj inter kvitigo kaj maturiĝo.
+COUPPCD|Redonas la antaŭan kuponan daton antaŭ la kvitigo.
+COVAR|Redonas la kunvariancon de populacio.
+COVARIANCE.P|Redonas la kunvariancon de populacio.
+COVARIANCE.S|Redonas la kunvariancon de specimeno.
+CRITBINOM|Redonas la plej malgrandan valoron, kies akumula duterma distribuo atingas kriterion.
+CSC|Redonas la kosekanton de angulo en radianoj.
+CSCH|Redonas la hiperbolan kosekanton de nombro.
+CUMIPMT|Redonas la akumulan interezon pagitan inter du periodoj.
+CUMPRINC|Redonas la akumulan ĉefsumon pagitan inter du periodoj.
+CURRENT|Redonas la nunan valoron de la kalkulata formulo.
+DATE|Redonas la daton por jaro, monato kaj tago.
+DATEDIF|Redonas la diferencon inter du datoj en tagoj, monatoj aŭ jaroj.
+DATEVALUE|Konvertas daton skribitan kiel tekston al seria numero.
+DAVERAGE|Redonas la averaĝon de datumbazaj eroj, kiuj plenumas kriteriojn.
+DAY|Redonas la tagon de la monato de dato.
+DAYS|Redonas la nombron de tagoj inter du datoj.
+DAYS360|Redonas la tagojn inter du datoj laŭ jaro de 360 tagoj.
+DAYSINMONTH|Redonas la nombron de tagoj en la monato de dato.
+DAYSINYEAR|Redonas la nombron de tagoj en la jaro de dato.
+DB|Redonas la amortizon laŭ la metodo de fiksa malkreskanta saldo.
+DCOUNT|Nombras la datumbazajn ĉelojn kun nombroj, kiuj plenumas kriteriojn.
+DCOUNTA|Nombras la nemalplenajn datumbazajn ĉelojn, kiuj plenumas kriteriojn.
+DDB|Redonas la amortizon laŭ la metodo de duoble malkreskanta saldo.
+DDE|Redonas la rezulton de ligilo de dinamika interŝanĝo de datumoj.
+DEC2BIN|Konvertas dekuman nombron al duuma.
+DEC2HEX|Konvertas dekuman nombron al deksesuma.
+DEC2OCT|Konvertas dekuman nombron al okuma.
+DECIMAL|Konvertas tekston en donita bazo al dekuma nombro.
+DEGREES|Konvertas radianojn al gradoj.
+DELTA|Testas, ĉu du nombroj estas egalaj.
+DEVSQ|Redonas la sumon de kvadratoj de la devioj disde la averaĝo.
+DGET|Redonas la solan datumbazan eron, kiu plenumas kriteriojn.
+DISC|Redonas la rabatan kurzon de valorpapero.
+DMAX|Redonas la plej grandan datumbazan eron, kiu plenumas kriteriojn.
+DMIN|Redonas la plej malgrandan datumbazan eron, kiu plenumas kriteriojn.
+DOLLAR|Konvertas nombron al teksto en valuta formato.
+DOLLARDE|Konvertas frakcian prezon al dekuma prezo.
+DOLLARFR|Konvertas dekuman prezon al frakcia prezo.
+DPRODUCT|Multiplikas la datumbazajn erojn, kiuj plenumas kriteriojn.
+DROP|Forigas vicojn aŭ kolumnojn de la komenco aŭ fino de matrico.
+DSTDEV|Taksas la norman devion de datumbazaj eroj, kiuj plenumas kriteriojn.
+DSTDEVP|Redonas la norman devion de populacio de datumbazaj eroj, kiuj plenumas kriteriojn.
+DSUM|Adicias la datumbazajn erojn, kiuj plenumas kriteriojn.
+DURATION|Redonas la daŭron de Macaulay de valorpapero.
+DVAR|Taksas la variancon de datumbazaj eroj, kiuj plenumas kriteriojn.
+DVARP|Redonas la variancon de populacio de datumbazaj eroj, kiuj plenumas kriteriojn.
+EASTERSUNDAY|Redonas la daton de la paska dimanĉo en jaro.
+EDATE|Redonas la daton je nombro da monatoj antaŭ aŭ post dato.
+EFFECT|Redonas la efektivan jaran interezokvoton.
+ENCODEURL|Kodas tekston por uzo en URL.
+EOMONTH|Redonas la lastan tagon de la monato je nombro da monatoj for.
+ERF|Redonas la eraran funkcion.
+ERF.PRECISE|Redonas la eraran funkcion.
+ERFC|Redonas la komplementan eraran funkcion.
+ERFC.PRECISE|Redonas la komplementan eraran funkcion.
+ERROR.TYPE|Redonas numeron por la tipo de erarvaloro.
+ERRORTYPE|Redonas numeron por la tipo de erarvaloro.
+EUROCONVERT|Konvertas inter valutoj de membroj de la eŭrozono.
+EVEN|Rondigas nombron supren al la plej proksima para entjero.
+EXACT|Kontrolas, ĉu du tekstoj estas tute samaj.
+EXP|Redonas e altigitan al potenco.
+EXPAND|Etendas matricon al la donitaj vicoj kaj kolumnoj.
+EXPON.DIST|Redonas la eksponentan distribuon.
+EXPONDIST|Redonas la eksponentan distribuon.
+F.DIST|Redonas la probablodistribuon F.
+F.DIST.RT|Redonas la dekstravostan probablodistribuon F.
+F.INV|Redonas la inverson de la probablodistribuo F.
+F.INV.RT|Redonas la inverson de la dekstravosta distribuo F.
+F.TEST|Redonas la rezulton de F-testo.
+FACT|Redonas la faktorialon de nombro.
+FACTDOUBLE|Redonas la duoblan faktorialon de nombro.
+FALSE|Redonas la logikan valoron FALSE.
+FDIST|Redonas la dekstravostan probablodistribuon F.
+FILTER|Redonas la vicojn de matrico, kiuj plenumas kondiĉon.
+FILTERXML|Redonas valorojn el XML-teksto elektitajn per XPath-esprimo.
+FIND|Redonas la pozicion de teksto en teksto, kun distingo de uskleco.
+FINDB|Redonas la pozicion de teksto en teksto, nombratan en bajtoj.
+FINV|Redonas la inverson de la dekstravosta distribuo F.
+FISHER|Redonas la transformon de Fisher.
+FISHERINV|Redonas la inverson de la transformo de Fisher.
+FIXED|Formatas nombron kiel tekston kun fiksa nombro da dekumaloj.
+FLOOR|Rondigas nombron malsupren al la plej proksima oblo de la paŝo.
+FLOOR.MATH|Rondigas nombron malsupren al la plej proksima entjero aŭ oblo.
+FLOOR.PRECISE|Rondigas nombron malsupren al la plej proksima oblo, sendepende de la signumo.
+FLOOR.XCL|Rondigas nombron direkte al nulo al la plej proksima oblo, kiel en Excel.
+FORECAST|Prognozas valoron per lineara regresio.
+FORECAST.ETS.ADD|Prognozas valoron per adicia eksponenta glatigo.
+FORECAST.ETS.MULT|Prognozas valoron per multiplika eksponenta glatigo.
+FORECAST.ETS.PI.ADD|Redonas la prognozan intervalon de prognozo per adicia eksponenta glatigo.
+FORECAST.ETS.PI.MULT|Redonas la prognozan intervalon de prognozo per multiplika eksponenta glatigo.
+FORECAST.ETS.SEASONALITY|Redonas la longon de la sezona ŝablono trovita en tempa serio.
+FORECAST.ETS.STAT.ADD|Redonas statistikon de prognozo per adicia eksponenta glatigo.
+FORECAST.ETS.STAT.MULT|Redonas statistikon de prognozo per multiplika eksponenta glatigo.
+FORECAST.LINEAR|Prognozas valoron per lineara regresio.
+FORMULA|Redonas la formulon de ĉelo kiel tekston.
+FOURIER|Redonas la diskretan transformon de Fourier de matrico.
+FREQUENCY|Redonas kiom da valoroj falas en ĉiun intervalon.
+FTEST|Redonas la rezulton de F-testo.
+FV|Redonas la estontan valoron de investo.
+FVSCHEDULE|Redonas la estontan valoron de ĉefsumo post serio da interezokvotoj.
+GAMMA|Redonas la valoron de la gama-funkcio.
+GAMMA.DIST|Redonas la gaman distribuon.
+GAMMA.INV|Redonas la inverson de la akumula gama distribuo.
+GAMMADIST|Redonas la gaman distribuon.
+GAMMAINV|Redonas la inverson de la akumula gama distribuo.
+GAMMALN|Redonas la naturan logaritmon de la gama-funkcio.
+GAMMALN.PRECISE|Redonas la naturan logaritmon de la gama-funkcio.
+GAUSS|Redonas la valoron de la norma normala akumula distribuo minus 0,5.
+GCD|Redonas la plej grandan komunan divizoron.
+GEOMEAN|Redonas la geometrian averaĝon.
+GESTEP|Testas, ĉu nombro estas pli granda ol aŭ egala al sojlo.
+GETPIVOTDATA|Redonas datumojn konservitajn en pivottabelo.
+GOALSEEK|Redonas la enigan valoron, per kiu formulo atingas celon.
+GROWTH|Redonas valorojn laŭ eksponenta tendenco.
+HARMEAN|Redonas la harmonan averaĝon.
+HEX2BIN|Konvertas deksesuman nombron al duuma.
+HEX2DEC|Konvertas deksesuman nombron al dekuma.
+HEX2OCT|Konvertas deksesuman nombron al okuma.
+HLOOKUP|Serĉas valoron en la unua vico kaj redonas valoron el alia vico.
+HOUR|Redonas la horon de tempa valoro.
+HSTACK|Stakigas matricojn unu apud alia.
+HYPERLINK|Kreas ligilon, kiu malfermas dokumenton aŭ adreson.
+HYPGEOM.DIST|Redonas la hipergeometrian distribuon.
+HYPGEOMDIST|Redonas la hipergeometrian distribuon.
+IF|Redonas unu valoron, se kondiĉo estas vera, kaj alian, se ĝi estas malvera.
+IFERROR|Redonas la valoron, aŭ alternativon, se la valoro estas eraro.
+IFNA|Redonas elektitan valoron, se la esprimo estas #N/A.
+IFS|Redonas la valoron de la unua kondiĉo, kiu estas vera.
+IMABS|Redonas la absolutan valoron de kompleksa nombro.
+IMAGINARY|Redonas la imaginaran parton de kompleksa nombro.
+IMARGUMENT|Redonas la argumenton de kompleksa nombro, en radianoj.
+IMCONJUGATE|Redonas la kompleksan konjugiton.
+IMCOS|Redonas la kosinuson de kompleksa nombro.
+IMCOSH|Redonas la hiperbolan kosinuson de kompleksa nombro.
+IMCOT|Redonas la kotangenton de kompleksa nombro.
+IMCSC|Redonas la kosekanton de kompleksa nombro.
+IMCSCH|Redonas la hiperbolan kosekanton de kompleksa nombro.
+IMDIV|Redonas la kvocienton de du kompleksaj nombroj.
+IMEXP|Redonas la eksponentan funkcion de kompleksa nombro.
+IMLN|Redonas la naturan logaritmon de kompleksa nombro.
+IMLOG10|Redonas la logaritmon je bazo 10 de kompleksa nombro.
+IMLOG2|Redonas la logaritmon je bazo 2 de kompleksa nombro.
+IMPOWER|Altigas kompleksan nombron al potenco.
+IMPRODUCT|Redonas la produton de kompleksaj nombroj.
+IMREAL|Redonas la reelan parton de kompleksa nombro.
+IMSEC|Redonas la sekanton de kompleksa nombro.
+IMSECH|Redonas la hiperbolan sekanton de kompleksa nombro.
+IMSIN|Redonas la sinuson de kompleksa nombro.
+IMSINH|Redonas la hiperbolan sinuson de kompleksa nombro.
+IMSQRT|Redonas la kvadratan radikon de kompleksa nombro.
+IMSUB|Redonas la diferencon de du kompleksaj nombroj.
+IMSUM|Redonas la sumon de kompleksaj nombroj.
+IMTAN|Redonas la tangenton de kompleksa nombro.
+INDEX|Redonas la valoron ĉe vico kaj kolumno de ĉelaro.
+INDIRECT|Redonas la referencon donitan per teksto.
+INFO|Redonas informojn pri la labormedio.
+INT|Rondigas nombron malsupren al la plej proksima entjero.
+INTERCEPT|Redonas la ĉeoriginan ordinaton de la rekto de lineara regresio.
+INTRATE|Redonas la interezokvoton de plene investita valorpapero.
+IPMT|Redonas la interezan pagon por periodo.
+IRR|Redonas la internan rendimentan kvoton de monfluoj.
+ISBLANK|Kontrolas, ĉu ĉelo estas malplena.
+ISERR|Kontrolas, ĉu valoro estas eraro krom #N/A.
+ISERROR|Kontrolas, ĉu valoro estas iu ajn eraro.
+ISEVEN|Kontrolas, ĉu nombro estas para.
+ISFORMULA|Kontrolas, ĉu ĉelo enhavas formulon.
+ISLEAPYEAR|Kontrolas, ĉu la jaro de dato estas superjaro.
+ISLOGICAL|Kontrolas, ĉu valoro estas logika valoro.
+ISNA|Kontrolas, ĉu valoro estas #N/A.
+ISNONTEXT|Kontrolas, ĉu valoro ne estas teksto.
+ISNUMBER|Kontrolas, ĉu valoro estas nombro.
+ISO.CEILING|Rondigas nombron supren al la plej proksima oblo, sendepende de la signumo.
+ISODD|Kontrolas, ĉu nombro estas nepara.
+ISOMITTED|Kontrolas, ĉu argumento de LAMBDA estis preterlasita.
+ISOWEEKNUM|Redonas la semajnan numeron laŭ ISO de dato.
+ISPMT|Redonas la interezon pagitan en periodo ĉe egalaj partopagoj de la ĉefsumo.
+ISREF|Kontrolas, ĉu valoro estas referenco.
+ISTEXT|Kontrolas, ĉu valoro estas teksto.
+JIS|Konvertas duonlarĝajn signojn al plenlarĝaj signoj.
+KURT|Redonas la kurtozon de datumaro.
+LAMBDA|Kreas reuzeblan funkcion el parametroj kaj formulo.
+LARGE|Redonas la k-an plej grandan valoron.
+LCM|Redonas la plej malgrandan komunan oblon.
+LEFT|Redonas la unuajn signojn de teksto.
+LEFTB|Redonas la unuajn signojn de teksto, nombratajn en bajtoj.
+LEN|Redonas la nombron de signoj en teksto.
+LENB|Redonas la longon de teksto en bajtoj.
+LET|Nomas interajn rezultojn por uzo en formulo.
+LINEST|Redonas la statistikojn de lineara tendenco.
+LN|Redonas la naturan logaritmon de nombro.
+LOG|Redonas la logaritmon de nombro je bazo.
+LOG10|Redonas la logaritmon de nombro je bazo 10.
+LOGEST|Redonas la statistikojn de eksponenta tendenco.
+LOGINV|Redonas la inverson de la lognormala distribuo.
+LOGNORM.DIST|Redonas la lognormalan distribuon.
+LOGNORM.INV|Redonas la inverson de la lognormala distribuo.
+LOGNORMDIST|Redonas la akumulan lognormalan distribuon.
+LOOKUP|Serĉas valoron en vektoro aŭ matrico.
+LOWER|Konvertas tekston al minuskloj.
+MAKEARRAY|Konstruas matricon, aplikante LAMBDA al ĉiu vico kaj kolumno.
+MAP|Aplikas LAMBDA al ĉiu valoro de matricoj.
+MATCH|Redonas la pozicion de valoro en ĉelaro.
+MAX|Redonas la plej grandan valoron inter la argumentoj.
+MAXA|Redonas la plej grandan valoron, kalkulante tekston kiel 0 kaj TRUE kiel 1.
+MAXIFS|Redonas la plej grandan valoron inter ĉeloj, kiuj plenumas kriteriojn.
+MDETERM|Redonas la determinanton de matrico.
+MDURATION|Redonas la modifitan daŭron de valorpapero.
+MEDIAN|Redonas la medianon de la argumentoj.
+MID|Redonas signojn el la mezo de teksto.
+MIDB|Redonas signojn el la mezo de teksto, nombratajn en bajtoj.
+MIN|Redonas la plej malgrandan valoron inter la argumentoj.
+MINA|Redonas la plej malgrandan valoron, kalkulante tekston kiel 0 kaj TRUE kiel 1.
+MINIFS|Redonas la plej malgrandan valoron inter ĉeloj, kiuj plenumas kriteriojn.
+MINUTE|Redonas la minuton de tempa valoro.
+MINVERSE|Redonas la inverson de matrico.
+MIRR|Redonas la modifitan internan rendimentan kvoton.
+MMULT|Redonas la produton de du matricoj.
+MOD|Redonas la reston de divido.
+MODE|Redonas la plej oftan valoron.
+MODE.MULT|Redonas ĉiujn plej oftajn valorojn kiel vertikalan matricon.
+MODE.SNGL|Redonas la plej oftan valoron.
+MONTH|Redonas la monaton de dato.
+MONTHS|Redonas la nombron de monatoj inter du datoj.
+MROUND|Rondigas nombron al la plej proksima oblo.
+MULTINOMIAL|Redonas la multinoman koeficienton de aro da nombroj.
+MULTIPLE.OPERATIONS|Rekalkulas formulon kun aliaj valoroj en ĝiaj enigaj ĉeloj.
+MULTIRANGE|Redonas referencon konsistantan el pluraj ĉelaroj.
+MUNIT|Redonas la unuomatricon de donita grando.
+MVALUE|Redonas la matricon de lineara regresio.
+N|Konvertas valoron al nombro.
+NA|Redonas la erarvaloron #N/A.
+NEG|Redonas la valoron de nombro kun inversa signumo.
+NEGBINOM.DIST|Redonas la negativan duterman distribuon.
+NEGBINOMDIST|Redonas la negativan duterman distribuon.
+NETWORKDAYS|Redonas la labortagojn inter du datoj.
+NETWORKDAYS.INTL|Redonas la labortagojn inter du datoj kun propraj semajnfinoj.
+NOMINAL|Redonas la nominalan jaran interezokvoton.
+NORM.DIST|Redonas la normalan distribuon.
+NORM.INV|Redonas la inverson de la normala distribuo.
+NORM.S.DIST|Redonas la norman normalan distribuon.
+NORM.S.INV|Redonas la inverson de la norma normala distribuo.
+NORMDIST|Redonas la normalan distribuon.
+NORMINV|Redonas la inverson de la normala distribuo.
+NORMSDIST|Redonas la akumulan norman normalan distribuon.
+NORMSINV|Redonas la inverson de la norma normala distribuo.
+NOT|Inversigas logikan valoron.
+NOW|Redonas la nunajn daton kaj horon.
+NPER|Redonas la nombron de periodoj de investo.
+NPV|Redonas la nunan netan valoron de monfluoj je interezokvoto.
+NUMBERVALUE|Konvertas tekston al nombro per elektitaj apartigiloj.
+OCT2BIN|Konvertas okuman nombron al duuma.
+OCT2DEC|Konvertas okuman nombron al dekuma.
+OCT2HEX|Konvertas okuman nombron al deksesuma.
+ODD|Rondigas nombron supren al la plej proksima nepara entjero.
+ODDFPRICE|Redonas la prezon de valorpapero kun neregula unua periodo.
+ODDFYIELD|Redonas la rendimenton de valorpapero kun neregula unua periodo.
+ODDLPRICE|Redonas la prezon de valorpapero kun neregula lasta periodo.
+ODDLYIELD|Redonas la rendimenton de valorpapero kun neregula lasta periodo.
+OFFSET|Redonas referencon ŝovitan disde komenca referenco.
+OPT_BARRIER|Redonas la prezon de barila opcio.
+OPT_PROB_HIT|Redonas la probablon, ke aktivo atingas barilon.
+OPT_PROB_INMONEY|Redonas la probablon, ke aktivo finas inter du bariloj.
+OPT_TOUCH|Redonas la prezon de tuŝa aŭ sentuŝa opcio.
+OR|Redonas TRUE, se iu ajn argumento estas vera.
+PDURATION|Redonas la periodojn necesajn, por ke investo atingu valoron.
+PEARSON|Redonas la korelacian koeficienton de Pearson.
+PERCENTILE|Redonas la k-an percentilon de valoroj.
+PERCENTILE.EXC|Redonas la k-an percentilon, k inter 0 kaj 1 ekskluzive.
+PERCENTILE.INC|Redonas la k-an percentilon, k inter 0 kaj 1 inkluzive.
+PERCENTRANK|Redonas la elcentan rangon de valoro en datumaro.
+PERCENTRANK.EXC|Redonas la elcentan rangon de valoro, 0 kaj 1 ekskluzive.
+PERCENTRANK.INC|Redonas la elcentan rangon de valoro, 0 kaj 1 inkluzive.
+PERMUT|Redonas la nombron de permutaĵoj sen ripeto.
+PERMUTATIONA|Redonas la nombron de permutaĵoj kun ripeto.
+PHI|Redonas la densecon de la norma normala distribuo.
+PI|Redonas la valoron de pi.
+PMT|Redonas la periodan pagon de prunto.
+POISSON|Redonas la distribuon de Poisson.
+POISSON.DIST|Redonas la distribuon de Poisson.
+POWER|Altigas nombron al potenco.
+PPMT|Redonas la ĉefsuman pagon por periodo.
+PRICE|Redonas la prezon por 100 da nominala valoro de valorpapero kun perioda interezo.
+PRICEDISC|Redonas la prezon por 100 da nominala valoro de rabatita valorpapero.
+PRICEMAT|Redonas la prezon por 100 da nominala valoro de valorpapero, kiu pagas interezon je maturiĝo.
+PROB|Redonas la probablon, ke valoroj kuŝas inter du limoj.
+PRODUCT|Multiplikas la argumentojn.
+PROPER|Majuskligas la unuan literon de ĉiu vorto.
+PV|Redonas la nunan valoron de investo.
+QUARTILE|Redonas la kvarilon de datumaro.
+QUARTILE.EXC|Redonas la kvarilon de datumaro, percentiloj 0 kaj 1 ekskluzive.
+QUARTILE.INC|Redonas la kvarilon de datumaro, percentiloj 0 kaj 1 inkluzive.
+QUOTIENT|Redonas la entjeran parton de divido.
+RADIANS|Konvertas gradojn al radianoj.
+RAND|Redonas hazardan nombron inter 0 kaj 1.
+RAND.NV|Redonas hazardan nombron, kiu ne ŝanĝiĝas ĉe rekalkulo.
+RANDARRAY|Redonas matricon de hazardaj nombroj.
+RANDBETWEEN|Redonas hazardan entjeron inter du nombroj.
+RANDBETWEEN.NV|Redonas hazardan entjeron inter du nombroj, kiu ne ŝanĝiĝas ĉe rekalkulo.
+RANK|Redonas la rangon de nombro en listo.
+RANK.AVG|Redonas la rangon de nombro, averaĝante samrangajn.
+RANK.EQ|Redonas la rangon de nombro en listo.
+RATE|Redonas la interezokvoton por periodo de anuitato.
+RAWSUBTRACT|Subtrahas nombrojn sen rondigi la rezulton.
+RECEIVED|Redonas la sumon ricevatan je maturiĝo por plene investita valorpapero.
+REDUCE|Reduktas matricon al unu valoro, aplikante LAMBDA.
+REGEX|Trovas, eltiras aŭ anstataŭigas tekston per regula esprimo.
+REGEXEXTRACT|Eltiras tekston, kiu kongruas kun regula esprimo.
+REGEXREPLACE|Anstataŭigas tekston, kiu kongruas kun regula esprimo.
+REGEXTEST|Kontrolas, ĉu teksto kongruas kun regula esprimo.
+REPLACE|Anstataŭigas parton de teksto per alia teksto.
+REPLACEB|Anstataŭigas parton de teksto, nombratan en bajtoj.
+REPT|Ripetas tekston donitan nombron da fojoj.
+RIGHT|Redonas la lastajn signojn de teksto.
+RIGHTB|Redonas la lastajn signojn de teksto, nombratajn en bajtoj.
+ROMAN|Konvertas nombron al romia numero.
+ROT13|Kodas tekston, ŝovante la literojn je 13 lokoj.
+ROUND|Rondigas nombron al nombro da ciferoj.
+ROUNDDOWN|Rondigas nombron direkte al nulo.
+ROUNDSIG|Rondigas nombron al signifaj ciferoj.
+ROUNDUP|Rondigas nombron for de nulo.
+ROW|Redonas la numeron de vico de referenco.
+ROWS|Redonas la nombron de vicoj en referenco aŭ matrico.
+RRI|Redonas la ekvivalentan interezokvoton por la kresko de investo.
+RSQ|Redonas la kvadraton de la korelacia koeficiento de Pearson.
+SCAN|Redonas la interajn rezultojn de apliko de LAMBDA al matrico.
+SEARCH|Redonas la pozicion de teksto en teksto, sen distingo de uskleco.
+SEARCHB|Redonas la pozicion de teksto en teksto, nombratan en bajtoj.
+SEC|Redonas la sekanton de angulo en radianoj.
+SECH|Redonas la hiperbolan sekanton de nombro.
+SECOND|Redonas la sekundojn de tempa valoro.
+SEQUENCE|Redonas matricon de sinsekvaj nombroj.
+SERIESSUM|Redonas la sumon de potencserio.
+SHEET|Redonas la numeron de folio de referenco aŭ nomo.
+SHEETS|Redonas la nombron de folioj en referenco.
+SIGN|Redonas la signumon de nombro.
+SIN|Redonas la sinuson de angulo en radianoj.
+SINH|Redonas la hiperbolan sinuson de nombro.
+SKEW|Redonas la malsimetrion de distribuo.
+SKEWP|Redonas la malsimetrion de distribuo por populacio.
+SLN|Redonas la linearan amortizon por unu periodo.
+SLOPE|Redonas la deklivon de la rekto de lineara regresio.
+SMALL|Redonas la k-an plej malgrandan valoron.
+SORT|Ordigas la enhavon de matrico.
+SORTBY|Ordigas matricon laŭ la valoroj de aliaj matricoj.
+SQRT|Redonas la kvadratan radikon de nombro.
+SQRTPI|Redonas la kvadratan radikon de nombro oble pi.
+STANDARDIZE|Redonas normigitan valoron.
+STDEV|Taksas la norman devion de specimeno.
+STDEV.P|Redonas la norman devion de populacio.
+STDEV.S|Taksas la norman devion de specimeno.
+STDEVA|Taksas la norman devion, kalkulante tekston kiel 0 kaj TRUE kiel 1.
+STDEVP|Redonas la norman devion de populacio.
+STDEVPA|Redonas la norman devion de populacio, kalkulante tekston kiel 0 kaj TRUE kiel 1.
+STEYX|Redonas la norman eraron de la prognozita y en regresio.
+STYLE|Aplikas ĉelstilon al la ĉelo de la formulo.
+SUBSTITUTE|Anstataŭigas aperojn de teksto per nova teksto.
+SUBTOTAL|Redonas subtotalon, kiu ignoras aliajn subtotalojn.
+SUM|Adicias la argumentojn.
+SUMIF|Adicias la ĉelojn, kiuj plenumas kondiĉon.
+SUMIFS|Adicias la ĉelojn, kiuj plenumas plurajn kondiĉojn.
+SUMPRODUCT|Redonas la sumon de la produtoj de respondaj eroj.
+SUMSQ|Redonas la sumon de la kvadratoj de la argumentoj.
+SUMX2MY2|Redonas la sumon de la diferencoj de kvadratoj de du matricoj.
+SUMX2PY2|Redonas la sumon de la sumoj de kvadratoj de du matricoj.
+SUMXMY2|Redonas la sumon de la kvadratoj de diferencoj de du matricoj.
+SWITCH|Komparas valoron kun listo kaj redonas la kongruan rezulton.
+SYD|Redonas la amortizon laŭ la sumo de la jarnumeroj.
+T|Redonas la tekston de valoro aŭ malplenan tekston.
+T.DIST|Redonas la t-distribuon de Student.
+T.DIST.2T|Redonas la duvostan t-distribuon de Student.
+T.DIST.RT|Redonas la dekstravostan t-distribuon de Student.
+T.INV|Redonas la maldekstravostan inverson de la t-distribuo de Student.
+T.INV.2T|Redonas la duvostan inverson de la t-distribuo de Student.
+T.TEST|Redonas la probablon de t-testo de Student.
+TAKE|Redonas vicojn aŭ kolumnojn de la komenco aŭ fino de matrico.
+TAN|Redonas la tangenton de angulo en radianoj.
+TANH|Redonas la hiperbolan tangenton de nombro.
+TBILLEQ|Redonas la obligaci-ekvivalentan rendimenton de trezorbileto.
+TBILLPRICE|Redonas la prezon por 100 da nominala valoro de trezorbileto.
+TBILLYIELD|Redonas la rendimenton de trezorbileto.
+TDIST|Redonas la t-distribuon de Student.
+TEXT|Formatas nombron kiel tekston per formata kodo.
+TEXTAFTER|Redonas la tekston post apartigilo.
+TEXTBEFORE|Redonas la tekston antaŭ apartigilo.
+TEXTJOIN|Kunigas tekstojn per apartigilo.
+TEXTSPLIT|Dividas tekston en vicojn kaj kolumnojn laŭ apartigiloj.
+TIME|Redonas horon el horoj, minutoj kaj sekundoj.
+TIMEVALUE|Konvertas horon skribitan kiel tekston al seria numero.
+TINV|Redonas la duvostan inverson de la t-distribuo de Student.
+TOCOL|Redonas matricon kiel unu kolumnon.
+TODAY|Redonas la hodiaŭan daton.
+TOROW|Redonas matricon kiel unu vicon.
+TRANSPOSE|Interŝanĝas la vicojn kaj kolumnojn de matrico.
+TREND|Redonas valorojn laŭ lineara tendenco.
+TRIM|Forigas troajn spacojn el teksto.
+TRIMMEAN|Redonas la averaĝon post ekskludo de parto de ekstremaj valoroj.
+TRUE|Redonas la logikan valoron TRUE.
+TRUNC|Tranĉas nombron al entjero aŭ al donita nombro da dekumaloj.
+TTEST|Redonas la probablon de t-testo de Student.
+TYPE|Redonas numeron por la datumtipo de valoro.
+UNICHAR|Redonas la Unikodan signon por kodpunkto.
+UNICODE|Redonas la kodpunkton de la unua signo.
+UNIQUE|Redonas la unikajn valorojn de matrico.
+UPPER|Konvertas tekston al majuskloj.
+VALUE|Konvertas tekston al nombro.
+VAR|Taksas la variancon de specimeno.
+VAR.P|Redonas la variancon de populacio.
+VAR.S|Taksas la variancon de specimeno.
+VARA|Taksas la variancon, kalkulante tekston kiel 0 kaj TRUE kiel 1.
+VARP|Redonas la variancon de populacio.
+VARPA|Redonas la variancon de populacio, kalkulante tekston kiel 0 kaj TRUE kiel 1.
+VDB|Redonas la amortizon por iu ajn periodo laŭ metodo de malkreskanta saldo.
+VLOOKUP|Serĉas valoron en la unua kolumno de ĉelaro kaj redonas valoron el la sama vico.
+VSTACK|Stakigas matricojn unu sub alia.
+WEBSERVICE|Redonas datumojn el retservo.
+WEEKDAY|Redonas la semajntagon de dato.
+WEEKNUM|Redonas la semajnan numeron de dato.
+WEEKNUM_OOO|Redonas la semajnan numeron de dato, laŭ pli malnova konvencio.
+WEEKS|Redonas la nombron de semajnoj inter du datoj.
+WEEKSINYEAR|Redonas la nombron de semajnoj en la jaro de dato.
+WEIBULL|Redonas la distribuon de Weibull.
+WEIBULL.DIST|Redonas la distribuon de Weibull.
+WORKDAY|Redonas la daton je nombro da labortagoj for.
+WORKDAY.INTL|Redonas la daton je nombro da labortagoj for, kun propraj semajnfinoj.
+WRAPCOLS|Dividas vicon aŭ kolumnon en kolumnojn.
+WRAPROWS|Dividas vicon aŭ kolumnon en vicojn.
+XIRR|Redonas la internan rendimentan kvoton de neregulaj monfluoj.
+XLOOKUP|Serĉas valoron en ĉelaro kaj redonas la respondan elementon de alia ĉelaro.
+XMATCH|Redonas la pozicion de valoro en matrico.
+XNPV|Redonas la nunan netan valoron de neregulaj monfluoj.
+XOR|Redonas TRUE, se nepara nombro da argumentoj estas veraj.
+YEAR|Redonas la jaron de dato.
+YEARFRAC|Redonas la frakcion de jaro inter du datoj.
+YEARS|Redonas la nombron de jaroj inter du datoj.
+YIELD|Redonas la rendimenton de valorpapero kun perioda interezo.
+YIELDDISC|Redonas la jaran rendimenton de rabatita valorpapero.
+YIELDMAT|Redonas la jaran rendimenton de valorpapero, kiu pagas interezon je maturiĝo.
+Z.TEST|Redonas la unuvostan probablon de z-testo.
+ZTEST|Redonas la unuvostan probablon de z-testo.

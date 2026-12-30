@@ -12,6 +12,9 @@ How PulseOffice knows its languages, and the steps to add one.
 | Function descriptions and argument names | `src/PulseOffice.Sheets.Engine/Evaluation/Functions/FunctionDescriptions/<tag>.txt`, `.../FunctionArgumentNames/<tag>.txt` |
 | TRUE and FALSE, error constants, "General", colours, date letters and day-month formats | `src/PulseOffice.Sheets/Formatting/Vocabulary/<tag>.json` |
 | Interface fonts per script and system | `src/PulseOffice.UI.Controls/Fonts/InterfaceFonts.json` |
+| Quotation marks and apostrophes | `src/PulseOffice.Text.Spelling/Data/quotation-marks.json` |
+| Corrections to the long date of the culture data | `src/PulseOffice.Foundation/Languages/date-patterns.json` |
+| Word lists of Thai, Lao, Khmer and Burmese for line breaking | `src/PulseOffice.Foundation/Text/WordBreaks/` |
 | Document templates | `src/PulseOffice.Shell/Templates/<tag>/` |
 | Installer sentences | `packaging/installer-texts.json` |
 
@@ -22,17 +25,35 @@ or the script only where it separates two languages of the table (`pt-BR`, `pt-P
 Rules that need no file:
 
 - **Formula punctuation** follows the decimal separator of the language's region: decimal comma, `;` between arguments;
-  decimal point, `,` between arguments.
+  decimal point, `,` between arguments. The sheet separator is `!` in every language; a typed dot is read too, and files keep the dot.
 - **Numbers and dates** in cells, fields and the interface always use Latin digits, a plain `-`, `.` or `,` as decimal
   separator and the Gregorian calendar (`IPlainCultures`), whatever the system's data say. Files stay invariant.
+  Where numbers are grouped 12,34,567 so are currencies, and in India the short date writes the day first (corrects Odia).
+- **Grouping on entry**: `IDigitGrouping` accepts 1,234,567 everywhere and 12,34,567 too where the culture or the region (India) writes it.
 - **Same word, other case**: `IWordMatching.For(tag)` compares the words of the vocabulary files (function names, TRUE and FALSE, errors,
   "General") in the typed text. In a language with a dotted capital İ (Turkish, Azerbaijani) i, İ, ı and I count as one letter;
   In Greek accents and the final sigma do not count. `WordTable` first tries the exact word and never guesses between two words that differ only there. Never compare
   such words with `OrdinalIgnoreCase` alone. Names of sheets and tables keep the ordinal comparison, the same in every language.
 - **Capitals**: headings go through `HeadingCase` (product names, names with a capital inside and its short list of Latin names keep
-  the Latin I), text of a document through the culture of its language (`ILanguageCultures`), never of the interface.
+  the Latin I; the Armenian ligature և becomes ԵՎ, or Եվ at the start of a sentence; Georgian stays in Mkhedruli), text of a document through
+  `IDocumentCapitals` with the culture of its language (`ILanguageCultures`), never of the interface and never with a plain `ToUpper` or `ToTitleCase`:
+  Georgian takes its capital letters only where the user asks for all capitals.
+- **Quotation marks**: `IQuotationMarks` gives the pair of the language of the text (CLDR, corrected where the established use differs: Spanish, Danish, Dutch,
+  Croatian, Faroese, Arabic, Central Kurdish). A quotation closes with the pair it was opened with. `elided` lists the words that begin with an
+  apostrophe ('s, 'n, 'tis), `spaced` asks for a narrow no-break space inside, `insideWords` keeps the marks of Hebrew acronyms. A language of the table
+  without its line fails a test. Straight quotes in a search also find the typographic ones.
+- **Dates in words**: `ILanguageDatePatterns` gives day, month and year in the order and with the particles of the language, from the culture data and the
+  corrections file. Never write "d MMMM yyyy" as a default; a pattern stored in a document stays as it is.
+- **Language tags in files** keep language, script, region and variants; OpenDocument goes through `IOdfLanguageAttributes`. A dictionary serves only the
+  script it is written in.
+- **Lines without spaces**: `IUnspacedWords` finds the words of Thai, Lao, Khmer and Burmese, `ISyllableClusters` says where a line may be cut at need.
 - **Searches** fold with `ISearchFolding`: no marks, and letters that do not decompose count as their plain one (ı, ł, đ, ø, ß, æ...).
-- **Percent**: a culture that writes it before the number also reads it there (`IPercentNotation`); `%50` gets the format `%0`.
+- **Percent**: a culture that writes it before the number also reads it there (`IPercentNotation`); `%50` gets the format `%0`
+  and the percent commands give `%0.00` (`IPercentFormatCodes`). NUMBERVALUE reads the sign on both sides in every language.
+- **Units**: number fields show `unit.mm`, `unit.cm`, `unit.pt`, `unit.in`, `unit.px`, `unit.s` and `unit.ms` of the catalog and read the local and the
+  Latin form (`IMeasureUnits.Caption`, `TypedMeasure`). Code names a unit by its Latin symbol only. A label ending with a unit in brackets gives it to its field:
+  write there the same form as in `unit.*`.
+- **Sheet and defined names** may hold combining marks and joiners without quotes (`NameLetters`); files keep the quotes around such sheet names.
 - **System language**: the most specific tag wins (`zh-TW` is `zh-Hant`, `sr-RS` is `sr-Cyrl`), then the `fallback` of
   the table, then English. A tag in another script (`az-Cyrl`) does not match.
 
@@ -58,7 +79,8 @@ No plain key may end in `.zero`, `.one`, `.two`, `.few` or `.many`: the validati
 - **Not mirrored**: page, slide, sheet grid (it follows the sheet's own right-to-left property), rulers, previews, thumbnails,
   charts, colour fields, media controls. A control that draws a picture derives from `PictureSurface` or
   `ThemedPictureSurface`; a container that must stay as it is calls `KeepsLeftToRight()`.
-- **Formulas, references, paths, addresses, shortcuts, numbers in fields, code**: the field or label calls `HoldsCode()`.
+- **Formulas, references, page ranges, paths, addresses, shortcuts, numbers in fields, code**: the field or label calls `HoldsCode()`. An example of them inside a
+  translated text stands between U+2066 and U+2069.
 - **Text put into a sentence** is isolated by `ITextCatalog.Format` (string arguments only). `FormatPlain` leaves the isolation
   marks out: use it for text that goes into a document, a file name or a script. `Isolated` is for a text shown alone.
 - **Icons** are upright unless their key is in `MirroredIcons` (undo, redo, next, previous, indents, lists, navigators).
@@ -67,6 +89,9 @@ No plain key may end in `.zero`, `.one`, `.two`, `.few` or `.many`: the validati
 - An asymmetric margin belongs to the parent's direction: on an element kept left to right inside a mirrored one it lands on
   the other side.
 - **Keys**: Left and Right follow what is seen (`IInterfaceArrowKeys`), so controls handle them as in a left-to-right interface.
+- **Sheets**: a new workbook or sheet (command, chart sheet, pivot, solver report, macro) starts right to left; opened files, templates and
+  copies keep their own direction. In a right-to-left sheet Left and Right mean the side that is seen, General puts numbers and right-to-left text
+  at the right; borders, icons and data bars follow the columns; the arrow keys follow what is seen.
 - **New documents** start with right-to-left paragraphs (Folio's base style, Deck's placeholders and text boxes), and so do a Deck
   master added later (`INewMasters`) and the text typed into an empty shape of Ledger and Deck. Date and slide number swap sides
   only in a master created that way.

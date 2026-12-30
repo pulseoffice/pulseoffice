@@ -9,6 +9,8 @@ public interface ICsvNumberParser
 
 public sealed class CsvNumberParser : ICsvNumberParser
 {
+    private readonly PulseOffice.Foundation.Text.DigitGrouping _grouping = new();
+
     public bool TryParse(string text, CultureInfo culture, out double number)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -17,7 +19,7 @@ public sealed class CsvNumberParser : ICsvNumberParser
         number = 0;
 
         if (!text.Any(char.IsAsciiDigit)) return false;
-        if (!GroupsAreValid(text, culture.NumberFormat)) return false;
+        if (!GroupsAreValid(text, culture)) return false;
 
         if (!double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, culture, out var parsed))
             return false;
@@ -28,8 +30,9 @@ public sealed class CsvNumberParser : ICsvNumberParser
         return true;
     }
 
-    private static bool GroupsAreValid(string text, NumberFormatInfo format)
+    private bool GroupsAreValid(string text, CultureInfo culture)
     {
+        var format = culture.NumberFormat;
         var group = format.NumberGroupSeparator;
         if (group.Length == 0 || !text.Contains(group, StringComparison.Ordinal)) return true;
 
@@ -43,10 +46,6 @@ public sealed class CsvNumberParser : ICsvNumberParser
 
         if (!integer.Contains(group, StringComparison.Ordinal)) return true;
 
-        var parts = integer.TrimStart('+', '-', ' ').Split(group);
-
-        if (parts[0].Length is 0 or > 3) return false;
-
-        return parts.Skip(1).All(part => part.Length == 3 && part.All(char.IsAsciiDigit));
+        return _grouping.Accepts(integer.TrimStart('+', '-', ' ').Split(group), culture);
     }
 }

@@ -1,0 +1,538 @@
+ABS|Ibinabalik ang absolute value ng isang numero.
+ACCRINT|Ibinabalik ang naipong interes ng security na nagbabayad ng pana-panahong interes.
+ACCRINTM|Ibinabalik ang naipong interes ng security na nagbabayad ng interes sa maturity.
+ACOS|Ibinabalik ang arccosine ng isang numero, sa radians.
+ACOSH|Ibinabalik ang inverse hyperbolic cosine ng isang numero.
+ACOT|Ibinabalik ang arccotangent ng isang numero, sa radians.
+ACOTH|Ibinabalik ang inverse hyperbolic cotangent ng isang numero.
+ADDRESS|Ibinabalik ang cell reference bilang text mula sa mga numero ng row at column.
+AGGREGATE|Naglalapat ng aggregate function sa isang range, na maaaring hindi pansinin ang mga nakatagong row at error.
+AMORDEGRC|Ibinabalik ang depreciation ng asset para sa bawat yugto, na may depreciation coefficient.
+AMORLINC|Ibinabalik ang linear depreciation ng asset para sa bawat yugto.
+AND|Ibinabalik ang TRUE kung totoo ang lahat ng argument.
+ARABIC|Ginagawang numero ang isang Roman numeral.
+AREAS|Ibinabalik ang bilang ng mga area sa isang reference.
+ARRAYTOTEXT|Ibinabalik ang mga value ng isang array bilang text.
+ASC|Ginagawang half-width ang mga karakter na full-width.
+ASIN|Ibinabalik ang arcsine ng isang numero, sa radians.
+ASINH|Ibinabalik ang inverse hyperbolic sine ng isang numero.
+ATAN|Ibinabalik ang arctangent ng isang numero, sa radians.
+ATAN2|Ibinabalik ang arctangent ng mga coordinate na x at y, sa radians.
+ATANH|Ibinabalik ang inverse hyperbolic tangent ng isang numero.
+AVEDEV|Ibinabalik ang average ng mga absolute deviation mula sa mean.
+AVERAGE|Ibinabalik ang arithmetic mean ng mga argument.
+AVERAGEA|Ibinabalik ang average ng mga value, na binibilang ang text bilang 0 at ang TRUE bilang 1.
+AVERAGEIF|Ibinabalik ang mean ng mga cell na tumutugon sa isang kondisyon.
+AVERAGEIFS|Ibinabalik ang average ng mga cell na tumutugon sa ilang criteria.
+B|Ibinabalik ang probability ng isang binomial trial.
+BAHTTEXT|Ginagawang text na Thai ang isang numero gamit ang currency na baht.
+BASE|Ginagawang text sa ibang base ang isang numero.
+BESSELI|Ibinabalik ang modified Bessel function na In(x).
+BESSELJ|Ibinabalik ang Bessel function na Jn(x).
+BESSELK|Ibinabalik ang modified Bessel function na Kn(x).
+BESSELY|Ibinabalik ang Bessel function na Yn(x).
+BETA.DIST|Ibinabalik ang beta distribution.
+BETA.INV|Ibinabalik ang inverse ng cumulative beta distribution.
+BETADIST|Ibinabalik ang cumulative beta distribution.
+BETAINV|Ibinabalik ang inverse ng cumulative beta distribution.
+BIN2DEC|Ginagawang decimal ang isang binary na numero.
+BIN2HEX|Ginagawang hexadecimal ang isang binary na numero.
+BIN2OCT|Ginagawang octal ang isang binary na numero.
+BINOM.DIST|Ibinabalik ang probability ng binomial distribution.
+BINOM.INV|Ibinabalik ang pinakamaliit na value na ang cumulative binomial distribution ay umaabot sa isang criterion.
+BINOMDIST|Ibinabalik ang probability ng binomial distribution.
+BITAND|Ibinabalik ang bitwise AND ng dalawang numero.
+BITLSHIFT|Iniuusog pakaliwa ang isang numero nang ilang bit.
+BITOR|Ibinabalik ang bitwise OR ng dalawang numero.
+BITRSHIFT|Iniuusog pakanan ang isang numero nang ilang bit.
+BITXOR|Ibinabalik ang bitwise exclusive OR ng dalawang numero.
+BYCOL|Naglalapat ng LAMBDA sa bawat column at nagbabalik ng array ng mga resulta.
+BYROW|Naglalapat ng LAMBDA sa bawat row at nagbabalik ng array ng mga resulta.
+CEILING|Niro-round pataas ang isang numero sa pinakamalapit na multiple ng significance.
+CEILING.MATH|Niro-round pataas ang isang numero sa pinakamalapit na integer o multiple.
+CEILING.PRECISE|Niro-round pataas ang isang numero sa pinakamalapit na multiple, anuman ang sign.
+CEILING.XCL|Niro-round ang isang numero palayo sa zero sa pinakamalapit na multiple, gaya sa Excel.
+CELL|Ibinabalik ang impormasyon tungkol sa format, lokasyon o nilalaman ng isang cell.
+CHAR|Ibinabalik ang karakter para sa isang numero ng code.
+CHIDIST|Ibinabalik ang right-tailed chi-squared probability.
+CHIINV|Ibinabalik ang inverse ng right-tailed chi-squared probability.
+CHISQ.DIST|Ibinabalik ang chi-squared distribution.
+CHISQ.DIST.RT|Ibinabalik ang right-tailed chi-squared probability.
+CHISQ.INV|Ibinabalik ang inverse ng left-tailed chi-squared probability.
+CHISQ.INV.RT|Ibinabalik ang inverse ng right-tailed chi-squared probability.
+CHISQ.TEST|Ibinabalik ang chi-squared test para sa independence.
+CHISQDIST|Ibinabalik ang chi-squared distribution.
+CHISQINV|Ibinabalik ang inverse ng chi-squared distribution.
+CHITEST|Ibinabalik ang chi-squared test para sa independence.
+CHOOSE|Ibinabalik ang isang value mula sa listahan ayon sa index nito.
+CHOOSECOLS|Ibinabalik ang mga napiling column ng isang array.
+CHOOSEROWS|Ibinabalik ang mga napiling row ng isang array.
+CLEAN|Inaalis sa text ang mga karakter na hindi napi-print.
+CODE|Ibinabalik ang numero ng code ng unang karakter ng text.
+COLOR|Ibinabalik ang numerong value ng kulay mula sa pula, berde, asul at alpha.
+COLUMN|Ibinabalik ang numero ng column ng isang reference.
+COLUMNS|Ibinabalik ang bilang ng mga column sa isang reference o array.
+COMBIN|Ibinabalik ang bilang ng mga kombinasyon na walang pag-uulit.
+COMBINA|Ibinabalik ang bilang ng mga kombinasyon na may pag-uulit.
+COMPLEX|Bumubuo ng complex number mula sa real at imaginary na bahagi.
+CONCAT|Pinagdurugtong sa isa ang ilang text.
+CONCATENATE|Pinagdurugtong sa isa ang ilang text.
+CONFIDENCE|Ibinabalik ang confidence interval ng population mean (normal distribution).
+CONFIDENCE.NORM|Ibinabalik ang confidence interval ng population mean (normal distribution).
+CONFIDENCE.T|Ibinabalik ang confidence interval ng population mean (Student's t).
+CONVERT|Kino-convert ang isang value mula sa isang unit ng sukat patungo sa iba.
+CONVERT_OOO|Kino-convert ang isang value sa pagitan ng mga currency ng Europa gamit ang isang table.
+CORREL|Ibinabalik ang correlation coefficient ng dalawang set ng data.
+COS|Ibinabalik ang cosine ng isang anggulo sa radians.
+COSH|Ibinabalik ang hyperbolic cosine ng isang numero.
+COT|Ibinabalik ang cotangent ng isang anggulo sa radians.
+COTH|Ibinabalik ang hyperbolic cotangent ng isang numero.
+COUNT|Binibilang ang mga cell na may numero.
+COUNTA|Binibilang ang mga cell na may laman.
+COUNTBLANK|Binibilang ang mga walang lamang cell sa isang range.
+COUNTIF|Binibilang ang mga cell na tumutugon sa isang kondisyon.
+COUNTIFS|Binibilang ang mga cell na tumutugon sa ilang kondisyon.
+COUPDAYBS|Ibinabalik ang mga araw mula sa simula ng yugto ng coupon hanggang settlement.
+COUPDAYS|Ibinabalik ang mga araw sa yugto ng coupon na kinapapalooban ng settlement.
+COUPDAYSNC|Ibinabalik ang mga araw mula settlement hanggang sa susunod na petsa ng coupon.
+COUPNCD|Ibinabalik ang susunod na petsa ng coupon pagkatapos ng settlement.
+COUPNUM|Ibinabalik ang bilang ng mga coupon sa pagitan ng settlement at maturity.
+COUPPCD|Ibinabalik ang nakaraang petsa ng coupon bago ang settlement.
+COVAR|Ibinabalik ang population covariance.
+COVARIANCE.P|Ibinabalik ang population covariance.
+COVARIANCE.S|Ibinabalik ang sample covariance.
+CRITBINOM|Ibinabalik ang pinakamaliit na value na ang cumulative binomial distribution ay umaabot sa isang criterion.
+CSC|Ibinabalik ang cosecant ng isang anggulo sa radians.
+CSCH|Ibinabalik ang hyperbolic cosecant ng isang numero.
+CUMIPMT|Ibinabalik ang kabuuang interes na binayaran sa pagitan ng dalawang yugto.
+CUMPRINC|Ibinabalik ang kabuuang principal na binayaran sa pagitan ng dalawang yugto.
+CURRENT|Ibinabalik ang kasalukuyang value ng formula na kinakalkula.
+DATE|Ibinabalik ang petsa para sa isang taon, buwan at araw.
+DATEDIF|Ibinabalik ang pagkakaiba ng dalawang petsa sa araw, buwan o taon.
+DATEVALUE|Ginagawang serial number ang petsang isinulat bilang text.
+DAVERAGE|Ibinabalik ang average ng mga entry ng database na tumutugon sa criteria.
+DAY|Ibinabalik ang araw ng buwan ng isang petsa.
+DAYS|Ibinabalik ang bilang ng mga araw sa pagitan ng dalawang petsa.
+DAYS360|Ibinabalik ang mga araw sa pagitan ng dalawang petsa sa taong may 360 araw.
+DAYSINMONTH|Ibinabalik ang bilang ng mga araw sa buwan ng isang petsa.
+DAYSINYEAR|Ibinabalik ang bilang ng mga araw sa taon ng isang petsa.
+DB|Ibinabalik ang depreciation sa paraang fixed-declining balance.
+DCOUNT|Binibilang ang mga cell ng database na may numero at tumutugon sa criteria.
+DCOUNTA|Binibilang ang mga cell ng database na may laman at tumutugon sa criteria.
+DDB|Ibinabalik ang depreciation sa paraang double-declining balance.
+DDE|Ibinabalik ang resulta ng isang link ng dynamic data exchange.
+DEC2BIN|Ginagawang binary ang isang decimal na numero.
+DEC2HEX|Ginagawang hexadecimal ang isang decimal na numero.
+DEC2OCT|Ginagawang octal ang isang decimal na numero.
+DECIMAL|Ginagawang decimal na numero ang text sa ibinigay na base.
+DEGREES|Ginagawang degrees ang radians.
+DELTA|Sinusuri kung magkapareho ang dalawang numero.
+DEVSQ|Ibinabalik ang suma ng mga squared deviation mula sa mean.
+DGET|Ibinabalik ang nag-iisang entry ng database na tumutugon sa criteria.
+DISC|Ibinabalik ang discount rate ng isang security.
+DMAX|Ibinabalik ang pinakamalaking entry ng database na tumutugon sa criteria.
+DMIN|Ibinabalik ang pinakamaliit na entry ng database na tumutugon sa criteria.
+DOLLAR|Ginagawang text sa format ng currency ang isang numero.
+DOLLARDE|Ginagawang decimal na presyo ang presyong fractional.
+DOLLARFR|Ginagawang fractional na presyo ang presyong decimal.
+DPRODUCT|Mina-multiply ang mga entry ng database na tumutugon sa criteria.
+DROP|Inaalis ang mga row o column sa simula o dulo ng isang array.
+DSTDEV|Tinatantiya ang standard deviation ng mga entry ng database na tumutugon sa criteria.
+DSTDEVP|Ibinabalik ang population standard deviation ng mga entry ng database na tumutugon sa criteria.
+DSUM|Sinusuma ang mga entry ng database na tumutugon sa criteria.
+DURATION|Ibinabalik ang Macaulay duration ng isang security.
+DVAR|Tinatantiya ang variance ng mga entry ng database na tumutugon sa criteria.
+DVARP|Ibinabalik ang population variance ng mga entry ng database na tumutugon sa criteria.
+EASTERSUNDAY|Ibinabalik ang petsa ng Linggo ng Pagkabuhay sa isang taon.
+EDATE|Ibinabalik ang petsang ilang buwan bago o pagkatapos ng isang petsa.
+EFFECT|Ibinabalik ang epektibong taunang interest rate.
+ENCODEURL|Ine-encode ang text para magamit sa URL.
+EOMONTH|Ibinabalik ang huling araw ng buwang ilang buwan ang layo.
+ERF|Ibinabalik ang error function.
+ERF.PRECISE|Ibinabalik ang error function.
+ERFC|Ibinabalik ang complementary error function.
+ERFC.PRECISE|Ibinabalik ang complementary error function.
+ERROR.TYPE|Ibinabalik ang numero para sa uri ng isang value ng error.
+ERRORTYPE|Ibinabalik ang numero para sa uri ng isang value ng error.
+EUROCONVERT|Nagko-convert sa pagitan ng mga currency ng mga kasapi ng euro.
+EVEN|Niro-round pataas ang isang numero sa pinakamalapit na even na integer.
+EXACT|Sinusuri kung eksaktong magkapareho ang dalawang text.
+EXP|Ibinabalik ang e na itinaas sa isang power.
+EXPAND|Pinapalawak ang isang array sa ibinigay na mga row at column.
+EXPON.DIST|Ibinabalik ang exponential distribution.
+EXPONDIST|Ibinabalik ang exponential distribution.
+F.DIST|Ibinabalik ang F probability distribution.
+F.DIST.RT|Ibinabalik ang right-tailed F probability distribution.
+F.INV|Ibinabalik ang inverse ng F probability distribution.
+F.INV.RT|Ibinabalik ang inverse ng right-tailed F distribution.
+F.TEST|Ibinabalik ang resulta ng isang F-test.
+FACT|Ibinabalik ang factorial ng isang numero.
+FACTDOUBLE|Ibinabalik ang double factorial ng isang numero.
+FALSE|Ibinabalik ang logical value na FALSE.
+FDIST|Ibinabalik ang right-tailed F probability distribution.
+FILTER|Ibinabalik ang mga row ng array na tumutugon sa isang kondisyon.
+FILTERXML|Ibinabalik ang mga value mula sa XML text na pinili ng isang XPath expression.
+FIND|Ibinabalik ang posisyon ng text sa loob ng text, na case-sensitive.
+FINDB|Ibinabalik ang posisyon ng text sa loob ng text, binibilang sa byte.
+FINV|Ibinabalik ang inverse ng right-tailed F distribution.
+FISHER|Ibinabalik ang Fisher transformation.
+FISHERINV|Ibinabalik ang inverse ng Fisher transformation.
+FIXED|Fino-format ang isang numero bilang text na may takdang decimal.
+FLOOR|Niro-round pababa ang isang numero sa pinakamalapit na multiple ng significance.
+FLOOR.MATH|Niro-round pababa ang isang numero sa pinakamalapit na integer o multiple.
+FLOOR.PRECISE|Niro-round pababa ang isang numero sa pinakamalapit na multiple, anuman ang sign.
+FLOOR.XCL|Niro-round ang isang numero patungo sa zero sa pinakamalapit na multiple, gaya sa Excel.
+FORECAST|Hinuhulaan ang isang value sa pamamagitan ng linear regression.
+FORECAST.ETS.ADD|Hinuhulaan ang isang value sa pamamagitan ng additive exponential smoothing.
+FORECAST.ETS.MULT|Hinuhulaan ang isang value sa pamamagitan ng multiplicative exponential smoothing.
+FORECAST.ETS.PI.ADD|Ibinabalik ang prediction interval ng forecast na additive exponential smoothing.
+FORECAST.ETS.PI.MULT|Ibinabalik ang prediction interval ng forecast na multiplicative exponential smoothing.
+FORECAST.ETS.SEASONALITY|Ibinabalik ang haba ng seasonal pattern na nakita sa isang time series.
+FORECAST.ETS.STAT.ADD|Ibinabalik ang isang estadistika ng forecast na additive exponential smoothing.
+FORECAST.ETS.STAT.MULT|Ibinabalik ang isang estadistika ng forecast na multiplicative exponential smoothing.
+FORECAST.LINEAR|Hinuhulaan ang isang value sa pamamagitan ng linear regression.
+FORMULA|Ibinabalik ang formula ng isang cell bilang text.
+FOURIER|Ibinabalik ang discrete Fourier transform ng isang array.
+FREQUENCY|Ibinabalik ang bilang ng mga value na nasa bawat interval.
+FTEST|Ibinabalik ang resulta ng isang F-test.
+FV|Ibinabalik ang future value ng isang investment.
+FVSCHEDULE|Ibinabalik ang future value ng principal pagkatapos ng isang serye ng mga rate.
+GAMMA|Ibinabalik ang value ng gamma function.
+GAMMA.DIST|Ibinabalik ang gamma distribution.
+GAMMA.INV|Ibinabalik ang inverse ng cumulative gamma distribution.
+GAMMADIST|Ibinabalik ang gamma distribution.
+GAMMAINV|Ibinabalik ang inverse ng cumulative gamma distribution.
+GAMMALN|Ibinabalik ang natural logarithm ng gamma function.
+GAMMALN.PRECISE|Ibinabalik ang natural logarithm ng gamma function.
+GAUSS|Ibinabalik ang standard normal cumulative distribution na binawasan ng 0.5.
+GCD|Ibinabalik ang greatest common divisor.
+GEOMEAN|Ibinabalik ang geometric mean.
+GESTEP|Sinusuri kung mas malaki o katumbas ng threshold ang isang numero.
+GETPIVOTDATA|Ibinabalik ang data na nakaimbak sa isang pivot table.
+GOALSEEK|Ibinabalik ang input na value na magdadala sa formula sa target.
+GROWTH|Ibinabalik ang mga value sa isang exponential trend.
+HARMEAN|Ibinabalik ang harmonic mean.
+HEX2BIN|Ginagawang binary ang isang hexadecimal na numero.
+HEX2DEC|Ginagawang decimal ang isang hexadecimal na numero.
+HEX2OCT|Ginagawang octal ang isang hexadecimal na numero.
+HLOOKUP|Naghahanap ng value sa unang row at nagbabalik ng value mula sa ibang row.
+HOUR|Ibinabalik ang oras ng isang value ng oras.
+HSTACK|Pinagtatabi nang pahalang ang mga array.
+HYPERLINK|Gumagawa ng link na nagbubukas ng dokumento o address.
+HYPGEOM.DIST|Ibinabalik ang hypergeometric distribution.
+HYPGEOMDIST|Ibinabalik ang hypergeometric distribution.
+IF|Ibinabalik ang isang value kung totoo ang kondisyon at ibang value kung hindi.
+IFERROR|Ibinabalik ang value, o isang alternatibo kung error ang value.
+IFNA|Ibinabalik ang piniling value kung #N/A ang expression.
+IFS|Ibinabalik ang value ng unang kondisyong totoo.
+IMABS|Ibinabalik ang absolute value ng isang complex number.
+IMAGINARY|Ibinabalik ang imaginary na bahagi ng isang complex number.
+IMARGUMENT|Ibinabalik ang argument ng isang complex number, sa radians.
+IMCONJUGATE|Ibinabalik ang complex conjugate.
+IMCOS|Ibinabalik ang cosine ng isang complex number.
+IMCOSH|Ibinabalik ang hyperbolic cosine ng isang complex number.
+IMCOT|Ibinabalik ang cotangent ng isang complex number.
+IMCSC|Ibinabalik ang cosecant ng isang complex number.
+IMCSCH|Ibinabalik ang hyperbolic cosecant ng isang complex number.
+IMDIV|Ibinabalik ang quotient ng dalawang complex number.
+IMEXP|Ibinabalik ang exponential ng isang complex number.
+IMLN|Ibinabalik ang natural logarithm ng isang complex number.
+IMLOG10|Ibinabalik ang base-10 logarithm ng isang complex number.
+IMLOG2|Ibinabalik ang base-2 logarithm ng isang complex number.
+IMPOWER|Itinataas ang isang complex number sa isang power.
+IMPRODUCT|Ibinabalik ang product ng mga complex number.
+IMREAL|Ibinabalik ang real na bahagi ng isang complex number.
+IMSEC|Ibinabalik ang secant ng isang complex number.
+IMSECH|Ibinabalik ang hyperbolic secant ng isang complex number.
+IMSIN|Ibinabalik ang sine ng isang complex number.
+IMSINH|Ibinabalik ang hyperbolic sine ng isang complex number.
+IMSQRT|Ibinabalik ang square root ng isang complex number.
+IMSUB|Ibinabalik ang difference ng dalawang complex number.
+IMSUM|Ibinabalik ang suma ng mga complex number.
+IMTAN|Ibinabalik ang tangent ng isang complex number.
+INDEX|Ibinabalik ang value sa isang row at column ng range.
+INDIRECT|Ibinabalik ang reference na ibinigay ng isang text.
+INFO|Ibinabalik ang impormasyon tungkol sa kapaligiran ng paggawa.
+INT|Niro-round pababa ang isang numero sa pinakamalapit na integer.
+INTERCEPT|Ibinabalik ang intercept ng linya ng linear regression.
+INTRATE|Ibinabalik ang interest rate ng isang security na ganap na na-invest.
+IPMT|Ibinabalik ang bayad sa interes para sa isang yugto.
+IRR|Ibinabalik ang internal rate of return ng mga cash flow.
+ISBLANK|Sinusuri kung walang laman ang isang cell.
+ISERR|Sinusuri kung error na hindi #N/A ang isang value.
+ISERROR|Sinusuri kung anumang error ang isang value.
+ISEVEN|Sinusuri kung even ang isang numero.
+ISFORMULA|Sinusuri kung may formula ang isang cell.
+ISLEAPYEAR|Sinusuri kung leap year ang taon ng isang petsa.
+ISLOGICAL|Sinusuri kung logical value ang isang value.
+ISNA|Sinusuri kung #N/A ang isang value.
+ISNONTEXT|Sinusuri kung hindi text ang isang value.
+ISNUMBER|Sinusuri kung numero ang isang value.
+ISO.CEILING|Niro-round pataas ang isang numero sa pinakamalapit na multiple, anuman ang sign.
+ISODD|Sinusuri kung odd ang isang numero.
+ISOMITTED|Sinusuri kung hindi ibinigay ang isang argument ng LAMBDA.
+ISOWEEKNUM|Ibinabalik ang numero ng linggo ayon sa ISO ng isang petsa.
+ISPMT|Ibinabalik ang interes na binayaran sa isang yugto na may straight-line principal.
+ISREF|Sinusuri kung reference ang isang value.
+ISTEXT|Sinusuri kung text ang isang value.
+JIS|Ginagawang full-width ang mga karakter na half-width.
+KURT|Ibinabalik ang kurtosis ng isang set ng data.
+LAMBDA|Gumagawa ng function na magagamit ulit mula sa mga parameter at isang formula.
+LARGE|Ibinabalik ang ika-k na pinakamalaking value.
+LCM|Ibinabalik ang least common multiple.
+LEFT|Ibinabalik ang mga unang karakter ng isang text.
+LEFTB|Ibinabalik ang mga unang karakter ng text, binibilang sa byte.
+LEN|Ibinabalik ang bilang ng mga karakter sa isang text.
+LENB|Ibinabalik ang haba ng text sa byte.
+LET|Pinapangalanan ang mga panggitnang resulta para magamit sa isang formula.
+LINEST|Ibinabalik ang mga estadistika ng isang linear trend.
+LN|Ibinabalik ang natural logarithm ng isang numero.
+LOG|Ibinabalik ang logarithm ng isang numero sa isang base.
+LOG10|Ibinabalik ang base-10 logarithm ng isang numero.
+LOGEST|Ibinabalik ang mga estadistika ng isang exponential trend.
+LOGINV|Ibinabalik ang inverse ng lognormal distribution.
+LOGNORM.DIST|Ibinabalik ang lognormal distribution.
+LOGNORM.INV|Ibinabalik ang inverse ng lognormal distribution.
+LOGNORMDIST|Ibinabalik ang cumulative lognormal distribution.
+LOOKUP|Naghahanap ng value sa isang vector o array.
+LOWER|Ginagawang maliliit na titik ang isang text.
+MAKEARRAY|Bumubuo ng array sa paglalapat ng LAMBDA sa bawat row at column.
+MAP|Naglalapat ng LAMBDA sa bawat value ng mga array.
+MATCH|Ibinabalik ang posisyon ng isang value sa isang range.
+MAX|Ibinabalik ang pinakamalaking value sa mga argument.
+MAXA|Ibinabalik ang pinakamalaking value, na binibilang ang text bilang 0 at ang TRUE bilang 1.
+MAXIFS|Ibinabalik ang pinakamalaking value sa mga cell na tumutugon sa criteria.
+MDETERM|Ibinabalik ang determinant ng isang matrix.
+MDURATION|Ibinabalik ang modified duration ng isang security.
+MEDIAN|Ibinabalik ang median ng mga argument.
+MID|Ibinabalik ang mga karakter mula sa gitna ng isang text.
+MIDB|Ibinabalik ang mga karakter mula sa gitna ng text, binibilang sa byte.
+MIN|Ibinabalik ang pinakamaliit na value sa mga argument.
+MINA|Ibinabalik ang pinakamaliit na value, na binibilang ang text bilang 0 at ang TRUE bilang 1.
+MINIFS|Ibinabalik ang pinakamaliit na value sa mga cell na tumutugon sa criteria.
+MINUTE|Ibinabalik ang minuto ng isang value ng oras.
+MINVERSE|Ibinabalik ang inverse ng isang matrix.
+MIRR|Ibinabalik ang modified internal rate of return.
+MMULT|Ibinabalik ang product ng dalawang matrix.
+MOD|Ibinabalik ang remainder ng isang division.
+MODE|Ibinabalik ang pinakamadalas na value.
+MODE.MULT|Ibinabalik ang lahat ng pinakamadalas na value bilang patayong array.
+MODE.SNGL|Ibinabalik ang pinakamadalas na value.
+MONTH|Ibinabalik ang buwan ng isang petsa.
+MONTHS|Ibinabalik ang bilang ng mga buwan sa pagitan ng dalawang petsa.
+MROUND|Niro-round ang isang numero sa pinakamalapit na multiple.
+MULTINOMIAL|Ibinabalik ang multinomial coefficient ng isang set ng mga numero.
+MULTIPLE.OPERATIONS|Nire-recalculate ang isang formula gamit ang ibang mga value sa mga input cell nito.
+MULTIRANGE|Ibinabalik ang isang reference na binubuo ng ilang range.
+MUNIT|Ibinabalik ang identity matrix na may ibinigay na laki.
+MVALUE|Ibinabalik ang matrix ng isang linear regression.
+N|Ginagawang numero ang isang value.
+NA|Ibinabalik ang value ng error na #N/A.
+NEG|Ibinabalik ang negatibo ng isang numero.
+NEGBINOM.DIST|Ibinabalik ang negative binomial distribution.
+NEGBINOMDIST|Ibinabalik ang negative binomial distribution.
+NETWORKDAYS|Ibinabalik ang mga araw ng trabaho sa pagitan ng dalawang petsa.
+NETWORKDAYS.INTL|Ibinabalik ang mga araw ng trabaho sa pagitan ng dalawang petsa na may custom na weekend.
+NOMINAL|Ibinabalik ang nominal na taunang interest rate.
+NORM.DIST|Ibinabalik ang normal distribution.
+NORM.INV|Ibinabalik ang inverse ng normal distribution.
+NORM.S.DIST|Ibinabalik ang standard normal distribution.
+NORM.S.INV|Ibinabalik ang inverse ng standard normal distribution.
+NORMDIST|Ibinabalik ang normal distribution.
+NORMINV|Ibinabalik ang inverse ng normal distribution.
+NORMSDIST|Ibinabalik ang cumulative standard normal distribution.
+NORMSINV|Ibinabalik ang inverse ng standard normal distribution.
+NOT|Binabaligtad ang isang logical value.
+NOW|Ibinabalik ang kasalukuyang petsa at oras.
+NPER|Ibinabalik ang bilang ng mga yugto ng isang investment.
+NPV|Ibinabalik ang net present value ng mga cash flow sa isang rate.
+NUMBERVALUE|Ginagawang numero ang text gamit ang mga napiling separator.
+OCT2BIN|Ginagawang binary ang isang octal na numero.
+OCT2DEC|Ginagawang decimal ang isang octal na numero.
+OCT2HEX|Ginagawang hexadecimal ang isang octal na numero.
+ODD|Niro-round pataas ang isang numero sa pinakamalapit na odd na integer.
+ODDFPRICE|Ibinabalik ang presyo ng security na may hindi karaniwang unang yugto.
+ODDFYIELD|Ibinabalik ang yield ng security na may hindi karaniwang unang yugto.
+ODDLPRICE|Ibinabalik ang presyo ng security na may hindi karaniwang huling yugto.
+ODDLYIELD|Ibinabalik ang yield ng security na may hindi karaniwang huling yugto.
+OFFSET|Ibinabalik ang reference na iniusog mula sa panimulang reference.
+OPT_BARRIER|Ibinabalik ang presyo ng isang barrier option.
+OPT_PROB_HIT|Ibinabalik ang probability na umabot ang asset sa isang barrier.
+OPT_PROB_INMONEY|Ibinabalik ang probability na magtapos ang asset sa pagitan ng dalawang barrier.
+OPT_TOUCH|Ibinabalik ang presyo ng isang touch o no-touch option.
+OR|Ibinabalik ang TRUE kung totoo ang alinmang argument.
+PDURATION|Ibinabalik ang mga yugtong kailangan para maabot ng investment ang isang value.
+PEARSON|Ibinabalik ang Pearson correlation coefficient.
+PERCENTILE|Ibinabalik ang ika-k na percentile ng mga value.
+PERCENTILE.EXC|Ibinabalik ang ika-k na percentile, na ang k ay nasa pagitan ng 0 at 1, hindi kasama ang mga ito.
+PERCENTILE.INC|Ibinabalik ang ika-k na percentile, na ang k ay nasa pagitan ng 0 at 1, kasama ang mga ito.
+PERCENTRANK|Ibinabalik ang percentage rank ng isang value sa isang set ng data.
+PERCENTRANK.EXC|Ibinabalik ang percentage rank ng isang value, hindi kasama ang 0 at 1.
+PERCENTRANK.INC|Ibinabalik ang percentage rank ng isang value, kasama ang 0 at 1.
+PERMUT|Ibinabalik ang bilang ng mga permutasyon na walang pag-uulit.
+PERMUTATIONA|Ibinabalik ang bilang ng mga permutasyon na may pag-uulit.
+PHI|Ibinabalik ang density ng standard normal distribution.
+PI|Ibinabalik ang value ng pi.
+PMT|Ibinabalik ang pana-panahong bayad ng isang utang.
+POISSON|Ibinabalik ang Poisson distribution.
+POISSON.DIST|Ibinabalik ang Poisson distribution.
+POWER|Itinataas ang isang numero sa isang power.
+PPMT|Ibinabalik ang bayad sa principal para sa isang yugto.
+PRICE|Ibinabalik ang presyo bawat 100 face value ng security na nagbabayad ng pana-panahong interes.
+PRICEDISC|Ibinabalik ang presyo bawat 100 face value ng security na may discount.
+PRICEMAT|Ibinabalik ang presyo bawat 100 face value ng security na nagbabayad ng interes sa maturity.
+PROB|Ibinabalik ang probability na nasa pagitan ng dalawang limitasyon ang mga value.
+PRODUCT|Mina-multiply ang mga argument.
+PROPER|Ginagawang malaki ang unang titik ng bawat salita.
+PV|Ibinabalik ang present value ng isang investment.
+QUARTILE|Ibinabalik ang quartile ng isang set ng data.
+QUARTILE.EXC|Ibinabalik ang quartile ng isang set ng data, hindi kasama ang percentile na 0 at 1.
+QUARTILE.INC|Ibinabalik ang quartile ng isang set ng data, kasama ang percentile na 0 at 1.
+QUOTIENT|Ibinabalik ang integer na bahagi ng isang division.
+RADIANS|Ginagawang radians ang degrees.
+RAND|Ibinabalik ang random na numero sa pagitan ng 0 at 1.
+RAND.NV|Ibinabalik ang random na numerong hindi nagbabago kapag nag-recalculate.
+RANDARRAY|Ibinabalik ang isang array ng mga random na numero.
+RANDBETWEEN|Ibinabalik ang random na integer sa pagitan ng dalawang numero.
+RANDBETWEEN.NV|Ibinabalik ang random na integer sa pagitan ng dalawang numero na hindi nagbabago kapag nag-recalculate.
+RANK|Ibinabalik ang ranggo ng isang numero sa listahan.
+RANK.AVG|Ibinabalik ang ranggo ng isang numero, na ina-average ang mga magkapareho.
+RANK.EQ|Ibinabalik ang ranggo ng isang numero sa listahan.
+RATE|Ibinabalik ang interest rate bawat yugto ng isang annuity.
+RAWSUBTRACT|Nagsu-subtract ng mga numero nang hindi niro-round ang resulta.
+RECEIVED|Ibinabalik ang halagang matatanggap sa maturity para sa security na ganap na na-invest.
+REDUCE|Ginagawang isang value ang array sa paglalapat ng LAMBDA.
+REGEX|Itinutugma, kinukuha o pinapalitan ang text gamit ang regular expression.
+REGEXEXTRACT|Kinukuha ang text na tumutugma sa isang regular expression.
+REGEXREPLACE|Pinapalitan ang text na tumutugma sa isang regular expression.
+REGEXTEST|Sinusuri kung tumutugma ang text sa isang regular expression.
+REPLACE|Pinapalitan ng ibang text ang bahagi ng text.
+REPLACEB|Pinapalitan ang bahagi ng text, binibilang sa byte.
+REPT|Inuulit ang text nang ilang beses.
+RIGHT|Ibinabalik ang mga huling karakter ng isang text.
+RIGHTB|Ibinabalik ang mga huling karakter ng text, binibilang sa byte.
+ROMAN|Ginagawang Roman numeral ang isang numero.
+ROT13|Ine-encode ang text sa pag-usog ng mga titik nang 13 puwesto.
+ROUND|Niro-round ang isang numero sa ibinigay na bilang ng digit.
+ROUNDDOWN|Niro-round ang isang numero patungo sa zero.
+ROUNDSIG|Niro-round ang isang numero sa mga significant digit.
+ROUNDUP|Niro-round ang isang numero palayo sa zero.
+ROW|Ibinabalik ang numero ng row ng isang reference.
+ROWS|Ibinabalik ang bilang ng mga row sa isang reference o array.
+RRI|Ibinabalik ang katumbas na interest rate para sa paglago ng isang investment.
+RSQ|Ibinabalik ang square ng Pearson correlation coefficient.
+SCAN|Ibinabalik ang mga sunod-sunod na resulta ng paglalapat ng LAMBDA sa isang array.
+SEARCH|Ibinabalik ang posisyon ng text sa loob ng text, anuman ang laki ng titik.
+SEARCHB|Ibinabalik ang posisyon ng text sa loob ng text, binibilang sa byte.
+SEC|Ibinabalik ang secant ng isang anggulo sa radians.
+SECH|Ibinabalik ang hyperbolic secant ng isang numero.
+SECOND|Ibinabalik ang mga segundo ng isang value ng oras.
+SEQUENCE|Ibinabalik ang isang array ng mga sunod-sunod na numero.
+SERIESSUM|Ibinabalik ang suma ng isang power series.
+SHEET|Ibinabalik ang numero ng sheet ng isang reference o pangalan.
+SHEETS|Ibinabalik ang bilang ng mga sheet sa isang reference.
+SIGN|Ibinabalik ang sign ng isang numero.
+SIN|Ibinabalik ang sine ng isang anggulo sa radians.
+SINH|Ibinabalik ang hyperbolic sine ng isang numero.
+SKEW|Ibinabalik ang skewness ng isang distribution.
+SKEWP|Ibinabalik ang population skewness ng isang distribution.
+SLN|Ibinabalik ang straight-line depreciation para sa isang yugto.
+SLOPE|Ibinabalik ang slope ng linya ng linear regression.
+SMALL|Ibinabalik ang ika-k na pinakamaliit na value.
+SORT|Sino-sort ang nilalaman ng isang array.
+SORTBY|Sino-sort ang isang array ayon sa mga value ng ibang array.
+SQRT|Ibinabalik ang square root ng isang numero.
+SQRTPI|Ibinabalik ang square root ng isang numero na mina-multiply sa pi.
+STANDARDIZE|Ibinabalik ang normalized na value.
+STDEV|Tinatantiya ang standard deviation ng isang sample.
+STDEV.P|Ibinabalik ang standard deviation ng isang populasyon.
+STDEV.S|Tinatantiya ang standard deviation ng isang sample.
+STDEVA|Tinatantiya ang standard deviation, na binibilang ang text bilang 0 at ang TRUE bilang 1.
+STDEVP|Ibinabalik ang standard deviation ng isang populasyon.
+STDEVPA|Ibinabalik ang population standard deviation, na binibilang ang text bilang 0 at ang TRUE bilang 1.
+STEYX|Ibinabalik ang standard error ng hinulaang y sa isang regression.
+STYLE|Naglalapat ng estilo ng cell sa cell ng formula.
+SUBSTITUTE|Pinapalitan ng bagong text ang mga paglitaw ng text.
+SUBTOTAL|Ibinabalik ang subtotal na hindi isinasama ang ibang mga subtotal.
+SUM|Sinusuma ang mga argument.
+SUMIF|Sinusuma ang mga cell na tumutugon sa isang kondisyon.
+SUMIFS|Sinusuma ang mga cell na tumutugon sa ilang kondisyon.
+SUMPRODUCT|Ibinabalik ang suma ng mga product ng mga magkatugmang entry.
+SUMSQ|Ibinabalik ang suma ng mga square ng mga argument.
+SUMX2MY2|Ibinabalik ang suma ng mga difference ng mga square ng dalawang array.
+SUMX2PY2|Ibinabalik ang suma ng mga suma ng mga square ng dalawang array.
+SUMXMY2|Ibinabalik ang suma ng mga squared difference ng dalawang array.
+SWITCH|Inihahambing ang isang value sa listahan at ibinabalik ang katugmang resulta.
+SYD|Ibinabalik ang sum-of-years' digits depreciation.
+T|Ibinabalik ang text ng isang value, o walang lamang text.
+T.DIST|Ibinabalik ang Student's t-distribution.
+T.DIST.2T|Ibinabalik ang two-tailed Student's t-distribution.
+T.DIST.RT|Ibinabalik ang right-tailed Student's t-distribution.
+T.INV|Ibinabalik ang left-tailed inverse ng Student's t-distribution.
+T.INV.2T|Ibinabalik ang two-tailed inverse ng Student's t-distribution.
+T.TEST|Ibinabalik ang probability ng isang Student's t-test.
+TAKE|Ibinabalik ang mga row o column mula sa simula o dulo ng isang array.
+TAN|Ibinabalik ang tangent ng isang anggulo sa radians.
+TANH|Ibinabalik ang hyperbolic tangent ng isang numero.
+TBILLEQ|Ibinabalik ang bond-equivalent yield ng isang Treasury bill.
+TBILLPRICE|Ibinabalik ang presyo bawat 100 face value ng isang Treasury bill.
+TBILLYIELD|Ibinabalik ang yield ng isang Treasury bill.
+TDIST|Ibinabalik ang Student's t-distribution.
+TEXT|Fino-format ang isang numero bilang text gamit ang code ng format.
+TEXTAFTER|Ibinabalik ang text pagkatapos ng isang delimiter.
+TEXTBEFORE|Ibinabalik ang text bago ang isang delimiter.
+TEXTJOIN|Pinagdurugtong ang mga text gamit ang isang delimiter.
+TEXTSPLIT|Hinahati ang text sa mga row at column ayon sa mga delimiter.
+TIME|Ibinabalik ang oras mula sa mga oras, minuto at segundo.
+TIMEVALUE|Ginagawang serial number ang oras na isinulat bilang text.
+TINV|Ibinabalik ang two-tailed inverse ng Student's t-distribution.
+TOCOL|Ibinabalik ang isang array bilang iisang column.
+TODAY|Ibinabalik ang kasalukuyang petsa.
+TOROW|Ibinabalik ang isang array bilang iisang row.
+TRANSPOSE|Pinagpapalit ang mga row at column ng isang array.
+TREND|Ibinabalik ang mga value sa isang linear trend.
+TRIM|Inaalis ang mga sobrang espasyo sa isang text.
+TRIMMEAN|Ibinabalik ang mean pagkatapos alisin ang bahagi ng mga extreme value.
+TRUE|Ibinabalik ang logical value na TRUE.
+TRUNC|Pinuputol ang isang numero sa integer o sa ibinigay na bilang ng decimal.
+TTEST|Ibinabalik ang probability ng isang Student's t-test.
+TYPE|Ibinabalik ang numero para sa uri ng data ng isang value.
+UNICHAR|Ibinabalik ang karakter na Unicode para sa isang code point.
+UNICODE|Ibinabalik ang code point ng unang karakter.
+UNIQUE|Ibinabalik ang mga natatanging value ng isang array.
+UPPER|Ginagawang malalaking titik ang isang text.
+VALUE|Ginagawang numero ang text.
+VAR|Tinatantiya ang variance ng isang sample.
+VAR.P|Ibinabalik ang variance ng isang populasyon.
+VAR.S|Tinatantiya ang variance ng isang sample.
+VARA|Tinatantiya ang variance, na binibilang ang text bilang 0 at ang TRUE bilang 1.
+VARP|Ibinabalik ang variance ng isang populasyon.
+VARPA|Ibinabalik ang population variance, na binibilang ang text bilang 0 at ang TRUE bilang 1.
+VDB|Ibinabalik ang depreciation para sa anumang yugto sa paraang declining balance.
+VLOOKUP|Naghahanap ng value sa unang column ng range at nagbabalik ng value mula sa parehong row.
+VSTACK|Pinagpapatong ang mga array nang patayo.
+WEBSERVICE|Ibinabalik ang data mula sa isang web service.
+WEEKDAY|Ibinabalik ang araw ng linggo ng isang petsa.
+WEEKNUM|Ibinabalik ang numero ng linggo ng isang petsa.
+WEEKNUM_OOO|Ibinabalik ang numero ng linggo ng isang petsa, ayon sa lumang kumbensyon.
+WEEKS|Ibinabalik ang bilang ng mga linggo sa pagitan ng dalawang petsa.
+WEEKSINYEAR|Ibinabalik ang bilang ng mga linggo sa taon ng isang petsa.
+WEIBULL|Ibinabalik ang Weibull distribution.
+WEIBULL.DIST|Ibinabalik ang Weibull distribution.
+WORKDAY|Ibinabalik ang petsang ilang araw ng trabaho ang layo.
+WORKDAY.INTL|Ibinabalik ang petsang ilang araw ng trabaho ang layo, na may custom na weekend.
+WRAPCOLS|Inilalatag ang isang row o column sa ilang column.
+WRAPROWS|Inilalatag ang isang row o column sa ilang row.
+XIRR|Ibinabalik ang internal rate of return ng mga cash flow na hindi regular.
+XLOOKUP|Naghahanap ng value sa isang range at ibinabalik ang katugmang item ng ibang range.
+XMATCH|Ibinabalik ang posisyon ng isang value sa isang array.
+XNPV|Ibinabalik ang net present value ng mga cash flow na hindi regular.
+XOR|Ibinabalik ang TRUE kung odd ang bilang ng mga argument na totoo.
+YEAR|Ibinabalik ang taon ng isang petsa.
+YEARFRAC|Ibinabalik ang bahagi ng taon sa pagitan ng dalawang petsa.
+YEARS|Ibinabalik ang bilang ng mga taon sa pagitan ng dalawang petsa.
+YIELD|Ibinabalik ang yield ng security na nagbabayad ng pana-panahong interes.
+YIELDDISC|Ibinabalik ang taunang yield ng security na may discount.
+YIELDMAT|Ibinabalik ang taunang yield ng security na nagbabayad ng interes sa maturity.
+Z.TEST|Ibinabalik ang one-tailed probability ng isang z-test.
+ZTEST|Ibinabalik ang one-tailed probability ng isang z-test.

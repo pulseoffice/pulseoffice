@@ -148,7 +148,7 @@ public sealed class DeckRibbonCommands(
             EnabledWhen = _ => Context.Target is not null,
             RibbonControl = new NumberBoxSpec(() => Context.Target is { } t ? Math.Round(t.EffectiveZoom() * 100) : null, ZoomSteps, 10, 400)
             {
-                Suffix = "%",
+                Unit = "%",
                 Width = 72,
             },
             Execute = async (ctx, ct) =>

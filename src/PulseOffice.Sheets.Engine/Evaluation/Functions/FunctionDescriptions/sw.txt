@@ -1,0 +1,538 @@
+ABS|Hurejesha thamani kamili ya nambari.
+ACCRINT|Hurejesha riba iliyolimbikizwa ya dhamana inayolipa riba kwa vipindi.
+ACCRINTM|Hurejesha riba iliyolimbikizwa ya dhamana inayolipa riba inapoiva.
+ACOS|Hurejesha arkkosini ya nambari, kwa radiani.
+ACOSH|Hurejesha kosini haipaboli kinyume ya nambari.
+ACOT|Hurejesha arkkotanjenti ya nambari, kwa radiani.
+ACOTH|Hurejesha kotanjenti haipaboli kinyume ya nambari.
+ADDRESS|Hurejesha rejeleo la seli kama maandishi kutokana na nambari za safu mlalo na safu wima.
+AGGREGATE|Hutumia kitendakazi cha ujumlishaji kwenye masafa, na kwa hiari hupuuza safu mlalo zilizofichwa na hitilafu.
+AMORDEGRC|Hurejesha uchakavu wa mali kwa kila kipindi, kwa kutumia mgawo wa uchakavu.
+AMORLINC|Hurejesha uchakavu wa mstari wa mali kwa kila kipindi.
+AND|Hurejesha TRUE ikiwa hoja zote ni kweli.
+ARABIC|Hubadilisha nambari ya Kirumi kuwa nambari.
+AREAS|Hurejesha idadi ya maeneo katika rejeleo.
+ARRAYTOTEXT|Hurejesha thamani za arei kama maandishi.
+ASC|Hubadilisha vibambo vya upana kamili kuwa vya nusu upana.
+ASIN|Hurejesha arksini ya nambari, kwa radiani.
+ASINH|Hurejesha sini haipaboli kinyume ya nambari.
+ATAN|Hurejesha arktanjenti ya nambari, kwa radiani.
+ATAN2|Hurejesha arktanjenti ya viwianishi x na y, kwa radiani.
+ATANH|Hurejesha tanjenti haipaboli kinyume ya nambari.
+AVEDEV|Hurejesha wastani wa mikengeuko kamili kutoka kwa wastani.
+AVERAGE|Hurejesha wastani wa hesabu wa hoja.
+AVERAGEA|Hurejesha wastani wa thamani, ikihesabu maandishi kuwa 0 na TRUE kuwa 1.
+AVERAGEIF|Hurejesha wastani wa seli zinazotimiza sharti.
+AVERAGEIFS|Hurejesha wastani wa seli zinazotimiza vigezo kadhaa.
+B|Hurejesha uwezekano wa jaribio la binomia.
+BAHTTEXT|Hubadilisha nambari kuwa maandishi ya Kithai yenye sarafu ya baht.
+BASE|Hubadilisha nambari kuwa maandishi katika msingi mwingine.
+BESSELI|Hurejesha kitendakazi cha Bessel kilichorekebishwa In(x).
+BESSELJ|Hurejesha kitendakazi cha Bessel Jn(x).
+BESSELK|Hurejesha kitendakazi cha Bessel kilichorekebishwa Kn(x).
+BESSELY|Hurejesha kitendakazi cha Bessel Yn(x).
+BETA.DIST|Hurejesha mgawanyo wa beta.
+BETA.INV|Hurejesha kinyume cha mgawanyo limbikizi wa beta.
+BETADIST|Hurejesha mgawanyo limbikizi wa beta.
+BETAINV|Hurejesha kinyume cha mgawanyo limbikizi wa beta.
+BIN2DEC|Hubadilisha nambari ya jozi kuwa ya desimali.
+BIN2HEX|Hubadilisha nambari ya jozi kuwa ya heksadesimali.
+BIN2OCT|Hubadilisha nambari ya jozi kuwa ya oktali.
+BINOM.DIST|Hurejesha uwezekano wa mgawanyo wa binomia.
+BINOM.INV|Hurejesha thamani ndogo zaidi ambayo mgawanyo wake limbikizi wa binomia unafikia kigezo.
+BINOMDIST|Hurejesha uwezekano wa mgawanyo wa binomia.
+BITAND|Hurejesha AND ya biti kwa biti ya nambari mbili.
+BITLSHIFT|Husogeza nambari kushoto kwa idadi ya biti.
+BITOR|Hurejesha OR ya biti kwa biti ya nambari mbili.
+BITRSHIFT|Husogeza nambari kulia kwa idadi ya biti.
+BITXOR|Hurejesha OR ya kipekee ya biti kwa biti ya nambari mbili.
+BYCOL|Hutumia LAMBDA kwa kila safu wima na hurejesha arei ya matokeo.
+BYROW|Hutumia LAMBDA kwa kila safu mlalo na hurejesha arei ya matokeo.
+CEILING|Hukadiria nambari juu hadi kizidishi cha karibu zaidi cha umuhimu.
+CEILING.MATH|Hukadiria nambari juu hadi nambari kamili au kizidishi cha karibu zaidi.
+CEILING.PRECISE|Hukadiria nambari juu hadi kizidishi cha karibu zaidi, bila kujali alama yake.
+CEILING.XCL|Hukadiria nambari mbali na sifuri hadi kizidishi cha karibu zaidi, kama katika Excel.
+CELL|Hurejesha taarifa kuhusu uumbizaji, mahali au yaliyomo ya seli.
+CHAR|Hurejesha kibambo cha nambari ya msimbo.
+CHIDIST|Hurejesha uwezekano wa mkia wa kulia wa khi mraba.
+CHIINV|Hurejesha kinyume cha uwezekano wa mkia wa kulia wa khi mraba.
+CHISQ.DIST|Hurejesha mgawanyo wa khi mraba.
+CHISQ.DIST.RT|Hurejesha uwezekano wa mkia wa kulia wa khi mraba.
+CHISQ.INV|Hurejesha kinyume cha uwezekano wa mkia wa kushoto wa khi mraba.
+CHISQ.INV.RT|Hurejesha kinyume cha uwezekano wa mkia wa kulia wa khi mraba.
+CHISQ.TEST|Hurejesha jaribio la khi mraba la kutotegemeana.
+CHISQDIST|Hurejesha mgawanyo wa khi mraba.
+CHISQINV|Hurejesha kinyume cha mgawanyo wa khi mraba.
+CHITEST|Hurejesha jaribio la khi mraba la kutotegemeana.
+CHOOSE|Hurejesha thamani kutoka kwenye orodha kwa kielezo chake.
+CHOOSECOLS|Hurejesha safu wima zilizochaguliwa za arei.
+CHOOSEROWS|Hurejesha safu mlalo zilizochaguliwa za arei.
+CLEAN|Huondoa vibambo visivyochapishika kwenye maandishi.
+CODE|Hurejesha nambari ya msimbo ya kibambo cha kwanza cha maandishi.
+COLOR|Hurejesha thamani ya nambari ya rangi kutokana na nyekundu, kijani, bluu na alfa.
+COLUMN|Hurejesha nambari ya safu wima ya rejeleo.
+COLUMNS|Hurejesha idadi ya safu wima katika rejeleo au arei.
+COMBIN|Hurejesha idadi ya michanganyiko bila marudio.
+COMBINA|Hurejesha idadi ya michanganyiko yenye marudio.
+COMPLEX|Huunda nambari changamano kutokana na sehemu halisi na ya kufikirika.
+CONCAT|Huunganisha maandishi kadhaa kuwa moja.
+CONCATENATE|Huunganisha maandishi kadhaa kuwa moja.
+CONFIDENCE|Hurejesha kipindi cha uhakika cha wastani wa populesheni (mgawanyo wa kawaida).
+CONFIDENCE.NORM|Hurejesha kipindi cha uhakika cha wastani wa populesheni (mgawanyo wa kawaida).
+CONFIDENCE.T|Hurejesha kipindi cha uhakika cha wastani wa populesheni (t ya Student).
+CONVERT|Hubadilisha thamani kutoka kipimo kimoja hadi kingine.
+CONVERT_OOO|Hubadilisha thamani kati ya sarafu za Ulaya kwa kutumia jedwali.
+CORREL|Hurejesha mgawo wa korelesheni wa seti mbili za data.
+COS|Hurejesha kosini ya pembe iliyo kwa radiani.
+COSH|Hurejesha kosini haipaboli ya nambari.
+COT|Hurejesha kotanjenti ya pembe iliyo kwa radiani.
+COTH|Hurejesha kotanjenti haipaboli ya nambari.
+COUNT|Huhesabu seli zenye nambari.
+COUNTA|Huhesabu seli zisizo tupu.
+COUNTBLANK|Huhesabu seli tupu katika masafa.
+COUNTIF|Huhesabu seli zinazotimiza sharti.
+COUNTIFS|Huhesabu seli zinazotimiza masharti kadhaa.
+COUPDAYBS|Hurejesha siku kutoka mwanzo wa kipindi cha kuponi hadi malipo.
+COUPDAYS|Hurejesha siku katika kipindi cha kuponi chenye malipo.
+COUPDAYSNC|Hurejesha siku kutoka malipo hadi tarehe ya kuponi inayofuata.
+COUPNCD|Hurejesha tarehe ya kuponi inayofuata baada ya malipo.
+COUPNUM|Hurejesha idadi ya kuponi kati ya malipo na kuiva.
+COUPPCD|Hurejesha tarehe ya kuponi iliyotangulia kabla ya malipo.
+COVAR|Hurejesha kovariansi ya populesheni.
+COVARIANCE.P|Hurejesha kovariansi ya populesheni.
+COVARIANCE.S|Hurejesha kovariansi ya sampuli.
+CRITBINOM|Hurejesha thamani ndogo zaidi ambayo mgawanyo wake limbikizi wa binomia unafikia kigezo.
+CSC|Hurejesha kosekanti ya pembe iliyo kwa radiani.
+CSCH|Hurejesha kosekanti haipaboli ya nambari.
+CUMIPMT|Hurejesha riba limbikizi iliyolipwa kati ya vipindi viwili.
+CUMPRINC|Hurejesha mtaji limbikizi uliolipwa kati ya vipindi viwili.
+CURRENT|Hurejesha thamani ya sasa ya fomula inayokokotolewa.
+DATE|Hurejesha tarehe ya mwaka, mwezi na siku.
+DATEDIF|Hurejesha tofauti kati ya tarehe mbili kwa siku, miezi au miaka.
+DATEVALUE|Hubadilisha tarehe iliyoandikwa kama maandishi kuwa nambari ya mfuatano.
+DAVERAGE|Hurejesha wastani wa maingizo ya hifadhidata yanayotimiza vigezo.
+DAY|Hurejesha siku ya mwezi ya tarehe.
+DAYS|Hurejesha idadi ya siku kati ya tarehe mbili.
+DAYS360|Hurejesha siku kati ya tarehe mbili kwa mwaka wa siku 360.
+DAYSINMONTH|Hurejesha idadi ya siku katika mwezi wa tarehe.
+DAYSINYEAR|Hurejesha idadi ya siku katika mwaka wa tarehe.
+DB|Hurejesha uchakavu kwa mbinu ya salio linalopungua kwa kiwango kisichobadilika.
+DCOUNT|Huhesabu seli za hifadhidata zenye nambari zinazotimiza vigezo.
+DCOUNTA|Huhesabu seli zisizo tupu za hifadhidata zinazotimiza vigezo.
+DDB|Hurejesha uchakavu kwa mbinu ya salio linalopungua maradufu.
+DDE|Hurejesha tokeo la kiungo cha ubadilishanaji wa data unaobadilika.
+DEC2BIN|Hubadilisha nambari ya desimali kuwa ya jozi.
+DEC2HEX|Hubadilisha nambari ya desimali kuwa ya heksadesimali.
+DEC2OCT|Hubadilisha nambari ya desimali kuwa ya oktali.
+DECIMAL|Hubadilisha maandishi yaliyo katika msingi fulani kuwa nambari ya desimali.
+DEGREES|Hubadilisha radiani kuwa digrii.
+DELTA|Hujaribu kama nambari mbili ni sawa.
+DEVSQ|Hurejesha jumla ya miraba ya mikengeuko kutoka kwa wastani.
+DGET|Hurejesha ingizo moja la hifadhidata linalotimiza vigezo.
+DISC|Hurejesha kiwango cha punguzo cha dhamana.
+DMAX|Hurejesha ingizo kubwa zaidi la hifadhidata linalotimiza vigezo.
+DMIN|Hurejesha ingizo dogo zaidi la hifadhidata linalotimiza vigezo.
+DOLLAR|Hubadilisha nambari kuwa maandishi katika umbizo la sarafu.
+DOLLARDE|Hubadilisha bei ya sehemu kuwa bei ya desimali.
+DOLLARFR|Hubadilisha bei ya desimali kuwa bei ya sehemu.
+DPRODUCT|Huzidisha maingizo ya hifadhidata yanayotimiza vigezo.
+DROP|Huondoa safu mlalo au safu wima mwanzoni au mwishoni mwa arei.
+DSTDEV|Hukadiria mkengeuko wa kawaida wa maingizo ya hifadhidata yanayotimiza vigezo.
+DSTDEVP|Hurejesha mkengeuko wa kawaida wa populesheni wa maingizo ya hifadhidata yanayotimiza vigezo.
+DSUM|Hujumlisha maingizo ya hifadhidata yanayotimiza vigezo.
+DURATION|Hurejesha muda wa Macaulay wa dhamana.
+DVAR|Hukadiria variansi ya maingizo ya hifadhidata yanayotimiza vigezo.
+DVARP|Hurejesha variansi ya populesheni ya maingizo ya hifadhidata yanayotimiza vigezo.
+EASTERSUNDAY|Hurejesha tarehe ya Jumapili ya Pasaka katika mwaka.
+EDATE|Hurejesha tarehe iliyo idadi ya miezi kabla au baada ya tarehe.
+EFFECT|Hurejesha kiwango halisi cha riba cha mwaka.
+ENCODEURL|Husimba maandishi ili yatumike katika URL.
+EOMONTH|Hurejesha siku ya mwisho ya mwezi ulio umbali wa idadi ya miezi.
+ERF|Hurejesha kitendakazi cha hitilafu.
+ERF.PRECISE|Hurejesha kitendakazi cha hitilafu.
+ERFC|Hurejesha kitendakazi kamilishi cha hitilafu.
+ERFC.PRECISE|Hurejesha kitendakazi kamilishi cha hitilafu.
+ERROR.TYPE|Hurejesha nambari ya aina ya thamani ya hitilafu.
+ERRORTYPE|Hurejesha nambari ya aina ya thamani ya hitilafu.
+EUROCONVERT|Hubadilisha kati ya sarafu za nchi wanachama wa euro.
+EVEN|Hukadiria nambari juu hadi nambari kamili shufwa ya karibu zaidi.
+EXACT|Hukagua kama maandishi mawili ni sawa kabisa.
+EXP|Hurejesha e iliyopandishwa kwa kipeo.
+EXPAND|Hupanua arei hadi safu mlalo na safu wima zilizotolewa.
+EXPON.DIST|Hurejesha mgawanyo wa kieksponensho.
+EXPONDIST|Hurejesha mgawanyo wa kieksponensho.
+F.DIST|Hurejesha mgawanyo wa uwezekano wa F.
+F.DIST.RT|Hurejesha mgawanyo wa uwezekano wa F wa mkia wa kulia.
+F.INV|Hurejesha kinyume cha mgawanyo wa uwezekano wa F.
+F.INV.RT|Hurejesha kinyume cha mgawanyo wa F wa mkia wa kulia.
+F.TEST|Hurejesha tokeo la jaribio la F.
+FACT|Hurejesha faktoria ya nambari.
+FACTDOUBLE|Hurejesha faktoria maradufu ya nambari.
+FALSE|Hurejesha thamani ya kimantiki FALSE.
+FDIST|Hurejesha mgawanyo wa uwezekano wa F wa mkia wa kulia.
+FILTER|Hurejesha safu mlalo za arei zinazotimiza sharti.
+FILTERXML|Hurejesha thamani kutoka maandishi ya XML zilizochaguliwa kwa usemi wa XPath.
+FIND|Hurejesha mahali pa maandishi ndani ya maandishi, ikitofautisha herufi kubwa na ndogo.
+FINDB|Hurejesha mahali pa maandishi ndani ya maandishi, pakihesabiwa kwa baiti.
+FINV|Hurejesha kinyume cha mgawanyo wa F wa mkia wa kulia.
+FISHER|Hurejesha ugeuzaji wa Fisher.
+FISHERINV|Hurejesha kinyume cha ugeuzaji wa Fisher.
+FIXED|Huumbiza nambari kama maandishi yenye desimali zisizobadilika.
+FLOOR|Hukadiria nambari chini hadi kizidishi cha karibu zaidi cha umuhimu.
+FLOOR.MATH|Hukadiria nambari chini hadi nambari kamili au kizidishi cha karibu zaidi.
+FLOOR.PRECISE|Hukadiria nambari chini hadi kizidishi cha karibu zaidi, bila kujali alama yake.
+FLOOR.XCL|Hukadiria nambari kuelekea sifuri hadi kizidishi cha karibu zaidi, kama katika Excel.
+FORECAST|Hutabiri thamani kwa regresheni ya mstari.
+FORECAST.ETS.ADD|Hutabiri thamani kwa ulainishaji wa kieksponensho wa kujumlisha.
+FORECAST.ETS.MULT|Hutabiri thamani kwa ulainishaji wa kieksponensho wa kuzidisha.
+FORECAST.ETS.PI.ADD|Hurejesha kipindi cha utabiri wa ulainishaji wa kieksponensho wa kujumlisha.
+FORECAST.ETS.PI.MULT|Hurejesha kipindi cha utabiri wa ulainishaji wa kieksponensho wa kuzidisha.
+FORECAST.ETS.SEASONALITY|Hurejesha urefu wa ruwaza ya msimu iliyopatikana katika mfululizo wa muda.
+FORECAST.ETS.STAT.ADD|Hurejesha takwimu ya utabiri wa ulainishaji wa kieksponensho wa kujumlisha.
+FORECAST.ETS.STAT.MULT|Hurejesha takwimu ya utabiri wa ulainishaji wa kieksponensho wa kuzidisha.
+FORECAST.LINEAR|Hutabiri thamani kwa regresheni ya mstari.
+FORMULA|Hurejesha fomula ya seli kama maandishi.
+FOURIER|Hurejesha ugeuzaji tofauti wa Fourier wa arei.
+FREQUENCY|Hurejesha idadi ya thamani zinazoangukia ndani ya kila kipindi.
+FTEST|Hurejesha tokeo la jaribio la F.
+FV|Hurejesha thamani ya baadaye ya uwekezaji.
+FVSCHEDULE|Hurejesha thamani ya baadaye ya mtaji baada ya mfululizo wa viwango.
+GAMMA|Hurejesha thamani ya kitendakazi cha gama.
+GAMMA.DIST|Hurejesha mgawanyo wa gama.
+GAMMA.INV|Hurejesha kinyume cha mgawanyo limbikizi wa gama.
+GAMMADIST|Hurejesha mgawanyo wa gama.
+GAMMAINV|Hurejesha kinyume cha mgawanyo limbikizi wa gama.
+GAMMALN|Hurejesha logariti asilia ya kitendakazi cha gama.
+GAMMALN.PRECISE|Hurejesha logariti asilia ya kitendakazi cha gama.
+GAUSS|Hurejesha mgawanyo limbikizi wa kawaida sanifu ukipunguzwa 0.5.
+GCD|Hurejesha kigawanyo kikubwa zaidi cha pamoja.
+GEOMEAN|Hurejesha wastani wa kijiometri.
+GESTEP|Hujaribu kama nambari ni kubwa kuliko au sawa na kizingiti.
+GETPIVOTDATA|Hurejesha data iliyohifadhiwa katika jedwali egemeo.
+GOALSEEK|Hurejesha thamani ya ingizo inayoifanya fomula ifikie lengo.
+GROWTH|Hurejesha thamani zinazofuata mwelekeo wa kieksponensho.
+HARMEAN|Hurejesha wastani wa harmoniki.
+HEX2BIN|Hubadilisha nambari ya heksadesimali kuwa ya jozi.
+HEX2DEC|Hubadilisha nambari ya heksadesimali kuwa ya desimali.
+HEX2OCT|Hubadilisha nambari ya heksadesimali kuwa ya oktali.
+HLOOKUP|Hutafuta thamani katika safu mlalo ya kwanza na hurejesha thamani kutoka safu mlalo nyingine.
+HOUR|Hurejesha saa ya thamani ya muda.
+HSTACK|Hupanga arei kando kwa kando.
+HYPERLINK|Huunda kiungo kinachofungua hati au anwani.
+HYPGEOM.DIST|Hurejesha mgawanyo wa haipajiometri.
+HYPGEOMDIST|Hurejesha mgawanyo wa haipajiometri.
+IF|Hurejesha thamani moja ikiwa sharti ni kweli na nyingine ikiwa si kweli.
+IFERROR|Hurejesha thamani, au mbadala ikiwa thamani ni hitilafu.
+IFNA|Hurejesha thamani iliyochaguliwa ikiwa usemi ni #N/A.
+IFS|Hurejesha thamani ya sharti la kwanza lililo kweli.
+IMABS|Hurejesha thamani kamili ya nambari changamano.
+IMAGINARY|Hurejesha sehemu ya kufikirika ya nambari changamano.
+IMARGUMENT|Hurejesha pembe ya nambari changamano, kwa radiani.
+IMCONJUGATE|Hurejesha konjugeti ya nambari changamano.
+IMCOS|Hurejesha kosini ya nambari changamano.
+IMCOSH|Hurejesha kosini haipaboli ya nambari changamano.
+IMCOT|Hurejesha kotanjenti ya nambari changamano.
+IMCSC|Hurejesha kosekanti ya nambari changamano.
+IMCSCH|Hurejesha kosekanti haipaboli ya nambari changamano.
+IMDIV|Hurejesha hisa ya nambari changamano mbili.
+IMEXP|Hurejesha eksponensho ya nambari changamano.
+IMLN|Hurejesha logariti asilia ya nambari changamano.
+IMLOG10|Hurejesha logariti ya msingi 10 ya nambari changamano.
+IMLOG2|Hurejesha logariti ya msingi 2 ya nambari changamano.
+IMPOWER|Hupandisha nambari changamano kwa kipeo.
+IMPRODUCT|Hurejesha zao la nambari changamano.
+IMREAL|Hurejesha sehemu halisi ya nambari changamano.
+IMSEC|Hurejesha sekanti ya nambari changamano.
+IMSECH|Hurejesha sekanti haipaboli ya nambari changamano.
+IMSIN|Hurejesha sini ya nambari changamano.
+IMSINH|Hurejesha sini haipaboli ya nambari changamano.
+IMSQRT|Hurejesha kipeuo cha pili cha nambari changamano.
+IMSUB|Hurejesha tofauti ya nambari changamano mbili.
+IMSUM|Hurejesha jumla ya nambari changamano.
+IMTAN|Hurejesha tanjenti ya nambari changamano.
+INDEX|Hurejesha thamani iliyo kwenye safu mlalo na safu wima ya masafa.
+INDIRECT|Hurejesha rejeleo linalotolewa na maandishi.
+INFO|Hurejesha taarifa kuhusu mazingira ya kazi.
+INT|Hukadiria nambari chini hadi nambari kamili ya karibu zaidi.
+INTERCEPT|Hurejesha kikatizo cha mstari wa regresheni ya mstari.
+INTRATE|Hurejesha kiwango cha riba cha dhamana iliyowekezwa kikamilifu.
+IPMT|Hurejesha malipo ya riba ya kipindi.
+IRR|Hurejesha kiwango cha ndani cha faida cha mitiririko ya fedha.
+ISBLANK|Hukagua kama seli ni tupu.
+ISERR|Hukagua kama thamani ni hitilafu isiyo #N/A.
+ISERROR|Hukagua kama thamani ni hitilafu yoyote.
+ISEVEN|Hukagua kama nambari ni shufwa.
+ISFORMULA|Hukagua kama seli ina fomula.
+ISLEAPYEAR|Hukagua kama mwaka wa tarehe ni mrefu.
+ISLOGICAL|Hukagua kama thamani ni ya kimantiki.
+ISNA|Hukagua kama thamani ni #N/A.
+ISNONTEXT|Hukagua kama thamani si maandishi.
+ISNUMBER|Hukagua kama thamani ni nambari.
+ISO.CEILING|Hukadiria nambari juu hadi kizidishi cha karibu zaidi, bila kujali alama yake.
+ISODD|Hukagua kama nambari ni witiri.
+ISOMITTED|Hukagua kama hoja ya LAMBDA imeachwa.
+ISOWEEKNUM|Hurejesha nambari ya wiki ya ISO ya tarehe.
+ISPMT|Hurejesha riba iliyolipwa katika kipindi kwa mtaji unaolipwa sawasawa.
+ISREF|Hukagua kama thamani ni rejeleo.
+ISTEXT|Hukagua kama thamani ni maandishi.
+JIS|Hubadilisha vibambo vya nusu upana kuwa vya upana kamili.
+KURT|Hurejesha kurtosi ya seti ya data.
+LAMBDA|Huunda kitendakazi kinachoweza kutumika tena kutokana na vigezo na fomula.
+LARGE|Hurejesha thamani ya k kwa ukubwa.
+LCM|Hurejesha kizidishi kidogo zaidi cha pamoja.
+LEFT|Hurejesha vibambo vya kwanza vya maandishi.
+LEFTB|Hurejesha vibambo vya kwanza vya maandishi, vikihesabiwa kwa baiti.
+LEN|Hurejesha idadi ya vibambo katika maandishi.
+LENB|Hurejesha urefu wa maandishi kwa baiti.
+LET|Huyapa majina matokeo ya kati ili yatumike katika fomula.
+LINEST|Hurejesha takwimu za mwelekeo wa mstari.
+LN|Hurejesha logariti asilia ya nambari.
+LOG|Hurejesha logariti ya nambari katika msingi.
+LOG10|Hurejesha logariti ya msingi 10 ya nambari.
+LOGEST|Hurejesha takwimu za mwelekeo wa kieksponensho.
+LOGINV|Hurejesha kinyume cha mgawanyo wa kawaida wa logariti.
+LOGNORM.DIST|Hurejesha mgawanyo wa kawaida wa logariti.
+LOGNORM.INV|Hurejesha kinyume cha mgawanyo wa kawaida wa logariti.
+LOGNORMDIST|Hurejesha mgawanyo limbikizi wa kawaida wa logariti.
+LOOKUP|Hutafuta thamani katika vekta au arei.
+LOWER|Hubadilisha maandishi kuwa herufi ndogo.
+MAKEARRAY|Huunda arei kwa kutumia LAMBDA kwa kila safu mlalo na safu wima.
+MAP|Hutumia LAMBDA kwa kila thamani ya arei.
+MATCH|Hurejesha mahali pa thamani katika masafa.
+MAX|Hurejesha thamani kubwa zaidi kati ya hoja.
+MAXA|Hurejesha thamani kubwa zaidi, ikihesabu maandishi kuwa 0 na TRUE kuwa 1.
+MAXIFS|Hurejesha thamani kubwa zaidi kati ya seli zinazotimiza vigezo.
+MDETERM|Hurejesha kibainishi cha matriki.
+MDURATION|Hurejesha muda uliorekebishwa wa dhamana.
+MEDIAN|Hurejesha mediani ya hoja.
+MID|Hurejesha vibambo kutoka katikati ya maandishi.
+MIDB|Hurejesha vibambo kutoka katikati ya maandishi, vikihesabiwa kwa baiti.
+MIN|Hurejesha thamani ndogo zaidi kati ya hoja.
+MINA|Hurejesha thamani ndogo zaidi, ikihesabu maandishi kuwa 0 na TRUE kuwa 1.
+MINIFS|Hurejesha thamani ndogo zaidi kati ya seli zinazotimiza vigezo.
+MINUTE|Hurejesha dakika ya thamani ya muda.
+MINVERSE|Hurejesha kinyume cha matriki.
+MIRR|Hurejesha kiwango cha ndani cha faida kilichorekebishwa.
+MMULT|Hurejesha zao la matriki mbili.
+MOD|Hurejesha baki la ugawanyaji.
+MODE|Hurejesha thamani inayojirudia zaidi.
+MODE.MULT|Hurejesha thamani zote zinazojirudia zaidi kama arei ya wima.
+MODE.SNGL|Hurejesha thamani inayojirudia zaidi.
+MONTH|Hurejesha mwezi wa tarehe.
+MONTHS|Hurejesha idadi ya miezi kati ya tarehe mbili.
+MROUND|Hukadiria nambari hadi kizidishi cha karibu zaidi.
+MULTINOMIAL|Hurejesha mgawo wa multinomia wa seti ya nambari.
+MULTIPLE.OPERATIONS|Hukokotoa upya fomula kwa thamani nyingine katika seli zake za ingizo.
+MULTIRANGE|Hurejesha rejeleo linaloundwa na masafa kadhaa.
+MUNIT|Hurejesha matriki utambulisho ya ukubwa uliotolewa.
+MVALUE|Hurejesha matriki ya regresheni ya mstari.
+N|Hubadilisha thamani kuwa nambari.
+NA|Hurejesha thamani ya hitilafu #N/A.
+NEG|Hurejesha thamani ya nambari ikiwa imegeuzwa alama.
+NEGBINOM.DIST|Hurejesha mgawanyo hasi wa binomia.
+NEGBINOMDIST|Hurejesha mgawanyo hasi wa binomia.
+NETWORKDAYS|Hurejesha siku za kazi kati ya tarehe mbili.
+NETWORKDAYS.INTL|Hurejesha siku za kazi kati ya tarehe mbili zenye wikendi maalum.
+NOMINAL|Hurejesha kiwango cha jina cha riba cha mwaka.
+NORM.DIST|Hurejesha mgawanyo wa kawaida.
+NORM.INV|Hurejesha kinyume cha mgawanyo wa kawaida.
+NORM.S.DIST|Hurejesha mgawanyo wa kawaida sanifu.
+NORM.S.INV|Hurejesha kinyume cha mgawanyo wa kawaida sanifu.
+NORMDIST|Hurejesha mgawanyo wa kawaida.
+NORMINV|Hurejesha kinyume cha mgawanyo wa kawaida.
+NORMSDIST|Hurejesha mgawanyo limbikizi wa kawaida sanifu.
+NORMSINV|Hurejesha kinyume cha mgawanyo wa kawaida sanifu.
+NOT|Hugeuza thamani ya kimantiki kuwa kinyume chake.
+NOW|Hurejesha tarehe na saa ya sasa.
+NPER|Hurejesha idadi ya vipindi vya uwekezaji.
+NPV|Hurejesha thamani halisi ya sasa ya mitiririko ya fedha kwa kiwango fulani.
+NUMBERVALUE|Hubadilisha maandishi kuwa nambari kwa vitenganishi vilivyochaguliwa.
+OCT2BIN|Hubadilisha nambari ya oktali kuwa ya jozi.
+OCT2DEC|Hubadilisha nambari ya oktali kuwa ya desimali.
+OCT2HEX|Hubadilisha nambari ya oktali kuwa ya heksadesimali.
+ODD|Hukadiria nambari juu hadi nambari kamili witiri ya karibu zaidi.
+ODDFPRICE|Hurejesha bei ya dhamana yenye kipindi cha kwanza kisicho cha kawaida.
+ODDFYIELD|Hurejesha mapato ya dhamana yenye kipindi cha kwanza kisicho cha kawaida.
+ODDLPRICE|Hurejesha bei ya dhamana yenye kipindi cha mwisho kisicho cha kawaida.
+ODDLYIELD|Hurejesha mapato ya dhamana yenye kipindi cha mwisho kisicho cha kawaida.
+OFFSET|Hurejesha rejeleo lililosogezwa kutoka rejeleo la kuanzia.
+OPT_BARRIER|Hurejesha bei ya opsheni ya kizuizi.
+OPT_PROB_HIT|Hurejesha uwezekano wa mali kugusa kizuizi.
+OPT_PROB_INMONEY|Hurejesha uwezekano wa mali kuishia kati ya vizuizi viwili.
+OPT_TOUCH|Hurejesha bei ya opsheni ya kugusa au kutogusa.
+OR|Hurejesha TRUE ikiwa hoja yoyote ni kweli.
+PDURATION|Hurejesha vipindi vinavyohitajika ili uwekezaji ufikie thamani.
+PEARSON|Hurejesha mgawo wa korelesheni wa Pearson.
+PERCENTILE|Hurejesha pasentaili ya k ya thamani.
+PERCENTILE.EXC|Hurejesha pasentaili ya k, k ikiwa kati ya 0 na 1 bila kuzijumuisha.
+PERCENTILE.INC|Hurejesha pasentaili ya k, k ikiwa kati ya 0 na 1 pamoja na zenyewe.
+PERCENTRANK|Hurejesha daraja la asilimia la thamani katika seti ya data.
+PERCENTRANK.EXC|Hurejesha daraja la asilimia la thamani, bila kujumuisha 0 na 1.
+PERCENTRANK.INC|Hurejesha daraja la asilimia la thamani, pamoja na 0 na 1.
+PERMUT|Hurejesha idadi ya mipangilio bila marudio.
+PERMUTATIONA|Hurejesha idadi ya mipangilio yenye marudio.
+PHI|Hurejesha msongamano wa mgawanyo wa kawaida sanifu.
+PI|Hurejesha thamani ya pai.
+PMT|Hurejesha malipo ya kila kipindi ya mkopo.
+POISSON|Hurejesha mgawanyo wa Poisson.
+POISSON.DIST|Hurejesha mgawanyo wa Poisson.
+POWER|Hupandisha nambari kwa kipeo.
+PPMT|Hurejesha malipo ya mtaji ya kipindi.
+PRICE|Hurejesha bei kwa kila 100 ya thamani ya uso ya dhamana inayolipa riba kwa vipindi.
+PRICEDISC|Hurejesha bei kwa kila 100 ya thamani ya uso ya dhamana yenye punguzo.
+PRICEMAT|Hurejesha bei kwa kila 100 ya thamani ya uso ya dhamana inayolipa riba inapoiva.
+PROB|Hurejesha uwezekano wa thamani kuwa kati ya mipaka miwili.
+PRODUCT|Huzidisha hoja.
+PROPER|Huandika herufi ya kwanza ya kila neno kwa herufi kubwa.
+PV|Hurejesha thamani ya sasa ya uwekezaji.
+QUARTILE|Hurejesha kwataili ya seti ya data.
+QUARTILE.EXC|Hurejesha kwataili ya seti ya data, bila kujumuisha pasentaili 0 na 1.
+QUARTILE.INC|Hurejesha kwataili ya seti ya data, pamoja na pasentaili 0 na 1.
+QUOTIENT|Hurejesha sehemu kamili ya ugawanyaji.
+RADIANS|Hubadilisha digrii kuwa radiani.
+RAND|Hurejesha nambari nasibu kati ya 0 na 1.
+RAND.NV|Hurejesha nambari nasibu isiyobadilika wakati wa kukokotoa upya.
+RANDARRAY|Hurejesha arei ya nambari nasibu.
+RANDBETWEEN|Hurejesha nambari kamili nasibu kati ya nambari mbili.
+RANDBETWEEN.NV|Hurejesha nambari kamili nasibu kati ya nambari mbili isiyobadilika wakati wa kukokotoa upya.
+RANK|Hurejesha daraja la nambari katika orodha.
+RANK.AVG|Hurejesha daraja la nambari, likiwa wastani kwa zinazolingana.
+RANK.EQ|Hurejesha daraja la nambari katika orodha.
+RATE|Hurejesha kiwango cha riba kwa kila kipindi cha malipo ya mwaka.
+RAWSUBTRACT|Hutoa nambari bila kukadiria tokeo.
+RECEIVED|Hurejesha kiasi kinachopokelewa dhamana iliyowekezwa kikamilifu inapoiva.
+REDUCE|Hupunguza arei hadi thamani moja kwa kutumia LAMBDA.
+REGEX|Hulinganisha, hutoa au hubadilisha maandishi kwa usemi wa kawaida.
+REGEXEXTRACT|Hutoa maandishi yanayolingana na usemi wa kawaida.
+REGEXREPLACE|Hubadilisha maandishi yanayolingana na usemi wa kawaida.
+REGEXTEST|Hukagua kama maandishi yanalingana na usemi wa kawaida.
+REPLACE|Hubadilisha sehemu ya maandishi kwa maandishi mengine.
+REPLACEB|Hubadilisha sehemu ya maandishi, ikihesabiwa kwa baiti.
+REPT|Hurudia maandishi idadi ya mara.
+RIGHT|Hurejesha vibambo vya mwisho vya maandishi.
+RIGHTB|Hurejesha vibambo vya mwisho vya maandishi, vikihesabiwa kwa baiti.
+ROMAN|Hubadilisha nambari kuwa nambari ya Kirumi.
+ROT13|Husimba maandishi kwa kusogeza herufi nafasi 13.
+ROUND|Hukadiria nambari hadi idadi ya tarakimu.
+ROUNDDOWN|Hukadiria nambari kuelekea sifuri.
+ROUNDSIG|Hukadiria nambari hadi tarakimu muhimu.
+ROUNDUP|Hukadiria nambari mbali na sifuri.
+ROW|Hurejesha nambari ya safu mlalo ya rejeleo.
+ROWS|Hurejesha idadi ya safu mlalo katika rejeleo au arei.
+RRI|Hurejesha kiwango cha riba kinacholingana na ukuaji wa uwekezaji.
+RSQ|Hurejesha mraba wa mgawo wa korelesheni wa Pearson.
+SCAN|Hurejesha matokeo endelevu ya kutumia LAMBDA kwa arei.
+SEARCH|Hurejesha mahali pa maandishi ndani ya maandishi, bila kutofautisha herufi kubwa na ndogo.
+SEARCHB|Hurejesha mahali pa maandishi ndani ya maandishi, pakihesabiwa kwa baiti.
+SEC|Hurejesha sekanti ya pembe iliyo kwa radiani.
+SECH|Hurejesha sekanti haipaboli ya nambari.
+SECOND|Hurejesha sekunde za thamani ya muda.
+SEQUENCE|Hurejesha arei ya nambari zinazofuatana.
+SERIESSUM|Hurejesha jumla ya mfululizo wa vipeo.
+SHEET|Hurejesha nambari ya laha ya rejeleo au jina.
+SHEETS|Hurejesha idadi ya laha katika rejeleo.
+SIGN|Hurejesha alama ya nambari.
+SIN|Hurejesha sini ya pembe iliyo kwa radiani.
+SINH|Hurejesha sini haipaboli ya nambari.
+SKEW|Hurejesha upindaji wa mgawanyo.
+SKEWP|Hurejesha upindaji wa populesheni wa mgawanyo.
+SLN|Hurejesha uchakavu wa mstari nyoofu wa kipindi kimoja.
+SLOPE|Hurejesha mteremko wa mstari wa regresheni ya mstari.
+SMALL|Hurejesha thamani ya k kwa udogo.
+SORT|Hupanga yaliyomo ya arei.
+SORTBY|Hupanga arei kwa thamani za arei nyingine.
+SQRT|Hurejesha kipeuo cha pili cha nambari.
+SQRTPI|Hurejesha kipeuo cha pili cha nambari ikizidishwa kwa pai.
+STANDARDIZE|Hurejesha thamani iliyosawazishwa.
+STDEV|Hukadiria mkengeuko wa kawaida wa sampuli.
+STDEV.P|Hurejesha mkengeuko wa kawaida wa populesheni.
+STDEV.S|Hukadiria mkengeuko wa kawaida wa sampuli.
+STDEVA|Hukadiria mkengeuko wa kawaida, ikihesabu maandishi kuwa 0 na TRUE kuwa 1.
+STDEVP|Hurejesha mkengeuko wa kawaida wa populesheni.
+STDEVPA|Hurejesha mkengeuko wa kawaida wa populesheni, ikihesabu maandishi kuwa 0 na TRUE kuwa 1.
+STEYX|Hurejesha hitilafu ya kawaida ya y iliyotabiriwa katika regresheni.
+STYLE|Hutumia mtindo wa seli kwa seli yenye fomula.
+SUBSTITUTE|Hubadilisha matukio ya maandishi kwa maandishi mapya.
+SUBTOTAL|Hurejesha jumla ndogo inayopuuza jumla ndogo nyingine.
+SUM|Hujumlisha hoja.
+SUMIF|Hujumlisha seli zinazotimiza sharti.
+SUMIFS|Hujumlisha seli zinazotimiza masharti kadhaa.
+SUMPRODUCT|Hurejesha jumla ya mazao ya maingizo yanayolingana.
+SUMSQ|Hurejesha jumla ya miraba ya hoja.
+SUMX2MY2|Hurejesha jumla ya tofauti za miraba ya arei mbili.
+SUMX2PY2|Hurejesha jumla ya jumla za miraba ya arei mbili.
+SUMXMY2|Hurejesha jumla ya miraba ya tofauti za arei mbili.
+SWITCH|Hulinganisha thamani na orodha na hurejesha tokeo linalolingana.
+SYD|Hurejesha uchakavu kwa jumla ya tarakimu za miaka.
+T|Hurejesha maandishi ya thamani, au maandishi matupu.
+T.DIST|Hurejesha mgawanyo wa t wa Student.
+T.DIST.2T|Hurejesha mgawanyo wa t wa Student wa mikia miwili.
+T.DIST.RT|Hurejesha mgawanyo wa t wa Student wa mkia wa kulia.
+T.INV|Hurejesha kinyume cha mgawanyo wa t wa Student wa mkia wa kushoto.
+T.INV.2T|Hurejesha kinyume cha mgawanyo wa t wa Student wa mikia miwili.
+T.TEST|Hurejesha uwezekano wa jaribio la t la Student.
+TAKE|Hurejesha safu mlalo au safu wima kutoka mwanzo au mwisho wa arei.
+TAN|Hurejesha tanjenti ya pembe iliyo kwa radiani.
+TANH|Hurejesha tanjenti haipaboli ya nambari.
+TBILLEQ|Hurejesha mapato ya hati ya hazina yanayolingana na ya hati fungani.
+TBILLPRICE|Hurejesha bei kwa kila 100 ya thamani ya uso ya hati ya hazina.
+TBILLYIELD|Hurejesha mapato ya hati ya hazina.
+TDIST|Hurejesha mgawanyo wa t wa Student.
+TEXT|Huumbiza nambari kama maandishi kwa msimbo wa umbizo.
+TEXTAFTER|Hurejesha maandishi yaliyo baada ya kitenganishi.
+TEXTBEFORE|Hurejesha maandishi yaliyo kabla ya kitenganishi.
+TEXTJOIN|Huunganisha maandishi kwa kitenganishi.
+TEXTSPLIT|Hugawanya maandishi katika safu mlalo na safu wima kwa vitenganishi.
+TIME|Hurejesha muda kutokana na saa, dakika na sekunde.
+TIMEVALUE|Hubadilisha saa iliyoandikwa kama maandishi kuwa nambari ya mfuatano.
+TINV|Hurejesha kinyume cha mgawanyo wa t wa Student wa mikia miwili.
+TOCOL|Hurejesha arei kama safu wima moja.
+TODAY|Hurejesha tarehe ya leo.
+TOROW|Hurejesha arei kama safu mlalo moja.
+TRANSPOSE|Hubadilishana safu mlalo na safu wima za arei.
+TREND|Hurejesha thamani zinazofuata mwelekeo wa mstari.
+TRIM|Huondoa nafasi za ziada kwenye maandishi.
+TRIMMEAN|Hurejesha wastani baada ya kuondoa sehemu ya thamani zilizokithiri.
+TRUE|Hurejesha thamani ya kimantiki TRUE.
+TRUNC|Hukata nambari hadi nambari kamili au desimali zilizotolewa.
+TTEST|Hurejesha uwezekano wa jaribio la t la Student.
+TYPE|Hurejesha nambari ya aina ya data ya thamani.
+UNICHAR|Hurejesha kibambo cha Unicode cha nambari ya msimbo.
+UNICODE|Hurejesha nambari ya msimbo ya Unicode ya kibambo cha kwanza.
+UNIQUE|Hurejesha thamani za kipekee za arei.
+UPPER|Hubadilisha maandishi kuwa herufi kubwa.
+VALUE|Hubadilisha maandishi kuwa nambari.
+VAR|Hukadiria variansi ya sampuli.
+VAR.P|Hurejesha variansi ya populesheni.
+VAR.S|Hukadiria variansi ya sampuli.
+VARA|Hukadiria variansi, ikihesabu maandishi kuwa 0 na TRUE kuwa 1.
+VARP|Hurejesha variansi ya populesheni.
+VARPA|Hurejesha variansi ya populesheni, ikihesabu maandishi kuwa 0 na TRUE kuwa 1.
+VDB|Hurejesha uchakavu wa kipindi chochote kwa mbinu ya salio linalopungua.
+VLOOKUP|Hutafuta thamani katika safu wima ya kwanza ya masafa na hurejesha thamani kutoka safu mlalo ileile.
+VSTACK|Hupanga arei moja chini ya nyingine.
+WEBSERVICE|Hurejesha data kutoka huduma ya wavuti.
+WEEKDAY|Hurejesha siku ya wiki ya tarehe.
+WEEKNUM|Hurejesha nambari ya wiki ya tarehe.
+WEEKNUM_OOO|Hurejesha nambari ya wiki ya tarehe, kwa kanuni ya zamani.
+WEEKS|Hurejesha idadi ya wiki kati ya tarehe mbili.
+WEEKSINYEAR|Hurejesha idadi ya wiki katika mwaka wa tarehe.
+WEIBULL|Hurejesha mgawanyo wa Weibull.
+WEIBULL.DIST|Hurejesha mgawanyo wa Weibull.
+WORKDAY|Hurejesha tarehe iliyo umbali wa idadi ya siku za kazi.
+WORKDAY.INTL|Hurejesha tarehe iliyo umbali wa idadi ya siku za kazi, yenye wikendi maalum.
+WRAPCOLS|Hukunja safu mlalo au safu wima kuwa safu wima kadhaa.
+WRAPROWS|Hukunja safu mlalo au safu wima kuwa safu mlalo kadhaa.
+XIRR|Hurejesha kiwango cha ndani cha faida cha mitiririko ya fedha isiyo ya kawaida.
+XLOOKUP|Hutafuta thamani katika masafa na hurejesha kipengee kinacholingana cha masafa mengine.
+XMATCH|Hurejesha mahali pa thamani katika arei.
+XNPV|Hurejesha thamani halisi ya sasa ya mitiririko ya fedha isiyo ya kawaida.
+XOR|Hurejesha TRUE ikiwa idadi witiri ya hoja ni kweli.
+YEAR|Hurejesha mwaka wa tarehe.
+YEARFRAC|Hurejesha sehemu ya mwaka kati ya tarehe mbili.
+YEARS|Hurejesha idadi ya miaka kati ya tarehe mbili.
+YIELD|Hurejesha mapato ya dhamana inayolipa riba kwa vipindi.
+YIELDDISC|Hurejesha mapato ya mwaka ya dhamana yenye punguzo.
+YIELDMAT|Hurejesha mapato ya mwaka ya dhamana inayolipa riba inapoiva.
+Z.TEST|Hurejesha uwezekano wa mkia mmoja wa jaribio la z.
+ZTEST|Hurejesha uwezekano wa mkia mmoja wa jaribio la z.

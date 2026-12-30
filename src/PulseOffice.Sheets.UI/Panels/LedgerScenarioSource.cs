@@ -19,7 +19,8 @@ public sealed class LedgerScenarioSource(
     ISheetEditGuard guard,
     PulseOffice.Sheets.Engine.Operations.ICellSearchText cellText,
     PulseOffice.Sheets.Formatting.ISpreadsheetLocale locale,
-    ITextCatalog texts) : LedgerListSource(context)
+    ITextCatalog texts,
+    ILocalFormulas formulas) : LedgerListSource(context)
 {
     public const string Duplicate = "duplicate";
     public const string Up = "up";
@@ -186,24 +187,24 @@ public sealed class LedgerScenarioSource(
     }
 
     private string Shown(ScenarioCell cell) =>
-        cell.HasFormula ? "=" + cell.Formula : cell.Value.Kind == Values.ValueKind.Empty ? string.Empty
+        cell.HasFormula ? formulas.Shown("=" + cell.Formula) : cell.Value.Kind == Values.ValueKind.Empty ? string.Empty
             : cell.Value.Kind == Values.ValueKind.Number ? cell.Value.AsNumber().ToString(locale.Culture) : cell.Value.ToString();
 
     private Scenario Edited(Scenario scenario, IReadOnlyDictionary<Addressing.CellAddress, string> typed)
     {
         var values = new Dictionary<Addressing.CellAddress, Values.CellValue>(scenario.Values);
-        var formulas = new Dictionary<Addressing.CellAddress, string>(scenario.Formulas);
+        var expressions = new Dictionary<Addressing.CellAddress, string>(scenario.Formulas);
         foreach (var (address, text) in typed)
         {
-            formulas.Remove(address);
+            expressions.Remove(address);
             if (text.StartsWith('=') && text.Length > 1)
             {
-                formulas[address] = text[1..];
+                expressions[address] = formulas.Canonical(text)[1..];
                 values[address] = Values.CellValue.Empty;
             }
             else values[address] = text.Length == 0 ? Values.CellValue.Empty : cellText.Parse(text);
         }
-        return scenario with { Values = values, Formulas = formulas };
+        return scenario with { Values = values, Formulas = expressions };
     }
 
     private Worksheet Sheet(Workbook workbook) => workbook.Sheets[Context.SheetIndex];

@@ -24,6 +24,7 @@ public sealed class ShapeStylePropertyAuditTests
         ["*.RotationDegrees"] = 90.0,
         ["*.Size"] = 18.0,
         ["*.Family"] = "Arial",
+        ["*.Language"] = "de-DE",
         ["*.ArrowScale"] = 2.0,
         ["*.Position"] = 0.5,
         ["*.CentreX"] = 0.25,

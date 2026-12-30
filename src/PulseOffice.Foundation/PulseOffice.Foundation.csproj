@@ -6,6 +6,9 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Languages/languages.json" LogicalName="PulseOffice.Foundation.Languages.json" />
+    <EmbeddedResource Include="Languages/date-patterns.json" LogicalName="PulseOffice.Foundation.DatePatterns.json" />
+    <EmbeddedResource Include="Text/WordBreaks/*.txt.gz" LogicalName="PulseOffice.Foundation.WordBreaks.%(Filename)%(Extension)" />
+    <None Include="Text/WordBreaks/NOTICE" Link="word-breaks/NOTICE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

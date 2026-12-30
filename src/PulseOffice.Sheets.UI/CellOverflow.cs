@@ -28,12 +28,12 @@ public sealed class CellOverflow : ICellOverflow
         var horizontal = style.Horizontal == CellHorizontalAlignment.General && style.ReadsRightToLeft(sheet[address].Value.ToString())
             ? CellHorizontalAlignment.Right
             : style.Horizontal;
-        var toRight = horizontal != CellHorizontalAlignment.Right;
-        var toLeft = horizontal is CellHorizontalAlignment.Right or CellHorizontalAlignment.Center;
+        var toFollowing = horizontal == CellHorizontalAlignment.Center || horizontal == CellHorizontalAlignment.Right == sheet.RightToLeft;
+        var toPreceding = horizontal == CellHorizontalAlignment.Center || !toFollowing;
 
         return new OverflowSpan(
-            toLeft ? left - Extend(sheet, address, -1, columnWidth) : left,
-            toRight ? right + Extend(sheet, address, 1, columnWidth) : right);
+            toPreceding ? left - Extend(sheet, address, -1, columnWidth) : left,
+            toFollowing ? right + Extend(sheet, address, 1, columnWidth) : right);
     }
 
     private double Extend(Worksheet sheet, CellAddress address, int direction, Func<int, double> columnWidth)

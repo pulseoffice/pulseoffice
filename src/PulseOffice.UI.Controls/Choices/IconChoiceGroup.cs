@@ -126,7 +126,7 @@ public sealed class IconChoiceGroup : UserControl, INaturalWidth
 
         if (glyph is null || showLabel)
         {
-            var label = new TextBlock
+            var label = new PulseOffice.UI.Controls.Text.SnugTextBlock
             {
                 Text = choice.Label,
                 VerticalAlignment = VerticalAlignment.Center,

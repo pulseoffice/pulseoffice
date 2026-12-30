@@ -1,5 +1,6 @@
 using System.Text;
 using System.Globalization;
+using PulseOffice.Foundation.Text;
 using PulseOffice.Sheets.Engine.Evaluation.Functions.Numerics;
 using PulseOffice.Sheets.Values;
 using M = System.Math;
@@ -164,11 +165,12 @@ public sealed class TextFunctions(NumericText numbers, IDateSystem dates) : IFun
 
     private static string Proper(string text)
     {
+        var capitals = new DocumentCapitals();
         var builder = new System.Text.StringBuilder(text.Length);
         var afterLetter = false;
         foreach (var current in text)
         {
-            builder.Append(afterLetter ? char.ToLowerInvariant(current) : char.ToUpperInvariant(current));
+            builder.Append(afterLetter ? char.ToLowerInvariant(current) : capitals.Letter(current, CultureInfo.InvariantCulture));
             afterLetter = char.IsLetter(current);
         }
         return builder.ToString();

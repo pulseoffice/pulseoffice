@@ -1,4 +1,5 @@
 using PulseOffice.Foundation.Text;
+using PulseOffice.Sheets.Addressing;
 
 namespace PulseOffice.Sheets.Engine.Operations;
 
@@ -129,7 +130,7 @@ public sealed class FormulaCompletion : IFormulaCompletion
         return text[start..open];
     }
 
-    private bool IsNamePart(char letter) => char.IsLetterOrDigit(letter) || letter is '_' or '.';
+    private bool IsNamePart(char letter) => NameLetters.Holds(letter) || letter is '_' or '.';
 
     private bool InsideQuotes(string text, int caret)
     {

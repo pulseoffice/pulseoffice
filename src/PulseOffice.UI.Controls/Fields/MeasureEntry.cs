@@ -1,4 +1,5 @@
 using System.Globalization;
+using PulseOffice.Localization;
 
 namespace PulseOffice.UI.Controls.Fields;
 
@@ -30,7 +31,7 @@ public sealed class MeasureEntry
         _culture = culture ?? throw new ArgumentNullException(nameof(culture));
 
         Options = options;
-        BaseLabel = options.Unit;
+        BaseLabel = units.Caption(options.Unit)?.Label ?? string.Empty;
         Unit = units.Find(options.Unit) ?? new MeasureUnit(options.Unit, MeasureDimension.Lines, 1, []);
         DisplayUnit = Unit;
         _base = new NumberEntry(new NumericBounds(options.Minimum, options.Maximum, options.Step), options.Integer, culture);
@@ -45,7 +46,9 @@ public sealed class MeasureEntry
 
     public MeasureUnit DisplayUnit { get; private set; }
 
-    public string DisplayLabel => DisplayUnit == Unit ? BaseLabel : DisplayUnit.Symbol;
+    public string DisplayLabel => LabelOf(DisplayUnit);
+
+    public string LabelOf(MeasureUnit unit) => unit == Unit ? BaseLabel : _units.Label(unit);
 
     public NumericBounds Bounds => _base.Bounds;
 
@@ -66,24 +69,19 @@ public sealed class MeasureEntry
 
     public string Format(double value) => FormatIn(value, DisplayUnit);
 
-    public string FormatWithUnit(double value) => Format(value) + Separator + DisplayLabel;
+    public string FormatWithUnit(double value) => WithUnit(Format(value));
 
-    public string FormatBound(double value) => FormatIn(value, DisplayUnit) + Separator + DisplayLabel;
+    public string FormatBound(double value) => WithUnit(FormatIn(value, DisplayUnit));
 
     public MeasureParse Parse(string? text)
     {
-        var trimmed = text?.Trim() ?? string.Empty;
-        var split = trimmed.Length;
-        while (split > 0 && !char.IsDigit(trimmed[split - 1])) split--;
-
-        var number = trimmed[..split].Trim();
-        var symbol = trimmed[split..].Trim();
+        var (number, symbol) = TypedMeasure.Split(text, _culture);
         var unit = DisplayUnit;
 
         if (symbol.Length > 0)
         {
             if (string.Equals(symbol, BaseLabel, StringComparison.OrdinalIgnoreCase)) unit = Unit;
-            else if (Alternatives.FirstOrDefault(candidate => candidate.Answers(symbol)) is { } named) unit = named;
+            else if (Alternatives.FirstOrDefault(candidate => _units.Answers(candidate, symbol)) is { } named) unit = named;
             else return new MeasureParse(MeasureParseOutcome.Invalid, 0);
         }
 
@@ -98,7 +96,12 @@ public sealed class MeasureEntry
 
     private const double Tolerance = 1e-9;
 
-    private string Separator => BaseLabel is "%" or "°" && DisplayUnit == Unit ? string.Empty : " ";
+    private string WithUnit(string number) => DisplayUnit.Symbol switch
+    {
+        "%" => PercentText.Around(number, _culture),
+        "°" => number + DisplayLabel,
+        _ => number + " " + DisplayLabel,
+    };
 
     private string FormatIn(double value, MeasureUnit unit)
     {

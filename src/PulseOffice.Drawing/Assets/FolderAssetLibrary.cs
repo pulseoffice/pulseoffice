@@ -154,6 +154,7 @@ public sealed class FolderAssetSource : IAssetSource
 
 public sealed class AssetLibrary : IAssetLibrary
 {
+    private readonly PulseOffice.Foundation.Text.SearchFolding _folding = new();
     private readonly IReadOnlyList<IAssetSource> _sources;
 
     public AssetLibrary(IEnumerable<IAssetSource> sources) => _sources = [.. sources];
@@ -163,8 +164,8 @@ public sealed class AssetLibrary : IAssetLibrary
     public Task<IReadOnlyList<VectorAsset>> SearchAsync(
         string query, AssetPackKind? kind = null, string? packId = null, CancellationToken ct = default)
     {
-        var terms = (query ?? string.Empty)
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        PulseOffice.Foundation.Text.ISearchQuery[] terms = [.. (query ?? string.Empty)
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(_folding.Query)];
 
         var matches = new List<VectorAsset>();
 
@@ -181,14 +182,13 @@ public sealed class AssetLibrary : IAssetLibrary
         return Task.FromResult<IReadOnlyList<VectorAsset>>(matches);
     }
 
-    private static bool Matches(VectorAsset asset, IReadOnlyList<string> terms)
+    private static bool Matches(VectorAsset asset, IReadOnlyList<PulseOffice.Foundation.Text.ISearchQuery> terms)
     {
         if (terms.Count == 0) return true;
 
         foreach (var term in terms)
         {
-            var hit = asset.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || asset.Keywords.Any(word => word.Contains(term, StringComparison.OrdinalIgnoreCase));
+            var hit = term.Finds(asset.Name) || asset.Keywords.Any(term.Finds);
 
             if (!hit) return false;
         }

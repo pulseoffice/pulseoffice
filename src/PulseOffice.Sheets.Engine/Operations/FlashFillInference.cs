@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using PulseOffice.Foundation.Text;
 
 namespace PulseOffice.Sheets.Engine.Operations;
 
@@ -79,6 +80,8 @@ public sealed record FlashFillLiteral(string Text) : FlashFillPart
 
 public sealed record FlashFillPiece(int Column, int Word, bool Initial, FlashFillCase Case) : FlashFillPart
 {
+    private static readonly IDocumentCapitals _capitals = new DocumentCapitals();
+
     public override string? Apply(FlashFillSources sources)
     {
         ArgumentNullException.ThrowIfNull(sources);
@@ -86,9 +89,9 @@ public sealed record FlashFillPiece(int Column, int Word, bool Initial, FlashFil
         if (Initial) text = text[..1];
         return Case switch
         {
-            FlashFillCase.Upper => text.ToUpper(CultureInfo.CurrentCulture),
+            FlashFillCase.Upper => _capitals.Capitals(text, CultureInfo.CurrentCulture),
             FlashFillCase.Lower => text.ToLower(CultureInfo.CurrentCulture),
-            FlashFillCase.Proper => text[..1].ToUpper(CultureInfo.CurrentCulture) + text[1..].ToLower(CultureInfo.CurrentCulture),
+            FlashFillCase.Proper => _capitals.Initial(text[..1], CultureInfo.CurrentCulture) + text[1..].ToLower(CultureInfo.CurrentCulture),
             _ => text,
         };
     }

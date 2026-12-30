@@ -35,8 +35,12 @@ internal sealed class DatePartTable
     }
 }
 
-internal sealed class OdfNumberStyleWriter
+internal sealed class OdfNumberStyleWriter(TextCodecs.IOdfLanguageAttributes languages)
 {
+    public OdfNumberStyleWriter() : this(new TextCodecs.OdfLanguageAttributes())
+    {
+    }
+
     public const string BooleanKeyword = "BOOLEAN";
 
     private readonly DatePartTable _dates = new();
@@ -313,9 +317,7 @@ internal sealed class OdfNumberStyleWriter
                     var currency = new XElement(Namespaces.Number + "currency-symbol", parts[0]);
                     if (parts.Length > 1 && int.TryParse(parts[1], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var lcid) && Culture(lcid) is { } culture)
                     {
-                        var names = culture.Name.Split('-');
-                        currency.Add(new XAttribute(Namespaces.Number + "language", names[0]));
-                        if (names.Length > 1) currency.Add(new XAttribute(Namespaces.Number + "country", names[^1]));
+                        currency.Add(languages.Write(culture.Name, TextCodecs.OdfLanguageNames.Number, statesNoCountry: false));
                     }
                     output.Add(currency);
                 }
@@ -533,9 +535,15 @@ internal sealed class OdfNumberStyleReader
 {
     private readonly DatePartTable _dates = new();
     private readonly Dictionary<string, XElement> _styles = new(StringComparer.Ordinal);
+    private readonly TextCodecs.IOdfLanguageAttributes _languages;
 
-    public OdfNumberStyleReader(params XDocument?[] documents)
+    public OdfNumberStyleReader(params XDocument?[] documents) : this(new TextCodecs.OdfLanguageAttributes(), documents)
     {
+    }
+
+    public OdfNumberStyleReader(TextCodecs.IOdfLanguageAttributes languages, params XDocument?[] documents)
+    {
+        _languages = languages;
         foreach (var document in documents)
         {
             if (document is null) continue;
@@ -621,11 +629,10 @@ internal sealed class OdfNumberStyleReader
 
     private string Locale(XElement currency)
     {
-        if (currency.Attribute(Namespaces.Number + "language")?.Value is not { Length: > 0 } language) return string.Empty;
-        var country = currency.Attribute(Namespaces.Number + "country")?.Value;
+        if (_languages.Read(currency, TextCodecs.OdfLanguageNames.Number) is not { } language) return string.Empty;
         try
         {
-            var lcid = CultureInfo.GetCultureInfo(country is { Length: > 0 } ? $"{language}-{country}" : language).LCID;
+            var lcid = CultureInfo.GetCultureInfo(language).LCID;
             return lcid is > 0 and not 4096 ? "-" + lcid.ToString("X", CultureInfo.InvariantCulture) : string.Empty;
         }
         catch (CultureNotFoundException)

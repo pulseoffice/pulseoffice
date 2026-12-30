@@ -391,9 +391,7 @@ internal sealed class TextPropertyReader : GraphicPropertyReader
 
     private static string? Language(XElement? text)
     {
-        if ((string?)text?.Attribute(Namespaces.Fo + "language") is not { Length: > 0 } language || language is "zxx" or "none") return null;
-        var parts = new[] { language, (string?)text!.Attribute(Namespaces.Fo + "script"), (string?)text.Attribute(Namespaces.Fo + "country") };
-        return string.Join('-', parts.Where(part => part is { Length: > 0 } and not "none"));
+        return new TextCodecs.OdfLanguageAttributes().Read(text, TextCodecs.OdfLanguageNames.Western) is { } language and not "zxx" ? language : null;
     }
 }
 

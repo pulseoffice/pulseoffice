@@ -31,7 +31,7 @@ public sealed class Round389AccessibilityAndPasteTests
         var hidden = new TextBlock { Text = "Hidden page text" };
         var dialog = new TabbedDialogView(
             [
-                new DialogTab("One", () => new StackPanel { Children = { new NumberBox(new NumberEntry(new NumericBounds(0, 10), true, System.Globalization.CultureInfo.InvariantCulture), 1, "pt") } }),
+                new DialogTab("One", () => new StackPanel { Children = { new NumberBox(new NumberEntry(new NumericBounds(0, 10), true, System.Globalization.CultureInfo.InvariantCulture), 1, new MeasureUnits().Caption("pt")) } }),
                 new DialogTab("Two", () => hidden),
             ], () => null, English);
         var window = new Window { Width = 400, Height = 300, Content = dialog };

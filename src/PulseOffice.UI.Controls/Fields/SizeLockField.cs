@@ -123,7 +123,7 @@ public sealed record SizeLockField(string Key, string Label, LockedSize Initial,
 {
     public override FormFieldEditor Create(ITextCatalog texts)
     {
-        var units = new MeasureUnits();
+        var units = new MeasureUnits(texts);
         MeasureEntry Entry() => new(new MeasureOptions(Unit, Minimum, Maximum, Step), units, CultureInfo.CurrentCulture);
         var control = new SizeLock(Entry(), Entry(), Initial, texts, Icons);
         return new FormFieldEditor(control, () => control.Value, Labelled: false)

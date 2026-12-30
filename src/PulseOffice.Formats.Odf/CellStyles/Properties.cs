@@ -253,28 +253,28 @@ internal sealed class FontToggleProperty(
         WithFont(style, set(style.Font, read(properties.Attribute(attribute)?.Value)));
 }
 
-internal sealed class LanguageProperty : OdfTextProperty
+internal sealed class LanguageProperty(TextCodecs.IOdfLanguageAttributes languages) : OdfTextProperty
 {
+    public LanguageProperty() : this(new TextCodecs.OdfLanguageAttributes())
+    {
+    }
+
     public const string NoLanguage = "zxx";
 
     public override bool Write(CellStyle style, XElement properties)
     {
         if (style.Language is not { Length: > 0 } language) return false;
 
-        var parts = language.Replace('_', '-').Split('-', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length == 0) return false;
-        properties.Add(new XAttribute(Namespaces.Fo + "language", parts[0].ToLowerInvariant()));
-        properties.Add(new XAttribute(Namespaces.Fo + "country", parts.Length > 1 ? parts[1].ToUpperInvariant() : "none"));
-        return true;
+        var attributes = languages.Write(language, TextCodecs.OdfLanguageNames.Western).ToList();
+        properties.Add(attributes);
+        return attributes.Count > 0;
     }
 
     public override CellStyle Read(XElement properties, CellStyle style)
     {
-        if (properties.Attribute(Namespaces.Fo + "language")?.Value is not { Length: > 0 } language) return style;
+        if (languages.Read(properties, TextCodecs.OdfLanguageNames.Western) is not { } language) return style;
 
-        if (string.Equals(language, NoLanguage, StringComparison.OrdinalIgnoreCase)) return style with { Language = null };
-        var country = properties.Attribute(Namespaces.Fo + "country")?.Value;
-        return style with { Language = country is { Length: > 0 } and not "none" ? $"{language}-{country}" : language };
+        return style with { Language = string.Equals(language, NoLanguage, StringComparison.OrdinalIgnoreCase) ? null : language };
     }
 }
 

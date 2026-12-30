@@ -46,7 +46,7 @@ internal sealed class GridKeyboardInput(
         {
             var anchor = viewport.AnchorOf(selection.Active);
             if (decorations.FilterButtonAt(sheet, anchor) is { } column)
-                notifications.Filter(new SheetGridView.FilterButtonRequest(column, decorations.FilterButtonBox(viewport.CellRect(anchor))));
+                notifications.Filter(new SheetGridView.FilterButtonRequest(column, viewport.ToScreen(decorations.FilterButtonBox(viewport.CellRect(anchor)))));
             else notifications.Choices(anchor);
             e.Handled = true;
             return true;
@@ -65,8 +65,8 @@ internal sealed class GridKeyboardInput(
         {
             case Key.Up when jump: Jump(-1, 0, extend); break;
             case Key.Down when jump: Jump(1, 0, extend); break;
-            case Key.Left when jump: Jump(0, -1, extend); break;
-            case Key.Right when jump: Jump(0, 1, extend); break;
+            case Key.Left when jump: Jump(0, viewport.ColumnsTowards(-1), extend); break;
+            case Key.Right when jump: Jump(0, viewport.ColumnsTowards(1), extend); break;
             case Key.Home when jump: Place(viewport.AnchorOf(new CellAddress(sheet?.Frozen.Rows ?? 0, sheet?.Frozen.Columns ?? 0)), extend); break;
             case Key.End when jump && sheet is { } usedSheet: Place(navigator.LastUsed(usedSheet), extend); break;
             case Key.End when sheet is { } rowSheet: Place(viewport.AnchorOf(navigator.RowEnd(rowSheet, extend ? selection.Corner : selection.Active)), extend); break;
@@ -74,8 +74,8 @@ internal sealed class GridKeyboardInput(
             case Key.Down: Navigate(1, 0, extend); break;
             case Key.Enter when objects.Last is { Content: PulseOffice.Document.Slicers.DataFilterObject } slicer: notifications.Activate(slicer, null); break;
             case Key.Enter: AdvanceOnEnter(extend); break;
-            case Key.Left: Navigate(0, -1, extend); break;
-            case Key.Right: Navigate(0, 1, extend); break;
+            case Key.Left: Navigate(0, viewport.ColumnsTowards(-1), extend); break;
+            case Key.Right: Navigate(0, viewport.ColumnsTowards(1), extend); break;
             case Key.Tab when !selection.IsSingleCell: selection.Advance(byRow: false, backwards: extend); break;
             case Key.Tab: AdvanceSingle(byRow: false, backwards: extend); break;
             case Key.PageUp or Key.PageDown when jump: return false;
@@ -128,9 +128,11 @@ internal sealed class GridKeyboardInput(
     {
         notifications.ObjectChanges([.. objects.Items.Select(placed =>
         {
-            var bounds = viewport.BoundsOf(placed);
+            var visible = new Avalonia.Rect(viewport.Surface);
+            var bounds = viewport.Upright(visible, viewport.BoundsOf(placed));
             var (x, y, width, height) = nudge.Apply(bounds.X, bounds.Y, bounds.Width, bounds.Height, PixelSteps, 1);
-            return viewport.ChangeOf(placed, new ObjectBox(x, y, width, height), null);
+            var moved = viewport.Upright(visible, new Avalonia.Rect(x, y, width, height));
+            return viewport.ChangeOf(placed, new ObjectBox(moved.X, moved.Y, moved.Width, moved.Height), null);
         })]);
     }
 

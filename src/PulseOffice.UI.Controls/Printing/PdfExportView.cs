@@ -70,7 +70,7 @@ public sealed class PdfExportView : UserControl, IDialogContent, IDialogFooterOw
         _ranges = ranges ?? throw new ArgumentNullException(nameof(ranges));
         _texts = texts ?? throw new ArgumentNullException(nameof(texts));
 
-        _range.PlaceholderText = texts["print.range.all"];
+        _range.HoldsCode().PlaceholderText = texts.Isolated(texts["print.range.all"]);
         AutomationProperties.SetName(_range, texts["pdf.export.range"]);
         _rangeMessage = new TextBlock { TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);

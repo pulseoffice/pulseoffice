@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using PulseOffice.Foundation.Text;
 
 namespace PulseOffice.Text.Rich;
 
@@ -16,8 +17,12 @@ public interface ITextPatternMatcher
     bool IsValid(TextPattern pattern);
 }
 
-public sealed class TextPatternMatcher : ITextPatternMatcher
+public sealed class TextPatternMatcher(IStraightQuotes quotes) : ITextPatternMatcher
 {
+    public TextPatternMatcher() : this(new StraightQuotes())
+    {
+    }
+
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(1);
 
     public bool IsValid(TextPattern pattern)
@@ -34,7 +39,7 @@ public sealed class TextPatternMatcher : ITextPatternMatcher
         var hits = new List<TextPatternHit>();
         try
         {
-            foreach (Match match in regex.Matches(source))
+            foreach (Match match in regex.Matches(pattern.Regex ? source : quotes.Comparable(source, pattern.Text)))
             {
                 if (match.Length == 0) continue;
                 var text = pattern.Regex ? match.Result(replacement ?? string.Empty) : replacement ?? string.Empty;

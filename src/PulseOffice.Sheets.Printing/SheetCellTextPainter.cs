@@ -13,6 +13,8 @@ public interface ISheetCellTextPainter
 
     bool Spills(CellStyle style);
 
+    TextAlignment AlignmentOf(CellStyle style, FormattedCell formatted);
+
     void Paint(IPageCanvas canvas, SheetCellText cell);
 }
 
@@ -49,7 +51,7 @@ public sealed class SheetCellTextPainter(IPrintTextBlock block, IPrintRotatedTex
         if (text.Length == 0) return;
 
         var font = FontOf(cell.Style);
-        var alignment = Align(cell.Style, cell.Formatted);
+        var alignment = AlignmentOf(cell.Style, cell.Formatted);
 
         if (Turned(cell.Style) is var degrees and not 0)
         {
@@ -93,13 +95,18 @@ public sealed class SheetCellTextPainter(IPrintTextBlock block, IPrintRotatedTex
 
     private int Turned(CellStyle style) => style.RotationDegrees % 360;
 
-    private TextAlignment Align(CellStyle style, FormattedCell formatted) => style.Horizontal switch
+    public TextAlignment AlignmentOf(CellStyle style, FormattedCell formatted)
     {
-        CellHorizontalAlignment.Left or CellHorizontalAlignment.Justify or CellHorizontalAlignment.Fill => TextAlignment.Left,
-        CellHorizontalAlignment.Center => TextAlignment.Center,
-        CellHorizontalAlignment.Right => TextAlignment.Right,
-        _ => formatted.CentredInGeneral ? TextAlignment.Center : style.GeneralAlignsRight(formatted.AlignRight, formatted.Text) ? TextAlignment.Right : TextAlignment.Left,
-    };
+        ArgumentNullException.ThrowIfNull(style);
+        ArgumentNullException.ThrowIfNull(formatted);
+        return style.Horizontal switch
+        {
+            CellHorizontalAlignment.Left or CellHorizontalAlignment.Justify or CellHorizontalAlignment.Fill => TextAlignment.Left,
+            CellHorizontalAlignment.Center => TextAlignment.Center,
+            CellHorizontalAlignment.Right => TextAlignment.Right,
+            _ => formatted.CentredInGeneral ? TextAlignment.Center : style.GeneralAlignsRight(formatted.AlignRight, formatted.Text) ? TextAlignment.Right : TextAlignment.Left,
+        };
+    }
 
     private TextBaseline Baseline(CellStyle style) => style.Vertical switch
     {
