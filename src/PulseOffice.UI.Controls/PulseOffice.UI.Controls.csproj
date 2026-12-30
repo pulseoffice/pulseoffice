@@ -34,6 +34,7 @@
     <ProjectReference Include="../PulseOffice.Text/PulseOffice.Text.csproj" />
     <ProjectReference Include="../PulseOffice.Text.Rich/PulseOffice.Text.Rich.csproj" />
     <ProjectReference Include="../PulseOffice.Typography/PulseOffice.Typography.csproj" />
+    <ProjectReference Include="../PulseOffice.Typography.Shaping/PulseOffice.Typography.Shaping.csproj" />
   </ItemGroup>
 
   <ItemGroup>

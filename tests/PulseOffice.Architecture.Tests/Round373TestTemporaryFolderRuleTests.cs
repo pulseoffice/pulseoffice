@@ -8,7 +8,12 @@ public sealed class Round373TestTemporaryFolderRuleTests
         ["Path." + "GetTempPath(", "Path." + "GetTempFileName(", "Directory." + "CreateTempSubdirectory("];
 
     [Fact]
-    public void Tests_create_temporary_files_only_through_the_shared_helper()
+    public void Tests_never_go_back_to_the_settings_folder_of_the_user() => AssertNowhere(["DataHomeVariable" + ", null)", "DATA_HOME" + "\", null)"]);
+
+    [Fact]
+    public void Tests_create_temporary_files_only_through_the_shared_helper() => AssertNowhere(RawTemporaryCalls);
+
+    private static void AssertNowhere(string[] calls)
     {
         var tests = Tests();
         var helper = Path.Combine(tests.FullName, "Shared", "TestTemp.cs");
@@ -16,7 +21,7 @@ public sealed class Round373TestTemporaryFolderRuleTests
             .Where(file => !file.FullName.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 && !file.FullName.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 && file.FullName != helper)
-            .Where(file => File.ReadAllText(file.FullName) is var text && RawTemporaryCalls.Any(call => text.Contains(call, StringComparison.Ordinal)))
+            .Where(file => File.ReadAllText(file.FullName) is var text && calls.Any(call => text.Contains(call, StringComparison.Ordinal)))
             .Select(file => Path.GetRelativePath(tests.FullName, file.FullName))
             .ToList();
 

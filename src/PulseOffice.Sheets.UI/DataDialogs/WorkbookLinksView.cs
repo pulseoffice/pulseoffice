@@ -17,6 +17,8 @@ public sealed class WorkbookLinksView : LedgerDialogView
 {
     private readonly IReadOnlyList<ExternalBookUse> _uses;
     private readonly Func<ExternalBookUse, string>? _state;
+    private const double RoomBesideScrollBar = 60;
+
     private WorkbookLinkChoice? _choice;
 
     public WorkbookLinksView(LedgerDialogKit kit, IReadOnlyList<ExternalBookUse> uses, Func<CancellationToken, Task<string?>>? browse = null, Func<ExternalBookUse, string>? state = null,
@@ -69,6 +71,8 @@ public sealed class WorkbookLinksView : LedgerDialogView
         Finish("workbookLinks.update", source);
         Refresh();
     }
+
+    public override double? PreferredWidth => base.PreferredWidth + RoomBesideScrollBar;
 
     public ListBox List { get; }
 

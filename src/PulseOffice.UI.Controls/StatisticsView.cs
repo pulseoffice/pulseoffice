@@ -68,9 +68,8 @@ public sealed class StatisticsView : UserControl, IDialogContent, IDialogFooterO
         {
             Text = HeadingCase.Capitals(text),
             FontWeight = FontWeight.SemiBold,
-            LetterSpacing = 0.6,
             HorizontalAlignment = HorizontalAlignment.Right,
-        }
+        }.Spaced()
             .Sized(TextBlock.FontSizeProperty, m => m.FontSize - 2)
             .Sized(TextBlock.MarginProperty, m => new Thickness(m.SpacingLarge, 0, m.SpacingSmall, m.SpacingSmall))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);

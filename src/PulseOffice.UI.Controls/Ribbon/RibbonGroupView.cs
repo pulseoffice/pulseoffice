@@ -132,11 +132,10 @@ public sealed class RibbonGroupView : ContentControl
         {
             Text = HeadingCase.Capitals(_group.Title),
             FontSize = Context.Metrics.FontSizeTiny,
-            LetterSpacing = 0.6,
             Height = _items.GroupLabelHeight,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Bottom,
-        }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Spaced().Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         Grid.SetRow(items, 0);
         Grid.SetRow(label, 1);

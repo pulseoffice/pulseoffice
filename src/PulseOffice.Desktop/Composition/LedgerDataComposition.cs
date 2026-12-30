@@ -77,6 +77,7 @@ internal static class LedgerDataComposition
         services.AddSingleton<Sheets.Pivot.Slicers.ISlicerFollower, Sheets.Pivot.Slicers.SlicerFollower>();
         services.AddSingleton<Sheets.Pivot.Slicers.ISlicerFiltering, Sheets.Pivot.Slicers.SlicerFiltering>();
         services.AddSingleton<UI.Controls.Slicers.ISlicerLayout, UI.Controls.Slicers.SlicerLayout>();
+        services.AddSingleton<UI.Controls.Slicers.ISlicerRenderer>(provider => new UI.Controls.Slicers.SlicerRenderer(provider.GetRequiredService<PulseOffice.Localization.ITextCatalog>()));
         services.AddSingleton<UI.Controls.Slicers.ISlicerStyles>(_ => new UI.Controls.Slicers.SlicerStyles());
         services.AddSingleton<Sheets.UI.Slicers.ISlicerPlacement, Sheets.UI.Slicers.SlicerPlacement>();
         services.AddSingleton<Sheets.UI.Slicers.ILedgerSlicerActions, Sheets.UI.Slicers.LedgerSlicerActions>();

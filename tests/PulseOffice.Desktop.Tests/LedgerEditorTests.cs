@@ -34,7 +34,7 @@ public sealed class LedgerEditorTests : IDisposable
 
     public void Dispose()
     {
-        Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, null);
+        PulseOffice.Testing.TestDataHome.Restore();
         if (Directory.Exists(_dataHome)) Directory.Delete(_dataHome, recursive: true);
     }
 
@@ -436,6 +436,14 @@ public sealed class LedgerEditorTests : IDisposable
         await ledger.Run("shell.edit.undo");
         Assert.Equal("East,North,South", Shown());
         Assert.Equal(6, ledger.Value(4, 4).AsNumber());
+
+        ledger.Active.RightToLeft = true;
+        ledger.Drag(Middle("South"), Middle("South"));
+        Assert.Equal("South", Shown());
+        var funnel = grid.ScreenBoundsOf(Placed());
+        ledger.Drag(new Avalonia.Point(ledger.GridOrigin().X + funnel.X + 15, ledger.GridOrigin().Y + funnel.Y + 11), new Avalonia.Point(ledger.GridOrigin().X + funnel.X + 15, ledger.GridOrigin().Y + funnel.Y + 11));
+        Assert.Equal("East,North,South", Shown());
+        ledger.Active.RightToLeft = false;
 
         ledger.Active.Protection = ledger.Active.Protection with { IsEnabled = true };
         ledger.Drag(Middle("South"), Middle("South"));

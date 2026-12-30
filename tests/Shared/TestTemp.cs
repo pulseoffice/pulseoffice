@@ -108,7 +108,23 @@ public sealed class TempFolder : IDisposable
     }
 }
 
+public static class TestDataHome
+{
+    public const string Variable = "PULSEOFFICE_DATA_HOME";
+
+    private static readonly Lazy<string> Home = new(() => TestTemp.CreateFolder("data-home-").FullName, LazyThreadSafetyMode.ExecutionAndPublication);
+
+    public static string Folder => Home.Value;
+
+    public static void Restore() => Environment.SetEnvironmentVariable(Variable, Folder);
+}
+
 public sealed class TestTempCleanup : IDisposable
 {
+    public TestTempCleanup()
+    {
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(TestDataHome.Variable))) TestDataHome.Restore();
+    }
+
     public void Dispose() => TestTemp.RemoveRoot();
 }

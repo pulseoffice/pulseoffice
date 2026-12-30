@@ -56,9 +56,8 @@ public sealed class NotificationHistoryView : Border
         {
             Text = HeadingCase.Capitals(texts["notification.history.title"]),
             FontWeight = FontWeight.SemiBold,
-            LetterSpacing = 0.6,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
+        }.Spaced().Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
         Grid.SetColumn(_clear, 1);
         header.Children.Add(_clear);
 

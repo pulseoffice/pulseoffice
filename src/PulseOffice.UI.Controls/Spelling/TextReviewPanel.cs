@@ -459,7 +459,7 @@ public sealed class TextReviewPanel : UserControl
         new TextBlock { Text = text.TrimEnd('…'), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 1);
 
     private TextBlock Caption(string text) =>
-        new TextBlock { Text = HeadingCase.Capitals(text), FontWeight = FontWeight.SemiBold, LetterSpacing = 0.5 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
+        new TextBlock { Text = HeadingCase.Capitals(text), FontWeight = FontWeight.SemiBold }.Spaced(0.5).Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private TextBlock Secondary(string text) =>

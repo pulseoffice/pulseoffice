@@ -21559,3 +21559,38 @@ others: every language of the table has a catalog. The Armenian ligature և has 
 - **Sweep, one language per script**, after the fixes: ar fa ur hi bn gu pa or ta te kn ml th ka hy ja ko zh-Hans el he, and Italian. Clean except: Thai, where long texts of three
   surfaces are cut inside a syllable (text layout, still queued); one long Japanese help text broken inside "MIN" by the text layout. ta, te, kn, ml, ka, ja, ko and el still had
   a few findings, corrected later and not swept again in those languages. Two Georgian texts shortened.
+
+## Visual battery of the languages, Linux (2026-12-30)
+The real app was opened once per language in all 79 languages (start page, five templates, seven dialogs, print: 13 pictures each) and every picture was looked at. No missing letters, no crash.
+- **Printed pages** drew text one letter at a time: Arabic came out unjoined and in the wrong order, Indic scripts broken, in the print preview and in what Windows prints (the PDF was right).
+  `AvaloniaPageCanvas` now draws the spans of `IComplexScriptSegmenter` whole and follows the direction of the run; rotated text is measured whole too.
+- **Choice fields of the ribbon** cut the lower part of Arabic letters: `SnugTextBlock`, which holds lines of tall fonts to 1.4 times the size, now places the text on the baseline of
+  the interface font and keeps its ink inside the line.
+- **Page range hint** in right-to-left languages was drawn left to right: the field turns left to right only once something is typed (`HoldsCodeOnceFilled`).
+- **Function wizard**: the column of categories follows the longest name (it was cut in 49 languages).
+- **Section headings** no longer spread the letters of scripts that join them (`Spaced`).
+- **Choice rows** asked for less width than they use and wrapped in Japanese, Korean and Traditional Chinese.
+- **Latin words between ideographs** no longer break across lines; Korean words stay whole when a label is arranged narrower than measured.
+- **Installer**: Swahili is not a language of NSIS and stopped the Windows package; `InstallerLanguagesTests` guards the names.
+- Texts: shorter slide commands in Greek and Tamil (Deck's slide group lost its labels), a shorter Tamil option, the Romanian example of a number code, the Chinese label of the formula box.
+- Left as it is: headings in Japanese, Korean, Chinese and Malayalam are not bold where the system's fallback font has only a regular style.
+
+## Visual battery of the languages, Windows, and the false unclean-exit notice (2026-12-30)
+
+The installed app on a real Windows 11, 79 languages, 13 pictures each, all looked at. No missing glyph, wrong script or broken joining with the Windows fonts.
+Installer seen in Afrikaans, Indonesian and Japanese. Found and fixed:
+
+- Print, colour field: "Color"/"Black and white" stayed English, because the Windows ticket gave its own choices a name; they carry only their id now.
+- Not a defect: the lower dots of پ and چ in choice fields look cut with Segoe UI at 12 px, but all three are there in the enlarged pixels.
+- Settings navigation titles wrap to two lines (Malayalam was cut); shorter Japanese label in the paragraph dialog.
+- A dot after a number ends no sentence in the languages that write ordinals with a dot (`OrdinalNumbers`): our own templates showed "1. januar" underlined, and
+  autocorrect turned it into "1. Januar".
+- Slicers and timelines in a right-to-left sheet are laid out from the right (`SlicerPlan.Mirrored`, `TimelinePlan.Mirrored`; pointer positions are mirrored before the hit test).
+- Slicers and timelines were missing from print and PDF: `SheetObjectRasterizer` paints them. A mirrored timeline has not been seen on screen.
+- Korean labels: `TextBlock` keeps a cache of shaped runs, so a layout made from changed text ignored our line breaks; `WordFittedTextBlock` builds its own layout.
+- Seen live in an Arabic sheet: moving, rotating, nudging, aligning objects, freehand, check box, slicer, sparkline dialog, PDF.
+
+**"The previous run did not close correctly" without an error** (reported by the user): two tests composed the whole app over the user's real settings folder and left
+`running.marker` there. Every test process now has its own data folder (`TestDataHome`, set by the assembly fixture; an architecture test forbids going back to the
+user's). Two real cases are covered too: SIGTERM/SIGHUP remove the marker (`TerminationSignals`), and the marker carries the machine session (`IMachineSession`: boot id
+on Linux and macOS, `BootId` on Windows), so a run cut short by a power failure or restart is only logged. Seen on Linux and Windows; macOS not verified.

@@ -28,7 +28,7 @@ public sealed class Round380DeckMotionTests(HeadlessDesktopSession headless) : I
 
     public void Dispose()
     {
-        Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, null);
+        PulseOffice.Testing.TestDataHome.Restore();
         if (Directory.Exists(_dataHome)) Directory.Delete(_dataHome, recursive: true);
     }
 

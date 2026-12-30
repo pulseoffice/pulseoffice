@@ -264,6 +264,8 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         {
             Text = Title(page),
             VerticalAlignment = VerticalAlignment.Center,
+            TextWrapping = TextWrapping.Wrap,
+            MaxLines = 2,
             TextTrimming = TextTrimming.CharacterEllipsis,
         }.Sized(TextBlock.FontSizeProperty, m => m.FontSize + 0.5);
 

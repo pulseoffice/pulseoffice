@@ -18,8 +18,10 @@ internal sealed class UnspacedLineEnds(ISyllableClusters clusters, IUnspacedWord
         if (width <= 0 || line.NewLineLength > 0 || line.TrailingWhitespaceLength > 0 || line.Length < 2) return null;
         var text = Written(source, first, line.Length + Following);
         var cut = line.Length;
-        if (cut >= text.Length || clusters.ScriptOf(text[cut]) == UnspacedScript.None || clusters.ScriptOf(text[cut - 1]) == UnspacedScript.None) return null;
-        var end = Preferred(text, cut);
+        if (cut >= text.Length) return null;
+        var end = clusters.ScriptOf(text[cut]) != UnspacedScript.None && clusters.ScriptOf(text[cut - 1]) != UnspacedScript.None
+            ? Preferred(text, cut)
+            : BeforeLatinWord(text, cut);
         if (end <= 0 || end >= cut) return null;
 
         var settled = formatter.FormatLine(new BlockedAt(source, first + end, width), first, width, properties, null, null);
@@ -38,6 +40,20 @@ internal sealed class UnspacedLineEnds(ISyllableClusters clusters, IUnspacedWord
             if (words.StartsAt(text, end)) return end;
         return clusters.WholeEnd(text, 0, cut);
     }
+
+    private static int BeforeLatinWord(string text, int cut)
+    {
+        if (!LatinWord(text[cut]) || !LatinWord(text[cut - 1])) return 0;
+        var start = cut - 1;
+        while (start > 0 && LatinWord(text[start - 1])) start--;
+        return start > 0 && EndsIdeographs(text[start - 1]) ? start : 0;
+    }
+
+    private static bool LatinWord(char character) => character < 0x250 && char.IsLetterOrDigit(character);
+
+    private static bool EndsIdeographs(char character) =>
+        character is (>= '\u2E80' and <= '\u9FFF') or (>= '\uF900' and <= '\uFAFF') or (>= '\uFF00' and <= '\uFFEF')
+        && char.GetUnicodeCategory(character) != System.Globalization.UnicodeCategory.OpenPunctuation;
 
     private static string Written(ITextSource source, int first, int length)
     {

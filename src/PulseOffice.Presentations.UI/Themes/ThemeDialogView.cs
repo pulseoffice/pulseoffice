@@ -217,8 +217,7 @@ public sealed class ThemeDialogView : UserControl, ILivePreviewContent, IDialogF
     private TextBlock Caption(string text) => new TextBlock
     {
         Text = HeadingCase.Capitals(text),
-        LetterSpacing = 0.6,
-    }
+    }.Spaced()
         .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
         .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 2))
         .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);

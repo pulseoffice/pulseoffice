@@ -12,7 +12,7 @@ public interface ISlicerRenderer
 {
     ISlicerLayout Layout { get; }
 
-    void Render(DrawingContext context, DataFilterObject content, Rect bounds, double pixelsPerPoint, SlicerInk ink, CultureInfo culture, SlicerPreview? preview = null);
+    void Render(DrawingContext context, DataFilterObject content, Rect bounds, double pixelsPerPoint, SlicerInk ink, CultureInfo culture, SlicerPreview? preview = null, bool mirrored = false);
 }
 
 public sealed record SlicerInk(IBrush Text, IBrush Paper)
@@ -40,7 +40,7 @@ public sealed class SlicerRenderer(ITextCatalog? texts = null, ISlicerStyles? st
 
     public ISlicerLayout Layout { get; } = layout ?? new SlicerLayout();
 
-    public void Render(DrawingContext context, DataFilterObject content, Rect bounds, double pixelsPerPoint, SlicerInk ink, CultureInfo culture, SlicerPreview? preview = null)
+    public void Render(DrawingContext context, DataFilterObject content, Rect bounds, double pixelsPerPoint, SlicerInk ink, CultureInfo culture, SlicerPreview? preview = null, bool mirrored = false)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(content);
@@ -54,15 +54,15 @@ public sealed class SlicerRenderer(ITextCatalog? texts = null, ISlicerStyles? st
         using var clip = context.PushClip(bounds);
         using var transform = context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(bounds.X, bounds.Y));
         context.DrawRectangle(look.Paper, new Pen(look.Border, 0.75), new Rect(size).Deflate(0.4), Corner, Corner);
-        if (content is SlicerObject slicer) Paint(context, slicer, Layout.Plan(slicer, size), look, culture, preview);
-        else if (content is TimelineObject timeline) Paint(context, timeline, Layout.Plan(timeline, size), look, culture, preview);
+        if (content is SlicerObject slicer) Paint(context, slicer, mirrored ? Layout.Plan(slicer, size).Mirrored(size.Width) : Layout.Plan(slicer, size), look, culture, preview, mirrored);
+        else if (content is TimelineObject timeline) Paint(context, timeline, mirrored ? Layout.Plan(timeline, size).Mirrored(size.Width) : Layout.Plan(timeline, size), look, culture, preview, mirrored);
     }
 
-    private void Paint(DrawingContext context, SlicerObject slicer, SlicerPlan plan, SlicerLook look, CultureInfo culture, SlicerPreview? preview)
+    private void Paint(DrawingContext context, SlicerObject slicer, SlicerPlan plan, SlicerLook look, CultureInfo culture, SlicerPreview? preview, bool mirrored)
     {
         if (slicer.ShowCaption)
         {
-            Header(context, slicer.Caption, plan.Header, plan.MultiSelect.X, look, culture);
+            Header(context, slicer.Caption, plan.Header, mirrored ? plan.MultiSelect.Right : plan.MultiSelect.X, look, culture, mirrored);
             if (slicer.MultiSelect) context.DrawRectangle(look.Selected, null, plan.MultiSelect, Corner, Corner);
             Checks(context, plan.MultiSelect, slicer.MultiSelect ? look.SelectedText : look.HeaderText);
             Funnel(context, plan.Clear, slicer.IsFiltering, look);
@@ -75,17 +75,17 @@ public sealed class SlicerRenderer(ITextCatalog? texts = null, ISlicerStyles? st
             var dimmed = slicer.DimItemsWithoutData && !item.HasData;
             context.DrawRectangle(selected ? dimmed ? look.SelectedDimmed : look.Selected : look.Paper, new Pen(selected ? look.SelectedBorder : look.Border, 0.6), button.Bounds, Corner, Corner);
             var text = selected ? dimmed ? look.SelectedDimmedText : look.SelectedText : dimmed ? look.DimmedText : look.Text;
-            Write(context, item.Label.Length > 0 ? item.Label : Word("pivot.blank"), button.Bounds.Deflate(new Thickness(5, 0)), TextSize, text, culture, TextAlignment.Left);
+            Write(context, item.Label.Length > 0 ? item.Label : Word("pivot.blank"), button.Bounds.Deflate(new Thickness(5, 0)), TextSize, text, culture, Start(mirrored));
         }
 
         Scroll(context, plan.Track, plan.Thumb, look);
     }
 
-    private void Paint(DrawingContext context, TimelineObject timeline, TimelinePlan plan, SlicerLook look, CultureInfo culture, SlicerPreview? preview)
+    private void Paint(DrawingContext context, TimelineObject timeline, TimelinePlan plan, SlicerLook look, CultureInfo culture, SlicerPreview? preview, bool mirrored)
     {
         if (timeline.ShowCaption)
         {
-            Header(context, timeline.Caption, plan.Header, plan.Clear.X, look, culture);
+            Header(context, timeline.Caption, plan.Header, mirrored ? plan.Clear.Right : plan.Clear.X, look, culture, mirrored);
             Funnel(context, plan.Clear, timeline.IsFiltering, look);
         }
 
@@ -93,11 +93,11 @@ public sealed class SlicerRenderer(ITextCatalog? texts = null, ISlicerStyles? st
             ? (_periods.At(timeline.Level, timeline.First, dragged.First).First, _periods.At(timeline.Level, timeline.First, dragged.Last).Last)
             : timeline is { SelectedFirst: { } from, SelectedLast: { } to } ? (from, to) : (DateOnly.MinValue, DateOnly.MaxValue);
         if (timeline.ShowSelection)
-            Write(context, Describe(timeline, preview is null && !timeline.IsFiltering ? null : selected, culture), plan.Selection, TextSize, look.Text, culture, TextAlignment.Left);
+            Write(context, Describe(timeline, preview is null && !timeline.IsFiltering ? null : selected, culture), plan.Selection, TextSize, look.Text, culture, Start(mirrored));
         if (timeline.ShowLevels)
         {
-            Write(context, Word("slicer.level." + timeline.Level), plan.Level.Deflate(new Thickness(0, 0, 11, 0)), SmallTextSize, look.Text, culture, TextAlignment.Right);
-            var arrow = plan.Level.Right - 5;
+            Write(context, Word("slicer.level." + timeline.Level), plan.Level.Deflate(mirrored ? new Thickness(11, 0, 0, 0) : new Thickness(0, 0, 11, 0)), SmallTextSize, look.Text, culture, Start(!mirrored));
+            var arrow = mirrored ? plan.Level.X + 5 : plan.Level.Right - 5;
             var middle = plan.Level.Center.Y;
             context.DrawLine(new Pen(look.Text, 1), new Point(arrow - 3, middle - 1.5), new Point(arrow, middle + 1.5));
             context.DrawLine(new Pen(look.Text, 1), new Point(arrow, middle + 1.5), new Point(arrow + 3, middle - 1.5));
@@ -113,7 +113,8 @@ public sealed class SlicerRenderer(ITextCatalog? texts = null, ISlicerStyles? st
             if (HeadingOf(timeline.Level, cell.Period, culture) is not { } title || title == heading) continue;
             heading = title;
             var last = plan.Cells.Last(other => HeadingOf(timeline.Level, other.Period, culture) == title);
-            Write(context, title, new Rect(cell.Bounds.X + 1, plan.Headings.Y, last.Bounds.Right - cell.Bounds.X - 1, plan.Headings.Height), SmallTextSize, look.HeaderText, culture, TextAlignment.Left);
+            var whole = cell.Bounds.Union(last.Bounds);
+            Write(context, title, new Rect(whole.X + (mirrored ? 0 : 1), plan.Headings.Y, whole.Width - 1, plan.Headings.Height), SmallTextSize, look.HeaderText, culture, Start(mirrored));
         }
 
         Scroll(context, plan.Track, plan.Thumb, look);
@@ -151,11 +152,13 @@ public sealed class SlicerRenderer(ITextCatalog? texts = null, ISlicerStyles? st
         _ => period.First.Year.ToString(culture),
     };
 
-    private void Header(DrawingContext context, string caption, Rect header, double end, SlicerLook look, CultureInfo culture)
+    private static TextAlignment Start(bool mirrored) => mirrored ? TextAlignment.Right : TextAlignment.Left;
+
+    private void Header(DrawingContext context, string caption, Rect header, double end, SlicerLook look, CultureInfo culture, bool mirrored)
     {
         context.FillRectangle(look.Header, header.Deflate(new Thickness(0.8, 0.8, 0.8, 0)));
         context.DrawLine(new Pen(look.SelectedBorder, 0.75), header.BottomLeft, header.BottomRight);
-        Write(context, caption, new Rect(6, header.Y, Math.Max(1, end - 8), header.Height), TextSize + 1, look.HeaderText, culture, TextAlignment.Left, FontWeight.SemiBold);
+        Write(context, caption, (mirrored ? new Rect(end + 2, header.Y, Math.Max(1, header.Right - end - 8), header.Height) : new Rect(6, header.Y, Math.Max(1, end - 8), header.Height)), TextSize + 1, look.HeaderText, culture, Start(mirrored), FontWeight.SemiBold);
     }
 
     private void Checks(DrawingContext context, Rect bounds, IBrush brush)

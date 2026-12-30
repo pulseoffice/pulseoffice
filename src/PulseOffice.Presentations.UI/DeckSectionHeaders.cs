@@ -67,10 +67,9 @@ public sealed class DeckSectionHeaders(DeckActions actions, ITextCatalog texts, 
                 ? texts.Format("deck.section.foldedCount", HeadingCase.Capitals(section.Name), actions.Sections.SlidesIn(start))
                 : HeadingCase.Capitals(section.Name),
             FontWeight = FontWeight.SemiBold,
-            LetterSpacing = 0.6,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, section.IsEmpty ? Palette.Keys.TextDisabled : Palette.Keys.TextSecondary);
+        }.Spaced().Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, section.IsEmpty ? Palette.Keys.TextDisabled : Palette.Keys.TextSecondary);
 
         var row = new DockPanel { LastChildFill = true };
         if (!section.IsEmpty)

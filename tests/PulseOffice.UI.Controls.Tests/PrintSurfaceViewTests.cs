@@ -217,6 +217,7 @@ public sealed class PrintSurfaceViewTests
     {
         var names = new PrinterOptionNames(new TextCatalog(UiLanguage.Italian));
 
+        Assert.Equal("Bianco e nero", names.Of(new PrinterOptionChoice("monochrome", "monochrome")));
         Assert.Equal("Scala di grigi", names.Of(new PrinterOptionChoice("Gray", "Gray")));
         Assert.Equal("Multi Purpose Adj", names.Of(new PrinterOptionChoice("MultiPurposeAdj", "MultiPurposeAdj")));
         Assert.Equal("Tray 2", names.Of(new PrinterOptionChoice("Tray2", "Tray2")));

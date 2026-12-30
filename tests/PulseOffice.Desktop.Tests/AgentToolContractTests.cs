@@ -35,7 +35,7 @@ public sealed class AgentToolContractTests : IDisposable
 
     public void Dispose()
     {
-        Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, null);
+        PulseOffice.Testing.TestDataHome.Restore();
         if (Directory.Exists(_dataHome)) Directory.Delete(_dataHome, recursive: true);
         if (Directory.Exists(_files)) Directory.Delete(_files, recursive: true);
     }

@@ -189,7 +189,7 @@ public sealed class NumberFormatPage : UserControl
         _sampleSource.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall);
         _sampleSource.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        var caption = new TextBlock { Text = HeadingCase.Capitals(_texts["format.sample"]), FontWeight = FontWeight.SemiBold, LetterSpacing = 0.6 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 0.5)
+        var caption = new TextBlock { Text = HeadingCase.Capitals(_texts["format.sample"]), FontWeight = FontWeight.SemiBold }.Spaced().Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 0.5)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };

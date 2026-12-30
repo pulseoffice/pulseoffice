@@ -159,7 +159,7 @@ public sealed class MenuDrawerView : UserControl, IDialogContent, IDialogInitial
     }
 
     private static TextBlock SectionTitle(string title, int depth) =>
-        new TextBlock { Text = HeadingCase.Capitals(title), LetterSpacing = 0.6, Classes = { "menuDrawerSection" } }
+        new TextBlock { Text = HeadingCase.Capitals(title), Classes = { "menuDrawerSection" } }.Spaced()
             .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Sized(TextBlock.MarginProperty, m => new Thickness(Indent(m, depth) + m.SpacingMedium, m.SpacingSmall, 0, m.SpacingSmall))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);

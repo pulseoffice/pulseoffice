@@ -79,7 +79,7 @@ internal sealed class GridObjectPainter(
 
             case Document.Slicers.DataFilterObject filter:
                 services.SlicerRenderer.Render(context, filter, bounds, placed.Size.Width.Value > 0 ? bounds.Width * 20 / placed.Size.Width.Value : 1, theme.SlicerInk(), renderers.Culture,
-                    gesture is SlicerGesture { Preview: { } preview } choosing && choosing.Placed.Id == placed.Id ? preview : null);
+                    gesture is SlicerGesture { Preview: { } preview } choosing && choosing.Placed.Id == placed.Id ? preview : null, viewport.Mirrored);
                 return;
 
             case Document.Embedding.PackagedObject packaged:

@@ -4,6 +4,7 @@ using Avalonia.Media;
 using PulseOffice.Drawing.Shapes;
 using PulseOffice.Foundation.Units;
 using PulseOffice.Printing;
+using PulseOffice.Typography.Shaping;
 using LineSegment = PulseOffice.Drawing.Shapes.LineSegment;
 using TextAlignment = PulseOffice.Printing.TextAlignment;
 using TextBaseline = PulseOffice.Printing.TextBaseline;
@@ -15,15 +16,15 @@ public interface IPageCanvasFactory
     IPageCanvas Create(DrawingContext context, DocumentSize pageSize, double scale);
 }
 
-public sealed class AvaloniaPageCanvasFactory(PulseOffice.UI.Controls.Fonts.IDisplayFonts fonts, IPageImageBitmaps bitmaps) : IPageCanvasFactory
+public sealed class AvaloniaPageCanvasFactory(PulseOffice.UI.Controls.Fonts.IDisplayFonts fonts, IPageImageBitmaps bitmaps, IComplexScriptSegmenter segmenter) : IPageCanvasFactory
 {
     public AvaloniaPageCanvasFactory(PulseOffice.UI.Controls.Fonts.IDisplayFonts fonts)
-        : this(fonts, new PageImageBitmaps())
+        : this(fonts, new PageImageBitmaps(), new ComplexScriptSegmenter())
     {
     }
 
     public IPageCanvas Create(DrawingContext context, DocumentSize pageSize, double scale) =>
-        new AvaloniaPageCanvas(context, pageSize, scale, fonts, bitmaps);
+        new AvaloniaPageCanvas(context, pageSize, scale, fonts, bitmaps, segmenter);
 }
 
 public interface IPageImageBitmaps
@@ -74,7 +75,7 @@ public sealed class PageImageBitmaps : IPageImageBitmaps
 
 public sealed class AvaloniaPageCanvas(
     DrawingContext context, DocumentSize pageSize, double scale, PulseOffice.UI.Controls.Fonts.IDisplayFonts fonts, IPageImageBitmaps bitmaps,
-    ITextDecorationPainter? decorations = null)
+    IComplexScriptSegmenter segmenter, ITextDecorationPainter? decorations = null)
     : IPageCanvas
 {
     private readonly ITextDecorationPainter _decorations = decorations ?? new TextDecorationPainter();
@@ -176,18 +177,50 @@ public sealed class AvaloniaPageCanvas(
         using var transform = context.PushTransform(turn);
 
         var brush = Brush(run.Color);
+        var stretch = run.HorizontalScale > 0 ? run.HorizontalScale : 1;
         var x = origin.X;
-        var elements = System.Globalization.StringInfo.GetTextElementEnumerator(run.Text);
-        while (elements.MoveNext())
+        foreach (var segment in Segments(run))
         {
-            var glyph = (string)elements.Current;
-            var advance = run.Advance(elements.ElementIndex, glyph.Length) * scale / (run.HorizontalScale > 0 ? run.HorizontalScale : 1);
-            if (!string.IsNullOrWhiteSpace(glyph) && !char.IsControl(glyph[0]) && glyph != "\u00AD")
-            {
-                var formatted = Format(glyph, run.Font, brush);
-                context.DrawText(formatted, new Point(x, origin.Y - formatted.Baseline));
-            }
-            x += advance;
+            var width = run.Advance(segment.Start, segment.Length) * scale / stretch;
+            DrawSegment(run.Text.Substring(segment.Start, segment.Length), run.Font, brush, new Point(x, origin.Y), width, run.RightToLeft);
+            x += width;
+        }
+    }
+
+    private void DrawSegment(string text, PrintFont font, IBrush brush, Point origin, double width, bool rightToLeft)
+    {
+        if (string.IsNullOrWhiteSpace(text) || char.IsControl(text[0]) || text == "\u00AD") return;
+
+        var formatted = Format(text, font, brush, rightToLeft ? FlowDirection.RightToLeft : null);
+        var tight = width > 0 && text.Length > 1 && formatted.Width > width ? width / formatted.Width : 1;
+        using var fitted = tight < 1
+            ? context.PushTransform(Matrix.CreateTranslation(-origin.X, 0) * Matrix.CreateScale(tight, 1) * Matrix.CreateTranslation(origin.X, 0))
+            : default;
+        context.DrawText(formatted, new Point(origin.X, origin.Y - formatted.Baseline));
+    }
+
+    private List<ShapingSpan> Segments(PrintGlyphRun run)
+    {
+        var segments = new List<ShapingSpan>();
+        var index = 0;
+        foreach (var span in segmenter.Spans(run.Text))
+        {
+            AddElements(segments, run.Text, index, span.Start);
+            segments.Add(span);
+            index = span.End;
+        }
+        AddElements(segments, run.Text, index, run.Text.Length);
+        if (run.RightToLeft) segments.Reverse();
+        return segments;
+    }
+
+    private static void AddElements(List<ShapingSpan> segments, string text, int start, int end)
+    {
+        while (start < end)
+        {
+            var length = Math.Min(Math.Max(1, System.Globalization.StringInfo.GetNextTextElementLength(text, start)), end - start);
+            segments.Add(new ShapingSpan(start, length));
+            start += length;
         }
     }
 
@@ -236,11 +269,11 @@ public sealed class AvaloniaPageCanvas(
     private static Point Scaled(ShapePoint point, Rect area) =>
         new(area.X + point.X * area.Width, area.Y + point.Y * area.Height);
 
-    private FormattedText Format(string text, PrintFont font, IBrush brush) =>
+    private FormattedText Format(string text, PrintFont font, IBrush brush, FlowDirection? direction = null) =>
         new(
             text,
             System.Globalization.CultureInfo.CurrentCulture,
-            ReadingDirection.Of(text),
+            direction ?? ReadingDirection.Of(text),
             new Typeface(
                 fonts.Resolve(font.Family),
                 font.Italic ? FontStyle.Italic : FontStyle.Normal,

@@ -109,6 +109,6 @@
     {"tag":"as","native":"অসমীয়া","english":"Assamese","region":"as-IN","script":"Beng","direction":"ltr","plural":"zero-or-one"},
     {"tag":"ne","native":"नेपाली","english":"Nepali","region":"ne-NP","script":"Deva","direction":"ltr","plural":"one-exact"},
     {"tag":"sa","native":"संस्कृतम्","english":"Sanskrit","region":"sa-IN","script":"Deva","direction":"ltr","plural":"one-exact"},
-    {"tag":"sw","native":"Kiswahili","english":"Swahili","region":"sw-KE","script":"Latn","direction":"ltr","plural":"one","installer":"Swahili"}
+    {"tag":"sw","native":"Kiswahili","english":"Swahili","region":"sw-KE","script":"Latn","direction":"ltr","plural":"one"}
   ]
 }

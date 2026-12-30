@@ -87,12 +87,8 @@ public sealed class DialogRow : Grid
         return longest.Count == 0 ? 0 : Math.Ceiling(longest.Max(WidthOf)) + DialogLayoutMeasures.ChoiceFrame;
     }
 
-    private static double WidthOf(string text)
-    {
-        var block = new TextBlock { Text = text, FontSize = DesignTokens.For(InterfaceDensity.Compact).FontSize };
-        block.Measure(Size.Infinity);
-        return block.DesiredSize.Width;
-    }
+    private static double WidthOf(string text) =>
+        new Text.LabelWidth(new ThemeInterfaceFont()).Of(text, DesignTokens.For(InterfaceDensity.Compact).FontSize);
 
     public bool AlignTop { get; private set; }
 

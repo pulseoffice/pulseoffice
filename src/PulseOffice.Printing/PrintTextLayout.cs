@@ -120,7 +120,10 @@ public sealed class PrintRotatedText(IPrintTextBlock block) : IPrintRotatedText
             advances[elements.ElementIndex] = canvas.MeasureText(element, request.Font).ToPoints();
         }
 
-        var width = advances.Sum();
+        var separate = advances.Sum();
+        var width = canvas.MeasureText(request.Text, request.Font).ToPoints();
+        if (separate > 0 && width > 0) advances = [.. advances.Select(advance => advance * width / separate)];
+        else width = separate;
         var height = block.LineHeightPoints(request.Font);
         var (dx, dy) = (-width / 2, -height / 2 + request.Font.SizePoints * Ascent);
         var radians = request.RotationDegrees * Math.PI / 180;

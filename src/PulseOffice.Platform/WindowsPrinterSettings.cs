@@ -54,7 +54,7 @@ public sealed class DeviceModeTicket : IDeviceModeTicket
         var options = new List<PrinterOption>();
         if (facts.Color)
             options.Add(new PrinterOption(ColorKey, "Color", PrinterFeature.Color,
-                [new PrinterOptionChoice(Colored, "Color"), new PrinterOptionChoice(Monochrome, "Black and white")],
+                [new PrinterOptionChoice(Colored, Colored), new PrinterOptionChoice(Monochrome, Monochrome)],
                 mode.Color == MonochromeValue ? Monochrome : Colored));
 
         Add(options, TrayKey, "Paper source", PrinterFeature.Tray,

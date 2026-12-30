@@ -90,7 +90,8 @@ public sealed partial class SentenceStartRule(IDocumentCapitals capitals) : IGra
         foreach (Match match in Start().Matches(text))
         {
             var word = match.Groups["word"];
-            if (!char.IsLower(word.Value[0]) || capitals.HasOneCase(word.Value[0]) || word.Value.Length < 2 || Abbreviation(text, match.Index)) continue;
+            if (!char.IsLower(word.Value[0]) || capitals.HasOneCase(word.Value[0]) || word.Value.Length < 2 || Abbreviation(text, match.Index)
+                || match.Index > 0 && OrdinalNumbers.EndsAt(text[match.Index - 1], text[match.Index], language.Language)) continue;
             var fixedWord = capitals.Initial(word.Value, _cultures.Of(language.Canonical));
             yield return new GrammarIssue(new WordSpan(word.Index, word.Length, word.Value), "sentenceCapital", [fixedWord]);
         }

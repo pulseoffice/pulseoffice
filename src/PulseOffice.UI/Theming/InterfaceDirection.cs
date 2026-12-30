@@ -38,6 +38,26 @@ public static class DirectedElement
     public static T HoldsCode<T>(this T text)
         where T : Visual => text.KeepsLeftToRight();
 
+    public static TextBox HoldsCodeOnceFilled(this TextBox box)
+    {
+        ArgumentNullException.ThrowIfNull(box);
+        void Settle()
+        {
+            if (string.IsNullOrEmpty(box.Text)) box.FollowsInterface();
+            else box.KeepsLeftToRight();
+        }
+
+        var filled = !string.IsNullOrEmpty(box.Text);
+        box.TextChanged += (_, _) =>
+        {
+            if (filled == !string.IsNullOrEmpty(box.Text)) return;
+            filled = !filled;
+            Settle();
+        };
+        Settle();
+        return box;
+    }
+
     public static T FollowsInterface<T>(this T element)
         where T : StyledElement
     {

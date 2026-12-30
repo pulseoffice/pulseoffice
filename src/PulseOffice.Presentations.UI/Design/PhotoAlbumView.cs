@@ -223,6 +223,5 @@ public sealed class PhotoAlbumView : UserControl, IDialogContent, IDialogFooterO
     private TextBlock Caption(string text) => new TextBlock
     {
         Text = HeadingCase.Capitals(text),
-        LetterSpacing = 0.6,
-    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }.Spaced().Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 }

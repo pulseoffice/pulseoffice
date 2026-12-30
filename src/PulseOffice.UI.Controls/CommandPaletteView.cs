@@ -173,9 +173,8 @@ public sealed class CommandPaletteView : UserControl, IDialogContent, Text.IText
         {
             Text = HeadingCase.Capitals(header.Title),
             FontWeight = FontWeight.SemiBold,
-            LetterSpacing = 0.6,
             IsHitTestVisible = false,
-        }
+        }.Spaced()
             .Sized(TextBlock.FontSizeProperty, m => m.FontSize - 2)
             .Sized(TextBlock.MarginProperty, m => new Thickness(2, m.SpacingMedium, 0, 2))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);

@@ -87,8 +87,7 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
         _inspector.Children.Add(new TextBlock
         {
             Text = HeadingCase.Capitals(_texts["deck.interactions"]),
-            LetterSpacing = 0.6,
-        }
+        }.Spaced()
             .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
             .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingLarge, 0, m.SpacingSmall / 2))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary));
@@ -227,8 +226,7 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
         new TextBlock
         {
             Text = HeadingCase.Capitals(text),
-            LetterSpacing = 0.6,
-        }
+        }.Spaced()
             .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
             .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall / 2))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);

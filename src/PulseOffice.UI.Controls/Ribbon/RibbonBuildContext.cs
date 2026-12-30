@@ -163,9 +163,8 @@ public sealed class RibbonBuildContext(RibbonServices services, Action<RibbonInv
     {
         Text = HeadingCase.Capitals(text),
         FontSize = Metrics.FontSizeTiny,
-        LetterSpacing = 0.6,
         Margin = new Thickness(0, Metrics.SpacingSmall / 2, 0, 2),
-    }.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }.Spaced().Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     public ColorPaletteLabels PaletteLabels(string noneKey, bool more) => new(
         Texts[noneKey], Texts["ribbon.colour.theme"], Texts["ribbon.colour.standard"],

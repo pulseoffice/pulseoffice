@@ -163,7 +163,9 @@ internal static class CommandingComposition
             paths.Configuration("sessions.json"), provider.GetRequiredService<ILoggerFactory>().CreateLogger<JsonWorkSessionStore>()));
         services.AddSingleton<IOpenDocumentPaths, WindowOpenDocumentPaths>();
         services.AddSingleton<IRunMarker>(provider => new FileRunMarker(
-            paths.Configuration("running.marker"), provider.GetRequiredService<ILoggerFactory>().CreateLogger<FileRunMarker>()));
+            paths.Configuration("running.marker"), provider.GetRequiredService<ILoggerFactory>().CreateLogger<FileRunMarker>(),
+            new PulseOffice.Platform.MachineSession(provider.GetRequiredService<PulseOffice.Platform.IHostSystem>()).Identifier));
+        services.AddSingleton<TerminationSignals>();
         services.AddSingleton<UncleanExitNotice>();
         services.AddSingleton<IRecentFileProbe, RecentFileProbe>();
         services.AddSingleton<IWorkSessionPrompts, WorkSessionPrompts>();

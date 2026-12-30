@@ -2731,7 +2731,7 @@
   "format.align.direction.rightToLeft": "De la dreapta la stânga",
   "format.background.explanation": "Culoarea de umplere a celulei.",
   "format.code": "Cod de format",
-  "format.code.example": "0.00 \"kg\"; [RED]-0.00",
+  "format.code.example": "0,00 \"kg\"; [RED]-0,00",
   "format.code.explanation": "Îl puteți introduce manual: {0}",
   "format.currency": "Monedă",
   "format.date": "Dată",

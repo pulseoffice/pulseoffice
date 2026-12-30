@@ -91,8 +91,7 @@ public sealed class DialogParts(IIconCatalog? icons) : IDialogParts
         new TextBlock
         {
             Text = HeadingCase.Capitals(text),
-            LetterSpacing = 0.6,
-        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall / 2)).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Spaced().Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall / 2)).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     public Control ListRow(string? icon, string title, string subtitle)
     {

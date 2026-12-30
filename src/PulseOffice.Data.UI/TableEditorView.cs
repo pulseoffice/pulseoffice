@@ -225,8 +225,7 @@ public sealed class TableEditorView : UserControl, IDialogContent, IDialogFooter
                 {
                     Text = HeadingCase.Capitals(caption),
                     FontWeight = FontWeight.SemiBold,
-                    LetterSpacing = 0.8,
-                }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+                }.Spaced(0.8).Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 1).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 row,
             },
         }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall / 2);

@@ -315,7 +315,7 @@ public sealed class SharedExchangeSuite(HeadlessDesktopSession headless) : IAsyn
         }
         finally
         {
-            Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, null);
+            PulseOffice.Testing.TestDataHome.Restore();
         }
     }
 }

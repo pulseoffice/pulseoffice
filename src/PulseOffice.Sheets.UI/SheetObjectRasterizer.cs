@@ -21,7 +21,8 @@ public sealed class SheetObjectRasterizer(
     IObjectPathBuilder paths,
     System.Globalization.CultureInfo culture,
     IOriginalImageSources originals,
-    IObjectPagePainter pages) : ISheetObjectImages
+    IObjectPagePainter pages,
+    PulseOffice.UI.Controls.Slicers.ISlicerRenderer slicers) : ISheetObjectImages
 {
     private const double PixelsPerPoint = 3;
     private readonly Engine.Operations.ChartErrorValueRefresh _errorValues = new();
@@ -35,6 +36,10 @@ public sealed class SheetObjectRasterizer(
                 context.FillRectangle(Brushes.White, area);
                 renderer.Render(context, _errorValues.Refresh(workbook, chart), data.Extract(workbook, chart, visibleOnly: true), area, culture);
             });
+
+        if (content is PulseOffice.Document.Slicers.DataFilterObject filter)
+            return Rasterized(bounds, bounds, (context, area) =>
+                slicers.Render(context, filter, area, 1, PulseOffice.UI.Controls.Slicers.SlicerInk.OnPaper, culture, mirrored: LiesOnMirroredSheet(filter)));
 
         if (paths.IsExact(content) || !drawings.CanRender(content)) return null;
         var rotation = RotationOf(content);
@@ -84,6 +89,9 @@ public sealed class SheetObjectRasterizer(
 
         return new SheetObjectImage(capture.FromBitmap(bitmap), area);
     }
+
+    private bool LiesOnMirroredSheet(EmbeddedObject content) =>
+        workbook.Sheets.FirstOrDefault(sheet => sheet.Objects.Any(placed => ReferenceEquals(placed.Content, content)))?.RightToLeft == true;
 
     private double RotationOf(EmbeddedObject content) => content switch
     {

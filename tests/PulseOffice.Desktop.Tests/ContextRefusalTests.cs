@@ -30,7 +30,7 @@ public sealed class ContextRefusalTests : IDisposable
 
     public void Dispose()
     {
-        Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, null);
+        PulseOffice.Testing.TestDataHome.Restore();
         if (Directory.Exists(_dataHome)) Directory.Delete(_dataHome, recursive: true);
     }
 

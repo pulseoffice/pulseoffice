@@ -124,7 +124,7 @@ public sealed class ImageMapEditorView : UserControl, IDialogContent, IDialogFoo
     }
 
     private TextBlock Label(string key) =>
-        new TextBlock { Text = HeadingCase.Capitals(_texts[key]), LetterSpacing = 0.6 }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall * 0.9).Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0))
+        new TextBlock { Text = HeadingCase.Capitals(_texts[key]) }.Spaced().Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall * 0.9).Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     private void Choose(ImageMapTool tool)

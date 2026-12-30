@@ -103,9 +103,8 @@ public sealed class AnimationPane : UserControl
         var caption = new TextBlock
         {
             Text = HeadingCase.Capitals(Texts["deck.animations"]),
-            LetterSpacing = 0.6,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Spaced().Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
         Grid.SetColumn(play, 1);
         header.Children.Add(caption);
         header.Children.Add(play);

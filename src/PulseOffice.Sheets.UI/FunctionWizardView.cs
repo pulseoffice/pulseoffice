@@ -41,6 +41,8 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
     private readonly TextBlock _preview = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _value = new() { TextWrapping = TextWrapping.Wrap };
 
+    private const double CategoryRowFrame = 40;
+
     private readonly List<TextBox> _argumentBoxes = [];
     private List<FunctionDefinition> _shown = [];
 
@@ -92,7 +94,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         var layout = new Grid
         {
             RowDefinitions = new RowDefinitions("Auto,*"),
-        }.SizedColumns("198,190,*").Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
+        }.SizedColumns(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{CategoriesWidth(InterfaceMetrics.GetCurrent(this))},190,*")).Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
 
         _search.Sized(TextBox.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingMedium));
         Grid.SetColumnSpan(_search, 3);
@@ -132,6 +134,14 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
     public void FillArgument(int index, string text)
     {
         if (index < _argumentBoxes.Count) _argumentBoxes[index].Text = text;
+    }
+
+    private double CategoriesWidth(PulseOffice.UI.Theming.DesignTokens.Metrics metrics)
+    {
+        var widths = new PulseOffice.UI.Controls.Text.LabelWidth(new ThemeInterfaceFont());
+        var widest = Categories.Select(entry => widths.Of(entry.Label, metrics.FontSize)
+            + widths.Of(entry.Count.ToString(System.Globalization.CultureInfo.CurrentCulture), metrics.FontSizeSmall)).DefaultIfEmpty(0).Max();
+        return Math.Clamp(Math.Ceiling(widest + metrics.IconSize * 0.85 + 2 * metrics.SpacingSmall + CategoryRowFrame), 198, 300);
     }
 
     private Control CategoryRow(FunctionCategoryEntry entry)
@@ -274,8 +284,7 @@ public sealed class FunctionWizardView : UserControl, IDialogContent, PulseOffic
         new TextBlock
         {
             Text = HeadingCase.Capitals(text),
-            LetterSpacing = 0.6,
-        }
+        }.Spaced()
             .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
             .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall / 2))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);

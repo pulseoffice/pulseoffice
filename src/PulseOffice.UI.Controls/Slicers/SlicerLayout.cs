@@ -14,6 +14,12 @@ public sealed record SlicerPlan(
     Rect Track, Rect Thumb, int FirstLine, int LineCount, int VisibleLines)
 {
     public int LastFirstLine => Math.Max(0, LineCount - VisibleLines);
+
+    public SlicerPlan Mirrored(double width) => this with
+    {
+        MultiSelect = MirroredRect.Of(MultiSelect, width), Clear = MirroredRect.Of(Clear, width), Track = MirroredRect.Of(Track, width), Thumb = MirroredRect.Of(Thumb, width),
+        Buttons = [.. Buttons.Select(button => button with { Bounds = MirroredRect.Of(button.Bounds, width) })],
+    };
 }
 
 public sealed record TimelineCell(int Index, TimelinePeriod Period, Rect Bounds);
@@ -23,6 +29,18 @@ public sealed record TimelinePlan(
     Rect Track, Rect Thumb, int FirstIndex, int Count, int VisibleCount)
 {
     public int LastFirstIndex => Math.Max(0, Count - VisibleCount);
+
+    public TimelinePlan Mirrored(double width) => this with
+    {
+        Clear = MirroredRect.Of(Clear, width), Selection = MirroredRect.Of(Selection, width), Level = MirroredRect.Of(Level, width),
+        Track = MirroredRect.Of(Track, width), Thumb = MirroredRect.Of(Thumb, width),
+        Cells = [.. Cells.Select(cell => cell with { Bounds = MirroredRect.Of(cell.Bounds, width) })],
+    };
+}
+
+internal static class MirroredRect
+{
+    public static Rect Of(Rect rect, double width) => rect == default ? rect : rect.WithX(width - rect.Right);
 }
 
 public interface ISlicerLayout

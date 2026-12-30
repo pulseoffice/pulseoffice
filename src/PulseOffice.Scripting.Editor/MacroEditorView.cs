@@ -297,8 +297,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         var caption = new TextBlock
         {
             Text = _texts["macros"].ToUpperInvariant(),
-            LetterSpacing = 0.6,
-        }
+        }.Spaced()
             .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
             .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall / 2))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);

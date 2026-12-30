@@ -326,9 +326,8 @@ public sealed class FontPicker : UserControl
             {
                 Text = HeadingCase.Capitals(row.Title),
                 FontWeight = FontWeight.SemiBold,
-                LetterSpacing = 0.6,
                 IsHitTestVisible = false,
-            }
+            }.Spaced()
                 .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 1)
                 .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0))
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);

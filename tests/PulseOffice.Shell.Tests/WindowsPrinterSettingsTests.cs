@@ -93,6 +93,14 @@ public sealed class WindowsPrinterSettingsTests
     }
 
     [Fact]
+    public void Colour_choices_carry_no_words_of_their_own_so_the_interface_translates_them()
+    {
+        var colour = _tickets.Describe(Mode(), new PrinterDeviceFacts(false, true, [], [])).Options.Single(option => option.Feature == PrinterFeature.Color);
+
+        Assert.Equal(["color", "monochrome"], colour.Choices.Select(choice => choice.Name));
+    }
+
+    [Fact]
     public async Task An_orientation_chosen_in_the_driver_dialog_comes_back_with_the_ticket()
     {
         var portrait = Mode().WithPaper(new PrintPaper(PrintOrientation.Portrait, 9, 2100, 2970));

@@ -81,9 +81,8 @@ public sealed class HeaderFooterZonesEditor : UserControl
         {
             Text = HeadingCase.Capitals(title),
             FontWeight = FontWeight.SemiBold,
-            LetterSpacing = 0.6,
             VerticalAlignment = VerticalAlignment.Center,
-        }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 0.5).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Spaced().Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 0.5).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var head = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         head.Children.Add(caption);

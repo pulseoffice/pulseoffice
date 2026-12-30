@@ -259,8 +259,7 @@ public sealed class CommandSurfaceFactory(
             Child = new TextBlock
             {
                 Text = HeadingCase.Capitals(title),
-                LetterSpacing = 0.6,
-            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
+            }.Spaced().Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
         },
     };
 

@@ -95,7 +95,7 @@ public sealed class Round310TwoWindowTests(HeadlessDesktopSession headless)
             Dispatcher.UIThread.RunJobs();
             Assert.False(primary.IsVisible);
             await provider.DisposeAsync();
-            Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, null);
+            PulseOffice.Testing.TestDataHome.Restore();
             if (Directory.Exists(dataHome)) Directory.Delete(dataHome, recursive: true);
         }
     }, CancellationToken.None);

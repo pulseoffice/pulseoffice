@@ -2791,7 +2791,7 @@
   "functions.heading": "插入函数",
   "functions.list": "函数",
   "functions.none": "未找到函数",
-  "functions.result": "计算结果",
+  "functions.result": "公式",
   "functions.search": "搜索函数",
   "group.entered": "已进入组合：{0}个对象",
   "group.left": "已退出组合",

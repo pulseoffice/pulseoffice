@@ -343,7 +343,8 @@ internal sealed class SentenceCapitalRule(IAutoCorrectTable table, IDocumentCapi
 
             if (character is '.' or '!' or '?')
             {
-                afterStop = character != '.' || !abbreviations.Contains(WordEndingAt(builder, i));
+                afterStop = (character != '.' || !abbreviations.Contains(WordEndingAt(builder, i)))
+                    && !(i > 0 && OrdinalNumbers.EndsAt(builder[i - 1], character, language.Culture.TwoLetterISOLanguageName));
                 start = false;
             }
             else if (char.IsWhiteSpace(character))

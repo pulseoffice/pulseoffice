@@ -145,8 +145,7 @@ public sealed class ConnectionManagerView : UserControl, IDialogContent, IDialog
         var caption = new TextBlock
         {
             Text = HeadingCase.Capitals(_texts["data.connections.list"]),
-            LetterSpacing = 0.6,
-        }
+        }.Spaced()
             .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
             .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);

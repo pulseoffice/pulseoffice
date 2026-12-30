@@ -84,7 +84,7 @@ public sealed class IconChoiceGroup : UserControl, INaturalWidth
     public event EventHandler<int>? SelectionChanged;
 
     public double NaturalWidth =>
-        _sized ? Math.Ceiling(_choices.Sum(choice => _widths.Of(choice.Label, Metrics.FontSize) + Chrome(Metrics))) + FrameAllowance
+        _sized ? _choices.Sum(choice => Math.Ceiling(_widths.Of(choice.Label, Metrics.FontSize) + Chrome(Metrics)) + 2) + FrameAllowance
         : _columns > 0 ? Math.Min(_columns, _choices.Count) * (Items.Max(item => item.MinWidth) + SegmentPanel.Gap) + FrameAllowance
         : 0;
 

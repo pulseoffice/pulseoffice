@@ -30,8 +30,7 @@ public sealed class DialogSection : UserControl
             {
                 Text = HeadingCase.Capitals(Title),
                 FontWeight = Avalonia.Media.FontWeight.SemiBold,
-                LetterSpacing = 0.6,
-            }
+            }.Spaced()
                 .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
                 .Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall / 2))
                 .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);

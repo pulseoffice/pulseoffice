@@ -134,7 +134,8 @@ how it behaves. To look for defects before a translation exists, run the density
 6. Fix every error of `python3 tools/translations/translations.py validate <tag>` and read the warnings (length, letters of another
    script). A text that is rightly the same as in English goes under the tag in `tools/translations/same-texts.json`.
 7. Add the optional files where the established suites have localized names: function names, vocabulary, templates, the
-   installer sentence.
+   installer sentence. The `installer` name in the language table must be one NSIS ships (`InstallerLanguagesTests`): an unknown one stops the build of the
+   Windows package, as Swahili did.
 8. Run `tools/run-tests.py --classes Localization.Tests InterfaceLanguageConvention` and the density sweep in the language
    (`PULSEOFFICE_DENSITY_LANGUAGE=<tag>`; a right-to-left language is mirrored by itself), then look at the ribbon, the settings and a few dialogs.
 

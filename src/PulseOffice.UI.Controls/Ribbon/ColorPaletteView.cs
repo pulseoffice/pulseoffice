@@ -129,8 +129,7 @@ public sealed class ColorPaletteView : UserControl
     private TextBlock Caption(string text) => new TextBlock
     {
         Text = HeadingCase.Capitals(text),
-        LetterSpacing = 0.6,
-    }
+    }.Spaced()
         .Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny)
         .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingSmall / 2, 0, 0))
         .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);

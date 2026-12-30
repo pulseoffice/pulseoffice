@@ -56,8 +56,7 @@ public sealed class SlideBackgroundView : UserControl, ILivePreviewContent, IDia
             var caption = new TextBlock
             {
                 Text = HeadingCase.Capitals(Texts["deck.motion.preview"]),
-                LetterSpacing = 0.6,
-            }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+            }.Spaced().Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
             var frame = new Border
             {

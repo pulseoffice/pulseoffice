@@ -33,7 +33,7 @@ public sealed class VersionComparisonTests : IDisposable
 
     public void Dispose()
     {
-        Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, null);
+        PulseOffice.Testing.TestDataHome.Restore();
         if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
     }
 

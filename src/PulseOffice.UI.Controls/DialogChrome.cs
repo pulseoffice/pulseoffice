@@ -18,9 +18,8 @@ public class DialogChrome(IIconCatalog icons)
     {
         Text = HeadingCase.Capitals(text),
         FontWeight = FontWeight.Medium,
-        LetterSpacing = 0.6,
         VerticalAlignment = VerticalAlignment.Center,
-    }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+    }.Spaced().Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
     public TextBlock Caption(string text, Func<DesignTokens.Metrics, Thickness> margin) =>
         Caption(text).Sized(TextBlock.MarginProperty, margin);

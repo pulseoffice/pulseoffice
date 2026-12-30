@@ -157,6 +157,7 @@ public partial class App : Application
         var services = _services!;
         var window = services.GetRequiredService<ShellWindow>();
         startup.AttachWindow(window);
+        services.GetRequiredService<PulseOffice.Desktop.Composition.TerminationSignals>().Watch();
         var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger<App>();
 
         var recovery = services.GetRequiredService<RecoveryCoordinator>();

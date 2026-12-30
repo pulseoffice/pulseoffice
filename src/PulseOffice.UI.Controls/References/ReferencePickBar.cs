@@ -34,10 +34,9 @@ public sealed class ReferencePickBar : UserControl, IReferencePickListener
         {
             Text = Heading(dialogTitle, request.Label),
             FontWeight = FontWeight.SemiBold,
-            LetterSpacing = 0.6,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        }.Sized(TextBlock.MaxWidthProperty, m => m.Scaled(280)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
+        }.Spaced().Sized(TextBlock.MaxWidthProperty, m => m.Scaled(280)).Sized(TextBlock.FontSizeProperty, m => m.FontSizeTiny).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         _entry = new TextBox
         {

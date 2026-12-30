@@ -113,8 +113,7 @@ public sealed class FontBrowserView : UserControl, IDialogContent, IDialogFooter
     {
         Text = HeadingCase.Capitals(title),
         FontWeight = FontWeight.SemiBold,
-        LetterSpacing = 0.6,
-    }
+    }.Spaced()
         .Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall - 1)
         .Sized(TextBlock.MarginProperty, m => new Thickness(0, m.SpacingMedium, 0, m.SpacingSmall / 2))
         .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);

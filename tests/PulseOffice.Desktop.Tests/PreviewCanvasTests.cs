@@ -104,6 +104,52 @@ public sealed class PreviewCanvasTests(HeadlessDesktopSession headless)
         Assert.InRange(measured.ToPoints(), expected - 0.1, expected + 0.1);
     }, CancellationToken.None);
 
+    private BgraImage PaintText(Action<IPageCanvas> paint)
+    {
+        using var bitmap = new RenderTargetBitmap(new PixelSize(300, 80), new Vector(96, 96));
+        using (var context = bitmap.CreateDrawingContext())
+        {
+            context.FillRectangle(Avalonia.Media.Brushes.White, new Rect(0, 0, 300, 80));
+            paint(new AvaloniaPageCanvasFactory(_fonts).Create(context, new DocumentSize(Twip.FromPoints(300), Twip.FromPoints(80)), 1));
+        }
+        return new BitmapPixels().Read(bitmap);
+    }
+
+    private int Different(BgraImage one, BgraImage other) =>
+        Enumerable.Range(0, one.Pixels.Length).Count(index => Math.Abs(one.Pixels[index] - other.Pixels[index]) > 60);
+
+    [Theory]
+    [InlineData("\u0639\u0646\u0648\u0627\u0646", true)]
+    [InlineData("(\u0634\u0644\u0648\u0645) ", true)]
+    [InlineData("\u0915\u094D\u0937\u093F\u0924\u093F", false)]
+    [InlineData("Titolo", false)]
+    public Task Glyph_runs_are_drawn_as_whole_words(string text, bool rightToLeft) => Session.Dispatch(() =>
+    {
+        var font = new PrintFont("Liberation Sans", 32);
+        var whole = new Avalonia.Media.FormattedText(text, System.Globalization.CultureInfo.InvariantCulture,
+            rightToLeft ? Avalonia.Media.FlowDirection.RightToLeft : Avalonia.Media.FlowDirection.LeftToRight,
+            new Avalonia.Media.Typeface(_fonts.Resolve(null)), 32, Avalonia.Media.Brushes.Black);
+        var advances = Enumerable.Repeat(whole.WidthIncludingTrailingWhitespace / text.Length, text.Length).ToArray();
+        if (text == "Titolo") advances = [.. text.Select(letter => new Avalonia.Media.FormattedText(letter.ToString(), System.Globalization.CultureInfo.InvariantCulture,
+            Avalonia.Media.FlowDirection.LeftToRight, new Avalonia.Media.Typeface(_fonts.Resolve(null)), 32, Avalonia.Media.Brushes.Black).Width)];
+
+        var drawn = PaintText(canvas => canvas.DrawGlyphs(new PrintGlyphRun(text, 20, 50, font, new PrintColor(0, 0, 0), advances) { RightToLeft = rightToLeft }));
+        BgraImage expected;
+        using (var bitmap = new RenderTargetBitmap(new PixelSize(300, 80), new Vector(96, 96)))
+        {
+            using (var context = bitmap.CreateDrawingContext())
+            {
+                context.FillRectangle(Avalonia.Media.Brushes.White, new Rect(0, 0, 300, 80));
+                context.DrawText(whole, new Point(20, 50 - whole.Baseline));
+            }
+            expected = new BitmapPixels().Read(bitmap);
+        }
+        var blank = PaintText(_ => { });
+        Assert.True(Different(expected, blank) > 200);
+        if (!text.StartsWith('(')) Assert.True(Different(drawn, expected) < Different(expected, blank) / 6, $"{Different(drawn, expected)} of {Different(expected, blank)}");
+        else Assert.True(Different(drawn, blank) > 200);
+    }, CancellationToken.None);
+
     private sealed class RecordingFonts : PulseOffice.UI.Controls.Fonts.IDisplayFonts
     {
         public List<string> Asked { get; } = [];

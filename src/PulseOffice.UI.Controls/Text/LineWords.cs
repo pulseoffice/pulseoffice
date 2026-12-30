@@ -26,8 +26,13 @@ public static class LineWords
     public static bool KeepsKoreanWords(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return text.Any(character => character is >= '\uAC00' and <= '\uD7A3') && text.Contains(' ', StringComparison.Ordinal);
+        return text.Any(IsHangul) && text.Contains(' ', StringComparison.Ordinal);
     }
+
+    public static bool SplitsKoreanWord(char before, char after) =>
+        !char.IsWhiteSpace(before) && !char.IsWhiteSpace(after) && (IsHangul(before) && (IsHangul(after) || char.IsPunctuation(after)) || IsHangul(after) && char.IsLetterOrDigit(before));
+
+    private static bool IsHangul(char character) => character is >= '\uAC00' and <= '\uD7A3';
 
     private static bool BreaksAround(char character) => character is >= '\u2E80' and <= '\u9FFF' or >= '\uF900' and <= '\uFAFF' or >= '\uFF00' and <= '\uFFEF';
 }
