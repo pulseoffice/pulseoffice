@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -104,7 +105,7 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
         set
         {
             field = value;
-            foreach (var (section, entry) in _entries) entry.Classes.Set("checked", section == value);
+            foreach (var (section, entry) in _entries) entry.MarkChosen(section == value);
             Show();
         }
     }
@@ -159,7 +160,7 @@ public sealed class ShapePickerView : UserControl, IDialogContent, IDialogFooter
         Grid.SetColumn(number, 1);
         label.Children.Add(number);
 
-        var entry = new Button
+        var entry = new ChoiceButton
         {
             Content = label,
             HorizontalAlignment = HorizontalAlignment.Stretch,

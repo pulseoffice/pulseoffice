@@ -106,12 +106,15 @@ public sealed class OdfChartMapper
         || chart.Descendants().SelectMany(element => element.Attributes())
             .Any(attribute => attribute.Name.LocalName is "values-cell-range-address" or "cell-range-address" && !attribute.Value.StartsWith("local-table", StringComparison.Ordinal));
 
+    private readonly OdfChartDashes _dashes = new();
+
     private PlacedObject? Read(AnchoredFrame anchored, OdfPackage package)
     {
         if ((string?)anchored.Frame.Element(Draw + "object")?.Attribute(Xlink + "href") is not { } href) return null;
 
         var path = href.TrimStart('.', '/');
         if (package.ReadXml($"{path}/content.xml")?.Descendants(Chart + "chart").FirstOrDefault() is not { } chart) return null;
+        _dashes.Attach(chart.Document, () => package.ReadXml($"{path}/{OdfChartDashes.StylesPath}"));
 
         var name = (string?)anchored.Frame.Attribute(Draw + "name") ?? path;
         if ((Referenced(chart) ? _reader.Read(chart, name) : _staticReader.Read(chart, name)) is not { } definition) return null;

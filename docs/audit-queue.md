@@ -322,7 +322,7 @@ large enough for its own round (said in the item), unless the item says otherwis
   Excel. (267)
 
 ## Accessibility
-- Accessible names were verified by source scan only; no screen reader (VoiceOver, Narrator, Orca) has been run over
+- Orca was run on 2026-12-30 (worklog, "Open limits, end of block 5"). Before: accessible names were verified by source scan only; no screen reader (VoiceOver, Narrator, Orca) has been run over
   the ribbon, dialogs or panels, nor over the new polite live region of the status bar. (201, 203)
 - Key tips: on Windows and Linux the in-window menu bar is closed when the tips open, because Avalonia's access-key
   handler opens it on the same Alt release; check live that the two never flicker together. Third-level tips cover the
@@ -950,7 +950,7 @@ Windows", "verify on Windows", "live check" or name Word, Excel or PowerPoint ne
 - On Windows a save replaces the file by rename, so explicit access rules of the old file are lost (the Unix mode is kept).
 - Done 2026-12-19 (queue block X4): saving a picture goes through `IAtomicFileWriter` and reports failures.
 - Done 2026-12-19 (queue block X4b): `_GTK_EDGE_CONSTRAINTS` is read on resize and move (`X11WindowTiledEdges`) and the drawn shadow drops on tiled sides through the decorations' `DefaultShadowThickness` (`TiledEdgeShadow`); `_GTK_FRAME_EXTENTS` follows. Not verified live: needs a mutter session with tiling (the virtual displays run no such window manager).
-- `_GTK_FRAME_EXTENTS` was checked only under mutter; check KWin and a window moved between monitors of different scale.
+- `_GTK_FRAME_EXTENTS` was checked only under mutter; check KWin. A window moved between monitors of different scale takes the new scale (2026-12-30, without a window manager).
 - Check on Windows and macOS: save with a changed filter, the title bar, and the extension the native dialogs append.
 
 ## From the GUI battery, Linux, S4.1 to S4.3 (2026-12-13)
@@ -1295,10 +1295,10 @@ preview at once.
 - 338b-16, 338b-17: fill options glyph and page-break preview to be checked live.
 
 ## Leftovers of round 342 (2026-12-22)
-- 342-15: Ctrl+click on headers or cells adding a second range needs a multi-area selection model (Ledger keeps one
+- [closed 2026-12-30, worklog "Open limits, block 2"] 342-15: Ctrl+click on headers or cells adding a second range needs a multi-area selection model (Ledger keeps one
   range): `SheetSelection`, the active context's `Selection`, every command reading it, the painters, copy and the
   macro API would have to take a list of ranges; not done in round 346 (too wide for a fixing round).
-- 342-2: a list editor inside the sort dialog (AutoFill from the user sort lists done in round 346).
+- [closed, limits block 2, 2026-12-30] 342-2: a list editor inside the sort dialog (AutoFill from the user sort lists done in round 346).
 - 342-14: paste options "values and number formats", "keep source column widths", "picture" and "linked picture" need
   new paste parts.
 - 342-7: two text columns at the left of a chart selection should become two-level categories as in Excel; now the
@@ -1340,7 +1340,7 @@ preview at once.
 ## Leftovers of round 353 (2026-12-22)
 - 353-8: the Ledger cell context menu has about 35 rows; group it into submenus (a UX change, it now scrolls within the
   screen).
-- 353-11: the new automation peers of the sheet grid, Folio and Deck have not been heard with Orca, NVDA or VoiceOver.
+- 353-11: the new automation peers of the sheet grid, Folio and Deck were heard with Orca on 2026-12-30 (worklog, "Open limits, end of block 5"); not yet with NVDA or VoiceOver.
 - 353-9: the system proxy path has not been tried behind a real proxy.
 
 ## Leftovers of round 350 (2026-12-22)
@@ -1448,12 +1448,12 @@ the interface languages come first.
 - Cross-cutting: agent confirmations live with the MCP client (withdrawal after 2 minutes, repeated call).
 
 ## Left open by round 370 (2026-12-23)
-- 370-9 remainder: ODS cached values use our own element rather than the reference suite's hidden `table:table-source`
+- [closed, limits block 2, 2026-12-30] 370-9 remainder: ODS cached values use our own element rather than the reference suite's hidden `table:table-source`
   tables (files from that suite still show those as sheets); defined names that refer to other workbooks are not indexed
   in XLSX; whole-column external ranges (`D:D`) are not parsed; there is no automatic update on opening (only the
   explicit Update in Edit links). The display keeps the full path (`'[/path/file.xlsx]Sheet'!A1`), not Excel's
   `'/path/[file.xlsx]Sheet'!A1`.
-- 370-2 remainder: ODS trendline dash needs a chart-object styles part; drawn solid by other readers.
+- [closed, limits block 2, 2026-12-30] 370-2 remainder: ODS trendline dash needs a chart-object styles part; drawn solid by other readers.
 ## Round 371 (Folio) open points
 - 371-9 follow-up: re-check the bibliography DOCX with the second OOXML reader after the field-shape fix (end in its own paragraph); that reader also dropped the chapter number of a heading numbered through chapter numbering, which is a separate check of how outline numbering is written to DOCX.
 - 371-1 follow-up: a DOCX protected by Word 2007/2010 (legacy `w:hash`) has not been opened here; the verifier was checked against the specification's example password only.
@@ -1482,7 +1482,7 @@ the interface languages come first.
 - Ledger: `!` under German, Spanish and French; password field labels live; Break link re-check; trendline styles; stock charts with real four-column data; our files in the reference suite's window.
 - Folio: translucent strokes and chart bold in PDF (379-2/3) live; drop-cap squiggle (379-9); text moved by drag; our tracked ODT in the reference suite's window; the stale review author filter seen once after Save as DOCX.
 - Deck: presenter view (second display); notes bullets and levels; handout printing; corpus SmartArt; org chart connectors live; spin, teeter, wave and wipe in the show.
-- Cross-cutting: multi-window; the portal's "Open read-only" checkbox live; settings.json nested objects ignored without warning (decide: warn or accept).
+- Cross-cutting: multi-window; [closed 2026-12-30] the portal's "Open read-only" checkbox live; settings.json nested objects ignored without warning (decide: warn or accept).
 - Closed 2026-12-23 (round 387-1): Folio Merge documents does not carry formatting differences (Compare does since round 383).
 - Embedded chart series colours follow series position: adding a series in the middle shifts colours (seen at round 384).
 - Rich text draws bold as SemiBold on screen while the PDF embeds Bold: the PDF font request carries only bold or not (round 384).
@@ -1495,11 +1495,11 @@ the interface languages come first.
 - Windows: very slow first start of a new build (measured 2026-12-23 on the VM with a ReadyToRun Release build of rounds 390-393, freshly unpacked): Avalonia set-up 24.6 s, then the "Services" step 56 s, all of it in the service registrations (2124 registrations, 53 assemblies loaded meanwhile, about 1 s per assembly); the provider build itself now takes 6.5 ms; the watchdog showed the interface thread responsive throughout. Total 87 s to the first frame; the next start takes about 11 s. The cost is the first load of each assembly (Windows Defender scans it). Options to study: fewer, larger assemblies on the startup path; registrations that do not load module assemblies until needed; letting the installer pre-load the assemblies once after an install or update so the scan happens before the user starts the app.
 
 ## Open after round 388 (2026-12-23)
-- Ledger and Folio OOXML connector writers still map Top/Left/Bottom/Right to sites 0-3 for every shape (`SheetShapes.SiteIndex`, `DocxConnectorCodec`); use `OoxmlConnectionSites.Index(target, site, end)` as Deck does.
-- Folio insert chart: the picker preview should use the document theme accents, as Deck now does.
-- Folio table resize bars: pass border segments for merged cells, as `DeckTableEdges.Grid` does.
+- Done 2026-12-30 (open limits, block 3): Ledger and Folio OOXML connector writers still map Top/Left/Bottom/Right to sites 0-3 for every shape (`SheetShapes.SiteIndex`, `DocxConnectorCodec`); use `OoxmlConnectionSites.Index(target, site, end)` as Deck does.
+- Done 2026-12-30 (open limits, block 3): Folio insert chart: the picker preview should use the document theme accents, as Deck now does.
+- Done 2026-12-30 (open limits, block 3): Folio table resize bars: pass border segments for merged cells, as `DeckTableEdges.Grid` does.
 - Deck: why re-selecting the current slide while a table is selected hid the table text (trigger removed in round 388); check live.
-- PPTX slide-level Text placeholders (Comparison, ContentWithCaption, PictureWithCaption) still read back as Body; layouts were fixed at the join of 386-389.
+- Done 2026-12-30 (open limits, block 4): PPTX slide-level Text placeholders (Comparison, ContentWithCaption, PictureWithCaption) still read back as Body; layouts were fixed at the join of 386-389.
 
 ## Not covered by rounds 390-393 (2026-12-23): give to the next cycle
 - Ledger: interface in German, Spanish, French live; solver reports through XLSX/ODS; scatter margins and the ODS file-name field in the reference suite.
@@ -1510,7 +1510,7 @@ the interface languages come first.
 - Ribbon refresh on module context changes is wired only in App.axaml.cs, so headless shell tests must call RefreshSurfaces by hand; move that wiring into the shell composition (join of 390-393).
 
 ## Not covered by rounds 394-397 (2026-12-23): give to the next cycle
-- Startup (round 397-1 follow-up): still loaded before the first frame without being needed: PulseOffice.Agent (its registrations name its types; move them behind a factory when `agent.enabled` is off), System.Net.Http/Security (Google Fonts and Fontsource sources take an HttpClient when the font catalog is built), Formats.OpenXml (format descriptors; move them to PulseOffice.Formats), Data.UI and Scripting.Editor (command constructors), System.Text.Encoding.CodePages (CSV reader constructor), System.Runtime.Numerics (engineering functions); measure the first start on the Windows VM with the new "Assemblies loaded at the first frame" log line.
+- [closed 2026-12-30 for the format and agent assemblies] Startup (round 397-1 follow-up): still loaded before the first frame without being needed: PulseOffice.Agent (its registrations name its types; move them behind a factory when `agent.enabled` is off), System.Net.Http/Security (Google Fonts and Fontsource sources take an HttpClient when the font catalog is built), Formats.OpenXml (format descriptors; move them to PulseOffice.Formats), Data.UI and Scripting.Editor (command constructors), System.Text.Encoding.CodePages (CSV reader constructor), System.Runtime.Numerics (engineering functions); measure the first start on the Windows VM with the new "Assemblies loaded at the first frame" log line.
 - Ledger: round 390 re-checks of scenarios, lone surrogate saves, XLSX outline attributes, &Z/&F print fields, goal seek and solver with thousands; names in charts; name manager scopes; conditional formatting on large sheets.
 - Folio: master documents; OnlyOffice cross-checks; labels and envelopes in the reference suite beyond the page count.
 - Deck: items left from rounds 390-393; the round 388 table-text check; theme font changes through the theme dialog; applying a theme from a file (no command).
@@ -1518,8 +1518,8 @@ the interface languages come first.
 
 ## Round 395 (Folio) open points
 - 395-2/395-4/395-9 follow-up: section note properties, note reference runs in note bodies and file merge sources (`textFile`/`spreadsheet`, `mailingLabels`) not yet opened in Word; check with the second OOXML reader too.
-- 395-3 remainder: ODT note citations restarting per page are written as a running count (pages are known only to the layout).
-- Deck: entering text editing in a placeholder on the first key is slow (Debug), so the first typed character can be lost to the X11 keymap race with xdotool; measure in Release and make the first key cheap (2026-12-23).
+- Done 2026-12-30 (open limits, block 3): 395-3 remainder: ODT note citations restarting per page are written as a running count (pages are known only to the layout).
+- Done 2026-12-30 (open limits, block 4): Deck: entering text editing in a placeholder on the first key is slow (Debug), so the first typed character can be lost to the X11 keymap race with xdotool; measure in Release and make the first key cheap (2026-12-23).
 
 ## Not covered by rounds 399-402 (2026-12-23): give to the next cycle
 - Ledger: XLSX without page setup and ODS diagnostics texts (round 394 re-checks); pivot report filters, number grouping, filter by colour and Top 10 live.
@@ -1528,18 +1528,18 @@ the interface languages come first.
 - Cross-cutting: Folio .dotx templates; CPython; the agent's files level; the palette in French.
 
 ## Left open by round 399 (2026-12-24)
-- Ledger pivots: the values axis is in the model and crosses both formats (round 399-4), but our renderer still lays
+- [closed, limits block 2, 2026-12-30] Ledger pivots: the values axis is in the model and crosses both formats (round 399-4), but our renderer still lays
   value fields out in columns when `ValuesAxis` is `Row`; drawing them as an innermost row level (geometry, item
   lookups, chart links, XLSX row items) is still to do.
-- Ledger sort dialog: colour and icon levels list the marks found with the header guess at opening; a level whose mark
+- [closed, limits block 2, 2026-12-30] Ledger sort dialog: colour and icon levels list the marks found with the header guess at opening; a level whose mark
   list changes after toggling "Data has headers" keeps its index.
 ## Open after round 401 (2026-12-24)
 - 401-4 rest: a motion path cannot yet be resized, rotated or moved as an object (frame handles on the path), nor its start moved apart from the object; the custom path is drawn only with the polygon pen (no curve or scribble pen for paths).
 - 401-5/401-2: macro-api.md was edited by hand in the generated format; if `The_macro_api_reference_matches_the_catalog` fails, regenerate it with the write variable of that test.
 ## Round 402 open points (2026-12-24)
-- Per-macro entries in the shortcut editor (a key for one document macro): today the key goes to "Run macro…"
+- [closed 2026-12-30] Per-macro entries in the shortcut editor (a key for one document macro): today the key goes to "Run macro…"
   (`*.macro.run`, Alt+F8) and the palette finds each macro by name; per-macro bindings need dynamic shortcut targets.
-- Startup (402-14): move the OOXML format descriptors (extensions, names, filters) from Formats.OpenXml to
+- [closed 2026-12-30 for the format and agent assemblies] Startup (402-14): move the OOXML format descriptors (extensions, names, filters) from Formats.OpenXml to
   PulseOffice.Formats so the composition no longer loads Formats.OpenXml before the first frame; give the Data.UI and
   Scripting.Editor command dependencies `Lazy`/factory form; split the agent service registrations so neither Agent
   assembly loads before the first frame. Count the first-frame assemblies live after the round 402 deferrals.
@@ -1553,13 +1553,13 @@ the interface languages come first.
 - Cross-cutting: Python macros on sheet events and sandbox texts live; macros in DOCX and PPTX live; files locked by another process (Windows).
 
 ## Left open by round 403 (2026-12-24)
-- 403-8: the name box cannot select a multi-area reference or a name defined as a union until Ledger has multi-area
+- [closed 2026-12-30, worklog "Open limits, block 2"] 403-8: the name box cannot select a multi-area reference or a name defined as a union until Ledger has multi-area
   selection (342-15).
-- 403-10 (rest): pie, radar, stock or 3-D groups beside other groups are still not read, now declared (XLSX255, ODF290,
+- [closed, limits block 2, 2026-12-30] 403-10 (rest): pie, radar, stock or 3-D groups beside other groups are still not read, now declared (XLSX255, ODF290,
   round 415); DOCX and PPTX read such charts through the same code without declaring them. A scatter on its own value
   axes is placed over the categories (1 = first category), as Excel does when it shares the column axes. Stacked or
   horizontal groups inside a combination are drawn as clustered columns (the files keep them).
-- 403-5 / 415-9 (minor, a block of its own): a table's look is baked into cell formats. Drawing it from
+- [closed 2026-12-30, worklog "Open limits, block 2"] 403-5 / 415-9 (minor, a block of its own): a table's look is baked into cell formats. Drawing it from
   `DatabaseRange.StyleName` and `Banding` below explicit formats also needs: custom table styles with differential formats
   in XLSX (our look names mean nothing to Excel), a baked copy in ODS that our reader can tell from explicit formats
   (ODF spreadsheets have no table look), the capture for clipboard, Folio and Deck, and baking on "convert to range".
@@ -1575,13 +1575,13 @@ the interface languages come first.
 
 ## Left open by round 407 (2026-12-24)
 - ShapeStylePropertyAuditTests PPTX runs 6.1 s since round 409: make it fast (2026-12-24).
-- Ledger manual calculation: opening a manual workbook still recalculates once during preparation (the engine builds its
+- [closed, round 415] Ledger manual calculation: opening a manual workbook still recalculates once during preparation (the engine builds its
   graph by computing); and "calculate before save" (XLSX `calcOnSave`) is read and written but saving does not recalculate
   a manual workbook first (the save path has no access to the document's engine).
-- Implicit intersection display marks only operator operands and the cell result; a range passed to a function's scalar
+- [closed, round 415] Implicit intersection display marks only operator operands and the cell result; a range passed to a function's scalar
   parameter (for example `ABS(B1:B4)`) is not marked, because scalar positions are known only at evaluation. Unchanged
   text keeps the cell; an edited formula of that kind becomes dynamic.
-- Workbook links: `ExternalBookLinks.Localize` (engine, no access to `IHostSystem`) still compares folders ordinally.
+- [closed, limits block 2, 2026-12-30] Workbook links: `ExternalBookLinks.Localize` (engine, no access to `IHostSystem`) still compares folders ordinally.
 
 ## Not covered by rounds 411-414 (2026-12-24): give to the next cycle
 - Ledger: Ctrl+Shift+Enter live, false #REF! on new external references, automatic series colour, X error bars (407 re-checks); printing with comments; workbook structure protection live; OnlyOffice; labels from cells, Update all, link refresh.
@@ -1604,14 +1604,14 @@ the interface languages come first.
 - Cross-cutting: real Office for the owner file; a second live instance; a really killed process; formatted text with tables into Deck and Ledger live; Spanish and English dialog sweep; Orca.
 
 ## Open from round 416 (2026-12-24)
-- Folio: body text does not wrap around a floating header or footer object that reaches into the body, as Word does; the object is drawn behind the text.
-- Folio, minor (seen live, already so before the round): clicking the header text of a later page opens the header for editing but the view jumps to its copy on the first page, because `ILayoutQueries.Caret` returns the first instance of a repeated paragraph; it should prefer `FolioEditor.RegionPage`.
+- Done 2026-12-30 (open limits, block 3): Folio: body text does not wrap around a floating header or footer object that reaches into the body, as Word does; the object is drawn behind the text.
+- Done 2026-12-30 (open limits, block 3): Folio, minor (seen live, already so before the round): clicking the header text of a later page opens the header for editing but the view jumps to its copy on the first page, because `ILayoutQueries.Caret` returns the first instance of a repeated paragraph; it should prefer `FolioEditor.RegionPage`.
 - Folio: a picture with a wrap polygon in ODT is cut to that polygon by the reference suite, which treats the ODF contour as a clip; nothing is lost when the polygon follows the visible outline (Word's own polygons), and the text wraps exactly. To check in Word: turned text boxes, wrap polygons and through wrapping written by Folio.
 ## Left open by round 417 (2026-12-24)
-- 417-22 (401-4 rest): motion paths as objects (resize, rotate and move the path with frame handles, move its start apart
+- Done 2026-12-30 (open limits, block 4): 417-22 (401-4 rest): motion paths as objects (resize, rotate and move the path with frame handles, move its start apart
   from the object, curve and scribble pens for paths). The path is a string of an effect, not a placed object: it needs
   its own selection, handles and undo steps in the canvas, too much for a fix before a release.
-- Theme-linked colours cover fill, gradient stops and line of drawn shapes. The text colour of a drawn shape, the shapes
+- Done 2026-12-30 (open limits, block 4): Theme-linked colours cover fill, gradient stops and line of drawn shapes. The text colour of a drawn shape, the shapes
   of masters and layouts when the theme changes, and Folio and Ledger shapes (no theme change there) keep fixed colours.
 - A flipped picture cropped to a shape is written with the outline mirrored but the picture fill as it is, because a
   bitmap fill has no mirror in OpenDocument; other suites show the picture unflipped, ours reads the flip back.
@@ -1621,11 +1621,11 @@ the interface languages come first.
 - Office owner file against real Office: whether Excel and PowerPoint respect a `~$` file alone (Word documents it, for
   the other two no source was found), whether Office needs the hidden attribute, the names Word gives to macro and
   template files, and the first byte with double-byte code pages.
-- CSV: a plain Save of an opened file keeps its line endings, but the separator, number language and encoding come from
+- [closed, limits block 2, 2026-12-30] CSV: a plain Save of an opened file keeps its line endings, but the separator, number language and encoding come from
   the export defaults of the interface language, not from the file (`SpreadsheetDocumentService.ConfigureWriterAsync`).
   Keeping them needs a choice: the language detected for a file without decimals is not the user's own, and a kept
   legacy encoding needs the character-loss question before saving, as TXT has.
-- Slow tests still over 5 s: ShapeStylePropertyAuditTests PPTX (7.3 s on a busy machine even with a one-layout master: one
+- Done 2026-12-30, sweep shards apart (worklog, "Open limits, end of block 5"). Slow tests still over 5 s: ShapeStylePropertyAuditTests PPTX (7.3 s on a busy machine even with a one-layout master: one
   package round trip per property), the first architecture test of a process (it parses the sources), LanguageSwitchTests
   and the first test of each class that starts the app; the density sweep shards are not sized from recorded times.
 ## Left open by block RTL (2026-12-24)
@@ -1635,10 +1635,8 @@ the interface languages come first.
   direction.
 - Not seen: Windows and macOS (native menu bar, system file dialogs, caption side), a real translation, a screen reader.
 ## Left open by block RTL-FIX (2026-12-24)
-- Deck: a date, footer or slide number moved on a single slide (its own position in the slide, not in master or layout) goes back to
+- Done 2026-12-30 (open limits, block 4): Deck: a date, footer or slide number moved on a single slide (its own position in the slide, not in master or layout) goes back to
   the place of the layout; there is also no command to move them in the master view.
 ## Found while translating (2026-12-24), to fix after the visual battery of the languages
-- Armenian և in the formats "all capitals" and "small capitals": the text drawn keeps one character per character of the document (caret, spelling marks and
-  selection count on it), so the ligature stays as it is instead of ԵՎ, in Folio, Deck and shapes. The commands that change the text are right.
-- A PPTX date field inside a text (`datetime3`, `datetime6`) follows the language, but saved as ODP it becomes the fixed pattern "d MMMM yyyy" or "MMMM yy".
-- Labels of sheet ranges in the dialogs of charts and form controls still quote a sheet name with combining marks, because the same text goes into the files.
+Closed 2026-12-30 (worklog, "Open limits, block 1: capitals, dates, sheet names, Thai lines"): Armenian և in capitals, PPTX date fields saved as ODP, sheet names with combining marks
+in the dialogs of charts and form controls.

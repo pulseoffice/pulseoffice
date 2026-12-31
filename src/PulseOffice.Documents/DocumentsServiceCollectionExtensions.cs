@@ -50,6 +50,7 @@ public static class DocumentsServiceCollectionExtensions
         services.AddSingleton<Fields.IFieldValueSource, Fields.VariableFieldSource>();
         services.AddSingleton<Fields.IFieldValueSource, Fields.ConditionalFieldSource>();
         services.TryAddSingleton<Fields.ISequenceNumerals, Fields.SequenceNumerals>();
+        services.TryAddSingleton<Annotations.INotePages, Annotations.UnknownNotePages>();
         services.AddSingleton<Annotations.INoteCitations, Annotations.NoteCitations>();
         services.AddSingleton<Indexes.IIndexMarking, Indexes.IndexMarking>();
         services.AddSingleton<Fields.IFieldValueSource, Fields.SequenceFieldSource>();
@@ -181,6 +182,7 @@ public static class DocumentsServiceCollectionExtensions
         services.AddSingleton<Editing.ITableRangeLinks, Editing.TableRangeLinks>();
         services.AddSingleton<Editing.IDirectCursor, Editing.DirectCursor>();
         services.AddSingleton<Navigation.IAutoAbstract, Navigation.AutoAbstract>();
+        services.AddSingleton<Styles.ITextTheme, Styles.TextTheme>();
         services.AddSingleton<Styles.ITextThemeApplier, Styles.TextThemeApplier>();
         services.TryAddSingleton<PulseOffice.Document.Themes.IThemePalettes, PulseOffice.Document.Themes.ThemePalettes>();
         services.AddSingleton<Objects.IObjectGrouping, Objects.ObjectGrouping>();

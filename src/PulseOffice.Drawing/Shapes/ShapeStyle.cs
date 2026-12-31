@@ -231,6 +231,8 @@ public sealed record ShapeTextStyle
 
     public string ColorHex { get; init; } = "#FFFFFF";
 
+    public ThemeColourLink? Theme { get; init; }
+
     public bool AutomaticColor { get; init; }
 
     public TextHorizontalPlacement Horizontal { get; init; } = TextHorizontalPlacement.Centre;

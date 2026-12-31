@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -244,7 +245,7 @@ public sealed class ChoiceSlot : RibbonSlot
         button.HorizontalAlignment = HorizontalAlignment.Stretch;
         button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         button.Padding = new Thickness(Context.Metrics.SpacingSmall, 0);
-        button.Classes.Set("checked", selected);
+        button.MarkChosen(selected);
         button.Click += (_, _) => Choose(choice);
 
         return button;
@@ -313,7 +314,7 @@ public sealed class ChoiceSlot : RibbonSlot
         var button = Context.Flat(body, width: width, height: choice.Sample is null ? Context.ItemHeight * 2 + 8 : Context.ItemHeight * 2.4 + 16);
         button.Classes.Add("tile");
         button.Padding = new Thickness(3);
-        button.Classes.Set("checked", selected);
+        button.MarkChosen(selected);
         button.Click += (_, _) => Choose(choice);
         ToolTip.SetTip(button, choice.Preview is { } preview ? $"{choice.Title}\n{preview}" : choice.Title);
 

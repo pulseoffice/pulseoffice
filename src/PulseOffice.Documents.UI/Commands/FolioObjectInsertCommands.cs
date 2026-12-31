@@ -33,7 +33,9 @@ public sealed class FolioObjectInsertCommands(
     IFolioDrawingTools drawing,
     IShapeChooser shapes,
     IFolioObjectActivation activation,
-    PulseOffice.UI.Controls.Formulas.IFormulaObjectRenderer formulaSizes) : FolioCommandSet(context)
+    PulseOffice.UI.Controls.Formulas.IFormulaObjectRenderer formulaSizes,
+    PulseOffice.Documents.Styles.ITextTheme themes,
+    PulseOffice.Charts.IChartAccents accents) : FolioCommandSet(context)
 {
     private readonly IReadOnlyList<(string Key, ShapeSection Section)> _families =
     [
@@ -133,8 +135,10 @@ public sealed class FolioObjectInsertCommands(
 
     private async Task ChartAsync(CancellationToken ct)
     {
-        if (Editor is not { } editor || await charts.CreateAsync(Id(editor), editor.Services.Cultures.For(editor.Document.Language), ct).ConfigureAwait(true) is not { } chart) return;
-        objects.Insert(editor, new ObjectInsertion(chart, room.Fitted(editor, Size(14, 9)), ObjectAnchorKind.Paragraph, WrapMode.None));
+        if (Editor is not { } editor) return;
+        var palette = themes.Of(editor.Document) is { IsNeutral: false } theme ? new PulseOffice.Charts.ChartColourSet(theme.Accents) : null;
+        if (await charts.CreateAsync(Id(editor), editor.Services.Cultures.For(editor.Document.Language), palette, ct).ConfigureAwait(true) is not { } chart) return;
+        objects.Insert(editor, new ObjectInsertion(palette is null ? chart : accents.Coloured(chart, palette), room.Fitted(editor, Size(14, 9)), ObjectAnchorKind.Paragraph, WrapMode.None));
     }
 
     private async Task FormulaAsync(CancellationToken ct)

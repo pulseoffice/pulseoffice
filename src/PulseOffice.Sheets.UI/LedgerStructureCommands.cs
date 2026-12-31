@@ -14,8 +14,11 @@ public sealed class LedgerStructureCommands(
     ITextCatalog texts,
     PulseOffice.UI.Controls.Services.IStatusBarService status,
     PulseOffice.UI.Controls.Popovers.IPopoverService popovers,
-    PulseOffice.UI.Icons.IIconCatalog? icons = null) : LedgerCommandSet(context)
+    PulseOffice.UI.Icons.IIconCatalog? icons = null,
+    PulseOffice.Sheets.Styling.ITableLookLayer? tableLooks = null) : LedgerCommandSet(context)
 {
+    private readonly PulseOffice.Sheets.Styling.ITableLookLayer _tableLooks = tableLooks ?? new PulseOffice.Sheets.Styling.TableLookLayer(new PulseOffice.Document.Tables.TableStylePresets());
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Structural("ledger.sheet.insertRowsAbove", StructureAxis.Rows, insertion: true, selection => (selection.Start.Row, selection.RowCount)),
@@ -68,7 +71,7 @@ public sealed class LedgerStructureCommands(
         var index = rows
             ? after ? selection.End.Row + 1 : selection.Start.Row
             : after ? selection.End.Column + 1 : selection.Start.Column;
-        Run(id, axis, insertion: true, index, Math.Min(count, limit - index));
+        Run(id, axis, insertion: true, [(index, Math.Min(count, limit - index))]);
     }
 
     private void Change(CalculationEngine engine, int sheetIndex, StructureAxis axis, bool insertion, int index, int count)
@@ -106,17 +109,28 @@ public sealed class LedgerStructureCommands(
             EnabledWhen = _ => Context.HasTarget,
             Execute = (_, _) =>
             {
-                var (index, count) = span(Context.Selection);
-                Run(id, axis, insertion, index, count);
+                Run(id, axis, insertion, [.. Lines(axis, insertion).Select(span)]);
                 return Task.CompletedTask;
             },
         };
 
-    private void Run(string id, StructureAxis axis, bool insertion, int index, int count)
+    private IEnumerable<PulseOffice.Sheets.Addressing.CellRange> Lines(StructureAxis axis, bool insertion)
+    {
+        if (!HasSeveralAreas) return [Context.Selection];
+        var rows = axis == StructureAxis.Rows;
+        var spans = Context.Areas.Select(area => rows
+            ? new PulseOffice.Sheets.Addressing.IndexSpan(area.Start.Row, area.End.Row)
+            : new PulseOffice.Sheets.Addressing.IndexSpan(area.Start.Column, area.End.Column));
+        return Geometry.Spans(spans, joinsNeighbours: !insertion).OrderByDescending(span => span.First).Select(span => rows
+            ? new PulseOffice.Sheets.Addressing.CellRange(new(span.First, 0), new(span.Last, 0))
+            : new PulseOffice.Sheets.Addressing.CellRange(new(0, span.First), new(0, span.Last)));
+    }
+
+    private void Run(string id, StructureAxis axis, bool insertion, IReadOnlyList<(int Index, int Count)> spans)
     {
         if (Context.Workbook is not { } workbook) return;
         if (Context.Engine is not { } engine) return;
-        if (count <= 0) return;
+        if (spans.All(span => span.Count <= 0)) return;
 
         var sheetIndex = Context.SheetIndex;
         var sheet = workbook.Sheets[sheetIndex];
@@ -126,7 +140,7 @@ public sealed class LedgerStructureCommands(
             return;
         }
 
-        if (structure.BreaksArrays(workbook, sheetIndex, axis, index, count, insertion))
+        if (spans.Any(span => structure.BreaksArrays(workbook, sheetIndex, axis, span.Index, span.Count, insertion)))
         {
             status.Report(texts["status.structure.arrays"], PulseOffice.UI.Controls.Notifications.NotificationSeverity.Error);
             return;
@@ -134,7 +148,8 @@ public sealed class LedgerStructureCommands(
 
         Checkpointed(checkpoints, texts[$"command.{id}.title"], () =>
         {
-            Change(engine, sheetIndex, axis, insertion, index, count);
+            foreach (var (index, count) in spans) Change(engine, sheetIndex, axis, insertion, index, count);
+            _tableLooks.Refresh(workbook, sheetIndex);
             if (Filtered(workbook, sheetIndex)) rangeFilters.Refresh(Context, sheet);
             return true;
         });

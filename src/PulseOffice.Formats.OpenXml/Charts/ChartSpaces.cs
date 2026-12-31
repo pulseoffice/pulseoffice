@@ -228,38 +228,35 @@ internal sealed class ChartSpaceBuilder(ChartFamilies families, bool themedSerie
         var space = new C.ChartSpace(new C.EditingLanguage { Val = "en-US" }, root);
         if (definition.Style.StyleId is { } style and >= 1 and <= 48)
             space.InsertAfter(new C.Style { Val = (byte)style }, space.GetFirstChild<C.EditingLanguage>());
-        if (families.Declares(definition.Type)) space.AppendChild(_declared.Extension(definition.Type, definition.Statistical, data.Categories.Count > 0 && !data.OrdinalCategories));
+        List<ChartType> types = definition.Type == ChartType.ColumnLine ? [.. Enumerable.Range(0, data.Series.Count).Select(index => definition.SeriesType(index, data.Series.Count))] : [];
+        if (families.Declares(definition.Type) || types.Any(type => !families.IsNative(type)))
+            space.AppendChild(_declared.Extension(definition.Type, definition.Statistical, data.Categories.Count > 0 && !data.OrdinalCategories, types));
         return space;
     }
 
     private readonly DeclaredChartType _declared = new();
 
+    private readonly ChartCombination _combination = new();
+
     private IEnumerable<(ChartType Type, IReadOnlyList<int> Series, bool Secondary)> Groups(ChartDefinition definition, int count)
     {
-        var all = Enumerable.Range(0, count).ToList();
-        IReadOnlyList<(ChartType Type, IReadOnlyList<int> Series)> groups = definition.Type != ChartType.ColumnLine
-            ? [(definition.Type, all)]
-            : [.. all.GroupBy(index => Combinable(definition.SeriesType(index, count))).OrderBy(group => Layer(group.Key)).Select(group => (group.Key, (IReadOnlyList<int>)[.. group]))];
+        if (definition.Type == ChartType.ColumnLine)
+            return _combination.Groups(definition, count)
+                .GroupBy(group => (Type: Written(group.Type), Secondary: group.SecondaryAxis && group.HasAxes))
+                .Select(group => (group.Key.Type, (IReadOnlyList<int>)[.. group.SelectMany(part => part.Series).Order()], group.Key.Secondary));
 
-        foreach (var (type, members) in groups)
-        {
-            var family = families.For(type);
-            if (!family.HasAxes || family is BubbleFamily || !definition.HasSecondaryAxis)
-            {
-                yield return (type, members, false);
-                continue;
-            }
-            List<int> primary = [.. members.Where(index => !definition.SeriesFormat(index).SecondaryAxis)];
-            List<int> secondary = [.. members.Where(index => definition.SeriesFormat(index).SecondaryAxis)];
-            if (primary.Count > 0 || secondary.Count == 0) yield return (type, primary, false);
-            if (secondary.Count > 0) yield return (type, secondary, true);
-        }
+        List<int> all = [.. Enumerable.Range(0, count)];
+        var family = families.For(definition.Type);
+        if (!family.HasAxes || family is BubbleFamily || !definition.HasSecondaryAxis) return [(definition.Type, all, false)];
+        List<int> primary = [.. all.Where(index => !definition.SeriesFormat(index).SecondaryAxis)];
+        List<int> secondary = [.. all.Where(index => definition.SeriesFormat(index).SecondaryAxis)];
+        List<(ChartType, IReadOnlyList<int>, bool)> split = [];
+        if (primary.Count > 0 || secondary.Count == 0) split.Add((definition.Type, primary, false));
+        if (secondary.Count > 0) split.Add((definition.Type, secondary, true));
+        return split;
     }
 
-    private ChartType Combinable(ChartType type) =>
-        type is ChartType.SteppedLine or ChartType.ColumnLine || !families.IsNative(type) || families.For(type) is not (BarFamily or LineFamily or AreaFamily or ScatterFamily) ? (type == ChartType.SteppedLine ? ChartType.Line : ChartType.Column) : type;
-
-    private int Layer(ChartType type) => families.For(type) switch { AreaFamily => 0, BarFamily => 1, ScatterFamily => 3, _ => 2 };
+    private ChartType Written(ChartType type) => families.IsNative(type) ? type : families.WrittenAs(type);
 
     private IEnumerable<OpenXmlElement> Axes(ChartDefinition definition, ChartData data, bool valueCategories, bool secondary)
     {
@@ -271,8 +268,13 @@ internal sealed class ChartSpaceBuilder(ChartFamilies families, bool themedSerie
     }
 
     private string? Source(ChartDefinition definition, ChartData data, bool secondary) =>
-        ChartGrouping.Of(definition.Type).Percent ? null
+        Percentages(definition, data.Series.Count, secondary) ? null
         : data.Series.Where((_, index) => (definition.HasSecondaryAxis && definition.SeriesFormat(index).SecondaryAxis) == secondary).Select(series => series.FormatCode).FirstOrDefault();
+
+    private bool Percentages(ChartDefinition definition, int count, bool secondary) =>
+        definition.Type == ChartType.ColumnLine
+            ? _combination.Groups(definition, count).Where(group => group.HasAxes && group.SecondaryAxis == secondary).ToList() is { Count: > 0 } groups && groups.All(group => group.Percent)
+            : ChartGrouping.Of(definition.Type).Percent;
 
     private OpenXmlCompositeElement Across(uint id, uint crossing, bool valueCategories, ChartAxisScale own, ChartAxisScale crossed, string? title, bool deleted, string? source = null)
     {
@@ -398,13 +400,13 @@ internal sealed class ExplicitSeriesColours(bool themedSeries = false)
 
     public IReadOnlyList<string?>? Explicit(IReadOnlyList<OpenXmlCompositeElement?> slots)
     {
-        if (slots.Any(element => element is C.PieChartSeries)) return null;
+        if (slots.All(element => element is null or C.PieChartSeries)) return null;
         var first = slots.FirstOrDefault(element => element is not null);
         if (first is null) return null;
         var scheme = _themes.For(first);
         var style = _styles.Style(first.Ancestors<C.ChartSpace>().FirstOrDefault());
         var count = slots.Count(element => element is not null);
-        var colours = slots.Select((series, slot) => series is null || themedSeries && AutomaticAccent(series, Order(series, slots, slot)) ? null
+        var colours = slots.Select((series, slot) => series is null or C.PieChartSeries || themedSeries && AutomaticAccent(series, Order(series, slots, slot)) ? null
             : Colour(series, scheme) ?? (Unfilled(series) ? _styles.Automatic(Order(series, slots, slot), count, style, scheme) : null)).ToList();
         return colours.Any(colour => colour is not null) ? colours : null;
     }
@@ -478,10 +480,11 @@ internal sealed class DeclaredChartType
 
     private readonly ChartExLayoutProperties _properties = new();
 
-    public C.ChartSpaceExtensionList Extension(ChartType type, ChartStatisticalLayout layout, bool categorical)
+    public C.ChartSpaceExtensionList Extension(ChartType type, ChartStatisticalLayout layout, bool categorical, IReadOnlyList<ChartType> seriesTypes)
     {
         var marker = new OpenXmlUnknownElement("pulseoffice", "chartType", Namespace);
         marker.SetAttribute(new OpenXmlAttribute("val", string.Empty, type.ToString()));
+        if (seriesTypes.Count > 0) marker.SetAttribute(new OpenXmlAttribute(SeriesAttribute, string.Empty, string.Join(' ', seriesTypes)));
         var list = new C.ChartSpaceExtensionList(new C.ChartSpaceExtension(marker) { Uri = Uri });
         if (!layout.IsAutomatic && _properties.Write(type, layout, categorical) is { } properties)
             list.AppendChild(new C.ChartSpaceExtension { Uri = LayoutUri, InnerXml = properties.ToString(System.Xml.Linq.SaveOptions.DisableFormatting) });
@@ -505,14 +508,22 @@ internal sealed class DeclaredChartType
         }
     }
 
-    public ChartType? Read(C.ChartSpace space) =>
-        space.GetFirstChild<C.ChartSpaceExtensionList>()?.Elements<C.ChartSpaceExtension>()
+    private const string SeriesAttribute = "series";
+
+    public ChartType? Read(C.ChartSpace space) => Marked(space, "val").Select(Parsed).FirstOrDefault(type => type is not null);
+
+    public IReadOnlyList<ChartType?> ReadSeries(C.ChartSpace space) =>
+        [.. Marked(space, SeriesAttribute).SelectMany(value => value.Split(' ', StringSplitOptions.RemoveEmptyEntries)).Select(Parsed)];
+
+    private IEnumerable<string> Marked(C.ChartSpace space, string attribute) =>
+        (space.GetFirstChild<C.ChartSpaceExtensionList>()?.Elements<C.ChartSpaceExtension>() ?? [])
             .Where(extension => extension.Uri?.Value == Uri)
             .SelectMany(extension => extension.ChildElements)
             .Where(element => element.LocalName == "chartType" && element.NamespaceUri == Namespace)
-            .Select(element => element.GetAttributes().FirstOrDefault(attribute => attribute.LocalName == "val").Value)
-            .Select(value => Enum.TryParse<ChartType>(value, out var type) && Enum.IsDefined(type) ? type : (ChartType?)null)
-            .FirstOrDefault(type => type is not null);
+            .Select(element => element.GetAttributes().FirstOrDefault(found => found.LocalName == attribute).Value)
+            .OfType<string>();
+
+    private ChartType? Parsed(string value) => Enum.TryParse<ChartType>(value, out var type) && Enum.IsDefined(type) ? type : null;
 }
 
 internal sealed class ChartSpaceReader(ChartFamilies families, PulseOffice.Formats.OpenXml.DrawingML.IDrawingPlainText plainText, bool themedSeries = false)
@@ -539,6 +550,8 @@ internal sealed class ChartSpaceReader(ChartFamilies families, PulseOffice.Forma
             : read;
         var threeDimensional = found.ThreeDimensional;
         if (found.SeriesTypes is null) found = found with { Series = Gathered(plot, found.Series) };
+        else if (_declared.ReadSeries(space) is var kept && kept.Count == found.SeriesTypes.Count)
+            found = found with { SeriesTypes = [.. found.SeriesTypes.Select((type, index) => kept[index] is { } own && !families.IsNative(own) && families.WrittenAs(own) == type ? own : type)] };
         var primaryAxes = PrimaryAxes(plot);
 
         var legend = space.Descendants<C.Legend>().Any()

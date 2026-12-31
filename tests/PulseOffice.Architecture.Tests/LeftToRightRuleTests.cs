@@ -38,8 +38,8 @@ public sealed class LeftToRightRuleTests
         "ParagraphTypesetter", "ReadingDirection", "RulerStrip", "ScenePainter", "ThemePaletteThumbnail", "TypefaceMetrics",
     };
 
-    private static IEnumerable<string> Users(Func<Microsoft.CodeAnalysis.SyntaxNode, bool> uses) =>
-        ParsedSources.All.SelectMany(file => file.Root.DescendantNodes().Where(uses)
+    private static IEnumerable<string> Users(string word, Func<Microsoft.CodeAnalysis.SyntaxNode, bool> uses) =>
+        ParsedSources.Containing(word).SelectMany(file => file.Root.DescendantNodes().Where(uses)
             .Select(node => node.Ancestors().OfType<TypeDeclarationSyntax>().First().Identifier.Text)).Distinct();
 
     private static bool Calls(Microsoft.CodeAnalysis.SyntaxNode node, string method) =>
@@ -47,26 +47,27 @@ public sealed class LeftToRightRuleTests
 
     [Fact]
     public void Only_listed_surfaces_keep_the_left_to_right_direction() =>
-        Assert.Empty(Users(node => Calls(node, "KeepsLeftToRight")).Except(Surfaces));
+        Assert.Empty(Users("KeepsLeftToRight", node => Calls(node, "KeepsLeftToRight")).Except(Surfaces));
 
     [Fact]
     public void Only_listed_views_hold_left_to_right_code() =>
-        Assert.Empty(Users(node => Calls(node, "HoldsCode")).Except(CodeHolders));
+        Assert.Empty(Users("HoldsCode", node => Calls(node, "HoldsCode")).Except(CodeHolders));
 
     [Fact]
     public void Only_listed_types_name_the_left_to_right_direction() =>
-        Assert.Empty(Users(node => node is MemberAccessExpressionSyntax { Name.Identifier.Text: "LeftToRight" } access
+        Assert.Empty(Users("LeftToRight", node => node is MemberAccessExpressionSyntax { Name.Identifier.Text: "LeftToRight" } access
             && access.Expression.ToString().EndsWith("FlowDirection", StringComparison.Ordinal)).Except(LeftToRightText));
 
     [Fact]
     public void A_control_that_draws_itself_says_how_it_behaves_in_a_mirrored_interface()
     {
-        var drawn = ParsedSources.All.SelectMany(file => file.Root.DescendantNodes().OfType<MethodDeclarationSyntax>())
+        var drawn = ParsedSources.Containing("DrawingContext").SelectMany(file => file.Root.DescendantNodes().OfType<MethodDeclarationSyntax>())
             .Where(method => method.Identifier.Text == "Render" && method.ParameterList.Parameters is [{ Type: { } type }] && type.ToString() == "DrawingContext"
                 && method.Modifiers.Any(modifier => modifier.Text == "override"))
             .Select(method => method.Ancestors().OfType<TypeDeclarationSyntax>().First())
             .Where(type => !Bases(type).Any(name => Pictures.Contains(name)))
             .Select(type => type.Identifier.Text)
+            .AsSequential()
             .Except(DrawnMirrored).Except(Surfaces);
 
         Assert.Empty(drawn);

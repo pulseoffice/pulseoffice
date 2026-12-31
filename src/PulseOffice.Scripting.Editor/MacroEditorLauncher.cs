@@ -34,7 +34,8 @@ public sealed class MacroEditorLauncher(
     IGuardedMacroRuns runs,
     ILogger<MacroEditorLauncher> logger,
     IUnsavedWorkRegistry? unsavedWork = null,
-    IMacroEditorSessions? sessions = null) : IMacroEditorLauncher
+    IMacroEditorSessions? sessions = null,
+    IMacroShortcuts? shortcuts = null) : IMacroEditorLauncher
 {
     public async Task ShowAsync(MacroEditorRequest request, CancellationToken ct)
     {
@@ -61,7 +62,8 @@ public sealed class MacroEditorLauncher(
                 : request.Library,
             request.History is { } undo ? () => runs.Begin(undo) : null,
             writeAccess,
-            new UnsavedMacroPrompt(dialogs, texts))
+            new UnsavedMacroPrompt(dialogs, texts),
+            request.Library is null ? null : shortcuts?.Field(request.Module))
         {
             Source = texts[request.SampleKey],
             Samples = new Dictionary<ScriptLanguage, string>
@@ -109,6 +111,7 @@ public sealed class MacroEditorLauncher(
         ["example"] = texts["macro.example"],
         ["guide.title"] = texts["macro.guide.title"],
         ["guide.editor"] = texts["macro.guide.editor"],
+        ["editor.leave"] = texts["macro.editor.leave"],
         ["guide.docs"] = texts["macro.guide.docs"],
         ["guide.language"] = texts["macro.guide.language"],
         ["guide.lists"] = texts["macro.guide.lists"],

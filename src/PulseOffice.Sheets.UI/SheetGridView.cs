@@ -415,10 +415,13 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
         {
             if (Options.PickingReference == value) return;
             Options.PickingReference = value;
+            if (!value) Options.PickingAreas = false;
             _parts.Pointer.AbandonForReferencePick();
             InvalidateVisual();
         }
     }
+
+    public bool PickingAreas { set => Options.PickingAreas = value; }
 
     public bool DesignMode
     {
@@ -579,8 +582,8 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
     private void PaintSelection(DrawingContext context, VisibleRange visible, IBrush accent)
     {
         _parts.Overlay.PaintSelection(context, visible, accent, _parts.Pointer.Gesture);
-        if (CopyMarquee?.RangeOn(_engine.Workbook, Viewport.SheetIndex) is { } copied)
-            _parts.Overlay.PaintCopyFrame(context, copied, accent);
+        if (CopyMarquee?.AreasOn(_engine.Workbook, Viewport.SheetIndex) is { Count: > 0 } copied)
+            _parts.Overlay.PaintCopyFrames(context, copied, accent);
     }
 
     protected override void OnDoubleTapped(TappedEventArgs e)
@@ -699,7 +702,7 @@ public sealed class SheetGridView : PulseOffice.UI.Controls.Theming.ThemedSurfac
 
     public event EventHandler<IReadOnlyList<ObjectChange>>? ObjectChangeRequested { add => Events.ObjectChangeRequested += value; remove => Events.ObjectChangeRequested -= value; }
 
-    public event EventHandler<CellRange>? ClearRequested { add => Events.ClearRequested += value; remove => Events.ClearRequested -= value; }
+    public event EventHandler<IReadOnlyList<CellRange>>? ClearRequested { add => Events.ClearRequested += value; remove => Events.ClearRequested -= value; }
 
     public event EventHandler<IReadOnlyList<PlacedObject>>? ObjectsDeleteRequested { add => Events.ObjectsDeleteRequested += value; remove => Events.ObjectsDeleteRequested -= value; }
 

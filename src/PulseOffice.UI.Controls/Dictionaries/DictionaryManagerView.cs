@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using PulseOffice.Foundation.Text;
 using Avalonia;
 using Avalonia.Controls;
@@ -266,7 +267,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
 
     private Button OwnWordsRow()
     {
-        var button = new Button
+        var button = new ChoiceButton
         {
             Content = Texts.Format("dictionaries.words.count", Texts["dictionaries.words"], _services.Words.Words.Count),
             HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -275,7 +276,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
             Tag = "words",
         }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 6)).Sized(Button.MinHeightProperty, m => m.TargetHeight);
         button.Classes.Add("ribbon");
-        button.Classes.Set("checked", _ownWords);
+        button.MarkChosen(_ownWords);
         button.Click += (_, _) => ShowOwnWords();
         return button;
     }
@@ -362,7 +363,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         grid.Children.Add(code);
         grid.Children.Add(marks);
 
-        var button = new Button
+        var button = new ChoiceButton
         {
             Content = grid,
             HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -371,7 +372,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
             Tag = root,
         }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 6)).Sized(Button.MinHeightProperty, m => m.TargetHeight);
         button.Classes.Add("ribbon");
-        button.Classes.Set("checked", !_ownWords && string.Equals(Current?.Base, root, StringComparison.OrdinalIgnoreCase));
+        button.MarkChosen(!_ownWords && string.Equals(Current?.Base, root, StringComparison.OrdinalIgnoreCase));
         button.Click += (_, _) => Select((variants.FirstOrDefault(language => language.Code == root) ?? variants[0]).Code);
         return button;
     }
@@ -381,7 +382,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
         var row = new WrapPanel { Orientation = Orientation.Horizontal };
         foreach (var variant in Variants(current.Base))
         {
-            var button = new Button
+            var button = new ChoiceButton
             {
                 Content = _describe.LanguageName(variant.Code),
                 Tag = $"variant:{variant.Code}",
@@ -390,7 +391,7 @@ public sealed class DictionaryManagerView : UserControl, IDialogContent, IDialog
                 .Sized(Button.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, m.SpacingSmall))
                 .Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusSoft));
             button.Classes.Add("ribbon");
-            button.Classes.Set("checked", variant.Code == current.Code);
+            button.MarkChosen(variant.Code == current.Code);
             ToolTip.SetTip(button, variant.Code);
             button.Click += (_, _) => Select(variant.Code);
             row.Children.Add(button);

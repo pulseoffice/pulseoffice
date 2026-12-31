@@ -2,7 +2,11 @@ using System.Globalization;
 
 namespace PulseOffice.Sheets.UI.DataDialogs;
 
-public sealed record CustomSortOrder(string Label, IReadOnlyList<string> Items);
+public sealed record CustomSortOrder(string Label, IReadOnlyList<string> Items)
+{
+    public static CustomSortOrder Of(IReadOnlyList<string> items) =>
+        new(string.Join(", ", items.Take(3)) + (items.Count > 3 ? ", …" : string.Empty), items);
+}
 
 public interface ICustomSortOrders
 {
@@ -51,7 +55,7 @@ public sealed class LocaleSortOrders(ICustomSortOrders orders, PulseOffice.Sheet
         foreach (var items in remembered.Where(items => items.Count > 0))
             if (!all.Any(order => order.Items.Count == items.Count
                 && order.Items.Zip(items).All(pair => compare.Compare(pair.First, pair.Second, CompareOptions.IgnoreCase) == 0)))
-                all.Add(new CustomSortOrder(string.Join(", ", items.Take(3)) + (items.Count > 3 ? ", …" : string.Empty), items));
+                all.Add(CustomSortOrder.Of(items));
         return all;
     }
 }

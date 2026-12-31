@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using PulseOffice.Agent.Hosting;
 using PulseOffice.Agent.Protocol;
@@ -17,11 +16,7 @@ public static class AgentServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(paths);
 
-        services.AddSingleton<ISettingsProvider, AgentSettings>();
         services.AddSingleton<IAgentPreferences, AgentPreferences>();
-        services.TryAddSingleton(TimeProvider.System);
-        services.TryAddSingleton<IPrivateFilesFactory, PrivateFilesFactory>();
-        services.TryAddSingleton<IPrivateFiles>(provider => provider.GetRequiredService<IPrivateFilesFactory>().Create());
         services.AddSingleton<IAgentAccessCode>(provider => new FileAgentAccessCode(
             paths.Configuration(Path.Combine("agent", "access-code")), provider.GetRequiredService<IPrivateFiles>()));
         services.AddSingleton<IAgentOperationLog>(provider => new AgentOperationLog(
@@ -45,7 +40,6 @@ public static class AgentServiceCollectionExtensions
         services.AddSingleton<ShellAgentServices>();
         services.AddSingleton<IAgentWorkspace, ShellAgentWorkspace>();
         services.AddSingleton<IAgentCommands, ShellAgentCommands>();
-        services.TryAddSingleton<PulseOffice.Scripting.IScriptExecutionPermissions, PulseOffice.Scripting.ScriptExecutionPermissions>();
         services.AddSingleton<IAgentScripts, ModuleAgentScripts>();
         services.AddSingleton<IAgentProtocolTexts>(_ => new AgentProtocolTexts(new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English)));
         services.AddSingleton<IAgentScriptCatalog, ScriptApiAgentCatalog>();
@@ -72,7 +66,7 @@ public static class AgentServiceCollectionExtensions
             provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<AgentServerController>>()));
 
         services.AddSingleton<AgentConnectionServices>();
-        services.AddSingleton<PulseOffice.UI.Controls.Settings.ISettingEditor, AgentConnectionSettingEditor>();
+        services.AddSingleton<AgentConnectionSettingEditor>();
         services.AddSingleton<IAgentStatusIndicator, AgentStatusIndicator>();
         return services;
     }

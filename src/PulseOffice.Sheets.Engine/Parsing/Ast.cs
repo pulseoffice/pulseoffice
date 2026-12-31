@@ -61,6 +61,8 @@ public sealed record TableReferenceNode(string Table, TableArea Area, string? Fi
 
 public sealed record NameNode(string Name) : FormulaNode
 {
+    public string? SheetName { get; init; }
+
     public override TResult Accept<TResult>(IFormulaNodeVisitor<TResult> visitor) => visitor.VisitName(this);
 }
 

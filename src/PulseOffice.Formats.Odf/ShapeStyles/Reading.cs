@@ -351,6 +351,8 @@ internal sealed class TextPropertyReader : GraphicPropertyReader
 {
     private readonly TextCodecs.OdfTextLayouts _layouts = new();
 
+    private readonly OdfComplexColours _themed = new();
+
     private const double SmallestSize = 1;
 
     private const double LargestSize = 4000;
@@ -367,6 +369,7 @@ internal sealed class TextPropertyReader : GraphicPropertyReader
             Text = fallback with
             {
                 ColorHex = (string?)text?.Attribute(Namespaces.Fo + "color") ?? fallback.ColorHex,
+                Theme = (string?)text?.Attribute(Namespaces.Fo + "color") is { } ink ? _themed.Read(text.Element(OdfComplexColours.Text), ink) : null,
                 AutomaticColor = text?.Attribute(Namespaces.Fo + "color") is null || (string?)text.Attribute(Namespaces.Style + "use-window-font-color") == "true",
                 Family = (string?)text?.Attribute(Namespaces.Fo + "font-family") ?? fallback.Family,
                 Size = measure.ParseNumber(((string?)text?.Attribute(Namespaces.Fo + "font-size"))?.Replace("pt", string.Empty), fallback.Size) is > 0 and var size

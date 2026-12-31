@@ -32,14 +32,18 @@ public sealed class Round397StartupAssembliesTests
         "System.Net.HttpListener",
         "System.Runtime.Numerics",
         "System.Text.Encoding.CodePages",
+        "PulseOffice.Agent",
+        "PulseOffice.Agent.UI",
+        "PulseOffice.Formats.Odf",
+        "PulseOffice.Formats.OpenXml",
     ];
 
     private static readonly string[] AllowedOwn =
     [
-        "PulseOffice", "PulseOffice.Agent", "PulseOffice.Agent.UI", "PulseOffice.Charts", "PulseOffice.Data", "PulseOffice.Data.UI",
+        "PulseOffice", "PulseOffice.Charts", "PulseOffice.Data", "PulseOffice.Data.UI",
         "PulseOffice.Diagnostics", "PulseOffice.Document", "PulseOffice.Document.Commands", "PulseOffice.Document.Data", "PulseOffice.Documents",
         "PulseOffice.Documents.Layout", "PulseOffice.Documents.UI", "PulseOffice.Drawing", "PulseOffice.Drawing.Printing", "PulseOffice.Exchange",
-        "PulseOffice.Formats", "PulseOffice.Formats.Interchange", "PulseOffice.Formats.Odf", "PulseOffice.Formats.OpenXml", "PulseOffice.Formats.Package",
+        "PulseOffice.Formats", "PulseOffice.Formats.Interchange", "PulseOffice.Formats.Package",
         "PulseOffice.Formats.Pdf", "PulseOffice.Formats.Rasterizing", "PulseOffice.Formulas", "PulseOffice.Formulas.Editor", "PulseOffice.Foundation",
         "PulseOffice.Localization", "PulseOffice.Platform", "PulseOffice.Platform.Linux", "PulseOffice.Platform.MacOS", "PulseOffice.Platform.Windows",
         "PulseOffice.Presentations", "PulseOffice.Presentations.UI", "PulseOffice.Printing", "PulseOffice.Remote", "PulseOffice.Remote.UI",

@@ -120,7 +120,7 @@ public sealed class LedgerConditionCommands : LedgerCommandSet, IConditionalRule
         if (_panels.Store.Sheet is null) return;
         _panels.Panel.Register(new SidePanelPage(RulesPageKey, () =>
         {
-            _shown = new ConditionalRulesPanel(_panels.Store, () => Context.Selection, this, _editors, _texts,
+            _shown = new ConditionalRulesPanel(_panels.Store, () => Context.Areas, this, _editors, _texts,
                 canonical => _formulas.ToDisplay(canonical, _texts.Language.Tag));
             return _shown;
         }));
@@ -172,7 +172,7 @@ public sealed class LedgerConditionCommands : LedgerCommandSet, IConditionalRule
         if (_hover is not null && !_hover.Showing) _hover = null;
         _hover?.Revert();
         if (key is null || !_formatting.CanFormat || _panels.Gallery.Entry(key) is not { } entry || _panels.Store.Sheet is not { } sheet) return;
-        var rule = _panels.Gallery.Build(entry, Context.Selection, sheet);
+        var rule = _panels.Gallery.Build(entry, DistinctAreas, sheet);
         _hover = new LivePreviewSession(history, _texts["command.ledger.conditional.gallery.title"]);
         _hover.Show(() => _panels.Store.Replace(Place(rule, -1), _texts["command.ledger.conditional.gallery.title"]));
     }
@@ -187,7 +187,7 @@ public sealed class LedgerConditionCommands : LedgerCommandSet, IConditionalRule
         }
         if (_panels.Gallery.Entry(key) is not { } entry || _panels.Store.Sheet is not { } sheet || _gate.Refuses(sheet) || Context.History is not { } history) return;
         var title = _texts.Contains(entry.TitleKey) ? _texts[entry.TitleKey] : _texts["command.ledger.conditional.gallery.title"];
-        var rule = _panels.Gallery.Build(entry, Context.Selection, sheet);
+        var rule = _panels.Gallery.Build(entry, DistinctAreas, sheet);
         if (entry.Need == ConditionalValueNeed.None)
         {
             _panels.Store.Replace(Place(rule, -1), title);
@@ -237,7 +237,7 @@ public sealed class LedgerConditionCommands : LedgerCommandSet, IConditionalRule
     {
         if (_panels.Store.Sheet is not { } sheet || _gate.Refuses(sheet)) return;
         if (!_panels.Panel.Pages.Contains(RulesPageKey)) ShowRules();
-        await EditAsync(_editors.Catalog.Default(ConditionalRuleKind.CellValue, Context.Selection), -1, ct).ConfigureAwait(true);
+        await EditAsync(_editors.Catalog.Default(ConditionalRuleKind.CellValue, DistinctAreas[0]) with { AdditionalRanges = [.. DistinctAreas.Skip(1)] }, -1, ct).ConfigureAwait(true);
     }
 
     private void Retarget()

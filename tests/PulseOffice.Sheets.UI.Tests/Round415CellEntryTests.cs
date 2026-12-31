@@ -61,7 +61,7 @@ public sealed class Round415CellEntryTests
         parts.Engine.SetValue(new SheetCell(0, address), CellValue.Number(55));
 
         Assert.False(parts.Writer.Write("=1+*2", address, 0));
-        parts.Writer.Fill("=1+*2", new CellRange(address, new CellAddress(4, 3)), address, 0);
+        parts.Writer.Fill("=1+*2", [new CellRange(address, new CellAddress(4, 3))], address, 0);
         parts.Writer.WriteArray("=1+*2", new CellRange(address, new CellAddress(4, 3)), 0);
 
         Assert.Equal(55, parts.Sheet[address].Value.AsNumber());

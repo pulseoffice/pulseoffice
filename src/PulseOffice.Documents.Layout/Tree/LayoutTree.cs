@@ -178,7 +178,9 @@ public sealed record GlyphRun(
 
     public double Width => Advances.Sum();
 
-    public int SourceLength => Kind is GlyphRunKind.Text or GlyphRunKind.Tab ? Text.Length : 0;
+    public bool IsWideLetter { get; init; }
+
+    public int SourceLength => IsWideLetter ? 1 : Kind is GlyphRunKind.Text or GlyphRunKind.Tab ? Text.Length : 0;
 }
 
 public sealed record ComposedLine(
@@ -618,6 +620,20 @@ public sealed class DocumentLayout(IReadOnlyList<PageBox> pages, IReadOnlyList<F
     public IReadOnlyList<FlowKey> Flow { get; } = flow;
 
     public FlowKey? Signature { get; init; }
+
+    public int? RegionPage(string paragraphId, int? near)
+    {
+        bool Shows(AreaBox? area) => area is not null && area.Lines.Any(line => line.ParagraphId == paragraphId);
+        int? found = null;
+        for (var index = 0; index < Pages.Count; index++)
+        {
+            if (!Shows(Pages[index].Header) && !Shows(Pages[index].Footer)) continue;
+            if (near is not { } wanted) return index;
+            if (found is { } best && Math.Abs(index - wanted) >= Math.Abs(best - wanted)) break;
+            found = index;
+        }
+        return found;
+    }
 
     public override LayoutRect Bounds => Pages.Count == 0 ? default : new(0, 0, Pages.Max(page => page.Width), Pages.Sum(page => page.Height));
 

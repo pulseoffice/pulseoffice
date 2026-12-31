@@ -13,24 +13,8 @@ using Xunit;
 namespace PulseOffice.Desktop.Tests;
 
 [Collection(HeadlessDesktopCollection.Name)]
-public sealed class Round192ExchangeTests : IDisposable
+public sealed class Round192ExchangeTests(SharedExchangeSuite shared) : IClassFixture<SharedExchangeSuite>
 {
-    private readonly UiThreadSession _session;
-
-    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-round192-exchange-" + Guid.NewGuid().ToString("N"));
-
-    public Round192ExchangeTests(HeadlessDesktopSession headless)
-    {
-        _session = headless.Session;
-        Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, _dataHome);
-    }
-
-    public void Dispose()
-    {
-        PulseOffice.Testing.TestDataHome.Restore();
-        if (Directory.Exists(_dataHome)) Directory.Delete(_dataHome, recursive: true);
-    }
-
     private static ChartDefinition ErrorBarChart(string sheet, ChartPivotSource? pivot) => new()
     {
         Id = "barre",
@@ -61,10 +45,8 @@ public sealed class Round192ExchangeTests : IDisposable
         ],
     };
 
-    [Fact]
-    public Task Charts_with_error_bars_and_pivot_links_groups_and_drops_cross_every_module() => _session.Dispatch(async () =>
+    private static async Task CopyPivotChart(ExchangeSuite suite)
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
         var sheet = suite.Sheet;
         sheet.SetValue(new CellAddress(0, 0), CellValue.Text("Mese"));
         sheet.SetValue(new CellAddress(0, 1), CellValue.Text("Vendite"));
@@ -86,6 +68,13 @@ public sealed class Round192ExchangeTests : IDisposable
 
         suite.PlaceInLedger(ErrorBarChart(sheet.Name, new ChartPivotSource("Vendite") { FormatId = 0 }));
         Assert.True(await suite.Copy(ModuleKind.Sheets));
+    }
+
+    [Fact]
+    public Task A_chart_with_error_bars_reaches_the_other_modules_without_its_pivot() => shared.Dispatch(async () =>
+    {
+        var suite = await shared.Renewed();
+        await CopyPivotChart(suite);
         var portable = Assert.IsType<ChartDefinition>(Assert.Single(((ObjectsContent)suite.Exchange.Last!.Content!).Objects).Object);
         Assert.Null(portable.PivotSource);
         Assert.NotNull(portable.InlineData);
@@ -98,7 +87,13 @@ public sealed class Round192ExchangeTests : IDisposable
             Assert.Null(pasted.PivotSource);
             Assert.Equal(new[] { 1d, 2d }, pasted.SeriesFormat(0).ErrorBars!.Minus!.Values);
         }
+    }, CancellationToken.None);
 
+    [Fact]
+    public Task A_chart_pasted_in_its_workbook_keeps_the_pivot_while_it_exists() => shared.Dispatch(async () =>
+    {
+        var suite = await shared.Renewed();
+        await CopyPivotChart(suite);
         Assert.True(await suite.Paste(ModuleKind.Sheets));
         var linked = suite.LedgerObjects().OfType<ChartDefinition>().Where(chart => chart.PivotSource is not null).ToList();
         Assert.Equal(2, linked.Count);
@@ -107,7 +102,12 @@ public sealed class Round192ExchangeTests : IDisposable
         suite.Ledger.Workbook!.Pivots.Clear();
         Assert.True(await suite.Paste(ModuleKind.Sheets));
         Assert.Null(suite.LedgerObjects().OfType<ChartDefinition>().Last().PivotSource);
+    }, CancellationToken.None);
 
+    [Fact]
+    public Task A_group_drops_into_every_module_that_can_be_changed() => shared.Dispatch(async () =>
+    {
+        var suite = await shared.Renewed();
         var drops = suite.Service<IExchangeDragDrop>();
         var transfers = suite.Service<PulseOffice.UI.Controls.Services.IExchangeDataTransfers>();
         suite.PlaceInDeck(Group());

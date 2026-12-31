@@ -10,7 +10,7 @@ public interface INoteCitations
     IReadOnlyDictionary<string, string> Of(TextDocument document);
 }
 
-public sealed class NoteCitations(IBlockTree tree, IStyleResolver resolver, ISequenceNumerals numerals) : INoteCitations
+public sealed class NoteCitations(IBlockTree tree, IStyleResolver resolver, ISequenceNumerals numerals, INotePages pages) : INoteCitations
 {
     public IReadOnlyDictionary<string, string> Of(TextDocument document)
     {
@@ -19,6 +19,7 @@ public sealed class NoteCitations(IBlockTree tree, IStyleResolver resolver, ISeq
         if (document.Notes.All.Count == 0) return citations;
         var footnotes = document.Notes.FootnoteSettings;
         var endnotes = document.Notes.EndnoteSettings;
+        var slots = footnotes.Restart == NoteNumbering.Page && document.Notes.OfKind(NoteKind.Footnote).Any() ? pages.SlotsOnPage(document) : null;
         var footnoteCount = 0;
         var endnoteCount = 0;
         foreach (var (paragraph, startsRun) in Order(document))
@@ -33,6 +34,7 @@ public sealed class NoteCitations(IBlockTree tree, IStyleResolver resolver, ISeq
                 var footnote = note.Kind == NoteKind.Footnote;
                 var settings = footnote ? footnotes : endnotes;
                 var value = settings.StartAt + (footnote ? footnoteCount++ : endnoteCount++);
+                if (footnote && slots?.TryGetValue(note.Id, out var slot) == true) value = settings.StartAt + slot;
                 citations[note.Id] = note.Citation ?? numerals.Format(value, settings.FormatName);
             }
         }

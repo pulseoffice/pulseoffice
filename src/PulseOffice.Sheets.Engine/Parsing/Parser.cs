@@ -32,6 +32,7 @@ internal sealed class Parser
     private readonly string _language;
     private readonly FormulaPunctuation _punctuation;
     private readonly TableReferenceSyntax _tableReferences = new();
+    private readonly ExternalSheetOwner _owners = new();
     private int _index;
     private int _depth;
 
@@ -203,6 +204,11 @@ internal sealed class Parser
                 Advance();
                 return ParseReferenceOrRange(token);
 
+            case TokenKind.ExternalName:
+                Advance();
+                var split = token.Text.LastIndexOf('!');
+                return new NameNode(token.Text[(split + 1)..]) { SheetName = token.Text[..split] };
+
             case TokenKind.WholeRange:
                 Advance();
                 return DecodeWholeRange(token);
@@ -257,7 +263,7 @@ internal sealed class Parser
         if (separator >= 0)
         {
             sheet = text[..separator];
-            if (sheet.Length >= 2 && sheet[0] == '\'' && sheet[^1] == '\'') sheet = sheet[1..^1].Replace("''", "'", StringComparison.Ordinal);
+            if (sheet.Length >= 2 && sheet[0] == '\'' && sheet[^1] == '\'') sheet = _owners.BookFirst(sheet[1..^1].Replace("''", "'", StringComparison.Ordinal));
             text = text[(separator + 1)..];
             colon = text.IndexOf(':');
         }

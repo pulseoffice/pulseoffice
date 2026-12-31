@@ -74,27 +74,30 @@ public sealed class TextPropertyAuditTests
         return reader.Read(stream).Value!;
     }
 
-    private IEnumerable<string> Silent(Func<object, TextDocument> place, Func<TextDocument, object?> recover, object baseline)
+    private IReadOnlyList<string> Silent(string format, Func<object, TextDocument> place, Func<TextDocument, object?> recover, object baseline)
     {
-        var audit = new CodecPropertyAudit<TextDocument>(_probe, place, recover);
-        var odt = new OdtWriter();
-        var docx = _composer.Writer(DocxFlavour.Document);
-        return audit.Silent(baseline, "odt", odt.CheckFidelity, document => Through(odt, new OdtReader(), document))
-            .Concat(audit.Silent(baseline, "docx", docx.CheckFidelity, document => Through(docx, _composer.Reader(DocxFlavour.Document), document)))
-            .Select(finding => $"{finding.Format} {finding.Path}: {finding.Expected} -> {finding.Actual}");
+        ITextDocumentWriter writer = format == "odt" ? new OdtWriter() : _composer.Writer(DocxFlavour.Document);
+        Func<ITextDocumentReader> reader = format == "odt" ? () => new OdtReader() : () => _composer.Reader(DocxFlavour.Document);
+        return [.. new CodecPropertyAudit<TextDocument>(_probe, place, recover)
+            .Silent(baseline, format, writer.CheckFidelity, document => Through(writer, reader(), document))
+            .Select(finding => $"{finding.Format} {finding.Path}: {finding.Expected} -> {finding.Actual}")];
     }
 
-    [Fact]
-    public void Ogni_proprieta_di_carattere_attraversa_ODT_e_DOCX_o_la_perdita_e_dichiarata()
+    [Theory]
+    [InlineData("odt")]
+    [InlineData("docx")]
+    public void Ogni_proprieta_di_carattere_attraversa_ODT_e_DOCX_o_la_perdita_e_dichiarata(string format)
     {
-        var silent = Silent(Character, document => First(document)?.Runs.FirstOrDefault() is { } run ? _formatting.Run(run) : null, CharacterProperties.None).ToList();
+        var silent = Silent(format, Character, document => First(document)?.Runs.FirstOrDefault() is { } run ? _formatting.Run(run) : null, CharacterProperties.None);
         Assert.True(silent.Count == 0, string.Join(Environment.NewLine, silent));
     }
 
-    [Fact]
-    public void Ogni_proprieta_di_paragrafo_attraversa_ODT_e_DOCX_o_la_perdita_e_dichiarata()
+    [Theory]
+    [InlineData("odt")]
+    [InlineData("docx")]
+    public void Ogni_proprieta_di_paragrafo_attraversa_ODT_e_DOCX_o_la_perdita_e_dichiarata(string format)
     {
-        var silent = Silent(Paragraph, document => First(document) is { } paragraph ? Effective(document, _formatting.Paragraph(paragraph)) : null, ParagraphProperties.None).ToList();
+        var silent = Silent(format, Paragraph, document => First(document) is { } paragraph ? Effective(document, _formatting.Paragraph(paragraph)) : null, ParagraphProperties.None);
         Assert.True(silent.Count == 0, string.Join(Environment.NewLine, silent));
     }
 }

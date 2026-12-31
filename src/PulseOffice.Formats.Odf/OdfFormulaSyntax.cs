@@ -46,8 +46,26 @@ public sealed class OdfFormulaSyntax : FormulaDialect
         $@"\[\$?'(?<book>(?:[^']|'')+)'#\$?(?<sheet>'(?:[^']|'')+'|[^.\]]+)\.(?<start>{Cell})(?::(?:\$?(?:'(?:[^']|'')+'|[^.\]]+))?\.(?<end>{Cell}))?\]",
         RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
+    private const string Line = @"\$?[A-Z]{1,3}|\$?[0-9]{1,7}";
+
+    private static readonly Regex OdfExternalLines = new(
+        $@"\[\$?'(?<book>(?:[^']|'')+)'#\$?(?<sheet>'(?:[^']|'')+'|[^.\]]+)\.(?<start>{Line}):(?:\$?(?:'(?:[^']|'')+'|[^.\]]+))?\.(?<end>{Line})\]",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
+    private static readonly Regex OdfBracketedName = new(
+        @"\[\$?'(?<book>(?:[^']|'')+)'#(?:\$?(?<sheet>'(?:[^']|'')+'|[^.\]$']+)\.)?\$\$(?:'(?<name>(?:[^']|'')+)'|(?<name>[^\]']+))\]",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
+    private static readonly Regex OdfExternalName = new(
+        @"(?<!\[\$?)'(?<book>(?:[^']|'')+)'#(?:\$?(?<sheet>'(?:[^']|'')+'|[^.\]$;()'""\s]+)\.)?(?:\$\$)?(?<name>[\p{L}_\\][\p{L}\p{M}\p{Nd}_\\]*)",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
+    private static readonly Regex OurExternalName = new(
+        @"'\[(?<book>[^\]']*(?:''[^\]']*)*)\](?<sheet>(?:[^']|'')*)'[.!](?<name>[\p{L}_\\][\p{L}\p{M}\p{Nd}_.\\]*)(?![\p{L}\p{Nd}_$:(])",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
     private static readonly Regex OurExternal = new(
-        $@"'\[(?<book>[^\]']*(?:''[^\]']*)*)\](?<sheet>(?:[^']|'')+)'[.!](?<start>{Cell})(?::(?<end>{Cell}))?",
+        $@"'\[(?<book>[^\]']*(?:''[^\]']*)*)\](?<sheet>(?:[^']|'')+)'[.!](?:(?<start>{Cell})(?::(?<end>{Cell}))?(?![\p{{L}}\p{{Nd}}_.])|(?<start>{Line}):(?<end>{Line}))",
         RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     protected override string Prefix => OdfPrefix;
@@ -69,13 +87,23 @@ public sealed class OdfFormulaSyntax : FormulaDialect
     private string ExportExternal(string segment)
     {
         var books = new List<string>();
+        string Kept(string text)
+        {
+            books.Add(text);
+            return $"\u0001{books.Count - 1}\u0001";
+        }
         var marked = OurExternal.Replace(segment, match =>
         {
             var book = _uris.Of(match.Groups["book"].Value.Replace("''", "'", StringComparison.Ordinal));
             var sheet = match.Groups["sheet"].Value.Replace("''", "'", StringComparison.Ordinal);
             var end = match.Groups["end"].Success ? $":.{match.Groups["end"].Value}" : string.Empty;
-            books.Add($"['{book.Replace("'", "''", StringComparison.Ordinal)}'#${Quote(sheet)}.{match.Groups["start"].Value}{end}]");
-            return $"\u0001{books.Count - 1}\u0001";
+            return Kept($"['{book.Replace("'", "''", StringComparison.Ordinal)}'#${Quote(sheet)}.{match.Groups["start"].Value}{end}]");
+        });
+        marked = OurExternalName.Replace(marked, match =>
+        {
+            var book = _uris.Of(match.Groups["book"].Value.Replace("''", "'", StringComparison.Ordinal));
+            var sheet = match.Groups["sheet"].Value.Replace("''", "'", StringComparison.Ordinal);
+            return Kept($"['{book.Replace("'", "''", StringComparison.Ordinal)}'#{(sheet.Length > 0 ? $"${Quote(sheet)}." : string.Empty)}$$'{match.Groups["name"].Value}']");
         });
         var exported = ExportReferences(marked);
         for (var index = 0; index < books.Count; index++) exported = exported.Replace($"\u0001{index}\u0001", books[index], StringComparison.Ordinal);
@@ -101,13 +129,23 @@ public sealed class OdfFormulaSyntax : FormulaDialect
         return qualifier + match.Groups["start"].Value + ":" + match.Groups["end"].Value;
     });
 
-    private string ImportExternal(string segment) => OdfExternal.Replace(segment, match =>
+    private string ImportExternal(string segment) => OdfExternal.Replace(ImportLines(ImportNames(segment)), match =>
     {
         var sheet = Unquote(match.Groups["sheet"].Value);
         var book = match.Groups["book"].Value;
         var end = match.Groups["end"].Success ? ":" + match.Groups["end"].Value : string.Empty;
         return $"'[{book}]{sheet.Replace("'", "''", StringComparison.Ordinal)}'.{match.Groups["start"].Value}{end}";
     });
+
+    private string ImportLines(string segment) => OdfExternalLines.Replace(segment, match =>
+        SameKind(match.Groups["start"].Value, match.Groups["end"].Value)
+            ? $"'[{match.Groups["book"].Value}]{Unquote(match.Groups["sheet"].Value).Replace("'", "''", StringComparison.Ordinal)}'.{match.Groups["start"].Value}:{match.Groups["end"].Value}"
+            : match.Value);
+
+    private string ImportNames(string segment) => !segment.Contains("'#", StringComparison.Ordinal) ? segment : OdfExternalName.Replace(OdfBracketedName.Replace(segment, OurName), OurName);
+
+    private string OurName(Match match) =>
+        $"'[{match.Groups["book"].Value}]{Unquote(match.Groups["sheet"].Value).Replace("'", "''", StringComparison.Ordinal)}'.{match.Groups["name"].Value}";
 
     private bool SameKind(string start, string end) =>
         char.IsAsciiDigit(start.TrimStart('$')[0]) == char.IsAsciiDigit(end.TrimStart('$')[0]);

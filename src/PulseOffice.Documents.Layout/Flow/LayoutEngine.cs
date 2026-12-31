@@ -27,7 +27,9 @@ public sealed class DocumentLayoutEngine(
     ISectionPageRuns sectionPages,
     IPageChapterRuns chapterRuns,
     IPageNumberText numbers,
-    IObjectStoriesFactory objectStories) : IDocumentLayoutEngine
+    IObjectStoriesFactory objectStories,
+    INotePageRecord notePages,
+    IContinuousLayout continuous) : IDocumentLayoutEngine
 {
     private const int CountPasses = 4;
 
@@ -78,6 +80,7 @@ public sealed class DocumentLayoutEngine(
             }
             if (!changed || ++pass >= CountPasses) break;
         }
+        if (onPage is not null && continuous.Page is null) notePages.Remember(document, onPage);
         return Finish(document, pages, flow, [.. flow.Select(item => item.Key)], frames.Signature(document));
     }
 
@@ -87,10 +90,12 @@ public sealed class DocumentLayoutEngine(
     {
         var footnotes = document.Notes.All.Where(note => note.Kind == NoteKind.Footnote).Select(note => note.Id).ToHashSet(StringComparer.Ordinal);
         var positions = new Dictionary<string, int>(StringComparer.Ordinal);
+        var order = builder.Number(document).Footnotes.Select((id, index) => (id, index)).ToDictionary(pair => pair.id, pair => pair.index, StringComparer.Ordinal);
         foreach (var page in pages)
         {
             var index = 0;
-            foreach (var id in page.Lines.SelectMany(line => line.Line.Notes).Where(footnotes.Contains))
+            var lines = page.Lines.Concat(page.Objects.SelectMany(item => item.Lines));
+            foreach (var id in lines.SelectMany(line => line.Line.Notes).Where(footnotes.Contains).Distinct().OrderBy(id => order.GetValueOrDefault(id, int.MaxValue)))
             {
                 if (positions.TryAdd(id, index)) index++;
             }

@@ -55,6 +55,7 @@ public sealed class PivotZonesEditor
         _search.TextChanged += (_, _) => Filter();
         fields.Children.Add(_search);
 
+        AutomationProperties.SetName(_fieldList, kit["pivot.fields"]);
         fields.Children.Add(new PanelListFrame(new ScrollViewer { MaxHeight = 200, Content = _fieldList, Padding = new Thickness(6, 4) }));
         fields.Children.Add(kit.Note(kit["pivot.dragHint"]));
         Fields = fields;
@@ -94,7 +95,7 @@ public sealed class PivotZonesEditor
             var bounds = new Rect(origin, zone.Frame.Bounds.Size);
             if (!bounds.Contains(point)) continue;
             var index = zone.Items.Children.Count(item => item.TranslatePoint(new Point(0, item.Bounds.Height / 2), _root) is { } centre && centre.Y < point.Y);
-            Model.Place(column, area, index);
+            Model.PlaceShown(column, area, index);
             return;
         }
     }
@@ -137,11 +138,15 @@ public sealed class PivotZonesEditor
     {
         var focused = TopLevel.GetTopLevel(_root)?.FocusManager?.GetFocusedElement() as Control;
         var keptChip = focused is Button && _zones.Values.Any(zone => zone.Items.Children.Contains(focused)) ? focused.Tag : null;
+        var outdated = Chips();
         Populate();
-        if (keptChip is int column
-            && _zones.Values.SelectMany(zone => zone.Items.Children).FirstOrDefault(child => Equals(child.Tag, column)) is { } chip)
+        if (keptChip is int column && Chips().Except(outdated).FirstOrDefault(child => Equals(child.Tag, column)) is { } chip)
             chip.Focus(NavigationMethod.Tab);
+        foreach (var zone in _zones.Values)
+            foreach (var old in outdated) zone.Items.Children.Remove(old);
     }
+
+    private List<Control> Chips() => [.. _zones.Values.SelectMany(zone => zone.Items.Children)];
 
     private void Populate()
     {
@@ -152,8 +157,7 @@ public sealed class PivotZonesEditor
 
         foreach (var (area, zone) in _zones)
         {
-            zone.Items.Children.Clear();
-            foreach (var column in Model.In(area)) zone.Items.Children.Add(Chip(column, area));
+            foreach (var column in Model.Shown(area)) zone.Items.Children.Add(Chip(column, area));
         }
 
         Filter();
@@ -186,22 +190,24 @@ public sealed class PivotZonesEditor
 
     private Control Chip(int column, PivotArea area)
     {
-        var label = area == PivotArea.Value && !Model.IsCalculated(column)
+        var values = column == PivotLayoutModel.ValuesEntry;
+        var label = values ? "Σ " + _kit["pivot.valuesCaption"]
+            : area == PivotArea.Value && !Model.IsCalculated(column)
             ? _kit.Texts.Format("pivot.valueChip", _kit["pivot.aggregation." + Camel(Model.AggregationOf(column).ToString())], Model.NameOf(column))
             : Model.NameOf(column);
         var menu = new ContextMenu();
         var items = new List<MenuItem>();
-        foreach (var target in Model.Areas.Where(target => target != area && !Model.IsCalculated(column)))
+        foreach (var target in Model.Areas.Where(target => target != area && (values ? target is PivotArea.Row or PivotArea.Column : !Model.IsCalculated(column))))
         {
             var item = new MenuItem { Header = _kit.Texts.Format("pivot.moveTo", _kit["pivot.zone." + AreaKey(target)]) };
-            item.Click += (_, _) => Model.Place(column, target);
+            item.Click += (_, _) => Model.PlaceShown(column, target);
             items.Add(item);
         }
 
         var remove = new MenuItem { Header = _kit["pivot.removeField"] };
         remove.Click += (_, _) => Model.Place(column, PivotArea.Unused);
-        items.Add(remove);
-        if (area == PivotArea.Value && !Model.IsCalculated(column))
+        if (!values) items.Add(remove);
+        if (!values && area == PivotArea.Value && !Model.IsCalculated(column))
             foreach (var aggregation in _aggregations)
             {
                 var item = new MenuItem { Header = _kit["pivot.aggregation." + Camel(aggregation.ToString())] };
@@ -221,20 +227,20 @@ public sealed class PivotZonesEditor
         };
         chip.Classes.Add("dialogQuiet");
         ToolTip.SetTip(chip, label);
-        AutomationProperties.SetName(chip, label);
+        AutomationProperties.SetName(chip, values ? _kit["pivot.valuesCaption"] : label);
         AutomationProperties.SetHelpText(chip, _kit["pivot.chipHelp"]);
         chip.Click += (_, _) => menu.Open(chip);
         chip.KeyDown += (_, args) =>
         {
             if (args.KeyModifiers != KeyModifiers.Alt) return;
-            var areas = Model.Areas.ToList();
-            var position = Model.In(area).ToList().IndexOf(column);
+            var areas = values ? [PivotArea.Column, PivotArea.Row] : Model.Areas.ToList();
+            var position = Model.Shown(area).ToList().IndexOf(column);
             switch (args.Key)
             {
-                case Key.Up: Model.Place(column, area, position - 1); break;
-                case Key.Down: Model.Place(column, area, position + 1); break;
-                case Key.Left: Model.Place(column, areas[(areas.IndexOf(area) + areas.Count - 1) % areas.Count]); break;
-                case Key.Right: Model.Place(column, areas[(areas.IndexOf(area) + 1) % areas.Count]); break;
+                case Key.Up: Model.PlaceShown(column, area, position - 1); break;
+                case Key.Down: Model.PlaceShown(column, area, position + 1); break;
+                case Key.Left: Model.PlaceShown(column, areas[(areas.IndexOf(area) + areas.Count - 1) % areas.Count]); break;
+                case Key.Right: Model.PlaceShown(column, areas[(areas.IndexOf(area) + 1) % areas.Count]); break;
                 default: return;
             }
 

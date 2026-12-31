@@ -11,14 +11,17 @@ public sealed record ShortcutEntry(
     string? MenuRoot,
     IReadOnlyList<string> Keywords,
     string? Gesture,
-    string? FactoryGesture);
+    string? FactoryGesture)
+{
+    public bool IsMacro { get; init; }
+}
 
 public interface IShortcutCatalog
 {
     IReadOnlyList<ShortcutEntry> Entries();
 }
 
-public sealed class ShortcutCatalog(CommandRegistry registry) : IShortcutCatalog
+public sealed class ShortcutCatalog(CommandRegistry registry, IEnumerable<IShortcutTargetSource>? sources = null) : IShortcutCatalog
 {
     private static readonly ModuleKind[] ModuleOrder =
         [ModuleKind.Shell, ModuleKind.Sheets, ModuleKind.Presentations, ModuleKind.Documents];
@@ -28,11 +31,18 @@ public sealed class ShortcutCatalog(CommandRegistry registry) : IShortcutCatalog
         .. registry.All
             .Where(command => command.TitleOverride is null && command.Surface != CommandSurface.None)
             .Select(Entry)
+            .Concat(Macros())
             .OrderBy(entry => Array.IndexOf(ModuleOrder, entry.Module))
             .ThenBy(entry => entry.MenuRoot is null ? int.MaxValue : registry.MenuRootRank(entry.MenuRoot))
             .ThenBy(entry => entry.Trail ?? string.Empty, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(entry => entry.Title, StringComparer.CurrentCultureIgnoreCase),
     ];
+
+    private IEnumerable<ShortcutEntry> Macros() =>
+        registry.All.Where(command => command.IsDocumentMacro)
+            .Concat((sources ?? []).SelectMany(source => source.Available()))
+            .DistinctBy(command => command.Id.Value, StringComparer.OrdinalIgnoreCase)
+            .Select(command => Entry(command) with { IsMacro = true });
 
     private ShortcutEntry Entry(CommandDefinition command) => new(
         command.Id.Value,
@@ -68,6 +78,15 @@ public sealed class ModuleShortcutCategory(ModuleKind module, string title)
     {
         ArgumentNullException.ThrowIfNull(entry);
         return entry.Module == Module;
+    }
+}
+
+public sealed class MacroShortcutCategory(string title) : ShortcutCategory("macros", title)
+{
+    public override bool Contains(ShortcutEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return entry.IsMacro;
     }
 }
 
@@ -113,6 +132,8 @@ public sealed class ShortcutCategories(CommandRegistry registry, ITextCatalog te
             .ThenBy(root => root, StringComparer.Ordinal)
             .Select(root => (ShortcutCategory)new MenuShortcutCategory(root, texts[$"menu.{root}"]));
 
-        return [new AllShortcutsCategory(texts["shortcuts.editor.category.all"]), .. modules, .. menus];
+        ShortcutCategory[] macros = entries.Any(entry => entry.IsMacro) ? [new MacroShortcutCategory(texts["menu.tools.macros"])] : [];
+
+        return [new AllShortcutsCategory(texts["shortcuts.editor.category.all"]), .. macros, .. modules, .. menus];
     }
 }

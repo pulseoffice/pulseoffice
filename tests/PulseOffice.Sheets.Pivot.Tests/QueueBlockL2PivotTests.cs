@@ -116,15 +116,15 @@ public sealed class QueueBlockL2PivotTests
         Render(workbook, Pivot(workbook, PivotLayout.Compact, Region(), Amount));
         var grouping = new PivotItemGrouping(Engine, new PivotCoordinator(Engine, new PivotRenderer()));
 
-        Assert.Equal(PivotGroupingOutcome.Grouped, grouping.Group(workbook, "Out", new CellRange(new CellAddress(1, 0), new CellAddress(2, 0)), Labels, "Group"));
+        Assert.Equal(PivotGroupingOutcome.Grouped, grouping.Group(workbook, "Out", [new CellRange(new CellAddress(1, 0), new CellAddress(2, 0))], Labels, "Group"));
         var group = Assert.Single(workbook.Pivots.Single().Fields[0].ManualGroups);
         Assert.Equal("Group1", group.Name);
         Assert.Equal(["North", "South"], group.Items);
         Assert.Equal("Group1", Text(workbook.FindSheet("Out")!, 1, 0));
 
-        Assert.Equal(PivotGroupingOutcome.Ungrouped, grouping.Ungroup(workbook, "Out", new CellRange(new CellAddress(1, 0), new CellAddress(1, 0)), Labels));
+        Assert.Equal(PivotGroupingOutcome.Ungrouped, grouping.Ungroup(workbook, "Out", [new CellRange(new CellAddress(1, 0), new CellAddress(1, 0))], Labels));
         Assert.Empty(workbook.Pivots.Single().Fields[0].ManualGroups);
-        Assert.Equal(PivotGroupingOutcome.NotInPivot, grouping.Group(workbook, "Out", new CellRange(new CellAddress(30, 0), new CellAddress(30, 0)), Labels, "Group"));
+        Assert.Equal(PivotGroupingOutcome.NotInPivot, grouping.Group(workbook, "Out", [new CellRange(new CellAddress(30, 0), new CellAddress(30, 0))], Labels, "Group"));
     }
 
     [Fact]

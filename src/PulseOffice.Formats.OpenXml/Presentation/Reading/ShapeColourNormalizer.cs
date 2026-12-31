@@ -15,6 +15,8 @@ internal sealed class DrawingShapeColourNormalizer(IDrawingColorReader colours, 
 {
     private readonly DrawingThemeMarks _marks = new();
 
+    private readonly ShapeClassifier _classes = new();
+
     private const int ThemeStyleBase = 1;
     private const int BackgroundStyleBase = 1000;
 
@@ -41,6 +43,11 @@ internal sealed class DrawingShapeColourNormalizer(IDrawingColorReader colours, 
             if (style is null && !Placeholder(shape)) Unstyled(shape, properties);
 
             Resolve(properties);
+            if (shape is P.Shape drawn && !Placeholder(shape) && (_classes.Classify(drawn) == ShapeClass.Shape || tree.Ancestors().Any(owner => owner is P.SlideMaster or P.SlideLayout)))
+            {
+                if (drawn.TextBody is { } body) Resolve(body);
+                if (style?.GetFirstChild<D.FontReference>() is { } ink) Resolve(ink);
+            }
             if (shape is WPS.WordprocessingShape && style?.GetFirstChild<D.FontReference>() is { } fontReference) Resolve(fontReference);
         }
     }

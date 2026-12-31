@@ -101,6 +101,7 @@ public sealed class SettingRow
     {
         var texts = _services.Texts;
         AutomationProperties.SetName(_field.View, texts[Definition.TitleKey]);
+        if (texts.Contains(Definition.DescriptionKey)) AutomationProperties.SetHelpText(_field.View, texts[Definition.DescriptionKey]);
         var title = new TextBlock
         {
             Text = texts[Definition.TitleKey],
@@ -135,7 +136,7 @@ public sealed class SettingRow
         {
             VerticalAlignment = VerticalAlignment.Center,
             Children = { _field.View },
-        }.Sized(Panel.WidthProperty, m => _field.IsWide ? double.NaN : m.Scaled(FieldWidth));
+        }.Sized(Panel.MinWidthProperty, m => _field.IsWide ? 0 : m.Scaled(FieldWidth));
         _field.View.HorizontalAlignment = _field.IsWide ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
 
         var grid = new Grid

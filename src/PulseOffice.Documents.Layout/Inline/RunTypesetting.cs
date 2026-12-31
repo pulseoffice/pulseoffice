@@ -15,6 +15,13 @@ public sealed record TypesetSpan(int Start, int End, FontKey Font)
 public sealed record TypesetRun(string Text, IReadOnlyList<TypesetSpan> Spans, double[] Advances)
 {
     public double[]? TurnedAdvances { get; init; }
+
+    public IReadOnlyDictionary<int, WideLetter> WideLetters { get; init; } = WideLetter.None;
+}
+
+public sealed record WideLetter(string Text, IReadOnlyList<double> Advances)
+{
+    public static readonly IReadOnlyDictionary<int, WideLetter> None = new Dictionary<int, WideLetter>();
 }
 
 public interface ITextCaseMapping
@@ -22,11 +29,13 @@ public interface ITextCaseMapping
     string Map(string text, TextCase textCase, string? language);
 
     char? SmallCapital(char letter, string? language);
+
+    IEnumerable<(int Index, string Letters)> Widened(TextRun run);
 }
 
-public sealed class TextCaseMapping(IDocumentCapitals capitals) : ITextCaseMapping
+public sealed class TextCaseMapping(IDocumentCapitals capitals, ICapitalLigatures ligatures) : ITextCaseMapping
 {
-    public TextCaseMapping() : this(new DocumentCapitals())
+    public TextCaseMapping() : this(new DocumentCapitals(), new CapitalLigatures())
     {
     }
 
@@ -50,6 +59,14 @@ public sealed class TextCaseMapping(IDocumentCapitals capitals) : ITextCaseMappi
 
     public char? SmallCapital(char letter, string? language) =>
         char.IsLower(letter) && !capitals.HasOneCase(letter) ? capitals.Letter(letter, Culture(language)) : null;
+
+    public IEnumerable<(int Index, string Letters)> Widened(TextRun run)
+    {
+        var capitalized = run.Case == TextCase.Capitalize && !run.SmallCaps;
+        if (!capitalized && !run.SmallCaps && run.Case != TextCase.Upper || !ligatures.Any(run.Text)) yield break;
+        for (var index = 0; index < run.Text.Length; index++)
+            if ((capitalized ? ligatures.Initial(run.Text, index) : ligatures.Capitals(run.Text[index])) is { } letters) yield return (index, letters);
+    }
 
     private bool StartsWord(string text, int index) =>
         char.IsLetter(text[index]) && (index == 0 || !char.IsLetterOrDigit(text[index - 1]) && text[index - 1] != '\'' && text[index - 1] != '’');
@@ -79,7 +96,7 @@ public sealed class RunTypesetter(
     public TypesetRun Typeset(TextRun run, FontKey font)
     {
         var text = cases.Map(run.Text, run.Case ?? TextCase.None, run.Language);
-        IReadOnlyList<TypesetSpan> spans = run.SmallCaps ? SmallCapitals(run.Text, ref text, font, run.Language) : [new TypesetSpan(0, text.Length, font)];
+        IReadOnlyList<TypesetSpan> spans = run.SmallCaps && run.Case != TextCase.Upper ? SmallCapitals(run.Text, ref text, font, run.Language) : [new TypesetSpan(0, text.Length, font)];
         if (run.AsianFont is { Length: > 0 } asian) spans = Asian(spans, text, asian);
         spans = Covered(spans, text);
         var advances = new double[text.Length];
@@ -89,8 +106,25 @@ public sealed class RunTypesetter(
             for (var i = 0; i < measured.Count; i++) advances[span.Start + i] = measured[i];
         }
         var turned = Adjust(run, text, advances, font);
-        return new TypesetRun(text, spans, advances) { TurnedAdvances = turned };
+        return new TypesetRun(text, spans, advances) { TurnedAdvances = turned, WideLetters = Widen(run, spans, advances) };
     }
+
+    private IReadOnlyDictionary<int, WideLetter> Widen(TextRun run, IReadOnlyList<TypesetSpan> spans, double[] advances)
+    {
+        if (run.Hidden == true || run.Rotation is 90 or 270) return WideLetter.None;
+        Dictionary<int, WideLetter>? wide = null;
+        foreach (var (index, letters) in cases.Widened(run))
+        {
+            var measured = measurer.Advances(spans.First(span => index < span.End).Font, letters).Select(advance => Spaced(run, advance)).ToArray();
+            (wide ??= [])[index] = new WideLetter(letters, measured);
+            advances[index] = measured.Sum();
+        }
+        return wide ?? WideLetter.None;
+    }
+
+    private double Spaced(TextRun run, double advance) => Math.Max(0, advance * WidthScale(run) + (run.LetterSpacing ?? 0));
+
+    private double WidthScale(TextRun run) => run.ScaleWidth is { } percent && percent > 0 ? percent / 100 : 1;
 
     private IReadOnlyList<TypesetSpan> Covered(IReadOnlyList<TypesetSpan> spans, string text)
     {
@@ -177,13 +211,11 @@ public sealed class RunTypesetter(
             Array.Clear(advances);
             return null;
         }
-        var scale = run.ScaleWidth is { } percent && percent > 0 ? percent / 100 : 1;
-        var spacing = run.LetterSpacing ?? 0;
-        if (scale != 1 || spacing != 0)
+        if (WidthScale(run) != 1 || (run.LetterSpacing ?? 0) != 0)
             for (var i = 0; i < advances.Length; i++)
             {
                 if (char.IsLowSurrogate(text[i]) || text[i] is '­' or '​' or '\t') continue;
-                advances[i] = Math.Max(0, advances[i] * scale + spacing);
+                advances[i] = Spaced(run, advances[i]);
             }
         if (run.Rotation is not (90 or 270)) return null;
         var natural = (double[])advances.Clone();

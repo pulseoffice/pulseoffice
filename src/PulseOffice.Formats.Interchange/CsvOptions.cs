@@ -13,6 +13,10 @@ public sealed record CsvOptions
 
     public CultureInfo Culture { get; init; } = CultureInfo.InvariantCulture;
 
+    public bool CultureAssumed { get; init; }
+
+    public bool QuotesTexts { get; init; }
+
     public bool DetectTypes { get; init; } = true;
 
     public string SheetName { get; init; } = Workbook.CanonicalSheetPrefix + "1";

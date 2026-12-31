@@ -150,6 +150,8 @@ public sealed class DateFieldFormats : IDateFieldFormats
         new("datetime1", TextFieldKind.Date, "dd'.'MM'.'yyyy", Exact: false),
         new("datetime5", TextFieldKind.Date, "d'. 'MMM' 'yyyy", Exact: false),
         new("datetime3", TextFieldKind.Date, "d'. 'MMMM' 'yyyy", Exact: false),
+        new("datetime3", TextFieldKind.Date, "d MMMM yyyy", Exact: false),
+        new("datetime6", TextFieldKind.Date, "MMMM yy", Exact: false),
         new("datetime2", TextFieldKind.Date, "ddd', 'd'. 'MMMM' 'yyyy", Exact: false),
         new("datetime2", TextFieldKind.Date, "dddd', 'd'. 'MMMM' 'yyyy", Exact: false),
         new("datetime10", TextFieldKind.Time, "H':'mm", Exact: false),

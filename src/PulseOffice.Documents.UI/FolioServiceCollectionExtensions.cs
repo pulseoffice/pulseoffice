@@ -218,6 +218,8 @@ public static class FolioServiceCollectionExtensions
         services.AddSingleton<IFolioPageStyles, FolioPageStyles>();
         services.AddSingleton<IFolioForms, FolioForms>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Galleries.IGalleryNavigator, PulseOffice.UI.Controls.Galleries.GalleryNavigator>();
+        services.TryAddSingleton<PulseOffice.Charts.IChartFamilyCatalog, PulseOffice.Charts.ChartFamilyCatalog>();
+        services.TryAddSingleton<PulseOffice.Charts.IChartAccents, PulseOffice.Charts.ChartAccents>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Themes.IThemePaletteGallery, PulseOffice.UI.Controls.Themes.ThemePaletteGallery>();
         services.TryAddSingleton<PulseOffice.UI.Controls.Sorting.ISortLevelsDialog, PulseOffice.UI.Controls.Sorting.SortLevelsDialog>();
         services.AddSingleton<IFolioCharacterTabs, FolioCharacterTabs>();

@@ -13,6 +13,8 @@ public enum DeckMotionPanel
     Animations,
 }
 
+public sealed record SelectedMotionPath(AnimationEffect Effect, PulseOffice.Drawing.Freeform.FreeformPath Shape, Action<PulseOffice.Drawing.Freeform.FreeformPath> Commit, Action Delete);
+
 public sealed record DeckTarget(
     Presentation Deck,
     DeckActions Actions,
@@ -57,6 +59,10 @@ public sealed record DeckTarget(
     public Func<PulseOffice.Foundation.Units.Twip, PulseOffice.Foundation.Units.Twip, PulseOffice.UI.Controls.Review.CommentPlace?> CommentAnchor { get; init; } = (_, _) => null;
 
     public Func<PulseOffice.Foundation.Units.DocumentPoint?> CommentPoint { get; init; } = () => null;
+
+    public Func<ChosenChrome?> Chrome { get; init; } = () => null;
+
+    public Func<SelectedMotionPath?> MotionPath { get; init; } = () => null;
 
     public Func<string, PulseOffice.UI.Controls.Formatting.ObjectPlace?> PlaceOf { get; init; } = _ => null;
 

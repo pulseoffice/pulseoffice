@@ -16,6 +16,8 @@ public sealed record ShapeTextRun(string Text)
 
     public string? ColorHex { get; init; }
 
+    public ThemeColourLink? Theme { get; init; }
+
     public string? Family { get; init; }
 
     public string? Link { get; init; }

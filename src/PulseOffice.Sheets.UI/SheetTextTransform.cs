@@ -17,6 +17,8 @@ public sealed class SheetTextTransform(
     PulseOffice.UI.Controls.Services.IStatusBarService status,
     ITextCatalog texts) : ISheetTextTransform
 {
+    private readonly PulseOffice.Sheets.Addressing.RangeAreas _geometry = new();
+
     public bool ApplyToSelection(string historyLabel, Func<string, string> change)
     {
         ArgumentNullException.ThrowIfNull(change);
@@ -27,7 +29,8 @@ public sealed class SheetTextTransform(
         var sheetIndex = context.SheetIndex;
         var sheet = workbook.Sheets[sheetIndex];
 
-        if (!guard.CanWrite(workbook, sheet, context.Selection))
+        var areas = _geometry.Disjoint(context.Areas);
+        if (areas.Any(area => !guard.CanWrite(workbook, sheet, area)))
         {
             status.Report(texts["status.protection.locked"], PulseOffice.UI.Controls.Notifications.NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
             return false;
@@ -36,7 +39,7 @@ public sealed class SheetTextTransform(
         var before = snapshots.Capture(sheet);
         var touched = false;
 
-        foreach (var address in sheet.NonEmptyCellsIn(context.Selection).Select(pair => pair.Key).ToList())
+        foreach (var address in areas.SelectMany(sheet.NonEmptyCellsIn).Select(pair => pair.Key).ToList())
         {
             var cell = sheet[address];
             if (cell.HasFormula || cell.Value.Kind != ValueKind.Text) continue;

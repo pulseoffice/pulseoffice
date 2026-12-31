@@ -113,6 +113,7 @@ internal sealed class SlideHeaderFooterReader : IPptxPresentationPartReader
         foreach (var (relationship, slideId) in index.ByRelationship)
         {
             if (!part.TryGetPartById(relationship, out var found) || found is not SlidePart slidePart || !slides.TryGetValue(slideId, out var slide)) continue;
+            slide.Chrome = _chrome.ReadPlaces(slidePart, deck.MasterOf(slide), slide, deck.Size);
             var own = _chrome.Read([slidePart]);
             if (!Differs(deck.HeaderFooter, slide, own)) continue;
             slide.HeaderFooter = (own ?? new HeaderFooterSettings()) with { ShowOnTitleSlide = true };

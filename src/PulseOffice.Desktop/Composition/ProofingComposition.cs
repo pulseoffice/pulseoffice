@@ -64,6 +64,7 @@ internal static class ProofingComposition
         services.AddSingleton<IAutoCorrectDefaults, AutoCorrectDefaults>();
         services.AddSingleton<IAutoCorrectTable, AutoCorrectTable>();
         services.AddSingleton<PulseOffice.Foundation.Text.IDocumentCapitals, PulseOffice.Foundation.Text.DocumentCapitals>();
+        services.AddSingleton<PulseOffice.Foundation.Text.ICapitalLigatures, PulseOffice.Foundation.Text.CapitalLigatures>();
         services.AddSingleton<PulseOffice.Foundation.Text.ILanguageDatePatterns, PulseOffice.Foundation.Text.LanguageDatePatterns>();
         services.AddSingleton<PulseOffice.Foundation.Text.IStraightQuotes, PulseOffice.Foundation.Text.StraightQuotes>();
         services.AddSingleton<IQuotationMarks, QuotationMarks>();

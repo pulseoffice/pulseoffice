@@ -66,7 +66,7 @@ public sealed class LedgerFindTarget(
         if (context.Workbook is not { } workbook || (request.Query.Length == 0 && !request.Has(ByFormat)))
             return string.Empty;
 
-        var matches = search.FindAll(workbook, context.SheetIndex, request.Query, OptionsOf(request), ScopeOf(request));
+        var matches = Matches(workbook, request, OptionsOf(request), ScopeOf(request));
         return matches.Count switch
         {
             0 => texts["find.matches.none"],
@@ -80,7 +80,7 @@ public sealed class LedgerFindTarget(
     {
         ArgumentNullException.ThrowIfNull(request);
         if (context.Workbook is not { } workbook || (request.Query.Length == 0 && !request.Has(ByFormat))) return [];
-        return [.. search.FindAll(workbook, context.SheetIndex, request.Query, OptionsOf(request), ScopeOf(request))
+        return [.. Matches(workbook, request, OptionsOf(request), ScopeOf(request))
             .Select(match => new FoundItem(Place(match), match.Text, match))];
     }
 
@@ -103,7 +103,7 @@ public sealed class LedgerFindTarget(
             return string.Empty;
 
         var scope = ScopeOf(request);
-        var matches = search.FindAll(workbook, context.SheetIndex, request.Query, OptionsOf(request), scope);
+        var matches = Matches(workbook, request, OptionsOf(request), scope);
         if (_order.Next(matches, context.SheetIndex, context.Selection.Start, request.Has(ByColumns), backwards) is not { } match)
             return texts["find.matches.none"];
 
@@ -123,7 +123,7 @@ public sealed class LedgerFindTarget(
         var cell = new CellRange(context.Selection.Start, context.Selection.Start);
         var single = request with { Options = request.Options.Where(key => key is not AllSheets and not InComments).ToHashSet() };
         if (search.FindAll(workbook, context.SheetIndex, request.Query, OptionsOf(single), cell).Count > 0
-            && ReplaceIn(single, cell, texts["find.replace"]) is { Refused: true } refused)
+            && ReplaceIn(single, [cell], texts["find.replace"]) is { Refused: true } refused)
             return refused.Message;
 
         return FindNext(request);
@@ -131,7 +131,7 @@ public sealed class LedgerFindTarget(
 
     public string ReplaceAll(FindRequest request) => ReplaceIn(request, ScopeOf(request), texts["find.replaceAll"]).Message;
 
-    private (string Message, bool Refused) ReplaceIn(FindRequest request, CellRange? scope, string label)
+    private (string Message, bool Refused) ReplaceIn(FindRequest request, IReadOnlyList<CellRange>? scope, string label)
     {
         if (context.Workbook is not { } workbook) return (string.Empty, true);
 
@@ -142,7 +142,7 @@ public sealed class LedgerFindTarget(
         }
 
         var options = OptionsOf(request) with { HistoryLabel = label };
-        var found = search.FindAll(workbook, context.SheetIndex, request.Query, options, scope);
+        var found = Matches(workbook, request, options, scope);
         if (options.InComments && found.Any(match => workbook.Sheets[match.SheetIndex].Protection.BlocksObjects))
         {
             status.Report(texts["status.protection.objects"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
@@ -161,8 +161,8 @@ public sealed class LedgerFindTarget(
         options = options with { FormulaRefused = _ => refused++ };
         int replaced;
         using (context.History?.BeginTransaction(label))
-            replaced = search.ReplaceAll(
-                workbook, context.SheetIndex, request.Query, request.Replacement, options, scope, history: context.History);
+            replaced = Within(scope).Sum(area => search.ReplaceAll(
+                workbook, context.SheetIndex, request.Query, request.Replacement, options, area, history: context.History));
         context.RequestRefresh();
 
         var message = replaced == 0 ? texts["find.replaced.none"] : texts.Format("find.replaced.many", replaced);
@@ -174,8 +174,16 @@ public sealed class LedgerFindTarget(
     private string Place(WorkbookMatch match) =>
         match.SheetName + _punctuation.For(texts.Language.Tag).Sheet + match.Address.ToA1();
 
-    private CellRange? ScopeOf(FindRequest request) =>
-        _scopes.For(context.Selection, request.Has(AllSheets) || request.Has(InComments));
+    private readonly RangeAreas _geometry = new();
+
+    private IReadOnlyList<WorkbookMatch> Matches(Workbook workbook, FindRequest request, SearchOptions options, IReadOnlyList<CellRange>? scope) =>
+        [.. Within(scope).SelectMany(area => search.FindAll(workbook, context.SheetIndex, request.Query, options, area))];
+
+    private IEnumerable<CellRange?> Within(IReadOnlyList<CellRange>? scope) =>
+        scope is null ? [null] : _geometry.Disjoint(scope).Select(area => (CellRange?)area);
+
+    private IReadOnlyList<CellRange>? ScopeOf(FindRequest request) =>
+        _scopes.For(context.Areas, request.Has(AllSheets) || request.Has(InComments));
 
     private SearchOptions OptionsOf(FindRequest request) => new()
     {

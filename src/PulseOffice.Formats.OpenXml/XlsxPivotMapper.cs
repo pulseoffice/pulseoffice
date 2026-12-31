@@ -312,14 +312,17 @@ public sealed class XlsxPivotMapper
             MissingCaption = pivot.EmptyCellText,
             ShowMissing = pivot.EmptyCellText is null ? null : true,
             MultipleFieldFilters = false,
+            DataOnRows = pivot.ValuesOnRows ? true : null,
+            DataPosition = pivot.HasOwnValuesLevel && pivot.ValuesPositionIn(pivot.ValuesOnRows ? PivotArea.Row : PivotArea.Column) is var at
+                && at < pivot.In(pivot.ValuesOnRows ? PivotArea.Row : PivotArea.Column).Count() ? (uint)at : null,
         };
 
         definition.AppendChild(new Location
         {
             Reference = location.ToString(),
             FirstHeaderRow = 1u,
-            FirstDataRow = (uint)(pivot.In(PivotArea.Column).Count() + 1),
-            FirstDataColumn = (uint)(compact ? 1 : Math.Max(Axis(pivot, groups, PivotArea.Row).Count, 1)),
+            FirstDataRow = (uint)(pivot.In(PivotArea.Column).Count() + 1 + (pivot.HasOwnValuesLevel && !pivot.ValuesOnRows ? 1 : 0)),
+            FirstDataColumn = (uint)(compact ? 1 : Math.Max(Axis(pivot, groups, PivotArea.Row).Count + (pivot.ValuesOnRows ? 1 : 0), 1)),
             RowPageCount = pivot.PageRowCount > 0 ? (uint)(pivot.PageRowCount - 1) : null,
             ColumnsPerPage = pivot.PageRowCount > 0 ? 1u : null,
         });
@@ -333,8 +336,8 @@ public sealed class XlsxPivotMapper
         var rows = Axis(pivot, groups, PivotArea.Row);
         var columnAxis = Axis(pivot, groups, PivotArea.Column);
         var values = pivot.In(PivotArea.Value).ToList();
-        var valuesOnRows = values.Count > 1 && pivot.ValuesAxis == PivotValuesAxis.Row;
-        if (rows.Count != pivot.In(PivotArea.Row).Count() || columnAxis.Count != pivot.In(PivotArea.Column).Count() || valuesOnRows) table = null;
+        var valuesOnRows = pivot.ValuesOnRows;
+        if (rows.Count != pivot.In(PivotArea.Row).Count() || columnAxis.Count != pivot.In(PivotArea.Column).Count()) table = null;
         if (values.Count > 1)
         {
             var area = valuesOnRows ? PivotArea.Row : PivotArea.Column;
@@ -345,7 +348,7 @@ public sealed class XlsxPivotMapper
 
         if (rows.Count > 0)
             definition.AppendChild(new RowFields(rows.Select(index => new Field { Index = index })) { Count = (uint)rows.Count });
-        if (table is not null && _items.RowItems(table, pivot.In(PivotArea.Row).ToList(), ItemIndexer(columns, groups, rows), pivot.SubtotalsAtTop) is { } rowItems)
+        if (table is not null && _items.RowItems(table, pivot.In(PivotArea.Row).ToList(), ItemIndexer(columns, groups, Axis(pivot, groups, PivotArea.Row)), pivot.SubtotalsAtTop, pivot.Layout == PivotLayout.Tabular) is { } rowItems)
             definition.AppendChild(rowItems);
         if (columnAxis.Count > 0)
             definition.AppendChild(new ColumnFields(columnAxis.Select(index => new Field { Index = index })) { Count = (uint)columnAxis.Count });

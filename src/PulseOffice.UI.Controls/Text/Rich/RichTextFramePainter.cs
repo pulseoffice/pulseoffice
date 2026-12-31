@@ -62,12 +62,12 @@ public sealed class RichTextFramePainter(ITextFrameComposer composer, IBulletPic
             {
                 var origin = composed.Origin(index, segment);
                 PaintHighlights(scene, line, segment, origin);
-                if (found is { Count: > 0 }) PaintFound(scene, found, line.Offset, segment, origin);
+                if (found is { Count: > 0 }) PaintFound(scene, Drawn(line, found), segment, origin);
                 _effects.PaintShadows(scene.Context, line, segment, origin, scene.Fields);
                 scene.Context.DrawText(segment.Text, origin);
                 _effects.PaintOutlines(scene.Context, line, segment, origin, scene.Fields, scene.Theme);
                 _upright.Paint(scene.Context, segment.Text, origin, segment.Start, segment.Upright);
-                if (words is not null) _waves.Paint(scene.Context, segment.Text, origin, line.Offset - segment.Start, Within(words, line.Offset, segment), scene.Scale);
+                if (words is not null) _waves.Paint(scene.Context, segment.Text, origin, -segment.Start, Within(Drawn(line, words), segment), scene.Scale);
             }
         }
     }
@@ -100,18 +100,21 @@ public sealed class RichTextFramePainter(ITextFrameComposer composer, IBulletPic
         }
     }
 
-    private void PaintFound(RichTextScene scene, IReadOnlyList<WordSpan> found, int offset, TypesetSegment segment, Point origin)
+    private void PaintFound(RichTextScene scene, IReadOnlyList<WordSpan> found, TypesetSegment segment, Point origin)
     {
         foreach (var span in found)
         {
-            var from = Math.Max(offset + span.Start, segment.Start);
-            var to = Math.Min(offset + span.Start + span.Length, segment.End);
+            var from = Math.Max(span.Start, segment.Start);
+            var to = Math.Min(span.Start + span.Length, segment.End);
             if (to <= from) continue;
             var area = segment.Text.SafeHighlight(origin, from - segment.Start, to - from);
             if (area is not null) scene.Context.DrawGeometry(scene.FoundFill, null, area);
         }
     }
 
-    private IReadOnlyList<WordSpan> Within(IReadOnlyList<WordSpan> words, int offset, TypesetSegment segment) =>
-        [.. words.Where(word => offset + word.Start >= segment.Start && offset + word.Start + word.Length <= segment.End)];
+    private IReadOnlyList<WordSpan> Drawn(TypesetLine line, IReadOnlyList<WordSpan> words) =>
+        [.. words.Select(word => line.ContentOf(word.Start) is var start ? word with { Start = start, Length = line.ContentOf(word.Start + word.Length) - start } : word)];
+
+    private IReadOnlyList<WordSpan> Within(IReadOnlyList<WordSpan> words, TypesetSegment segment) =>
+        [.. words.Where(word => word.Start >= segment.Start && word.Start + word.Length <= segment.End)];
 }

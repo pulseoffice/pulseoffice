@@ -1,8 +1,10 @@
+using System.Text.RegularExpressions;
+
 namespace PulseOffice.Sheets.Addressing;
 
 public sealed record SheetQualifiedReference(string? Sheet, string Local);
 
-public sealed class SheetReferenceText
+public sealed partial class SheetReferenceText
 {
     public SheetQualifiedReference Split(string text)
     {
@@ -24,6 +26,23 @@ public sealed class SheetReferenceText
             ? "#" + Join(sheet, reference.Local)
             : link;
     }
+
+    public string Displayed(string references)
+    {
+        ArgumentNullException.ThrowIfNull(references);
+        return QuotedSheet().Replace(references, match => NameLetters.IsPlain(match.Groups["name"].Value) ? match.Groups["name"].Value + "!" : match.Value);
+    }
+
+    public string Stored(string reference)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        return !reference.TrimStart(' ', '$', '=').StartsWith('\'') && Split(reference) is { Sheet: { } sheet } split && IsAddress(split.Local) && Quoted(sheet) != sheet
+            ? Join(sheet, split.Local)
+            : reference;
+    }
+
+    [GeneratedRegex("(?<=^|,)'(?<name>[^']+)'!")]
+    private static partial Regex QuotedSheet();
 
     private int Separator(string text)
     {

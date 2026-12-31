@@ -11,6 +11,8 @@ public sealed class XlsxDrawingMapper
 
     private readonly XlsxObjectLinks _links = new();
 
+    private readonly SheetConnectorGlue _glue = new();
+
     private readonly DrawingML.DrawingAspectLock _aspect = new();
 
     private readonly XlsxChartMapper _charts;
@@ -75,6 +77,7 @@ public sealed class XlsxDrawingMapper
             return;
         }
 
+        _glue.Write(drawingsPart.WorksheetDrawing, [.. sheet.Objects]);
         var index = new PlacedObjectIndex(sheet.Objects);
         _altText.WriteByName(drawingsPart.WorksheetDrawing, index.Content);
         _aspect.MarkByName(drawingsPart.WorksheetDrawing, index.Content);

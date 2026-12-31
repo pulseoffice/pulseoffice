@@ -17,5 +17,7 @@ public sealed class FolioAccessibleText : IAccessibleSurface
 
     public string AccessibleValue => _editor.HasSelection ? _editor.SelectedText() : _editor.CurrentParagraph().Text;
 
+    public bool AccessibleValueIsFixed => _editor.ReadOnly();
+
     public event EventHandler? AccessibleValueChanged;
 }

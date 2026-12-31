@@ -48,6 +48,8 @@ public sealed class FrameStyles : IFrameStyles
 
 public sealed record FrameScene(ObjectBox Box, double Rotation, IBrush Accent, double Unit = 1, bool Editable = true)
 {
+    public bool Turns { get; init; } = true;
+
     public Matrix Turn => Math.Abs(Rotation) < 0.001
         ? Matrix.Identity
         : Matrix.CreateTranslation(-Box.CentreX, -Box.CentreY)
@@ -78,13 +80,13 @@ public sealed class ObjectFrameChrome(IObjectManipulator manipulator, FrameStyle
     {
         ArgumentNullException.ThrowIfNull(scene);
         if (!scene.Editable) return [];
-        return [.. manipulator.Handles(scene.Box, scene.Unit).Select(entry => (entry.Handle, ToRect(entry.Area)))];
+        return [.. manipulator.Handles(scene.Box, scene.Unit).Where(entry => scene.Turns || entry.Handle != ObjectHandle.Rotate).Select(entry => (entry.Handle, ToRect(entry.Area)))];
     }
 
     public ObjectHandle HandleAt(FrameScene scene, Point point)
     {
         ArgumentNullException.ThrowIfNull(scene);
-        return manipulator.HandleAt(scene.Box, scene.Rotation, point.X, point.Y, scene.Unit);
+        return manipulator.HandleAt(scene.Box, scene.Rotation, point.X, point.Y, scene.Unit) is var handle && (scene.Turns || handle != ObjectHandle.Rotate) ? handle : ObjectHandle.None;
     }
 
     public void Draw(DrawingContext context, FrameScene scene)
@@ -98,12 +100,12 @@ public sealed class ObjectFrameChrome(IObjectManipulator manipulator, FrameStyle
         var edge = new Pen(style.Handles == FrameHandleFill.Hollow ? scene.Accent : _paper, style.HandleThickness * scene.Unit);
         var fill = style.Handles == FrameHandleFill.Hollow ? _paper : scene.Accent;
         var handles = Handles(scene);
-        var rotate = handles.First(entry => entry.Handle == ObjectHandle.Rotate).Area;
 
-        context.DrawLine(
-            new Pen(scene.Accent, style.HandleThickness * scene.Unit),
-            new Point(scene.Box.CentreX, scene.Box.Y),
-            new Point(rotate.Center.X, rotate.Bottom));
+        foreach (var (_, rotate) in handles.Where(entry => entry.Handle == ObjectHandle.Rotate))
+            context.DrawLine(
+                new Pen(scene.Accent, style.HandleThickness * scene.Unit),
+                new Point(scene.Box.CentreX, scene.Box.Y),
+                new Point(rotate.Center.X, rotate.Bottom));
 
         foreach (var (handle, area) in handles)
         {

@@ -7,7 +7,7 @@ namespace PulseOffice.UI.Controls.Charts.Plots;
 public sealed class BarPlot : ChartPlotBase
 {
     public override bool Handles(ChartType type) => type is
-        ChartType.Column or ChartType.StackedColumn or ChartType.PercentStackedColumn or ChartType.ColumnLine
+        ChartType.Column or ChartType.StackedColumn or ChartType.PercentStackedColumn
         or ChartType.Bar or ChartType.StackedBar or ChartType.PercentStackedBar
         or ChartType.PopulationPyramid;
 
@@ -24,15 +24,14 @@ public sealed class BarPlot : ChartPlotBase
 
     public override bool DrawsReversedCategories => true;
 
-    private readonly ChartSeriesStroke _strokes = new();
-
     private readonly ChartAxisMarks _marks = new();
 
     private bool Splits(ChartFrame frame) =>
         frame.Definition.HasSecondaryAxis && frame.Definition.Type != ChartType.PopulationPyramid;
 
     private PlotScale Primary(ChartFrame frame, ChartData data, bool horizontal) =>
-        Stacked(frame.Definition.Type)
+        frame.SharedValues is { } shared ? shared
+        : Stacked(frame.Definition.Type)
             ? Scaled(StackScale(Side(frame, data, false, Splits(frame)), frame.Plot, horizontal, true), frame.Definition.ValueAxis)
             : PrimaryScale(frame, data, Splits(frame), horizontal);
 
@@ -52,79 +51,7 @@ public sealed class BarPlot : ChartPlotBase
         var data = Prepared(frame);
 
         if (Stacked(frame.Definition.Type)) DrawStacked(frame, data, horizontal);
-        else if (frame.Definition.Type == ChartType.ColumnLine) DrawCombination(frame, data);
         else DrawGrouped(frame, data, horizontal);
-    }
-
-    private void DrawCombination(ChartFrame frame, ChartData data)
-    {
-        var scale = Primary(frame, data, false);
-        var secondary = Secondary(frame, data, false);
-        var categories = Categories(frame, data);
-        var columns = Enumerable.Range(0, data.Series.Count).Where(series => IsColumnSeries(frame.Definition, series, data.Series.Count)).ToList();
-        var lines = Enumerable.Range(0, data.Series.Count).Where(series => frame.Definition.IsPlottedLine(series, data.Series.Count));
-
-        foreach (var series in Enumerable.Range(0, data.Series.Count).Where(series => frame.Definition.IsAreaSeries(series, data.Series.Count)))
-            DrawArea(frame, data, categories, series, ScaleOf(frame, series, scale, secondary), Baseline(frame, series, ScaleOf(frame, series, scale, secondary), secondary));
-
-        var order = PrimaryFirst(frame, columns);
-        for (var index = 0; index < categories.Count; index++)
-            foreach (var series in order)
-            {
-                if (!IsPlotted(data.Series[series], index) || Value(data.Series[series], index) == 0) continue;
-                var (place, count) = AxisGroupSlot(frame, columns, series, secondary is not null);
-                var (start, width) = categories.Slot(index, place, count);
-                var own = ScaleOf(frame, series, scale, secondary);
-                frame.Context.FillRectangle(PointBrush(frame.Definition, data, series, index), Rectangle(false, start, width, Baseline(frame, series, own, secondary), own.Position(Value(data.Series[series], index))));
-            }
-
-        foreach (var series in lines)
-        {
-            var plotted = Enumerable.Range(0, categories.Count).Where(index => IsPlotted(data.Series[series], index) && Along(categories, data.Series[series], index) is not null).ToList();
-            var points = plotted
-                .Select(index => new Point(Along(categories, data.Series[series], index)!.Value, ScaleOf(frame, series, scale, secondary).Position(Value(data.Series[series], index))))
-                .ToList();
-            if (points.Count == 0) continue;
-
-            var geometry = new StreamGeometry();
-            using (var sink = geometry.Open())
-            {
-                sink.BeginFigure(points[0], false);
-                foreach (var point in points.Skip(1)) sink.LineTo(point);
-                sink.EndFigure(false);
-            }
-
-            var format = frame.Definition.SeriesFormat(series);
-            if (frame.Definition.SeriesType(series, data.Series.Count) != ChartType.Scatter) frame.Context.DrawGeometry(null, _strokes.Pen(Brush(data, series), format, 2.5), geometry);
-            for (var at = 0; at < points.Count; at++)
-                _strokes.Marker(frame.Context, PointBrush(frame.Definition, data, series, plotted[at]), format, points[at], 3);
-        }
-    }
-
-    private bool IsColumnSeries(ChartDefinition definition, int series, int count) =>
-        !definition.IsPlottedLine(series, count) && !definition.IsAreaSeries(series, count);
-
-    private double? Along(CategoryScale categories, ChartSeries series, int index)
-    {
-        if (series.Across is not { } across || !across.Any(double.IsFinite)) return categories.Centre(index);
-        if (index >= across.Count || !double.IsFinite(across[index]) || across[index] < 0.5 || across[index] > categories.Count + 0.5) return null;
-        var first = categories.Centre(0);
-        return categories.Count < 2 ? first : first + (across[index] - 1) * (categories.Centre(1) - first);
-    }
-
-    private void DrawArea(ChartFrame frame, ChartData data, CategoryScale categories, int series, PlotScale scale, double baseline)
-    {
-        var plotted = Enumerable.Range(0, categories.Count).Where(index => IsPlotted(data.Series[series], index)).ToList();
-        if (plotted.Count == 0) return;
-        var geometry = new StreamGeometry();
-        using (var sink = geometry.Open())
-        {
-            sink.BeginFigure(new Point(categories.Centre(plotted[0]), baseline), true);
-            foreach (var index in plotted) sink.LineTo(new Point(categories.Centre(index), scale.Position(Value(data.Series[series], index))));
-            sink.LineTo(new Point(categories.Centre(plotted[^1]), baseline));
-            sink.EndFigure(true);
-        }
-        frame.Context.DrawGeometry(Brush(data, series), null, geometry);
     }
 
     public override IReadOnlyList<ChartLegendItem> Legend(ChartDefinition definition, ChartData data)
@@ -204,8 +131,9 @@ public sealed class BarPlot : ChartPlotBase
             {
                 var positive = 0.0;
                 var negative = 0.0;
-                var width = categories.Width * 0.7 / groups;
-                var start = categories.Start(index) + categories.Width * 0.15 + width * group;
+                var (left, band) = categories.Band(index);
+                var width = band * 0.7 / groups;
+                var start = left + band * 0.15 + width * group;
 
                 for (var series = 0; series < data.Series.Count; series++)
                 {
@@ -249,26 +177,13 @@ public sealed class BarPlot : ChartPlotBase
         var scale = Primary(frame, data, horizontal);
         var secondary = Secondary(frame, data, horizontal);
         var categories = Categories(frame, data, horizontal);
-        var combination = frame.Definition.Type == ChartType.ColumnLine;
-        var columns = Enumerable.Range(0, data.Series.Count)
-            .Where(series => !combination || IsColumnSeries(frame.Definition, series, data.Series.Count)).ToList();
+        var columns = Enumerable.Range(0, data.Series.Count).ToList();
 
         for (var index = 0; index < categories.Count; index++)
         {
             for (var series = 0; series < data.Series.Count; series++)
             {
                 if (!IsPlotted(frame.Data.Series[series], index)) continue;
-                var slot = columns.IndexOf(series);
-                if (slot < 0)
-                {
-                    if (Along(categories, data.Series[series], index) is not { } along) continue;
-                    yield return new ChartDataLabel(
-                        new Point(along, ScaleOf(frame, series, scale, secondary).Position(Value(data.Series[series], index))),
-                        Value(frame.Data.Series[series], index))
-                    { Series = series, Index = index, Across = index + 1 };
-                    continue;
-                }
-
                 var (place, count) = AxisGroupSlot(frame, columns, series, secondary is not null);
                 var (start, width) = categories.Slot(index, place, count);
                 var own = ScaleOf(frame, series, scale, secondary);

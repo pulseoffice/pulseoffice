@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -120,7 +121,7 @@ public sealed class ChoiceGrid(RibbonBuildContext context)
         button.Classes.Add("tile");
         button.Padding = new Thickness(4);
         button.VerticalContentAlignment = VerticalAlignment.Top;
-        button.Classes.Set("checked", selected);
+        button.MarkChosen(selected);
         button.Click += (_, _) => choose(choice);
         new RibbonChoiceHover(hover).Attach(button, choice.Key);
         ToolTip.SetTip(button, choice.Preview is { } preview ? $"{choice.Title}\n{preview}" : choice.Title);

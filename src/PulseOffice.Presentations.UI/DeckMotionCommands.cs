@@ -69,20 +69,24 @@ public sealed class DeckMotionCommands(
             EnabledWhen = _ => SelectedMotionPaths() is { Effects.Count: > 0 },
             Execute = (_, _) => { ReversePaths(); return Task.CompletedTask; },
         },
-        Prototype("deck.anim.drawPath") with
-        {
-            Surface = CommandSurface.Advanced | CommandSurface.Palette,
-            RequiredState = DocumentState.DocumentOpen,
-            ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is not null && t.Selected() is not null,
-            CheckedWhen = _ => drawing.MotionPathTarget is not null,
-            Execute = (_, _) =>
-            {
-                if (Context.Target?.Selected() is { } element) drawing.DrawMotionPath(element.Id);
-                return Task.CompletedTask;
-            },
-        },
+        PathPen("deck.anim.drawPath", DeckPen.Polygon),
+        PathPen("deck.anim.drawPathCurve", DeckPen.Curve),
+        PathPen("deck.anim.drawPathFreehand", DeckPen.Freehand),
     ];
+
+    private CommandDefinition PathPen(string id, DeckPen pen) => Prototype(id) with
+    {
+        Surface = CommandSurface.Advanced | CommandSurface.Palette,
+        RequiredState = DocumentState.DocumentOpen,
+        ForbiddenState = DocumentState.ReadOnly,
+        EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is not null && t.Selected() is not null,
+        CheckedWhen = _ => drawing.MotionPathTarget is not null && drawing.Pen == pen,
+        Execute = (_, _) =>
+        {
+            if (Context.Target?.Selected() is { } element) drawing.DrawMotionPath(element.Id, pen);
+            return Task.CompletedTask;
+        },
+    };
 
     private (Slide Slide, SlideElement Element)? SelectedAnimated() =>
         Context.Target is { } t && t.CurrentSlide() is { } slide && t.Selected() is { } element && painting.Sample(slide, element.Id).Count > 0
@@ -102,7 +106,7 @@ public sealed class DeckMotionCommands(
 
     private (Slide Slide, IReadOnlyList<AnimationEffect> Effects)? SelectedMotionPaths() =>
         Context.Target is { } t && t.CurrentSlide() is { } slide && t.Selected() is { } element
-            ? (slide, [.. slide.Animations.Where(effect => effect.TargetId == element.Id && effect.Category == AnimationCategory.MotionPath)])
+            ? (slide, t.MotionPath() is { } chosen ? [chosen.Effect] : [.. slide.Animations.Where(effect => effect.TargetId == element.Id && effect.Category == AnimationCategory.MotionPath)])
             : null;
 
     private void ReversePaths()

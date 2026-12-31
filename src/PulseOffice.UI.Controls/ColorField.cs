@@ -48,6 +48,8 @@ public sealed record ColorField(string Key, string Label, string? Initial, bool 
 
 public sealed class ColorFieldControl : UserControl
 {
+    static ColorFieldControl() => Avalonia.Automation.AutomationProperties.ControlTypeOverrideProperty.OverrideDefaultValue<ColorFieldControl>(null);
+
     protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
         new PulseOffice.UI.Controls.Accessibility.FieldAutomationPeer(this, namedByField: true);
 

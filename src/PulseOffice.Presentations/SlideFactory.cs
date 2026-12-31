@@ -60,6 +60,8 @@ public sealed class SlideFactory(IPlaceholderRestyle restyle) : ISlideFactory
             MasterId = source.MasterId,
             ShowMasterBackground = source.ShowMasterBackground,
             ShowMasterObjects = source.ShowMasterObjects,
+            HeaderFooter = source.HeaderFooter,
+            Chrome = source.Chrome,
             Transition = source.Transition,
         };
 
@@ -133,6 +135,8 @@ public sealed class SlideFactory(IPlaceholderRestyle restyle) : ISlideFactory
             MasterId = source.MasterId,
             ShowMasterBackground = source.ShowMasterBackground,
             ShowMasterObjects = source.ShowMasterObjects,
+            HeaderFooter = source.HeaderFooter,
+            Chrome = source.Chrome,
         };
 
         var waiting = source.Elements.OfType<TextElement>()

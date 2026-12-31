@@ -60,6 +60,7 @@ public sealed class FolioPageCommands(IActiveFolioContext context, IFolioPageSty
                 if (Editor is not { } editor) return Task.CompletedTask;
                 var name = pages.Current(editor).Name;
                 editor.Change(() => styles.Change(editor.Document, editor.History, editor.Document.Styles.Page, name, style => Toggle(editor, region(style), paragraphStyle), id));
+                editor.RegionPage = headers.CaretPage(editor);
                 if (pages.Current(editor) is var current && region(current) is { Enabled: true } shown && headers.Shown(editor, current, shown).Blocks.OfType<ParagraphBlock>().LastOrDefault() is { } last)
                     editor.Select(new PulseOffice.Documents.Editing.DocumentPosition(last.Id, last.Length), new PulseOffice.Documents.Editing.DocumentPosition(last.Id, last.Length));
                 return Task.CompletedTask;

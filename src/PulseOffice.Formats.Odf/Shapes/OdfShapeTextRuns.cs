@@ -62,6 +62,8 @@ internal sealed class OdfShapeTextRuns(IOdfParagraphText paragraphs, IShapeTextE
     private readonly XNamespace _style = OdfPackage.Namespaces.Style;
     private readonly XNamespace _fo = OdfPackage.Namespaces.Fo;
 
+    private readonly OdfComplexColours _themed = new();
+
     private readonly ShapeTextPropertiesBuilder _characters = new(new OdfMeasure());
 
     public OdfShapeTextRuns(IOdfParagraphText paragraphs) : this(paragraphs, new ShapeTextEditing(), new ShapeTextLists(), new OdfShapeTextLists()) { }
@@ -174,7 +176,7 @@ internal sealed class OdfShapeTextRuns(IOdfParagraphText paragraphs, IShapeTextE
         if (run.Strikethrough)
             properties.Add(new XAttribute(_style + "text-line-through-style", "solid"), new XAttribute(_style + "text-line-through-type", "single"));
         if (run.Size is { } size) properties.Add(new XAttribute(_fo + "font-size", size.ToString("0.##", CultureInfo.InvariantCulture) + "pt"));
-        if (run.ColorHex is { } colour) properties.Add(new XAttribute(_fo + "color", colour.ToLowerInvariant()));
+        if (run.ColorHex is { } colour) properties.Add(new XAttribute(_fo + "color", colour.ToLowerInvariant()), _themed.Write(OdfComplexColours.Text, run.Theme, colour));
         if (run.Family is { } family) properties.Add(new XAttribute(_fo + "font-family", family));
         return properties.HasAttributes ? properties : null;
     }
@@ -200,6 +202,7 @@ internal sealed class OdfShapeTextRuns(IOdfParagraphText paragraphs, IShapeTextE
         var underline = (string?)properties.Attribute(_style + "text-underline-style");
         var strike = (string?)properties.Attribute(_style + "text-line-through-style");
         var size = (string?)properties.Attribute(_fo + "font-size");
+        var ink = (string?)properties.Attribute(_fo + "color") is { Length: 7 } colour ? colour.ToUpperInvariant() : null;
         return format with
         {
             Bold = weight is null ? format.Bold : weight == "bold" || int.TryParse(weight, NumberStyles.Integer, CultureInfo.InvariantCulture, out var numeric) && numeric >= 600,
@@ -208,7 +211,8 @@ internal sealed class OdfShapeTextRuns(IOdfParagraphText paragraphs, IShapeTextE
             Strikethrough = strike is null ? format.Strikethrough : strike != "none",
             Size = size is not null && size.EndsWith("pt", StringComparison.Ordinal)
                    && double.TryParse(size[..^2], NumberStyles.Float, CultureInfo.InvariantCulture, out var points) && points is >= MinimumSize and <= MaximumSize ? points : format.Size,
-            ColorHex = (string?)properties.Attribute(_fo + "color") is { Length: 7 } colour ? colour.ToUpperInvariant() : format.ColorHex,
+            ColorHex = ink ?? format.ColorHex,
+            Theme = ink is null ? format.Theme : _themed.Read(properties.Element(OdfComplexColours.Text), ink),
             Family = ((string?)properties.Attribute(_fo + "font-family") ?? (string?)properties.Attribute(_style + "font-name")) is { Length: > 0 } family
                 ? family.Trim('\'') : format.Family,
         };

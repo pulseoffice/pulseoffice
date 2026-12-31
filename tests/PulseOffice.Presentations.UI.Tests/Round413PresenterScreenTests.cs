@@ -25,6 +25,13 @@ public sealed class Round413PresenterScreenTests
     {
         Assert.Equal(new ShowScreenAssignment(null, null), _choice.Choose([true], home: 0, chosen: -1, withPresenter: true));
         Assert.Equal(new ShowScreenAssignment(1, null), _choice.Choose([true, false], home: 0, chosen: 1, withPresenter: false));
-        Assert.Equal(new ShowScreenAssignment(null, null), _choice.Choose([true, false], home: 0, chosen: 5, withPresenter: false));
+    }
+
+    [Fact]
+    public void A_show_without_console_starts_on_the_screen_of_the_editor()
+    {
+        Assert.Equal(new ShowScreenAssignment(1, null), _choice.Choose([true, false], home: 1, chosen: -1, withPresenter: false));
+        Assert.Equal(new ShowScreenAssignment(0, null), _choice.Choose([true, false], home: 0, chosen: 5, withPresenter: false));
+        Assert.Equal(new ShowScreenAssignment(null, null), _choice.Choose([true, false], home: -1, chosen: -1, withPresenter: false));
     }
 }

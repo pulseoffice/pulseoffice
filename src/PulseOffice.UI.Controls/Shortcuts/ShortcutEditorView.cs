@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -46,19 +47,12 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
     private readonly TextBlock _detailTitle = new();
     private readonly TextBlock _detailTrail = new();
     private readonly TextBlock _factory = new();
-    private readonly KeyCaptureBox _capture;
-    private readonly Button _remove = new();
-    private readonly Button _restore = new();
-    private readonly Border _message = new();
-    private readonly TextBlock _messageText = new();
-    private readonly Button _reassign = new();
-    private readonly Button _keep = new();
+    private readonly ShortcutAssignmentView _assignment;
     private readonly StackPanel _detail = new();
     private readonly TextBlock _detailHint = new();
 
     private int _category;
     private GestureChord? _keyQuery;
-    private GestureChord? _pending;
     private string? _selectedId;
 
     public ShortcutEditorView(ModuleKind activeModule, ShortcutEditorServices services)
@@ -71,8 +65,7 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
 
         _keySearch = new KeyCaptureBox(services.Capture, services.Notation,
             Texts["shortcuts.editor.keySearch"], Texts["shortcuts.editor.capturing"]) { IsVisible = false };
-        _capture = new KeyCaptureBox(services.Capture, services.Notation,
-            Texts["shortcuts.editor.capture"], Texts["shortcuts.editor.capturing"]);
+        _assignment = new ShortcutAssignmentView(services, _draft, offersDefault: true);
 
         _keySearch.Captured += (_, chord) =>
         {
@@ -80,8 +73,7 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
             _keySearch.Show(chord.Canonical());
             Refill();
         };
-        _capture.Captured += (_, chord) => Propose(chord);
-        _capture.CaptureCancelled += (_, _) => FocusList();
+        _assignment.CaptureCancelled += (_, _) => FocusList();
         _keySearch.CaptureCancelled += (_, _) => _search.Focus();
         _draft.Changed += (_, _) =>
         {
@@ -97,7 +89,7 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
             .WithAction(Texts["shortcuts.editor.import"], () => _ = ObserveAsync(ImportAsync()))
             .WithAction(Texts["shortcuts.editor.restoreAll"], () =>
             {
-                ClearMessage();
+                _assignment.ClearMessage();
                 _draft.RestoreAll();
             })
             .WithAction(Texts["shortcuts.editor.apply"], () => Completed?.Invoke(this, _draft.Edits()), primary: true);
@@ -166,7 +158,7 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
             row.Children.Add(title);
             row.Children.Add(number);
 
-            var button = new Button
+            var button = new ChoiceButton
             {
                 Content = row,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -224,7 +216,6 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
             if (_list.SelectedItem is ShortcutEntry entry && entry.Id != _selectedId)
             {
                 _selectedId = entry.Id;
-                ClearMessage();
                 ShowDetail();
             }
         };
@@ -243,8 +234,7 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         Place(grid, searchRow, 1);
         Place(grid, listFrame, 2);
         Place(grid, Detail(), 3);
-        _message.Sized(Border.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
-        Place(grid, _message, 4);
+        Place(grid, _assignment.Message, 4);
 
         return grid;
     }
@@ -260,47 +250,6 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         _factory.VerticalAlignment = VerticalAlignment.Center;
         _factory.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
-        Quiet(_remove, Texts["shortcuts.editor.remove"], () =>
-        {
-            ClearMessage();
-            if (_selectedId is { } id) _draft.Remove(id);
-        });
-        Quiet(_restore, Texts["shortcuts.editor.restore"], () =>
-        {
-            ClearMessage();
-            if (_selectedId is { } id) _draft.RestoreDefault(id);
-        });
-
-        var captureRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
-        var actions = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall).Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
-        actions.Children.Add(_remove);
-        actions.Children.Add(_restore);
-        Grid.SetColumn(actions, 1);
-        captureRow.Children.Add(_capture);
-        captureRow.Children.Add(actions);
-
-        _messageText.TextWrapping = TextWrapping.Wrap;
-        _messageText.VerticalAlignment = VerticalAlignment.Center;
-        _messageText.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall + 1);
-
-        Quiet(_keep, Texts["shortcuts.editor.keep"], ClearMessage);
-        Quiet(_reassign, Texts["shortcuts.editor.reassign"], Reassign);
-        _reassign.Classes.Add("dialogPrimary");
-
-        var messageRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
-        var messageActions = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall).Sized(StackPanel.MarginProperty, m => new Thickness(m.SpacingSmall, 0, 0, 0));
-        messageActions.Children.Add(_keep);
-        messageActions.Children.Add(_reassign);
-        Grid.SetColumn(messageActions, 1);
-        messageRow.Children.Add(_messageText);
-        messageRow.Children.Add(messageActions);
-
-        _message.Child = messageRow;
-        _message.Sized(Border.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall));
-        _message.Sized(Border.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
-        _message.BorderThickness = new Thickness(1);
-        _message.IsVisible = false;
-
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         var names = new StackPanel { Spacing = 1, Children = { _detailTitle, _detailTrail } };
         Grid.SetColumn(_factory, 1);
@@ -310,7 +259,7 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         _detail.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
         _detail.Children.Add(header);
         _detail.Children.Add(Caption(Texts["shortcuts.editor.shortcut"]));
-        _detail.Children.Add(captureRow);
+        _detail.Children.Add(_assignment);
 
         _detail.IsVisible = false;
         _detailHint.Text = Texts["shortcuts.editor.selectHint"];
@@ -421,7 +370,7 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
     private void SelectCategory(int index)
     {
         _category = index;
-        for (var i = 0; i < _categoryButtons.Count; i++) _categoryButtons[i].Classes.Set("checked", i == _category);
+        for (var i = 0; i < _categoryButtons.Count; i++) _categoryButtons[i].MarkChosen(i == _category);
         _heading.Text = _categories[_category].Title;
         Refill();
     }
@@ -462,57 +411,19 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
 
         _detail.IsVisible = entry is not null;
         _detailHint.IsVisible = entry is null;
+        _assignment.Show(entry?.Id);
         if (entry is null) return;
-
-        var gesture = _draft.GestureOf(entry.Id);
 
         _detailTitle.Text = entry.Title;
         _detailTrail.Text = Trail(entry);
         _factory.Text = entry.FactoryGesture is { Length: > 0 } factory
             ? Texts.Format("shortcuts.editor.factory", _services.Notation.Display(factory))
             : Texts["shortcuts.editor.factoryNone"];
-        _capture.Show(gesture);
-        _remove.IsEnabled = gesture is not null;
-        _restore.IsEnabled = _draft.IsCustomized(entry.Id);
-
-        if (!_message.IsVisible && _draft.ConflictsOf(entry.Id) is { Count: > 0 } conflicts)
-            Warn(Texts.Format("shortcuts.editor.conflictExisting", _services.Notation.Display(gesture), Describe(conflicts)), offerReassign: false);
     }
 
     private void FocusList()
     {
         if (_list.ContainerFromIndex(Math.Max(0, _list.SelectedIndex)) is not { } row || !row.Focus()) _list.Focus();
-    }
-
-    private void Propose(GestureChord chord)
-    {
-        if (_selectedId is not { } id) return;
-
-        var check = _draft.Check(id, chord);
-        var shown = _services.Notation.Display(chord);
-
-        switch (check.Problem)
-        {
-            case ChordProblem.NeedsModifier:
-                Fail(Texts.Format("shortcuts.editor.needsModifier", shown));
-                return;
-            case ChordProblem.Reserved:
-                Fail(Texts.Format("shortcuts.editor.reserved", shown));
-                return;
-        }
-
-        if (check.Conflicts.Count > 0)
-        {
-            _pending = chord;
-            Warn(Texts.Format("shortcuts.editor.conflict", shown, Describe(check.Conflicts)), offerReassign: true);
-            return;
-        }
-
-        ClearMessage();
-        _draft.Assign(id, chord, reassign: false);
-        if (check.Shadowed.Count > 0)
-            ShowMessage(Texts.Format("shortcuts.editor.shadows", shown, Describe(check.Shadowed)), Palette.Keys.Info, offerReassign: false);
-        _capture.Focus();
     }
 
     private IReadOnlyList<PulseOffice.Platform.FileFilter> FileFilters =>
@@ -530,11 +441,11 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
             await using var stream = await file.OpenWrite(CancellationToken.None).ConfigureAwait(true);
             await using var writer = new StreamWriter(stream);
             await writer.WriteAsync(text).ConfigureAwait(true);
-            Warn(Texts.Format("shortcuts.editor.exported", file.Name), offerReassign: false);
+            _assignment.Warn(Texts.Format("shortcuts.editor.exported", file.Name));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            Fail(Texts.Format("shortcuts.editor.fileFailed", file.Name));
+            _assignment.Fail(Texts.Format("shortcuts.editor.fileFailed", file.Name));
         }
     }
 
@@ -552,20 +463,20 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            Fail(Texts.Format("shortcuts.editor.fileFailed", file.Name));
+            _assignment.Fail(Texts.Format("shortcuts.editor.fileFailed", file.Name));
             return;
         }
 
         if (_services.Files.Read(text) is not { } customizations)
         {
-            Fail(Texts.Format("shortcuts.editor.importInvalid", file.Name));
+            _assignment.Fail(Texts.Format("shortcuts.editor.importInvalid", file.Name));
             return;
         }
 
         var applied = _draft.Load(customizations);
         var summary = Texts.Format("shortcuts.editor.imported", applied, customizations.Count);
         var clashing = _draft.Entries.Where(entry => customizations.ContainsKey(entry.Id) && _draft.ConflictsOf(entry.Id).Count > 0).ToList();
-        Warn(clashing.Count == 0 ? summary : summary + " " + Texts.Format("shortcuts.editor.importConflicts", Describe(clashing)), offerReassign: false);
+        _assignment.Warn(clashing.Count == 0 ? summary : summary + " " + Texts.Format("shortcuts.editor.importConflicts", _assignment.Describe(clashing)));
     }
 
     private async Task ObserveAsync(Task operation)
@@ -576,55 +487,8 @@ public sealed class ShortcutEditorView : UserControl, IDialogContent, IDialogFoo
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            Fail(Texts.Format("shortcuts.editor.fileFailed", exception.Message));
+            _assignment.Fail(Texts.Format("shortcuts.editor.fileFailed", exception.Message));
         }
-    }
-
-    private void Reassign()
-    {
-        if (_selectedId is { } id && _pending is { } chord)
-        {
-            ClearMessage();
-            _draft.Assign(id, chord, reassign: true);
-        }
-    }
-
-    private string Describe(IReadOnlyList<ShortcutEntry> entries) =>
-        string.Join(", ", entries.Select(entry => $"«{entry.Title}» ({_services.Categories.ModuleTitle(entry.Module)})"));
-
-    private void Fail(string text)
-    {
-        _pending = null;
-        ShowMessage(text, Palette.Keys.Danger, offerReassign: false);
-    }
-
-    private void Warn(string text, bool offerReassign) => ShowMessage(text, Palette.Keys.Warning, offerReassign);
-
-    private void ShowMessage(string text, string colour, bool offerReassign)
-    {
-        _messageText.Text = text;
-        _messageText.Themed(TextBlock.ForegroundProperty, Palette.Keys.TextPrimary);
-        _message.Themed(Border.BorderBrushProperty, colour);
-        _message.Themed(Border.BackgroundProperty, Palette.Keys.SurfaceSunken);
-        _reassign.IsVisible = offerReassign;
-        _keep.IsVisible = offerReassign;
-        _message.IsVisible = true;
-    }
-
-    private void ClearMessage()
-    {
-        _pending = null;
-        _message.IsVisible = false;
-    }
-
-    private void Quiet(Button button, string label, Action run)
-    {
-        button.Content = label;
-        button.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall));
-        button.Sized(Button.CornerRadiusProperty, m => new CornerRadius(m.RadiusTight));
-        button.VerticalAlignment = VerticalAlignment.Center;
-        button.VerticalContentAlignment = VerticalAlignment.Center;
-        button.Click += (_, _) => run();
     }
 
     private void Place(Grid grid, Control control, int row)

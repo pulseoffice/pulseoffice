@@ -354,7 +354,11 @@ public sealed class FolioCanvas : PictureSurface
             }
             var placed = PositionAt(point.Position);
             var inSelection = placed is { } spot && Inside(spot);
-            if (placed is { } at && !inSelection) _editor.PlaceCaret(at, false);
+            if (placed is { } at && !inSelection)
+            {
+                ShowRegionAt(point.Position);
+                _editor.PlaceCaret(at, false);
+            }
             MenuOverText = inSelection || placed is not null && NearCaret(point.Position);
             MenuRequested?.Invoke(this, EventArgs.Empty);
             e.Handled = true;
@@ -363,6 +367,7 @@ public sealed class FolioCanvas : PictureSurface
         if (point.Properties.IsMiddleButtonPressed && _services.Primary.IsAvailable && !_editor.ReadOnly() && PositionAt(point.Position) is { } dropped && !Inside(dropped))
         {
             PointerPlaced?.Invoke(this, EventArgs.Empty);
+            ShowRegionAt(point.Position);
             _editor.PlaceCaret(dropped, false);
             _ = PastePrimaryAsync();
             e.Handled = true;
@@ -470,6 +475,7 @@ public sealed class FolioCanvas : PictureSurface
             e.Handled = true;
             return;
         }
+        ShowRegionAt(point.Position);
         if (e.ClickCount >= 3) _editor.SelectParagraph(position);
         else if (e.ClickCount == 2) _editor.SelectWord(position);
         else
@@ -746,33 +752,30 @@ public sealed class FolioCanvas : PictureSurface
     public DocumentPosition? PositionAt(Point point)
     {
         if (_arrangement.Pages.Count == 0) return null;
-        var slot = _arrangement.Pages.FirstOrDefault(candidate => candidate.Contains(point.X, point.Y))
-            ?? _arrangement.Pages.MinBy(candidate => Distance(candidate, point))!;
+        var slot = _arrangement.Nearest(point.X, point.Y);
         var x = (point.X - slot.X) / Scale;
         var y = Math.Clamp((point.Y - slot.Y) / Scale, slot.CropTop / Scale, (slot.Height - slot.CropBottom) / Scale);
         return _services.Queries.HitTest(_editor.DisplayLayout, slot.Index, x, y);
+    }
+
+    public void ShowRegionAt(Point point)
+    {
+        if (_arrangement.Pages.Count > 0) _editor.RegionPage = _arrangement.Nearest(point.X, point.Y).Index;
     }
 
     public (PageSlot Slot, PageBox Page)? CaretPage()
     {
         var layout = _editor.DisplayLayout;
         if (layout.Pages.Count == 0 || _arrangement.Pages.Count == 0) return null;
-        var index = _services.Queries.Caret(layout, _editor.DisplayCaret)?.Page ?? 0;
+        var index = _services.Queries.Caret(layout, _editor.DisplayCaret, _editor.RegionPage)?.Page ?? 0;
         if (index >= layout.Pages.Count || index >= _arrangement.Pages.Count) index = 0;
         return (_arrangement.Pages[index], layout.Pages[index]);
-    }
-
-    private double Distance(PageSlot slot, Point point)
-    {
-        var dx = Math.Max(0, Math.Max(slot.X - point.X, point.X - slot.X - slot.Width));
-        var dy = Math.Max(0, Math.Max(slot.VisibleTop - point.Y, point.Y - slot.VisibleBottom));
-        return dx * dx + dy * dy;
     }
 
     private Rect? Caret()
     {
         var layout = _editor.DisplayLayout;
-        if (_services.Queries.Caret(layout, _editor.DisplayCaret) is not { } caret || caret.Page >= _arrangement.Pages.Count) return null;
+        if (_services.Queries.Caret(layout, _editor.DisplayCaret, _editor.RegionPage) is not { } caret || caret.Page >= _arrangement.Pages.Count) return null;
         var slot = _arrangement.Pages[caret.Page];
         var x = _editor.CaretBeforeObject && _editor.Preedit is null ? caret.X - _editor.Services.ObjectStops.Width(_editor.Document, _editor.Caret) : caret.X;
         return new Rect(slot.X + x * Scale, slot.Y + caret.Y * Scale, Math.Max(1, Scale), Math.Max(4, caret.Height * Scale));
@@ -788,7 +791,7 @@ public sealed class FolioCanvas : PictureSurface
 
     private DrawingContext.PushedState? CaretTurn(DrawingContext context, DocumentLayout layout)
     {
-        if (_services.Queries.Caret(layout, _editor.DisplayCaret) is not { } caret || caret.Page >= layout.Pages.Count || caret.Page >= _arrangement.Pages.Count) return null;
+        if (_services.Queries.Caret(layout, _editor.DisplayCaret, _editor.RegionPage) is not { } caret || caret.Page >= layout.Pages.Count || caret.Page >= _arrangement.Pages.Count) return null;
         var paragraph = _editor.DisplayCaret.ParagraphId;
         var turns = layout.Pages[caret.Page].TurnsOf(line => line.ParagraphId == paragraph && caret.Y >= line.Top - 0.5 && caret.Y <= line.Top + line.Line.Height + 0.5);
         if (turns.Count == 0) return null;

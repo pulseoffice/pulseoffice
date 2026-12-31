@@ -112,6 +112,9 @@ internal sealed class WorkbookEvaluationContext(CalculationEngine engine, SheetC
         ?? DatabaseRangeExpression(name)
         ?? LabelExpression(name);
 
+    public string? ResolveExternalName(string owner, string name) =>
+        ExternalSheetReference.Parse(owner) is { } external ? engine.Workbook.ExternalBooks.Find(external.Book)?.FindName(external.Sheet, name) : null;
+
     private string? LabelExpression(string name)
     {
         if (engine.SheetAt(current.SheetIndex) is not { } sheet

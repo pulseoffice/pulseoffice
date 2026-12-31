@@ -67,17 +67,7 @@ public sealed class FolioPageStyles(IBlockTree tree) : IFolioPageStyles
         return anchor;
     }
 
-    private static int? RegionPageIndex(FolioEditor editor)
-    {
-        var caret = editor.Caret.ParagraphId;
-        var pages = editor.Layout.Pages;
-        bool Shows(int index) => index >= 0 && index < pages.Count
-            && (pages[index].Header?.Lines ?? []).Concat(pages[index].Footer?.Lines ?? []).Any(line => line.ParagraphId == caret);
-        if (editor.RegionPage is { } entered && Shows(entered)) return entered;
-        for (var index = 0; index < pages.Count; index++)
-            if (Shows(index)) return index;
-        return null;
-    }
+    private int? RegionPageIndex(FolioEditor editor) => editor.Layout.RegionPage(editor.Caret.ParagraphId, editor.RegionPage);
 
     public PageGeometry Read(PageStyle style) => new(style.Size, style.Orientation, style.Margins, style.Columns);
 

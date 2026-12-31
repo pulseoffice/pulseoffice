@@ -79,17 +79,18 @@ internal sealed class OdfHeaderFooter(IHeaderFooterDateFormats formats)
             if (!slide.ShowMasterObjects) continue;
             var name = (string?)pages[index].Attribute(OdfPackage.Namespaces.Draw + "style-name");
             if (name is null || !pageStyles.TryGetValue(name, out var style) || style.Element(Style + "drawing-page-properties") is not { } properties) continue;
-            bool Flag(string attribute) => (string?)properties.Attribute(Presentation + attribute) == "true";
+            var placed = pages[index].Elements(OdfPackage.Namespaces.Draw + "frame").Select(frame => (string?)frame.Attribute(Presentation + "class")).ToHashSet(StringComparer.Ordinal);
+            bool Flag(string attribute, string kind) => (string?)properties.Attribute(Presentation + attribute) == "true" || placed.Contains(kind);
             var footerName = (string?)pages[index].Attribute(Presentation + "use-footer-name");
             var own = new HeaderFooterSettings
             {
-                ShowDate = Flag("display-date-time"),
+                ShowDate = Flag("display-date-time", "date-time"),
                 DateIsFixed = shared.DateIsFixed,
                 FixedDate = shared.FixedDate,
                 DateFormat = shared.DateFormat,
-                ShowFooter = Flag("display-footer"),
+                ShowFooter = Flag("display-footer", "footer"),
                 FooterText = footerName is not null && footers.TryGetValue(footerName, out var text) ? text : shared.FooterText,
-                ShowSlideNumber = Flag("display-page-number"),
+                ShowSlideNumber = Flag("display-page-number", "page-number"),
                 ShowOnTitleSlide = true,
             };
             var shown = shared.Any && (slide.Layout != SlideLayout.TitleSlide || shared.ShowOnTitleSlide);
@@ -106,14 +107,14 @@ internal sealed class OdfHeaderFooter(IHeaderFooterDateFormats formats)
         if (settings.ShowDate) page.Add(new XAttribute(Presentation + "use-date-time-name", DateName));
     }
 
-    public void Display(XElement properties, HeaderFooterSettings settings, Slide slide)
+    public void Display(XElement properties, HeaderFooterSettings settings, Slide slide, IReadOnlyList<ChromeKind> ownPlaces)
     {
         settings = slide.HeaderFooter ?? settings;
         var shown = slide.ShowMasterObjects && (slide.HeaderFooter is not null || slide.Layout != SlideLayout.TitleSlide || settings.ShowOnTitleSlide);
         properties.Add(
-            new XAttribute(Presentation + "display-footer", Flag(shown && settings.ShowFooter)),
-            new XAttribute(Presentation + "display-page-number", Flag(shown && settings.ShowSlideNumber)),
-            new XAttribute(Presentation + "display-date-time", Flag(shown && settings.ShowDate)));
+            new XAttribute(Presentation + "display-footer", Flag(shown && settings.ShowFooter && !ownPlaces.Contains(ChromeKind.Footer))),
+            new XAttribute(Presentation + "display-page-number", Flag(shown && settings.ShowSlideNumber && !ownPlaces.Contains(ChromeKind.Number))),
+            new XAttribute(Presentation + "display-date-time", Flag(shown && settings.ShowDate && !ownPlaces.Contains(ChromeKind.Date))));
     }
 
     public XElement FieldFor(string kind) => kind switch

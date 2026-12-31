@@ -35,9 +35,9 @@ public sealed class ConditionalGalleryTests
     public void Value_rules_start_from_the_selection()
     {
         var sheet = Sheet();
-        var greater = Gallery.Build(Gallery.Entry("highlight.greaterThan")!, Column, sheet);
-        var between = Gallery.Build(Gallery.Entry("highlight.between")!, Column, sheet);
-        var equal = Gallery.Build(Gallery.Entry("highlight.equal")!, Column, sheet);
+        var greater = Gallery.Build(Gallery.Entry("highlight.greaterThan")!, [Column], sheet);
+        var between = Gallery.Build(Gallery.Entry("highlight.between")!, [Column], sheet);
+        var equal = Gallery.Build(Gallery.Entry("highlight.equal")!, [Column], sheet);
 
         Assert.Equal(Column, greater.Range);
         Assert.Equal(["23.33"], greater.Operands);
@@ -50,7 +50,7 @@ public sealed class ConditionalGalleryTests
     {
         var duplicates = Gallery.Entry("highlight.duplicate")!;
         Assert.Equal(ConditionalValueNeed.None, duplicates.Need);
-        Assert.Equal(ConditionOperator.Duplicate, Gallery.Build(duplicates, Column, Sheet()).Operator);
+        Assert.Equal(ConditionOperator.Duplicate, Gallery.Build(duplicates, [Column], Sheet()).Operator);
         Assert.Null(Gallery.Entry("unknown"));
     }
 }

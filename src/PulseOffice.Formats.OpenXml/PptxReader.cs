@@ -52,13 +52,14 @@ public sealed class PptxReader : IPresentationReader
                 [new ExactMatchRule(), new IndexMatchRule(), new TypeMatchRule(), new FamilyMatchRule()],
                 [new TypeMatchRule(), new FamilyMatchRule()]),
             styles, values, new PptxMasterTextStyles(new PulseOffice.Presentations.OutlineLevelFormats()));
+        var textRoles = new PlaceholderTextRoles(classifier, inheritance);
         var colourModifiers = new DrawingColourModifiers();
         var colourReader = new RunColorReader(values, schemes, new PresetColors());
         _theme = new PptxThemeReader(themes, values, maps, new OoxmlThemeEffectReader(new DrawingShapeColourNormalizer(colourReader, colourModifiers), schemes, new XlsxShapeStyleMapper()));
         var backgrounds = new PptxBackgroundFillReader(colourReader, colourModifiers, new DrawingDuotone(colourModifiers, new PresetColors(), colourReader));
         var normalizer = new DrawingShapeColourNormalizer(colourReader, colourModifiers, schemes);
         var identities = new PptxLayoutIdentity(layouts);
-        _master = new PptxMasterReader(masters, values, classifier, schemes, inheritance, frames, maps, shapes, backgrounds, normalizer, identities);
+        _master = new PptxMasterReader(masters, values, classifier, schemes, inheritance, frames, maps, shapes, backgrounds, normalizer, identities, textRoles);
         var paragraphReader = new DrawingParagraphReader(new DrawingRunReader(new DrawingFieldTypes(), styles, new RunColorReader(values, schemes, new PresetColors())), styles, new DrawingParagraphLevels());
         _slides = new SlideListReader(new PptxSlideReader(
             identities,
@@ -66,6 +67,7 @@ public sealed class PptxReader : IPresentationReader
             maps,
             _theme,
             classifier,
+            textRoles,
             new PptxTransitionMapper(),
             new TextShapeReader(classifier, inheritance,
                 paragraphReader,

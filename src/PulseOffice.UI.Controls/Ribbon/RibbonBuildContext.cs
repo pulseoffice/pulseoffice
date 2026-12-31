@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -87,7 +88,7 @@ public sealed class RibbonBuildContext(RibbonServices services, Action<RibbonInv
 
     public Button Flat(object? content, double? width = null, double? height = null)
     {
-        var button = new Button
+        var button = new ChoiceButton
         {
             Content = content,
             Height = height ?? ItemHeight,

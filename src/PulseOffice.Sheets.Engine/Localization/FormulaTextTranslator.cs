@@ -19,13 +19,15 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
     private const string ParameterPrefix = "_xlpm.";
 
     private readonly Parsing.TableReferenceSyntax _tableReferences = new();
+    private readonly Parsing.ReferenceUnionText _unions = new();
+
     private readonly CultureErrorNames _canonicalErrors = new(CultureInfo.InvariantCulture);
 
     public string ToLocal(string canonical, FormulaPunctuation local, Func<string, string> functionName, Func<string, string> bareName, IErrorNames errors)
     {
         ArgumentNullException.ThrowIfNull(canonical);
         ArgumentNullException.ThrowIfNull(local);
-        return Translate(canonical, local.Sheet, functionName, name => bareName(Parameter(name)), _tableReferences.Display, (_canonicalErrors, errors), (text, index, inArray) => text[index] switch
+        return Translate(_unions.ToList(canonical), local.Sheet, functionName, name => bareName(Parameter(name)), _tableReferences.Display, (_canonicalErrors, errors), (text, index, inArray) => text[index] switch
         {
             CanonicalSeparator => inArray ? local.ArrayColumn : local.Argument,
             CanonicalArrayRow when inArray => local.ArrayRow,
@@ -38,7 +40,7 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
     {
         ArgumentNullException.ThrowIfNull(typed);
         ArgumentNullException.ThrowIfNull(local);
-        return CanonicalSheets(Translate(typed, '.', functionName, bareName, reference => reference, (errors, _canonicalErrors), (text, index, inArray) =>
+        return _unions.ToOperator(CanonicalSheets(Translate(typed, '.', functionName, bareName, reference => reference, (errors, _canonicalErrors), (text, index, inArray) =>
         {
             var character = text[index];
             if (local.Decimal != '.' && character == local.Decimal && IsDecimalPoint(text, index)) return '.';
@@ -48,7 +50,7 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
             if (!inArray && character == local.Argument) return CanonicalSeparator;
             if (character is ',' or ';') return CanonicalSeparator;
             return character;
-        }));
+        })));
     }
 
     private string CanonicalSheets(string text)
@@ -70,7 +72,7 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
                 var end = QuotedEnd(text, index, '\'');
                 if (end < text.Length && text[end] is '!' or '.' && StartsReference(text, end + 1))
                 {
-                    builder.Append('\'').Append(BookFirst(text[(index + 1)..(end - 1)])).Append("'.");
+                    builder.Append('\'').Append(BookNamed(_owners.BookFirst(text[(index + 1)..(end - 1)]), text, end + 1)).Append("'.");
                     index = end + 1;
                 }
                 else
@@ -110,7 +112,9 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
                 while (end < text.Length && (IsNamePart(text[end]) || text[end] == '.')) end++;
                 if (end < text.Length && text[end] == '!' && StartsReference(text, end + 1))
                 {
-                    builder.Append(text, index, end - index).Append('.');
+                    var owner = text[index..end];
+                    if (BookNamed(owner, text, end + 1) is var book && book != owner) builder.Append('\'').Append(book).Append("'.");
+                    else builder.Append(owner).Append('.');
                     index = end + 1;
                     continue;
                 }
@@ -130,17 +134,18 @@ public sealed class FormulaTextTranslator : IFormulaTextTranslator
         if (close < open + 2) return null;
         var sheetEnd = close + 1;
         while (sheetEnd < text.Length && (IsNamePart(text[sheetEnd]) || text[sheetEnd] == ' ')) sheetEnd++;
-        if (sheetEnd == close + 1 || sheetEnd >= text.Length || text[sheetEnd] is not ('!' or '.') || !StartsReference(text, sheetEnd + 1)) return null;
+        if (sheetEnd >= text.Length || text[sheetEnd] is not ('!' or '.') || !StartsReference(text, sheetEnd + 1)) return null;
+        if (sheetEnd == close + 1 && (text[sheetEnd] != '!' || Cells.IsMatch(text, sheetEnd + 1))) return null;
         return (text[open..sheetEnd], sheetEnd + 1);
     }
 
-    private string BookFirst(string quoted)
-    {
-        var open = quoted.IndexOf('[', StringComparison.Ordinal);
-        var close = quoted.IndexOf(']', StringComparison.Ordinal);
-        if (open <= 0 || close < open + 2) return quoted;
-        return $"[{quoted[..open]}{quoted[(open + 1)..close]}]{quoted[(close + 1)..]}";
-    }
+    private static readonly System.Text.RegularExpressions.Regex Cells = new(@"\G\$?[A-Za-z]{1,3}(?:\$?[0-9]{1,7}|:)(?![\p{L}\p{Nd}_.])|\G\$?[A-Za-z]{1,3}:",
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant | System.Text.RegularExpressions.RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+
+    private readonly Parsing.ExternalSheetOwner _owners = new();
+
+    private string BookNamed(string owner, string text, int reference) =>
+        Cells.IsMatch(text, reference) ? owner : _owners.Bracketed(owner);
 
     private bool StartsReference(string text, int index) =>
         index < text.Length && (char.IsAsciiLetterOrDigit(text[index]) || text[index] == '$');

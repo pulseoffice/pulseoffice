@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -51,7 +52,7 @@ public sealed class CommandSlot : RibbonSlot
 
         if (_title != Item.Title) Content = Build();
 
-        _button.Classes.Set("checked", Item.IsChecked == true);
+        _button.MarkChosen(Item.IsChecked);
         ToolTip.SetTip(_button, Context.Tooltip(Item));
     }
 

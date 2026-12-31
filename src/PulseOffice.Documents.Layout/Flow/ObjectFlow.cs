@@ -29,6 +29,7 @@ internal sealed class ObjectFlow(PaginationRun pagination, PaginationRequest req
     {
         _obstacles.Clear();
         var geometry = pagination.Geometry;
+        _obstacles.AddRange(geometry.Obstacles);
         foreach (var item in request.PageObjects(number))
         {
             AddObject(item, placement.Place(item, new ObjectFrame(geometry, geometry.Body.X, geometry.Body.Width, geometry.Body.Y) { EvenPage = pagination.EvenPage }));

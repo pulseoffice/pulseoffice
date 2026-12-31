@@ -110,6 +110,10 @@ public static class LayoutServiceCollectionExtensions
         services.TryAddSingleton<IConnectorGlue, ConnectorGlue>();
         services.TryAddSingleton<Func<IDocumentLayoutEngine>>(provider => provider.GetRequiredService<IDocumentLayoutEngine>);
         services.AddSingleton<IPrintLayouts, PrintLayouts>();
+        services.AddSingleton<INotePageRecord, NotePageRecord>();
+        services.AddSingleton<IPagedLayoutEngines>(provider => new PagedLayoutEngines(paged =>
+            ActivatorUtilities.CreateInstance<DocumentLayoutEngine>(provider, provider.GetRequiredService<PageGeometries>(), ActivatorUtilities.CreateInstance<PageFrames>(provider, paged), paged)));
+        services.AddSingleton<PulseOffice.Documents.Annotations.INotePages, LaidOutNotePages>();
 
         return services;
     }

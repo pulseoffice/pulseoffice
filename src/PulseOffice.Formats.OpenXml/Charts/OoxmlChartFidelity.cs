@@ -6,11 +6,12 @@ public sealed class OoxmlChartFidelity
 {
     private readonly ChartFamilies _families = new();
 
-    public bool LosesType(ChartDefinition chart) => !_families.IsNative(chart.Type);
+    public bool LosesType(ChartDefinition chart) =>
+        !_families.IsNative(chart.Type) || chart.Type == ChartType.ColumnLine && chart.SeriesTypes?.Any(type => !_families.IsNative(type)) == true;
 
     public bool DropsSeriesAnalysis(ChartDefinition chart) =>
-        _families.IsNative(chart.Type) && chart.Type is ChartType.Pie or ChartType.ExplodedPie or ChartType.PieOfPie or ChartType.BarOfPie or ChartType.Doughnut or ChartType.Radar or ChartType.FilledRadar
-        && chart.SeriesFormats?.Any(format => format?.Trendline is not null || format?.ErrorBars is not null || format?.SecondaryAxis == true) == true;
+        chart.SeriesFormats is { } formats && Enumerable.Range(0, formats.Count).Any(series => !new ChartGroup(chart.SeriesType(series, formats.Count), false, []).HasAxes
+            && formats[series] is { } format && (format.Trendline is not null || format.ErrorBars is not null || format.SecondaryAxis));
 
     public bool DropsCategoryUnits(ChartDefinition chart) =>
         chart.Type is not (ChartType.Scatter or ChartType.ScatterWithLines or ChartType.Bubble)

@@ -70,6 +70,8 @@ public interface ISpellDictionaryProvider
 
     ISpellDictionary? For(LanguageTag language);
 
+    bool IsReady(LanguageTag language) => true;
+
     void Refresh();
 }
 
@@ -90,6 +92,8 @@ public interface ISpellChecker
 {
     bool HasDictionary(LanguageTag language);
 
+    bool IsReady(LanguageTag language) => true;
+
     IReadOnlyList<SpellingMistake> Check(string text, LanguageTag language, int suggestions = 6);
 
     bool IsCorrect(string word, LanguageTag language);
@@ -101,6 +105,8 @@ public sealed class SpellChecker(
     public const int MaximumSuggestedMistakes = 64;
 
     public bool HasDictionary(LanguageTag language) => dictionaries.For(language) is not null;
+
+    public bool IsReady(LanguageTag language) => dictionaries.IsReady(language);
 
     public IReadOnlyList<SpellingMistake> Check(string text, LanguageTag language, int suggestions = 6)
     {

@@ -52,6 +52,8 @@ public sealed record AnimationPaneContext(
     public Action<string> PlayFrom { get; init; } = _ => { };
 
     public Presentation? Deck { get; init; }
+
+    public Action<AnimationEffect> Chosen { get; init; } = _ => { };
 }
 
 public sealed class AnimationPane : UserControl
@@ -190,6 +192,13 @@ public sealed class AnimationPane : UserControl
         Refresh();
     }
 
+    public void FollowEffect(string id)
+    {
+        if (id == _selectedId || Effects.All(effect => effect.Id != id)) return;
+        _selectedId = id;
+        Refresh();
+    }
+
     public void Select(string id)
     {
         _selectedId = id;
@@ -322,8 +331,9 @@ public sealed class AnimationPane : UserControl
         }
 
         var selected = effect.Id == _selectedId;
-        var button = new Button
+        var button = new PulseOffice.UI.Controls.Choices.ChoiceButton
         {
+            IsChosen = selected,
             Tag = effect.Id,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
@@ -339,6 +349,7 @@ public sealed class AnimationPane : UserControl
         {
             if (_dragging) return;
             Select(effect.Id);
+            _context.Chosen(effect);
         };
         return button;
     }

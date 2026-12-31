@@ -1,6 +1,7 @@
 using PulseOffice.Document.Forms;
 using PulseOffice.Foundation.Modules;
 using PulseOffice.Localization;
+using PulseOffice.Sheets.Addressing;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Services;
@@ -13,6 +14,8 @@ public sealed class LedgerFormDialogCommands(
     LedgerMacroEventsSource macroEvents,
     ITextCatalog texts) : LedgerCommandSet(context)
 {
+    private readonly SheetReferenceText _references = new();
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Prototype("ledger.form.properties") with
@@ -52,16 +55,16 @@ public sealed class LedgerFormDialogCommands(
         if (Selected() is not { Content: FormControlObject control } placed) return;
         if (macroEvents.Create(readOnly: false) is not { } events) return;
 
-        if (await formDialogs.EditAsync(control, events, "command.ledger.form.properties.title", ct).ConfigureAwait(true) is not { } properties) return;
+        if (await formDialogs.EditAsync(control with { Properties = Referring(control.Properties, _references.Displayed) }, events, "command.ledger.form.properties.title", ct).ConfigureAwait(true) is not { } properties) return;
 
-        Apply([(placed, control with { Properties = properties })]);
+        Apply([(placed, control with { Properties = Referring(properties, _references.Stored) })]);
     }
 
     private async Task TabOrderAsync(CancellationToken ct)
     {
         var controls = Controls();
         var names = await formDialogs.TabOrderAsync(
-            [.. controls.Select(placed => ((FormControlObject)placed.Content).Properties)],
+            [.. controls.Select(placed => Referring(((FormControlObject)placed.Content).Properties, _references.Displayed))],
             "command.ledger.form.tabOrder.title", ct).ConfigureAwait(true);
         if (names is null) return;
 
@@ -74,6 +77,12 @@ public sealed class LedgerFormDialogCommands(
                 Properties = entry.Control.Properties with { TabIndex = order[entry.Control.Properties.Name] },
             }))]);
     }
+
+    private FormControlProperties Referring(FormControlProperties properties, Func<string, string> written) => properties with
+    {
+        LinkedCell = properties.LinkedCell is { } cell ? written(cell) : null,
+        SourceRange = properties.SourceRange is { } range ? written(range) : null,
+    };
 
     private void Apply(IReadOnlyList<(PlacedObject Placed, FormControlObject Content)> changes)
     {

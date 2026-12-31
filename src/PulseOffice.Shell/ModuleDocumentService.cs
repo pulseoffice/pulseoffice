@@ -171,7 +171,7 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
 
         if (document.Model is not TModel model) return;
 
-        switch (await context.FormatPrompt.AskAsync(document.Path, writer.CheckFidelity(model), ct).ConfigureAwait(true))
+        switch (await context.FormatPrompt.AskAsync(document.Path, AsKept(writer, document.Path).CheckFidelity(model), ct).ConfigureAwait(true))
         {
             case SaveFormatChoice.Cancel:
                 return;
@@ -445,6 +445,8 @@ public abstract class ModuleDocumentService<TModel>(IModuleFormats<TModel> forma
 
     protected virtual Task<IModuleWriter<TModel>?> ConfigureWriterAsync(IModuleWriter<TModel> writer, string path, bool ask, CancellationToken ct) =>
         Task.FromResult<IModuleWriter<TModel>?>(writer);
+
+    protected virtual IModuleWriter<TModel> AsKept(IModuleWriter<TModel> writer, string path) => writer;
 
     protected virtual void Loaded(TModel model)
     {

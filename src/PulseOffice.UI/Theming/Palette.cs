@@ -6,6 +6,8 @@ namespace PulseOffice.UI.Theming;
 
 public static class Palette
 {
+    private const double MenuMaxWidth = 720;
+
     public static class Keys
     {
         public const string Canvas = "PulseCanvas";
@@ -69,6 +71,7 @@ public static class Palette
             resources[alias] = resources[key];
 
         resources["MenuFlyoutPresenterBorderThemeThickness"] = new Thickness(1);
+        resources["FlyoutThemeMaxWidth"] = MenuMaxWidth;
         resources["TextControlPlaceholderOpacity"] = 1.0;
         resources["SliderPreContentMargin"] = new GridLength(4);
         resources["SliderPostContentMargin"] = new GridLength(4);

@@ -8,7 +8,10 @@ namespace PulseOffice.Presentations.UI.Design;
 
 public sealed record FooterPlaceholderBox(ChromeKind Kind, double Left, double Top, double Width, double Height, bool Active);
 
-public sealed record FooterPlaceholderScene(SlideMaster Master, SlideLayoutTemplate Layout, SlideSize Size, MasterElements Shown);
+public sealed record FooterPlaceholderScene(SlideMaster Master, SlideLayoutTemplate Layout, SlideSize Size, MasterElements Shown)
+{
+    public Slide? Slide { get; init; }
+}
 
 public sealed class FooterPlaceholderOverlay : Canvas
 {
@@ -20,7 +23,7 @@ public sealed class FooterPlaceholderOverlay : Canvas
         Width = width;
         Height = height;
         IsHitTestVisible = false;
-        Boxes = [.. places.Kinds.Select(kind => Box(places.Of(scene.Master, scene.Layout, kind, scene.Size).Bounds, scene, kind))];
+        Boxes = [.. places.Kinds.Select(kind => Box((scene.Slide is { } slide ? places.Of(scene.Master, slide, kind, scene.Size) : places.Of(scene.Master, scene.Layout, kind, scene.Size)).Bounds, scene, kind))];
         foreach (var box in Boxes)
         {
             var mark = new Border

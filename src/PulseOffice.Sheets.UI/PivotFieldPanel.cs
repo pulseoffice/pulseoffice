@@ -64,8 +64,9 @@ public sealed class PivotFieldPanel : UserControl
         sourceCaption.IsVisible = Source.IsVisible;
 
         Settings = new PivotFieldSettingsPanel(model, kit, previewer);
-        var update = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { _deferred, UpdateButton } }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingSmall);
-        Grid.SetColumn(UpdateButton, 1);
+        var update = new PulseOffice.UI.Controls.Panels.FillingWrapPanel { Filling = _deferred, KeepsFillingWhole = true, Children = { _deferred, UpdateButton } }
+            .Sized(PulseOffice.UI.Controls.Panels.FillingWrapPanel.SpacingProperty, m => m.SpacingSmall)
+            .Sized(PulseOffice.UI.Controls.Panels.FillingWrapPanel.LineSpacingProperty, m => m.SpacingSmall);
         Content = new StackPanel
         {
             Children = { kit.Note(kit["pivot.panel.explanation"]), sourceCaption, Source, Editor.Fields, Editor.Zones, _note, update, Settings },

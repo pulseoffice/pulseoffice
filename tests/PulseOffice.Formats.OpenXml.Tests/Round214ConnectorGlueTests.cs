@@ -45,6 +45,33 @@ public sealed class Round214ConnectorGlueTests
         return deck;
     }
 
+    private Presentation Glued(ShapeKind kind, ConnectorSite site)
+    {
+        var (deck, slide) = Empty();
+        foreach (var box in new[] { Box("a", 1000), Box("b", 4000) }) slide.Add(box with { Content = new ShapeObject { Id = box.Id, Shape = kind } });
+        slide.Add(new ObjectElement
+        {
+            Id = "c",
+            ZOrder = 5,
+            Bounds = new DocumentRect(new Twip(2000), new Twip(1500), new Twip(2000), new Twip(1)),
+            Content = new ConnectorObject { Id = "c", Shape = ConnectorKind.Straight, Start = new ConnectorEndpoint("a", site), End = new ConnectorEndpoint("b"), Path = _route },
+        });
+        return deck;
+    }
+
+    [Theory]
+    [InlineData(ShapeKind.Hexagon, ConnectorSite.Right)]
+    [InlineData(ShapeKind.Hexagon, ConnectorSite.Left)]
+    [InlineData(ShapeKind.Ellipse, ConnectorSite.Bottom)]
+    [InlineData(ShapeKind.Ellipse, ConnectorSite.Right)]
+    [InlineData(ShapeKind.Triangle, ConnectorSite.Top)]
+    public void The_chosen_site_of_a_shape_with_its_own_list_comes_back_from_PPTX(ShapeKind kind, ConnectorSite site)
+    {
+        var connector = Connector(ThroughPptx(Glued(kind, site)));
+
+        Assert.Equal((site, ConnectorSite.Automatic), (connector.Start.Site, connector.End.Site));
+    }
+
     private Presentation Grouped()
     {
         var (deck, slide) = Empty();

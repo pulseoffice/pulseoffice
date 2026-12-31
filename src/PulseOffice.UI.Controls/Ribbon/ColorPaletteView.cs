@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -29,11 +30,8 @@ public sealed class ColorPaletteView : UserControl
         var layout = new StackPanel { MinWidth = 10 * (SwatchSize + 3) }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
         var none = Wide(labels.None, () => Chosen?.Invoke(this, new RibbonColor(null)), None());
-        if (current is null)
-        {
-            none.Classes.Add("checked");
-            _marked = true;
-        }
+        none.MarkChosen(current is null);
+        _marked |= current is null;
 
         layout.Children.Add(none);
 
@@ -90,7 +88,7 @@ public sealed class ColorPaletteView : UserControl
         var selected = !_marked && string.Equals(colour, current, StringComparison.OrdinalIgnoreCase);
         _marked |= selected;
 
-        var button = new Button
+        var button = new ChoiceButton
         {
             Padding = default,
             BorderThickness = new Thickness(selected ? 2 : 1),
@@ -100,6 +98,7 @@ public sealed class ColorPaletteView : UserControl
         }.Sized(Button.HeightProperty, m => m.Scaled(SwatchSize)).Sized(Button.WidthProperty, m => m.Scaled(SwatchSize));
 
         button.Classes.Add("swatch");
+        button.IsChosen = selected;
         button.Themed(Button.BorderBrushProperty, selected ? "PulseAccent" : Palette.Keys.Border);
         button.Click += (_, _) => Chosen?.Invoke(this, new RibbonColor(colour));
 
@@ -150,7 +149,7 @@ public sealed class ColorPaletteView : UserControl
             VerticalAlignment = VerticalAlignment.Center,
         }.Sized(TextBlock.FontSizeProperty, m => m.FontSize));
 
-        var button = new Button
+        var button = new ChoiceButton
         {
             Content = content,
             HorizontalAlignment = HorizontalAlignment.Stretch,

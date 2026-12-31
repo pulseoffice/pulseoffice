@@ -87,6 +87,7 @@ public abstract class FormulaPrinter : FormulaNodeVisitor<bool>
 
     public override bool VisitName(NameNode node)
     {
+        Sheet(node.SheetName);
         Builder.Append(node.Name);
         return true;
     }

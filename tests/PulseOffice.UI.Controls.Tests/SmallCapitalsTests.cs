@@ -28,5 +28,6 @@ public sealed class SmallCapitalsTests
 
         Assert.True(small < Width(new TextRun("ABC")));
         Assert.Equal(Width(new TextRun("ABC") { SmallCaps = true }), Width(new TextRun("ABC")), 3);
+        Assert.Equal(Width(new TextRun("abc") { SmallCaps = true, Case = TextCase.Upper }), Width(new TextRun("ABC")), 3);
     }, CancellationToken.None);
 }

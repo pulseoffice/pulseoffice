@@ -22,7 +22,7 @@ public sealed class HunspellDictionaryProvider : ISpellDictionaryProvider
     private readonly IDictionaryLocations _locations;
     private readonly ILogger<HunspellDictionaryProvider> _logger;
     private readonly Dictionary<string, string> _files = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, ISpellDictionary?> _loaded = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Lazy<ISpellDictionary?>> _loaded = new(StringComparer.OrdinalIgnoreCase);
     private readonly Lock _gate = new();
 
     public HunspellDictionaryProvider(
@@ -66,29 +66,39 @@ public sealed class HunspellDictionaryProvider : ISpellDictionaryProvider
 
         if (language == LanguageTag.None) return null;
 
+        Lazy<ISpellDictionary?>? dictionary;
         lock (_gate)
         {
             if (Resolve(language) is not { } key) return null;
-
-            if (_loaded.TryGetValue(key, out var cached)) return cached;
-
-            ISpellDictionary? dictionary = null;
-
-            try
+            if (!_loaded.TryGetValue(key, out dictionary))
             {
                 var affix = _files[key];
-                dictionary = new HunspellDictionary(
-                    LanguageTag.Parse(key),
-                    WordList.CreateFromFiles(Path.ChangeExtension(affix, ".dic"), affix));
+                _loaded[key] = dictionary = new Lazy<ISpellDictionary?>(() => Load(key, affix));
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException
-                or InvalidDataException or ArgumentException or InvalidOperationException or IndexOutOfRangeException)
-            {
-                _logger.LogWarning(ex, "Unreadable dictionary for {Language}", key);
-            }
+        }
+        return dictionary.Value;
+    }
 
-            _loaded[key] = dictionary;
-            return dictionary;
+    public bool IsReady(LanguageTag language)
+    {
+        ArgumentNullException.ThrowIfNull(language);
+        lock (_gate)
+            return language == LanguageTag.None || Resolve(language) is not { } key || _loaded.TryGetValue(key, out var dictionary) && dictionary.IsValueCreated;
+    }
+
+    private ISpellDictionary? Load(string key, string affix)
+    {
+        try
+        {
+            return new HunspellDictionary(
+                LanguageTag.Parse(key),
+                WordList.CreateFromFiles(Path.ChangeExtension(affix, ".dic"), affix));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException
+            or InvalidDataException or ArgumentException or InvalidOperationException or IndexOutOfRangeException)
+        {
+            _logger.LogWarning(ex, "Unreadable dictionary for {Language}", key);
+            return null;
         }
     }
 

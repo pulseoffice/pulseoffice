@@ -114,6 +114,8 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
         var previewFrame = Surface(_preview);
 
         var sourceLabel = Caption(_texts["source"]);
+        Avalonia.Automation.AutomationProperties.SetName(_editor.TextArea, _texts["source"]);
+        Avalonia.Automation.AutomationProperties.SetControlTypeOverride(_editor.TextArea, Avalonia.Automation.Peers.AutomationControlType.Edit);
         var previewLabel = Caption(_texts["preview"]);
 
         Grid.SetRow(_categories, 0);
@@ -155,6 +157,7 @@ public sealed class FormulaEditorView : UserControl, IDialogContent, IDialogFoot
         }.Sized(Grid.MarginProperty, m => new Thickness(m.SpacingMedium, 0, 0, 0));
 
         _search.PlaceholderText = _texts["search"];
+        Avalonia.Automation.AutomationProperties.SetName(_search, _texts["search"]);
         _search.TextChanged += (_, _) => Reload();
         _search.Sized(TextBox.MarginProperty, m => new Thickness(0, 0, 0, m.SpacingSmall));
 

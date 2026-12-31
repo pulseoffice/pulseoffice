@@ -31,7 +31,7 @@ public sealed class ConditionalRulesPanel : UserControl
     public const string ActionDown = "down";
 
     private readonly IConditionalRuleStore _store;
-    private readonly Func<CellRange> _selection;
+    private readonly Func<IReadOnlyList<CellRange>> _selection;
     private readonly IConditionalRuleEditing _editing;
     private readonly ConditionalEditorServices _services;
     private readonly ITextCatalog _texts;
@@ -45,7 +45,7 @@ public sealed class ConditionalRulesPanel : UserControl
     private readonly Func<string, string> _shownFormula;
 
     public ConditionalRulesPanel(
-        IConditionalRuleStore store, Func<CellRange> selection, IConditionalRuleEditing editing, ConditionalEditorServices services, ITextCatalog texts,
+        IConditionalRuleStore store, Func<IReadOnlyList<CellRange>> selection, IConditionalRuleEditing editing, ConditionalEditorServices services, ITextCatalog texts,
         Func<string, string> shownFormula)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
@@ -58,7 +58,7 @@ public sealed class ConditionalRulesPanel : UserControl
         _rules = [.. store.Rules()];
         _scope = new IconChoiceGroup(
         [
-            new IconChoice("selection", string.Empty, texts.Format("conditional.scope.selection", selection().ToString())),
+            new IconChoice("selection", string.Empty, texts.Format("conditional.scope.selection", Shown(selection()))),
             new IconChoice("sheet", string.Empty, texts["conditional.scope.sheet"]),
         ], null, texts["conditional.scope"], _rules.Any(Covers) ? 0 : 1, showLabels: true);
         _scope.SelectionChanged += (_, _) => Refresh(-1);
@@ -165,7 +165,7 @@ public sealed class ConditionalRulesPanel : UserControl
         switch (key)
         {
             case ActionNew:
-                if (!await _editing.EditAsync(_services.Catalog.Default(ConditionalRuleKind.CellValue, _selection()), -1, CancellationToken.None).ConfigureAwait(true)) return;
+                if (!await _editing.EditAsync(_services.Catalog.Default(ConditionalRuleKind.CellValue, _selection()[0]) with { AdditionalRanges = [.. _selection().Skip(1)] }, -1, CancellationToken.None).ConfigureAwait(true)) return;
                 _rules = [.. _store.Rules()];
                 Refresh(0);
                 break;
@@ -249,12 +249,16 @@ public sealed class ConditionalRulesPanel : UserControl
     private bool Covers(ConditionalRule rule)
     {
         var selection = _selection();
-        return rule.Ranges.Any(range => range.IntersectsWith(selection));
+        return rule.Ranges.Any(range => selection.Any(range.IntersectsWith));
     }
+
+    private string Shown(IReadOnlyList<CellRange> areas) => string.Join(", ", areas.Take(ShownAreas)) + (areas.Count > ShownAreas ? ", …" : string.Empty);
+
+    private const int ShownAreas = 4;
 
     private void Refresh(int focusRule)
     {
-        _scope.Relabel(0, _texts.Format("conditional.scope.selection", _selection().ToString()));
+        _scope.Relabel(0, _texts.Format("conditional.scope.selection", Shown(_selection())));
         var sheetScope = _scope.SelectedIndex == 1;
         _visible = [.. Enumerable.Range(0, _rules.Count).Where(index => sheetScope || Covers(_rules[index]))];
         _list.ItemsSource = _visible.Select(index => Row(_rules[index], index)).ToList();

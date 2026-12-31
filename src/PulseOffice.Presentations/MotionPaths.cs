@@ -1,11 +1,11 @@
 using System.Globalization;
+using System.Text;
+using PulseOffice.Drawing.Freeform;
+using PulseOffice.Drawing.Shapes;
 
 namespace PulseOffice.Presentations;
 
-public readonly record struct MotionPoint(double X, double Y)
-{
-    public static (double X, double Y) operator -(MotionPoint left, MotionPoint right) => (left.X - right.X, left.Y - right.Y);
-}
+public readonly record struct MotionPoint(double X, double Y);
 
 public interface IMotionPaths
 {
@@ -13,33 +13,45 @@ public interface IMotionPaths
 
     MotionPoint At(AnimationEffect effect, double progress);
 
-    string Line(MotionPoint end);
+    FreeformPath Shape(AnimationEffect effect);
 
-    string Polyline(IReadOnlyList<MotionPoint> points);
+    IReadOnlyList<MotionPoint> Trace(FreeformPath shape);
 
-    IReadOnlyList<MotionPoint> EndingAt(IReadOnlyList<MotionPoint> points, MotionPoint end);
+    string Text(FreeformPath shape);
 
     string Reversed(AnimationEffect effect);
 }
 
-public sealed class MotionPaths(IMotionPathShapes shapes) : IMotionPaths
+public sealed class MotionPaths(IMotionPathShapes shapes, ISvgPathParser parser) : IMotionPaths
 {
-    public MotionPaths() : this(new MotionPathShapes())
+    public MotionPaths() : this(new MotionPathShapes(), new SvgPathParser())
     {
     }
 
     private const int CurveSamples = 24;
-    private const double DefaultDrop = 0.25;
+    private const int Decimals = 5;
+    private const double SamePlace = 0.00002;
+    private const double SameDirection = 0.02;
+    private const string Fallback = "M 0 0 L 0 0.25 E";
 
-    public IReadOnlyList<MotionPoint> Points(AnimationEffect effect)
+    public IReadOnlyList<MotionPoint> Points(AnimationEffect effect) => Trace(Shape(effect));
+
+    public FreeformPath Shape(AnimationEffect effect)
     {
         ArgumentNullException.ThrowIfNull(effect);
-        if (effect.MotionPath is { Length: > 0 } path && Parse(path) is { Count: > 1 } parsed) return parsed;
-        if (effect.Preset != "line" && shapes.PathOf(effect.Preset) is { } shape && Parse(shape) is { Count: > 1 } drawn) return drawn;
-        return effect.Preset == "curve"
-            ? [.. Enumerable.Range(0, CurveSamples + 1).Select(step => (double)step / CurveSamples)
-                .Select(t => new MotionPoint(0.2 * Math.Sin(t * Math.PI), DefaultDrop * t))]
-            : [new MotionPoint(0, 0), new MotionPoint(0, DefaultDrop)];
+        return Read(effect.MotionPath) ?? Read(shapes.PathOf(effect.Preset)) ?? Read(Fallback)!;
+    }
+
+    public IReadOnlyList<MotionPoint> Trace(FreeformPath shape)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        var points = new List<MotionPoint>();
+        foreach (var figure in shape.Figures.Where(figure => figure.Nodes.Count > 0))
+        {
+            points.Add(new MotionPoint(figure.Nodes[0].Point.X, figure.Nodes[0].Point.Y));
+            foreach (var (from, to) in Joins(figure)) points.AddRange(Join(from, to));
+        }
+        return points;
     }
 
     public MotionPoint At(AnimationEffect effect, double progress)
@@ -55,105 +67,101 @@ public sealed class MotionPaths(IMotionPathShapes shapes) : IMotionPaths
         while (segment < points.Count - 1 && lengths[segment] < wanted) segment++;
         var span = lengths[segment] - lengths[segment - 1];
         var t = span <= 0 ? 0 : (wanted - lengths[segment - 1]) / span;
-        var (from, to) = (points[segment - 1], points[segment]);
-        return new MotionPoint(from.X + (to.X - from.X) * t, from.Y + (to.Y - from.Y) * t);
+        var (start, end) = (points[segment - 1], points[segment]);
+        return new MotionPoint(start.X + (end.X - start.X) * t, start.Y + (end.Y - start.Y) * t);
     }
 
-    public string Line(MotionPoint end) =>
-        string.Create(CultureInfo.InvariantCulture, $"M 0 0 L {Math.Round(end.X, 5)} {Math.Round(end.Y, 5)} E");
-
-    public string Polyline(IReadOnlyList<MotionPoint> points)
+    public string Text(FreeformPath shape)
     {
-        ArgumentNullException.ThrowIfNull(points);
-        if (points.Count == 0) return Line(new MotionPoint(0, 0));
-        var text = new System.Text.StringBuilder();
-        for (var index = 0; index < points.Count; index++)
-            text.Append(CultureInfo.InvariantCulture, $"{(index == 0 ? "M" : "L")} {Math.Round(points[index].X, 5)} {Math.Round(points[index].Y, 5)} ");
+        ArgumentNullException.ThrowIfNull(shape);
+        var text = new StringBuilder();
+        foreach (var figure in shape.Figures.Where(figure => figure.Nodes.Count > 0))
+        {
+            Append(text, "M", figure.Nodes[0].Point);
+            foreach (var (from, to) in Joins(figure))
+                if (from.After is null && to.Before is null) Append(text, "L", to.Point);
+                else Append(text, "C", from.After ?? from.Point, to.Before ?? to.Point, to.Point);
+            if (figure.Closed) text.Append("Z ");
+        }
         return text.Append('E').ToString();
     }
 
-    public IReadOnlyList<MotionPoint> EndingAt(IReadOnlyList<MotionPoint> points, MotionPoint end)
+    public string Reversed(AnimationEffect effect)
     {
-        ArgumentNullException.ThrowIfNull(points);
-        if (points.Count < 2) return [points.Count == 1 ? points[0] : new MotionPoint(0, 0), end];
-        var start = points[0];
-        var last = points[^1];
-        var (left, top, right, bottom) = (points.Min(p => p.X), points.Min(p => p.Y), points.Max(p => p.X), points.Max(p => p.Y));
-        var extent = Math.Max(right - left, bottom - top);
-        if (Distance(start, last) <= extent * ClosedTolerance) return Resized(points, start, end - last, (left, top, right, bottom));
-        var (fromX, fromY) = (last.X - start.X, last.Y - start.Y);
-        var (toX, toY) = (end.X - start.X, end.Y - start.Y);
-        var squared = fromX * fromX + fromY * fromY;
-        var cos = (fromX * toX + fromY * toY) / squared;
-        var sin = (fromX * toY - fromY * toX) / squared;
-        return [.. points.Select(point => (point.X - start.X, point.Y - start.Y))
-            .Select(offset => new MotionPoint(start.X + offset.Item1 * cos - offset.Item2 * sin, start.Y + offset.Item1 * sin + offset.Item2 * cos))];
+        var shape = Shape(effect);
+        return Text(shape with { Figures = [.. shape.Figures.Reverse().Select(Backwards)] });
     }
 
-    public string Reversed(AnimationEffect effect) => Polyline([.. Points(effect).Reverse()]);
-
-    private const double ClosedTolerance = 0.02;
-
-    private List<MotionPoint> Resized(IReadOnlyList<MotionPoint> points, MotionPoint anchor, (double X, double Y) drag, (double Left, double Top, double Right, double Bottom) box)
+    private PathFigure Backwards(PathFigure figure)
     {
-        double Factor(double low, double high, double origin, double delta)
+        IEnumerable<PathNode> nodes = figure.Closed ? [figure.Nodes[0], .. figure.Nodes.Skip(1).Reverse()] : figure.Nodes.Reverse();
+        return figure with { Nodes = [.. nodes.Select(node => node with { Before = node.After, After = node.Before })] };
+    }
+
+    private FreeformPath? Read(string? data)
+    {
+        if (string.IsNullOrWhiteSpace(data)) return null;
+        var read = FreeformPath.FromOutline(parser.Parse(data));
+        var figures = read.Figures.Where(figure => figure.Nodes.Count > 1).Select(Tidied).ToList();
+        return figures.Count == 0 ? null : new FreeformPath(figures);
+    }
+
+    private PathFigure Tidied(PathFigure figure)
+    {
+        var nodes = figure.Nodes.ToList();
+        var closed = figure.Closed;
+        if (nodes.Count > 2 && Meet(nodes[0].Point, nodes[^1].Point))
         {
-            var far = Math.Abs(high - origin) >= Math.Abs(low - origin) ? high : low;
-            var span = far - origin;
-            return Math.Abs(span) < 1e-9 ? 1 : Math.Max(0.05, (span + delta) / span);
+            nodes[0] = nodes[0] with { Before = nodes[^1].Before };
+            nodes.RemoveAt(nodes.Count - 1);
+            closed = true;
         }
-        var scaleX = Factor(box.Left, box.Right, anchor.X, drag.X);
-        var scaleY = Factor(box.Top, box.Bottom, anchor.Y, drag.Y);
-        return [.. points.Select(point => new MotionPoint(anchor.X + (point.X - anchor.X) * scaleX, anchor.Y + (point.Y - anchor.Y) * scaleY))];
+        return new PathFigure([.. nodes.Select(node => node with { Kind = KindOf(node) })]) { Closed = closed };
     }
 
-    private static double Distance(MotionPoint a, MotionPoint b) => Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y));
-
-    private List<MotionPoint>? Parse(string path)
+    private PathNodeKind KindOf(PathNode node)
     {
-        var tokens = path.Replace(",", " ", StringComparison.Ordinal).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var points = new List<MotionPoint>();
-        var current = new MotionPoint(0, 0);
-        var command = 'M';
-        var index = 0;
-        while (index < tokens.Length)
-        {
-            if (tokens[index].Length == 1 && char.IsLetter(tokens[index][0]))
-            {
-                command = char.ToUpperInvariant(tokens[index][0]);
-                var relative = char.IsLower(tokens[index][0]);
-                index++;
-                if (command is 'E' or 'Z') break;
-                if (relative) return null;
-                continue;
-            }
-            var needed = command == 'C' ? 6 : 2;
-            if (index + needed > tokens.Length) return null;
-            var values = new double[needed];
-            for (var at = 0; at < needed; at++)
-                if (!double.TryParse(tokens[index + at], NumberStyles.Float, CultureInfo.InvariantCulture, out values[at])) return null;
-            index += needed;
-            if (command == 'C')
-            {
-                var start = current;
-                for (var step = 1; step <= CurveSamples; step++)
-                {
-                    var t = (double)step / CurveSamples;
-                    var u = 1 - t;
-                    points.Add(new MotionPoint(
-                        u * u * u * start.X + 3 * u * u * t * values[0] + 3 * u * t * t * values[2] + t * t * t * values[4],
-                        u * u * u * start.Y + 3 * u * u * t * values[1] + 3 * u * t * t * values[3] + t * t * t * values[5]));
-                }
-                current = points[^1];
-            }
-            else
-            {
-                current = new MotionPoint(values[0], values[1]);
-                points.Add(current);
-            }
-        }
-        return points;
+        if (node is not { Before: { } before, After: { } after }) return PathNodeKind.Corner;
+        var (inX, inY) = (node.Point.X - before.X, node.Point.Y - before.Y);
+        var (outX, outY) = (after.X - node.Point.X, after.Y - node.Point.Y);
+        var lengths = Math.Sqrt((inX * inX + inY * inY) * (outX * outX + outY * outY));
+        if (lengths <= 0) return PathNodeKind.Corner;
+        var straight = Math.Abs(inX * outY - inY * outX) <= SameDirection * lengths && inX * outX + inY * outY > 0;
+        return straight ? PathNodeKind.Smooth : PathNodeKind.Corner;
     }
+
+    private IEnumerable<(PathNode From, PathNode To)> Joins(PathFigure figure)
+    {
+        for (var index = 1; index < figure.Nodes.Count; index++) yield return (figure.Nodes[index - 1], figure.Nodes[index]);
+        if (figure.Closed && figure.Nodes.Count > 1) yield return (figure.Nodes[^1], figure.Nodes[0]);
+    }
+
+    private IEnumerable<MotionPoint> Join(PathNode from, PathNode to)
+    {
+        if (from.After is null && to.Before is null) return [new MotionPoint(to.Point.X, to.Point.Y)];
+        var (first, second) = (from.After ?? from.Point, to.Before ?? to.Point);
+        return Enumerable.Range(1, CurveSamples).Select(step => (double)step / CurveSamples).Select(t => new MotionPoint(
+            Cubic(from.Point.X, first.X, second.X, to.Point.X, t),
+            Cubic(from.Point.Y, first.Y, second.Y, to.Point.Y, t)));
+    }
+
+    private void Append(StringBuilder text, string command, params ReadOnlySpan<ShapePoint> points)
+    {
+        text.Append(command).Append(' ');
+        foreach (var point in points) text.Append(Number(point.X)).Append(' ').Append(Number(point.Y)).Append(' ');
+    }
+
+    private string Number(double value) => (Math.Round(value, Decimals) + 0.0).ToString("0.#####", CultureInfo.InvariantCulture);
+
+    private bool Meet(ShapePoint a, ShapePoint b) => Math.Abs(a.X - b.X) <= SamePlace && Math.Abs(a.Y - b.Y) <= SamePlace;
+
+    private double Cubic(double p0, double p1, double p2, double p3, double t)
+    {
+        var u = 1 - t;
+        return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+    }
+
+    private double Distance(MotionPoint a, MotionPoint b) => Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y));
 }
 
 public static class MotionPathPresets

@@ -209,8 +209,12 @@ internal sealed class OdfChartSeriesFormats : OdfChartXml
         }
     }
 
-    public IEnumerable<XAttribute> LineProperties(ChartSeriesFormat format)
+    private readonly OdfChartDashes _dashes = new();
+
+    public IEnumerable<XAttribute> LineProperties(ChartSeriesFormat format, bool lined)
     {
+        if (lined)
+            foreach (var attribute in _dashes.Attributes(format.Dash)) yield return attribute;
         if (format.LineWidthPoints is > 0 and var width && double.IsFinite(width))
             yield return new XAttribute(Svg + "stroke-width", width.ToString("0.###", CultureInfo.InvariantCulture) + "pt");
         if (format.Dash != LineDash.Solid)
@@ -225,8 +229,7 @@ internal sealed class OdfChartSeriesFormats : OdfChartXml
             styles.Add(new XElement(Style + "style", new XAttribute(Style + "name", name), new XAttribute(Style + "family", "chart"),
                 new XElement(Style + "chart-properties", Regression(trendline)),
                 new XElement(Style + "graphic-properties",
-                    new XAttribute(Draw + "stroke", "solid"),
-                    new XAttribute(PulseChart + "line-dash", "dash"),
+                    _dashes.Attributes(LineDash.Dash),
                     new XAttribute(Svg + "stroke-width", TrendWidth),
                     colour is { Length: > 0 } ? new XAttribute(Svg + "stroke-color", colour.StartsWith('#') ? colour : "#" + colour) : null)));
             yield return new XElement(Chart + "regression-curve", new XAttribute(Chart + "style-name", name),
@@ -350,7 +353,7 @@ internal sealed class OdfChartSeriesFormats : OdfChartXml
         {
             LineWidthPoints = _lengths.Parse((string?)graphic?.Attribute(Svg + "stroke-width")) is { } width && width.Value > 0 && Math.Abs(width.ToPoints() - DefaultLineWidthPoints) > 0.01
                 ? width.ToPoints() : null,
-            Dash = dash switch { "dot" => LineDash.Dot, "dash-dot" => LineDash.DashDot, "dash" => LineDash.Dash, _ => LineDash.Solid },
+            Dash = dash switch { "dot" => LineDash.Dot, "dash-dot" => LineDash.DashDot, "dash" => LineDash.Dash, _ => _dashes.Read(graphic) },
             Marker = symbolType switch
             {
                 "none" => MarkerSymbol.None,
@@ -485,12 +488,12 @@ internal sealed class OdfChartPointFormats : OdfChartXml
 
 internal sealed class OdfChartExtensions
 {
-    public const string Loss = "Charts use dashed series lines, a logarithm base other than 10, error bars without end caps, a standard deviation multiplier or error values not taken from cells: ODF has no attribute for these, so they are kept in a PulseOffice extension and other applications show solid lines, base 10, capped bars, one standard deviation and no custom error bars. The OOXML formats keep them.";
+    public const string Loss = "Charts use a logarithm base other than 10, error bars without end caps, a standard deviation multiplier or error values not taken from cells: ODF has no attribute for these, so they are kept in a PulseOffice extension and other applications show base 10, capped bars, one standard deviation and no custom error bars. The OOXML formats keep them.";
 
     public bool Needs(ChartDefinition chart) =>
         new[] { chart.CategoryAxis, chart.ValueAxis, chart.SecondaryValueAxis }.Any(scale => scale.Logarithmic && Math.Abs(scale.EffectiveLogBase - 10) > 1e-12)
         || chart.SeriesFormats?.Any(format => format is not null
-            && (format.Dash != LineDash.Solid || format.Marker == MarkerSymbol.Dot
+            && (format.Marker == MarkerSymbol.Dot
                 || Extended(format.ErrorBars) || Extended(format.XErrorBars))) == true;
 
     private bool Extended(ChartErrorBars? bars) =>

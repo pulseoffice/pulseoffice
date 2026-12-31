@@ -10,6 +10,8 @@ public interface IScriptReferences
     CellRange Range(string? reference);
 
     CellRange? Scope(string? reference);
+
+    IReadOnlyList<CellRange> Areas(string? reference);
 }
 
 public sealed class ScriptReferences : IScriptReferences
@@ -23,6 +25,9 @@ public sealed class ScriptReferences : IScriptReferences
         reference is { Length: > 0 } && CellRange.TryParseA1(reference, out var range)
             ? range
             : throw new ScriptArgumentException(new ScriptMessage($"'{reference}' is not a cell range.", ScriptRefusals.RangeKey, reference ?? string.Empty), nameof(reference));
+
+    public IReadOnlyList<CellRange> Areas(string? reference) =>
+        reference?.Split([';', ','], StringSplitOptions.TrimEntries) is { Length: > 1 } parts ? [.. parts.Select(Range)] : [Range(reference)];
 
     public CellRange? Scope(string? reference) => reference is not { Length: > 0 } ? null : Range(reference);
 }

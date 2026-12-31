@@ -45,6 +45,7 @@ internal sealed class FormatLookup(
 
     public FormulaNode? Expand(NameNode name)
     {
+        if (name.SheetName is not null) return null;
         if (engine.Workbook.ResolveName(name.Name, engine.SheetAt(_defaultSheet)?.Name)?.Expression is not { } expression) return null;
         try { return evaluator.Names.Expand(expression, origin.Address); }
         catch (FormulaSyntaxException) { return null; }

@@ -42,7 +42,7 @@ public sealed class LineComposer(ILineBidi bidi, ILineBreakOpportunities opportu
         {
             dropped = drop.Length;
             var cap = paragraph.RunAt(0);
-            runs.Add(new GlyphRun(GlyphRunKind.Text, drop.Font, paragraph.Text[..drop.Length], frame.MarginLeft + frame.FirstLineIndent, -drop.Lowering, paragraph.SourceOf(0), drop.Advances) { Style = cap.Style });
+            AddDrop(paragraph, drop, cap, runs, frame.MarginLeft + frame.FirstLineIndent);
         }
         var fixedPrefix = runs.Count;
         AddTextRuns(paragraph, span, widths, runs, ref x, dropped, directions);
@@ -68,6 +68,24 @@ public sealed class LineComposer(ILineBidi bidi, ILineBreakOpportunities opportu
             Next = span.End,
             TextHeight = height > geometry.Height ? geometry.Height : null,
         };
+    }
+
+    private void AddDrop(ShapedParagraph paragraph, DropShape drop, ShapedRun cap, List<GlyphRun> runs, double x)
+    {
+        for (var from = 0; from < drop.Length;)
+        {
+            var wide = drop.WideLetters.GetValueOrDefault(from);
+            var to = from + 1;
+            while (wide is null && to < drop.Length && !drop.WideLetters.ContainsKey(to)) to++;
+            var run = new GlyphRun(GlyphRunKind.Text, drop.Font, wide?.Text ?? paragraph.Text[from..to], x, -drop.Lowering, paragraph.SourceOf(from), wide?.Advances ?? drop.Advances.Skip(from).Take(to - from).ToArray())
+            {
+                Style = cap.Style,
+                IsWideLetter = wide is not null,
+            };
+            runs.Add(run);
+            x += run.Width;
+            from = to;
+        }
     }
 
     private void Justify(string text, LineSpan span, double[] widths, double free)
@@ -101,14 +119,16 @@ public sealed class LineComposer(ILineBidi bidi, ILineBreakOpportunities opportu
         for (var i = segment; i <= span.End; i++)
         {
             var inline = i < span.End && paragraph.Inlines.ContainsKey(i);
-            var boundary = i == span.End || text[i] == '\t' || text[i] is '\n' or '\u2028' || inline
+            var wide = i < span.End && paragraph.WideLetters.ContainsKey(i);
+            var boundary = i == span.End || text[i] == '\t' || text[i] is '\n' or '\u2028' || inline || wide
                 || (i > segment && paragraph.RunOf[i] != paragraph.RunOf[segment])
                 || (i > segment && directions is not null && directions.StartsAt(i));
             if (!boundary) continue;
             if (i > segment) x = AddRun(paragraph, span, widths, runs, segment, i, x, GlyphRunKind.Text, directions);
             if (i < span.End && text[i] == '\t') x = AddRun(paragraph, span, widths, runs, i, i + 1, x, GlyphRunKind.Tab, directions);
             if (inline) x = AddInline(paragraph, paragraph.Inlines[i], widths[i - span.Start], runs, i, x, directions);
-            segment = i < span.End && (text[i] == '\t' || text[i] is '\n' or '\u2028' || inline) ? i + 1 : i;
+            if (wide) x = AddWide(paragraph, paragraph.WideLetters[i], widths[i - span.Start], runs, i, x, directions);
+            segment = i < span.End && (text[i] == '\t' || text[i] is '\n' or '\u2028' || inline || wide) ? i + 1 : i;
         }
     }
 
@@ -125,6 +145,20 @@ public sealed class LineComposer(ILineBidi bidi, ILineBreakOpportunities opportu
             Level = directions?.LevelAt(from) ?? 0,
         });
         return x + advances.Sum();
+    }
+
+    private double AddWide(ShapedParagraph paragraph, WideLetter letter, double width, List<GlyphRun> runs, int at, double x, LineDirections? directions)
+    {
+        var run = paragraph.RunAt(at);
+        var advances = letter.Advances.ToArray();
+        advances[^1] += width - advances.Sum();
+        runs.Add(new GlyphRun(GlyphRunKind.Text, run.Font, letter.Text, x, run.Shift, paragraph.SourceOf(at), advances)
+        {
+            Style = run.Style,
+            Level = directions?.LevelAt(at) ?? 0,
+            IsWideLetter = true,
+        });
+        return x + width;
     }
 
     private double AddInline(ShapedParagraph paragraph, InlineGlyph glyph, double width, List<GlyphRun> runs, int at, double x, LineDirections? directions)

@@ -9,6 +9,7 @@ using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Highlighting;
 using PulseOffice.Document.Forms;
 using PulseOffice.Foundation.Modules;
+using PulseOffice.UI.Controls.Choices;
 using PulseOffice.UI.Controls.Theming;
 using PulseOffice.UI.Theming;
 
@@ -38,6 +39,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
     private readonly IMacroLibrary? _library;
     private readonly Func<IDisposable>? _runScope;
     private readonly IUnsavedMacroPrompt? _unsaved;
+    private readonly IMacroShortcutField? _shortcut;
 
     private IReadOnlyList<DocumentMacro> _stored = [];
     private string? _open;
@@ -51,7 +53,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
     private DocumentMacro? _saved;
 
     private IReadOnlyList<DocumentationTopic> _shown = [];
-    private CompletionWindow? _completion;
+    private readonly MacroCompletion _completion;
 
     public event EventHandler<object?>? Completed;
 
@@ -60,7 +62,8 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
     public void CloseRefused() => _ = LeaveCodeAsync(Finish);
 
     public bool KeepsEscape(object? source) =>
-        _completion is not null || source is Visual visual && (ReferenceEquals(visual, _editor) || _editor.IsVisualAncestorOf(visual));
+        _completion.IsOpen || source is Visual visual && (ReferenceEquals(visual, _editor) || _editor.IsVisualAncestorOf(visual)
+            || visual.GetSelfAndVisualAncestors().Any(ancestor => ancestor is PulseOffice.UI.Controls.Shortcuts.KeyCaptureBox));
 
     public Control? Footer { get; private set; }
 
@@ -74,7 +77,8 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         IMacroLibrary? library = null,
         Func<IDisposable>? runScope = null,
         IMacroWriteAccess? writeAccess = null,
-        IUnsavedMacroPrompt? unsaved = null)
+        IUnsavedMacroPrompt? unsaved = null,
+        IMacroShortcutField? shortcut = null)
     {
         ArgumentNullException.ThrowIfNull(engines);
 
@@ -89,7 +93,10 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _runScope = runScope;
         _writeAccess = writeAccess;
         _unsaved = unsaved;
+        _shortcut = shortcut;
 
+        _completion = new MacroCompletion(
+            _editor, (text, at) => Engine.Complete(text, at, _api, Module), _texts.GetValueOrDefault("diagnostic") ?? string.Empty);
         Content = Build();
 
         Reload();
@@ -131,6 +138,13 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _language.SelectedIndex = 0;
         _language.SelectionChanged += (_, _) => ApplyLanguage();
 
+        _ = new CodeEditorAccess(_editor, Title("guide.editor"), _texts.GetValueOrDefault("editor.leave") ?? string.Empty, () => _completion.IsOpen);
+        Avalonia.Automation.AutomationProperties.SetName(_language, Title("guide.language"));
+        Avalonia.Automation.AutomationProperties.SetName(_name, _texts["name"]);
+        Avalonia.Automation.AutomationProperties.SetName(_macros, _texts["macros"]);
+        Avalonia.Automation.AutomationProperties.SetName(_output, _texts["output"]);
+        Avalonia.Automation.AutomationProperties.SetName(_search, _texts["search"]);
+        Avalonia.Automation.AutomationProperties.SetName(_topics, Title("guide.docs"));
         _editor.ShowLineNumbers = true;
         _editor.Options.ShowEndOfLine = false;
         _editor.Options.AllowScrollBelowDocument = false;
@@ -144,8 +158,6 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _editor.TextArea.SelectionForeground = null;
         _editor.TextArea.SelectionBorder = null;
         _editor.TextArea.Themed(AvaloniaEdit.Editing.TextArea.SelectionBrushProperty, AccentService.AccentSubtleKey);
-        _editor.TextArea.TextEntered += OnTextEntered;
-        _editor.TextArea.KeyDown += OnEditorKeyDown;
 
         _output.AcceptsReturn = true;
         _output.IsReadOnly = true;
@@ -292,6 +304,8 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _macros.SelectedIndex = Math.Max(0, wanted);
     }
 
+    private string Title(string guide) => (_texts.GetValueOrDefault(guide) ?? string.Empty).Split('|', 2)[0];
+
     private Control BuildLibrary()
     {
         var caption = new TextBlock
@@ -310,10 +324,9 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
             SwitchToSelected();
         };
 
-        var actions = new Grid
-        {
-            ColumnDefinitions = new ColumnDefinitions("*,*,*"),
-        }.Sized(Grid.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
+        var actions = new FittingGridPanel { MaximumColumns = 3, RowGap = 4 }
+            .Sized(FittingGridPanel.ColumnGapProperty, m => m.SpacingSmall / 2)
+            .Sized(Grid.MarginProperty, m => new Thickness(0, m.SpacingSmall, 0, 0));
 
         var buttons = new[]
         {
@@ -330,14 +343,12 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
             buttons[index].Sized(Avalonia.Controls.Button.FontSizeProperty, m => m.FontSizeSmall);
             buttons[index].HorizontalAlignment = HorizontalAlignment.Stretch;
             buttons[index].HorizontalContentAlignment = HorizontalAlignment.Center;
-            buttons[index].Sized(Avalonia.Controls.Button.MarginProperty, m => new Thickness(index == 0 ? 0 : m.SpacingSmall / 2, 0, 0, 0));
-            Grid.SetColumn(buttons[index], index);
             actions.Children.Add(buttons[index]);
         }
 
         var column = new Grid
         {
-            RowDefinitions = new RowDefinitions("Auto,*,Auto"),
+            RowDefinitions = new RowDefinitions("Auto,*,Auto,Auto"),
         }.Sized(Grid.MarginProperty, m => new Thickness(0, 0, m.SpacingMedium, 0));
 
         _empty.Text = _texts["empty"];
@@ -356,6 +367,11 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         column.Children.Add(_macros);
         column.Children.Add(_empty);
         column.Children.Add(actions);
+        if (_shortcut is not null)
+        {
+            Grid.SetRow(_shortcut.View, 3);
+            column.Children.Add(_shortcut.View);
+        }
 
         return column;
     }
@@ -378,6 +394,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _switching = false;
 
         _empty.IsVisible = _stored.Count == 0;
+        _shortcut?.Show(_open);
     }
 
     public bool HasUnsavedCode
@@ -483,7 +500,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         }
 
         var macro = Edited();
-        if (_open is not null && !string.Equals(_open, name, StringComparison.OrdinalIgnoreCase)) _library.Rename(_open, macro);
+        if (_open is not null && !string.Equals(_open, name, StringComparison.OrdinalIgnoreCase)) Rename(_open, macro);
         else _library.Store(macro);
 
         _open = name;
@@ -494,6 +511,11 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _status.Text = string.Format(
             System.Globalization.CultureInfo.CurrentCulture, _texts["saved"], name);
         return true;
+    }
+
+    private void Rename(string before, DocumentMacro renamed)
+    {
+        if (_library!.Rename(before, renamed)) _shortcut?.Follow(before, renamed.Name);
     }
 
     private void NewMacro()
@@ -508,6 +530,7 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         _switching = true;
         _macros.SelectedIndex = -1;
         _switching = false;
+        _shortcut?.Show(null);
 
         _name.Focus();
     }
@@ -564,8 +587,6 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
     {
         if (_deleteButton is null) return;
         _deleteButton.Content = label;
-        Grid.SetColumn(_deleteButton, alone ? 0 : 2);
-        Grid.SetColumnSpan(_deleteButton, alone ? 3 : 1);
         foreach (var button in _besideDelete) button.IsVisible = !alone;
     }
 
@@ -621,58 +642,6 @@ public sealed class MacroEditorView : UserControl, PulseOffice.UI.Controls.IDial
         "function" => Palette.Keys.Info,
         _ => "PulseAccentText",
     }) as IBrush;
-
-    private void OnTextEntered(object? sender, TextInputEventArgs e)
-    {
-        if (e.Text is "." or "(") ShowCompletion();
-        else if (_completion is not null && e.Text is " " or ";" or ")") _completion.Close();
-    }
-
-    private void OnEditorKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.Key != Key.Space || !e.KeyModifiers.HasFlag(KeyModifiers.Control)) return;
-
-        ShowCompletion();
-        e.Handled = true;
-    }
-
-    private void ShowCompletion()
-    {
-        var caret = _editor.TextArea.Caret;
-
-        var items = Engine.Complete(
-            _editor.Text,
-            new ScriptPosition(caret.Line, caret.Column),
-            _api,
-            Module);
-
-        if (items.Count == 0) return;
-
-        _completion?.Close();
-
-        var window = new CompletionWindow(_editor.TextArea)
-        {
-            CloseAutomatically = true,
-            MaxHeight = 260,
-            StartOffset = WordStart(_editor.Text, _editor.CaretOffset),
-        };
-
-        foreach (var item in items.OrderByDescending(item => item.IsApiSymbol).ThenBy(item => item.Label, StringComparer.Ordinal))
-            window.CompletionList.CompletionData.Add(new ScriptCompletionData(item, _texts.GetValueOrDefault("diagnostic") ?? string.Empty));
-
-        window.Closed += (_, _) => _completion = null;
-
-        _completion = window;
-
-        window.Show();
-    }
-
-    private int WordStart(string text, int offset)
-    {
-        var start = Math.Clamp(offset, 0, text.Length);
-        while (start > 0 && (char.IsLetterOrDigit(text[start - 1]) || text[start - 1] is '_' or '$')) start--;
-        return start;
-    }
 
     private void Reload()
     {

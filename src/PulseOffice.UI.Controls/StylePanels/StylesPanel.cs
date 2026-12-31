@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -50,7 +51,7 @@ public sealed class StylesPanel : UserControl
         _families = new PanelChoiceBox(_icons) { Tip = _texts["styles.panel.family"] };
         _families.Chosen += (_, key) => _model.Choose(key);
 
-        _filter = new Button
+        _filter = new ChoiceButton
         {
             Padding = new Thickness(0),
             HorizontalContentAlignment = HorizontalAlignment.Center,
@@ -184,7 +185,7 @@ public sealed class StylesPanel : UserControl
         _empty.Text = _texts[_model.Search.Length > 0 ? "styles.panel.empty.search" : _model.Filter == StyleListFilter.All ? "styles.panel.empty" : "styles.panel.empty.filter"];
 
         var filtered = _model.Filter != StyleListFilter.All;
-        _filter.Classes.Set("checked", filtered);
+        _filter.MarkChosen(filtered);
         var filterTip = _texts.Format("styles.panel.filter.tip", _texts[FilterKey(_model.Filter)]);
         ToolTip.SetTip(_filter, filterTip);
         Avalonia.Automation.AutomationProperties.SetName(_filter, filterTip);

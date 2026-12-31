@@ -39,6 +39,27 @@ internal sealed class OdfChartVocabulary
         type is ChartType.StackedColumn or ChartType.StackedBar or ChartType.StackedLine or ChartType.StackedArea,
         type is ChartType.PercentStackedColumn or ChartType.PercentStackedBar or ChartType.PercentStackedLine or ChartType.PercentStackedArea);
 
+    public ChartPlotFlags FlagsOf(IReadOnlyList<ChartType> combined)
+    {
+        var bars = combined.Where(type => ClassOf(type) == "chart:bar").ToList();
+        var stackable = bars.Count > 0 ? bars : combined.Where(type => ClassOf(type) is "chart:line" or "chart:area").ToList();
+        var flags = stackable.Select(FlagsOf).ToList();
+        return flags.Count == 0 ? default : new ChartPlotFlags(flags.All(flag => flag.Horizontal), flags.All(flag => flag.Stacked), flags.All(flag => flag.Percent));
+    }
+
+    public string ClassOf(IReadOnlyList<ChartType> combined) =>
+        combined.Any(type => ClassOf(type) == "chart:stock") && combined.All(type => ClassOf(type) is "chart:stock" or "chart:bar") ? "chart:stock" : "chart:bar";
+
+    public bool Expresses(IReadOnlyList<ChartType> combined)
+    {
+        var flags = FlagsOf(combined);
+        return combined.All(type => type is not (ChartType.Scatter or ChartType.ScatterWithLines or ChartType.SmoothLine or ChartType.SteppedLine))
+            && combined.All(type => ClassOf(type) == "chart:bar" ? FlagsOf(type) == flags : FlagsOf(type) == default && !flags.Percent || combined.All(other => ClassOf(other) != "chart:bar") && FlagsOf(type) == flags);
+    }
+
+    public bool Combines(string? seriesClass) =>
+        seriesClass is "chart:bar" or "chart:line" or "chart:area" or "chart:circle" or "chart:ring" or "chart:radar" or "chart:filled-radar" or "chart:stock" or "chart:scatter";
+
     public bool IsCircular(ChartType type) => type is ChartType.Pie or ChartType.ExplodedPie or ChartType.Doughnut;
 
     public bool IsStandard(ChartType type) => _classes.Any(entry => entry.Types.Contains(type));
@@ -54,6 +75,11 @@ internal sealed class OdfChartVocabulary
 
     public bool KeptOnlyByExtension(ChartType type) => !IsStandard(type) || type == ChartType.StockOpenHighLowClose;
 
+    public bool KeptOnlyByExtension(ChartDefinition chart) =>
+        KeptOnlyByExtension(chart.Type)
+        || chart is { Type: ChartType.ColumnLine, SeriesTypes: { } types }
+            && !Expresses([.. types.Where(type => type is not (ChartType.Scatter or ChartType.ScatterWithLines))]);
+
     public int PieOffsetOf(ChartType type) => type == ChartType.ExplodedPie ? ExplodedPieOffset : 0;
 
     public bool? ScatterLinesOf(ChartType type) => type switch
@@ -62,6 +88,8 @@ internal sealed class OdfChartVocabulary
         ChartType.ScatterWithLines => true,
         _ => null,
     };
+
+    public bool DrawsLine(ChartType type) => ClassOf(type) is "chart:line" or "chart:radar" || ScatterLinesOf(type) == true;
 
     public ChartType Declared(string? declared, string? chartClass, ChartType read) =>
         Enum.TryParse<ChartType>(declared, out var type) && Enum.IsDefined(type) && ClassOf(type) == (chartClass ?? "chart:bar")

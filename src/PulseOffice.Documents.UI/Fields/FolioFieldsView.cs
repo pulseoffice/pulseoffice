@@ -381,11 +381,14 @@ public sealed class FolioFieldsView : UserControl, IDialogContent, IDialogFooter
 
     private ListBoxItem Item(string? icon, string title, string? example)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
+        var row = new DockPanel { LastChildFill = true };
         if (icon is not null && _icons?.Find(icon) is { } geometry)
-            row.Children.Add(new IconView(geometry, m => m.IconSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary));
+        {
+            row.Children.Add(Docked(new IconView(geometry, m => m.IconSize).Themed(IconView.ForegroundProperty, Palette.Keys.TextPrimary)
+                .Sized(MarginProperty, m => new Thickness(0, 0, m.SpacingSmall, 0)), Dock.Left));
+        }
         var label = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        label.Children.Add(new TextBlock { Text = title, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize));
+        label.Children.Add(new TextBlock { Text = title, TextWrapping = TextWrapping.Wrap, MaxLines = 2, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSize));
         if (example is { Length: > 0 })
         {
             label.Children.Add(new TextBlock { Text = example, TextTrimming = TextTrimming.CharacterEllipsis }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)

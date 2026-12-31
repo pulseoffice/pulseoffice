@@ -3,38 +3,12 @@ using PulseOffice.Sheets;
 
 namespace PulseOffice.Formats.OpenXml;
 
-public static class XlsxFormat
-{
-    public static readonly SpreadsheetFormat Descriptor = new()
-    {
-        Id = "xlsx",
-        DisplayName = "Excel Workbook",
-        Extensions = [".xlsx"],
-        MimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        Capabilities = FormatCapabilities.Formulas
-                     | FormatCapabilities.MultipleSheets
-                     | FormatCapabilities.CellFormatting
-                     | FormatCapabilities.ConditionalFormatting
-                     | FormatCapabilities.Charts
-                     | FormatCapabilities.DynamicArrays
-                     | FormatCapabilities.PivotTables,
-    };
-
-    public static readonly SpreadsheetFormat Template = Descriptor with
-    {
-        Id = "xltx",
-        DisplayName = "Excel Template",
-        Extensions = [".xltx"],
-        MimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.template",
-    };
-}
-
 public sealed class XlsxSpreadsheetReader(SpreadsheetFormat format) : ISpreadsheetReader
 {
     private readonly XlsxReader _reader = new();
 
     public XlsxSpreadsheetReader()
-        : this(XlsxFormat.Descriptor)
+        : this(OoxmlFormats.Workbook)
     {
     }
 
@@ -103,7 +77,7 @@ public sealed class XlsxSpreadsheetWriter(SignatureLineImage signatureImages, Ve
 
     private readonly XlsxDataTableWriter _dataTables = new(new XlsxFormulaSyntax());
 
-    public SpreadsheetFormat Format => template ? XlsxFormat.Template : XlsxFormat.Descriptor;
+    public SpreadsheetFormat Format => template ? OoxmlFormats.WorkbookTemplate : OoxmlFormats.Workbook;
 
     private int UnwrittenGroupMembers(object content) => content is Drawing.Shapes.ShapeGroupObject group
         ? group.Children.Sum(child => child.Content is Drawing.Shapes.ShapeGroupObject ? UnwrittenGroupMembers(child.Content)
@@ -191,7 +165,7 @@ public sealed class XlsxSpreadsheetWriter(SignatureLineImage signatureImages, Ve
 
         var charts = workbook.Sheets.SelectMany(sheet => sheet.Objects).Select(placed => placed.Content).OfType<Charts.ChartDefinition>().ToList();
         var leftOut = charts.Sum(chart => chart.LeftOutSeries);
-        if (leftOut > 0) losses.Add(Diagnostic.Warning("XLSX255", $"{leftOut} chart series could not be read: their chart type (pie, radar, stock or 3-D) cannot be combined with the others, so they are not in the saved file.").With(leftOut));
+        if (leftOut > 0) losses.Add(Diagnostic.Warning("XLSX255", $"{leftOut} chart series could not be read: their chart type (bubble or surface) cannot be combined with the others, so they are not in the saved file.").With(leftOut));
         if (charts.Any(chart => _charts.LosesType(chart) && !_chartExLayouts.Writes(chart.Type)))
             losses.Add(Diagnostic.Warning("XLSX087", "Chart types that DrawingML does not have, such as stepped lines, waterfall, statistical and other special charts, are written as column charts in XLSX. ODS keeps them. Treemap, sunburst, histogram, Pareto, box plot, waterfall and funnel charts are written natively. PulseOffice reads the type back from an extension."));
         if (charts.Any(_charts.DropsSeriesAnalysis))

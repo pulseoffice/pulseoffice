@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using Avalonia.Controls;
 using Avalonia.Media;
 using PulseOffice.Charts;
@@ -121,11 +122,11 @@ public sealed class ChartFormatSections(
             foreach (var type in infos[index].Types)
             {
                 var tile = tiles!.Tile(type, binding.Source.Culture, PanelTileWidth, PanelThumbnailHeight);
-                tile.Classes.Set("checked", type == chosen);
+                tile.MarkChosen(type == chosen);
                 tile.Click += (_, _) =>
                 {
                     chosen = type;
-                    foreach (var other in gallery.Children) other.Classes.Set("checked", ReferenceEquals(other, tile));
+                    foreach (var other in gallery.Children) other.MarkChosen(ReferenceEquals(other, tile));
                     binding.Change("type", settings => Retyped(settings, type));
                 };
                 gallery.Children.Add(tile);
@@ -210,7 +211,7 @@ public sealed class ChartFormatSections(
     {
         var fields = Fields(binding);
         var settings = binding.Settings;
-        var series = new ChartSeriesFormatEditor(fields, settings.SeriesFormats, binding.SeriesNames(), settings.SeriesColors);
+        var series = new ChartSeriesFormatEditor(fields, settings.SeriesFormats, binding.SeriesNames(), settings.SeriesColors, settings.SeriesTypes);
         series.ShowFor(settings.Type);
         var chart = binding.Chart?.Id;
         if (focus?.Series is { } pointed) series.Choose(pointed);
@@ -220,7 +221,7 @@ public sealed class ChartFormatSections(
         series.Changed += (_, _) =>
         {
             _shownSeries = (chart, series.Shown);
-            binding.Change($"series.{series.Shown}", current => current with { SeriesFormats = series.Formats, SeriesColors = series.Colours });
+            binding.Change($"series.{series.Shown}", current => current with { SeriesFormats = series.Formats, SeriesColors = series.Colours, SeriesTypes = series.Types });
         };
         var split = new ChartPieSplitEditor(fields, settings.PieSplit) { IsEnabled = settings.Type is ChartType.PieOfPie or ChartType.BarOfPie };
         split.Changed += (_, _) => binding.Change("pieSplit", current => current with { PieSplit = split.Split });

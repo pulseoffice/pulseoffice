@@ -25,23 +25,7 @@ public sealed class OdpWriter : IPresentationWriter
         ArgumentNullException.ThrowIfNull(rasterizer);
         _cultures = new PulseOffice.Text.Rich.TextCultures(System.Globalization.CultureInfo.InvariantCulture);
         _vectors = new VectorFallback(rasterizer);
-        Format = template
-            ? new()
-            {
-                Id = "otp",
-                DisplayName = "OpenDocument Presentation Template",
-                Extensions = [".otp"],
-                MimeType = OdfPackage.MimeTypes.PresentationTemplate,
-                IsNative = false,
-            }
-            : new()
-            {
-                Id = "odp",
-                DisplayName = "OpenDocument Presentation",
-                Extensions = [".odp"],
-                MimeType = OdfPackage.MimeTypes.Presentation,
-                IsNative = true,
-            };
+        Format = template ? OpenDocumentFormats.PresentationTemplate : OpenDocumentFormats.Presentation;
 
         var units = new OdfUnits();
         var layouts = new SlideLayoutRegistry();
@@ -114,14 +98,7 @@ public sealed class FlatOdpWriter(OdpWriter package) : IPresentationWriter
     {
     }
 
-    public PresentationFormat Format { get; } = new()
-    {
-        Id = "fodp",
-        DisplayName = "Flat OpenDocument Presentation",
-        Extensions = [".fodp"],
-        MimeType = "application/vnd.oasis.opendocument.presentation-flat-xml",
-        IsNative = false,
-    };
+    public PresentationFormat Format => OpenDocumentFormats.FlatPresentation;
 
     public FidelityReport CheckFidelity(Presentation deck) => package.CheckFidelity(deck);
 

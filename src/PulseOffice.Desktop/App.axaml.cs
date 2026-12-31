@@ -136,7 +136,7 @@ public partial class App : Application
                 Environment.CurrentManagedThreadId, Thread.CurrentThread.IsThreadPoolThread, assembliesBefore);
             var services = ServiceConfiguration.Register(
                 this, LoggerFactory ?? Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance, FontMappings);
-            services.Replace(ServiceDescriptor.Singleton<PulseOffice.UI.Controls.Fonts.IInterfaceFontFallbacks>(FontFallbacks));
+            services.Replace(ServiceDescriptor.Singleton<PulseOffice.UI.Controls.Fonts.IInterfaceFontFallbacks>(new PulseOffice.UI.Controls.Fonts.HeadingFaceFallbacks(FontFallbacks)));
             Launch.Contribute(services);
             logger.LogInformation("Services: {Count} registrations built in {Elapsed} ms, {Loads} assemblies loaded meanwhile",
                 services.Count, System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds, Volatile.Read(ref loads));

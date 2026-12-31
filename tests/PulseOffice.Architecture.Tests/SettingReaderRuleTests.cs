@@ -10,16 +10,16 @@ public sealed class SettingReaderRuleTests
     [Fact]
     public void Every_declared_setting_key_is_read_outside_its_declaration()
     {
-        var roots = ParsedSources.All.Select(file => file.Root).ToList();
+        var constants = ParsedSources.Containing("const string")
+            .SelectMany(file => file.Root.DescendantNodes().OfType<FieldDeclarationSyntax>().Where(field => field.Modifiers.Any(SyntaxKind.ConstKeyword)))
+            .SelectMany(field => field.Declaration.Variables
+                .Where(variable => variable.Initializer is not null && field.Parent is TypeDeclarationSyntax)
+                .Select(variable => (Name: $"{((TypeDeclarationSyntax)field.Parent!).Identifier.Text}.{variable.Identifier.Text}", variable.Initializer!.Value)))
+            .AsSequential()
+            .GroupBy(constant => constant.Name, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.Last().Value, StringComparer.Ordinal);
 
-        var constants = new Dictionary<string, ExpressionSyntax>(StringComparer.Ordinal);
-        foreach (var field in roots.SelectMany(root => root.DescendantNodes().OfType<FieldDeclarationSyntax>())
-            .Where(field => field.Modifiers.Any(SyntaxKind.ConstKeyword)))
-            foreach (var variable in field.Declaration.Variables)
-                if (variable.Initializer is { } initializer && field.Parent is TypeDeclarationSyntax type)
-                    constants[$"{type.Identifier.Text}.{variable.Identifier.Text}"] = initializer.Value;
-
-        var declared = roots.SelectMany(root => root.DescendantNodes().OfType<TypeDeclarationSyntax>())
+        var declared = ParsedSources.Containing("ISettingsProvider").SelectMany(file => file.Root.DescendantNodes().OfType<TypeDeclarationSyntax>())
             .Where(type => type.BaseList?.Types.Any(baseType => baseType.Type.ToString().EndsWith("ISettingsProvider", StringComparison.Ordinal)) == true)
             .SelectMany(type => type.DescendantNodes().OfType<AssignmentExpressionSyntax>()
                 .Where(assignment => assignment.Left is IdentifierNameSyntax { Identifier.Text: "Key" } && assignment.Parent is InitializerExpressionSyntax)
@@ -30,20 +30,26 @@ public sealed class SettingReaderRuleTests
         Assert.Contains("general.language", declared);
         Assert.Contains("documents.defaultFormat", declared);
 
-        var read = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var root in roots)
-            foreach (var node in root.DescendantNodes().OfType<ExpressionSyntax>())
-            {
-                if (node is not (LiteralExpressionSyntax or MemberAccessExpressionSyntax or IdentifierNameSyntax)) continue;
-                if (node.Parent is MemberAccessExpressionSyntax parent && (parent.Name == node || parent.Expression == node)) continue;
-                if (node.Ancestors().Any(ancestor => ancestor is EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax { Parent.Parent: FieldDeclarationSyntax field } }
-                    && field.Modifiers.Any(SyntaxKind.ConstKeyword))) continue;
-                if (node.Parent is AssignmentExpressionSyntax { Left: IdentifierNameSyntax { Identifier.Text: "Key" }, Parent: InitializerExpressionSyntax }) continue;
-                if (node.FirstAncestorOrSelf<TypeDeclarationSyntax>() is { } type && Resolve(node, type, constants) is { } key && declared.Contains(key)) read.Add(key);
-            }
+        var naming = constants.Where(constant => constant.Value.FirstAncestorOrSelf<TypeDeclarationSyntax>() is { } owner && Resolve(constant.Value, owner, constants) is { } key && declared.Contains(key))
+            .Select(constant => constant.Key).ToList();
+        string[] names = [.. declared, .. naming, .. naming.Select(name => "const string " + name[(name.IndexOf('.', StringComparison.Ordinal) + 1)..]).Distinct(StringComparer.Ordinal)];
+        var read = ParsedSources.Containing(names).SelectMany(file => Read(file.Root, declared, constants)).ToHashSet(StringComparer.Ordinal);
 
         var unread = declared.Except(read).Order(StringComparer.Ordinal).ToList();
         Assert.True(unread.Count == 0, "Declared settings that nothing reads: " + string.Join(", ", unread));
+    }
+
+    private static IEnumerable<string> Read(SyntaxNode root, HashSet<string> declared, Dictionary<string, ExpressionSyntax> constants)
+    {
+        foreach (var node in root.DescendantNodes().OfType<ExpressionSyntax>())
+        {
+            if (node is not (LiteralExpressionSyntax or MemberAccessExpressionSyntax or IdentifierNameSyntax)) continue;
+            if (node.Parent is MemberAccessExpressionSyntax parent && (parent.Name == node || parent.Expression == node)) continue;
+            if (node.Ancestors().Any(ancestor => ancestor is EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax { Parent.Parent: FieldDeclarationSyntax field } }
+                && field.Modifiers.Any(SyntaxKind.ConstKeyword))) continue;
+            if (node.Parent is AssignmentExpressionSyntax { Left: IdentifierNameSyntax { Identifier.Text: "Key" }, Parent: InitializerExpressionSyntax }) continue;
+            if (node.FirstAncestorOrSelf<TypeDeclarationSyntax>() is { } type && Resolve(node, type, constants) is { } key && declared.Contains(key)) yield return key;
+        }
     }
 
     private static string? Resolve(ExpressionSyntax expression, TypeDeclarationSyntax type, Dictionary<string, ExpressionSyntax> constants, int depth = 0)

@@ -79,7 +79,9 @@ internal sealed class LedgerStatusSegments(
     {
         using var writing = Writing();
         _shownMode = mode;
-        _mode.Text = texts["ledger.mode." + mode.ToString().ToLowerInvariant()];
+        _mode.Text = texts[mode == LedgerEntryMode.Ready && selection.IsAdding
+            ? "command.ledger.select.add.title"
+            : "ledger.mode." + mode.ToString().ToLowerInvariant()];
         _mode.AccessibleName = _mode.Text;
         _mode.IsVisible = true;
     }
@@ -95,7 +97,7 @@ internal sealed class LedgerStatusSegments(
             return;
         }
 
-        var totals = summary.Summarize(sheet, selection.Range);
+        var totals = summary.Summarize(sheet, selection.DistinctAreas);
 
         var shown = _aggregates.Shown;
         var parts = new List<string>();

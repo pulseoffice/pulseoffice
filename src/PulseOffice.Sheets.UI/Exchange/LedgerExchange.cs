@@ -63,7 +63,12 @@ public sealed record LedgerExchangeServices(
     ISheetCopyMarquee Marquee,
     ISheetRangePicture RangePicture,
     IArrayFormulaParts Arrays,
-    Shell.IExchangeTextReader TextPieces);
+    Shell.IExchangeTextReader TextPieces)
+{
+    public ISheetAreaExtract Extract { get; init; } = new SheetAreaExtract(Sheets);
+
+    public IRangeAreas Geometry { get; init; } = new RangeAreas();
+}
 
 public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExchange
 {
@@ -78,7 +83,7 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
         if (services.Context.Workbook is not { } workbook) return null;
         var sheet = workbook.Sheets[services.Context.SheetIndex];
         var objects = services.Context.SelectedObjects.Where(sheet.Objects.Contains).ToList();
-        return objects.Count > 0 ? CaptureObjects(id, workbook, sheet, objects, cut) : CaptureCells(id, workbook, sheet, services.Context.Selection, cut);
+        return objects.Count > 0 ? CaptureObjects(id, workbook, sheet, objects, cut) : CaptureCells(id, workbook, sheet, services.Context.Areas, cut);
     }
 
     public IReadOnlyList<ExchangePasteMode> Modes(ExchangePackage package)
@@ -121,11 +126,26 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
         }
     }
 
-    private ExchangePackage? CaptureCells(string id, Workbook workbook, Worksheet sheet, CellRange range, bool cut)
+    private ExchangePackage? CaptureCells(string id, Workbook workbook, Worksheet sheet, IReadOnlyList<CellRange> areas, bool cut)
+    {
+        if (areas.Count == 1) return CaptureRange(id, workbook, sheet, areas[0], cut);
+        if (cut || services.Geometry.Aligned(areas) is not { } aligned)
+        {
+            services.Status.Report(services.Texts[cut ? "status.areas.refused" : "status.areas.copy"], NotificationSeverity.Warning);
+            return null;
+        }
+
+        var together = services.Extract.Extract(workbook, sheet, aligned);
+        var package = CaptureRange(id, together.Workbook, together.Sheet, together.Range, cut: false);
+        services.Marquee.Mark(workbook, sheet, areas);
+        return package;
+    }
+
+    private ExchangePackage? CaptureRange(string id, Workbook workbook, Worksheet sheet, CellRange range, bool cut)
     {
         if (cut && RefusedContents(workbook, sheet, range)) return null;
         var snapshot = services.Sheets.Copy(sheet, range);
-        services.Marquee.Mark(workbook, sheet, range);
+        services.Marquee.Mark(workbook, sheet, [range]);
         var grid = services.Ranges.Grid(workbook, sheet, range) with { Source = Link(workbook, sheet, range) };
         var package = new ExchangePackage
         {
@@ -241,21 +261,33 @@ public sealed class LedgerExchange(LedgerExchangeServices services) : ILedgerExc
 
     private bool PasteCells(Workbook workbook, Worksheet sheet, ExchangePackage package, PasteRequest request)
     {
-        var target = services.Context.Selection.Start;
+        var areas = services.Context.Areas;
+        var target = areas[^1].Start;
         if (package.NativeFrom<LedgerCellsNative>(Module) is { Cut: { Consumed: false } cut } native
             && ReferenceEquals(native.Workbook, workbook) && workbook.IndexOf(cut.Sheet) >= 0)
         {
+            if (areas.Count > 1) return RefuseAreas();
             var moved = MoveCells(workbook, sheet, cut, target);
             if (moved) services.Marquee.Clear();
             return moved;
         }
         if (Snapshot(workbook, package, target) is not { } found || found.Snapshot.IsEmpty) return false;
-        var area = PasteArea(found.Snapshot, target, request);
-        if (RefusedContents(workbook, sheet, area)) return false;
-        services.Sheets.Paste(found.Snapshot, sheet, target, found.Origin, request with { HistoryLabel = services.Texts["command.ledger.clipboard.paste.title"] }, services.Context.History);
-        services.Context.SelectRange(area);
+        IReadOnlyList<CellRange> pasted = [.. areas.Select(area => PasteArea(found.Snapshot, area.Start, request))];
+        if (!ReferenceEquals(services.Geometry.Disjoint(pasted), pasted)) return RefuseAreas();
+        if (pasted.Any(area => RefusedContents(workbook, sheet, area))) return false;
+        var label = services.Texts["command.ledger.clipboard.paste.title"];
+        using (services.Context.History?.BeginTransaction(label))
+            foreach (var area in pasted)
+                services.Sheets.Paste(found.Snapshot, sheet, area.Start, found.Origin, request with { HistoryLabel = label }, services.Context.History);
+        services.Context.SelectAreas(pasted);
         services.Context.RequestRefresh();
         return true;
+    }
+
+    private bool RefuseAreas()
+    {
+        services.Status.Report(services.Texts["status.areas.refused"], NotificationSeverity.Warning);
+        return false;
     }
 
     private bool MoveCells(Workbook workbook, Worksheet sheet, LedgerCut cut, CellAddress target)

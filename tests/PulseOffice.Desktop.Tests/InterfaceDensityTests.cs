@@ -18,32 +18,25 @@ using Xunit;
 namespace PulseOffice.Desktop.Tests;
 
 [Collection(HeadlessDesktopCollection.Name)]
-public sealed class InterfaceDensityTests : IDisposable
+public sealed class InterfaceDensityTests(SharedExchangeSuite shared) : IClassFixture<SharedExchangeSuite>
 {
-    private readonly UiThreadSession _session;
-    private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-density-" + Guid.NewGuid().ToString("N"));
-
-    public InterfaceDensityTests(HeadlessDesktopSession headless)
-    {
-        _session = headless.Session;
-        Environment.SetEnvironmentVariable(UserDataPaths.DataHomeVariable, _dataHome);
-    }
-
-    public void Dispose()
-    {
-        PulseOffice.Testing.TestDataHome.Restore();
-        if (Directory.Exists(_dataHome)) Directory.Delete(_dataHome, recursive: true);
-    }
+    [Fact]
+    public Task A_new_density_reaches_every_window_live_and_leaves_documents_alone() => InTwoWindows(Change);
 
     [Fact]
-    public Task A_new_density_reaches_every_window_live_and_leaves_documents_alone() => _session.Dispatch(async () =>
+    public Task A_window_closed_after_a_change_of_density_is_released() => InTwoWindows((suite, primary, torn) =>
     {
-        await using var suite = await new ExchangeSuiteFactory().Open();
-        var density = suite.Service<IDensityService>();
+        suite.Service<IDensityService>().Apply(InterfaceDensity.Comfortable);
+        Settle(primary, torn);
+    });
+
+    private Task InTwoWindows(Action<ExchangeSuite, ShellWindow, ShellWindow> act) => shared.Dispatch(async () =>
+    {
+        var suite = await shared.Renewed(ModuleKind.Sheets, ModuleKind.Presentations);
         try
         {
-            var released = ChangeWithTwoWindows(suite, density);
-            for (var pass = 0; pass < 3; pass++)
+            var released = TearOffAndReturn(suite, act);
+            for (var pass = 0; pass < 3 && released.IsAlive; pass++)
             {
                 GC.Collect();
                 GC.WaitForPendingFinalizers();
@@ -58,12 +51,21 @@ public sealed class InterfaceDensityTests : IDisposable
     }, CancellationToken.None);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static WeakReference ChangeWithTwoWindows(ExchangeSuite suite, IDensityService density)
+    private static WeakReference TearOffAndReturn(ExchangeSuite suite, Action<ExchangeSuite, ShellWindow, ShellWindow> act)
     {
         var host = suite.Service<IShellWindowHost>();
         var primary = Assert.IsType<ShellWindow>(host.Primary);
         var deck = suite.Document(ModuleKind.Presentations);
         var torn = Assert.IsType<ShellWindow>(host.TearOff(deck, new PixelPoint(60, 60)));
+        act(suite, primary, torn);
+        Assert.True(host.MoveTo(deck, primary, -1));
+        Settle(primary);
+        return new WeakReference(torn);
+    }
+
+    private static void Change(ExchangeSuite suite, ShellWindow primary, ShellWindow torn)
+    {
+        var density = suite.Service<IDensityService>();
         primary.Activate();
         var ledger = suite.Ledger;
         ledger.Workbook!.Sheets[0].SetValue(new CellAddress(2, 1), PulseOffice.Sheets.Values.CellValue.Text("kept"));
@@ -95,11 +97,6 @@ public sealed class InterfaceDensityTests : IDisposable
         Settle(primary, torn);
         var after = Outline(primary);
         Assert.True(before.SequenceEqual(after), string.Join("; ", before.Zip(after).Where(pair => pair.First != pair.Second).Take(8)));
-
-        density.Apply(InterfaceDensity.Comfortable);
-        Assert.True(host.MoveTo(deck, primary, -1));
-        Settle(primary);
-        return new WeakReference(torn);
     }
 
     private static IReadOnlyList<string> Outline(Window window) =>
@@ -129,32 +126,35 @@ public sealed class InterfaceDensityTests : IDisposable
 public sealed class RibbonDensityTests(SharedExchangeSuite shared) : IClassFixture<SharedExchangeSuite>
 {
     [Theory]
-    [InlineData(InterfaceDensity.Compact)]
-    [InlineData(InterfaceDensity.Comfortable)]
-    [InlineData(InterfaceDensity.Touch)]
-    public Task No_ribbon_tab_is_clipped_at_1280_pixels_in_any_density(InterfaceDensity level) => shared.Dispatch(async () =>
+    [InlineData(InterfaceDensity.Compact, ModuleKind.Documents)]
+    [InlineData(InterfaceDensity.Compact, ModuleKind.Sheets)]
+    [InlineData(InterfaceDensity.Compact, ModuleKind.Presentations)]
+    [InlineData(InterfaceDensity.Comfortable, ModuleKind.Documents)]
+    [InlineData(InterfaceDensity.Comfortable, ModuleKind.Sheets)]
+    [InlineData(InterfaceDensity.Comfortable, ModuleKind.Presentations)]
+    [InlineData(InterfaceDensity.Touch, ModuleKind.Documents)]
+    [InlineData(InterfaceDensity.Touch, ModuleKind.Sheets)]
+    [InlineData(InterfaceDensity.Touch, ModuleKind.Presentations)]
+    public Task No_ribbon_tab_is_clipped_at_1280_pixels_in_any_density(InterfaceDensity level, ModuleKind module) => shared.Dispatch(async () =>
     {
-        var suite = await shared.Renewed();
+        var suite = await shared.Renewed(module);
         var density = suite.Service<IDensityService>();
         try
         {
             suite.Window.Width = 1280;
             density.Apply(level);
-            foreach (var module in new[] { ModuleKind.Documents, ModuleKind.Sheets, ModuleKind.Presentations })
+            suite.Activate(module);
+            Settle(suite.Window);
+            var strip = suite.Window.GetVisualDescendants().OfType<RibbonTabStrip>().Single();
+            for (var tab = 0; tab < strip.Tabs.Count; tab++)
             {
-                suite.Activate(module);
+                strip.Choose(tab);
                 Settle(suite.Window);
-                var strip = suite.Window.GetVisualDescendants().OfType<RibbonTabStrip>().Single();
-                for (var tab = 0; tab < strip.Tabs.Count; tab++)
-                {
-                    strip.Choose(tab);
-                    Settle(suite.Window);
-                    var where = $"{level} {module} {strip.Tabs[tab].Title}";
-                    Assert.True(strip.BoundsOf(tab)!.Value.Right <= strip.Bounds.Width + 0.5, where + ": tab");
-                    var groups = suite.Window.GetVisualDescendants().OfType<RibbonGroupsPanel>().Single();
-                    var last = groups.Children[^1];
-                    Assert.True(last.Bounds.Right <= groups.Bounds.Width + 0.5, $"{where}: {last.Bounds.Right} of {groups.Bounds.Width}");
-                }
+                var where = $"{level} {module} {strip.Tabs[tab].Title}";
+                Assert.True(strip.BoundsOf(tab)!.Value.Right <= strip.Bounds.Width + 0.5, where + ": tab");
+                var groups = suite.Window.GetVisualDescendants().OfType<RibbonGroupsPanel>().Single();
+                var last = groups.Children[^1];
+                Assert.True(last.Bounds.Right <= groups.Bounds.Width + 0.5, $"{where}: {last.Bounds.Right} of {groups.Bounds.Width}");
             }
         }
         finally

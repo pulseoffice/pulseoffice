@@ -136,6 +136,7 @@ internal static class LedgerDataComposition
         services.AddSingleton<PulseOffice.UI.Controls.Sorting.ISortLevelsDialog, PulseOffice.UI.Controls.Sorting.SortLevelsDialog>();
         services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.CultureSortOrders>();
         services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.ISortListText, PulseOffice.Sheets.UI.DataDialogs.SortListText>();
+        services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.ISortListStore, PulseOffice.Sheets.UI.DataDialogs.SortListStore>();
         services.AddSingleton<PulseOffice.Sheets.UI.DataDialogs.ICustomSortOrders>(provider => new PulseOffice.Sheets.UI.DataDialogs.UserSortOrders(
             provider.GetRequiredService<PulseOffice.Sheets.UI.DataDialogs.CultureSortOrders>(),
             provider.GetRequiredService<PulseOffice.Settings.ISettingsService>(),

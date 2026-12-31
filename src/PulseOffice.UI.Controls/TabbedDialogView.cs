@@ -15,6 +15,8 @@ public sealed record DialogTab(string Title, Func<Control> Build);
 
 public sealed class TabbedDialogView : UserControl, IDialogContent, IDialogFooterOwner
 {
+    static TabbedDialogView() => Avalonia.Automation.AutomationProperties.ControlTypeOverrideProperty.OverrideDefaultValue<TabbedDialogView>(null);
+
     private readonly List<(string Title, DialogScroller Page)> _tabs = [];
     private readonly PageTabStrip _strip;
     private readonly SelectedPageHost _host = new();

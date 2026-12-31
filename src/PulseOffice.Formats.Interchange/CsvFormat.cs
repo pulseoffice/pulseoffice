@@ -54,14 +54,20 @@ public sealed class CsvSpreadsheetReader(
         var read = stream.ReadAtLeast(probe, probe.Length, throwOnEndOfStream: false);
         if (stream.CanSeek) stream.Position = origin;
         var detected = _encodings.Decode(probe[..(read == probe.Length ? WholeSequences(probe) : read)]);
-        var sniffed = sniffer.Sniff(Head(detected.Text), _options);
+        var head = Head(detected.Text);
+        var sniffed = sniffer.Sniff(head, _options);
+        var quoting = _quoting.Detect(head, sniffed, cut: read == probe.Length || head.Length < detected.Text.Length);
         return sniffed with
         {
+            Delimiter = sniffed.Delimiter with { AlwaysQuote = quoting.All },
+            QuotesTexts = quoting.Texts,
             Encoding = detected.Encoding,
             AutoDetect = false,
             LineEnding = _lineEndings.Prevailing(detected.Text, sniffed.Delimiter.Quote) ?? sniffed.LineEnding,
         };
     }
+
+    private readonly CsvQuotingDetector _quoting = new(delimited, values);
 
     private int WholeSequences(byte[] sample)
     {
@@ -256,7 +262,11 @@ public sealed class CsvSpreadsheetWriter(
         }
 
         for (var row = 0; row <= range.End.Row; row++)
-            writer.WriteLine(delimited.JoinLine(Row(sheet, workbook, row, range.End.Column), _options.Delimiter));
+        {
+            var current = row;
+            writer.WriteLine(delimited.JoinLine(Row(sheet, workbook, row, range.End.Column), _options.Delimiter,
+                column => _options.QuotesTexts && sheet[new CellAddress(current, column)].Value.Kind == ValueKind.Text));
+        }
 
         writer.Flush();
         return OperationResult<bool>.Ok(true);

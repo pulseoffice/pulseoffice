@@ -84,7 +84,7 @@ public sealed class Round415XlsxChartTests
     [Fact]
     public void Series_that_cannot_be_combined_are_declared()
     {
-        var file = Edited(Written(Book(Mixed(Workbook.CreateDefault().Sheets[0].Name))), text => text.Replace("scatterChart", "radarChart", StringComparison.Ordinal));
+        var file = Edited(Written(Book(Mixed(Workbook.CreateDefault().Sheets[0].Name))), text => text.Replace("scatterChart", "bubbleChart", StringComparison.Ordinal));
 
         var workbook = new XlsxReader().Read(new MemoryStream(file)).Value!;
 

@@ -2,8 +2,10 @@
 import argparse
 import collections
 import json
+import os
 import re
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -343,10 +345,23 @@ def present(languages):
     return [tag for tag in languages.known if Catalog.path(tag).exists()]
 
 
-def validate(languages, units, tags, quiet):
-    validator, failed = Validator(units), False
-    for tag in tags:
-        errors, warnings = validator.check(languages.get(tag), Catalog.read(tag))
+def check_tags(tags):
+    languages, validator = Languages(), Validator(Units())
+    return [(tag, *validator.check(languages.get(tag), Catalog.read(tag))) for tag in tags]
+
+
+def checked(tags):
+    workers = min(len(tags) // 8, os.cpu_count() or 1, 8)
+    if workers < 2:
+        return check_tags(tags)
+    with ProcessPoolExecutor(workers) as pool:
+        found = {tag: (tag, errors, warnings) for part in pool.map(check_tags, [tags[start::workers] for start in range(workers)]) for tag, errors, warnings in part}
+    return [found[tag] for tag in tags]
+
+
+def validate(tags, quiet):
+    failed = False
+    for tag, errors, warnings in checked(tags):
         failed |= bool(errors)
         print(f"{tag}: {len(errors)} errors, {len(warnings)} warnings")
         for line in errors:
@@ -386,9 +401,9 @@ def main():
             print(f"{len(importer.problems)} problems: nothing written")
             return 1
         catalog.write(arguments.tag)
-        return validate(languages, units, [arguments.tag], quiet=False)
+        return validate([arguments.tag], quiet=False)
     if arguments.command == "validate":
-        return validate(languages, units, arguments.tags or present(languages), arguments.quiet)
+        return validate(arguments.tags or present(languages), arguments.quiet)
     for tag, language in languages.known.items():
         state = "present" if Catalog.path(tag).exists() else "-"
         print(f"{tag:8} {language.name:26} {language.direction} {language.script} {state:8} {' '.join([*language.plural.forms, OTHER])}")

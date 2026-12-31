@@ -60,6 +60,8 @@ public interface IShellWindowHandle
 
     void Show(PixelPoint? position);
 
+    void ShowOnScreenOf(IShellWindowHandle other) => Show(null);
+
     void SettleLayout() { }
 
     void Activate();
@@ -158,7 +160,8 @@ public sealed class ShellWindowHost : IShellWindowHost
 
         Track(target);
         target.Workspace.Open(document);
-        target.Show(position);
+        if (position is null) target.ShowOnScreenOf(source);
+        else target.Show(position);
         target.Activate();
         SetFocused(target);
         return target;

@@ -229,7 +229,7 @@ public sealed class TextCaretGeometry : ITextCaretGeometry
         if (frame.Lines.Count == 0) return new Rect(frame.Area.Inner.TopLeft, new Size(0, frame.Area.Points(18)));
 
         var line = Math.Clamp(position.Paragraph, 0, frame.Lines.Count - 1);
-        var content = Math.Clamp(frame.Lines[line].Offset + Math.Max(0, position.Offset), frame.Lines[line].Offset, frame.ContentEnd(line));
+        var content = Math.Clamp(frame.Lines[line].ContentOf(Math.Max(0, position.Offset)), frame.Lines[line].Offset, frame.ContentEnd(line));
         return CaretAt(frame, line, content);
     }
 
@@ -244,8 +244,8 @@ public sealed class TextCaretGeometry : ITextCaretGeometry
         {
             var typeset = frame.Lines[line];
             var end = frame.ContentEnd(line);
-            var start = line == from.Paragraph ? Math.Min(typeset.Offset + from.Offset, end) : typeset.Offset;
-            var stop = line == to.Paragraph ? Math.Min(typeset.Offset + to.Offset, end) : end;
+            var start = line == from.Paragraph ? Math.Min(typeset.ContentOf(from.Offset), end) : typeset.Offset;
+            var stop = line == to.Paragraph ? Math.Min(typeset.ContentOf(to.Offset), end) : end;
 
             foreach (var segment in typeset.Segments)
             {
@@ -286,13 +286,14 @@ public sealed class TextCaretGeometry : ITextCaretGeometry
         var (best, bestRow, bestColumn) = (typeset.Offset, double.MaxValue, double.MaxValue);
         for (var content = typeset.Offset; content <= frame.ContentEnd(line); content++)
         {
+            if (typeset.Extras.Contains(content)) continue;
             var caret = CaretAt(frame, line, content);
             var row = point.Y < caret.Top ? caret.Top - point.Y : point.Y > caret.Bottom ? point.Y - caret.Bottom : 0;
             var across = Math.Abs(point.X - caret.X);
             if (row < bestRow - 0.01 || (Math.Abs(row - bestRow) <= 0.01 && across < bestColumn))
                 (best, bestRow, bestColumn) = (content, row, across);
         }
-        return new TextPosition(line, best - typeset.Offset);
+        return new TextPosition(line, typeset.PositionOf(best));
     }
 
     private double Column(ComposedTextFrame frame, double x)
@@ -328,7 +329,7 @@ public sealed class TextCaretGeometry : ITextCaretGeometry
                 var last = band + 1 < ordered.Count ? Math.Min(ordered[band].End, ordered[band + 1].Start - 1) : frame.ContentEnd(line);
                 var stops = new List<CaretStop>();
                 for (var content = start; content <= Math.Max(start, last); content++)
-                    stops.Add(new CaretStop(index(new TextPosition(line, content - typeset.Offset)), CaretAt(frame, line, content).X));
+                    if (!typeset.Extras.Contains(content)) stops.Add(new CaretStop(index(new TextPosition(line, typeset.PositionOf(content))), CaretAt(frame, line, content).X));
                 rows.Add((frame.Shift(line), frame.Tops[line] + ordered[band].Y, new CaretRow(stops)));
             }
         }
@@ -348,7 +349,7 @@ public sealed class TextCaretGeometry : ITextCaretGeometry
             var typeset = frame.Lines[line];
             var stops = new List<CaretStop>();
             for (var content = typeset.Offset; content <= frame.ContentEnd(line); content++)
-                stops.Add(new CaretStop(index(new TextPosition(line, content - typeset.Offset)), CaretAt(frame, line, content).Y));
+                if (!typeset.Extras.Contains(content)) stops.Add(new CaretStop(index(new TextPosition(line, typeset.PositionOf(content))), CaretAt(frame, line, content).Y));
             rows.Add((frame.Left(line), new CaretRow(stops)));
         }
         return [.. rows.OrderBy(row => row.Left).Select(row => row.Row)];

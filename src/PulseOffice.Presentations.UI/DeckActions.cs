@@ -295,6 +295,9 @@ public sealed class DeckActions
     public void SetHeaderFooter(HeaderFooterSettings settings) =>
         _show.SetHeaderFooter(settings);
 
+    public void SetSlideChrome(Slide slide, IReadOnlyList<PlaceholderTemplate> chrome) =>
+        _show.SetSlideChrome(slide, chrome);
+
     public void SetSlideHeaderFooter(Slide slide, HeaderFooterSettings settings) =>
         _show.SetSlideHeaderFooter(slide, settings);
 

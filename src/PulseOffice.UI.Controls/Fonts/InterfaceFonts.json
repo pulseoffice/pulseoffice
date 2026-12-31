@@ -34,7 +34,7 @@
     "Taml": { "range": "Taml", "windows": ["Nirmala UI", "Latha"], "macos": ["Tamil MN"], "linux": ["Noto Sans Tamil", "Lohit Tamil"] },
     "Telu": { "range": "Telu", "windows": ["Nirmala UI", "Gautami"], "macos": ["Kohinoor Telugu", "Telugu MN"], "linux": ["Noto Sans Telugu", "Lohit Telugu"] },
     "Knda": { "range": "Knda", "windows": ["Nirmala UI", "Tunga"], "macos": ["Kannada MN"], "linux": ["Noto Sans Kannada", "Lohit Kannada"] },
-    "Mlym": { "range": "Mlym", "windows": ["Nirmala UI", "Kartika"], "macos": ["Malayalam MN"], "linux": ["Noto Sans Malayalam", "Lohit Malayalam"] },
+    "Mlym": { "range": "Mlym", "windows": ["Nirmala UI", "Kartika"], "macos": ["Malayalam MN"], "linux": ["Noto Sans Malayalam", "Lohit Malayalam", "RIT Rachana"] },
     "Armn": { "range": "Armn", "windows": ["Segoe UI", "Sylfaen"], "macos": ["Mshtakan"], "linux": ["Noto Sans Armenian", "DejaVu Sans"] },
     "Geor": { "range": "Geor", "windows": ["Segoe UI", "Sylfaen"], "macos": ["Helvetica Neue"], "linux": ["Noto Sans Georgian", "DejaVu Sans"] }
   }

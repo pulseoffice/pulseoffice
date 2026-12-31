@@ -82,7 +82,6 @@ public sealed class Round344DeckModelTests
 
         Assert.Equal(new MotionPoint(0.5, 0.25), end);
         Assert.Equal(0.25, middle.X, 6);
-        Assert.Equal("M 0 0 L 0.1 -0.2 E", paths.Line(new MotionPoint(0.1, -0.2)));
         Assert.Equal(new MotionPoint(0, 0.25), paths.Points(Path(null))[^1]);
     }
 

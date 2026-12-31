@@ -50,10 +50,12 @@ public abstract class LedgerListSource : IListPanelSource
 
     protected void Raise() => Changed?.Invoke(this, EventArgs.Empty);
 
-    protected void Reveal(int sheetIndex, CellRange range)
+    protected void Reveal(int sheetIndex, CellRange range) => Reveal(sheetIndex, [range]);
+
+    protected void Reveal(int sheetIndex, IReadOnlyList<CellRange> areas)
     {
         if (Context.SheetIndex != sheetIndex) Context.SelectSheet(sheetIndex);
-        Context.SelectRange(range);
-        Context.RevealCell(range.Start);
+        Context.SelectAreas(areas);
+        Context.RevealCell(areas[0].Start);
     }
 }

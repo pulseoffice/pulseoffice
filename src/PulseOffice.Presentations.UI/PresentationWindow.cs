@@ -98,7 +98,7 @@ public sealed class PresentationWindow : Window, IShowSteering
         _manualAdvance = options.ManualAdvance;
         _kiosk = options.Kiosk;
         _loopClock = new ShowLoopClock(options.Kiosk, options.LoopPauseMs, options.KioskRestartMs);
-        _placement = new ShowWindowPlacement(options.MonitorIndex, options.Windowed, options.WithPresenter, options.ScreenChoice);
+        _placement = new ShowWindowPlacement(options.MonitorIndex, options.Windowed, options.WithPresenter, options.ScreenChoice, options.Editor);
         _forms = options.Forms;
         _fieldEditor = options.FieldEditor;
         _linkTips = options.LinkTips;

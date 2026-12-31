@@ -129,7 +129,7 @@ public sealed class GuiBatteryLinuxLTests
         sheet.Objects.Add(Chart("old") with { Anchor = new CellAddress(0, 3) });
         var insertion = Answered<ISheetImageInsertion>();
         var commands = new LedgerChartCommands(Fake<ISheetFormattingService>(),
-            Answered<IActiveSheetContext>(("get_Workbook", workbook), ("get_Selection", new CellRange(new CellAddress(0, 0), new CellAddress(2, 1)))),
+            Answered<IActiveSheetContext>(("get_Workbook", workbook), ("get_Selection", new CellRange(new CellAddress(0, 0), new CellAddress(2, 1))), ("get_Areas", new[] { new CellRange(new CellAddress(0, 0), new CellAddress(2, 1)) })),
             Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(), insertion, Fake<IChartPicker>(),
             Fake<Charts.IChartSettingsMapper>(), Fake<Engine.Operations.IChartDataExtractor>(),
             new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English), Fake<PulseOffice.UI.Controls.Formatting.IFormatPanelOpener>(), Fake<PulseOffice.UI.Controls.Formatting.IChartPartFocus>());
@@ -159,7 +159,7 @@ public sealed class Round346ChartTitleTests
         }
         var insertion = GuiBatteryLinuxLTests.Answered<ISheetImageInsertion>();
         var commands = new LedgerChartCommands(GuiBatteryLinuxLTests.Fake<ISheetFormattingService>(),
-            GuiBatteryLinuxLTests.Answered<IActiveSheetContext>(("get_Workbook", workbook), ("get_Selection", new CellRange(new CellAddress(0, 0), new CellAddress(3, lastColumn)))),
+            GuiBatteryLinuxLTests.Answered<IActiveSheetContext>(("get_Workbook", workbook), ("get_Selection", new CellRange(new CellAddress(0, 0), new CellAddress(3, lastColumn))), ("get_Areas", new[] { new CellRange(new CellAddress(0, 0), new CellAddress(3, lastColumn)) })),
             GuiBatteryLinuxLTests.Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(), insertion, GuiBatteryLinuxLTests.Fake<IChartPicker>(),
             GuiBatteryLinuxLTests.Fake<Charts.IChartSettingsMapper>(), new Engine.Operations.ChartDataExtractor(),
             new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English), GuiBatteryLinuxLTests.Fake<PulseOffice.UI.Controls.Formatting.IFormatPanelOpener>(), GuiBatteryLinuxLTests.Fake<PulseOffice.UI.Controls.Formatting.IChartPartFocus>());
@@ -190,7 +190,7 @@ public sealed class Round350PivotChartTests
         });
         var insertion = GuiBatteryLinuxLTests.Answered<ISheetImageInsertion>();
         var commands = new LedgerChartCommands(GuiBatteryLinuxLTests.Fake<ISheetFormattingService>(),
-            GuiBatteryLinuxLTests.Answered<IActiveSheetContext>(("get_Workbook", workbook), ("get_Selection", new CellRange(new CellAddress(1, 5), new CellAddress(1, 5)))),
+            GuiBatteryLinuxLTests.Answered<IActiveSheetContext>(("get_Workbook", workbook), ("get_Selection", new CellRange(new CellAddress(1, 5), new CellAddress(1, 5))), ("get_Areas", new[] { new CellRange(new CellAddress(1, 5), new CellAddress(1, 5)) })),
             GuiBatteryLinuxLTests.Fake<PulseOffice.UI.Controls.Services.IStatusBarService>(), insertion, GuiBatteryLinuxLTests.Fake<IChartPicker>(),
             GuiBatteryLinuxLTests.Fake<Charts.IChartSettingsMapper>(), GuiBatteryLinuxLTests.Fake<Engine.Operations.IChartDataExtractor>(),
             new PulseOffice.Localization.TextCatalog(PulseOffice.Localization.UiLanguage.English), GuiBatteryLinuxLTests.Fake<PulseOffice.UI.Controls.Formatting.IFormatPanelOpener>(), GuiBatteryLinuxLTests.Fake<PulseOffice.UI.Controls.Formatting.IChartPartFocus>());

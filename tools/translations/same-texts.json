@@ -87,6 +87,7 @@
   "Atelier",
   "Aurora",
   "Banner",
+  "Bullet",
   "Database",
   "Display",
   "Emoji",
@@ -140,6 +141,7 @@
   "Atelier",
   "AutoAbstract",
   "AutoFilter",
+  "AutoFormat",
   "AutoText",
   "AutoText…",
   "Axial",
@@ -3053,6 +3055,8 @@
   "{0} ppi"
  ],
  "fil": [
+  "Side panel",
+  "Source Code",
   " · preview: {0} × {1}",
   "(password)",
   "+ Footer",

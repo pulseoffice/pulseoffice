@@ -109,6 +109,8 @@ public interface IEvaluationContext
 
     string? ResolveName(string name);
 
+    string? ResolveExternalName(string owner, string name) => null;
+
     Parsing.FormulaNode? ResolveTableReference(Parsing.TableReferenceNode node) => null;
 
     bool SheetExists(string sheetName);

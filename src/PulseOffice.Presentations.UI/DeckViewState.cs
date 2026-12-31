@@ -62,6 +62,14 @@ internal sealed class DeckViewState(Presentation deck, DeckActions actions, ITex
 
     public DeckTarget? Target { get; set; }
 
+    public bool EditsMaster => Mode is DeckViewMode.Master or DeckViewMode.NotesMaster or DeckViewMode.HandoutMaster;
+
+    public Func<ChosenChrome?> MasterChrome { get; set; } = () => null;
+
+    public ChromeKind? MasterChromeKind { get; set; }
+
+    public bool MasterKeepsFocus { get; set; }
+
     public bool Syncing { get; set; }
 
     public bool EditorMenuOpen { get; set; }

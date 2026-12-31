@@ -11,14 +11,9 @@ namespace PulseOffice.Formats.OpenXml;
 
 internal sealed class DrawingIdentifiers
 {
-    private readonly Dictionary<string, uint> _byName = new(StringComparer.Ordinal);
     private uint _last = 1;
 
     public uint Next() => ++_last;
-
-    public uint Register(string name) => _byName[name] = Next();
-
-    public uint? Of(string? name) => name is not null && _byName.TryGetValue(name, out var id) ? id : null;
 }
 
 internal readonly record struct DrawingBox(long X, long Y, long Width, long Height)
@@ -133,27 +128,15 @@ internal sealed class SheetDrawingVisitor(
         return element;
     }
 
-    private readonly OoxmlConnectionSites _sites = new();
-    private readonly OoxmlAutomaticGlue _automaticGlue = new();
-
-    private uint SiteIndex(ConnectorSite site, uint automatic) => site == ConnectorSite.Automatic ? automatic : _sites.Index(site);
-
     public override OpenXmlElement? VisitConnector(ConnectorObject connector)
     {
-        var visual = new Xdr.NonVisualConnectorShapeDrawingProperties();
-        var source = ids.Of(connector.Start.ObjectId);
-        var target = ids.Of(connector.End.ObjectId);
-        if (source is { } start) visual.AppendChild(new A.StartConnection { Id = start, Index = SiteIndex(connector.Start.Site, 2U) });
-        if (target is { } end) visual.AppendChild(new A.EndConnection { Id = end, Index = SiteIndex(connector.End.Site, 0U) });
-        _automaticGlue.Write(visual, connector, source is not null, target is not null);
-
         var line = new A.Outline { Width = (int)Emu.FromTwips(connector.Style.Line.Width).Value };
         line.AppendChild(new A.SolidFill(_colours.Of(connector.Style.Line.ColorHex, 1)));
         if (connector.StartArrow is not ArrowEnd.None) line.AppendChild(new A.HeadEnd { Type = new A.LineEndValues(styles.Arrow(connector.StartArrow)) });
         if (connector.EndArrow is not ArrowEnd.None) line.AppendChild(new A.TailEnd { Type = new A.LineEndValues(styles.Arrow(connector.EndArrow)) });
 
         return new Xdr.ConnectionShape(
-            new Xdr.NonVisualConnectionShapeProperties(new Xdr.NonVisualDrawingProperties { Id = id, Name = name }, visual),
+            new Xdr.NonVisualConnectionShapeProperties(new Xdr.NonVisualDrawingProperties { Id = id, Name = name }, new Xdr.NonVisualConnectorShapeDrawingProperties()),
             new Xdr.ShapeProperties(
                 new A.Transform2D(new A.Offset { X = 0, Y = 0 }, box.Extents),
                 new A.PresetGeometry(new A.AdjustValueList()) { Preset = new A.ShapeTypeValues(styles.Connector(connector.Shape)) },
@@ -191,6 +174,8 @@ internal sealed class SheetReadContext(XlsxShapeStyleMapper styles, IShapePreset
     public IDrawingRunLinks Links => links;
 
     public DrawingShapeTextRuns TextRuns { get; } = new();
+
+    public Dictionary<string, GluedSites> Glued { get; } = new(StringComparer.Ordinal);
 
     private int _ordinal;
 
@@ -263,9 +248,12 @@ internal sealed class SheetConnectorReader : SheetDrawingReader
 
         var start = drawing?.GetFirstChild<A.StartConnection>();
         var end = drawing?.GetFirstChild<A.EndConnection>();
+        var id = visual?.GetFirstChild<Xdr.NonVisualDrawingProperties>()?.Name?.Value ?? $"connector{context.Next()}";
+        var automatic = _automatic.Ends(drawing);
+        context.Glued.TryAdd(id, new GluedSites(automatic.Start ? null : start?.Index?.Value, automatic.End ? null : end?.Index?.Value));
         return _automatic.Read(new ConnectorObject
         {
-            Id = visual?.GetFirstChild<Xdr.NonVisualDrawingProperties>()?.Name?.Value ?? $"connector{context.Next()}",
+            Id = id,
             Shape = context.Styles.Connector(properties?.GetFirstChild<A.PresetGeometry>()?.Preset?.InnerText),
             Start = Endpoint(context.Name(start?.Id?.Value), start?.Index?.Value),
             End = Endpoint(context.Name(end?.Id?.Value), end?.Index?.Value),

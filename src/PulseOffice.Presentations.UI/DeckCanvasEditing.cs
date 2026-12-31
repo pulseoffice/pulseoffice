@@ -55,8 +55,7 @@ internal sealed class DeckCanvasEditing(DeckViewState state, IDeckViewHost host,
         };
         _canvas.MotionPathMoved += (_, moved) =>
         {
-            if (_state.Current is not { } slide) return;
-            _actions.ReplaceAnimations(slide, [.. slide.Animations.Select(effect => effect.Id == moved.Effect.Id ? effect with { MotionPath = moved.Path } : effect)]);
+            if (_state.Current is { } slide) Reroute(slide, moved.Effect.Id, moved.Path);
         };
         _canvas.ShapeAdjusted += (_, edit) =>
         {
@@ -140,11 +139,11 @@ internal sealed class DeckCanvasEditing(DeckViewState state, IDeckViewHost host,
         var width = Math.Max(1, _state.Deck.Size.Width.Value);
         var height = Math.Max(1, _state.Deck.Size.Height.Value);
         var box = ready.Bounds;
-        var nodes = ready.Path.Figures.SelectMany(figure => figure.Nodes)
-            .Select(node => (X: box.Left.Value + node.Point.X * box.Width.Value, Y: box.Top.Value + node.Point.Y * box.Height.Value)).ToList();
-        if (nodes.Count < 2) return;
-        var points = nodes.Select(node => new MotionPoint((node.X - nodes[0].X) / width, (node.Y - nodes[0].Y) / height)).ToList();
-        _actions.AddAnimation(slide, new AnimationEffect
+        if (ready.Path.Figures is not [{ Nodes: { Count: > 1 } nodes }, ..]) return;
+        var start = nodes[0].Point;
+        var shape = ready.Path.Mapped(point => new PulseOffice.Drawing.Shapes.ShapePoint(
+            (point.X - start.X) * box.Width.Value / width, (point.Y - start.Y) * box.Height.Value / height));
+        var effect = new AnimationEffect
         {
             Id = slide.NextAnimationId(),
             TargetId = targetId,
@@ -152,10 +151,20 @@ internal sealed class DeckCanvasEditing(DeckViewState state, IDeckViewHost host,
             Preset = MotionPathPresets.Custom,
             Trigger = slide.NewEffectTrigger(),
             DurationMs = 2000,
-            MotionPath = _motionPaths.Polyline(points),
-        });
+            MotionPath = _motionPaths.Text(shape),
+        };
+        _actions.AddAnimation(slide, effect);
         _host.SelectElements([target]);
+        _canvas.SelectMotionPath(effect.Id);
     }
+
+    public SelectedMotionPath? ChosenMotionPath() =>
+        _state.Current is { } slide && _canvas.SelectedMotionPath is { } drawn && slide.Animations.FirstOrDefault(effect => effect.Id == drawn.Effect.Id) is { } effect
+            ? new SelectedMotionPath(effect, drawn.Shape, shape => Reroute(slide, effect.Id, _motionPaths.Text(shape)), () => _actions.RemoveAnimation(slide, effect))
+            : null;
+
+    private void Reroute(Slide slide, string effectId, string path) =>
+        _actions.ReplaceAnimations(slide, [.. slide.Animations.Select(effect => effect.Id == effectId ? effect with { MotionPath = path } : effect)]);
 
     public void MoveBy(IReadOnlyList<string> ids, int dx, int dy)
     {

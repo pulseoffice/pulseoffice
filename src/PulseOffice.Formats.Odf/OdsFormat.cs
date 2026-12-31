@@ -3,54 +3,12 @@ using PulseOffice.Sheets;
 
 namespace PulseOffice.Formats.Odf;
 
-public static class OdsFormat
-{
-    public static readonly SpreadsheetFormat Descriptor = new()
-    {
-        Id = "ods",
-        DisplayName = "OpenDocument Spreadsheet",
-        Extensions = [".ods"],
-        MimeType = OdfPackage.MimeTypes.Spreadsheet,
-        IsNative = true,
-        Capabilities = FormatCapabilities.Formulas
-                     | FormatCapabilities.MultipleSheets
-                     | FormatCapabilities.CellFormatting
-                     | FormatCapabilities.ConditionalFormatting
-                     | FormatCapabilities.Charts
-                     | FormatCapabilities.PivotTables
-                     | FormatCapabilities.QueryBindings,
-    };
-
-    public static readonly SpreadsheetFormat TemplateDescriptor = Descriptor with
-    {
-        Id = "ots",
-        DisplayName = "OpenDocument Spreadsheet Template",
-        Extensions = [".ots"],
-        MimeType = OdfPackage.MimeTypes.SpreadsheetTemplate,
-        IsNative = false,
-    };
-
-    public static readonly SpreadsheetFormat FlatDescriptor = Descriptor with
-    {
-        Id = "fods",
-        DisplayName = "Flat OpenDocument Spreadsheet",
-        Extensions = [".fods"],
-        MimeType = "application/vnd.oasis.opendocument.spreadsheet-flat-xml",
-        IsNative = false,
-    };
-
-    public static readonly SpreadsheetFormat ReadableDescriptor = Descriptor with
-    {
-        Extensions = [".ods", ".fods", ".ots", ".sxc", ".stc"],
-    };
-}
-
 public sealed class OdsSpreadsheetReader : ISpreadsheetReader
 {
     private readonly OdsReader _reader = new();
     private readonly Formats.Packaging.FlatOdfUnpacker _flat = new();
 
-    public SpreadsheetFormat Format => OdsFormat.ReadableDescriptor;
+    public SpreadsheetFormat Format => OpenDocumentFormats.ReadableWorkbook;
 
     public bool CanRead(Stream stream)
     {
@@ -101,7 +59,7 @@ public sealed class OdsSpreadsheetWriter(bool template, SignatureLineImage signa
     {
     }
 
-    public SpreadsheetFormat Format => template ? OdsFormat.TemplateDescriptor : OdsFormat.Descriptor;
+    public SpreadsheetFormat Format => template ? OpenDocumentFormats.WorkbookTemplate : OpenDocumentFormats.Workbook;
 
     private int UnwrittenGroupMembers(object content, Func<object, bool> written) => content is Drawing.Shapes.ShapeGroupObject group
         ? group.Children.Sum(child => child.Content is Drawing.Shapes.ShapeGroupObject ? UnwrittenGroupMembers(child.Content, written) : written(child.Content) ? 0 : 1)
@@ -144,8 +102,7 @@ public sealed class OdsSpreadsheetWriter(bool template, SignatureLineImage signa
         var exotic = workbook.Sheets
             .SelectMany(sheet => sheet.Objects)
             .OfType<PlacedObject>()
-            .Count(o => o.Content is Charts.ChartDefinition { Type: var type }
-                        && _charts.KeptOnlyByExtension(type));
+            .Count(o => o.Content is Charts.ChartDefinition chart && _charts.KeptOnlyByExtension(chart));
 
         if (exotic > 0)
             losses.Add(Diagnostic.Info("ODF021", $"{exotic} charts of types that ODF does not define, such as waterfall and statistical charts, keep their type in a PulseOffice extension: other applications show them as the nearest standard chart, usually columns.").With(exotic));
@@ -212,7 +169,7 @@ public sealed class OdsSpreadsheetWriter(bool template, SignatureLineImage signa
             losses.Add(Diagnostic.Info("ODF288", "The workbook windows are protected: ODF has no window protection, so it is kept in a PulseOffice extension other applications ignore.").With(1));
 
         var leftOut = workbook.Sheets.SelectMany(sheet => sheet.Objects).Select(placed => placed.Content).OfType<Charts.ChartDefinition>().Sum(chart => chart.LeftOutSeries);
-        if (leftOut > 0) losses.Add(Diagnostic.Warning("ODF290", $"{leftOut} chart series could not be read: their chart type (pie, radar, stock or 3-D) cannot be combined with the others, so they are not in the saved file.").With(leftOut));
+        if (leftOut > 0) losses.Add(Diagnostic.Warning("ODF290", $"{leftOut} chart series could not be read: their chart type (bubble or surface) cannot be combined with the others, so they are not in the saved file.").With(leftOut));
 
         var mixedCharts = workbook.Sheets.SelectMany(sheet => sheet.Objects).Select(placed => placed.Content).OfType<Charts.ChartDefinition>()
             .Count(chart => chart.SeriesTypes is { } types && Enumerable.Range(0, types.Count).Any(index => chart.IsScatterSeries(index, types.Count)));
@@ -278,7 +235,7 @@ public sealed class FlatOdsSpreadsheetWriter(OdsSpreadsheetWriter package) : ISp
     {
     }
 
-    public SpreadsheetFormat Format => OdsFormat.FlatDescriptor;
+    public SpreadsheetFormat Format => OpenDocumentFormats.FlatWorkbook;
 
     public FidelityReport CheckFidelity(Workbook workbook) => package.CheckFidelity(workbook);
 

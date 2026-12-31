@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -190,7 +191,7 @@ public sealed class BandGallerySlot : RibbonSlot, INarrowingSlot
         if (choices.SequenceEqual(_shownChoices))
         {
             for (var index = 0; index < choices.Count && index < _panel.Children.Count; index++)
-                _panel.Children[index].Classes.Set("checked", choices[index].Key == current);
+                _panel.Children[index].MarkChosen(choices[index].Key == current);
         }
         else
         {
@@ -230,7 +231,7 @@ public sealed class BandGallerySlot : RibbonSlot, INarrowingSlot
         button.Padding = new Thickness(2);
         button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         button.VerticalContentAlignment = VerticalAlignment.Stretch;
-        button.Classes.Set("checked", selected);
+        button.MarkChosen(selected);
         button.Click += (_, _) => Choose(choice);
         ToolTip.SetTip(button, choice.Title);
         new RibbonChoiceHover(Spec.Hover).Attach(button, choice.Key);

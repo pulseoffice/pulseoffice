@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -97,7 +98,7 @@ public sealed class NumberBoxSlot : RibbonSlot
                 option.HorizontalAlignment = HorizontalAlignment.Stretch;
                 option.HorizontalContentAlignment = HorizontalAlignment.Left;
                 option.Padding = new Thickness(Context.Metrics.SpacingSmall, 0);
-                option.Classes.Set("checked", Spec.Current() is { } current && Math.Abs(current - preset) < 0.001);
+                option.MarkChosen(Spec.Current() is { } current && Math.Abs(current - preset) < 0.001);
                 option.Click += (_, _) =>
                 {
                     flyout?.Hide();

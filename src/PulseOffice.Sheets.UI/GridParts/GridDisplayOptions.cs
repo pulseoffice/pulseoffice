@@ -21,6 +21,10 @@ internal sealed class GridDisplayOptions
 
     public bool PickingReference { get; set; }
 
+    public bool PickingAreas { get; set; }
+
+    public bool TakesAreas => !PickingReference || PickingAreas;
+
     public bool DesignMode { get; set; }
 
     public ISheetSpelling? Spelling { get; set; }

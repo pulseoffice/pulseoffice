@@ -127,9 +127,8 @@ internal sealed class PptxMasterWriter(
                 units.Transform(placeholder.Bounds),
                 new P.TextBody(bodies.Build(placeholder.Frame), seeds.Build(placeholder.Seed), new D.Paragraph())));
         }
-        if (!template.Placeholders.Any(placeholder => placeholder.IsChrome))
-            foreach (var chrome in ChromeSlots(master))
-                tree.Append(InheritedChrome(shapeId++, chrome));
+        foreach (var chrome in ChromeSlots(master).Where(slot => template.Placeholders.All(placeholder => placeholder.Slot?.Kind != slot.Kind)))
+            tree.Append(InheritedChrome(shapeId++, chrome));
         Decorate(tree, template.Objects, ref shapeId);
 
         var common = template.Background is { } background

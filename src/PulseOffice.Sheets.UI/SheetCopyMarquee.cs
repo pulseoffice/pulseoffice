@@ -6,11 +6,11 @@ public interface ISheetCopyMarquee
 {
     bool IsShown { get; }
 
-    void Mark(Workbook workbook, Worksheet sheet, CellRange range);
+    void Mark(Workbook workbook, Worksheet sheet, IReadOnlyList<CellRange> areas);
 
     void Clear();
 
-    CellRange? RangeOn(Workbook workbook, int sheetIndex);
+    IReadOnlyList<CellRange> AreasOn(Workbook workbook, int sheetIndex);
 
     void Follow(PulseOffice.Document.Commands.UndoStack history);
 
@@ -29,18 +29,18 @@ public sealed class SheetCopyMarquee(Func<PulseOffice.Exchange.IObjectExchange>?
 
     private int _pasting;
 
-    private (WeakReference<Workbook> Workbook, WeakReference<Worksheet> Sheet, CellRange Range)? _marked;
+    private (WeakReference<Workbook> Workbook, WeakReference<Worksheet> Sheet, IReadOnlyList<CellRange> Areas)? _marked;
 
     public event EventHandler? Changed;
 
     public bool IsShown => _marked is not null;
 
-    public void Mark(Workbook workbook, Worksheet sheet, CellRange range)
+    public void Mark(Workbook workbook, Worksheet sheet, IReadOnlyList<CellRange> areas)
     {
         ArgumentNullException.ThrowIfNull(workbook);
         ArgumentNullException.ThrowIfNull(sheet);
         Listen();
-        _marked = (new WeakReference<Workbook>(workbook), new WeakReference<Worksheet>(sheet), range);
+        _marked = (new WeakReference<Workbook>(workbook), new WeakReference<Worksheet>(sheet), areas);
         _markedSincePublish = true;
         Watch(true);
         Changed?.Invoke(this, EventArgs.Empty);
@@ -112,14 +112,14 @@ public sealed class SheetCopyMarquee(Func<PulseOffice.Exchange.IObjectExchange>?
         }
     }
 
-    public CellRange? RangeOn(Workbook workbook, int sheetIndex)
+    public IReadOnlyList<CellRange> AreasOn(Workbook workbook, int sheetIndex)
     {
         ArgumentNullException.ThrowIfNull(workbook);
         if (_marked is not { } marked
             || !marked.Workbook.TryGetTarget(out var owner) || !ReferenceEquals(owner, workbook)
             || !marked.Sheet.TryGetTarget(out var sheet)
             || sheetIndex < 0 || sheetIndex >= workbook.Sheets.Count || !ReferenceEquals(workbook.Sheets[sheetIndex], sheet))
-            return null;
-        return marked.Range;
+            return [];
+        return marked.Areas;
     }
 }

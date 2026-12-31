@@ -293,6 +293,8 @@ public sealed class Slide
 
     public HeaderFooterSettings? HeaderFooter { get; set; }
 
+    public IReadOnlyList<PlaceholderTemplate> Chrome { get; set; } = [];
+
     public Slide Copy()
     {
         var copy = new Slide(Id, Layout)
@@ -312,6 +314,7 @@ public sealed class Slide
             SectionId = SectionId,
             Transition = Transition,
             HeaderFooter = HeaderFooter,
+            Chrome = Chrome,
         };
         copy._elements.AddRange(_elements);
         copy._animations.AddRange(_animations);

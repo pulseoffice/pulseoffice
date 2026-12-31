@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -83,7 +84,7 @@ public sealed class AutoCorrectView : UserControl, IDialogContent, IDialogFooter
             row.Children.Add(_chrome.Icon(page.IconKey, 16));
             row.Children.Add(new TextBlock { Text = Texts[page.TitleKey], VerticalAlignment = VerticalAlignment.Center });
 
-            var button = new Button
+            var button = new ChoiceButton
             {
                 Content = row,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -141,7 +142,7 @@ public sealed class AutoCorrectView : UserControl, IDialogContent, IDialogFooter
     private void Select(int index)
     {
         _page = index;
-        for (var i = 0; i < _navigation.Count; i++) _navigation[i].Classes.Set("checked", i == index);
+        for (var i = 0; i < _navigation.Count; i++) _navigation[i].MarkChosen(i == index);
 
         var page = _pages[index];
         _heading.Text = Texts[page.TitleKey];

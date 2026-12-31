@@ -34,6 +34,23 @@ public sealed record FreeformPath(IReadOnlyList<PathFigure> Figures)
 
     public bool Filled { get; init; }
 
+    public FreeformPath Mapped(Func<ShapePoint, ShapePoint> map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        return this with
+        {
+            Figures = [.. Figures.Select(figure => figure with
+            {
+                Nodes = [.. figure.Nodes.Select(node => node with
+                {
+                    Point = map(node.Point),
+                    Before = node.Before is { } before ? map(before) : null,
+                    After = node.After is { } after ? map(after) : null,
+                })],
+            })],
+        };
+    }
+
     public ShapeOutline ToOutline()
     {
         var figures = new List<ShapeFigure>(Figures.Count);

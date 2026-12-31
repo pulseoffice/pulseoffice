@@ -149,7 +149,7 @@ public sealed class FolioPrintMarks(IDocumentOutline outline, IBookmarkCatalog b
                 var end = Math.Min(span.End, run.SourceOffset + run.SourceLength);
                 if (start >= end) continue;
                 var area = _turns.Bounds(new LayoutRect(line.Left + run.X, line.Top, run.Width, line.Line.Height));
-                var shown = run.ObjectId is null ? run.Text.AsSpan(Math.Min(run.Text.Length, start - run.SourceOffset), Math.Max(0, Math.Min(end, run.SourceOffset + run.Text.Length) - start)) : ReadOnlySpan<char>.Empty;
+                var shown = run.IsWideLetter ? run.Text : run.ObjectId is null ? run.Text.AsSpan(Math.Min(run.Text.Length, start - run.SourceOffset), Math.Max(0, Math.Min(end, run.SourceOffset + run.Text.Length) - start)) : ReadOnlySpan<char>.Empty;
                 if (_fields.TryGetValue(span.Id, out var known))
                 {
                     if (known.Paragraph != line.ParagraphId) known.Text.Append('\n');

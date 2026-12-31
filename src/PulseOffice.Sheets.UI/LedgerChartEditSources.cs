@@ -21,6 +21,7 @@ public sealed class LedgerChartEditSources(
     private readonly IChartSourceLayout _sourceLayout = sourceLayout ?? new ChartSourceLayout();
     private readonly PulseOffice.Sheets.Formatting.ISpreadsheetLocale _locale = locale ?? new PulseOffice.Sheets.Formatting.SystemSpreadsheetLocale();
     private readonly ChartSourceReferences _references = new();
+    private readonly SheetReferenceText _text = new();
     private readonly IChartTableSources _tableSources = tableSources ?? new ChartTableSources();
 
     public ChartEditSource For(Workbook workbook, ChartDefinition chart, int sheetIndex) => new()
@@ -38,13 +39,14 @@ public sealed class LedgerChartEditSources(
             new ChartSeriesTables(
                 () => [.. _tableSources.Tables(workbook).Select(table => new ChartTableChoice(table.Name, table.Columns))],
                 text => _tableSources.Describe(text) is { } described ? new ChartTableColumn(described.Table, described.Column) : null,
-                _tableSources.Reference)),
+                _tableSources.Reference),
+            _text.Displayed),
     };
 
     private string? ShownRange(Workbook workbook, ChartDefinition chart, int sheetIndex) =>
         !string.IsNullOrEmpty(chart.SourceSheet) && workbook.FindSheet(chart.SourceSheet) is { } source
             && workbook.IndexOf(source) != sheetIndex && CellRange.TryParseA1(chart.SourceRange, out var range)
-            ? _references.Write(source.Name, range)
+            ? _text.Displayed(_references.Write(source.Name, range))
             : chart.SourceRange;
 
     private ChartDefinition Settled(Workbook workbook, ChartDefinition chart) =>
@@ -55,7 +57,7 @@ public sealed class LedgerChartEditSources(
     private (string? Sheet, CellRange Range)? SourceReference(Workbook workbook, string? text)
     {
         if (string.IsNullOrWhiteSpace(text)) return null;
-        var split = new SheetReferenceText().Split(text.Trim().TrimStart('='));
+        var split = _text.Split(text.Trim().TrimStart('='));
         if (!CellRange.TryParseA1(split.Local, out var range)) return null;
         if (split.Sheet is null) return (null, range);
         return workbook.FindSheet(split.Sheet) is { } found ? (found.Name, range) : null;
@@ -66,7 +68,7 @@ public sealed class LedgerChartEditSources(
         if (string.IsNullOrWhiteSpace(text)) return null;
         if (_tableSources.Describe(text) is { } table)
             return workbook.DatabaseRanges.Find(table.Table) is not null ? text.Trim().TrimStart('=') : null;
-        var split = new SheetReferenceText().Split(text);
+        var split = _text.Split(text);
         var sheet = split.Sheet ?? (string.IsNullOrEmpty(chart.SourceSheet) ? workbook.Sheets[Math.Clamp(sheetIndex, 0, workbook.Sheets.Count - 1)].Name : chart.SourceSheet);
         return workbook.FindSheet(sheet) is { } found && CellRange.TryParseA1(split.Local, out var range)
             ? _references.Write(found.Name, range)

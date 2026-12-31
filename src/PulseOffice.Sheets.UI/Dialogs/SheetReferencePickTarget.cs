@@ -10,8 +10,11 @@ public sealed class SheetReferencePickTarget(
     IActiveSheetContext context,
     ISheetRangeReferences references,
     ReferenceShape shape,
-    ReferenceQualification qualification = ReferenceQualification.WhenOtherSheet) : IReferencePickTarget
+    ReferenceQualification qualification = ReferenceQualification.WhenOtherSheet,
+    string? unionSeparator = null) : IReferencePickTarget
 {
+    private const string ListSeparator = "; ";
+
     private readonly PulseOffice.Foundation.Text.ListText _lists = new();
 
     public IDisposable Begin(string current, IReferencePickListener listener)
@@ -21,7 +24,8 @@ public sealed class SheetReferencePickTarget(
         if (context.Workbook is not { } workbook) return new Session(() => { });
 
         var originSheet = context.SheetIndex;
-        var originSelection = context.Selection;
+        var originAreas = context.Areas;
+        var originActive = context.ActiveCell;
         var originObjects = context.SelectedObjects.ToList();
 
         Preselect(workbook, current, originSheet);
@@ -34,7 +38,7 @@ public sealed class SheetReferencePickTarget(
             mode?.Dispose();
             if (!context.HasTarget || !ReferenceEquals(context.Workbook, workbook)) return;
             if (context.SheetIndex != originSheet) context.SelectSheet(originSheet);
-            context.SelectRange(originSelection);
+            context.SelectAreas(originAreas, originActive);
             if (originObjects.Count > 0) context.SelectObjects(originObjects);
         });
     }
@@ -50,7 +54,13 @@ public sealed class SheetReferencePickTarget(
     }
 
     public string Compose(IReadOnlyList<string> kept, string picked) =>
-        kept.Count == 0 ? picked : string.Join("; ", kept.Append(picked));
+        kept.Count == 0 ? picked : string.Join(ListSeparator, kept.Append(picked));
+
+    private bool TakesAreas => shape == ReferenceShape.RangeList || unionSeparator is not null;
+
+    private string DescribePicked(Workbook workbook, int originSheet) =>
+        string.Join(unionSeparator ?? ListSeparator,
+            (TakesAreas ? context.Areas : [context.Selection]).Select(area => Describe(workbook, context.SheetIndex, area, originSheet)));
 
     private IReadOnlyList<string> KeptRanges(string current) =>
         shape == ReferenceShape.RangeList
@@ -76,17 +86,14 @@ public sealed class SheetReferencePickTarget(
         : ISheetReferencePickSink
     {
         public void SelectionChanged() =>
-            listener.SelectionChanged(owner.Compose(
-                kept, owner.Describe(workbook, owner.CurrentSheet, owner.CurrentSelection, originSheet)));
+            listener.SelectionChanged(owner.Compose(kept, owner.DescribePicked(workbook, originSheet)));
+
+        public bool TakesAreas => owner.TakesAreas;
 
         public void Commit() => listener.Commit();
 
         public void Cancel() => listener.Cancel();
     }
-
-    private int CurrentSheet => context.SheetIndex;
-
-    private CellRange CurrentSelection => context.Selection;
 
     private sealed class Session(Action end) : IDisposable
     {

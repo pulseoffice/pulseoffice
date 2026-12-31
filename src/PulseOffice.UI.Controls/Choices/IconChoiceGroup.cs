@@ -20,6 +20,8 @@ public interface INaturalWidth
 
 public sealed class IconChoiceGroup : UserControl, INaturalWidth
 {
+    static IconChoiceGroup() => Avalonia.Automation.AutomationProperties.ControlTypeOverrideProperty.OverrideDefaultValue<IconChoiceGroup>(null);
+
     protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
         new PulseOffice.UI.Controls.Accessibility.FieldAutomationPeer(this, namedByField: false);
 

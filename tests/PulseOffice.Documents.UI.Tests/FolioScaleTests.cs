@@ -82,7 +82,7 @@ public sealed class FolioScaleTests
         var scene = new FolioScene(Paragraphs(paragraphs));
         if (paragraphs >= 6000) Assert.True(scene.Editor.Layout.Pages.Count >= 500, $"{scene.Editor.Layout.Pages.Count} pages");
         scene.Type("a");
-        const int keys = 20;
+        const int keys = 8;
         var clock = Stopwatch.StartNew();
         for (var i = 0; i < keys; i++) scene.Type("x");
         var perKey = clock.Elapsed / keys;

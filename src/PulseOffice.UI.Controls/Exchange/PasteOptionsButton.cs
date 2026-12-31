@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -139,14 +140,14 @@ public sealed class PasteOptionsButton : Button
                         .Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary),
                 },
             };
-            var entry = new Button
+            var entry = new ChoiceButton
             {
                 Content = face,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
             }.Sized(Button.PaddingProperty, m => new Thickness(m.SpacingSmall, 4));
             entry.Classes.Add("ribbon");
-            entry.Classes.Set("checked", index == _offer.Chosen);
+            entry.MarkChosen(index == _offer.Chosen);
             AutomationProperties.SetName(entry, option.Label);
             AutomationProperties.SetHelpText(entry, option.Description);
             entry.Click += (_, _) =>

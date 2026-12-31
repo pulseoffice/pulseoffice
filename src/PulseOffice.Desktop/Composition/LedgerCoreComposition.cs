@@ -76,6 +76,10 @@ internal static class LedgerCoreComposition
         services.TryAddSingleton<PulseOffice.Document.Commands.RedoToStatePoint>();
         services.TryAddSingleton<PulseOffice.Document.Commands.IHistoryReversals, PulseOffice.Document.Commands.HistoryReversals>();
         services.AddSingleton<PulseOffice.UI.Commands.ICommandEffectGuard, LedgerProtectionGuard>();
+        services.AddSingleton<PulseOffice.Sheets.Addressing.IRangeAreas, PulseOffice.Sheets.Addressing.RangeAreas>();
+        services.AddSingleton<ILedgerAreaUses, LedgerAreaUses>();
+        services.AddSingleton<ILedgerAreaCommands, LedgerAreaCommands>();
+        services.AddSingleton<PulseOffice.Sheets.Engine.Operations.ISheetAreaExtract, PulseOffice.Sheets.Engine.Operations.SheetAreaExtract>();
         services.AddSingleton<PulseOffice.Shell.IDocumentStateWitness, LedgerStateWitness>();
         services.AddSingleton<ISheetFormattingService, SheetFormattingService>();
         services.AddSingleton<PulseOffice.Sheets.Addressing.ISelectionWorkArea, PulseOffice.Sheets.Addressing.SelectionWorkArea>();

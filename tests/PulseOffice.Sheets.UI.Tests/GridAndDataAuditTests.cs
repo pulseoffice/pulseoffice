@@ -96,9 +96,9 @@ public sealed class GridAndDataAuditTests
         sheet.SetValue(new CellAddress(9, 1), CellValue.Number(100));
 
         var totals = new SelectionSummary().Summarize(
-            sheet, new CellRange(new CellAddress(0, 0), new CellAddress(CellAddress.MaxRows - 1, 0)));
+            sheet, [new CellRange(new CellAddress(0, 0), new CellAddress(CellAddress.MaxRows - 1, 0))]);
         new PulseOffice.Testing.GrowthCheck().Flat(lastRow => () => new SelectionSummary().Summarize(
-            sheet, new CellRange(new CellAddress(0, 0), new CellAddress(lastRow, 0))), 10_000, CellAddress.MaxRows - 1);
+            sheet, [new CellRange(new CellAddress(0, 0), new CellAddress(lastRow, 0))]), 10_000, CellAddress.MaxRows - 1);
 
         Assert.Equal(3, totals.Filled);
         Assert.Equal(2, totals.Numbers);

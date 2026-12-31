@@ -336,43 +336,53 @@ public sealed class ExchangeTests : IClassFixture<SharedExchangeSuite>
         Assert.Equal(count, suite.DeckObjects().Count);
     }, CancellationToken.None);
 
-    [Fact]
-    public Task I_documenti_risultanti_attraversano_ODF_e_OOXML() => _shared.Dispatch(async () =>
+    private async Task<ExchangeSuite> Received(ModuleKind module, string content)
     {
-        var suite = await _shared.Renewed();
-        suite.PlaceInLedger(Sample("chart", "grafico"));
-        Assert.True(await suite.Copy(ModuleKind.Sheets));
-        Assert.True(await suite.Paste(ModuleKind.Documents));
-        Assert.True(await suite.Paste(ModuleKind.Presentations));
-        suite.PlaceInDeck(Star("forma"));
-        Assert.True(await suite.Copy(ModuleKind.Presentations));
-        Assert.True(await suite.Paste(ModuleKind.Documents));
-        Assert.True(await suite.Paste(ModuleKind.Sheets));
-        FillCells(suite);
-        Assert.True(await suite.Copy(ModuleKind.Sheets));
-        Assert.True(await suite.Paste(ModuleKind.Presentations));
-        Assert.True(await suite.Paste(ModuleKind.Documents, ExchangePasteMode.SheetObject));
+        var from = content == "shape" ? ModuleKind.Presentations : ModuleKind.Sheets;
+        var suite = await _shared.Renewed(from, module);
+        if (content == "chart") suite.PlaceInLedger(Sample("chart", "grafico"));
+        else if (content == "shape") suite.PlaceInDeck(Star("forma"));
+        else FillCells(suite);
+        if (from == module) return suite;
+        Assert.True(await suite.Copy(from));
+        Assert.True(await suite.Paste(module, content == "cells" && module == ModuleKind.Documents ? ExchangePasteMode.SheetObject : null));
+        return suite;
+    }
 
+    [Theory]
+    [InlineData("chart", typeof(ChartDefinition))]
+    [InlineData("shape", typeof(ShapeObject))]
+    [InlineData("cells", typeof(PackagedObject))]
+    public Task Il_documento_risultante_attraversa_ODT_e_DOCX(string content, Type kind) => _shared.Dispatch(async () =>
+    {
+        var suite = await Received(ModuleKind.Documents, content);
         var texts = suite.Service<ITextDocumentFormatRegistry>();
         foreach (var name in new[] { "risultato.odt", "risultato.docx" })
         {
             var document = RoundTrip(suite.Folio.Document, (model, stream) => texts.WriterFor(name)!.Write(model, stream), stream => texts.Read(name, stream).Value!);
-            var kinds = document.Objects.All.Select(item => item.Content).OfType<EmbeddedContent>().Select(content => content.Value.GetType()).ToList();
-            Assert.Contains(typeof(ChartDefinition), kinds);
-            Assert.Contains(typeof(ShapeObject), kinds);
-            Assert.Contains(typeof(PackagedObject), kinds);
+            Assert.Contains(kind, document.Objects.All.Select(item => item.Content).OfType<EmbeddedContent>().Select(embedded => embedded.Value.GetType()));
         }
+    }, CancellationToken.None);
 
+    [Theory]
+    [InlineData("chart", typeof(ChartDefinition))]
+    [InlineData("shape", typeof(ShapeObject))]
+    [InlineData("cells", typeof(DataTableObject))]
+    public Task La_presentazione_risultante_attraversa_ODP_e_PPTX(string content, Type kind) => _shared.Dispatch(async () =>
+    {
+        var suite = await Received(ModuleKind.Presentations, content);
         var decks = suite.Service<IPresentationFormatRegistry>();
         foreach (var name in new[] { "risultato.odp", "risultato.pptx" })
         {
             var deck = RoundTrip(suite.Deck.Deck, (model, stream) => decks.WriterFor(name)!.Write(model, stream), stream => decks.Read(name, stream).Value!);
-            var kinds = deck.Slides[0].Elements.OfType<ObjectElement>().Select(element => element.Content.GetType()).ToList();
-            Assert.Contains(typeof(ChartDefinition), kinds);
-            Assert.Contains(typeof(ShapeObject), kinds);
-            Assert.Contains(typeof(DataTableObject), kinds);
+            Assert.Contains(kind, deck.Slides[0].Elements.OfType<ObjectElement>().Select(element => element.Content.GetType()));
         }
+    }, CancellationToken.None);
 
+    [Fact]
+    public Task La_cartella_risultante_attraversa_ODS_e_XLSX() => _shared.Dispatch(async () =>
+    {
+        var suite = await Received(ModuleKind.Sheets, "shape");
         var sheets = suite.Service<ISpreadsheetFormatRegistry>();
         foreach (var name in new[] { "risultato.ods", "risultato.xlsx" })
         {
@@ -421,21 +431,22 @@ public abstract class ExchangeObjectCrossingTests
 
     private static readonly ModuleKind[] Modules = [ModuleKind.Sheets, ModuleKind.Documents, ModuleKind.Presentations];
 
-    protected static TheoryData<string, ModuleKind> Of(string kind)
+    protected static TheoryData<string, ModuleKind, ModuleKind> Of(string kind)
     {
-        var data = new TheoryData<string, ModuleKind>();
+        var data = new TheoryData<string, ModuleKind, ModuleKind>();
         foreach (var from in Modules)
-            data.Add(kind, from);
+            foreach (var to in Modules)
+                data.Add(kind, from, to);
         return data;
     }
 
-    protected Task Cross(string kind, ModuleKind from) => _shared.Dispatch(async () =>
+    protected Task Cross(string kind, ModuleKind from, ModuleKind to) => _shared.Dispatch(async () =>
     {
-        var suite = await _shared.Renewed();
+        var suite = await _shared.Renewed(from, to);
         var original = ExchangeTests.Sample(kind, "origine");
         suite.Place(from, original);
         Assert.True(await suite.Copy(from));
-        foreach (var to in Modules) await PasteAndUndo(suite, original, from, to);
+        await PasteAndUndo(suite, original, from, to);
     }, CancellationToken.None);
 
     private static async Task PasteAndUndo(ExchangeSuite suite, EmbeddedObject original, ModuleKind from, ModuleKind to)
@@ -480,49 +491,49 @@ public abstract class ExchangeObjectCrossingTests
 [Collection(HeadlessDesktopCollection.Name)]
 public sealed class ExchangeObjectCrossingChartTests(SharedExchangeSuite shared) : ExchangeObjectCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
-    public static TheoryData<string, ModuleKind> ObjectCrossings() => Of("chart");
+    public static TheoryData<string, ModuleKind, ModuleKind> ObjectCrossings() => Of("chart");
 
     [Theory]
     [MemberData(nameof(ObjectCrossings))]
-    public Task Ogni_oggetto_passa_fra_ogni_coppia_di_moduli_restando_modificabile(string kind, ModuleKind from) => Cross(kind, from);
+    public Task Ogni_oggetto_passa_fra_ogni_coppia_di_moduli_restando_modificabile(string kind, ModuleKind from, ModuleKind to) => Cross(kind, from, to);
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
 public sealed class ExchangeObjectCrossingShapeTests(SharedExchangeSuite shared) : ExchangeObjectCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
-    public static TheoryData<string, ModuleKind> ObjectCrossings() => Of("shape");
+    public static TheoryData<string, ModuleKind, ModuleKind> ObjectCrossings() => Of("shape");
 
     [Theory]
     [MemberData(nameof(ObjectCrossings))]
-    public Task Ogni_oggetto_passa_fra_ogni_coppia_di_moduli_restando_modificabile(string kind, ModuleKind from) => Cross(kind, from);
+    public Task Ogni_oggetto_passa_fra_ogni_coppia_di_moduli_restando_modificabile(string kind, ModuleKind from, ModuleKind to) => Cross(kind, from, to);
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
 public sealed class ExchangeObjectCrossingImageTests(SharedExchangeSuite shared) : ExchangeObjectCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
-    public static TheoryData<string, ModuleKind> ObjectCrossings() => Of("image");
+    public static TheoryData<string, ModuleKind, ModuleKind> ObjectCrossings() => Of("image");
 
     [Theory]
     [MemberData(nameof(ObjectCrossings))]
-    public Task Ogni_oggetto_passa_fra_ogni_coppia_di_moduli_restando_modificabile(string kind, ModuleKind from) => Cross(kind, from);
+    public Task Ogni_oggetto_passa_fra_ogni_coppia_di_moduli_restando_modificabile(string kind, ModuleKind from, ModuleKind to) => Cross(kind, from, to);
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
 public sealed class ExchangeObjectCrossingFormulaTests(SharedExchangeSuite shared) : ExchangeObjectCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
-    public static TheoryData<string, ModuleKind> ObjectCrossings() => Of("formula");
+    public static TheoryData<string, ModuleKind, ModuleKind> ObjectCrossings() => Of("formula");
 
     [Theory]
     [MemberData(nameof(ObjectCrossings))]
-    public Task Ogni_oggetto_passa_fra_ogni_coppia_di_moduli_restando_modificabile(string kind, ModuleKind from) => Cross(kind, from);
+    public Task Ogni_oggetto_passa_fra_ogni_coppia_di_moduli_restando_modificabile(string kind, ModuleKind from, ModuleKind to) => Cross(kind, from, to);
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
 public sealed class ExchangeObjectCrossingGroupTests(SharedExchangeSuite shared) : ExchangeObjectCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
-    public static TheoryData<string, ModuleKind> ObjectCrossings() => Of("group");
+    public static TheoryData<string, ModuleKind, ModuleKind> ObjectCrossings() => Of("group");
 
     [Theory]
     [MemberData(nameof(ObjectCrossings))]
-    public Task Ogni_oggetto_passa_fra_ogni_coppia_di_moduli_restando_modificabile(string kind, ModuleKind from) => Cross(kind, from);
+    public Task Ogni_oggetto_passa_fra_ogni_coppia_di_moduli_restando_modificabile(string kind, ModuleKind from, ModuleKind to) => Cross(kind, from, to);
 }

@@ -1,6 +1,8 @@
 using System.Globalization;
+using PulseOffice.Document.Embedding;
 using PulseOffice.Drawing.Shapes;
 using PulseOffice.Drawing.Shapes.Geometry;
+using PulseOffice.Foundation.Units;
 using PulseOffice.Presentations;
 using D = DocumentFormat.OpenXml.Drawing;
 
@@ -18,26 +20,50 @@ internal sealed class OoxmlConnectionSites(IPresetGeometryEngine engine, IShapeP
     public uint Index(SlideElement target, ConnectorSite site, (double X, double Y) end)
     {
         var bounds = target.Bounds;
-        var facing = Facing(site, end, bounds);
-        if (KeepsSites(target) || Preset(target) is not { } preset) return Index(facing);
         double left = bounds.Left.Value, top = bounds.Top.Value, width = bounds.Width.Value, height = bounds.Height.Value;
-        var sites = _engine.ConnectionSites(preset, width, height);
-        if (sites.Count == 0) return Index(facing);
-        var aim = site == ConnectorSite.Automatic ? end : facing switch
-        {
-            ConnectorSite.Top => (left + width / 2, top),
-            ConnectorSite.Left => (left, top + height / 2),
-            ConnectorSite.Bottom => (left + width / 2, top + height),
-            _ => (left + width, top + height / 2),
-        };
-        return (uint)sites.Select((point, index) => (Index: index, Distance: Math.Pow(left + point.X * width - aim.Item1, 2) + Math.Pow(top + point.Y * height - aim.Item2, 2)))
+        var content = Content(target);
+        if (site != ConnectorSite.Automatic || Sites(content, width, height) is not { Count: > 0 } sites) return Index(content, width, height, Facing(site, end, bounds));
+        return (uint)sites.Select((point, index) => (Index: index, Distance: Math.Pow(left + point.X * width - end.X, 2) + Math.Pow(top + point.Y * height - end.Y, 2)))
             .MinBy(entry => entry.Distance).Index;
     }
 
-    private PresetGeometry? Preset(SlideElement target) => target switch
+    public ConnectorSite Site(SlideElement target, uint index) =>
+        Site(Content(target), target.Bounds.Width.Value, target.Bounds.Height.Value, index);
+
+    public uint Index(EmbeddedObject? target, double width, double height, ConnectorSite side)
     {
-        ObjectElement { Content: ShapeObject { Computed: PresetGeometry preset } } => preset,
-        ObjectElement { Content: ShapeObject { Computed: null } shape } when _presets.OoxmlName(shape.Shape) is { Length: > 0 } name && _engine.Knows(name) => new PresetGeometry(name),
+        if (Sites(target, width, height) is not { Count: > 0 } sites) return Index(side);
+        var (across, down) = side switch
+        {
+            ConnectorSite.Top => (0.5, 0.0),
+            ConnectorSite.Left => (0.0, 0.5),
+            ConnectorSite.Bottom => (0.5, 1.0),
+            _ => (1.0, 0.5),
+        };
+        return (uint)sites.Select((point, index) => (Index: index, Distance: Math.Pow((point.X - across) * width, 2) + Math.Pow((point.Y - down) * height, 2)))
+            .MinBy(entry => entry.Distance).Index;
+    }
+
+    public ConnectorSite Site(EmbeddedObject? target, double width, double height, uint index)
+    {
+        if (Sites(target, width, height) is not { Count: > 0 } sites || index >= sites.Count) return Site(index);
+        foreach (var side in _sides)
+            if (Index(target, width, height, side) == index) return side;
+        var point = sites[(int)index];
+        return Facing(ConnectorSite.Automatic, (point.X * width, point.Y * height), new DocumentRect(Twip.Zero, Twip.Zero, new Twip((int)width), new Twip((int)height)));
+    }
+
+    private readonly ConnectorSite[] _sides = [ConnectorSite.Top, ConnectorSite.Left, ConnectorSite.Bottom, ConnectorSite.Right];
+
+    private IReadOnlyList<ShapePoint>? Sites(EmbeddedObject? target, double width, double height) =>
+        Preset(target) is { } preset ? _engine.ConnectionSites(preset, width, height) : null;
+
+    private EmbeddedObject? Content(SlideElement target) => (target as ObjectElement)?.Content;
+
+    private PresetGeometry? Preset(EmbeddedObject? target) => target switch
+    {
+        ShapeObject { Computed: PresetGeometry preset } => preset,
+        ShapeObject { Computed: null } shape when _presets.OoxmlName(shape.Shape) is { Length: > 0 } name && _engine.Knows(name) => new PresetGeometry(name),
         _ => null,
     };
 
@@ -64,10 +90,7 @@ internal sealed class OoxmlConnectionSites(IPresetGeometryEngine engine, IShapeP
     public ConnectorEndpoint Endpoint(D.EndConnection? connection) =>
         connection?.Id?.Value is { } id ? new ConnectorEndpoint(id.ToString(CultureInfo.InvariantCulture), Site(connection.Index?.Value)) : ConnectorEndpoint.Free;
 
-    public bool KeepsSites(SlideElement target) =>
-        target is TextElement || target is ObjectElement { Content: ShapeObject { Shape: ShapeKind.Rectangle or ShapeKind.RoundedRectangle } };
-
-    public ConnectorSite Facing(ConnectorSite site, (double X, double Y) point, PulseOffice.Foundation.Units.DocumentRect target)
+    public ConnectorSite Facing(ConnectorSite site, (double X, double Y) point, DocumentRect target)
     {
         if (site != ConnectorSite.Automatic) return site;
         var distances = new (ConnectorSite Site, double Distance)[]

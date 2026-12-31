@@ -15,7 +15,8 @@ public sealed class ShowScreenChoice : IShowScreenChoice
 
         var count = primaries.Count;
         int? picked = chosen >= 0 && chosen < count ? chosen : null;
-        if (!withPresenter || count < 2) return new ShowScreenAssignment(picked, null);
+        if (count < 2) return new ShowScreenAssignment(picked, null);
+        if (!withPresenter) return new ShowScreenAssignment(picked ?? (home >= 0 && home < count ? home : null), null);
 
         var console = home >= 0 && home < count ? home : Math.Max(0, IndexOf(primaries, true));
         var show = picked ?? Others(count, console).OrderBy(index => primaries[index]).First();

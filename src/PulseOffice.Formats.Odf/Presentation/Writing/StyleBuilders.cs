@@ -28,7 +28,7 @@ internal sealed class PageStyleBuilder(OdfUnits units, SmilTransitionMapper tran
         if (slide.Hidden) properties.Add(new XAttribute(Presentation + "visibility", "hidden"));
         if (!slide.ShowMasterBackground) properties.Add(new XAttribute(Presentation + "background-visible", "false"));
         if (!slide.ShowMasterObjects) properties.Add(new XAttribute(Presentation + "background-objects-visible", "false"));
-        if (session.Deck.HeaderFooter.Any || slide.HeaderFooter is not null) new OdfHeaderFooter().Display(properties, session.Deck.HeaderFooter, slide);
+        if (session.Deck.HeaderFooter.Any || slide.HeaderFooter is not null) new OdfHeaderFooter().Display(properties, session.Deck.HeaderFooter, slide, new OdpChromeFrames().Own(slide, session.Deck.HeaderFooter, session.Deck.MasterOf(slide).Elements));
 
         var name = $"dp{number}";
         session.AddStyle(new XElement(Style + "style",

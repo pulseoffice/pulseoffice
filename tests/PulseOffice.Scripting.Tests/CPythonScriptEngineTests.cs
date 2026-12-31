@@ -44,6 +44,8 @@ public sealed class CPythonScriptEngineTests(CPythonHostFixture fixture) : IClas
     private sealed class FixedLocator(PythonRuntimeDescriptor? runtime) : IPythonRuntimeLocator
     {
         public PythonRuntimeDescriptor? Locate() => runtime;
+
+        public PythonRuntimeDescriptor? Base() => runtime;
     }
 
     private readonly ScriptPermissions _trusted = ScriptPermissions.Sandboxed with { AllowsUnsandboxedEngines = true, Timeout = TimeSpan.FromSeconds(2) };

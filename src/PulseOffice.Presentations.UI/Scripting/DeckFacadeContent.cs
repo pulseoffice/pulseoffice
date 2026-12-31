@@ -337,12 +337,12 @@ public sealed partial class DeckFacade
         return true;
     }
 
-    public bool SetMotionPath(double number, double animation, string path)
+    public bool SetMotionPath(double number, double animation, string route)
     {
-        if (string.IsNullOrWhiteSpace(path) || !path.TrimStart().StartsWith('M'))
-            throw new ArgumentException("A motion path is an SVG path in slide fractions that starts with M, such as M 0 0 L 0.25 0.1 E.", nameof(path));
+        if (string.IsNullOrWhiteSpace(route) || !route.TrimStart().StartsWith('M'))
+            throw new ArgumentException("A motion path is an SVG path in slide fractions that starts with M, such as M 0 0 L 0.25 0.1 E.", nameof(route));
         EditAnimation(number, animation, effect => effect.Category == AnimationCategory.MotionPath
-            ? effect with { MotionPath = path.Trim() }
+            ? effect with { MotionPath = route.Trim() }
             : throw new ArgumentException("The animation is not a motion path.", nameof(animation)));
         return true;
     }

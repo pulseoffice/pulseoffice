@@ -52,7 +52,7 @@ public sealed class PivotDataLookup : IPivotDataSource
         if (_built.TryGetValue(definition, out var cached) && ReferenceEquals(cached.Owner, owner) && cached.Revision == revision)
             return cached.Table;
         foreach (var stale in _built.Keys.Where(key => !_workbook.Pivots.Contains(key)).ToList()) _built.Remove(stale);
-        var table = _engine.Build(definition, source);
+        var table = _engine.Build(definition with { ValuesAxis = PivotValuesAxis.Column, ValuesPosition = null }, source);
         _built[definition] = (owner, revision, table);
         return table;
     }
@@ -117,6 +117,8 @@ public sealed class PivotDataLookup : IPivotDataSource
                 : field)],
             ShowGrandTotalRows = true,
             ShowGrandTotalColumns = true,
+            ValuesAxis = PivotValuesAxis.Column,
+            ValuesPosition = null,
         };
         var table = _engine.Build(reduced, source);
         if (table.IsEmpty || table.Columns.Count == 0) return null;

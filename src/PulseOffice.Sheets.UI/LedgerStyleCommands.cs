@@ -248,7 +248,7 @@ public sealed class LedgerStyleCommands(
 
         formatting.ApplyToSelection(description, _ => style);
 
-        var cells = sheet.NonEmptyCellsIn(Context.Selection).Select(pair => pair.Key).ToList();
+        var cells = DistinctAreas.SelectMany(sheet.NonEmptyCellsIn).Select(pair => pair.Key).ToList();
         var previous = cells.Select(address => sheet[address].StyleName).ToList();
 
         foreach (var address in cells)

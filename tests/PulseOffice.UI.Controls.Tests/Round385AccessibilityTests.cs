@@ -35,6 +35,36 @@ public sealed class Round385AccessibilityTests
     }, CancellationToken.None);
 
     [Fact]
+    public Task A_list_row_and_a_list_of_the_side_panel_are_named_after_what_they_show() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var names = new ContentAutomationNames();
+        using var attached = names.Attach();
+        var list = new ListBox { ItemsSource = new Control[] { new StackPanel { Children = { new TextBlock { Text = "Titolo" }, new TextBlock { Text = "Stile" } } } } };
+        var panel = new SidePanelView(Italian);
+        panel.Register(new SidePanelPage("styles", () => list));
+        var window = new Window { Width = 400, Height = 300, Content = panel };
+        window.Show();
+        panel.Show("styles");
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("Titolo, Stile", ControlAutomationPeer.CreatePeerForElement(list.ContainerFromIndex(0)!).GetName());
+        Assert.Equal(Italian["panel.styles.title"], AutomationProperties.GetName(list));
+        Assert.Equal((Italian["panel.styles.title"], AutomationControlType.Pane),
+            (ControlAutomationPeer.CreatePeerForElement(panel).GetName(), ControlAutomationPeer.CreatePeerForElement(panel).GetAutomationControlType()));
+        window.Close();
+        return Task.CompletedTask;
+    }, CancellationToken.None);
+
+    [Fact]
+    public void A_colour_swatch_without_content_is_named_after_its_tip()
+    {
+        var swatch = new Button();
+        ToolTip.SetTip(swatch, "#F97316");
+        new ContentAutomationNames().Name(swatch);
+        Assert.Equal("#F97316", AutomationProperties.GetName(swatch));
+    }
+
+    [Fact]
     public Task Horizontal_scroll_bar_buttons_and_the_bar_itself_speak_the_interface_language() => MacroEventsViewTests.Session.Dispatch(() =>
     {
         var bar = new ScrollBar { Orientation = Avalonia.Layout.Orientation.Horizontal, Width = 200, Maximum = 100, ViewportSize = 10 };

@@ -172,10 +172,11 @@ public sealed class DeckInsertCommands(
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
             EnabledWhen = _ => Context.Target is { } t
-                && t.Selected() is ObjectElement or MediaElement,
+                && (t.MotionPath() is not null || t.Selected() is ObjectElement or MediaElement),
             Execute = (_, _) =>
             {
-                if (Context.Target is { } t && t.CurrentSlide() is { } slide
+                if (Context.Target?.MotionPath() is { } path) path.Delete();
+                else if (Context.Target is { } t && t.CurrentSlide() is { } slide
                     && t.Selected() is { } element and (ObjectElement or MediaElement))
                     t.Actions.DeleteElements(slide,
                         [.. t.SelectedMany().Where(selected => selected is ObjectElement or MediaElement).DefaultIfEmpty(element).Distinct()],

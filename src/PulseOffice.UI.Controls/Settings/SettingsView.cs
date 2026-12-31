@@ -253,7 +253,10 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
         e.Handled = true;
         if (next == index) return;
         Select(_pages[next].Id);
-        _navigation.Children.OfType<Button>().FirstOrDefault(button => button.Classes.Contains("selected"))?.Focus(Avalonia.Input.NavigationMethod.Directional);
+        if (_navigation.Children.OfType<Button>().FirstOrDefault(button => button.Classes.Contains("selected")) is not { } chosen) return;
+        chosen.Focus(Avalonia.Input.NavigationMethod.Directional);
+        _navigation.UpdateLayout();
+        chosen.BringIntoView();
     }
 
     private Button NavigationItem(SettingsPage page)
@@ -284,8 +287,9 @@ public sealed class SettingsView : UserControl, IDialogContent, IDialogFooterOwn
             grid.Children.Add(count);
         }
 
-        var button = new Button
+        var button = new Choices.ChoiceButton
         {
+            IsChosen = page.Id == _pageId,
             Content = grid,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,

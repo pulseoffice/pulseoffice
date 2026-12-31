@@ -22,6 +22,22 @@ internal sealed class XlsxExternalLinks(PulseOffice.Sheets.Engine.Operations.IEx
         @"'\[(?<book>[^\]']+)\](?<sheet>(?:[^']|'')+)'(?=[.!])",
         RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
+    private static readonly Regex IndexedOwner = new(
+        @"(?<![A-Za-z0-9_\]'])\[(?<n>[0-9]+)\](?=[.!][\p{L}_\\])",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
+    private static readonly Regex NamedOwner = new(
+        @"'\[(?<book>[^\]']+)\](?<sheet>(?:[^']|'')*)'[.!](?<name>[\p{L}_\\][\p{L}\p{M}\p{Nd}_.\\]*)(?![\p{L}\p{Nd}_$:(!])",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
+    private static readonly Regex OwnerSeparator = new(
+        @"(?<owner>'\[[^\]']+\](?:[^']|'')*')!",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
+    private static readonly Regex CellLike = new(@"^[A-Z]{1,3}[0-9]{1,7}$", RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
+    private readonly XlsxFormulaSyntax _formulas = new();
+
     private readonly XlsxCellValueText _values = new();
 
     public void Read(WorkbookPart workbookPart, Book workbook)
@@ -38,6 +54,9 @@ internal sealed class XlsxExternalLinks(PulseOffice.Sheets.Engine.Operations.IEx
             var model = workbook.ExternalBooks.Book(target);
             var names = book.SheetNames?.Elements<SheetName>().Select(name => name.Val?.Value ?? string.Empty).ToList() ?? [];
             foreach (var name in names) model.Sheet(name);
+            foreach (var defined in book.ExternalDefinedNames?.Elements<ExternalDefinedName>() ?? [])
+                if (defined.Name?.Value is { Length: > 0 } label && defined.RefersTo?.Value is { Length: > 0 } refersTo)
+                    model.Names[model.NameKey(defined.SheetId?.Value is { } scope && scope < names.Count ? names[(int)scope] : null, label)] = _formulas.ToInternal(refersTo).TrimStart('=');
             foreach (var data in book.SheetDataSet?.Elements<ExternalSheetData>() ?? [])
             {
                 if (data.SheetId?.Value is not { } sheetId || sheetId >= names.Count) continue;
@@ -52,10 +71,18 @@ internal sealed class XlsxExternalLinks(PulseOffice.Sheets.Engine.Operations.IEx
         foreach (var sheet in workbook.Sheets)
             foreach (var (address, cell) in sheet.NonEmptyCells().Where(pair => pair.Value.Formula?.Contains('[', StringComparison.Ordinal) == true).ToList())
                 sheet[address] = cell with { Formula = Named(cell.Formula!, targets) };
+        foreach (var name in workbook.DefinedNames.Where(name => name.Expression.Contains('[', StringComparison.Ordinal)).ToList())
+            workbook.DefineName(name with { Expression = Named(name.Expression, targets) });
     }
 
     public string Named(string formula, IReadOnlyDictionary<int, string> targets) =>
-        IndexedBook.Replace(formula, match =>
+        OwnerSeparator.Replace(Targeted(formula, targets), "${owner}.");
+
+    private string Targeted(string formula, IReadOnlyDictionary<int, string> targets) =>
+        IndexedBook.Replace(IndexedOwner.Replace(formula, match =>
+            targets.TryGetValue(int.Parse(match.Groups["n"].Value, CultureInfo.InvariantCulture), out var owner)
+                ? $"'[{owner.Replace("'", "''", StringComparison.Ordinal)}]'"
+                : match.Value), match =>
         {
             var quoted = match.Groups["qn"].Success;
             var index = int.Parse(quoted ? match.Groups["qn"].Value : match.Groups["n"].Value, CultureInfo.InvariantCulture);
@@ -73,7 +100,13 @@ internal sealed class XlsxExternalLinks(PulseOffice.Sheets.Engine.Operations.IEx
     }
 
     public string Indexed(string formula, XlsxExternalPlan plan) =>
-        plan.Books.Count == 0 ? formula : NamedBook.Replace(formula, match =>
+        plan.Books.Count == 0 ? formula : NamedBook.Replace(NamedOwner.Replace(formula, match =>
+        {
+            var owner = plan.Books.IndexOf(Unquoted(match.Groups["book"].Value));
+            var sheet = match.Groups["sheet"].Value;
+            if (owner < 0 || CellLike.IsMatch(match.Groups["name"].Value)) return match.Value;
+            return sheet.Length == 0 || IsPlain(sheet) ? $"[{owner + 1}]{sheet}!{match.Groups["name"].Value}" : $"'[{owner + 1}]{sheet}'!{match.Groups["name"].Value}";
+        }), match =>
         {
             var index = plan.Books.IndexOf(Unquoted(match.Groups["book"].Value));
             if (index < 0) return match.Value;
@@ -105,15 +138,25 @@ internal sealed class XlsxExternalLinks(PulseOffice.Sheets.Engine.Operations.IEx
                 dataSet.AppendChild(data);
             }
             var book = new ExternalBook { Id = relationship.Id };
-            if (names.Count > 0)
-            {
-                book.AppendChild(new SheetNames(names.Select(name => new SheetName { Val = name })));
-                book.AppendChild(dataSet);
-            }
+            if (names.Count > 0) book.AppendChild(new SheetNames(names.Select(name => new SheetName { Val = name })));
+            if (model is { Names.Count: > 0 }) book.AppendChild(new ExternalDefinedNames(model.Names.Select(pair => Defined(pair.Key, pair.Value, names))));
+            if (names.Count > 0) book.AppendChild(dataSet);
             part.ExternalLink = new ExternalLink(book);
             references.AppendChild(new ExternalReference { Id = workbookPart.GetIdOfPart(part) });
         }
         after.InsertAfterSelf(references);
+    }
+
+    private ExternalDefinedName Defined(string key, string expression, List<string> sheets)
+    {
+        var separator = key.LastIndexOf('!');
+        var scope = separator < 0 ? -1 : sheets.FindIndex(sheet => string.Equals(sheet, key[..separator], StringComparison.OrdinalIgnoreCase));
+        return new ExternalDefinedName
+        {
+            Name = key[(separator + 1)..],
+            RefersTo = "=" + _formulas.ToOpenXml("=" + expression.TrimStart('=')).TrimStart('='),
+            SheetId = scope >= 0 ? (uint)scope : null,
+        };
     }
 
     private ExternalCell Cell(CellAddress address, ModelValue value)

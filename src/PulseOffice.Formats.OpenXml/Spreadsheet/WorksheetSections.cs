@@ -81,12 +81,13 @@ internal sealed class SheetViewSection : WorksheetSection
         }
         else if (cursor.TopLeft != CellAddress.First)
             view.TopLeftCell = cursor.TopLeft.ToA1();
-        if (cursor.Active != CellAddress.First || !cursor.Selection.IsSingleCell || cursor.Selection.Start != cursor.Active)
+        if (cursor.Others.Count > 0 || cursor.Active != CellAddress.First || !cursor.Selection.IsSingleCell || cursor.Selection.Start != cursor.Active)
             view.Append(new Selection
             {
                 Pane = activePane is { } pane ? new EnumValue<PaneValues>(pane) : null,
                 ActiveCell = cursor.Active.ToA1(),
-                SequenceOfReferences = new ListValue<StringValue> { InnerText = cursor.Selection.ToString() },
+                ActiveCellId = cursor.Others.Count > 0 ? (uint)cursor.Others.Count : null,
+                SequenceOfReferences = new ListValue<StringValue> { InnerText = string.Join(' ', cursor.Areas) },
             });
         Append(part, new SheetViews(view));
     }

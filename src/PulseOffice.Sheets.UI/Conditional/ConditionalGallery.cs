@@ -19,7 +19,7 @@ public interface IConditionalGallery
 
     IReadOnlyList<RibbonChoice> Choices(ITextCatalog texts);
 
-    ConditionalRule Build(ConditionalGalleryEntry entry, CellRange range, Worksheet sheet);
+    ConditionalRule Build(ConditionalGalleryEntry entry, IReadOnlyList<CellRange> areas, Worksheet sheet);
 }
 
 public sealed class ConditionalGallery : IConditionalGallery
@@ -83,17 +83,17 @@ public sealed class ConditionalGallery : IConditionalGallery
         })];
     }
 
-    public ConditionalRule Build(ConditionalGalleryEntry entry, CellRange range, Worksheet sheet)
+    public ConditionalRule Build(ConditionalGalleryEntry entry, IReadOnlyList<CellRange> areas, Worksheet sheet)
     {
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(sheet);
-        var rule = entry.Template with { Range = range };
+        var rule = entry.Template with { Range = areas[0], AdditionalRanges = [.. areas.Skip(1)] };
         return entry.Need switch
         {
-            ConditionalValueNeed.Number when rule.Operator == ConditionOperator.Equal => rule with { Operands = [Active(sheet, range)] },
-            ConditionalValueNeed.Number => rule with { Operands = [Invariant(Numbers(sheet, range) is { Count: > 0 } numbers ? numbers.Average() : 0)] },
-            ConditionalValueNeed.TwoNumbers => rule with { Operands = Thirds(Numbers(sheet, range)) },
-            ConditionalValueNeed.Text => rule with { Operands = [FirstText(sheet, range)] },
+            ConditionalValueNeed.Number when rule.Operator == ConditionOperator.Equal => rule with { Operands = [Active(sheet, areas)] },
+            ConditionalValueNeed.Number => rule with { Operands = [Invariant(Numbers(sheet, areas) is { Count: > 0 } numbers ? numbers.Average() : 0)] },
+            ConditionalValueNeed.TwoNumbers => rule with { Operands = Thirds(Numbers(sheet, areas)) },
+            ConditionalValueNeed.Text => rule with { Operands = [FirstText(sheet, areas)] },
             ConditionalValueNeed.Count => rule with { Operands = ["10"] },
             _ => rule,
         };
@@ -112,23 +112,23 @@ public sealed class ConditionalGallery : IConditionalGallery
         return texts.Contains(entry.TitleKey) ? texts[entry.TitleKey] : entry.Template.IconSetName;
     }
 
-    private List<double> Numbers(Worksheet sheet, CellRange range) =>
-        [.. sheet.NonEmptyCellsIn(range).Take(SampleLimit).Select(cell => sheet.GetValue(cell.Key))
+    private List<double> Numbers(Worksheet sheet, IReadOnlyList<CellRange> areas) =>
+        [.. areas.SelectMany(sheet.NonEmptyCellsIn).Take(SampleLimit).Select(cell => sheet.GetValue(cell.Key))
             .Where(value => value.Kind == ValueKind.Number).Select(value => value.AsNumber())];
 
-    private string Active(Worksheet sheet, CellRange range)
+    private string Active(Worksheet sheet, IReadOnlyList<CellRange> areas)
     {
-        var value = sheet.GetValue(range.Start);
+        var value = sheet.GetValue(areas[0].Start);
         return value.Kind switch
         {
             ValueKind.Number => Invariant(value.AsNumber()),
             ValueKind.Text => value.AsText(),
-            _ => Numbers(sheet, range) is { Count: > 0 } numbers ? Invariant(numbers[0]) : "0",
+            _ => Numbers(sheet, areas) is { Count: > 0 } numbers ? Invariant(numbers[0]) : "0",
         };
     }
 
-    private string FirstText(Worksheet sheet, CellRange range) =>
-        sheet.NonEmptyCellsIn(range).Take(SampleLimit).Select(cell => sheet.GetValue(cell.Key))
+    private string FirstText(Worksheet sheet, IReadOnlyList<CellRange> areas) =>
+        areas.SelectMany(sheet.NonEmptyCellsIn).Take(SampleLimit).Select(cell => sheet.GetValue(cell.Key))
             .FirstOrDefault(value => value.Kind == ValueKind.Text).AsText();
 
     private IReadOnlyList<string> Thirds(List<double> numbers)

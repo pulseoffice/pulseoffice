@@ -68,10 +68,11 @@ public sealed class LedgerConditionalRuleCommands(
 
             var sheet = workbook.Sheets[Context.SheetIndex];
             if (gate.Refuses(sheet)) return;
-            var range = Context.Selection;
-
-            if (ruleRemoval.Remove(
-                sheet, range, texts["command.ledger.conditional.clear.title"], Context.History) == 0)
+            var title = texts["command.ledger.conditional.clear.title"];
+            var removed = 0;
+            using (Context.History?.BeginTransaction(title))
+                foreach (var area in DistinctAreas) removed += ruleRemoval.Remove(sheet, area, title, Context.History);
+            if (removed == 0)
             {
                 status.Report(texts["status.conditional.noneInSelection"], NotificationSeverity.Warning);
                 return;
@@ -98,7 +99,7 @@ public sealed class LedgerConditionalRuleCommands(
             var sheet = workbook.Sheets[Context.SheetIndex];
             if (gate.Refuses(sheet)) return Task.CompletedTask;
 
-            ruleInsertion.InsertFirst(sheet, build(Context.Selection), texts[$"command.{id}.title"], Context.History);
+            ruleInsertion.InsertFirst(sheet, build(DistinctAreas[0]) with { AdditionalRanges = [.. DistinctAreas.Skip(1)] }, texts[$"command.{id}.title"], Context.History);
 
             Context.RequestRefresh();
             return Task.CompletedTask;

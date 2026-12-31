@@ -201,6 +201,10 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
                 Sounds = () => motion.SoundsIn(_deck),
                 PlayFrom = _player.PlayFrom,
                 Deck = _deck,
+                Chosen = effect =>
+                {
+                    if (effect.Category == AnimationCategory.MotionPath) _state.Canvas.SelectMotionPath(effect.Id);
+                },
             });
         }
         else _animationPane.Refresh();
@@ -208,6 +212,11 @@ internal sealed class DeckInspector(DeckViewState state, IDeckViewHost host, Dec
     }
 
     public void FollowSelection(SlideElement? element) => _animationPane?.Follow(element?.Id);
+
+    public void FollowEffect(string? effectId)
+    {
+        if (effectId is not null) _animationPane?.FollowEffect(effectId);
+    }
 
     public void Reveal(DeckMotionPanel panel)
     {

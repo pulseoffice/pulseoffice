@@ -50,7 +50,8 @@ internal static class DocumentFormatsComposition
     public static IServiceCollection AddDocumentFormats(this IServiceCollection services)
     {
         services.AddDocumentIntake();
-        services.AddSingleton<ISpreadsheetReader, OdsSpreadsheetReader>();
+        services.AddSingleton<OpenDocumentCodecs>();
+        services.AddSingleton<ISpreadsheetReader>(provider => provider.GetRequiredService<OpenDocumentCodecs>().WorkbookReader());
         services.AddSingleton<PulseOffice.Formats.ISvgSanitizer, PulseOffice.Formats.SvgSanitizer>();
         services.AddSingleton<PulseOffice.Drawing.Assets.IVectorRasterizer, PulseOffice.Formats.Rasterizing.SkiaVectorRasterizer>();
         services.AddSingleton<PulseOffice.Drawing.Shapes.IShapeBooleans, PulseOffice.Formats.Rasterizing.SkiaShapeBooleans>();
@@ -59,12 +60,9 @@ internal static class DocumentFormatsComposition
         services.AddSingleton(provider => new PulseOffice.Formats.SignatureLineImage(provider.GetRequiredService<PulseOffice.Drawing.Assets.IVectorRasterizer>()));
         services.AddSingleton(provider => new PulseOffice.Formats.VectorFallback(provider.GetRequiredService<PulseOffice.Drawing.Assets.IVectorRasterizer>()));
         services.TryAddSingleton<PulseOffice.Platform.IPrivateSpool, PulseOffice.Platform.PrivateFileSpool>();
-        services.AddSingleton<IContentSpool>(provider => new OverflowContentSpool(
-            () => provider.GetRequiredService<PulseOffice.Platform.IPrivateSpool>().Create(), OverflowContentSpool.DefaultThreshold));
-        services.AddSingleton<ISpreadsheetWriter>(provider => new OdsSpreadsheetWriter(false, provider.GetRequiredService<PulseOffice.Formats.SignatureLineImage>(), provider.GetRequiredService<PulseOffice.Formats.VectorFallback>(), provider.GetRequiredService<IContentSpool>()));
-        services.AddSingleton<ISpreadsheetWriter>(provider => new OdsSpreadsheetWriter(true, provider.GetRequiredService<PulseOffice.Formats.SignatureLineImage>(), provider.GetRequiredService<PulseOffice.Formats.VectorFallback>(), provider.GetRequiredService<IContentSpool>()));
-        services.AddSingleton<ISpreadsheetWriter>(provider => new FlatOdsSpreadsheetWriter(new OdsSpreadsheetWriter(false, provider.GetRequiredService<PulseOffice.Formats.SignatureLineImage>(), provider.GetRequiredService<PulseOffice.Formats.VectorFallback>(), provider.GetRequiredService<IContentSpool>())));
-        services.AddSingleton<PulseOffice.Formats.OpenXml.IOpenXmlCharacterGuard>(_ => new PulseOffice.Formats.OpenXml.OpenXmlCharacterGuard(new PulseOffice.Foundation.Text.XmlTextCharacters()));
+        services.AddSingleton<ISpreadsheetWriter>(provider => provider.GetRequiredService<OpenDocumentCodecs>().WorkbookWriter(OpenDocumentKind.Document));
+        services.AddSingleton<ISpreadsheetWriter>(provider => provider.GetRequiredService<OpenDocumentCodecs>().WorkbookWriter(OpenDocumentKind.Template));
+        services.AddSingleton<ISpreadsheetWriter>(provider => provider.GetRequiredService<OpenDocumentCodecs>().WorkbookWriter(OpenDocumentKind.Flat));
         services.AddSingleton<OpenXmlCodecs>();
         services.AddSingleton<ISpreadsheetReader>(provider => provider.GetRequiredService<OpenXmlCodecs>().WorkbookReader(false));
         services.AddSingleton<ISpreadsheetReader>(provider => provider.GetRequiredService<OpenXmlCodecs>().WorkbookReader(true));
@@ -157,23 +155,24 @@ internal static class DocumentFormatsComposition
         services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.ICsvChoiceLists>(provider => provider.GetRequiredService<PulseOffice.Sheets.UI.Dialogs.CsvImportPrompt>());
         services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.ICsvUnattendedOptions, PulseOffice.Sheets.UI.Dialogs.CsvUnattendedOptions>();
         services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.ICsvExportDefaults, PulseOffice.Sheets.UI.Dialogs.CsvExportDefaults>();
+        services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.ICsvKeptOptions, PulseOffice.Sheets.UI.Dialogs.CsvKeptOptions>();
         services.AddSingleton<PulseOffice.Sheets.UI.Dialogs.ICsvExportPrompt, PulseOffice.Sheets.UI.Dialogs.CsvExportPrompt>();
         services.AddSingleton<ISpreadsheetDocumentService, SpreadsheetDocumentService>();
 
-        services.AddSingleton<PulseOffice.Formats.IPresentationReader, PulseOffice.Formats.Odf.OdpReader>();
-        services.AddSingleton<PulseOffice.Formats.IPresentationWriter>(provider => new PulseOffice.Formats.Odf.OdpWriter(false, provider.GetRequiredService<PulseOffice.Drawing.Assets.IVectorRasterizer>()));
-        services.AddSingleton<PulseOffice.Formats.IPresentationWriter>(provider => new PulseOffice.Formats.Odf.OdpWriter(true, provider.GetRequiredService<PulseOffice.Drawing.Assets.IVectorRasterizer>()));
-        services.AddSingleton<PulseOffice.Formats.IPresentationWriter>(provider => new PulseOffice.Formats.Odf.FlatOdpWriter(new PulseOffice.Formats.Odf.OdpWriter(false, provider.GetRequiredService<PulseOffice.Drawing.Assets.IVectorRasterizer>())));
+        services.AddSingleton<PulseOffice.Formats.IPresentationReader>(provider => provider.GetRequiredService<OpenDocumentCodecs>().PresentationReader());
+        services.AddSingleton<PulseOffice.Formats.IPresentationWriter>(provider => provider.GetRequiredService<OpenDocumentCodecs>().PresentationWriter(OpenDocumentKind.Document));
+        services.AddSingleton<PulseOffice.Formats.IPresentationWriter>(provider => provider.GetRequiredService<OpenDocumentCodecs>().PresentationWriter(OpenDocumentKind.Template));
+        services.AddSingleton<PulseOffice.Formats.IPresentationWriter>(provider => provider.GetRequiredService<OpenDocumentCodecs>().PresentationWriter(OpenDocumentKind.Flat));
         services.AddSingleton<PulseOffice.Formats.IPresentationReader>(provider => provider.GetRequiredService<OpenXmlCodecs>().PresentationReader(false));
         services.AddSingleton<PulseOffice.Formats.IPresentationWriter>(provider => provider.GetRequiredService<OpenXmlCodecs>().PresentationWriter(false));
         services.AddSingleton<PulseOffice.Formats.IPresentationReader>(provider => provider.GetRequiredService<OpenXmlCodecs>().PresentationReader(true));
         services.AddSingleton<PulseOffice.Formats.IPresentationWriter>(provider => provider.GetRequiredService<OpenXmlCodecs>().PresentationWriter(true));
         services.AddSingleton<PulseOffice.Formats.IPresentationFormatRegistry, PulseOffice.Formats.PresentationFormatRegistry>();
-        services.AddSingleton<PulseOffice.Formats.ITextDocumentReader, PulseOffice.Formats.Odf.Odt.OdtReader>();
-        services.AddSingleton<PulseOffice.Formats.ITextDocumentWriter>(provider => new PulseOffice.Formats.Odf.Odt.OdtWriter(null, provider.GetRequiredService<PulseOffice.Formats.SignatureLineImage>()));
-        services.AddSingleton<PulseOffice.Formats.ITextDocumentWriter>(provider => new PulseOffice.Formats.Odf.Odt.OdtWriter(PulseOffice.Formats.Odf.Odt.OdtFlavour.Template, provider.GetRequiredService<PulseOffice.Formats.SignatureLineImage>()));
-        services.AddSingleton<PulseOffice.Formats.ITextDocumentWriter>(provider => new PulseOffice.Formats.Odf.Odt.OdtWriter(PulseOffice.Formats.Odf.Odt.OdtFlavour.Master, provider.GetRequiredService<PulseOffice.Formats.SignatureLineImage>()));
-        services.AddSingleton<PulseOffice.Formats.ITextDocumentWriter>(provider => new PulseOffice.Formats.Odf.Odt.FlatOdtWriter(new PulseOffice.Formats.Odf.Odt.OdtWriter(null, provider.GetRequiredService<PulseOffice.Formats.SignatureLineImage>())));
+        services.AddSingleton<PulseOffice.Formats.ITextDocumentReader>(provider => provider.GetRequiredService<OpenDocumentCodecs>().TextReader());
+        services.AddSingleton<PulseOffice.Formats.ITextDocumentWriter>(provider => provider.GetRequiredService<OpenDocumentCodecs>().TextWriter(OpenDocumentKind.Document));
+        services.AddSingleton<PulseOffice.Formats.ITextDocumentWriter>(provider => provider.GetRequiredService<OpenDocumentCodecs>().TextWriter(OpenDocumentKind.Template));
+        services.AddSingleton<PulseOffice.Formats.ITextDocumentWriter>(provider => provider.GetRequiredService<OpenDocumentCodecs>().TextWriter(OpenDocumentKind.Master));
+        services.AddSingleton<PulseOffice.Formats.ITextDocumentWriter>(provider => provider.GetRequiredService<OpenDocumentCodecs>().TextWriter(OpenDocumentKind.Flat));
         foreach (var kind in new[] { DocxFlavourKind.Document, DocxFlavourKind.Template, DocxFlavourKind.MacroEnabled })
         {
             services.AddSingleton<PulseOffice.Formats.ITextDocumentReader>(provider => provider.GetRequiredService<OpenXmlCodecs>().TextReader(kind));

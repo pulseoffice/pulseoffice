@@ -37,12 +37,13 @@ public sealed class ExchangeSuite(ServiceProvider provider, CommandRegistry regi
 {
     private readonly Dictionary<ModuleKind, OpenDocument> documents = [];
 
-    public async Task RenewDocuments()
+    public async Task RenewDocuments(params ModuleKind[] modules)
     {
         var workspace = Service<IDocumentWorkspace>();
-        var previous = workspace.Documents.ToList();
-        foreach (var module in new[] { ModuleKind.Sheets, ModuleKind.Documents, ModuleKind.Presentations }) documents[module] = await OpenAnother(module);
-        foreach (var document in previous) workspace.Close(document);
+        foreach (var module in new[] { ModuleKind.Sheets, ModuleKind.Documents, ModuleKind.Presentations })
+            if (modules.Length == 0 || modules.Contains(module) || !documents.TryGetValue(module, out var kept) || !workspace.Documents.Contains(kept))
+                documents[module] = await OpenAnother(module);
+        foreach (var document in workspace.Documents.Except(documents.Values).ToList()) workspace.Close(document);
         Service<PulseOffice.UI.Controls.Notifications.INotificationHistory>().Clear();
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(3, workspace.Documents.Count);
@@ -263,7 +264,7 @@ public sealed class ExchangeSuiteFactory
     }
 }
 
-public sealed class SharedExchangeSuite(HeadlessDesktopSession headless) : IAsyncDisposable
+public sealed class SharedExchangeSuite(HeadlessDesktopSession headless) : IAsyncLifetime
 {
     private readonly string _dataHome = Path.Combine(PulseOffice.Testing.TestTemp.Root, "pulseoffice-exchange-" + Guid.NewGuid().ToString("N"));
 
@@ -271,6 +272,14 @@ public sealed class SharedExchangeSuite(HeadlessDesktopSession headless) : IAsyn
 
     private Task? _served;
     private ExchangeSuite? _suite;
+
+    public async ValueTask InitializeAsync() => await Dispatch(async () =>
+    {
+        var suite = await Renewed();
+        suite.Place(ModuleKind.Sheets, new ShapeObject { Id = "first", Shape = ShapeKind.Rectangle, Text = "First" });
+        Assert.True(await suite.Copy(ModuleKind.Sheets));
+        foreach (var module in new[] { ModuleKind.Sheets, ModuleKind.Documents, ModuleKind.Presentations }) Assert.True(await suite.Paste(module));
+    }, CancellationToken.None);
 
     public async Task Dispatch(Func<Task> body, CancellationToken cancellationToken)
     {
@@ -292,9 +301,9 @@ public sealed class SharedExchangeSuite(HeadlessDesktopSession headless) : IAsyn
         Assert.True(done.Task.IsCompletedSuccessfully, "the shared app ended before the test");
     }
 
-    public async Task<ExchangeSuite> Renewed()
+    public async Task<ExchangeSuite> Renewed(params ModuleKind[] modules)
     {
-        if (_suite is { } open) await open.RenewDocuments();
+        if (_suite is { } open) await open.RenewDocuments(modules);
         return _suite ??= await new ExchangeSuiteFactory().Open();
     }
 

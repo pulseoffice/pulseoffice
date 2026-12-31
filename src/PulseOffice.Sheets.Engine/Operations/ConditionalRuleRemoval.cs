@@ -11,7 +11,7 @@ public interface IConditionalRuleRemoval
 
 public sealed class ConditionalRuleRemoval : IConditionalRuleRemoval
 {
-    private readonly RangeCutter _cutter = new();
+    private readonly RangeAreas _cutter = new();
     private readonly FormulaTranslator _translator = new();
 
     public int Remove(Worksheet sheet, CellRange selection, string title, UndoStack? history = null)
@@ -30,7 +30,7 @@ public sealed class ConditionalRuleRemoval : IConditionalRuleRemoval
             }
 
             touched++;
-            var (_, outside) = _cutter.Split(rule.Ranges, selection);
+            var outside = _cutter.Without([.. rule.Ranges], selection);
             if (outside.Count > 0) after.Add(Reanchored(rule, outside));
         }
         if (touched == 0) return 0;

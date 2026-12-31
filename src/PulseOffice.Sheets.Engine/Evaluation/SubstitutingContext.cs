@@ -99,6 +99,8 @@ public sealed class SubstitutingContext : IEvaluationContext
 
     public string? ResolveName(string name) => _inner.ResolveName(name);
 
+    public string? ResolveExternalName(string owner, string name) => _inner.ResolveExternalName(owner, name);
+
     public Parsing.FormulaNode? ResolveTableReference(Parsing.TableReferenceNode node) => _inner.ResolveTableReference(node);
 
     public bool SheetExists(string sheetName) => _inner.SheetExists(sheetName);

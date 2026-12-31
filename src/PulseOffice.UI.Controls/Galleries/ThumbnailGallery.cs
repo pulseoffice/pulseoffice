@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -116,7 +117,7 @@ public sealed class ThumbnailGallery<T> : UserControl
     public void Select(int index)
     {
         _selected = index >= 0 && index < _items.Count ? index : -1;
-        foreach (var (key, entry) in _realized) entry.Tile.Classes.Set("checked", key == _selected);
+        foreach (var (key, entry) in _realized) entry.Tile.MarkChosen(key == _selected);
     }
 
     public void Select(T item) => Select(IndexOf(item));
@@ -385,7 +386,7 @@ public sealed class ThumbnailGallery<T> : UserControl
         if (_options.FrameBorder) frame.BorderThickness = new Thickness(1);
         frame.Themed(Border.BorderBrushProperty, Palette.Keys.Border);
 
-        var tile = new Button
+        var tile = new ChoiceButton
         {
             Width = tileWidth,
             Padding = padding,
@@ -413,7 +414,7 @@ public sealed class ThumbnailGallery<T> : UserControl
         };
         tile.Classes.Add("ribbon");
         tile.Classes.Add("tile");
-        tile.Classes.Set("checked", index == _selected);
+        tile.MarkChosen(index == _selected);
         tile.Click += (_, _) => Choose(index, focus: false);
         tile.PointerEntered += (_, _) => HoverChanged?.Invoke(this, index);
         tile.PointerExited += (_, _) => HoverChanged?.Invoke(this, -1);

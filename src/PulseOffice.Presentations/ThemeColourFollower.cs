@@ -9,6 +9,8 @@ public interface IThemeColourFollower
 {
     SlideElement Recoloured(SlideElement element, ITextTheme theme);
 
+    SlideMaster Recoloured(SlideMaster master, ITextTheme theme);
+
     ObjectElement New(ObjectElement element, ITextTheme theme);
 }
 
@@ -61,12 +63,31 @@ public sealed class ThemeColourFollower(IThemeColours colours) : IThemeColourFol
         };
     }
 
+    public SlideMaster Recoloured(SlideMaster master, ITextTheme theme)
+    {
+        ArgumentNullException.ThrowIfNull(master);
+        ArgumentNullException.ThrowIfNull(theme);
+        IReadOnlyList<SlideElement> Followed(IReadOnlyList<SlideElement> objects)
+        {
+            var recoloured = objects.Select(element => Recoloured(element, theme)).ToList();
+            return recoloured.Zip(objects).All(pair => ReferenceEquals(pair.First, pair.Second)) ? objects : recoloured;
+        }
+        return master with
+        {
+            Objects = Followed(master.Objects),
+            Layouts = [.. master.Layouts.Select(layout => Followed(layout.Objects) is var objects && ReferenceEquals(objects, layout.Objects) ? layout : layout with { Objects = objects })],
+        };
+    }
+
     private EmbeddedObject Recoloured(EmbeddedObject content, ITextTheme theme)
     {
         switch (content)
         {
             case ShapeObject shape:
-                return Recoloured(shape.Style, theme) is var style && ReferenceEquals(style, shape.Style) ? shape : shape with { Style = style };
+                var style = Recoloured(shape.Style, theme);
+                var stale = shape.Runs?.Any(run => run.Theme is { } own && own.Describes(run.ColorHex) && !colours.Followed(own, theme).Describes(run.ColorHex)) == true;
+                if (ReferenceEquals(style, shape.Style) && !stale) return shape;
+                return shape with { Style = style, Runs = stale ? [.. shape.Runs!.Select(run => Recoloured(run, theme))] : shape.Runs };
             case FreeformObject freeform:
                 return Recoloured(freeform.Style, theme) is var drawn && ReferenceEquals(drawn, freeform.Style) ? freeform : freeform with { Style = drawn };
             case ConnectorObject connector:
@@ -79,12 +100,18 @@ public sealed class ThemeColourFollower(IThemeColours colours) : IThemeColourFol
         }
     }
 
+    private ShapeTextRun Recoloured(ShapeTextRun run, ITextTheme theme) =>
+        run.Theme is { } link && link.Describes(run.ColorHex) && colours.Followed(link, theme) is var followed ? run with { ColorHex = followed.ResolvedHex, Theme = followed } : run;
+
     private ShapeStyle Recoloured(ShapeStyle style, ITextTheme theme)
     {
         var fill = colours.Recoloured(style.Fill, theme);
         var line = style.Line.Theme is { } link && link.Describes(style.Line.ColorHex) && colours.Followed(link, theme) is var followed && !followed.Describes(style.Line.ColorHex)
             ? style.Line with { ColorHex = followed.ResolvedHex, Theme = followed }
             : style.Line;
-        return ReferenceEquals(fill, style.Fill) && ReferenceEquals(line, style.Line) ? style : style with { Fill = fill, Line = line };
+        var text = style.Text.Theme is { } ink && ink.Describes(style.Text.ColorHex) && colours.Followed(ink, theme) is var inked && !inked.Describes(style.Text.ColorHex)
+            ? style.Text with { ColorHex = inked.ResolvedHex, Theme = inked }
+            : style.Text;
+        return ReferenceEquals(fill, style.Fill) && ReferenceEquals(line, style.Line) && ReferenceEquals(text, style.Text) ? style : style with { Fill = fill, Line = line, Text = text };
     }
 }

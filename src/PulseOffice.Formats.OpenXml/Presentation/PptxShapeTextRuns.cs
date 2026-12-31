@@ -15,6 +15,8 @@ internal sealed class PptxShapeTextRuns
             ? element with { Content = read }
             : element;
 
+    public void Follow(PulseOffice.Text.Rich.ITextTheme? theme) => _links.Follow(theme);
+
     public bool Formatted(ShapeObject shape) => _links.Formatted(shape);
 
     public OpenXmlElement Write(OpenXmlElement written, ShapeObject shape, IDrawingRunLinks links) => _links.Write(written, shape, links);

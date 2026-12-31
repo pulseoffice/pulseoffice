@@ -26,18 +26,18 @@ public sealed record CaretTarget(DocumentPosition Position, double? PreferredX);
 
 public interface ICaretNavigator
 {
-    CaretTarget Move(TextDocument document, DocumentLayout layout, DocumentPosition caret, CaretMotion motion, double? preferredX, int pageLines);
+    CaretTarget Move(TextDocument document, DocumentLayout layout, DocumentPosition caret, CaretMotion motion, double? preferredX, int pageLines, int? shown = null);
 }
 
 public sealed class CaretNavigator(IStoryCatalog stories, IParagraphOrder order,ILayoutLines lines, ILineOffsets geometry, PulseOffice.Text.Rich.ITextClusters clusters, PulseOffice.Text.Rich.IWordMotion words) : ICaretNavigator
 {
-    public CaretTarget Move(TextDocument document, DocumentLayout layout, DocumentPosition caret, CaretMotion motion, double? preferredX, int pageLines) =>
-        Plain(document, layout, caret, Reading(layout, caret, motion), preferredX, pageLines);
+    public CaretTarget Move(TextDocument document, DocumentLayout layout, DocumentPosition caret, CaretMotion motion, double? preferredX, int pageLines, int? shown = null) =>
+        Plain(document, layout, shown, caret, Reading(layout, shown, caret, motion), preferredX, pageLines);
 
-    private CaretMotion Reading(DocumentLayout layout, DocumentPosition caret, CaretMotion motion)
+    private CaretMotion Reading(DocumentLayout layout, int? shown, DocumentPosition caret, CaretMotion motion)
     {
         if (motion is not (CaretMotion.Left or CaretMotion.Right or CaretMotion.Up or CaretMotion.Down)) return motion;
-        if (lines.LineOf(layout, caret) is not { } current) return motion;
+        if (lines.LineOf(layout, caret, shown) is not { } current) return motion;
         return lines.TurnOf(layout, current) switch
         {
             90 => motion switch
@@ -58,18 +58,18 @@ public sealed class CaretNavigator(IStoryCatalog stories, IParagraphOrder order,
         };
     }
 
-    private CaretTarget Plain(TextDocument document, DocumentLayout layout, DocumentPosition caret, CaretMotion motion, double? preferredX, int pageLines) => motion switch
+    private CaretTarget Plain(TextDocument document, DocumentLayout layout, int? shown, DocumentPosition caret, CaretMotion motion, double? preferredX, int pageLines) => motion switch
     {
-        CaretMotion.Left => new(Visual(document, layout, caret, -1), null),
-        CaretMotion.Right => new(Visual(document, layout, caret, 1), null),
+        CaretMotion.Left => new(Visual(document, layout, shown, caret, -1), null),
+        CaretMotion.Right => new(Visual(document, layout, shown, caret, 1), null),
         CaretMotion.WordLeft => new(Word(document, caret, -1), null),
         CaretMotion.WordRight => new(Word(document, caret, 1), null),
-        CaretMotion.Up => Vertical(document, layout, caret, preferredX, 1, down: false),
-        CaretMotion.Down => Vertical(document, layout, caret, preferredX, 1, down: true),
-        CaretMotion.PageUp => Vertical(document, layout, caret, preferredX, Math.Max(1, pageLines), down: false),
-        CaretMotion.PageDown => Vertical(document, layout, caret, preferredX, Math.Max(1, pageLines), down: true),
-        CaretMotion.LineStart => new(Edge(layout, caret, start: true), null),
-        CaretMotion.LineEnd => new(Edge(layout, caret, start: false), null),
+        CaretMotion.Up => Vertical(document, layout, shown, caret, preferredX, 1, down: false),
+        CaretMotion.Down => Vertical(document, layout, shown, caret, preferredX, 1, down: true),
+        CaretMotion.PageUp => Vertical(document, layout, shown, caret, preferredX, Math.Max(1, pageLines), down: false),
+        CaretMotion.PageDown => Vertical(document, layout, shown, caret, preferredX, Math.Max(1, pageLines), down: true),
+        CaretMotion.LineStart => new(Edge(layout, shown, caret, start: true), null),
+        CaretMotion.LineEnd => new(Edge(layout, shown, caret, start: false), null),
         CaretMotion.DocumentStart => new(new DocumentPosition(order.StoryOf(document, caret.ParagraphId)[0].Id, 0), null),
         CaretMotion.DocumentEnd => new(End(order.StoryOf(document, caret.ParagraphId)[^1]), null),
         CaretMotion.ParagraphUp => new(ParagraphStart(document, caret, -1), null),
@@ -99,9 +99,9 @@ public sealed class CaretNavigator(IStoryCatalog stories, IParagraphOrder order,
         return index + 1 < story.Count ? new DocumentPosition(story[index + 1].Id, 0) : End(story[index]);
     }
 
-    private DocumentPosition Visual(TextDocument document, DocumentLayout layout, DocumentPosition caret, int direction)
+    private DocumentPosition Visual(TextDocument document, DocumentLayout layout, int? shown, DocumentPosition caret, int direction)
     {
-        if (lines.LineOf(layout, caret) is not { } current || !current.Line.Line.Bidirectional || lines.TurnOf(layout, current) != 0)
+        if (lines.LineOf(layout, caret, shown) is not { } current || !current.Line.Line.Bidirectional || lines.TurnOf(layout, current) != 0)
             return Step(document, caret, direction);
         var line = current.Line;
         var text = stories.Find(document, caret.ParagraphId).Paragraph.Text;
@@ -151,9 +151,9 @@ public sealed class CaretNavigator(IStoryCatalog stories, IParagraphOrder order,
         return offset >= text.Length ? Step(document, caret, 1) : caret with { Offset = words.Next(text, offset) };
     }
 
-    private CaretTarget Vertical(TextDocument document, DocumentLayout layout, DocumentPosition caret, double? preferredX, int count, bool down)
+    private CaretTarget Vertical(TextDocument document, DocumentLayout layout, int? shown, DocumentPosition caret, double? preferredX, int count, bool down)
     {
-        if (lines.LineOf(layout, caret) is not { } current) return new(caret, preferredX);
+        if (lines.LineOf(layout, caret, shown) is not { } current) return new(caret, preferredX);
         var x = preferredX ?? geometry.XOf(current.Line, caret.Offset);
         var line = current;
         var scope = Scope(document, current.Line, caret.ParagraphId);
@@ -188,9 +188,9 @@ public sealed class CaretNavigator(IStoryCatalog stories, IParagraphOrder order,
         return index > 0 ? End(story[index - 1]) : null;
     }
 
-    private DocumentPosition Edge(DocumentLayout layout, DocumentPosition caret, bool start)
+    private DocumentPosition Edge(DocumentLayout layout, int? shown, DocumentPosition caret, bool start)
     {
-        if (lines.LineOf(layout, caret) is not { } current) return caret;
+        if (lines.LineOf(layout, caret, shown) is not { } current) return caret;
         return caret with { Offset = start ? geometry.StartOf(current.Line) : geometry.EndOf(current.Line) };
     }
 

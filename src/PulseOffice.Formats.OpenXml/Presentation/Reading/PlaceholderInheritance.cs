@@ -96,6 +96,9 @@ internal sealed class PlaceholderInheritance(PlaceholderMatcher matcher, LevelSt
         return Resolve(shape, layoutPart?.SlideLayout?.CommonSlideData?.ShapeTree, layoutPart?.SlideMasterPart, presentation);
     }
 
+    public P.Shape? InLayout(P.Shape shape, SlidePart slide) =>
+        matcher.KeyOf(shape) is { } key ? matcher.InLayout(key, slide.SlideLayoutPart?.SlideLayout?.CommonSlideData?.ShapeTree) : null;
+
     public PlaceholderChain ForLayout(P.Shape shape, SlideMasterPart? master) => Resolve(shape, null, master, null);
 
     public DocumentRect Bounds(PlaceholderChain chain) =>

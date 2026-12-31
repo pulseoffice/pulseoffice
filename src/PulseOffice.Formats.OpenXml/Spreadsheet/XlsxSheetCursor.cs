@@ -23,7 +23,10 @@ internal sealed class XlsxSheetCursor
             .OfType<CellRange>()
             .ToList();
         var chosen = ranges.FirstOrDefault(range => range.Contains(active), CellRange.Single(active));
-        return new SheetCursor(active, chosen, topLeft);
+        return new SheetCursor(active, chosen, topLeft)
+        {
+            Others = chosen.IsSingleCell && !ranges.Contains(chosen) ? [] : [.. ranges.Where(range => range != chosen)],
+        };
     }
 
     private CellAddress? Address(string? text) =>

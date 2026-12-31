@@ -7,13 +7,16 @@ namespace PulseOffice.Formats.OpenXml;
 
 public sealed class XlsxPivotItemsWriter
 {
-    public RowItems? RowItems(PivotTable table, IReadOnlyList<PivotField> fields, Func<int, string, int?> itemIndexOf, bool subtotalsAtTop = false)
+    public RowItems? RowItems(PivotTable table, IReadOnlyList<PivotField> fields, Func<int, string, int?> itemIndexOf, bool subtotalsAtTop = false, bool tabular = false)
     {
         ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(fields);
         ArgumentNullException.ThrowIfNull(itemIndexOf);
-        var shown = table.Rows.Where(node => !subtotalsAtTop || node.Kind != PivotNodeKind.Subtotal);
-        var items = Lines(shown.Select(node => (node, (int?)null)), fields.Count, itemIndexOf);
+        var innermost = fields.Count + (table.Rows.Any(node => node.ValueIndex is not null) ? 1 : 0) - 1;
+        var shown = table.Rows
+            .Where(node => !subtotalsAtTop || node.Kind != PivotNodeKind.Subtotal || node.SpansValues)
+            .Where(node => !tabular || node.Kind != PivotNodeKind.Item || node.Depth >= innermost || node is { IsValue: true, HasValues: true });
+        var items = Lines(shown.Select(node => (node, node.ValueIndex)), innermost + 1, itemIndexOf);
         return items is null ? null : new RowItems(items) { Count = (uint)items.Count };
     }
 
@@ -22,7 +25,7 @@ public sealed class XlsxPivotItemsWriter
         ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(fields);
         ArgumentNullException.ThrowIfNull(itemIndexOf);
-        var columns = table.Columns.Select(column => (column.Node, valueCount > 1 ? (int?)column.FieldIndex : null));
+        var columns = table.Columns.Select(column => (column.Node, valueCount > 1 && column.FieldIndex >= 0 ? (int?)column.FieldIndex : null));
         var items = Lines(columns, fields.Count, itemIndexOf);
         return items is null ? null : new ColumnItems(items) { Count = (uint)items.Count };
     }
@@ -39,7 +42,10 @@ public sealed class XlsxPivotItemsWriter
                 if (itemIndexOf(level, node.Path[level]) is not { } index) return null;
                 path.Add(index);
             }
-            if (data is { } value) path.Add(value);
+            if (data is { } value && node.Kind == PivotNodeKind.Item && (node.ValueLevel < 0 || node.IsValue || node.Path.Count > node.ValueLevel))
+                path.Insert(node.ValueLevel < 0 ? path.Count : node.ValueLevel, value);
+            else if (data is { } inner && node.Kind == PivotNodeKind.Subtotal && node.ValueLevel >= 0 && node.Path.Count > node.ValueLevel)
+                path.Insert(node.ValueLevel, inner);
 
             var item = new RowItem();
             if (data is { } shown && shown > 0) item.Index = (uint)shown;

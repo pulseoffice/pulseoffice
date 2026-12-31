@@ -282,7 +282,7 @@ public sealed class ObjectsFacade(
         var text = reference.Trim();
         var local = text[(text.LastIndexOfAny(['.', '!']) + 1)..];
         var valid = single ? CellAddress.TryParseA1(local, out _) : CellRange.TryParseA1(local, out _);
-        return valid ? text : throw new ArgumentException($"'{reference}' is not a {(single ? "cell" : "range")} reference.", parameter);
+        return valid ? new SheetReferenceText().Stored(text) : throw new ArgumentException($"'{reference}' is not a {(single ? "cell" : "range")} reference.", parameter);
     }
 
     private bool Chart(string id, string label, Func<ChartDefinition, ChartDefinition> change) => Change(id, label, placed => placed.Content is ChartDefinition chart

@@ -105,10 +105,10 @@ public sealed class ShapeStylePropertyAuditTests
         return reader.Read(stream).Value!;
     }
 
-    private void AssertNoSilentLoss(string format, Func<Presentation, FidelityReport> fidelity, Func<Presentation, Presentation> roundTrip)
+    private void AssertNoSilentLoss(string format, Func<Presentation, FidelityReport> fidelity, Func<Presentation, Presentation> roundTrip, CodecAuditShare? share = null)
     {
         var silent = new CodecPropertyAudit<Presentation>(_probe, Place, Recover, Prepare)
-            .Silent(ShapeStyle.Default, format, fidelity, roundTrip)
+            .Silent(ShapeStyle.Default, format, fidelity, roundTrip, share)
             .Select(finding => $"{finding.Format} {finding.Path}: {finding.Expected} -> {finding.Actual}")
             .ToList();
 
@@ -122,10 +122,13 @@ public sealed class ShapeStylePropertyAuditTests
         AssertNoSilentLoss("odp", odp.CheckFidelity, deck => Through(odp, new OdpReader(_themes, _masters), deck));
     }
 
-    [Fact]
-    public void Ogni_proprieta_dello_stile_di_forma_attraversa_PPTX_o_la_perdita_e_dichiarata()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Ogni_proprieta_dello_stile_di_forma_attraversa_PPTX_o_la_perdita_e_dichiarata(int third)
     {
         var pptx = new PptxWriter();
-        AssertNoSilentLoss("pptx", pptx.CheckFidelity, deck => Through(pptx, new PptxReader(_themes, _masters), deck));
+        AssertNoSilentLoss("pptx", pptx.CheckFidelity, deck => Through(pptx, new PptxReader(_themes, _masters), deck), new CodecAuditShare(third, 3));
     }
 }

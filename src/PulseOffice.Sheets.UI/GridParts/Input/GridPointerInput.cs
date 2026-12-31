@@ -136,7 +136,7 @@ internal sealed class GridPointerInput(
 
         if (BeginResize(point, e)) return;
 
-        if (overlay.FillHandleRect().Inflate(3).Contains(point))
+        if (!selection.HasSeveralAreas && overlay.FillHandleRect().Inflate(3).Contains(point))
         {
             Begin(gestures.Fill(selection.Range), e.Pointer);
             e.Handled = true;
@@ -207,17 +207,32 @@ internal sealed class GridPointerInput(
     private void PressSelection(Point point, PointerPressedEventArgs e)
     {
         var hit = viewport.HitTest(point);
+        if (hit.Address is null && !HeaderHit(hit)) return;
+
+        var extends = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        var adds = options.TakesAreas && !extends
+            && (selection.IsAdding || e.KeyModifiers.HasFlag(PulseOffice.UI.Controls.Shortcuts.ShortcutGesture.Primary));
+
+        if (adds && !selection.IsSingleCell && Selected(hit))
+        {
+            var from = selection.Areas;
+            Begin(gestures.TakingAway(from, hit), e.Pointer);
+            selection.TakeAway(from, DeselectionGesture.Span(viewport, hit, hit));
+            return;
+        }
 
         switch (hit.Part)
         {
-            case SheetGridView.GridPart.RowHeader when hit.Row >= 0:
-                if (e.KeyModifiers.HasFlag(KeyModifiers.Shift)) selection.ExtendToRow(hit.Row);
+            case SheetGridView.GridPart.RowHeader:
+                if (extends) selection.ExtendToRow(hit.Row);
+                else if (adds) selection.AddRow(hit.Row);
                 else selection.SelectRow(hit.Row);
                 Begin(gestures.HeaderSelection(rows: true), e.Pointer);
                 return;
 
-            case SheetGridView.GridPart.ColumnHeader when hit.Column >= 0:
-                if (e.KeyModifiers.HasFlag(KeyModifiers.Shift)) selection.ExtendToColumn(hit.Column);
+            case SheetGridView.GridPart.ColumnHeader:
+                if (extends) selection.ExtendToColumn(hit.Column);
+                else if (adds) selection.AddColumn(hit.Column);
                 else selection.SelectColumn(hit.Column);
                 Begin(gestures.HeaderSelection(rows: false), e.Pointer);
                 return;
@@ -225,16 +240,25 @@ internal sealed class GridPointerInput(
             case SheetGridView.GridPart.Cell when hit.Address is { } pressed:
                 var address = viewport.AnchorOf(pressed);
 
-                if (e.KeyModifiers.HasFlag(KeyModifiers.Shift)) selection.ExtendTo(address);
+                if (extends) selection.ExtendTo(address);
+                else if (adds) selection.AddFrom(address);
                 else selection.MoveTo(address);
 
                 Begin(gestures.Selection(), e.Pointer);
                 return;
-
-            default:
-                return;
         }
     }
+
+    private bool Selected(SheetGridView.GridHit hit) => hit.Address is { } address
+        ? selection.Contains(viewport.AnchorOf(address))
+        : selection.Contains(DeselectionGesture.Span(viewport, hit, hit));
+
+    private bool HeaderHit(SheetGridView.GridHit hit) => hit.Part switch
+    {
+        SheetGridView.GridPart.RowHeader => hit.Row >= 0,
+        SheetGridView.GridPart.ColumnHeader => hit.Column >= 0,
+        _ => false,
+    };
 
     private bool BeginResize(Point point, PointerPressedEventArgs e)
     {
@@ -294,10 +318,6 @@ internal sealed class GridPointerInput(
         return cursor;
     }
 
-    private bool WholeRows(CellRange range) => range.Start.Column == 0 && range.End.Column == CellAddress.MaxColumns - 1;
-
-    private bool WholeColumns(CellRange range) => range.Start.Row == 0 && range.End.Row == CellAddress.MaxRows - 1;
-
     private void ShowContextMenu(Point point)
     {
         if (ObjectAt(point) is { } target)
@@ -315,21 +335,21 @@ internal sealed class GridPointerInput(
         switch (hit.Part)
         {
             case SheetGridView.GridPart.RowHeader when hit.Row >= 0:
-                if (!WholeRows(selection.Range) || !selection.Range.Contains(new CellAddress(hit.Row, 0)))
+                if (!selection.Areas.Any(area => area.IsWholeRows && area.Contains(new CellAddress(hit.Row, 0))))
                     selection.SelectRow(hit.Row);
 
                 notifications.ContextMenu("row");
                 return;
 
             case SheetGridView.GridPart.ColumnHeader when hit.Column >= 0:
-                if (!WholeColumns(selection.Range) || !selection.Range.Contains(new CellAddress(0, hit.Column)))
+                if (!selection.Areas.Any(area => area.IsWholeColumns && area.Contains(new CellAddress(0, hit.Column))))
                     selection.SelectColumn(hit.Column);
 
                 notifications.ContextMenu("column");
                 return;
 
             case SheetGridView.GridPart.Cell when hit.Address is { } address:
-                if (!selection.Range.Contains(address)) selection.MoveTo(viewport.AnchorOf(address));
+                if (!selection.Contains(address)) selection.MoveTo(viewport.AnchorOf(address));
 
                 notifications.ContextMenu(SheetGridView.CellMenu);
                 return;

@@ -29,6 +29,8 @@ public interface IDelimitedText
 
     string JoinLine(IEnumerable<string> fields, DelimitedFormat format);
 
+    string JoinLine(IEnumerable<string> fields, DelimitedFormat format, Func<int, bool> quoted);
+
     char? GuessSeparator(string sample);
 }
 
@@ -53,12 +55,15 @@ public sealed class DelimitedText : IDelimitedText
         return new DelimitedScanner(reader, format).Rows();
     }
 
-    public string JoinLine(IEnumerable<string> fields, DelimitedFormat format)
+    public string JoinLine(IEnumerable<string> fields, DelimitedFormat format) => JoinLine(fields, format, _ => false);
+
+    public string JoinLine(IEnumerable<string> fields, DelimitedFormat format, Func<int, bool> quoted)
     {
         ArgumentNullException.ThrowIfNull(fields);
         ArgumentNullException.ThrowIfNull(format);
+        ArgumentNullException.ThrowIfNull(quoted);
 
-        return string.Join(format.Separator, fields.Select(field => Escape(field, format)));
+        return string.Join(format.Separator, fields.Select((field, index) => Escape(field, format, quoted(index))));
     }
 
     public char? GuessSeparator(string sample)
@@ -112,11 +117,11 @@ public sealed class DelimitedText : IDelimitedText
         return count;
     }
 
-    private static string Escape(string field, DelimitedFormat format)
+    private static string Escape(string field, DelimitedFormat format, bool quoted)
     {
         if (format.Quote is not { } quote) return field;
 
-        var needs = format.AlwaysQuote
+        var needs = quoted || format.AlwaysQuote
             || field.Contains(format.Separator, StringComparison.Ordinal)
             || field.Contains(quote)
             || field.Contains('\n', StringComparison.Ordinal)

@@ -15,7 +15,7 @@ public sealed class FolioLayoutTextSelection(ILayoutQueries queries, ILayoutRead
         if (!editor.HasSelection || editor.SelectedObjectId is not null) return chosen;
         var layout = editor.DisplayLayout;
         var range = editor.Selection;
-        if (queries.Caret(layout, range.Start) is not { } start || queries.Caret(layout, range.End) is not { } end) return chosen;
+        if (queries.Caret(layout, range.Start, editor.RegionPage) is not { } start || queries.Caret(layout, range.End, editor.RegionPage) is not { } end) return chosen;
         var last = AtStoryEnd(editor, range.End) ? layout.Pages.Count - 1 : end.Page - 1;
         var spanned = notices.OnPages(layout, start.Page, last);
         return [.. spanned, .. chosen.Where(text => !spanned.Any(other => Same(text, other)))];

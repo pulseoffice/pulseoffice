@@ -31,7 +31,7 @@ internal sealed class OdpChromeFrames(ISlideChromePlaces places, OdfUnits units,
     public IEnumerable<XElement> Write(SlideMaster master, SlideLayoutTemplate? layout, SlideSize size, ICollection<XElement> automaticStyles, OdpWriteSession session)
     {
         foreach (var kind in places.Kinds.Where(kind => Shows(master.Elements, kind)))
-            yield return Frame(kind, layout is null ? places.OfMaster(master, kind, size) : places.Of(master, layout, kind, size), automaticStyles, session);
+            yield return Frame(kind, layout is null ? places.OfMaster(master, kind, size) : places.Of(master, layout, kind, size), automaticStyles, session, session.Deck.ThemeOfMaster(master).Fonts);
     }
 
     public SlideLayoutTemplate Read(XElement page, XElement styles, SlideMaster master, SlideLayoutTemplate layout, SlideSize size)
@@ -50,13 +50,44 @@ internal sealed class OdpChromeFrames(ISlideChromePlaces places, OdfUnits units,
         _ => shown.SlideNumber,
     };
 
-    private bool Differs(PlaceholderTemplate a, PlaceholderTemplate b) =>
-        a.Seed.Align != b.Seed.Align || a.Seed.Direction != b.Seed.Direction || Math.Abs(a.Seed.FontSize - b.Seed.FontSize) > 0.05
-        || !Near(a.Bounds.Left, b.Bounds.Left) || !Near(a.Bounds.Top, b.Bounds.Top) || !Near(a.Bounds.Width, b.Bounds.Width) || !Near(a.Bounds.Height, b.Bounds.Height);
+    private bool Differs(PlaceholderTemplate a, PlaceholderTemplate b) => !places.Same(a, b);
 
-    private bool Near(PulseOffice.Foundation.Units.Twip a, PulseOffice.Foundation.Units.Twip b) => Math.Abs(a.Value - b.Value) <= 2;
+    public IEnumerable<XElement> WriteOwn(Slide slide, HeaderFooterSettings settings, OdpWriteSession session)
+    {
+        var styles = new List<XElement>();
+        foreach (var kind in Own(slide, settings, session.Deck.MasterOf(slide).Elements))
+        {
+            var frame = Frame(kind, places.Of(session.Deck.MasterOf(slide), slide, kind, session.Deck.Size), styles, session, session.Deck.ThemeOf(slide).Fonts);
+            frame.SetAttributeValue(Draw + "layer", "layout");
+            yield return frame;
+        }
+        foreach (var style in styles) session.AddStyle(style);
+    }
 
-    private XElement Frame(ChromeKind kind, PlaceholderTemplate place, ICollection<XElement> automaticStyles, OdpWriteSession session)
+    public IReadOnlyList<ChromeKind> Own(Slide slide, HeaderFooterSettings settings, MasterElements elements) =>
+        !slide.ShowMasterObjects || slide.HeaderFooter is null && slide.Layout == SlideLayout.TitleSlide && !settings.ShowOnTitleSlide ? []
+        : [.. places.Kinds.Where(kind => places.IsOwn(slide, kind) && Shows(elements, kind) && Shows(slide.HeaderFooter ?? settings, kind))];
+
+    public void ReadOwn(XElement body, XElement content, Presentation deck)
+    {
+        var classes = places.Kinds.Select(kind => _slots.ClassOf(places.Standard(kind, deck.Size).Slot, PlaceholderRole.Text, empty: false)).ToHashSet(StringComparer.Ordinal);
+        var styles = new Lazy<ChromeStyles>(() => StylesOf(content));
+        foreach (var (page, slide) in body.Elements(Draw + "page").Zip(deck.Slides))
+        {
+            if (!page.Elements(Draw + "frame").Any(frame => classes.Contains((string?)frame.Attribute(Presentation + "class")))) continue;
+            var master = deck.MasterOf(slide);
+            slide.Chrome = [.. Read(page, styles.Value, deck.Size).Where(place => places.KindOf(place.Slot) is { } kind && Differs(place, places.Of(master, master.Template(slide), kind, deck.Size)))];
+        }
+    }
+
+    private bool Shows(HeaderFooterSettings settings, ChromeKind kind) => kind switch
+    {
+        ChromeKind.Date => settings.ShowDate,
+        ChromeKind.Footer => settings.ShowFooter,
+        _ => settings.ShowSlideNumber,
+    };
+
+    private XElement Frame(ChromeKind kind, PlaceholderTemplate place, ICollection<XElement> automaticStyles, OdpWriteSession session, FontScheme fonts)
     {
         var seed = place.Seed;
         var frameStyle = session.NextStyle("Mch");
@@ -69,6 +100,7 @@ internal sealed class OdpChromeFrames(ISlideChromePlaces places, OdfUnits units,
                 seed.Direction is { } direction ? new XAttribute(Style + "writing-mode", direction == TextDirection.RightToLeft ? "rl-tb" : "lr-tb") : null)));
         automaticStyles.Add(Named(spanStyle, "text",
             new XElement(Style + "text-properties", new XAttribute(Fo + "font-size", units.Pt(seed.FontSize)),
+                new XAttribute(Fo + "font-family", fonts.Minor),
                 seed.Bold ? new XAttribute(Fo + "font-weight", "bold") : null,
                 seed.Italic ? new XAttribute(Fo + "font-style", "italic") : null,
                 seed.Color is { } color ? new XAttribute(Fo + "color", units.Hex(color)) : null,
@@ -90,11 +122,17 @@ internal sealed class OdpChromeFrames(ISlideChromePlaces places, OdfUnits units,
     private XElement Named(string name, string family, XElement properties) =>
         new(Style + "style", new XAttribute(Style + "name", name), new XAttribute(Style + "family", family), properties);
 
-    public IReadOnlyList<PlaceholderTemplate> Read(XElement page, XElement styles, SlideSize size)
+    public IReadOnlyList<PlaceholderTemplate> Read(XElement page, XElement styles, SlideSize size) => Read(page, StylesOf(styles), size);
+
+    private ChromeStyles StylesOf(XElement root) => new(
+        new OdfTextFrameStylesBuilder(reader).Build(null, root),
+        (root.Element(Office + "automatic-styles")?.Elements(Style + "style") ?? [])
+            .GroupBy(style => ((string?)style.Attribute(Style + "family"), (string?)style.Attribute(Style + "name")))
+            .ToDictionary(styles => styles.Key, styles => styles.First()));
+
+    private IReadOnlyList<PlaceholderTemplate> Read(XElement page, ChromeStyles styles, SlideSize size)
     {
         var frames = page.Elements(Draw + "frame").ToList();
-        var shapes = new OdfTextFrameStylesBuilder(reader).Build(null, styles);
-        var automatic = styles.Element(Office + "automatic-styles")?.Elements(Style + "style").ToList() ?? [];
         return [.. places.Kinds
             .Select(kind => (Standard: places.Standard(kind, size), Frame: frames.FirstOrDefault(frame =>
                 (string?)frame.Attribute(Presentation + "class") == _slots.ClassOf(places.Standard(kind, size).Slot, PlaceholderRole.Text, empty: false))))
@@ -102,13 +140,13 @@ internal sealed class OdpChromeFrames(ISlideChromePlaces places, OdfUnits units,
             .Select(entry => entry.Standard with
             {
                 Bounds = values.Bounds(entry.Frame!),
-                Frame = shapes.Of(entry.Frame!).ToFrame(entry.Standard.Frame),
-                Seed = Seed(entry.Frame!, automatic, entry.Standard.Seed),
+                Frame = styles.Frames.Of(entry.Frame!).ToFrame(entry.Standard.Frame),
+                Seed = Seed(entry.Frame!, styles.Automatic, entry.Standard.Seed),
             })
             .Where(place => place.Bounds is { Width.Value: > 0, Height.Value: > 0 })];
     }
 
-    private TextParagraph Seed(XElement frame, IReadOnlyList<XElement> automatic, TextParagraph standard)
+    private TextParagraph Seed(XElement frame, IReadOnlyDictionary<(string?, string?), XElement> automatic, TextParagraph standard)
     {
         var paragraph = frame.Descendants(Text + "p").FirstOrDefault();
         XElement?[] layers =
@@ -138,6 +176,8 @@ internal sealed class OdpChromeFrames(ISlideChromePlaces places, OdfUnits units,
         return values.Color(Property("text-properties", Fo + "color")) is { } color ? seed with { Color = 0xFF000000u | color } : seed;
     }
 
-    private XElement? Styled(IReadOnlyList<XElement> automatic, string family, XAttribute? name) =>
-        name is null ? null : automatic.FirstOrDefault(style => (string?)style.Attribute(Style + "family") == family && (string?)style.Attribute(Style + "name") == name.Value);
+    private XElement? Styled(IReadOnlyDictionary<(string?, string?), XElement> automatic, string family, XAttribute? name) =>
+        name is null ? null : automatic.GetValueOrDefault((family, name.Value));
+
+    private sealed record ChromeStyles(OdfTextFrameStyles Frames, IReadOnlyDictionary<(string?, string?), XElement> Automatic);
 }

@@ -111,6 +111,8 @@ public sealed class ChecklistControl : UserControl
         {
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Right,
+            TextAlignment = TextAlignment.Right,
+            TextWrapping = TextWrapping.Wrap,
         }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall).Themed(TextBlock.ForegroundProperty, Palette.Keys.TextSecondary);
 
         var toolbar = new Grid
@@ -189,7 +191,7 @@ public sealed class ChecklistControl : UserControl
 
     private void ToggleFocusedRow(object? sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Space || e.KeyModifiers != KeyModifiers.None || e.Source is TextBox) return;
+        if (e.Key != Key.Space || e.KeyModifiers != KeyModifiers.None || e.Source is TextBox or CheckBox) return;
         var focused = (e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true);
         e.Handled = focused is not null && _list.ItemFromContainer(focused) is ChecklistItem item ? Toggle(item) : ToggleSelected();
     }

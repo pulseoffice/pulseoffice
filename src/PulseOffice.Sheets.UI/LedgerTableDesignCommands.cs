@@ -17,8 +17,7 @@ public interface ILedgerTableDesign
 
 public sealed class LedgerTableDesign(
     IActiveSheetContext context,
-    ITableStylePresets presets,
-    ILedgerTableLooks looks,
+    PulseOffice.Sheets.Styling.ITableLookLayer looks,
     ITableTotals totals,
     IWorkbookCheckpoints checkpoints,
     IStatusBarService status,
@@ -49,13 +48,7 @@ public sealed class LedgerTableDesign(
         }
 
         var styled = current with { StyleName = styleKey ?? current.StyleName, Banding = banding };
-        if (presets.Find(styled.StyleName ?? string.Empty) is { } look)
-        {
-            var selection = context.Selection;
-            context.SelectRange(styled.Range);
-            looks.ApplyToSelection(description, look, styled.HasHeader, banding);
-            context.SelectRange(selection);
-        }
+        looks.Lay(workbook, table, styled, history, description);
         var previous = workbook.DatabaseRanges.Find(styled.Name) ?? current;
         workbook.DatabaseRanges.Define(styled);
         history.Push(new DelegateAction(description,

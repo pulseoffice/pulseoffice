@@ -36,7 +36,7 @@ public sealed class OfficeTemplateFlavourTests
         Assert.Equal(".xltx", Assert.Single(writer.Format.Extensions));
         Assert.Contains("spreadsheetml.template.main+xml", ContentTypes(buffer), StringComparison.Ordinal);
 
-        var reader = new XlsxSpreadsheetReader(XlsxFormat.Template);
+        var reader = new XlsxSpreadsheetReader(OoxmlFormats.WorkbookTemplate);
         Assert.True(reader.CanRead(buffer));
         var back = reader.Read(buffer);
         Assert.True(back.Succeeded, string.Join("; ", back.Diagnostics));

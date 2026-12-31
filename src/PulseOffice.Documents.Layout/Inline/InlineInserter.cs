@@ -53,6 +53,7 @@ public sealed class InlineInserter(ITextMeasurer measurer, IRunFonts fonts) : II
             Inlines = inlines,
             Drop = paragraph.Drop,
             Direction = paragraph.Direction,
+            WideLetters = paragraph.WideLetters.Count == 0 ? WideLetter.None : paragraph.WideLetters.ToDictionary(letter => shifted[letter.Key], letter => letter.Value),
         };
     }
 

@@ -16,6 +16,7 @@ public enum TokenKind
     OpenParen, CloseParen, OpenBrace, CloseBrace,
     Comma, Semicolon, Colon, Space, ArrayRowSeparator, Tilde, At,
     TableReference,
+    ExternalName,
 }
 
 public readonly record struct Token(TokenKind Kind, string Text, int Position)
@@ -37,6 +38,12 @@ public sealed class Lexer(string input, char decimalSeparator = '.')
     private static readonly System.Text.RegularExpressions.Regex WholeRange = new(
         @"\G(?:(?:'(?:[^']|'')+'|[\p{L}_][\p{L}\p{Nd}_]*)[.!])?(?:\$?[A-Za-z]{1,3}:\$?[A-Za-z]{1,3}|\$?[0-9]{1,7}:\$?[0-9]{1,7})(?![A-Za-z0-9_(.!:'])",
         System.Text.RegularExpressions.RegexOptions.CultureInvariant | System.Text.RegularExpressions.RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+
+    private static readonly System.Text.RegularExpressions.Regex WholeLines = new(
+        @"\G(?:\$?[A-Za-z]{1,3}:\.?\$?[A-Za-z]{1,3}|\$?[0-9]{1,7}:\.?\$?[0-9]{1,7})(?![A-Za-z0-9_(.!:'])",
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant | System.Text.RegularExpressions.RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+
+    private readonly ExternalSheetOwner _owners = new();
 
     public static IReadOnlyList<Token> Tokenize(string formula, char decimalSeparator = '.')
     {
@@ -164,12 +171,13 @@ public sealed class Lexer(string input, char decimalSeparator = '.')
         _pos++;
 
         if (_pos < _text.Length && _text[_pos] == '#') return ReadOdfExternal(start, sb.ToString());
-        var name = ExternalName(sb.ToString());
+        var name = _owners.BookFirst(sb.ToString());
         sb.Clear().Append(name);
 
         if (_pos < _text.Length && (_text[_pos] == '.' || _text[_pos] == '!'))
         {
             _pos++;
+            if (ReadOwned(start, name) is { } external) return external;
             var refStart = _pos;
             while (_pos < _text.Length && (char.IsLetterOrDigit(_text[_pos]) || _text[_pos] == '$')) _pos++;
             return new Token(TokenKind.Reference, $"{sb}!{_text[refStart.._pos]}", start);
@@ -177,18 +185,31 @@ public sealed class Lexer(string input, char decimalSeparator = '.')
         throw new FormulaSyntaxException("Expected a reference after the sheet name", _pos);
     }
 
-    private static string ExternalName(string quoted)
+    private Token? ReadOwned(int start, string owner)
     {
-        var open = quoted.IndexOf('[', StringComparison.Ordinal);
-        var close = quoted.IndexOf(']', StringComparison.Ordinal);
-        if (open <= 0 || close < open + 2) return quoted;
-        return $"[{quoted[..open]}{quoted[(open + 1)..close]}]{quoted[(close + 1)..]}";
+        if (_owners.Holds(owner) && WholeLines.Match(_text, _pos) is { Success: true } lines)
+        {
+            _pos += lines.Length;
+            return new Token(TokenKind.WholeRange, $"'{owner.Replace("'", "''", StringComparison.Ordinal)}'!{lines.Value.Replace(".", string.Empty, StringComparison.Ordinal)}", start);
+        }
+
+        var end = _pos;
+        while (end < _text.Length && (NameLetters.Holds(_text[end]) || _text[end] is '_' or '.' or '\\')) end++;
+        if (end == _pos || !(char.IsLetter(_text[_pos]) || _text[_pos] is '_' or '\\')) return null;
+        var word = _text[_pos..end];
+        var bracketed = _owners.Bracketed(owner);
+        if (!_owners.Holds(bracketed) || LooksLikeReference(word) || end < _text.Length && _text[end] is '$' or '(' or '[') return null;
+        _pos = end;
+        return new Token(TokenKind.ExternalName, $"{bracketed}!{word}", start);
     }
 
     private Token ReadOdfExternal(int start, string book)
     {
         _pos++;
-        if (_pos < _text.Length && _text[_pos] == '$') _pos++;
+        var names = _pos + 1 < _text.Length && _text[_pos] == '$' && _text[_pos + 1] == '$';
+        if (names) _pos += 2;
+        else if (_pos < _text.Length && _text[_pos] == '$') _pos++;
+        if ((names || _text.IndexOf('.', _pos) < 0) && ReadOwned(start, $"[{book}]") is { } named) return named;
         string sheet;
         if (_pos < _text.Length && _text[_pos] == '\'')
         {
@@ -214,6 +235,8 @@ public sealed class Lexer(string input, char decimalSeparator = '.')
         }
         if (_pos >= _text.Length || _text[_pos] != '.') throw new FormulaSyntaxException("Expected a reference after the sheet name", _pos);
         _pos++;
+        if (_text.AsSpan(_pos).StartsWith("$$", StringComparison.Ordinal)) _pos += 2;
+        if (ReadOwned(start, $"[{book}]{sheet}") is { } owned) return owned;
         var refStart = _pos;
         while (_pos < _text.Length && (char.IsLetterOrDigit(_text[_pos]) || _text[_pos] == '$')) _pos++;
         return new Token(TokenKind.Reference, $"[{book}]{sheet}!{_text[refStart.._pos]}", start);
@@ -225,7 +248,12 @@ public sealed class Lexer(string input, char decimalSeparator = '.')
         if (close < _pos + 2) return null;
         var sheetEnd = close + 1;
         while (sheetEnd < _text.Length && (NameLetters.Holds(_text[sheetEnd]) || _text[sheetEnd] is '_' or ' ')) sheetEnd++;
-        if (sheetEnd == close + 1 || sheetEnd >= _text.Length || _text[sheetEnd] is not ('!' or '.')) return null;
+        if (sheetEnd >= _text.Length || _text[sheetEnd] is not ('!' or '.')) return null;
+        var before = _pos;
+        _pos = sheetEnd + 1;
+        if (ReadOwned(start, _text[before..sheetEnd]) is { } owned) return owned;
+        _pos = before;
+        if (sheetEnd == close + 1) return null;
         var refStart = sheetEnd + 1;
         var refEnd = refStart;
         while (refEnd < _text.Length && (char.IsLetterOrDigit(_text[refEnd]) || _text[refEnd] == '$')) refEnd++;
@@ -272,6 +300,7 @@ public sealed class Lexer(string input, char decimalSeparator = '.')
         if (_pos + 1 < _text.Length && _text[_pos] == '!' && (char.IsAsciiLetterOrDigit(_text[_pos + 1]) || _text[_pos + 1] == '$'))
         {
             var refStart = ++_pos;
+            if (ReadOwned(start, text) is { } external) return external;
             while (_pos < _text.Length && (char.IsLetterOrDigit(_text[_pos]) || _text[_pos] == '$')) _pos++;
             return new Token(TokenKind.Reference, $"{text}!{_text[refStart.._pos]}", start);
         }

@@ -9,6 +9,12 @@ internal sealed class DrawingShapeTextRuns(IShapeTextEditing editing, IShapeText
 {
     public DrawingShapeTextRuns() : this(new ShapeTextEditing(), new ShapeTextLists(), new DrawingShapeLists()) { }
 
+    private readonly XlsxShapeStyleMapper _styles = new();
+
+    private readonly DrawingThemeMarks _marks = new();
+
+    public void Follow(PulseOffice.Text.Rich.ITextTheme? theme) => _styles.Follow(theme);
+
     public ShapeObject Read(OpenXmlElement? body, ShapeObject shape, IDrawingRunLinks links)
     {
         if (body is null) return shape;
@@ -144,7 +150,7 @@ internal sealed class DrawingShapeTextRuns(IShapeTextEditing editing, IShapeText
         if (run.ColorHex is { } colour)
         {
             foreach (var fill in properties.ChildElements.Where(child => child is D.SolidFill or D.NoFill or D.GradientFill or D.PatternFill).ToList()) fill.Remove();
-            var solid = new D.SolidFill(new D.RgbColorModelHex { Val = colour.TrimStart('#')[^6..] });
+            var solid = new D.SolidFill(_styles.Ink("#" + colour.TrimStart('#')[^6..], run.Theme));
             if (properties.GetFirstChild<D.Outline>() is { } outline) outline.InsertAfterSelf(solid);
             else properties.PrependChild(solid);
         }
@@ -169,6 +175,8 @@ internal sealed class DrawingShapeTextRuns(IShapeTextEditing editing, IShapeText
     {
         var typed = properties as D.TextCharacterPropertiesType;
         var underline = typed?.Underline?.Value;
+        var ink = properties?.GetFirstChild<D.SolidFill>()?.GetFirstChild<D.RgbColorModelHex>();
+        var hex = ink?.Val?.Value is { Length: 6 } rgb ? "#" + rgb.ToUpper(CultureInfo.InvariantCulture) : null;
         return new ShapeTextRun(text)
         {
             Bold = typed?.Bold?.Value ?? false,
@@ -176,9 +184,8 @@ internal sealed class DrawingShapeTextRuns(IShapeTextEditing editing, IShapeText
             Underline = underline is not null && underline != D.TextUnderlineValues.None,
             Strikethrough = typed?.Strike?.Value is { } strike && strike != D.TextStrikeValues.NoStrike,
             Size = typed?.FontSize?.Value is { } size ? size / 100.0 : null,
-            ColorHex = properties?.GetFirstChild<D.SolidFill>()?.GetFirstChild<D.RgbColorModelHex>()?.Val?.Value is { Length: 6 } rgb
-                ? "#" + rgb.ToUpper(CultureInfo.InvariantCulture)
-                : null,
+            ColorHex = hex,
+            Theme = _marks.Read(ink, hex),
             Family = properties?.GetFirstChild<D.LatinFont>()?.Typeface?.Value is { Length: > 0 } face && !face.StartsWith('+') ? face : null,
             Link = links.Read(properties?.GetFirstChild<D.HyperlinkOnClick>()),
         };

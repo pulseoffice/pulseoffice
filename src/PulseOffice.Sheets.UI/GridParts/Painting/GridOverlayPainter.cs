@@ -56,15 +56,15 @@ internal sealed class GridOverlayPainter(
 
     public void PaintSelection(DrawingContext context, VisibleRange visible, IBrush accent, GridGesture? gesture)
     {
-        var range = selection.Range;
-
         var fill = new SolidColorBrush(
             (accent as SolidColorBrush)?.Color ?? Colors.SteelBlue, 0.12);
 
-        if (!range.IsSingleCell)
+        if (!selection.IsSingleCell)
         {
-            using (context.PushClip(viewport.GridArea()))
-                context.FillRectangle(fill, viewport.SpanRect(range));
+            var shown = viewport.GridArea();
+            using (context.PushClip(shown))
+                foreach (var area in selection.DistinctAreas)
+                    if (viewport.SpanRect(area) is var box && box.Intersects(shown)) context.FillRectangle(fill, box);
         }
 
         if (!visible.Contains(selection.Active)) return;
@@ -79,10 +79,9 @@ internal sealed class GridOverlayPainter(
                     viewport.SpanRect(preview));
 
             if (options.PickingReference)
-                context.DrawRectangle(
-                    new Pen(accent, 2) { DashStyle = DashStyle.Dash },
-                    viewport.SpanRect(selection.Range));
-            else
+                foreach (var area in selection.Areas)
+                    context.DrawRectangle(new Pen(accent, 2) { DashStyle = DashStyle.Dash }, viewport.SpanRect(area));
+            else if (!selection.HasSeveralAreas)
                 context.FillRectangle(accent, FillHandleRect());
         }
     }
@@ -91,10 +90,11 @@ internal sealed class GridOverlayPainter(
 
     public void AdvanceCopyFrame() => _copyFramePhase = (_copyFramePhase + 1) % 5;
 
-    public void PaintCopyFrame(DrawingContext context, CellRange range, IBrush accent)
+    public void PaintCopyFrames(DrawingContext context, IReadOnlyList<CellRange> areas, IBrush accent)
     {
         using (context.PushClip(viewport.GridArea()))
-            context.DrawRectangle(new Pen(accent, 2) { DashStyle = new DashStyle([3, 2], -_copyFramePhase) }, viewport.SpanRect(range));
+            foreach (var area in areas)
+                context.DrawRectangle(new Pen(accent, 2) { DashStyle = new DashStyle([3, 2], -_copyFramePhase) }, viewport.SpanRect(area));
     }
 
     public void PaintViewAids(DrawingContext context, VisibleRange visible, IBrush lineBrush, IBrush foreground)

@@ -17,6 +17,10 @@ public interface IDeckSpelling
 {
     IReadOnlyList<WordSpan> Misspelled(TextParagraph paragraph, LanguageTag fallback, string? scope = null);
 
+    IReadOnlyList<LanguageTag> Unloaded(TextParagraph paragraph, LanguageTag fallback);
+
+    void Load(LanguageTag language);
+
     RichText WithLanguage(RichText text, int paragraph, WordSpan word, string language);
 
     event EventHandler? Changed;
@@ -44,6 +48,18 @@ public sealed class DeckSpelling(ISpellChecker checker, ITextLanguageResolver la
 
     public IReadOnlyList<WordSpan> Misspelled(TextParagraph paragraph, LanguageTag fallback, string? scope = null) =>
         [.. Mistakes(paragraph, fallback, scope, 0).Select(found => found.Mistake.Word)];
+
+    public IReadOnlyList<LanguageTag> Unloaded(TextParagraph paragraph, LanguageTag fallback)
+    {
+        ArgumentNullException.ThrowIfNull(paragraph);
+        return [.. paragraph.EffectiveRuns()
+            .Select(run => run.Language is { Length: > 0 } tag ? languages.Resolve(tag) : fallback)
+            .Append(fallback)
+            .Distinct()
+            .Where(language => !checker.IsReady(language))];
+    }
+
+    public void Load(LanguageTag language) => checker.HasDictionary(language);
 
     private IEnumerable<(SpellingMistake Mistake, LanguageTag Language)> Mistakes(TextParagraph paragraph, LanguageTag fallback, string? scope, int suggestions)
     {

@@ -64,8 +64,8 @@ public sealed class PivotSheetLayout : IPivotSheetLayout
         var pageRows = definition.PageRowCount;
         var captionRows = definition.In(PivotArea.Column).Any() ? 1 : 0;
         var body = new CellAddress(origin.Row + pageRows + captionRows, origin.Column);
-        var headerRows = Math.Max(definition.In(PivotArea.Column).Count(), 1);
-        var rowFields = definition.In(PivotArea.Row).Count();
+        var headerRows = Math.Max(definition.In(PivotArea.Column).Count() + (definition.HasOwnValuesLevel && !definition.ValuesOnRows ? 1 : 0), 1);
+        var rowFields = definition.In(PivotArea.Row).Count() + (definition.ValuesOnRows ? 1 : 0);
         var rowHeaderColumns = definition.Layout == PivotLayout.Compact ? 1 : Math.Max(rowFields, 1);
 
         var rows = new List<PivotSheetRow>();
@@ -75,13 +75,13 @@ public sealed class PivotSheetLayout : IPivotSheetLayout
         for (var index = 0; index < table.Rows.Count; index++)
         {
             var node = table.Rows[index];
-            if (definition.SubtotalsAtTop && node.Kind == PivotNodeKind.Subtotal && groupRows.TryGetValue(KeyOf(node), out var group))
+            if (definition.SubtotalsAtTop && node is { Kind: PivotNodeKind.Subtotal, SpansValues: false } && groupRows.TryGetValue(KeyOf(node), out var group))
             {
                 rows[group] = rows[group] with { TotalRows = [.. rows[group].TotalRows, index] };
                 if (definition.InsertBlankRows && EndsItem(table.Rows, index, rowFields)) next++;
                 continue;
             }
-            if (definition.Layout == PivotLayout.Tabular && node.Kind == PivotNodeKind.Item && node.Path.Count < rowFields)
+            if (definition.Layout == PivotLayout.Tabular && node.Kind == PivotNodeKind.Item && node.Depth < rowFields - 1 && !(node.IsValue && node.HasValues))
             {
                 carried.Add(index);
                 continue;
@@ -105,14 +105,16 @@ public sealed class PivotSheetLayout : IPivotSheetLayout
             : geometry.Body.Column + Math.Clamp(depth, 0, geometry.RowHeaderColumns - 1);
     }
 
-    private static string KeyOf(PivotNode node) => string.Join('\u0001', node.Path);
+    private static string KeyOf(PivotNode node) => string.Join('\u0001', node.Path.Append(node.ValueIndex is { } value && node.ValueLevel < node.Path.Count ? $"\u0002{value}" : node.ValueIndex is null ? string.Empty : "\u0003"));
+
+    private static string? Outer(PivotNode node) =>
+        node.ValueLevel == 0 ? $"\u0002{node.ValueIndex}" : node.Path.Count > 0 ? node.Path[0] : null;
 
     private static bool EndsItem(IReadOnlyList<PivotNode> nodes, int index, int rowFields)
     {
         if (rowFields < 2 || nodes[index].Kind == PivotNodeKind.GrandTotal) return false;
         var next = index + 1 < nodes.Count ? nodes[index + 1] : null;
         if (next is null || next.Kind == PivotNodeKind.GrandTotal) return true;
-        var outer = nodes[index].Path.Count > 0 ? nodes[index].Path[0] : null;
-        return next.Path.Count > 0 && !string.Equals(next.Path[0], outer, StringComparison.Ordinal);
+        return !string.Equals(Outer(next), Outer(nodes[index]), StringComparison.Ordinal);
     }
 }

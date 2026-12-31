@@ -220,7 +220,7 @@ public sealed class DocxReadContext(TextDocument document, OpenXmlPart part, Pul
 
     public List<DocxTextBoxLink> TextBoxLinks { get; } = [];
 
-    public List<string> Connectors { get; } = [];
+    internal Dictionary<string, GluedSites> Connectors { get; } = new(StringComparer.Ordinal);
 
     public Dictionary<uint, string> Frames { get; } = [];
 

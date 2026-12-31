@@ -1,4 +1,6 @@
 using DocumentFormat.OpenXml;
+using PulseOffice.Document.Embedding;
+using PulseOffice.Documents;
 using PulseOffice.Documents.Objects;
 using PulseOffice.Drawing.Shapes;
 using A = DocumentFormat.OpenXml.Drawing;
@@ -11,6 +13,7 @@ internal sealed class DocxConnectorCodec(XlsxShapeStyleMapper styles, OoxmlVecto
 {
     private const string FramePrefix = "docx-frame:";
     private readonly OoxmlAutomaticGlue _automatic = new();
+    private readonly OoxmlConnectorSides _sides = new();
 
     public override string Uri => "http://schemas.microsoft.com/office/word/2010/wordprocessingShape";
 
@@ -22,8 +25,9 @@ internal sealed class DocxConnectorCodec(XlsxShapeStyleMapper styles, OoxmlVecto
         var visual = new WPS.NonVisualConnectorProperties();
         var start = Target(connector.Start, item, context);
         var end = Target(connector.End, item, context);
-        if (start is { } from) visual.Append(new A.StartConnection { Id = from, Index = sites.Index(connector.Start.Site) });
-        if (end is { } to) visual.Append(new A.EndConnection { Id = to, Index = sites.Index(connector.End.Site) });
+        var (leaving, arriving) = _sides.Of(connector, item.Size.Width.Value, item.Size.Height.Value);
+        if (start is { } from) visual.Append(new A.StartConnection { Id = from, Index = Index(connector.Start, leaving, context) });
+        if (end is { } to) visual.Append(new A.EndConnection { Id = to, Index = Index(connector.End, arriving, context) });
         _automatic.Write(visual, connector, start is not null, end is not null);
 
         OpenXmlElement geometry = connector.Path.Figures.Count > 0
@@ -59,7 +63,8 @@ internal sealed class DocxConnectorCodec(XlsxShapeStyleMapper styles, OoxmlVecto
             End = Endpoint(end?.Id?.Value, end?.Index?.Value),
             Style = ShapeStyle.Default with { Fill = ShapeFill.None, Line = style.Line },
         }, visual);
-        context.Connectors.Add(id);
+        var automatic = _automatic.Ends(visual);
+        context.Connectors[id] = new GluedSites(automatic.Start ? null : start?.Index?.Value, automatic.End ? null : end?.Index?.Value);
         var transform = properties?.Transform2D;
         return new DocxGraphic(new EmbeddedContent(connector), NameOf(root), null, Rotation(transform))
         {
@@ -68,7 +73,23 @@ internal sealed class DocxConnectorCodec(XlsxShapeStyleMapper styles, OoxmlVecto
         };
     }
 
-    public ConnectorEndpoint Resolve(ConnectorEndpoint endpoint, IReadOnlyDictionary<uint, string> frames) =>
+    public ConnectorEndpoint Resolve(ConnectorEndpoint endpoint, uint? index, IReadOnlyDictionary<uint, string> frames, TextDocument document)
+    {
+        var resolved = Resolve(endpoint, frames);
+        return index is { } site && resolved.ObjectId is { } id && document.Objects.Find(id) is { } target
+            ? resolved with { Site = sites.Site(Shape(target), target.Size.Width.Value, target.Size.Height.Value, site) }
+            : resolved;
+    }
+
+    private EmbeddedObject? Shape(AnchoredObject target) => (target.Content as EmbeddedContent)?.Value;
+
+    private uint Index(ConnectorEndpoint endpoint, ConnectorSite side, DocxWriteContext context)
+    {
+        var target = context.Document.Objects.Find(endpoint.ObjectId!)!;
+        return sites.Index(Shape(target), target.Size.Width.Value, target.Size.Height.Value, side);
+    }
+
+    private ConnectorEndpoint Resolve(ConnectorEndpoint endpoint, IReadOnlyDictionary<uint, string> frames) =>
         endpoint.ObjectId is { } raw && raw.StartsWith(FramePrefix, StringComparison.Ordinal)
             ? uint.TryParse(raw[FramePrefix.Length..], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var frame) && frames.TryGetValue(frame, out var target)
                 ? endpoint with { ObjectId = target }

@@ -12,7 +12,7 @@ public interface IDeckDrawingState
 
     string? MotionPathTarget { get; }
 
-    void DrawMotionPath(string elementId);
+    void DrawMotionPath(string elementId, DeckPen pen = DeckPen.Polygon);
 
     DeckPen Pen { get; }
 
@@ -60,12 +60,12 @@ public sealed class DeckDrawingState : IDeckDrawingState
 
     public string? MotionPathTarget { get; private set; }
 
-    public void DrawMotionPath(string elementId)
+    public void DrawMotionPath(string elementId, DeckPen pen = DeckPen.Polygon)
     {
         Painter = null;
         GluePoints = false;
         EditingPoints = false;
-        Pen = DeckPen.Polygon;
+        Pen = pen;
         Filled = false;
         MotionPathTarget = elementId;
         Changed?.Invoke(this, EventArgs.Empty);

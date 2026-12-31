@@ -65,7 +65,7 @@ internal sealed class DeckCanvasMenus(DeckViewState state, IDeckViewHost host, D
         }
         Control? editor = _shapes.Editor.IsEditing ? _shapes.Editor.Box : _text.Editor;
         var target = editor is not null ? CanvasPressTarget.Editor
-            : _state.Selected is not null ? CanvasPressTarget.Element
+            : _state.Selected is not null || _canvas.SelectedChrome is not null ? CanvasPressTarget.Element
             : CanvasPressTarget.Empty;
         if (_contextChooser.RootFor(new CanvasPress(target, CanvasModeNow())) is not { } root) return;
         e.Handled = true;
@@ -91,9 +91,11 @@ internal sealed class DeckCanvasMenus(DeckViewState state, IDeckViewHost host, D
             ? box
             : _shapes.Editor.IsEditing && e.Source is Control shapeSource && _ancestry.IsInside(shapeSource, _shapes.Editor) ? _shapes.Editor.Box
             : null;
-        var element = editor is null ? _canvas.ElementAt(e.GetPosition(_canvas)) : null;
+        var path = editor is null && _canvas.PickMotionPath(e.GetPosition(_canvas));
+        var chrome = editor is null && !path && _canvas.PickChrome(e.GetPosition(_canvas));
+        var element = editor is not null || chrome ? null : path ? _canvas.SelectedElement : _canvas.ElementAt(e.GetPosition(_canvas));
         var target = editor is not null ? CanvasPressTarget.Editor
-            : element is not null ? CanvasPressTarget.Element
+            : element is not null || chrome ? CanvasPressTarget.Element
             : CanvasPressTarget.Empty;
 
         if (_contextChooser.RootFor(new CanvasPress(target, CanvasModeNow())) is not { } root) return false;

@@ -65,7 +65,7 @@ internal sealed class TableNameRewriter(IReadOnlyDictionary<string, string> rena
 
     public override FormulaNode VisitName(NameNode node)
     {
-        if (!renamed.TryGetValue(node.Name, out var fresh)) return node;
+        if (node.SheetName is not null || !renamed.TryGetValue(node.Name, out var fresh)) return node;
         Changed = true;
         return node with { Name = fresh };
     }

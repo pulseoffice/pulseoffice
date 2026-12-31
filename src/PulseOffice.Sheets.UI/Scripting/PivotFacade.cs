@@ -181,11 +181,17 @@ public sealed class PivotFacade(
             : throw new ArgumentException($"There is no pivot table '{name}'.", nameof(name)));
     public bool SetFieldArea(string name, string field, string area, int position = 0) => Edit(name, "PivotFieldArea", (_, model) =>
     {
-        var column = Column(model, field);
         var target = Parse<PivotArea>(area, nameof(area));
+        if (position < 0) throw new ArgumentOutOfRangeException(nameof(position), position, "Give a position from 1, or 0 for the end.");
+        if (NamesValues(model, field))
+        {
+            if (target is not (PivotArea.Row or PivotArea.Column)) throw new ArgumentException("The values of a pivot table stand on the rows or on the columns.", nameof(area));
+            model.PlaceShown(PivotLayoutModel.ValuesEntry, target, position == 0 ? int.MaxValue : position - 1);
+            return;
+        }
+        var column = Column(model, field);
         if (model.IsCalculated(column) && target is not (PivotArea.Value or PivotArea.Unused))
             throw new ArgumentException($"The calculated field '{field}' can only be a value field or be removed (Unused).", nameof(area));
-        if (position < 0) throw new ArgumentOutOfRangeException(nameof(position), position, "Give a position from 1, or 0 for the end.");
         model.Place(column, target, position == 0 ? int.MaxValue : position - 1);
     });
 
@@ -349,6 +355,12 @@ public sealed class PivotFacade(
             throw new InvalidOperationException($"The sheet '{definition.DestinationSheet}' is protected: {action} is not allowed. Unprotect the sheet first.");
     }
 
+    private const string ValuesName = "Values";
+
+    private bool NamesValues(PivotLayoutModel model, string field) =>
+        model.HasValuesEntry && !model.NameTaken(field, -1)
+        && (string.Equals(field, ValuesName, StringComparison.OrdinalIgnoreCase) || string.Equals(field, texts["pivot.valuesCaption"], StringComparison.CurrentCultureIgnoreCase));
+
     private int Column(PivotLayoutModel model, string field)
     {
         var names = new List<string>();
@@ -359,6 +371,7 @@ public sealed class PivotFacade(
             if (string.Equals(model.NameOf(column), field, StringComparison.CurrentCultureIgnoreCase)) return column;
             names.Add(model.NameOf(column));
         }
+        if (model.HasValuesEntry) names.Add(ValuesName);
         throw new ArgumentException($"The pivot table has no field '{field}': its fields are {string.Join(", ", names)}.", nameof(field));
     }
 

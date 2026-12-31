@@ -32,7 +32,13 @@ public sealed partial class ChartRenderer
 
     public ChartRenderer() : this(DefaultPlots()) { }
 
-    private static IEnumerable<Plots.IChartPlot> DefaultPlots() =>
+    private static IEnumerable<Plots.IChartPlot> DefaultPlots()
+    {
+        IReadOnlyList<Plots.IChartPlot> single = SinglePlots();
+        return [.. single, new Plots.CombinationPlot(single, new ChartCombination())];
+    }
+
+    private static IReadOnlyList<Plots.IChartPlot> SinglePlots() =>
     [
         new Plots.BarPlot(),
         new Plots.LinePlot(),
@@ -95,6 +101,12 @@ public sealed partial class ChartRenderer
     public bool DrawsAxes(ChartType type) =>
         (_plots.FirstOrDefault(candidate => candidate.Handles(type)) ?? _fallback).DrawsAxes;
 
+    private const int AssumedSeries = 2;
+
+    private Plots.IChartPlot Painter(ChartDefinition definition, int? seriesCount = null) =>
+        (_plots.FirstOrDefault(candidate => candidate.Handles(definition.Type)) ?? _fallback)
+            .For(definition, seriesCount ?? definition.SeriesTypes?.Count ?? AssumedSeries);
+
     private ChartDefinition Adapt(ChartDefinition definition, ChartRenderMode mode) =>
         mode == ChartRenderMode.Thumbnail
             ? definition with { ChartTitle = null, CategoryAxisTitle = null, ValueAxisTitle = null, Legend = LegendPosition.None, ShowDataLabels = false }
@@ -117,7 +129,7 @@ public sealed partial class ChartRenderer
             return;
         }
 
-        var painter = _plots.FirstOrDefault(candidate => candidate.Handles(definition.Type)) ?? _fallback;
+        var painter = Painter(definition, data.Series.Count);
         if (!painter.KeepsGaps) data = data.WithoutGaps();
 
         var items = painter.Legend(definition, data);
@@ -147,8 +159,8 @@ public sealed partial class ChartRenderer
             }
             if (painter.SecondaryValueAxis(frame) is { } secondary)
             {
-                scene.Axes.Secondary(context, secondary, plot, ValueFormat(definition, definition.SecondaryValueAxis, data, secondary: true), horizontal);
-                scene.Axes.MinorTicks(context, _marks.MinorTicks(secondary, definition.SecondaryValueAxis), secondary, plot, horizontal, opposite: true);
+                scene.Axes.Secondary(context, secondary, plot, ValueFormat(definition, definition.SecondaryValueAxis, data, secondary: true), painter.HorizontalSecondaryAxis(definition.Type));
+                scene.Axes.MinorTicks(context, _marks.MinorTicks(secondary, definition.SecondaryValueAxis), secondary, plot, painter.HorizontalSecondaryAxis(definition.Type), opposite: true);
             }
             if (across is null && painter.HasCategoryAxis(definition.Type))
                 scene.Axes.Crossings(context, plot, horizontal,
@@ -159,7 +171,7 @@ public sealed partial class ChartRenderer
         painter.Draw(frame);
 
         IReadOnlyList<Rect> whiskers = !thumbnail && painter.DrawsAxes && HasAnalysis(definition, data)
-            ? _analysis.Paint(context, painter, frame, [.. painter.DataLabels(frame)], horizontal)
+            ? _analysis.Paint(context, painter, frame, [.. painter.DataLabels(frame)])
             : [];
 
         if (painter.DrawsAxes && !thumbnail)
@@ -241,8 +253,9 @@ public sealed partial class ChartRenderer
             + (horizontal ? groupLevels * ChartAxisPainter.GroupColumnWidth : 0);
         var bottom = area.Bottom - AxisLabelHeight - (Has(definition.CategoryAxisTitle) || Has(definition.ValueAxisTitle) ? AxisTitleSpace : 0)
             - (horizontal ? 0 : groupLevels * ChartAxisPainter.GroupRowHeight);
-        var right = area.Right - (definition.HasSecondaryAxis && !horizontal ? ValueLabelWidth : 0);
-        var top = area.Y + (definition.HasSecondaryAxis && horizontal ? AxisLabelHeight : 0);
+        var secondaryAcross = painter.HorizontalSecondaryAxis(definition.Type);
+        var right = area.Right - (definition.HasSecondaryAxis && !secondaryAcross ? ValueLabelWidth : 0);
+        var top = area.Y + (definition.HasSecondaryAxis && secondaryAcross ? AxisLabelHeight : 0);
         return new Rect(left, top, Math.Max(right - left, 10), Math.Max(bottom - top, 10));
     }
 
@@ -257,9 +270,18 @@ public sealed partial class ChartRenderer
 
     public string? ValueFormat(ChartDefinition definition, ChartAxisScale axis, ChartData? data = null, bool secondary = false) =>
         axis.NumberFormat is { Length: > 0 } format ? format
-        : definition.Type is ChartType.PercentStackedColumn or ChartType.PercentStackedBar or ChartType.PercentStackedLine or ChartType.PercentStackedArea
+        : Percentages(definition, data?.Series.Count ?? 0, secondary)
             ? PercentStackFormat
             : data?.Series.Where((_, index) => (definition.HasSecondaryAxis && definition.SeriesFormat(index).SecondaryAxis) == secondary).Select(series => series.FormatCode).FirstOrDefault();
+
+    private readonly ChartCombination _combination = new();
+
+    private bool Percentages(ChartDefinition definition, int seriesCount, bool secondary)
+    {
+        if (definition.Type != ChartType.ColumnLine) return new ChartGroup(definition.Type, secondary, []).Percent;
+        var groups = _combination.Groups(definition, seriesCount).Where(group => group.HasAxes && group.SecondaryAxis == secondary).ToList();
+        return groups.Count > 0 && groups.All(group => group.Percent);
+    }
 
     private bool Has(string? text) => text is { Length: > 0 };
 

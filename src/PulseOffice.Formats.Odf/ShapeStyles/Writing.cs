@@ -355,6 +355,8 @@ internal sealed class TextAreaPropertyWriter : GraphicPropertyWriter
 
 internal sealed class ShapeTextPropertiesBuilder(OdfMeasure measure)
 {
+    private readonly OdfComplexColours _themed = new();
+
     public XElement Build(ShapeTextStyle text)
     {
         var properties = new XElement(Namespaces.Style + "text-properties",
@@ -363,6 +365,7 @@ internal sealed class ShapeTextPropertiesBuilder(OdfMeasure measure)
             new XAttribute(Namespaces.Fo + "font-size", $"{measure.Number(text.Size)}pt"));
 
         if (text.AutomaticColor) properties.Add(new XAttribute(Namespaces.Style + "use-window-font-color", "true"));
+        else properties.Add(_themed.Write(OdfComplexColours.Text, text.Theme, text.ColorHex));
         if (text.Bold) properties.Add(new XAttribute(Namespaces.Fo + "font-weight", "bold"));
         if (text.Italic) properties.Add(new XAttribute(Namespaces.Fo + "font-style", "italic"));
         if (text.Underline) properties.Add(new XAttribute(Namespaces.Style + "text-underline-style", "solid"));

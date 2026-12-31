@@ -37,6 +37,11 @@ public sealed class ChartSeriesFormatEditor : UserControl
     private readonly List<string?> _colours;
     private readonly ColorFieldControl _colour;
     private readonly ComboBox _series;
+    private readonly ComboBox _type;
+    private readonly Control _typeField;
+    private readonly IReadOnlyList<ChartType> _seriesTypes = new ChartCombination().SeriesTypes;
+    private List<ChartType>? _types;
+    private int _count;
     private readonly TextBox _lineWidth;
     private readonly ComboBox _dash;
     private readonly ComboBox _marker;
@@ -72,7 +77,7 @@ public sealed class ChartSeriesFormatEditor : UserControl
     private int _shown;
     private bool _loading;
 
-    public ChartSeriesFormatEditor(ChartEditorFields fields, IReadOnlyList<ChartSeriesFormat>? formats, IReadOnlyList<string> names, IReadOnlyList<string?>? colours = null)
+    public ChartSeriesFormatEditor(ChartEditorFields fields, IReadOnlyList<ChartSeriesFormat>? formats, IReadOnlyList<string> names, IReadOnlyList<string?>? colours = null, IReadOnlyList<ChartType>? types = null)
     {
         _fields = fields ?? throw new ArgumentNullException(nameof(fields));
         _formats = new List<ChartSeriesFormat>(formats ?? Array.Empty<ChartSeriesFormat>());
@@ -83,6 +88,10 @@ public sealed class ChartSeriesFormatEditor : UserControl
         _series = new ComboBox { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, ItemTemplate = fields.Trimmed };
         _series.SelectionChanged += (_, _) => SeriesChosen();
         Avalonia.Automation.AutomationProperties.SetName(_series, fields.Texts["chart.series.choose"]);
+        _types = types is null ? null : [.. types];
+        _type = fields.Choice("chart.type", _seriesTypes.Select(type => $"chart.type.{fields.Lower(type.ToString())}"), TypeChosen);
+        _typeField = fields.Field("chart.type", _type);
+        _typeField.IsVisible = false;
         _lineWidth = fields.Number("chart.series.lineWidth", Edited);
         _dash = fields.Choice("chart.series.dash", Dashes.Select(dash => $"chart.dash.{fields.Lower(dash.ToString())}"), Edited);
         _marker = fields.Choice("chart.series.marker", Markers.Select(marker => $"chart.marker.{fields.Lower(marker.ToString())}"), Edited);
@@ -146,6 +155,7 @@ public sealed class ChartSeriesFormatEditor : UserControl
             Children =
             {
                 fields.Field("chart.series.choose", _series),
+                _typeField,
                 fields.Field("chart.series.colour", _colour),
                 fields.Pair(fields.Field("chart.series.lineWidth", _lineWidth), fields.Field("chart.series.dash", _dash)),
                 fields.Pair(fields.Field("chart.series.marker", _marker), fields.Field("chart.series.markerSize", _markerSize)),
@@ -172,12 +182,23 @@ public sealed class ChartSeriesFormatEditor : UserControl
 
     public IReadOnlyList<string?> Colours => _colours;
 
+    public IReadOnlyList<ChartType>? Types => _types;
+
+    public bool OffersSeriesType => _typeField.IsVisible;
+
+    public ChartType ShownType => TypeOf(_shown);
+
+    public void ChooseType(ChartType type) => _type.SelectedIndex = _seriesTypes.ToList().IndexOf(type);
+
     public int Shown => _shown;
 
     public bool OffersHorizontalErrorBars => _horizontalErrors.IsVisible;
 
-    public void ShowFor(ChartType type) =>
+    public void ShowFor(ChartType type)
+    {
         _horizontalErrors.IsVisible = type is ChartType.Scatter or ChartType.ScatterWithLines or ChartType.Bubble;
+        _typeField.IsVisible = type is ChartType.ColumnLine;
+    }
 
     public void Choose(int series) => _series.SelectedIndex = series;
 
@@ -186,6 +207,7 @@ public sealed class ChartSeriesFormatEditor : UserControl
         ArgumentNullException.ThrowIfNull(names);
         while (_formats.Count < names.Count) _formats.Add(ChartSeriesFormat.Plain);
         while (_colours.Count < names.Count) _colours.Add(null);
+        _count = names.Count;
         _loading = true;
         _series.ItemsSource = names.Select((name, index) => string.IsNullOrWhiteSpace(name)
             ? string.Format(_fields.Culture, _fields.Texts["chart.series.fallback"], index + 1)
@@ -195,6 +217,19 @@ public sealed class ChartSeriesFormatEditor : UserControl
         _loading = false;
         IsEnabled = names.Count > 0;
         Load();
+    }
+
+    private ChartType TypeOf(int series) =>
+        _types is { Count: > 0 } types ? series < types.Count ? types[series] : ChartType.Column
+        : series == _count - 1 ? ChartType.Line : ChartType.Column;
+
+    private void TypeChosen()
+    {
+        if (_loading || _shown >= _count || _type.SelectedIndex < 0) return;
+        var types = Enumerable.Range(0, _count).Select(TypeOf).ToList();
+        types[_shown] = _seriesTypes[_type.SelectedIndex];
+        _types = types;
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private void SeriesChosen()
@@ -212,6 +247,7 @@ public sealed class ChartSeriesFormatEditor : UserControl
         _loading = true;
         var format = Current;
         _colour.Select(_shown < _colours.Count ? _colours[_shown] : null);
+        _type.SelectedIndex = _seriesTypes.ToList().IndexOf(TypeOf(_shown));
         _lineWidth.Text = _fields.Shown(format.LineWidthPoints);
         _dash.SelectedIndex = Math.Max(0, Array.IndexOf(Dashes, format.Dash));
         _marker.SelectedIndex = Math.Max(0, Array.IndexOf(Markers, format.Marker));
@@ -237,6 +273,7 @@ public sealed class ChartSeriesFormatEditor : UserControl
         _xErrorBars.SelectedIndex = Math.Max(0, Array.IndexOf(ErrorBarKinds, format.XErrorBars?.Kind));
         _xErrorAmount.Text = _fields.Shown(format.XErrorBars?.Value);
         _labelCells.Text = format.LabelCells?.Reference ?? string.Empty;
+        _loaded = Chosen();
         _loading = false;
         Arrange();
         LoadPoint();
@@ -269,26 +306,43 @@ public sealed class ChartSeriesFormatEditor : UserControl
     {
         if (_loading || _shown >= _formats.Count || ChosenPoint is not { } index) return;
         var explosion = _fields.Parsed(_explosion) is > 0 and var percent ? (int)Math.Round(Math.Min(percent, ChartPointFormats.MaximumExplosion)) : 0;
-        _formats[_shown] = Current.WithPoint(new ChartPointFormat(index)
+        var edited = Current.WithPoint(new ChartPointFormat(index)
         {
             ColorHex = _pointColour.Value.Length > 0 ? _pointColour.Value : null,
             ExplosionPercent = explosion,
         });
+        if (edited == Current) return;
+        _formats[_shown] = edited;
+        _loaded = Chosen();
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private void ColourEdited()
     {
         if (_loading || _shown >= _colours.Count) return;
-        _colours[_shown] = _colour.Value.Length > 0 ? _colour.Value : null;
+        var colour = _colour.Value.Length > 0 ? _colour.Value : null;
+        if (_colours[_shown] == colour) return;
+        _colours[_shown] = colour;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private void Edited()
     {
         if (_loading || _shown >= _formats.Count) return;
+        var chosen = Chosen();
+        if (chosen == _loaded) return;
+        _loaded = chosen;
+        _formats[_shown] = chosen;
+        Arrange();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private ChartSeriesFormat? _loaded;
+
+    private ChartSeriesFormat Chosen()
+    {
         var size = _fields.Parsed(_markerSize);
-        _formats[_shown] = Current with
+        return Current with
         {
             LineWidthPoints = _fields.Parsed(_lineWidth) is > 0 and var width ? width : null,
             Dash = _dash.SelectedIndex >= 0 && _dash.SelectedIndex < Dashes.Length ? Dashes[_dash.SelectedIndex] : LineDash.Solid,
@@ -302,8 +356,6 @@ public sealed class ChartSeriesFormatEditor : UserControl
                 ? Current.LabelCells is { } kept && kept.Reference == labels ? kept : new ChartLabelCells(labels, [])
                 : null,
         };
-        Arrange();
-        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private void Arrange()

@@ -111,4 +111,52 @@ public sealed class Round126SortLevelsTests
         window.Close();
         return Task.CompletedTask;
     }, CancellationToken.None);
+
+    [Fact]
+    public Task A_list_typed_in_the_dialog_is_offered_and_chosen_for_the_level() => Session.Dispatch(() =>
+    {
+        var (view, window) = Show(new SortLevelsRequest("command.ledger.data.sort.title", ["A"], ["Column A"])
+        {
+            CustomOrders = ["Mon, Tue"],
+            AddOrder = text => text.Contains(',') ? new SortOrderAddition(["Mon, Tue", text], 1) : null,
+        });
+
+        Assert.False(view.AddOrderButton.IsEnabled);
+        view.NewOrderBox.Text = "Low";
+        Dispatcher.UIThread.RunJobs();
+        view.AddOrderButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.NotEmpty(view.Warning);
+
+        view.NewOrderBox.Text = "Low, High";
+        Dispatcher.UIThread.RunJobs();
+        view.AddOrderButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Empty(view.Warning);
+        Assert.Equal(1, view.Choice.Levels[0].CustomOrder);
+        Assert.Equal(2, view.CustomBoxes[0]!.SelectedIndex);
+        window.Close();
+        return Task.CompletedTask;
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task A_colour_level_keeps_its_colour_when_the_header_choice_changes_the_list() => Session.Dispatch(() =>
+    {
+        SortMarkChoice red = new("#FF0000"), blue = new("#0000FF");
+        var (view, window) = Show(new SortLevelsRequest("command.ledger.data.sort.title", ["A"], ["Column A"])
+        {
+            SortOnChoices = ["Values", "Cell colour"],
+            Marks = query => query.HasHeader ? [blue] : [red, blue],
+            Initial = [new SortLevel(0) { SortOn = 1 }],
+        });
+
+        view.HeaderBox.IsChecked = false;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(1, view.Choice.Levels[0].Mark);
+        view.HeaderBox.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, view.Choice.Levels[0].Mark);
+        window.Close();
+        return Task.CompletedTask;
+    }, CancellationToken.None);
 }

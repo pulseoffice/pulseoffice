@@ -106,6 +106,7 @@ public sealed class FfmpegVideoEncoder(IExecutableLocator executables, IFfmpegEn
         [
             "-y", "-f", "rawvideo", "-pixel_format", "bgra", "-video_size", size,
             "-framerate", fps.ToString(CultureInfo.InvariantCulture), "-i", "-",
+            "-vf", "scale=out_color_matrix=bt709:out_range=tv,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv",
             "-c:v", encoder.Name, .. encoder.Options, "-movflags", "+faststart", outputPath,
         ];
         foreach (var argument in arguments)

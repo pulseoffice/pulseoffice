@@ -12,6 +12,9 @@ public sealed class NativeConstants
     public static readonly NativeConstants VideoToolbox =
         new("/System/Library/Frameworks/VideoToolbox.framework/VideoToolbox");
 
+    public static readonly NativeConstants CoreVideo =
+        new("/System/Library/Frameworks/CoreVideo.framework/CoreVideo");
+
     private readonly IntPtr _handle;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, IntPtr> _cache = new(StringComparer.Ordinal);
 

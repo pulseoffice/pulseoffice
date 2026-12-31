@@ -22,6 +22,7 @@ public sealed class MeasureField : PulseOffice.UI.Controls.Accessibility.NamedFi
     private readonly ITextCatalog _texts;
     private readonly TextBox _box;
     private readonly TextBlock _unitText;
+    private Button? _unitButton;
     private readonly TextBlock _message;
     private readonly Slider? _slider;
     private readonly Border _frame;
@@ -304,7 +305,7 @@ public sealed class MeasureField : PulseOffice.UI.Controls.Accessibility.NamedFi
     {
         if (!_message.IsVisible) return;
         _message.IsVisible = false;
-        AutomationProperties.SetHelpText(_box, null);
+        AutomationProperties.SetHelpText(_box, _entry.DisplayLabel);
     }
 
     private void Set(double value)
@@ -323,6 +324,8 @@ public sealed class MeasureField : PulseOffice.UI.Controls.Accessibility.NamedFi
         {
             _box.Text = _entry.Format(_value);
             _unitText.Text = _entry.DisplayLabel;
+            AutomationProperties.SetHelpText(_box, _entry.DisplayLabel);
+            if (_unitButton is not null) AutomationProperties.SetName(_unitButton, $"{_texts["measure.unit"]}: {_entry.DisplayLabel}");
             if (_slider is not null) _slider.Value = _value;
             _message.IsVisible = false;
         }
@@ -349,7 +352,7 @@ public sealed class MeasureField : PulseOffice.UI.Controls.Accessibility.NamedFi
         button.Padding = new Thickness(0, 0, 2, 0);
         _unitText.Sized(TextBlock.MarginProperty, m => new Thickness(0, 0, m.SpacingSmall / 2, 0));
         button.Flyout = menu;
-        return button;
+        return _unitButton = button;
     }
 
     private Button PresetsButton()

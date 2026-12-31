@@ -9,6 +9,8 @@ public interface IModuleMacroRunTarget
 {
     ModuleKind Module { get; }
 
+    PulseOffice.Document.Forms.IMacroLibrary? Library { get; }
+
     MacroRunTarget? Current();
 }
 
@@ -17,7 +19,7 @@ public interface IMacroPaletteEntries
     IReadOnlyList<CommandDefinition> Matching(string query, ModuleKind module);
 }
 
-public sealed class MacroPaletteEntries(IEnumerable<IModuleMacroRunTarget> targets, IDocumentMacroLauncher launcher, ITextCatalog texts) : IMacroPaletteEntries
+public sealed class MacroPaletteEntries(IEnumerable<IModuleMacroRunTarget> targets, IDocumentMacroLauncher launcher, ITextCatalog texts, IMacroCommandIds ids, IMacroShortcuts shortcuts) : IMacroPaletteEntries
 {
     private readonly SearchFolding _folding = new();
 
@@ -33,20 +35,14 @@ public sealed class MacroPaletteEntries(IEnumerable<IModuleMacroRunTarget> targe
             .Take(Limit)
             .Select(macro => new CommandDefinition
             {
-                Id = new CommandId($"{Prefix(module)}.macro.run.{macro.Name}"),
+                Id = ids.Of(module, macro.Name),
                 Module = module,
-                IconKey = $"{Prefix(module)}.macro.run",
+                IconKey = ids.RunCommand(module).Value,
+                DefaultGesture = shortcuts.GestureOf(module, macro.Name),
                 TitleOverride = texts.Format("macro.palette.run", macro.Name),
                 Keywords = [macro.Name, macro.Language.ToString()],
                 Surface = CommandSurface.Palette,
                 Execute = (_, ct) => launcher.RunAsync(target, macro.Name, ct),
             })];
     }
-
-    private string Prefix(ModuleKind module) => module switch
-    {
-        ModuleKind.Sheets => "ledger",
-        ModuleKind.Documents => "folio",
-        _ => "deck",
-    };
 }

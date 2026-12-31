@@ -149,6 +149,11 @@ public sealed record PivotDefinition
     public int ValuesPositionIn(PivotArea area) =>
         Math.Clamp(ValuesPosition ?? int.MaxValue, 0, In(area).Count(field => !field.IsCalculated));
 
+    public bool ValuesOnRows => ValuesAxis == PivotValuesAxis.Row && In(PivotArea.Value).Skip(1).Any();
+
+    public bool HasOwnValuesLevel => ValuesOnRows
+        || In(PivotArea.Value).Skip(1).Any() && ValuesPositionIn(PivotArea.Column) < In(PivotArea.Column).Count();
+
     public bool SubtotalsAtTop => Layout != PivotLayout.Tabular;
 
     public bool ShowGrandTotalRows { get; init; } = true;

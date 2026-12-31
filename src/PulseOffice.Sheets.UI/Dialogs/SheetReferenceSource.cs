@@ -72,7 +72,8 @@ public sealed class ExpressionReferenceSource(IReferencePicker picker) : IRefere
 }
 
 public sealed class SheetReferenceSources(
-    IActiveSheetContext context, ISheetReferenceReader reader, ISheetRangeReferences references, IReferencePickers pickers)
+    IActiveSheetContext context, ISheetReferenceReader reader, ISheetRangeReferences references, IReferencePickers pickers,
+    PulseOffice.Localization.ITextCatalog? texts = null, Engine.Localization.IFormulaPunctuationConvention? punctuation = null)
     : ISheetReferenceSources
 {
     public IReferenceSource For(ReferenceShape shape) => new SheetReferenceSource(
@@ -82,7 +83,11 @@ public sealed class SheetReferenceSources(
         pickers.For(new SheetReferencePickTarget(context, references, shape));
 
     public IReferenceSource ForExpression() => new ExpressionReferenceSource(
-        pickers.For(new SheetReferencePickTarget(context, references, ReferenceShape.Range, ReferenceQualification.Always)));
+        pickers.For(new SheetReferencePickTarget(context, references, ReferenceShape.Range, ReferenceQualification.Always, UnionSeparator)));
+
+    private readonly Engine.Localization.IFormulaPunctuationConvention _punctuation = punctuation ?? new Engine.Localization.FormulaPunctuationConvention();
+
+    private string UnionSeparator => _punctuation.For(texts?.Language.Tag ?? "en").Argument.ToString();
 }
 
 public sealed class FormulaReferenceSource(IReferenceSource references, ILocalFormulas formulas) : IReferenceSource

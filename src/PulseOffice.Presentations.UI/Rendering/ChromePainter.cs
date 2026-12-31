@@ -7,7 +7,7 @@ using PulseOffice.Text.Rich.Bidi;
 
 namespace PulseOffice.Presentations.UI.Rendering;
 
-public sealed record ChromeScene(Rect Target, SlideSize Size, Theme Theme, SlideMaster Master, SlideLayoutTemplate Layout, Color Background);
+public sealed record ChromeScene(Rect Target, SlideSize Size, Theme Theme, SlideMaster Master, Slide Slide, Color Background);
 
 public sealed class ChromePainter(ISlideChromePlaces places)
 {
@@ -20,7 +20,7 @@ public sealed class ChromePainter(ISlideChromePlaces places)
         ArgumentNullException.ThrowIfNull(scene);
         foreach (var kind in places.Kinds)
             if (chrome.TextOf(kind) is { } text)
-                Paint(context, text, places.Of(scene.Master, scene.Layout, kind, scene.Size), scene);
+                Paint(context, text, places.Of(scene.Master, scene.Slide, kind, scene.Size), scene);
     }
 
     private void Paint(DrawingContext context, string text, PlaceholderTemplate place, ChromeScene scene)

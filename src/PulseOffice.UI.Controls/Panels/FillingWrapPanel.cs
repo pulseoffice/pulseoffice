@@ -27,6 +27,8 @@ public sealed class FillingWrapPanel : Panel
 
     public required Control Filling { get; init; }
 
+    public bool KeepsFillingWhole { get; init; }
+
     protected override Size MeasureOverride(Size availableSize)
     {
         foreach (var child in Children) child.Measure(new Size(availableSize.Width, double.PositiveInfinity));
@@ -77,7 +79,7 @@ public sealed class FillingWrapPanel : Panel
         return lines;
     }
 
-    private double Least(Control child) => child == Filling ? Math.Min(child.MinWidth, child.DesiredSize.Width) : child.DesiredSize.Width;
+    private double Least(Control child) => child == Filling && !KeepsFillingWhole ? Math.Min(child.MinWidth, child.DesiredSize.Width) : child.DesiredSize.Width;
 
     private double FillingWidth(List<Control> line, double available) =>
         double.IsInfinity(available)

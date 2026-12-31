@@ -39,7 +39,7 @@ public sealed class XlsxShapeMapper
         var ids = new DrawingIdentifiers();
         foreach (var placed in _ordering.Drawn(sheet))
         {
-            var id = ids.Register(placed.Id);
+            var id = ids.Next();
             if (placed.Content is not IDrawingObject drawing) continue;
 
             var box = new DrawingBox(0, 0, Emu.FromTwips(placed.Size.Width).Value, Emu.FromTwips(placed.Size.Height).Value);
@@ -78,8 +78,10 @@ public sealed class XlsxShapeMapper
             placed.Add(anchors.Place(anchor, new PlacedObject { Id = content.Id, Content = content, Anchor = new CellAddress(0, 0) },
                 new DocumentSize(Twip.FromCentimeters(4), Twip.FromCentimeters(3))));
         }
-        return placed;
+        return _glue.Read(placed, context.Glued);
     }
+
+    private readonly SheetConnectorGlue _glue = new();
 
     private Xdr.TwoCellAnchor Anchor(SheetLayout layout, PlacedObject placed, OpenXmlElement element) =>
         _anchors.Create(layout, placed, element, new Xdr.ClientData());

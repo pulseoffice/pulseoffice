@@ -51,9 +51,31 @@ internal sealed class PptxGlueTargets
 
 internal sealed class PptxConnectorGlueReader(SlideConnectorGlue glue, OoxmlConnectionSites sites) : IPptxSlidePartReader
 {
-    public void Read(PptxSlideSource source, SlideAssembly<uint> assembly) =>
+    private readonly OoxmlAutomaticGlue _automatic = new();
+
+    public void Read(PptxSlideSource source, SlideAssembly<uint> assembly)
+    {
+        var glued = Glued(source, assembly);
         glue.Resolve(assembly.Slide,
             raw => uint.TryParse(raw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var frame)
                 && assembly.ElementByFrame.TryGetValue(frame, out var element) ? element : null,
-            sites.KeepsSites);
+            end => glued.TryGetValue(end.Connector.Id, out var indexes) && (end.AtStart ? indexes.Start : indexes.End) is { } index
+                ? sites.Site(end.Target, index)
+                : ConnectorSite.Automatic);
+    }
+
+    private Dictionary<string, GluedSites> Glued(PptxSlideSource source, SlideAssembly<uint> assembly)
+    {
+        var glued = new Dictionary<string, GluedSites>(StringComparer.Ordinal);
+        foreach (var shape in source.Tree?.Descendants<P.ConnectionShape>() ?? [])
+        {
+            if (shape.NonVisualConnectionShapeProperties is not { NonVisualDrawingProperties.Id.Value: var frame, NonVisualConnectorShapeDrawingProperties: { } visual }
+                || !assembly.ElementByFrame.TryGetValue(frame, out var id)) continue;
+            var automatic = _automatic.Ends(visual);
+            glued[id] = new GluedSites(
+                automatic.Start ? null : visual.GetFirstChild<D.StartConnection>()?.Index?.Value,
+                automatic.End ? null : visual.GetFirstChild<D.EndConnection>()?.Index?.Value);
+        }
+        return glued;
+    }
 }

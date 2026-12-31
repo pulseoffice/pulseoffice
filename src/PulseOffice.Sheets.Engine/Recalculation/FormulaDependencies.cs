@@ -98,6 +98,7 @@ internal sealed class FormulaDependencies(CalculationEngine engine, INameExpansi
 
         public override bool VisitName(NameNode node)
         {
+            if (node.SheetName is not null) return true;
             if (_engine.Workbook.ResolveName(node.Name, _engine.SheetAt(_defaultSheet)?.Name)?.Expression is not { } expression) return true;
             if (!_expanding.Add(node.Name)) return true;
             try { return owner._names.Expand(expression, cell.Address).Accept(this); }

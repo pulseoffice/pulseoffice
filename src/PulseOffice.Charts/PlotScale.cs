@@ -127,13 +127,20 @@ public sealed record CategoryScale(int Count, double From, double To, bool Rever
 
     public double Start(int index) => From + Width * (Reversed ? Count - 1 - index : index);
 
+    public int Lane { get; init; }
+
+    public int Lanes { get; init; } = 1;
+
+    public (double Start, double Width) Band(int index) => (Start(index) + Width / Lanes * Lane, Width / Lanes);
+
     public (double Start, double Width) Slot(int index, int series, int seriesCount)
     {
-        if (seriesCount <= 0) return (Start(index), Width);
+        var (start, width) = Band(index);
+        if (seriesCount <= 0) return (start, width);
 
-        var inner = Width / (seriesCount + 0.5);
-        var padding = (Width - inner * seriesCount) / 2 + inner * 0.05;
+        var inner = width / (seriesCount + 0.5);
+        var padding = (width - inner * seriesCount) / 2 + inner * 0.05;
 
-        return (Start(index) + padding + inner * series, inner * 0.9);
+        return (start + padding + inner * series, inner * 0.9);
     }
 }

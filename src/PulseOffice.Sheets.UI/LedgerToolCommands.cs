@@ -33,8 +33,11 @@ public sealed class LedgerToolCommands(
     ICellOverwritePrompt overwrite,
     PulseOffice.UI.Controls.Panels.ILivePreviewModals liveModals,
     IValidationAlertContents alertContents,
-    ILocalFormulas formulas) : LedgerCommandSet(context)
+    ILocalFormulas formulas,
+    PulseOffice.Sheets.Styling.ITableLookLayer? tableLooks = null) : LedgerCommandSet(context)
 {
+    private readonly PulseOffice.Sheets.Styling.ITableLookLayer _tableLooks = tableLooks ?? new PulseOffice.Sheets.Styling.TableLookLayer(new PulseOffice.Document.Tables.TableStylePresets());
+
     private static readonly SubtotalFunction[] Functions =
     [
         SubtotalFunction.Sum, SubtotalFunction.Count, SubtotalFunction.Average,
@@ -110,7 +113,15 @@ public sealed class LedgerToolCommands(
             Initial = InitialLevels(remembered, orders, start, fromActiveCell: true, sheet, bounded),
             ExplanationKey = "tools.sort.explanation",
             SortOnChoices = [.. SortBases.Select(basis => texts["sort.on." + char.ToLowerInvariant(basis.ToString()[0]) + basis.ToString()[1..]])],
-            Marks = (column, sortOn) => [.. MarksOf(sheet, bounded, column, sortOn).Select(MarkChoice)],
+            Marks = query => [.. MarksOf(sheet, bounded, query.Column, query.SortOn, query.LeftToRight, query.HasHeader).Select(MarkChoice)],
+            AddOrder = text =>
+            {
+                if (sorting.Lists.Add(text) is not [var first, ..] added) return null;
+                orders = [.. orders, .. added.Where(order => !orders.Any(known => known.Items.SequenceEqual(order.Items, StringComparer.CurrentCultureIgnoreCase)))];
+                return new PulseOffice.UI.Controls.Sorting.SortOrderAddition(
+                    [.. orders.Select(order => order.Label)],
+                    orders.ToList().FindIndex(order => order.Items.SequenceEqual(first.Items, StringComparer.CurrentCultureIgnoreCase)));
+            },
         }, ct).ConfigureAwait(true);
 
         if (choice is null) return;
@@ -132,6 +143,7 @@ public sealed class LedgerToolCommands(
         using (Context.History?.BeginTransaction(texts["history.ledger.sort"]))
         {
             sorting.Sorter.Sort(sheet, bounded, keys, choice.HasHeader, Context.History, texts["history.ledger.sort"], chosenOrientation);
+            _tableLooks.Refresh(workbook, Context.SheetIndex, [bounded], Context.History, texts["history.ledger.sort"]);
             sorting.Memory.Remember(workbook, Context.SheetIndex, bounded, keys, Context.History, texts["history.ledger.sort"], choice.HasHeader, chosenOrientation);
         }
         if (sheet.AutoFilter.Range is { } filtered && filtered.Contains(bounded.Start)) rangeFilters.Refresh(Context, sheet);
@@ -387,6 +399,8 @@ public sealed class LedgerToolCommands(
     private static bool IsLiteral(string text) =>
         text.Trim().Length == 0 || double.TryParse(text, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out _);
 
+    private readonly ValidationAnchoring _anchoring = new();
+
     private async Task ValidationAsync(CancellationToken ct)
     {
         if (Context.Workbook is not { } workbook) return;
@@ -395,6 +409,7 @@ public sealed class LedgerToolCommands(
         if (Protected(sheet)) return;
 
         var range = Context.Selection;
+        var areas = DistinctAreas;
         var existing = sheet.Validations.LastOrDefault(rule => rule.Range.Contains(range.Start));
         var initial = Shown(validationRules.From(existing));
 
@@ -431,7 +446,10 @@ public sealed class LedgerToolCommands(
 
         List<DataValidation> before = [.. sheet.Validations];
 
-        List<DataValidation> after = [.. validationPlacement.Place(before, range, rule)];
+        IReadOnlyList<DataValidation> placed = before;
+        foreach (var area in areas)
+            placed = validationPlacement.Place(placed, area, rule is null ? null : _anchoring.Reanchored(rule, area.Start, area));
+        List<DataValidation> after = [.. placed];
         sheet.Validations.Clear();
         sheet.Validations.AddRange(after);
         if (!before.SequenceEqual(after))

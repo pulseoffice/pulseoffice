@@ -13,9 +13,10 @@ public sealed class DeckArrangeCommands : DeckCommandSet
     private readonly ISlideGroupEditing editing;
     private readonly ISlideGroupDecomposition decomposition;
     private readonly PulseOffice.Drawing.Layout.IBoxDistribution distribution;
+    private readonly IMotionPathGeometry _paths;
     private DeckTarget? _watched;
 
-    public DeckArrangeCommands(IActiveDeckContext context, IDeckGrouping grouping, PulseOffice.Drawing.Shapes.IContentFlipping flipping, ISlideGroupUnits units, ISlideGroupEditing editing, ISlideGroupDecomposition decomposition, PulseOffice.Drawing.Layout.IBoxDistribution distribution) : base(context)
+    public DeckArrangeCommands(IActiveDeckContext context, IDeckGrouping grouping, PulseOffice.Drawing.Shapes.IContentFlipping flipping, ISlideGroupUnits units, ISlideGroupEditing editing, ISlideGroupDecomposition decomposition, PulseOffice.Drawing.Layout.IBoxDistribution distribution, IMotionPathGeometry? paths = null) : base(context)
     {
         this.distribution = distribution;
         this.grouping = grouping;
@@ -23,6 +24,7 @@ public sealed class DeckArrangeCommands : DeckCommandSet
         this.editing = editing;
         this.decomposition = decomposition;
         this.flipping = flipping;
+        _paths = paths ?? new MotionPathGeometry();
         context.Changed += (_, _) => Watch(context.Target);
     }
 
@@ -84,6 +86,7 @@ public sealed class DeckArrangeCommands : DeckCommandSet
         DistributeCommand("deck.align.distributeHorizontally", horizontal: true),
         DistributeCommand("deck.align.distributeVertically", horizontal: false),
         AlignToSlideCommand(),
+        ResetChromeCommand(),
 
         RotateCommand("deck.object.rotateRight", 90),
         RotateCommand("deck.object.rotateLeft", -90),
@@ -100,8 +103,12 @@ public sealed class DeckArrangeCommands : DeckCommandSet
 
     private CommandDefinition FlipCommand(string id, bool horizontal) =>
         ObjectCommand(id,
-            (slide, element) => Context.Target!.Actions.FlipElement(slide, element.Id, horizontal),
-            enabled: (_, element) => element is ObjectElement obj && flipping.Flips(obj.Content));
+            (slide, element) =>
+            {
+                if (Context.Target!.MotionPath() is { } path) path.Commit(_paths.Flipped(path.Shape, horizontal));
+                else Context.Target!.Actions.FlipElement(slide, element.Id, horizontal);
+            },
+            enabled: (_, element) => Context.Target!.MotionPath() is not null || element is ObjectElement obj && flipping.Flips(obj.Content));
 
     private CommandDefinition GroupCommand() =>
         Prototype("deck.object.group") with
@@ -274,8 +281,9 @@ public sealed class DeckArrangeCommands : DeckCommandSet
         return result;
     }
 
-    private CommandDefinition AlignCommand(string id, Align align) =>
-        SelectionCommand(id, (slide, elements) =>
+    private CommandDefinition AlignCommand(string id, Align align)
+    {
+        var command = SelectionCommand(id, (slide, elements) =>
         {
             var size = Context.Target!.Deck.Size;
             var (left, top, right, bottom) = elements.Count > 1 && !Context.Target!.Options.AlignToSlide
@@ -283,22 +291,47 @@ public sealed class DeckArrangeCommands : DeckCommandSet
                    elements.Max(e => e.Bounds.Left.Value + e.Bounds.Width.Value), elements.Max(e => e.Bounds.Top.Value + e.Bounds.Height.Value))
                 : (0, 0, size.Width.Value, size.Height.Value);
 
-            Context.Target!.Actions.AlignElements(slide, [.. elements.Select(element =>
-            {
-                var b = element.Bounds;
-                var (x, y) = align switch
-                {
-                    Align.Left => (left, b.Top.Value),
-                    Align.CenterH => (left + (right - left - b.Width.Value) / 2, b.Top.Value),
-                    Align.Right => (right - b.Width.Value, b.Top.Value),
-                    Align.Top => (b.Left.Value, top),
-                    Align.MiddleV => (b.Left.Value, top + (bottom - top - b.Height.Value) / 2),
-                    Align.Bottom => (b.Left.Value, bottom - b.Height.Value),
-                    _ => (b.Left.Value, b.Top.Value),
-                };
-                return (element.Id, new DocumentRect(new Twip(x), new Twip(y), b.Width, b.Height));
-            })]);
+            Context.Target!.Actions.AlignElements(slide, [.. elements.Select(element => (element.Id, Aligned(element.Bounds, align, (left, top, right, bottom))))]);
         });
+        return command with
+        {
+            EnabledWhen = ctx => Context.Target?.Chrome() is not null || command.EnabledWhen!(ctx),
+            Execute = (ctx, ct) =>
+            {
+                if (Context.Target is not { } t || t.Chrome() is not { } chrome) return command.Execute(ctx, ct);
+                chrome.Move(Aligned(chrome.Place.Bounds, align, (0, 0, t.Deck.Size.Width.Value, t.Deck.Size.Height.Value)));
+                return Task.CompletedTask;
+            },
+        };
+    }
+
+    private DocumentRect Aligned(DocumentRect b, Align align, (int Left, int Top, int Right, int Bottom) room)
+    {
+        var (x, y) = align switch
+        {
+            Align.Left => (room.Left, b.Top.Value),
+            Align.CenterH => (room.Left + (room.Right - room.Left - b.Width.Value) / 2, b.Top.Value),
+            Align.Right => (room.Right - b.Width.Value, b.Top.Value),
+            Align.Top => (b.Left.Value, room.Top),
+            Align.MiddleV => (b.Left.Value, room.Top + (room.Bottom - room.Top - b.Height.Value) / 2),
+            Align.Bottom => (b.Left.Value, room.Bottom - b.Height.Value),
+            _ => (b.Left.Value, b.Top.Value),
+        };
+        return new DocumentRect(new Twip(x), new Twip(y), b.Width, b.Height);
+    }
+
+    private CommandDefinition ResetChromeCommand() => Prototype("deck.chrome.reset") with
+    {
+        Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
+        RequiredState = DocumentState.DocumentOpen,
+        ForbiddenState = DocumentState.ReadOnly,
+        EnabledWhen = _ => Context.Target?.Chrome()?.Reset is not null,
+        Execute = (_, _) =>
+        {
+            Context.Target?.Chrome()?.Reset?.Invoke();
+            return Task.CompletedTask;
+        },
+    };
 
     private CommandDefinition DistributeCommand(string id, bool horizontal) =>
         SelectionCommand(id, (slide, elements) =>
@@ -362,6 +395,11 @@ public sealed class DeckArrangeCommands : DeckCommandSet
         ObjectCommand(id, (slide, element) =>
         {
             var target = Context.Target!;
+            if (target.MotionPath() is { } path)
+            {
+                path.Commit(_paths.Turned(path.Shape, delta, target.Deck.Size.AspectRatio));
+                return;
+            }
             if (units.Matching(slide, target.SelectedMany()) is { } group && editing.Frame(slide, group) is { } frame)
             {
                 target.Actions.TransformGroup(slide, group, frame.Bounds, ((frame.RotationDegrees + delta) % 360 + 360) % 360);

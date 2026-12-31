@@ -129,7 +129,9 @@ public sealed class MacroEditorUnsavedCodeTests
 
         Click(view, "delete");
         var confirm = view.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, "deleteConfirm"));
-        Assert.Equal(3, Grid.GetColumnSpan(confirm));
+        view.UpdateLayout();
+        Assert.Equal(confirm.GetVisualParent()!.Bounds.Width, confirm.Bounds.Width, 0.5);
+        Assert.True(confirm.Bounds.Width > 0);
         Click(view, "deleteConfirm");
         Assert.Null(library.Find("First"));
 

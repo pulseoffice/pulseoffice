@@ -17,17 +17,19 @@ public sealed class KeyCaptureBox : Border, IKeyCaptureTarget
     private readonly TextBlock _text;
     private readonly string _idlePrompt;
     private readonly string _activePrompt;
+    private readonly string? _caption;
     private string? _shown;
 
-    public KeyCaptureBox(IShortcutCapture capture, IGestureNotation notation, string idlePrompt, string activePrompt)
+    public KeyCaptureBox(IShortcutCapture capture, IGestureNotation notation, string idlePrompt, string activePrompt, string? caption = null)
     {
         _capture = capture ?? throw new ArgumentNullException(nameof(capture));
         _notation = notation ?? throw new ArgumentNullException(nameof(notation));
         _idlePrompt = idlePrompt;
         _activePrompt = activePrompt;
+        _caption = caption;
 
         Focusable = true;
-        Avalonia.Automation.AutomationProperties.SetName(this, idlePrompt);
+        Avalonia.Automation.AutomationProperties.SetControlTypeOverride(this, Avalonia.Automation.Peers.AutomationControlType.Edit);
         Cursor = new Cursor(StandardCursorType.Hand);
         this.Sized(KeyCaptureBox.MinHeightProperty, m => m.ControlHeight + 6);
         this.Sized(KeyCaptureBox.PaddingProperty, m => new Thickness(m.SpacingMedium, m.SpacingSmall));
@@ -88,6 +90,7 @@ public sealed class KeyCaptureBox : Border, IKeyCaptureTarget
         _text.Text = IsFocused
             ? hasText ? $"{_notation.Display(_shown)}" : _activePrompt
             : hasText ? _notation.Display(_shown) : _idlePrompt;
+        Avalonia.Automation.AutomationProperties.SetName(this, _caption is null ? _text.Text : $"{_caption}: {_text.Text}");
         _text.FontWeight = hasText ? FontWeight.SemiBold : FontWeight.Normal;
         _text.Themed(TextBlock.ForegroundProperty, hasText ? Palette.Keys.TextPrimary : Palette.Keys.TextSecondary);
         this.Themed(BorderBrushProperty, IsFocused ? "PulseAccent" : Palette.Keys.FieldBorder);

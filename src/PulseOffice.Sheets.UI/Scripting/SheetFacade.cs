@@ -42,7 +42,7 @@ public sealed class SheetFacade(
 
     public int Index => Read(() => context.SheetIndex);
 
-    public string Selection => Read(() => context.Selection.ToString());
+    public string Selection => Read(() => string.Join(';', context.Areas));
 
     public string UsedRange => Read(() =>
         Sheet()?.UsedRange() is { } used ? used.ToString() : string.Empty);
@@ -182,7 +182,7 @@ public sealed class SheetFacade(
 
     public void Select(string reference) => Show(() =>
     {
-        context.SelectRange(references.Range(reference));
+        context.SelectAreas(references.Areas(reference));
     });
 
     public void Recalculate() => Change(() =>

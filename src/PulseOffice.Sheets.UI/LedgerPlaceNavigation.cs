@@ -15,7 +15,7 @@ public sealed class LedgerPlaceNavigation(INameBoxResolver resolver) : ILedgerPl
         if (reference.Length == 0) return false;
         if ((resolver.Resolve(reference, workbook, context.SheetIndex) ?? Dotted(reference, workbook, context.SheetIndex)) is not { } target) return false;
         if (target.SheetIndex != context.SheetIndex) context.SelectSheet(target.SheetIndex);
-        context.SelectRange(target.Range);
+        context.SelectAreas(target.Areas);
         return true;
     }
 

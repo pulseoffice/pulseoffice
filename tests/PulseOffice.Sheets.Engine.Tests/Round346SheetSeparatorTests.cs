@@ -37,6 +37,20 @@ public sealed class Round346SheetSeparatorTests
         Assert.Equal(new PulseOffice.Sheets.Addressing.SheetQualifiedReference(sheet, local), new PulseOffice.Sheets.Addressing.SheetReferenceText().Split(text));
 
     [Theory]
+    [InlineData("'हिन्दी'!A1:B2", "हिन्दी!A1:B2")]
+    [InlineData("'हिन्दी'!A1,'Dati 2'!B1", "हिन्दी!A1,'Dati 2'!B1")]
+    [InlineData("'It''s'!A1", "'It''s'!A1")]
+    [InlineData("Dati!A1", "Dati!A1")]
+    [InlineData("A1", "A1")]
+    public void Names_with_combining_marks_are_quoted_only_where_references_are_stored(string stored, string shown)
+    {
+        var references = new PulseOffice.Sheets.Addressing.SheetReferenceText();
+
+        Assert.Equal(shown, references.Displayed(stored));
+        if (!stored.Contains(',')) Assert.Equal(stored, references.Stored(shown));
+    }
+
+    [Theory]
     [InlineData("#Dati.A1", "#Dati!A1")]
     [InlineData("#'Dati 2'.A1:B2", "#'Dati 2'!A1:B2")]
     [InlineData("#Totale", "#Totale")]

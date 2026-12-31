@@ -95,6 +95,8 @@ public sealed record CommandDefinition
 
     public bool ReportsFindings { get; init; }
 
+    public bool IsDocumentMacro { get; init; }
+
     public required Func<CommandContext, CancellationToken, Task> Execute { get; init; }
 
     private const DocumentState PresenceStates = DocumentState.DocumentOpen;

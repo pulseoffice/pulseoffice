@@ -2,7 +2,10 @@ using PulseOffice.Sheets.Addressing;
 
 namespace PulseOffice.Sheets.UI;
 
-public readonly record struct NameBoxTarget(int SheetIndex, CellRange Range);
+public readonly record struct NameBoxTarget(int SheetIndex, IReadOnlyList<CellRange> Areas)
+{
+    public CellRange Range => Areas[0];
+}
 
 public interface INameBoxResolver
 {
@@ -12,6 +15,8 @@ public interface INameBoxResolver
 public sealed class NameBoxResolver : INameBoxResolver
 {
     private const int MaxNameDepth = 8;
+
+    private readonly Engine.Parsing.ReferenceUnionText _unions = new();
 
     public NameBoxTarget? Resolve(string text, Workbook workbook, int currentSheet)
     {
@@ -26,6 +31,7 @@ public sealed class NameBoxResolver : INameBoxResolver
         if (text.Length == 0 || depth > MaxNameDepth) return null;
 
         if (Reference(text, workbook, currentSheet) is { } reference) return reference;
+        if (_unions.Parts(text) is { Count: > 1 } parts) return Together([.. parts.Select(part => Resolve(part, workbook, currentSheet, depth + 1))]);
 
         var sheetName = workbook.Sheets[currentSheet].Name;
         var name = workbook.ResolveName(text, sheetName);
@@ -34,6 +40,11 @@ public sealed class NameBoxResolver : INameBoxResolver
         var scopeSheet = name.Scope is null ? currentSheet : IndexOf(workbook, name.Scope);
         return scopeSheet < 0 ? null : Resolve(name.Expression.Trim(), workbook, scopeSheet, depth + 1);
     }
+
+    private NameBoxTarget? Together(IReadOnlyList<NameBoxTarget?> parts) =>
+        parts[0] is { } first && parts.All(part => part?.SheetIndex == first.SheetIndex)
+            ? new NameBoxTarget(first.SheetIndex, [.. parts.SelectMany(part => part!.Value.Areas)])
+            : null;
 
     private NameBoxTarget? Reference(string text, Workbook workbook, int currentSheet)
     {
@@ -57,7 +68,7 @@ public sealed class NameBoxResolver : INameBoxResolver
             if (secondSplit > 0) parts[1] = second[(secondSplit + 1)..];
         }
 
-        return CellRange.TryParseA1(string.Join(':', parts), out var range) ? new NameBoxTarget(sheet, range) : null;
+        return CellRange.TryParseA1(string.Join(':', parts), out var range) ? new NameBoxTarget(sheet, [range]) : null;
     }
 
     private int SheetSeparator(string text)

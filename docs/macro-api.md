@@ -1723,11 +1723,11 @@ The open presentation: slides, titles, text and notes. Slides are counted from 1
   - `sound`: A sound listed by Sounds(), or empty for none
   - Example: `deck.SetAnimationOptions(slide, animation, subtype, textBy, sound)`
 
-- `SetMotionPath(slide, animation, path): boolean`: Replaces the path a motion path animation follows.
+- `SetMotionPath(slide, animation, route): boolean`: Replaces the path a motion path animation follows.
   - `slide`: The slide number, starting from 1.
   - `animation`: Animation number on the slide, from 1, as listed by Animations()
-  - `path`: SVG path in fractions of the slide size from the shape's centre, such as M 0 0 L 0.25 0.1 E
-  - Example: `deck.SetMotionPath(slide, animation, path)`
+  - `route`: SVG path in fractions of the slide size from the shape's centre, such as M 0 0 L 0.25 0.1 E
+  - Example: `deck.SetMotionPath(slide, animation, route)`
 
 - `MoveAnimation(slide, animation, to): boolean`: Moves an animation to another place in the slide's animation order.
   - `slide`: The slide number, starting from 1.

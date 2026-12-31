@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
+using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Formats.Odf.TextCodecs;
 
@@ -53,6 +54,8 @@ internal sealed class OdfDateStyleCodec : OdfXml, IOdfDateStyleCodec
             ["D"] = [Part("day-of-week", true), Literal(", "), Part("day", false), Literal(". "), Part("month", true, true), Literal(" "), Part("year", true)],
             ["T"] = [Part("hours", false), Literal(":"), Part("minutes", false), Literal(":"), Part("seconds", false), new XElement(Number + "am-pm")],
             ["t"] = [Part("hours", false), Literal(":"), Part("minutes", false)],
+            [DateFieldFormats.LanguageDayMonthYear] = [Part("day", false), Literal(" "), Part("month", true, true), Literal(" "), Part("year", true)],
+            [DateFieldFormats.LanguageMonthShortYear] = [Part("month", true, true), Literal(" "), Part("year", false)],
         };
     }
 
@@ -64,7 +67,7 @@ internal sealed class OdfDateStyleCodec : OdfXml, IOdfDateStyleCodec
         var parts = style.Elements().ToList();
         if ((string?)style.Attribute(Number + "automatic-order") == "true")
             return time ? parts.Any(part => part.Name == Number + "seconds") ? "T" : "t"
-                : parts.Any(part => part.Name == Number + "day-of-week") ? "D" : "d";
+                : parts.Any(part => part.Name == Number + "day-of-week") ? "D" : InWords(parts) ?? "d";
 
         var twelve = parts.Any(part => part.Name == Number + "am-pm");
         var pattern = new StringBuilder();
@@ -78,8 +81,19 @@ internal sealed class OdfDateStyleCodec : OdfXml, IOdfDateStyleCodec
                 if (part.Name.LocalName == "seconds" && Decimals(part) is > 0 and var decimals) pattern.Append('.').Append('f', decimals);
             }
         }
-        return pattern.Length == 0 ? null : pattern.ToString();
+        return pattern.Length == 0 ? null : Fixed(pattern.ToString());
     }
+
+    private string? InWords(IReadOnlyList<XElement> parts) =>
+        string.Concat(parts.Where(part => part.Name != Number + "text").Select(Token).Order(StringComparer.Ordinal)) switch
+        {
+            "MMMMdyyyy" => DateFieldFormats.LanguageDayMonthYear,
+            "MMMMyy" => DateFieldFormats.LanguageMonthShortYear,
+            _ => null,
+        };
+
+    private string Fixed(string pattern) =>
+        pattern is DateFieldFormats.LanguageDayMonthYear or DateFieldFormats.LanguageMonthShortYear ? pattern.Replace("'", string.Empty, StringComparison.Ordinal) : pattern;
 
     public XElement Build(string name, string pattern)
     {

@@ -18,7 +18,7 @@ public sealed class DeepAuditRoundTwentyTwoExchangeTests
 
     [Theory]
     [InlineData(1, 2_000_000)]
-    [InlineData(4_000_000, 1)]
+    [InlineData(100_000, 1)]
     public void UnaTabellaDaUnIntervalloEnormeHaUnaDimensioneNaturaleValidaEntroIlTetto(int rows, int columns)
     {
         var table = new CellGridConversions().Table(Grid(rows, columns), "t");

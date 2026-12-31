@@ -15,6 +15,7 @@ public static class ShellSettingKeys
     public const string RecentDocuments = "general.recentDocuments";
     public const string MacroSecurity = PulseOffice.UI.Controls.Macros.MacroTrustPolicy.SettingKey;
     public const string PythonEngine = "macro.pythonEngine";
+    public const string PythonEnvironment = "macro.pythonEnvironment";
     public const string LogLevel = "diagnostics.logLevel";
     public const string WebAccess = "security.webAccess";
 
@@ -196,6 +197,17 @@ public sealed class ShellSettings(IInterfaceLanguages languages) : ISettingsProv
             RequiresRestart = true,
             IsAdvanced = true,
             Choices = [new("ironpython"), new("cpython")],
+        },
+
+        new()
+        {
+            Key = ShellSettingKeys.PythonEnvironment,
+            Kind = SettingKind.Text,
+            DefaultValue = string.Empty,
+            Category = "macros",
+            RequiresRestart = true,
+            IsAdvanced = true,
+            Keywords = ["pip", "venv", "numpy", "pandas"],
         },
 
         new()

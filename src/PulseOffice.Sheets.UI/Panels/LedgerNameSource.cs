@@ -51,9 +51,7 @@ public sealed class LedgerNameSource(
             return false;
         }
         if (workbook.FindName(entered) is not null) return false;
-        var selection = Context.Selection;
-        var expression = new Engine.Parsing.SheetNameQuoting().Qualified(workbook.Sheets[Context.SheetIndex].Name,
-            selection.IsSingleCell ? selection.Start.ToA1(true, true) : $"{selection.Start.ToA1(true, true)}:{selection.End.ToA1(true, true)}");
+        var expression = Selected(workbook);
         Apply(workbook, null, new DefinedName(entered, expression), texts["names.define.heading"]);
         return true;
     }
@@ -66,7 +64,7 @@ public sealed class LedgerNameSource(
             .Select(name => new ListPanelRow(Key(name), name.Name, Shown(anchoring.ToCell(name.Expression, Context.Selection.Start)))
             {
                 Group = name.Scope ?? texts["names.scope.workbook"],
-                CanGoTo = ranges.Parse(workbook, name.Expression.TrimStart('='), Context.SheetIndex) is not null,
+                CanGoTo = ranges.ParseAreas(workbook, name.Expression, Context.SheetIndex) is not null,
             })];
 
     protected override async Task ActAsync(Workbook workbook, string action, ListPanelRow? row, CancellationToken ct)
@@ -87,8 +85,8 @@ public sealed class LedgerNameSource(
 
     protected override void GoTo(Workbook workbook, ListPanelRow row)
     {
-        if (Find(workbook, row) is { } name && ranges.Parse(workbook, name.Expression.TrimStart('='), Context.SheetIndex) is { } reference)
-            Reveal(reference.SheetIndex, reference.Range);
+        if (Find(workbook, row) is { } name && ranges.ParseAreas(workbook, name.Expression, Context.SheetIndex) is { } reference)
+            Reveal(reference.SheetIndex, reference.Areas);
     }
 
     private async Task<DefinedName?> AskAsync(Workbook workbook, DefinedName? current, CancellationToken ct)
@@ -98,7 +96,7 @@ public sealed class LedgerNameSource(
         var scopes = (List<string>)[texts["names.scope.workbook"], .. workbook.Sheets.Select(item => item.Name)];
         var selection = Context.Selection;
         var expression = current is null
-            ? new Engine.Parsing.SheetNameQuoting().Qualified(sheet.Name, selection.IsSingleCell ? selection.Start.ToA1(true, true) : $"{selection.Start.ToA1(true, true)}:{selection.End.ToA1(true, true)}")
+            ? Selected(workbook)
             : anchoring.ToCell(current.Expression, anchor);
         expression = Shown(expression);
         var form = new FormPromptView(texts["names.define.explanation"],
@@ -145,10 +143,27 @@ public sealed class LedgerNameSource(
     }
 
     private string Shown(string expression) =>
-        localization.ToDisplay("=" + expression, texts.Language.Tag) is { Length: > 1 } shown ? shown[1..] : expression;
+        localization.ToDisplay("=" + expression, texts.Language.Tag) is not { Length: > 1 } shown ? expression
+        : _unions.Parts(expression).Count > 1 && !expression.StartsWith('(') && shown.StartsWith("=(", StringComparison.Ordinal) ? shown[2..^1]
+        : shown[1..];
 
-    private string Canonical(string typed) =>
-        localization.ToCanonical("=" + typed.TrimStart('='), texts.Language.Tag) is { Length: > 1 } canonical ? canonical[1..] : typed;
+    private readonly Engine.Parsing.ReferenceUnionText _unions = new();
+
+    private readonly Engine.Parsing.SheetNameQuoting _quoting = new();
+
+    private string Selected(Workbook workbook) =>
+        string.Join('~', Context.Areas.Select(area => _quoting.Qualified(workbook.Sheets[Context.SheetIndex].Name,
+            area.IsSingleCell ? area.Start.ToA1(true, true) : $"{area.Start.ToA1(true, true)}:{area.End.ToA1(true, true)}")));
+
+    private string Canonical(string typed)
+    {
+        var bare = typed.TrimStart('=');
+        var plain = Converted(bare);
+        return !Parses(plain) && Converted($"({bare})") is var union && _unions.Parts(union).Count > 1 && Parses(union) ? union : plain;
+    }
+
+    private string Converted(string typed) =>
+        localization.ToCanonical("=" + typed, texts.Language.Tag) is { Length: > 1 } canonical ? canonical[1..] : typed;
 
     private bool Parses(string expression)
     {

@@ -22,14 +22,7 @@ internal sealed class SheetCursorMemory
         if (_grid.SheetIndex < 0 || _grid.SheetIndex >= _workbook.Sheets.Count) return;
         var cursor = _workbook.Sheets[_grid.SheetIndex].Cursor;
         var selection = cursor.Selection.Contains(cursor.Active) ? cursor.Selection : CellRange.Single(cursor.Active);
-        var corner = (cursor.Active.Row == selection.Start.Row || cursor.Active.Row == selection.End.Row)
-            && (cursor.Active.Column == selection.Start.Column || cursor.Active.Column == selection.End.Column);
-        var anchor = corner ? cursor.Active : selection.Start;
-        _selection.MoveTo(anchor);
-        if (!selection.IsSingleCell)
-            _selection.ExtendTo(new CellAddress(
-                anchor.Row == selection.Start.Row ? selection.End.Row : selection.Start.Row,
-                anchor.Column == selection.Start.Column ? selection.End.Column : selection.Start.Column));
+        _selection.SelectAreas([.. cursor.Others, selection], cursor.Active);
         _grid.ScrollToCell(cursor.TopLeft);
         Remember();
     }
@@ -37,6 +30,9 @@ internal sealed class SheetCursorMemory
     private void Remember()
     {
         if (_grid.SheetIndex < 0 || _grid.SheetIndex >= _workbook.Sheets.Count) return;
-        _workbook.Sheets[_grid.SheetIndex].Cursor = new SheetCursor(_selection.Active, _selection.Range, _grid.TopLeftCell);
+        _workbook.Sheets[_grid.SheetIndex].Cursor = new SheetCursor(_selection.Active, _selection.Range, _grid.TopLeftCell)
+        {
+            Others = [.. _selection.OtherAreas],
+        };
     }
 }

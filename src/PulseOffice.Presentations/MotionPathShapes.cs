@@ -10,6 +10,7 @@ public sealed class MotionPathShapes : IMotionPathShapes
     private readonly IReadOnlyDictionary<string, string> _paths = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["line"] = "M 0 0 L 0 0.25 E",
+        ["curve"] = "M 0 0 C 0.26667 0.08333 0.26667 0.16667 0 0.25 E",
         ["left"] = "M 0 0 L -0.25 0 E",
         ["right"] = "M 0 0 L 0.25 0 E",
         ["up"] = "M 0 0 L 0 -0.25 E",

@@ -42,6 +42,8 @@ internal sealed class LedgerCellWriter(
 
     public PulseOffice.Shell.ICommandRecorder? Recorder { get; set; }
 
+    public PulseOffice.Sheets.Styling.ITableLookLayer Looks { get; set; } = new PulseOffice.Sheets.Styling.TableLookLayer(new PulseOffice.Document.Tables.TableStylePresets());
+
     public Engine.Operations.ITableResize Tables { get; set; } = new Engine.Operations.TableResize();
 
     public IArrayFormulaParts Arrays { get; set; } = new ArrayFormulaParts();
@@ -147,21 +149,20 @@ internal sealed class LedgerCellWriter(
         return true;
     }
 
-    public void Fill(string text, CellRange range, CellAddress origin, int sheetIndex)
+    public void Fill(string text, IReadOnlyList<CellRange> areas, CellAddress origin, int sheetIndex)
     {
-        if (range.CellCount > FillLimit)
+        if (areas.Sum(area => area.CellCount) > FillLimit)
         {
             status.Report(texts["status.fill.tooLarge"], NotificationSeverity.Warning);
             return;
         }
 
-        if (sheetIndex >= 0 && sheetIndex < workbook.Sheets.Count && SplitsArray(workbook.Sheets[sheetIndex], range)) return;
+        if (sheetIndex >= 0 && sheetIndex < workbook.Sheets.Count && areas.Any(area => SplitsArray(workbook.Sheets[sheetIndex], area))) return;
         var canonical = IsFormula(text) ? Accepted(text, new SheetCell(sheetIndex, origin)) : null;
         if (canonical is null && IsFormula(text)) return;
-        using var step = history.BeginTransaction(texts.Format("history.cell.fill", range.ToString()));
-        for (var row = range.Start.Row; row <= range.End.Row; row++)
-            for (var column = range.Start.Column; column <= range.End.Column; column++)
-                Write(canonical is null ? text : Shifted(canonical, row - origin.Row, column - origin.Column), new CellAddress(row, column), sheetIndex);
+        using var step = history.BeginTransaction(texts.Format("history.cell.fill", string.Join(' ', areas.Take(4))));
+        foreach (var address in areas.SelectMany(area => area.Cells()))
+            Write(canonical is null ? text : Shifted(canonical, address.Row - origin.Row, address.Column - origin.Column), address, sheetIndex);
     }
 
     private const int FillLimit = 100_000;
@@ -172,7 +173,7 @@ internal sealed class LedgerCellWriter(
         text = ArrayText.Unbraced(text);
         if (!IsFormula(text))
         {
-            Fill(text, range, range.Start, sheetIndex);
+            Fill(text, [range], range.Start, sheetIndex);
             return;
         }
         if (range.CellCount > FillLimit)
@@ -268,6 +269,7 @@ internal sealed class LedgerCellWriter(
         var sheet = workbook.Sheets[target.SheetIndex];
         var before = Checkpoints.Capture(workbook, [sheet]);
         Tables.Resize(owner, table, grown.Range, column => texts.Format("table.insert.ledger.column", column));
+        if (workbook.DatabaseRanges.Find(table.Name) is { } resized) Looks.Lay(workbook, table, resized);
         var after = Checkpoints.Capture(workbook, [sheet]);
         history.Push(new PulseOffice.Document.Commands.DelegateAction(
             texts.Format("history.table.autoExpand", table.Name),

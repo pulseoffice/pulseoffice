@@ -7,6 +7,8 @@ namespace PulseOffice.UI.Controls.Accessibility;
 
 public abstract class NamedFieldControl : UserControl
 {
+    static NamedFieldControl() => Avalonia.Automation.AutomationProperties.ControlTypeOverrideProperty.OverrideDefaultValue<NamedFieldControl>(null);
+
     private bool _namesField;
 
     protected abstract Control Field { get; }

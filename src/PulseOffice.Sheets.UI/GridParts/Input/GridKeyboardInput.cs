@@ -30,6 +30,13 @@ internal sealed class GridKeyboardInput(
             return true;
         }
 
+        if (e.Key == Key.Escape && selection.IsAdding)
+        {
+            selection.SetAdding(false);
+            e.Handled = true;
+            return true;
+        }
+
         if (e.Key == Key.Enter && drawing.Sketch.Points.Count >= 2)
         {
             drawing.Complete(closed: false);
@@ -103,7 +110,7 @@ internal sealed class GridKeyboardInput(
                 return true;
 
             case Key.Delete or Key.Back:
-                notifications.Clear(selection.Range);
+                notifications.Clear(selection.DistinctAreas);
                 break;
 
             default:
@@ -190,7 +197,7 @@ internal sealed class GridKeyboardInput(
             return;
         }
 
-        notifications.Edit(selection.Active);
+        if (!e.KeyModifiers.HasFlag(PulseOffice.UI.Controls.Shortcuts.ShortcutGesture.Primary)) notifications.Edit(selection.Active);
         e.Handled = true;
     }
 
@@ -226,7 +233,7 @@ internal sealed class GridKeyboardInput(
     private void Place(CellAddress target, bool extend)
     {
         if (extend) selection.ExtendTo(target);
-        else selection.MoveTo(target);
+        else selection.Navigate(target);
     }
 
     private void AdvanceOnEnter(bool reversed)

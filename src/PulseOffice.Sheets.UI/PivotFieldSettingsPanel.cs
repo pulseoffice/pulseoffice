@@ -434,6 +434,7 @@ public sealed class PivotFieldSettingsPanel : UserControl
         }
 
         _editor.Children.Add(_kit.Caption("pivot.settings.items"));
+        AutomationProperties.SetName(list, _kit["pivot.settings.items"]);
         _editor.Children.Add(new PanelListFrame(new ScrollViewer { MaxHeight = 140, Content = list, Padding = new Thickness(6, 4) }));
     }
 

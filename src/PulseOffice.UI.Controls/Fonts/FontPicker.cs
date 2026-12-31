@@ -43,6 +43,8 @@ public sealed class FontPickerFactory(FontPickerServices services) : IFontPicker
 
 public sealed class FontPicker : UserControl
 {
+    static FontPicker() => Avalonia.Automation.AutomationProperties.ControlTypeOverrideProperty.OverrideDefaultValue<FontPicker>(null);
+
     private const int MaximumOnlineRows = 200;
 
     private readonly SearchFolding _folding = new();

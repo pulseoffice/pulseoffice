@@ -19,6 +19,9 @@ public interface ISheetPrintDocumentBuilder
     IPrintableDocument? BuildRange(PrintedDocumentName documentName, Addressing.CellRange range, PrintScaling? scaling) => BuildRange(documentName, range);
 
     IPrintableDocument? BuildActiveSheet(PrintedDocumentName documentName, PrintScaling? scaling) => BuildActiveSheet(documentName);
+
+    IPrintableDocument? BuildAreas(PrintedDocumentName documentName, IReadOnlyList<Addressing.CellRange> areas, PrintScaling? scaling) =>
+        BuildRange(documentName, areas[^1], scaling);
 }
 
 public sealed class SheetPrintDocumentBuilder(
@@ -63,7 +66,16 @@ public sealed class SheetPrintDocumentBuilder(
         return part.PageCount > 0 ? part : null;
     }
 
-    private IPrintableDocument? Build(Workbook workbook, Engine.Recalculation.CalculationEngine? engine, PrintedDocumentName documentName, Func<int, bool> chosen, PrintScaling? scaling)
+    public IPrintableDocument? BuildAreas(PrintedDocumentName documentName, IReadOnlyList<Addressing.CellRange> areas, PrintScaling? scaling)
+    {
+        ArgumentNullException.ThrowIfNull(areas);
+        if (areas.Count == 1) return BuildRange(documentName, areas[0], scaling);
+        return context.Workbook is { } workbook && context.SheetIndex >= 0 && context.SheetIndex < workbook.Sheets.Count
+            ? Build(workbook, context.Engine, documentName, index => index == context.SheetIndex, scaling, areas)
+            : null;
+    }
+
+    private IPrintableDocument? Build(Workbook workbook, Engine.Recalculation.CalculationEngine? engine, PrintedDocumentName documentName, Func<int, bool> chosen, PrintScaling? scaling, IReadOnlyList<Addressing.CellRange>? areas = null)
     {
         ArgumentNullException.ThrowIfNull(workbook);
 
@@ -75,7 +87,7 @@ public sealed class SheetPrintDocumentBuilder(
         {
             if (workbook.Sheets[index].IsHidden || !chosen(index)) continue;
             var startsSection = true;
-            foreach (var part in Parts(workbook, engine, index, documentName, images, numbering: numbering, scaling: scaling))
+            foreach (var part in Parts(workbook, engine, index, documentName, images, areas is null ? null : [.. areas], numbering: numbering, scaling: scaling))
             {
                 if (part.PageCount == 0) continue;
                 numbered.Add(new NumberedPart(part, startsSection, part.Setup.FirstPageNumber));

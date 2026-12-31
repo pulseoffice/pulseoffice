@@ -47,12 +47,36 @@ internal sealed class DeckProofing(DeckViewState state, IDeckSpelling? spelling,
                 var language = spelling.LanguageOf(_deck);
                 var key = language.Canonical + "\u0001" + scope + "\u0001" + string.Join("\u0002", paragraph.EffectiveRuns().Select(run => run.Language + "\u0003" + run.Text));
                 if (_proofed.TryGetValue(key, out var found)) return found;
+                if (spelling.Unloaded(paragraph, language) is { Count: > 0 } unloaded)
+                {
+                    Load(spelling, unloaded);
+                    return [];
+                }
                 var words = spelling.Misspelled(paragraph, language, scope);
                 if (_proofed.Count > 512) _proofed.Clear();
                 _proofed[key] = words;
                 return words;
             }
             : null;
+        if (_canvas.Proofing is not null && _spelling!.Unloaded(new TextParagraph(string.Empty), _spelling.LanguageOf(_deck)) is { Count: > 0 } needed)
+            Load(_spelling, needed);
+    }
+
+    private bool _loading;
+
+    private void Load(IDeckSpelling spelling, IReadOnlyList<PulseOffice.Text.Spelling.LanguageTag> languages)
+    {
+        if (_loading) return;
+        _loading = true;
+        System.Threading.Tasks.Task.Run(() =>
+        {
+            foreach (var language in languages) spelling.Load(language);
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                _loading = false;
+                ApplyProofing();
+            });
+        });
     }
 
     public void StopProofing(PulseOffice.Text.Spelling.Dictionaries.IDictionaryChanges? DictionaryChanges)

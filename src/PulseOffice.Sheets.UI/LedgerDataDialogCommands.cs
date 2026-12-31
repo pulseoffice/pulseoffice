@@ -60,7 +60,7 @@ public sealed class LedgerDataDialogCommands(
         var sheetIndex = Context.SheetIndex;
         var remembered = workbook.Consolidation is { Sources.Count: > 0 } last && last.TargetSheet == sheetIndex ? last : null;
         IReadOnlyList<string> initialSources = remembered is null
-            ? Context.Selection.IsSingleCell ? [] : [Context.Selection.ToString()]
+            ? !HasSeveralAreas && Context.Selection.IsSingleCell ? [] : [.. Context.Areas.Select(area => area.ToString())]
             : [.. remembered.Sources.Select(area => references.Qualify(workbook, area.SheetIndex, area.Range.ToString(), sheetIndex))];
         var initialTarget = remembered?.Target.ToA1() ?? Context.Selection.Start.ToA1();
         var labels = remembered is null ? null

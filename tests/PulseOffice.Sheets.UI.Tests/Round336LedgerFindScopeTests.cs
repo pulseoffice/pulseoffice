@@ -12,20 +12,20 @@ public sealed class Round336LedgerFindScopeTests
     {
         var scope = new LedgerFindScope();
 
-        Assert.Equal(Block, scope.For(Block, unrestricted: false));
+        Assert.Equal([Block], scope.For([Block], unrestricted: false));
         scope.Landed(new CellAddress(2, 1));
 
-        Assert.Equal(Block, scope.For(CellRange.Single(new CellAddress(2, 1)), unrestricted: false));
+        Assert.Equal([Block], scope.For([CellRange.Single(new CellAddress(2, 1))], unrestricted: false));
     }
 
     [Fact]
     public void Moving_elsewhere_or_searching_all_sheets_drops_the_restriction()
     {
         var scope = new LedgerFindScope();
-        scope.For(Block, unrestricted: false);
+        scope.For([Block], unrestricted: false);
         scope.Landed(new CellAddress(2, 1));
 
-        Assert.Null(scope.For(CellRange.Single(new CellAddress(9, 9)), unrestricted: false));
-        Assert.Null(scope.For(Block, unrestricted: true));
+        Assert.Null(scope.For([CellRange.Single(new CellAddress(9, 9))], unrestricted: false));
+        Assert.Null(scope.For([Block], unrestricted: true));
     }
 }

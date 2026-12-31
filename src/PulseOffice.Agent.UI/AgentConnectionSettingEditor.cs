@@ -47,7 +47,7 @@ internal sealed class AgentConnectionField : SettingField
     private readonly SelectableTextBlock _address = Monospace();
     private readonly SelectableTextBlock _code = Monospace();
     private readonly SelectableTextBlock _command = Monospace();
-    private readonly TextBlock _file = new() { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _file = new TextBlock { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }.HoldsCode();
     private readonly StackPanel _operations = new() { Spacing = 2 };
     private readonly Control _details;
     private bool _codeShown;
@@ -67,7 +67,7 @@ internal sealed class AgentConnectionField : SettingField
 
         var grid = new Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"),
+            ColumnDefinitions = new ColumnDefinitions("Auto,*"),
             RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto"),
         }
             .Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium)
@@ -180,14 +180,13 @@ internal sealed class AgentConnectionField : SettingField
 
     private void Place(Grid grid, int row, Control label, Control value, Control actions)
     {
+        var written = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { value, actions } }.Sized(Grid.ColumnSpacingProperty, m => m.SpacingMedium);
+        Grid.SetColumn(actions, 1);
         Grid.SetRow(label, row);
-        Grid.SetRow(value, row);
-        Grid.SetColumn(value, 1);
-        Grid.SetRow(actions, row);
-        Grid.SetColumn(actions, 2);
+        Grid.SetRow(written, row);
+        Grid.SetColumn(written, 1);
         grid.Children.Add(label);
-        grid.Children.Add(value);
-        grid.Children.Add(actions);
+        grid.Children.Add(written);
     }
 
     private TextBlock Label(string text) => new TextBlock

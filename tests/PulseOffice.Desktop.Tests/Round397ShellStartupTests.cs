@@ -30,5 +30,12 @@ public sealed class Round397ShellStartupTests(HeadlessDesktopSession headless)
         Assert.True(startup.Surfaces.Refreshes > before);
         startup.Surfaces.Stop();
         window.Close();
+        provider.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IScrollBarAutomationNames>().Attach().Dispose();
+        provider.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IContentAutomationNames>().Attach().Dispose();
+        provider.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IAutomationNameChanges>().Attach().Dispose();
+        provider.GetRequiredService<PulseOffice.UI.Controls.Accessibility.ILiveAnnouncements>().Attach().Dispose();
+        provider.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IStepButtonAutomationNames>().Attach().Dispose();
+        provider.GetRequiredService<PulseOffice.UI.Controls.Services.IContextMenuKeyRouting>().Attach().Dispose();
+        provider.GetRequiredService<PulseOffice.UI.Controls.Services.IInterfaceArrowKeys>().Attach().Dispose();
     }, CancellationToken.None);
 }

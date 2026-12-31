@@ -22,9 +22,9 @@ public sealed class LedgerMergeCommands(
 {
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
-        Command("ledger.merge.centre", sheet => merges.CanMerge(sheet, Context.Selection), MergeKind.MergeAndCentre),
-        Command("ledger.merge.cells", sheet => merges.CanMerge(sheet, Context.Selection), MergeKind.Merge),
-        Command("ledger.merge.split", sheet => merges.CanUnmerge(sheet, Context.Selection), null),
+        Command("ledger.merge.centre", sheet => Context.Areas.Any(area => merges.CanMerge(sheet, area)), MergeKind.MergeAndCentre),
+        Command("ledger.merge.cells", sheet => Context.Areas.Any(area => merges.CanMerge(sheet, area)), MergeKind.Merge),
+        Command("ledger.merge.split", sheet => Context.Areas.Any(area => merges.CanUnmerge(sheet, area)), null),
     ];
 
     private CommandDefinition Command(string id, Func<Worksheet, bool> applies, MergeKind? kind) =>
@@ -49,10 +49,9 @@ public sealed class LedgerMergeCommands(
 
         var sheetIndex = Context.SheetIndex;
         var sheet = workbook.Sheets[sheetIndex];
-        var selection = Context.Selection;
-        var hidden = kind is null ? [] : HiddenCells(sheet, sheet.Merges.Expand(selection));
+        var chosenAreas = DistinctAreas.Where(area => kind is null ? merges.CanUnmerge(sheet, area) : merges.CanMerge(sheet, area)).ToList();
         var treatment = MergeHiddenContent.Keep;
-        if (hidden.Count > 0)
+        if (kind is not null && chosenAreas.Any(area => HiddenCells(sheet, sheet.Merges.Expand(area)).Count > 0))
         {
             var answer = await dialogs.ShowAsync<object>(
                 new ChoicePromptView(
@@ -72,14 +71,15 @@ public sealed class LedgerMergeCommands(
         }
 
         var before = snapshots.Capture(sheet);
-        if (kind is { } merging)
+        foreach (var area in chosenAreas)
         {
-            var region = merges.Merge(workbook, sheet, selection, merging);
-            Settle(engine, sheetIndex, sheet, region, hidden, treatment);
-        }
-        else
-        {
-            merges.Unmerge(sheet, selection);
+            if (kind is { } merging)
+            {
+                var hidden = HiddenCells(sheet, sheet.Merges.Expand(area));
+                var region = merges.Merge(workbook, sheet, area, merging);
+                Settle(engine, sheetIndex, sheet, region, hidden, treatment);
+            }
+            else merges.Unmerge(sheet, area);
         }
 
         var after = snapshots.Capture(sheet);

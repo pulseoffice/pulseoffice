@@ -9,6 +9,8 @@ namespace PulseOffice.UI.Controls.Dialogs;
 
 public sealed class DialogSection : UserControl
 {
+    static DialogSection() => Avalonia.Automation.AutomationProperties.ControlTypeOverrideProperty.OverrideDefaultValue<DialogSection>(null);
+
     protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
         new PulseOffice.UI.Controls.Accessibility.FieldAutomationPeer(this, namedByField: false);
 

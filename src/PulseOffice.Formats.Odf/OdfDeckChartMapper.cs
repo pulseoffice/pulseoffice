@@ -42,12 +42,18 @@ public sealed class OdfDeckChartMapper
 
     public XDocument BuildDocument(ChartDefinition definition, ChartData data, DocumentSize frame, System.Globalization.CultureInfo culture) => _builder.Build(definition, data, frame, culture);
 
+    internal IReadOnlyList<EmbeddedDocumentFile> Files(XDocument document) => _dashes.Files(document);
+
+    private readonly OdfChartDashes _dashes = new();
+
     public ObjectElement? Read(XElement frame, string id, Func<string, XDocument?> readDoc)
     {
         if ((string?)frame.Element(Draw + "object")?.Attribute(Xlink + "href") is not { } href) return null;
 
-        var path = _hrefs.Normalize(href).TrimEnd('/') + "/content.xml";
-        var chart = readDoc(path)?.Root?.Element(Office + "body")?.Element(Office + "chart")?.Element(Chart + "chart");
+        var folder = _hrefs.Normalize(href).TrimEnd('/');
+        var document = readDoc(folder + "/content.xml");
+        var chart = document?.Root?.Element(Office + "body")?.Element(Office + "chart")?.Element(Chart + "chart");
+        if (chart is not null) _dashes.Attach(document, () => readDoc($"{folder}/{OdfChartDashes.StylesPath}"));
         if (chart is null || _reader.Read(chart, id) is not { } content) return null;
 
         return new ObjectElement { Id = id, Bounds = _values.Bounds(frame), Content = content };

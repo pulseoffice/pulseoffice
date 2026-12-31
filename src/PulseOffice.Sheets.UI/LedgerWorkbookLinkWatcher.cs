@@ -28,6 +28,7 @@ public sealed class LedgerWorkbookLinkWatcher(
     }
 
     private readonly ConditionalWeakTable<OpenDocument, Watched> _watched = [];
+    private readonly ExternalBookPaths _paths = new();
     private bool _started;
 
     public void Start()
@@ -95,7 +96,7 @@ public sealed class LedgerWorkbookLinkWatcher(
     {
         if (document.Model is not Workbook workbook || document.IsReadOnly) return;
         if (document.Path is { Length: > 0 } path && Path.GetDirectoryName(path) is { Length: > 0 } folder && links.Localize(workbook, folder, host.PathComparison) > 0)
-            targets = [.. targets.Select(target => Path.IsPathRooted(target) && string.Equals(Path.GetDirectoryName(Path.GetFullPath(target)), Path.GetFullPath(folder), host.PathComparison) ? Path.GetFileName(target) : target).Distinct(StringComparer.FromComparison(host.PathComparison))];
+            targets = [.. targets.Select(target => _paths.Localized(target, folder, host.PathComparison) ?? target).Distinct(StringComparer.FromComparison(host.PathComparison))];
         var updated = new List<string>();
         var failed = new List<string>();
         foreach (var target in targets)

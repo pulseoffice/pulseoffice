@@ -6,6 +6,11 @@ namespace PulseOffice.Platform.Windows;
 
 public sealed class MediaFoundationVideoEncoder : IVideoEncoder
 {
+    private const uint HighDefinitionPrimaries = 2;
+    private const uint HighDefinitionMatrix = 1;
+    private const uint HighDefinitionTransfer = 5;
+    private const uint StudioRange = 2;
+
     private static readonly Guid MajorTypeVideo = new("73646976-0000-0010-8000-00AA00389B71");
 
     private readonly VideoFrameFitter _fitter = new();
@@ -66,6 +71,11 @@ public sealed class MediaFoundationVideoEncoder : IVideoEncoder
             MediaFactory.MFSetAttributeSize(outType, MediaTypeAttributeKeys.FrameSize, (uint)width, (uint)height);
             MediaFactory.MFSetAttributeRatio(outType, MediaTypeAttributeKeys.FrameRate, (uint)fps, 1);
             MediaFactory.MFSetAttributeRatio(outType, MediaTypeAttributeKeys.PixelAspectRatio, 1, 1);
+
+            outType.Set(MediaTypeAttributeKeys.VideoPrimaries, HighDefinitionPrimaries);
+            outType.Set(MediaTypeAttributeKeys.YuvMatrix, HighDefinitionMatrix);
+            outType.Set(MediaTypeAttributeKeys.TransferFunction, HighDefinitionTransfer);
+            outType.Set(MediaTypeAttributeKeys.VideoNominalRange, StudioRange);
 
             var streamIndex = sink.AddStream(outType);
 

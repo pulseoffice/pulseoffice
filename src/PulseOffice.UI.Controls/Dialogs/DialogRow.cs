@@ -100,7 +100,9 @@ public sealed class DialogRow : Grid
         {
             if (Label is null) return 0;
             Label.Measure(Size.Infinity);
-            return Math.Max(Math.Min(Label.MaxWidth, Label.DesiredSize.Width - Label.Margin.Right), LabelColumnMinimum - Label.Margin.Right);
+            var shown = Math.Min(Label.MaxWidth, Label.DesiredSize.Width - Label.Margin.Right);
+            var onOneLine = Math.Min(DialogLayoutMeasures.LabelMaxWidth, Math.Ceiling(WidthOf(Label.Text ?? string.Empty)));
+            return Math.Max(Math.Max(shown, onOneLine), LabelColumnMinimum - Label.Margin.Right);
         }
     }
 

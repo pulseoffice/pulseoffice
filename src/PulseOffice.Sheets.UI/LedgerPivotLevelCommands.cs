@@ -24,7 +24,7 @@ public sealed class LedgerPivotLevelCommands(
     [
         Level("ledger.pivot.group", GroupAsync) with { Surface = CommandSurface.Common | CommandSurface.ContextMenu },
         Level("ledger.pivot.ungroup", _ => Run("ledger.pivot.ungroup", "status.pivot.ungroupRefused",
-            (workbook, selected) => grouping.Ungroup(workbook, selected.Pivot.DestinationSheet, Context.Selection, Labels))) with { Surface = CommandSurface.Common | CommandSurface.ContextMenu },
+            (workbook, selected) => grouping.Ungroup(workbook, selected.Pivot.DestinationSheet, Context.Areas, Labels))) with { Surface = CommandSurface.Common | CommandSurface.ContextMenu },
         Level("ledger.pivot.expandItem", _ => Run("ledger.pivot.expandItem", null, (workbook, selected) => grouping.ShowDetail(workbook, selected, true, Labels))),
         Level("ledger.pivot.collapseItem", _ => Run("ledger.pivot.collapseItem", "status.pivot.noInnerLevel", (workbook, selected) => grouping.ShowDetail(workbook, selected, false, Labels))),
     ];
@@ -53,7 +53,7 @@ public sealed class LedgerPivotLevelCommands(
             status.Report(texts["status.protection.locked"], NotificationSeverity.Error, LedgerRemedies.UnprotectSheet);
             return null;
         }
-        if (grouping.SelectedItems(workbook, workbook.Sheets[Context.SheetIndex].Name, Context.Selection) is { } selected) return selected;
+        if (grouping.SelectedItems(workbook, workbook.Sheets[Context.SheetIndex].Name, Context.Areas) is { } selected) return selected;
         status.Report(texts["status.pivot.selectItems"], NotificationSeverity.Warning);
         return null;
     }
@@ -64,7 +64,7 @@ public sealed class LedgerPivotLevelCommands(
         if (selected.Field.DateGrouping == DateGrouping.None && !HoldsDates(workbook, selected))
         {
             await Run("ledger.pivot.group", "status.pivot.groupRefused",
-                (book, chosen) => grouping.Group(book, chosen.Pivot.DestinationSheet, Context.Selection, Labels, texts["pivot.groupPrefix"])).ConfigureAwait(true);
+                (book, chosen) => grouping.Group(book, chosen.Pivot.DestinationSheet, Context.Areas, Labels, texts["pivot.groupPrefix"])).ConfigureAwait(true);
             return;
         }
 

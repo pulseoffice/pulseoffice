@@ -34,8 +34,7 @@ public sealed class DesignRulesTests
     public void No_type_exceeds_the_line_ceiling_without_a_declared_reason()
     {
         var sizes = ParsedSources.All
-            .SelectMany(file => file.Root.DescendantNodes().OfType<BaseTypeDeclarationSyntax>()
-                .Where(type => type.Parent is BaseNamespaceDeclarationSyntax or CompilationUnitSyntax)
+            .SelectMany(file => file.TopLevel<BaseTypeDeclarationSyntax>()
                 .Select(type => (Key: $"{file.Project}:{type.Identifier.ValueText}", Lines: Lines(type))))
             .GroupBy(entry => entry.Key, entry => entry.Lines)
             .ToDictionary(group => group.Key, group => group.Sum());
@@ -51,9 +50,9 @@ public sealed class DesignRulesTests
     [Fact]
     public void Static_classes_hold_only_constants_extensions_registrations_or_pure_computations()
     {
-        var found = ParsedSources.All
-            .SelectMany(file => file.Root.DescendantNodes().OfType<ClassDeclarationSyntax>()
-                .Where(type => type.Parent is BaseNamespaceDeclarationSyntax or CompilationUnitSyntax && type.Modifiers.Any(SyntaxKind.StaticKeyword))
+        var found = ParsedSources.Containing("static ")
+            .SelectMany(file => file.TopLevel<ClassDeclarationSyntax>()
+                .Where(type => type.Modifiers.Any(SyntaxKind.StaticKeyword))
                 .Where(type => !Admissible(type, file.Path) && !statefulStaticClasses.ContainsKey($"{file.Project}:{type.Identifier.ValueText}"))
                 .Select(type => $"{file.Project}:{type.Identifier.ValueText}"))
             .ToList();
@@ -64,7 +63,7 @@ public sealed class DesignRulesTests
     [Fact]
     public void Units_of_measure_come_from_Foundation_instead_of_being_redeclared()
     {
-        var found = ParsedSources.All
+        var found = ParsedSources.Containing("EmuPer", "TwipPer", "TwipsPer")
             .Where(file => file.Project != "PulseOffice.Foundation")
             .SelectMany(file => file.Root.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Where(field => field.Modifiers.Any(SyntaxKind.ConstKeyword))

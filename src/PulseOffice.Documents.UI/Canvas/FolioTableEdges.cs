@@ -10,6 +10,8 @@ public sealed class FolioTableEdges(FolioEditor editor, FolioCanvas canvas, ITab
     private static readonly PulseOffice.UI.Commands.CommandId AddColumnCommand = new("folio.table.edge.addColumn");
     private static readonly PulseOffice.UI.Commands.CommandId ResizeCommand = new("folio.table.edge.resize");
 
+    private readonly TableEdgeLines _lines = new();
+
     public ITableEdgeChrome Chrome => chrome;
 
     public void Attach()
@@ -57,25 +59,15 @@ public sealed class FolioTableEdges(FolioEditor editor, FolioCanvas canvas, ITab
         {
             if (layout.Pages[index].Tables.LastOrDefault(box => box.TableId == id) is not { } box) continue;
             var slot = canvas.Slots[index];
-            var rows = box.Cells.Where(cell => cell.TableId == id).GroupBy(cell => cell.Row).OrderBy(group => group.Key)
-                .Select(group =>
-                {
-                    var top = group.Min(cell => cell.Bounds.Y);
-                    var bottom = group.Max(cell => cell.Bounds.Y + cell.Bounds.Height);
-                    return new TableEdgeLine(group.Key, slot.Y + bottom * canvas.Scale, (bottom - top) * canvas.Scale);
-                })
-                .ToList();
-            var table = editor.TableAt() is { } at && at.Table.Id == id ? at.Table : null;
-            List<TableEdgeLine> columns = table is null ? [] : [.. box.Cells.Where(cell => cell.TableId == id && cell.Row < table.Rows.Count)
-                .GroupBy(cell => cell.Column + Math.Max(1, table.Rows[cell.Row].Cells.ElementAtOrDefault(cell.Column)?.ColumnSpan ?? 1) - 1)
-                .OrderBy(group => group.Key)
-                .Select(group =>
-                {
-                    var right = group.Max(cell => cell.Bounds.X + cell.Bounds.Width);
-                    var width = group.Key < table.Columns.Count ? table.Columns[group.Key].ToPoints() : 0;
-                    return new TableEdgeLine(group.Key, slot.X + right * canvas.Scale, width * canvas.Scale);
-                })];
-            return new TableEdgeGrid(columns, rows);
+            if (editor.TableAt() is not { } at || at.Table.Id != id) return TableEdgeGrid.None;
+            var table = at.Table;
+            var cells = box.Cells.Where(cell => cell.TableId == id && cell.Row < table.Rows.Count).Select(cell =>
+            {
+                var model = table.Rows[cell.Row].Cells.ElementAtOrDefault(cell.Column);
+                return new TableEdgeCell(cell.Row, cell.Column, model?.RowSpan ?? 1, model?.ColumnSpan ?? 1,
+                    new Rect(slot.X + cell.Bounds.X * canvas.Scale, slot.Y + cell.Bounds.Y * canvas.Scale, cell.Bounds.Width * canvas.Scale, cell.Bounds.Height * canvas.Scale));
+            }).ToList();
+            return _lines.Of(cells, column => column < table.Columns.Count ? table.Columns[column].ToPoints() * canvas.Scale : 0);
         }
         return TableEdgeGrid.None;
     }

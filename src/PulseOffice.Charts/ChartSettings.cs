@@ -36,6 +36,8 @@ public sealed record ChartSettings
 
     public IReadOnlyList<string?>? SeriesColors { get; init; }
 
+    public IReadOnlyList<ChartType>? SeriesTypes { get; init; }
+
     public int SeriesCount { get; init; }
 
     public ChartPieSplit PieSplit { get; init; } = ChartPieSplit.Automatic;
@@ -77,6 +79,7 @@ public sealed class ChartSettingsMapper : IChartSettingsMapper
                 ? Enumerable.Range(0, formats.Count).Select(chart.SeriesFormat).ToArray()
                 : null,
             SeriesColors = chart.SeriesColors,
+            SeriesTypes = chart.SeriesTypes,
             PieSplit = chart.PieSplit,
             Statistical = chart.Statistical,
         };
@@ -88,12 +91,13 @@ public sealed class ChartSettingsMapper : IChartSettingsMapper
         ArgumentNullException.ThrowIfNull(settings);
 
         if (settings.SeriesInColumns != chart.SeriesInColumns && !chart.HasSeriesSources && !chart.IsPivotChart)
-            return Apply(Switched(chart), settings with { SeriesFormats = null, SeriesColors = null });
+            return Apply(Switched(chart), settings with { SeriesFormats = null, SeriesColors = null, SeriesTypes = null });
         var formatted = Formatted(chart, settings);
         return formatted with
         {
-            SeriesColors = settings.SeriesColors is { } colours ? (colours.All(string.IsNullOrEmpty) ? null : colours) : chart.SeriesColors,
+            SeriesColors = settings.SeriesColors is { } colours ? (colours.All(string.IsNullOrEmpty) ? null : Kept(chart.SeriesColors, colours)) : chart.SeriesColors,
             Type = settings.Type,
+            SeriesTypes = settings.SeriesTypes is { Count: > 0 } types ? Kept(chart.SeriesTypes, types) : chart.SeriesTypes,
             ChartTitle = Clean(settings.Title),
             Legend = settings.Legend,
             FirstRowIsHeader = settings.FirstRowIsHeader,
@@ -103,7 +107,7 @@ public sealed class ChartSettingsMapper : IChartSettingsMapper
             ShowDataLabels = settings.ShowDataLabels,
             ShowGridLines = settings.ShowGridLines,
             SourceRange = Clean(settings.SourceRange) ?? chart.SourceRange,
-            SeriesSources = settings.SeriesSources is { Count: > 0 } sources ? sources : null,
+            SeriesSources = settings.SeriesSources is { Count: > 0 } sources ? Kept(chart.SeriesSources, sources) : null,
             ValueAxis = Normalized(settings.ValueAxisScale),
             CategoryAxis = Normalized(settings.CategoryAxisScale),
             SecondaryValueAxis = Normalized(settings.SecondaryValueAxisScale),
@@ -113,11 +117,15 @@ public sealed class ChartSettingsMapper : IChartSettingsMapper
         };
     }
 
+    private IReadOnlyList<T> Kept<T>(IReadOnlyList<T>? current, IReadOnlyList<T> chosen) =>
+        current is not null && current.SequenceEqual(chosen) ? current : chosen;
+
     private ChartDefinition Switched(ChartDefinition chart) => chart with
     {
         SeriesInColumns = !chart.SeriesInColumns,
         SeriesFormats = null,
         SeriesColors = null,
+        SeriesTypes = null,
         SeriesNames = null,
         InlineData = chart.InlineData is { } data ? Transposed(data) : null,
     };
@@ -150,6 +158,9 @@ public sealed class ChartSettingsMapper : IChartSettingsMapper
                 SecondaryAxis = chosen.SecondaryAxis,
                 Trendline = chosen.Trendline,
                 ErrorBars = chosen.ErrorBars,
+                XErrorBars = chosen.XErrorBars,
+                Points = chosen.Points,
+                LabelCells = chosen.LabelCells,
             };
             if (edited != current) result = result.WithSeriesFormat(series, edited);
         }

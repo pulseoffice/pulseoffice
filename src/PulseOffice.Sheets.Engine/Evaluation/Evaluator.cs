@@ -127,6 +127,7 @@ public sealed class Evaluator(IFunctionRegistry functions, ISpecialFormRegistry 
 
     private EvalValue EvaluateName(NameNode node, EvaluationScope scope, IEvaluationContext ctx, int depth)
     {
+        if (node.SheetName is { } owner) return EvaluateExternalName(owner, node.Name, scope, ctx, depth);
         if (scope.TryResolve(node.Name, out var bound)) return bound;
 
         var expression = ctx.ResolveName(node.Name);
@@ -135,6 +136,20 @@ public sealed class Evaluator(IFunctionRegistry functions, ISpecialFormRegistry 
         try
         {
             return EvaluateNode(_names.Expand(expression, ctx.CurrentCell.Address), scope, ctx, depth + 1);
+        }
+        catch (FormulaSyntaxException)
+        {
+            return EvalValue.Error(CellError.Name);
+        }
+    }
+
+    private EvalValue EvaluateExternalName(string owner, string name, EvaluationScope scope, IEvaluationContext ctx, int depth)
+    {
+        if (ctx.ResolveExternalName(owner, name) is not { } expression)
+            return EvalValue.Error(ctx.SheetExists(owner) ? CellError.Name : CellError.Reference);
+        try
+        {
+            return EvaluateNode(_names.Expand(expression, ctx.CurrentCell.Address).Accept(new Operations.ExternalNameQualifier(owner)), scope, ctx, depth + 1);
         }
         catch (FormulaSyntaxException)
         {

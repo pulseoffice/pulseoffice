@@ -15,7 +15,7 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.Presentations.UI;
 
-internal sealed class DeckStageKeys(DeckViewState state, IDeckViewHost host, DeckTextEditing text, DeckShapeTextEditing shapes, DeckCanvasEditing canvasEditing, IDeckDrawingState drawing, ISlideKeyNavigation slideKeys, PulseOffice.UI.Controls.Services.IDocumentKeyScope keys, PulseOffice.UI.Controls.Shortcuts.TypingChordGuard chords, PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys nudges, IDeckTableKeys tableKeys, DeckTableCellEditor cellEditor, ISlideObjectCycle objectCycle)
+internal sealed class DeckStageKeys(DeckViewState state, IDeckViewHost host, DeckTextEditing text, DeckShapeTextEditing shapes, DeckCanvasEditing canvasEditing, IDeckDrawingState drawing, ISlideKeyNavigation slideKeys, PulseOffice.UI.Controls.Services.IDocumentKeyScope keys, PulseOffice.UI.Controls.Shortcuts.TypingChordGuard chords, PulseOffice.UI.Controls.Shapes.IObjectNudgeKeys nudges, IDeckTableKeys tableKeys, DeckTableCellEditor cellEditor, ISlideObjectCycle objectCycle, DeckPathKeys pathKeys, DeckChromeKeys chromeKeys)
 {
     private static readonly PulseOffice.UI.Controls.Shapes.NudgeSteps TwipSteps = new(120, 15);
     private readonly DeckViewState _state = state;
@@ -49,6 +49,7 @@ internal sealed class DeckStageKeys(DeckViewState state, IDeckViewHost host, Dec
             e.Handled = true;
             return;
         }
+        _canvas.SelectMotionPath(null);
         if (_state.Current?.Find(_state.Selected?.Id ?? string.Empty) is ObjectElement { Content: PulseOffice.Drawing.Shapes.ShapeObject } shapeElement)
         {
             _shapes.BeginShapeText(shapeElement, typed);
@@ -75,6 +76,11 @@ internal sealed class DeckStageKeys(DeckViewState state, IDeckViewHost host, Dec
         }
 
         if (e.Handled || IsTextInput(e.Source) || !ReferenceEquals(e.Source, _host.View) && !_keys.FromSurface(e.Source, _canvas)) return;
+        if (_text.Editor is null && !_shapes.Editor.IsEditing)
+        {
+            if (chromeKeys.KeyDown(e, _canvas, _state.Target?.Chrome(), _actions.IsReadOnly, TwipSteps)) return;
+            if (_canvas.SelectedMotionPath is null && _canvas.PathInEditing() is null && chromeKeys.Cycle(e, _canvas, objectCycle)) return;
+        }
         if (_text.Editor is null && _state.Selected is null && _state.Current is not null && !_shapes.Editor.IsEditing
             && _slideKeys.Target(e.Key, e.KeyModifiers, _deck.IndexOf(_state.Current), _deck.Slides.Count, listFocused: false) is { } slideTarget)
         {
@@ -82,6 +88,7 @@ internal sealed class DeckStageKeys(DeckViewState state, IDeckViewHost host, Dec
             e.Handled = true;
             return;
         }
+        if (_text.Editor is null && !_shapes.Editor.IsEditing && pathKeys.KeyDown(e, TwipSteps)) return;
         if (CycleObjects(e)) return;
         if (_text.Editor is not null || _state.Current is null || _state.Selected is null) return;
         if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
@@ -142,7 +149,9 @@ internal sealed class DeckStageKeys(DeckViewState state, IDeckViewHost host, Dec
 
     public bool Nudge(PulseOffice.UI.Controls.Shapes.ObjectNudge nudge)
     {
+        if (_text.Editor is null && !_actions.IsReadOnly && _state.Target?.Chrome() is { } chrome) return chromeKeys.Nudge(chrome, nudge, TwipSteps);
         if (_text.Editor is not null || _state.Current is null || _state.Selected is null || _state.Current.Find(_state.Selected.Id) is not { } element) return false;
+        if (!_shapes.Editor.IsEditing && pathKeys.Nudge(nudge, TwipSteps)) return true;
         var ids = _canvas.Selection.Select(s => s.Id).ToList();
         if (ids.Count == 0) ids.Add(element.Id);
         Nudge(ids, nudge);

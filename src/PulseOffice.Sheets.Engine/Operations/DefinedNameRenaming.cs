@@ -69,7 +69,7 @@ public sealed class DefinedNameRenaming : IDefinedNameRenaming
 
         public override FormulaNode VisitName(NameNode node)
         {
-            if (!string.Equals(node.Name, name, StringComparison.OrdinalIgnoreCase)) return node;
+            if (node.SheetName is not null || !string.Equals(node.Name, name, StringComparison.OrdinalIgnoreCase)) return node;
             Changed = true;
             return node with { Name = newName };
         }

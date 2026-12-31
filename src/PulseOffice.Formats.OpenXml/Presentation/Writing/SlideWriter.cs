@@ -50,6 +50,7 @@ internal sealed class PptxSlideWriter(
         var theme = session.Deck.ThemeOf(slide);
         drawings.Follow(theme);
         text.Follow(theme);
+        _shapeRuns.Follow(theme);
         var tree = trees.Empty();
         var shapes = new Dictionary<string, uint>(StringComparer.Ordinal);
         uint shapeId = 2;

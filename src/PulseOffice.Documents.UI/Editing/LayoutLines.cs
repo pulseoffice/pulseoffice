@@ -14,7 +14,7 @@ public sealed record LineScope(IReadOnlySet<string> Paragraphs, bool AcrossPages
 
 public interface ILayoutLines
 {
-    PlacedLine? LineOf(DocumentLayout layout, DocumentPosition position);
+    PlacedLine? LineOf(DocumentLayout layout, DocumentPosition position, int? shown = null);
 
     PlacedLine? Below(DocumentLayout layout, PlacedLine from, double x, LineScope scope);
 
@@ -63,9 +63,9 @@ public sealed class LayoutLines(ILayoutQueries queries, ILineCells cells) : ILay
 {
     private const double Epsilon = 0.01;
 
-    public PlacedLine? LineOf(DocumentLayout layout, DocumentPosition position)
+    public PlacedLine? LineOf(DocumentLayout layout, DocumentPosition position, int? shown = null)
     {
-        if (queries.Caret(layout, position) is not { } caret) return null;
+        if (queries.Caret(layout, position, shown) is not { } caret) return null;
         var line = layout.Pages[caret.Page].AllLines
             .Where(candidate => candidate.ParagraphId == position.ParagraphId)
             .OrderBy(candidate => Math.Abs(candidate.Top - caret.Y))

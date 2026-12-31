@@ -11,6 +11,24 @@ public interface ITextThemeApplier
     int Apply(TextDocument document, UndoStack history, ThemePalette palette);
 }
 
+public interface ITextTheme
+{
+    ThemePalette? Of(TextDocument document);
+}
+
+public sealed class TextTheme(IThemePalettes palettes) : ITextTheme
+{
+    public ThemePalette? Of(TextDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var link = document.Styles.Character.Find(DefaultStyleNames.InternetLink)?.Character.Color;
+        var headings = document.Styles.Paragraph.All.Where(style => style.Name.StartsWith(DefaultStyleNames.Heading, StringComparison.Ordinal)).Select(style => style.Character.Color).ToList();
+        return palettes.All.FirstOrDefault(palette => Same(link, palette.Accent1) && headings.Any(color => Same(color, palette.HeadingColor)));
+    }
+
+    private bool Same(uint? color, string hex) => color is { } value && ArgbColor.FromRgbHex(hex) is { } wanted && wanted.Value == value;
+}
+
 public sealed class TextThemeApplier(IStyleEditing styles) : ITextThemeApplier
 {
     public int Apply(TextDocument document, UndoStack history, ThemePalette palette)

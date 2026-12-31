@@ -4,7 +4,14 @@ using PulseOffice.Sheets.Engine.Operations;
 
 namespace PulseOffice.Sheets.UI;
 
-public sealed record LedgerFindQuery(string Query, SearchOptions Options, int SheetIndex, CellRange? Scope = null);
+public sealed record LedgerFindQuery(string Query, SearchOptions Options, int SheetIndex, IReadOnlyList<CellRange>? Scope = null)
+{
+    public bool Equals(LedgerFindQuery? other) =>
+        other is not null && Query == other.Query && Options == other.Options && SheetIndex == other.SheetIndex
+        && (Scope is null == other.Scope is null) && (Scope ?? []).SequenceEqual(other.Scope ?? []);
+
+    public override int GetHashCode() => HashCode.Combine(Query, Options, SheetIndex, Scope?.Count);
+}
 
 public interface ILedgerFindHighlights
 {
@@ -57,7 +64,8 @@ public sealed class LedgerFindHighlights(ISheetSearch search) : ILedgerFindHighl
         entry.Sheet = sheet;
         entry.Stamp = stamp;
         var scope = sheetIndex == query.SheetIndex ? query.Scope : null;
-        entry.Cells = search.FindAll(sheet, query.Query, query.Options, scope, workbook.Styles).Select(match => match.Address).ToHashSet();
+        entry.Cells = (scope is null ? [null] : scope.Select(area => (CellRange?)area))
+            .SelectMany(area => search.FindAll(sheet, query.Query, query.Options, area, workbook.Styles)).Select(match => match.Address).ToHashSet();
         return entry.Cells;
     }
 

@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -96,7 +97,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         _requirements = services.Requirements ?? new ChartSeriesRequirements();
         _axes = new ChartAxisScaleEditor(_fields, request.Settings.CategoryAxisScale, request.Settings.ValueAxisScale, request.Settings.SecondaryValueAxisScale);
         _axes.Changed += (_, _) => Refresh();
-        _seriesFormats = new ChartSeriesFormatEditor(_fields, request.Settings.SeriesFormats, SeriesNames(), request.Settings.SeriesColors);
+        _seriesFormats = new ChartSeriesFormatEditor(_fields, request.Settings.SeriesFormats, SeriesNames(), request.Settings.SeriesColors, request.Settings.SeriesTypes);
         _seriesFormats.Changed += (_, _) => Refresh();
         _dataLabels = new ChartDataLabelEditor(_fields, request.Settings.ShowDataLabels, request.Settings.DataLabels);
         _dataLabels.Changed += (_, _) => Refresh();
@@ -161,7 +162,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
                 Children = { Icon(section.TitleKey), new TextBlock { Text = Texts[section.TitleKey], VerticalAlignment = VerticalAlignment.Center } },
             }.Sized(StackPanel.SpacingProperty, m => m.SpacingSmall);
 
-            var button = new Button
+            var button = new ChoiceButton
             {
                 Content = row,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -382,6 +383,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         SecondaryValueAxisScale = _axes.Scale(ChartAxisRole.SecondaryValue),
         SeriesFormats = _seriesFormats.Formats,
         SeriesColors = _seriesFormats.Colours,
+        SeriesTypes = _seriesFormats.Types,
         SeriesCount = _data.Series.Count,
         PieSplit = _pieSplit.Split,
     };
@@ -401,7 +403,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
         _section = Math.Clamp(index, 0, _sections.Count - 1);
         var section = _sections[_section];
 
-        for (var i = 0; i < _sectionButtons.Count; i++) _sectionButtons[i].Classes.Set("checked", i == _section);
+        for (var i = 0; i < _sectionButtons.Count; i++) _sectionButtons[i].MarkChosen(i == _section);
 
         _sectionTitle.Text = Texts[section.TitleKey];
         _tiles.Clear();
@@ -428,7 +430,7 @@ public sealed class ChartPickerView : UserControl, IDialogContent, IDialogFooter
     private void Choose(ChartType type)
     {
         _type = type;
-        foreach (var tile in _tiles) tile.Classes.Set("checked", tile.Tag is ChartType tagged && tagged == type);
+        foreach (var tile in _tiles) tile.MarkChosen(tile.Tag is ChartType tagged && tagged == type);
         Refresh();
     }
 

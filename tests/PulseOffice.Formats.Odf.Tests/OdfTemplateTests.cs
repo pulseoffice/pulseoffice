@@ -67,6 +67,6 @@ public sealed class OdfTemplateTests
         Assert.Equal(".odp", new OdpWriter().Format.Extensions.Single());
         Assert.True(new OdpWriter().Format.IsNative);
         Assert.False(new OdpWriter(template: true).Format.IsNative);
-        Assert.Equal(OdsFormat.Descriptor, new OdsSpreadsheetWriter().Format);
+        Assert.Equal(OpenDocumentFormats.Workbook, new OdsSpreadsheetWriter().Format);
     }
 }

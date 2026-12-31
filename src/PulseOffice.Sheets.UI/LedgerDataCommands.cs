@@ -30,15 +30,15 @@ public sealed class LedgerDataCommands(
         Sheet("ledger.print.setRange", "sheet/print", sheet =>
         {
             sheet.PrintRanges.Clear();
-            sheet.PrintRanges.Add(Context.Selection);
+            sheet.PrintRanges.AddRange(Context.Areas);
 
-            status.Report(texts.Format("status.print.range", Context.Selection.Start.ToA1() + ":" + Context.Selection.End.ToA1()));
+            status.Report(texts.Format("status.print.range", string.Join(", ", Context.Areas.Select(area => area.Start.ToA1() + ":" + area.End.ToA1()))));
         }),
 
         Sheet("ledger.print.addRange", "sheet/print", sheet =>
         {
-            sheet.PrintRanges.Add(Context.Selection);
-            status.Report(texts.Format("status.print.range", Context.Selection.Start.ToA1() + ":" + Context.Selection.End.ToA1()));
+            sheet.PrintRanges.AddRange(Context.Areas);
+            status.Report(texts.Format("status.print.range", string.Join(", ", Context.Areas.Select(area => area.Start.ToA1() + ":" + area.End.ToA1()))));
         }),
 
         Sheet("ledger.print.clearRange", "sheet/print", sheet =>
@@ -61,7 +61,7 @@ public sealed class LedgerDataCommands(
 
         Sheet("ledger.outline.groupRows", "data/outline", sheet =>
         {
-            var pivot = pivotGrouping?.Group(Context.Workbook!, sheet.Name, Context.Selection, new LedgerPivotLabels(texts).Create(), texts["pivot.groupPrefix"])
+            var pivot = pivotGrouping?.Group(Context.Workbook!, sheet.Name, [Context.Selection], new LedgerPivotLabels(texts).Create(), texts["pivot.groupPrefix"])
                 ?? PulseOffice.Sheets.Pivot.PivotGroupingOutcome.NotInPivot;
             if (pivot == PulseOffice.Sheets.Pivot.PivotGroupingOutcome.Refused) status.Report(texts["status.pivot.groupRefused"], NotificationSeverity.Warning);
             if (pivot != PulseOffice.Sheets.Pivot.PivotGroupingOutcome.NotInPivot) return;
@@ -92,7 +92,7 @@ public sealed class LedgerDataCommands(
 
         Sheet("ledger.outline.ungroupRows", "data/outline", sheet =>
         {
-            var pivot = pivotGrouping?.Ungroup(Context.Workbook!, sheet.Name, Context.Selection, new LedgerPivotLabels(texts).Create())
+            var pivot = pivotGrouping?.Ungroup(Context.Workbook!, sheet.Name, [Context.Selection], new LedgerPivotLabels(texts).Create())
                 ?? PulseOffice.Sheets.Pivot.PivotGroupingOutcome.NotInPivot;
             if (pivot == PulseOffice.Sheets.Pivot.PivotGroupingOutcome.Refused) status.Report(texts["status.pivot.ungroupRefused"], NotificationSeverity.Warning);
             if (pivot != PulseOffice.Sheets.Pivot.PivotGroupingOutcome.NotInPivot) return;

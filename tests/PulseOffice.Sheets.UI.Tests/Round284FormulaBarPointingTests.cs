@@ -40,7 +40,7 @@ public sealed class Round284FormulaBarPointingTests
             null, null, null, null);
         var editing = new LedgerCellEditing(Workbook, engine, grid, selection, new Canvas(), status, texts, writer,
             new AutoInput());
-        selection.Changed += (_, _) => editing.TryPoint(selection.Range);
+        selection.Changed += (_, _) => editing.TryPoint();
 
         editing.FormulaBox.Text = "=1+";
         editing.FormulaBox.CaretIndex = 3;

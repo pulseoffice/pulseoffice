@@ -1,5 +1,6 @@
 using PulseOffice.Foundation.Modules;
 using PulseOffice.Localization;
+using PulseOffice.Sheets.Addressing;
 using PulseOffice.Sheets.Engine.Operations;
 using PulseOffice.UI.Commands;
 using PulseOffice.UI.Controls;
@@ -14,8 +15,11 @@ public sealed class LedgerCellShiftCommands(
     PulseOffice.UI.Controls.Popovers.IPopoverService popovers,
     IStatusBarService status,
     ITextCatalog texts,
-    PulseOffice.UI.Icons.IIconCatalog icons) : LedgerCommandSet(context)
+    PulseOffice.UI.Icons.IIconCatalog icons,
+    PulseOffice.Sheets.Styling.ITableLookLayer? tableLooks = null) : LedgerCommandSet(context)
 {
+    private readonly PulseOffice.Sheets.Styling.ITableLookLayer _tableLooks = tableLooks ?? new PulseOffice.Sheets.Styling.TableLookLayer(new PulseOffice.Document.Tables.TableStylePresets());
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Command("ledger.cells.insert", "Ctrl+Plus", insert: true),
@@ -41,7 +45,14 @@ public sealed class LedgerCellShiftCommands(
         if (Context.Workbook is not { } workbook) return;
         if (Context.Engine is not { } engine) return;
 
-        var shift = shifts.ImpliedShift(Context.Selection) ?? await PromptAsync(id, insert, ct).ConfigureAwait(true);
+        var implied = Context.Areas.Select(shifts.ImpliedShift).Distinct().ToList();
+        if (implied.Count > 1)
+        {
+            status.Report(texts["status.areas.refused"], PulseOffice.UI.Controls.Notifications.NotificationSeverity.Warning);
+            return;
+        }
+
+        var shift = implied[0] ?? await PromptAsync(id, insert, ct).ConfigureAwait(true);
         if (shift is not { } chosen) return;
         Apply(id, insert, workbook, engine, chosen);
     }
@@ -80,18 +91,34 @@ public sealed class LedgerCellShiftCommands(
             values["shift"], System.Globalization.CultureInfo.InvariantCulture);
     }
 
+    private IReadOnlyList<CellRange> Blocks(bool insert, CellShift shift)
+    {
+        if (!HasSeveralAreas) return [Context.Selection];
+        var areas = shift switch
+        {
+            CellShift.EntireRow => Geometry.Spans(Context.Areas.Select(area => new IndexSpan(area.Start.Row, area.End.Row)), joinsNeighbours: !insert)
+                .Select(span => new CellRange(new CellAddress(span.First, 0), new CellAddress(span.Last, CellAddress.MaxColumns - 1))),
+            CellShift.EntireColumn => Geometry.Spans(Context.Areas.Select(area => new IndexSpan(area.Start.Column, area.End.Column)), joinsNeighbours: !insert)
+                .Select(span => new CellRange(new CellAddress(0, span.First), new CellAddress(CellAddress.MaxRows - 1, span.Last))),
+            _ => DistinctAreas,
+        };
+        return shift is CellShift.Down or CellShift.EntireRow
+            ? [.. areas.OrderByDescending(area => area.Start.Row)]
+            : [.. areas.OrderByDescending(area => area.Start.Column)];
+    }
+
     private void Apply(string id, bool insert, PulseOffice.Sheets.Workbook workbook, PulseOffice.Sheets.Engine.Recalculation.CalculationEngine engine, CellShift shift)
     {
         var sheetIndex = Context.SheetIndex;
-        var selection = Context.Selection;
+        var blocks = Blocks(insert, shift);
 
-        if (insert && !shifts.CanInsert(workbook.Sheets[sheetIndex], selection, shift))
+        if (insert && blocks.Any(block => !shifts.CanInsert(workbook.Sheets[sheetIndex], block, shift)))
         {
             status.Report(texts["status.cells.wouldSpill"], PulseOffice.UI.Controls.Notifications.NotificationSeverity.Error);
             return;
         }
 
-        if (!shifts.KeepsBlocksWhole(workbook, sheetIndex, selection, shift, insert))
+        if (blocks.Any(block => !shifts.KeepsBlocksWhole(workbook, sheetIndex, block, shift, insert)))
         {
             status.Report(texts["status.cells.wouldSplit"], PulseOffice.UI.Controls.Notifications.NotificationSeverity.Error);
             return;
@@ -99,8 +126,12 @@ public sealed class LedgerCellShiftCommands(
 
         Checkpointed(checkpoints, texts[$"command.{id}.title"], () =>
         {
-            if (insert) shifts.Insert(engine, sheetIndex, selection, shift);
-            else shifts.Delete(engine, sheetIndex, selection, shift);
+            foreach (var block in blocks)
+            {
+                if (insert) shifts.Insert(engine, sheetIndex, block, shift);
+                else shifts.Delete(engine, sheetIndex, block, shift);
+            }
+            _tableLooks.Refresh(workbook, sheetIndex);
             return true;
         });
 

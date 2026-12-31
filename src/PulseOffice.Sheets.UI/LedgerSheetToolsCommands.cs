@@ -206,7 +206,7 @@ public sealed class LedgerSheetToolsCommands(
 
         var form = new FormPromptView(
             texts["sheet.goToReference.explanation"],
-            [new TextField("reference", texts["sheet.goToReference.label"], Context.Selection.ToString())],
+            [new TextField("reference", texts["sheet.goToReference.label"], string.Join(';', Context.Areas))],
             texts);
 
         var values = await popovers.ShowAsync<Dictionary<string, object>>(

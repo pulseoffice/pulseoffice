@@ -150,12 +150,12 @@ public class SeriesDialogFormatTests
         var marquee = new SheetCopyMarquee();
         var range = new CellRange(CellAddress.First, new CellAddress(1, 1));
 
-        marquee.Mark(workbook, workbook.Sheets[0], range);
+        marquee.Mark(workbook, workbook.Sheets[0], [range]);
 
-        Assert.Equal(range, marquee.RangeOn(workbook, 0));
-        Assert.Null(marquee.RangeOn(workbook, 1));
+        Assert.Equal([range], marquee.AreasOn(workbook, 0));
+        Assert.Empty(marquee.AreasOn(workbook, 1));
         marquee.Clear();
-        Assert.Null(marquee.RangeOn(workbook, 0));
+        Assert.Empty(marquee.AreasOn(workbook, 0));
     }
 
     [Fact]
@@ -168,12 +168,12 @@ public class SeriesDialogFormatTests
         var marquee = new SheetCopyMarquee(() => exchange);
         var range = new CellRange(CellAddress.First, new CellAddress(1, 1));
 
-        marquee.Mark(workbook, workbook.Sheets[0], range);
+        marquee.Mark(workbook, workbook.Sheets[0], [range]);
         await exchange.PublishAsync(new PulseOffice.Exchange.ExchangePackage { Id = "own" }, TestContext.Current.CancellationToken);
-        Assert.Equal(range, marquee.RangeOn(workbook, 0));
+        Assert.Equal([range], marquee.AreasOn(workbook, 0));
 
         await exchange.PublishAsync(new PulseOffice.Exchange.ExchangePackage { Id = "other" }, TestContext.Current.CancellationToken);
-        Assert.Null(marquee.RangeOn(workbook, 0));
+        Assert.Empty(marquee.AreasOn(workbook, 0));
     }
 
     [Fact]
@@ -187,14 +187,14 @@ public class SeriesDialogFormatTests
         var activations = new PulseOffice.Shell.AppActivations();
         var marquee = new SheetCopyMarquee(() => exchange, activations);
         var range = new CellRange(CellAddress.First, new CellAddress(1, 1));
-        marquee.Mark(workbook, workbook.Sheets[0], range);
+        marquee.Mark(workbook, workbook.Sheets[0], [range]);
         await exchange.PublishAsync(new PulseOffice.Exchange.ExchangePackage { Id = "own" }, TestContext.Current.CancellationToken);
 
         activations.Raise();
-        Assert.Equal(range, marquee.RangeOn(workbook, 0));
+        Assert.Equal([range], marquee.AreasOn(workbook, 0));
 
         await clipboard.WriteAsync([new PulseOffice.Exchange.ExchangeRepresentation(PulseOffice.Exchange.ExchangeFlavor.Text, new byte[] { 65 })], TestContext.Current.CancellationToken);
         activations.Raise();
-        Assert.Null(marquee.RangeOn(workbook, 0));
+        Assert.Empty(marquee.AreasOn(workbook, 0));
     }
 }

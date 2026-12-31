@@ -32,8 +32,14 @@ public sealed class LedgerChartCommands(
     PulseOffice.Sheets.Formatting.ISpreadsheetLocale? locale = null,
     IChartSelectionShape? selectionShape = null,
     IChartSourceLayout? sourceLayout = null,
-    Pivot.IPivotCoordinator? pivots = null) : LedgerCommandSet(context)
+    Pivot.IPivotCoordinator? pivots = null,
+    ISheetAreaExtract? extract = null,
+    IChartSourceReferences? sourceReferences = null,
+    PulseOffice.Sheets.Styling.IWorkbookTheme? themes = null) : LedgerCommandSet(context)
 {
+    private readonly PulseOffice.Sheets.Styling.IWorkbookTheme _themes = themes ?? new PulseOffice.Sheets.Styling.WorkbookTheme();
+    private readonly ISheetAreaExtract _extract = extract ?? new SheetAreaExtract(new SheetClipboard());
+    private readonly IChartSourceReferences _sourceReferences = sourceReferences ?? new ChartSourceReferences();
     private readonly IChartSourceLayout _sourceLayout = sourceLayout ?? new ChartSourceLayout();
     private readonly IChartSelectionShape _selectionShape = selectionShape ?? new ChartSelectionShape();
     private readonly PulseOffice.Sheets.Formatting.ISpreadsheetLocale _locale = locale ?? new PulseOffice.Sheets.Formatting.SystemSpreadsheetLocale();
@@ -134,8 +140,8 @@ public sealed class LedgerChartCommands(
     {
         if (Context.SelectedObject is { Content: ChartDefinition } selected)
             return sheet.Objects.Contains(selected) ? [selected] : [];
-        var selection = Context.Selection;
-        return [.. sheet.Objects.Where(placed => placed.Content is ChartDefinition && selection.Contains(placed.Anchor))];
+        var areas = Context.Areas;
+        return [.. sheet.Objects.Where(placed => placed.Content is ChartDefinition && areas.Any(area => area.Contains(placed.Anchor)))];
     }
 
     private CommandDefinition Chart(string id, ChartType type) =>
@@ -187,6 +193,7 @@ public sealed class LedgerChartCommands(
         if (PivotDraft(type) is { } pivotChart) return pivotChart;
 
         var sheet = workbook.Sheets[Context.SheetIndex];
+        if (HasSeveralAreas) return AreasDraft(workbook, sheet, type);
         var layout = _selectionShape.Detect(sheet, Context.Selection).For(type);
 
         var draft = new ChartDefinition
@@ -203,6 +210,40 @@ public sealed class LedgerChartCommands(
         return layout.LabelLanes > 0
             ? draft with { SeriesSources = [.. _sourceLayout.Expand(draft).Skip(layout.LabelLanes)] }
             : draft;
+    }
+
+    private ChartDefinition? AreasDraft(Workbook workbook, Worksheet sheet, ChartType type)
+    {
+        if (Geometry.Aligned(Context.Areas) is not { } aligned)
+        {
+            status.Report(texts["status.areas.refused"], NotificationSeverity.Warning);
+            return null;
+        }
+
+        var together = _extract.Extract(workbook, sheet, aligned);
+        var layout = _selectionShape.Detect(together.Sheet, together.Range).For(type);
+        var draft = new ChartDefinition
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Type = type,
+            SourceSheet = sheet.Name,
+            SourceRange = layout.Range.ToString(),
+            Legend = layout.Legend(type),
+            FirstRowIsHeader = layout.FirstRowIsHeader,
+            FirstColumnIsCategory = layout.FirstColumnIsCategory,
+            SeriesInColumns = layout.SeriesInColumns,
+        };
+
+        string? Original(string? reference) => _sourceReferences.Read(reference) is { } read
+            ? _sourceReferences.Write([.. aligned.Origins(read.Range).Select(area => new ChartSourceReference(sheet.Name, area))])
+            : null;
+
+        return draft with
+        {
+            SourceRange = CellRange.Enclosing([.. Context.Areas]).ToString(),
+            SeriesSources = [.. _sourceLayout.Expand(draft).Skip(layout.LabelLanes)
+                .Select(source => new ChartSeriesSource(Original(source.Name), Original(source.Values), Original(source.Categories)))],
+        };
     }
 
     private ChartDefinition Retyped(ChartDefinition draft, ChartDefinition chosen) =>
@@ -243,6 +284,7 @@ public sealed class LedgerChartCommands(
         {
             Settings = chartSettings.From(draft) with { SourceRange = null },
             Culture = _locale.Culture,
+            Palette = _themes.Of(workbook) is { IsNeutral: false } theme ? new ChartColourSet(theme.Accents) : null,
             Data = settings => chartData.Extract(workbook, Retyped(draft, chartSettings.Apply(draft, settings))),
         }, ct).ConfigureAwait(true);
 

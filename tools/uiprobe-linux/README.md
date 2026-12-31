@@ -23,6 +23,10 @@ The app is started from the Debug build of `src/PulseOffice.Desktop`; `start --b
 ```
 
 Variables: `UIPROBE_DISPLAY` (default `:99`), `UIPROBE_SIZE` (default `1600x1000`), `UIPROBE_STATE` (pid files), `UIPROBE_SPLASH` (`1` shows the startup splash; off by default, so the first window found is the main one),
+`UIPROBE_MONITORS` (that many monitors of `UIPROBE_SIZE` side by side, through RandR), `UIPROBE_A11Y` (`1` starts the accessibility bus with the app; then
+`./accessibility-tree` prints roles, names, descriptions and states of what the app exposes, with `DBUS_SESSION_BUS_ADDRESS` read from `$UIPROBE_STATE/bus`
+and `XDG_RUNTIME_DIR=$UIPROBE_STATE/runtime`), `UIPROBE_READER` (with `UIPROBE_A11Y=1`: a command, for
+instance a screen reader with its own settings folder, started on the accessibility bus before the app; the app waits `UIPROBE_READER_SECONDS`, default 4), `UIPROBE_APP` (another build of the app),
 `UIPROBE_DATA` (reuse a data folder, for instance to restart after a simulated crash; default a new temporary one).
 The app runs with `XDG_CURRENT_DESKTOP` set to a non-GNOME value, so the desktop portal uses its GTK back end and the
 system file chooser appears on the virtual display; focus it with `xdotool windowfocus` before typing a path.

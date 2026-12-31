@@ -13,6 +13,7 @@ internal sealed class OdfExternalBookMapper
     private static readonly XNamespace Ours = "urn:pulseoffice:spreadsheet";
     private static readonly XNamespace Xlink = Namespaces.Xlink;
     private readonly OdfBookUris _uris = new();
+    private readonly OdfFormulaSyntax _formulas = new();
 
     public IEnumerable<XElement> BuildTables(Workbook workbook, OdfTableStyleMapper styles)
     {
@@ -45,10 +46,11 @@ internal sealed class OdfExternalBookMapper
             .Select(book => (Book: book, Sheets: book.Sheets
                 .Select(sheet => (Sheet: sheet, Errors: sheet.Cells.Where(pair => pair.Value.Kind == ValueKind.Error).OrderBy(pair => pair.Key.Row).ThenBy(pair => pair.Key.Column).ToList()))
                 .Where(entry => entry.Errors.Count > 0).ToList()))
-            .Where(entry => entry.Sheets.Count > 0).ToList();
+            .Where(entry => entry.Sheets.Count > 0 || entry.Book.Names.Count > 0).ToList();
         if (errors.Count == 0) return null;
         return new XElement(Ours + "external-books", errors.Select(book =>
             new XElement(Ours + "external-book", new XAttribute(Ours + "target", _uris.Of(book.Book.Target)),
+                book.Book.Names.Select(pair => new XElement(Ours + "external-name", new XAttribute(Ours + "name", pair.Key), new XAttribute(Ours + "expression", _formulas.ToOdfExpression("=" + pair.Value.TrimStart('='))))),
                 book.Sheets.Select(sheet => new XElement(Ours + "external-sheet", new XAttribute(Ours + "name", sheet.Sheet.Name),
                     sheet.Errors.Select(pair => Cell(pair.Key, pair.Value)))))));
     }
@@ -74,6 +76,9 @@ internal sealed class OdfExternalBookMapper
         {
             if ((string?)book.Attribute(Ours + "target") is not { Length: > 0 } target) continue;
             var model = workbook.ExternalBooks.Book(target);
+            foreach (var name in book.Elements(Ours + "external-name"))
+                if ((string?)name.Attribute(Ours + "name") is { Length: > 0 } key && (string?)name.Attribute(Ours + "expression") is { Length: > 0 } expression)
+                    model.Names[key] = _formulas.ToInternalExpression(expression);
             foreach (var sheet in book.Elements(Ours + "external-sheet"))
             {
                 var cached = model.Sheet((string?)sheet.Attribute(Ours + "name") ?? string.Empty);

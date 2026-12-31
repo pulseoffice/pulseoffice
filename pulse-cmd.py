@@ -471,7 +471,13 @@ class WindowsPackager:
             VIAddVersionKey "FileDescription" "{APP_NAME} Setup"
             VIAddVersionKey "LegalCopyright" "{PUBLISHER}"
             Var UpdateMode
+            Var AgreeLeft
+            Var AgreeTop
+            Var AgreeWidth
+            Var AgreeHeight
             !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipWhenUpdating
+            !define MUI_PAGE_CUSTOMFUNCTION_SHOW WidenAgreeButton
+            !define MUI_PAGE_CUSTOMFUNCTION_LEAVE RestoreAgreeButton
             !insertmacro MUI_PAGE_LICENSE "{LICENSE_FILE}"
             !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipWhenUpdating
             !insertmacro MUI_PAGE_DIRECTORY
@@ -487,6 +493,28 @@ class WindowsPackager:
               ${{If}} $UpdateMode == 1
                 Abort
               ${{EndIf}}
+            FunctionEnd
+            Function WidenAgreeButton
+              GetDlgItem $R3 $HWNDPARENT 1
+              System::Call '*(i, i, i, i) p .R4'
+              System::Call 'user32::GetWindowRect(p R3, p R4)'
+              System::Call 'user32::MapWindowPoints(p 0, p $HWNDPARENT, p R4, i 2)'
+              System::Call '*$R4(i .R5, i .R6, i .R7, i .R8)'
+              System::Free $R4
+              StrCpy $AgreeLeft $R5
+              StrCpy $AgreeTop $R6
+              IntOp $AgreeWidth $R7 - $R5
+              IntOp $AgreeHeight $R8 - $R6
+              ${{If}} $(^RTL) == 0
+                IntOp $R9 $AgreeWidth / 2
+                IntOp $R5 $R5 - $R9
+                IntOp $R9 $AgreeWidth + $R9
+                System::Call 'user32::MoveWindow(p R3, i R5, i $AgreeTop, i R9, i $AgreeHeight, i 1)'
+              ${{EndIf}}
+            FunctionEnd
+            Function RestoreAgreeButton
+              GetDlgItem $R3 $HWNDPARENT 1
+              System::Call 'user32::MoveWindow(p R3, i $AgreeLeft, i $AgreeTop, i $AgreeWidth, i $AgreeHeight, i 1)'
             FunctionEnd
             Function .onInit
               ${{GetParameters}} $R0

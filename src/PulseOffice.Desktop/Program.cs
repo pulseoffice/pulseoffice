@@ -63,7 +63,7 @@ internal static class Program
         return new Startup.SplashStartupLaunch(
             new Startup.SettingsFileStartupPreferences(
                 new PulseOffice.Settings.UserDataPaths().SettingsFile, PulseOffice.Shell.ShellSettingKeys.Theme, PulseOffice.Shell.ShellSettingKeys.Language),
-            fontFallbacks,
+            new PulseOffice.UI.Controls.Fonts.HeadingFaceFallbacks(fontFallbacks),
             new PulseOffice.Updates.EntryAssemblyVersion(),
             new Startup.MeasuredStartupStepWeights(),
             logger,

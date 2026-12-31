@@ -13,7 +13,7 @@ public sealed class Round342CopyMarqueeTests
         var history = new UndoStack();
         var marquee = new SheetCopyMarquee();
         marquee.Follow(history);
-        marquee.Mark(workbook, workbook.Sheets[0], new CellRange(CellAddress.First, new CellAddress(2, 0)));
+        marquee.Mark(workbook, workbook.Sheets[0], [new CellRange(CellAddress.First, new CellAddress(2, 0))]);
 
         using (marquee.Pasting()) history.Push(new DelegateAction("paste", () => { }, () => { }));
         Assert.True(marquee.IsShown);

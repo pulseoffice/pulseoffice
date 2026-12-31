@@ -10,6 +10,12 @@ public abstract class LedgerCommandSet(IActiveSheetContext context)
 {
     protected IActiveSheetContext Context => context;
 
+    protected IRangeAreas Geometry { get; } = new RangeAreas();
+
+    protected IReadOnlyList<CellRange> DistinctAreas => Geometry.Disjoint(Context.Areas);
+
+    protected bool HasSeveralAreas => Context.Areas.Count > 1;
+
     protected CommandDefinition Prototype(string id) => new()
     {
         Id = new CommandId(id),

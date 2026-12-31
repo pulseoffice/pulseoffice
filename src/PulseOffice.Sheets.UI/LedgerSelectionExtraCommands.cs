@@ -170,70 +170,62 @@ public sealed class LedgerSelectionExtraCommands(
 
     private void Restrict(Func<CellAddress, bool> keep, string messageKey)
     {
-        var sheet = Context.Workbook?.Sheets[Context.SheetIndex];
-        var area = sheet is null ? null : BoundedToUsed(sheet, Context.Selection);
-        var chosen = area is { } bounded ? bounded.Cells().Where(keep).ToList() : [];
-
-        if (chosen.Count == 0)
-        {
-            status.Report(texts["select.nothing"], NotificationSeverity.Warning);
-            return;
-        }
-
-        Context.SelectRange(new CellRange(
-            new CellAddress(chosen.Min(cell => cell.Row), chosen.Min(cell => cell.Column)),
-            new CellAddress(chosen.Max(cell => cell.Row), chosen.Max(cell => cell.Column))));
-
-        status.Report(texts.Format(messageKey, chosen.Count));
+        if (Context.Workbook is not { } workbook) return;
+        var sheet = workbook.Sheets[Context.SheetIndex];
+        var chosen = DistinctAreas.Select(area => BoundedToUsed(sheet, area)).OfType<CellRange>()
+            .SelectMany(area => area.Cells()).Where(keep).ToList();
+        Choose(Geometry.Covering(chosen), chosen.Count, messageKey);
     }
 
     private void RestrictRows()
     {
         if (Context.Workbook is not { } workbook) return;
-
-        var sheet = workbook.Sheets[Context.SheetIndex];
-        var range = Context.Selection;
-
-        var visible = Enumerable
-            .Range(range.Start.Row, range.End.Row - range.Start.Row + 1)
-            .Where(row => !sheet.Layout.IsRowHidden(row))
-            .ToList();
-
-        if (visible.Count == 0)
-        {
-            status.Report(texts["select.nothing"], NotificationSeverity.Warning);
-            return;
-        }
-
-        Context.SelectRange(new CellRange(
-            new CellAddress(visible.Min(), range.Start.Column),
-            new CellAddress(visible.Max(), range.End.Column)));
-
-        status.Report(texts.Format("select.visibleRows.count", visible.Count));
+        var layout = workbook.Sheets[Context.SheetIndex].Layout;
+        var parts = Context.Areas.Select(area => (Area: area, Spans: Visible(area.Start.Row, area.End.Row, row => !layout.IsRowHidden(row)))).ToList();
+        Choose(
+            [.. parts.SelectMany(part => part.Spans.Select(span => new CellRange(
+                new CellAddress(span.First, part.Area.Start.Column), new CellAddress(span.Last, part.Area.End.Column))))],
+            Geometry.Spans(parts.SelectMany(part => part.Spans)).Sum(span => span.Length), "select.visibleRows.count");
     }
 
     private void RestrictColumns()
     {
         if (Context.Workbook is not { } workbook) return;
+        var layout = workbook.Sheets[Context.SheetIndex].Layout;
+        var parts = Context.Areas.Select(area => (Area: area, Spans: Visible(area.Start.Column, area.End.Column, column => !layout.IsColumnHidden(column)))).ToList();
+        Choose(
+            [.. parts.SelectMany(part => part.Spans.Select(span => new CellRange(
+                new CellAddress(part.Area.Start.Row, span.First), new CellAddress(part.Area.End.Row, span.Last))))],
+            Geometry.Spans(parts.SelectMany(part => part.Spans)).Sum(span => span.Length), "select.visibleColumns.count");
+    }
 
-        var sheet = workbook.Sheets[Context.SheetIndex];
-        var range = Context.Selection;
+    private IReadOnlyList<IndexSpan> Visible(int first, int last, Func<int, bool> shown)
+    {
+        var spans = new List<IndexSpan>();
+        var start = -1;
+        for (var index = first; index <= last + 1; index++)
+        {
+            if (index <= last && shown(index))
+            {
+                if (start < 0) start = index;
+            }
+            else if (start >= 0)
+            {
+                spans.Add(new IndexSpan(start, index - 1));
+                start = -1;
+            }
+        }
+        return spans;
+    }
 
-        var visible = Enumerable
-            .Range(range.Start.Column, range.End.Column - range.Start.Column + 1)
-            .Where(column => !sheet.Layout.IsColumnHidden(column))
-            .ToList();
-
-        if (visible.Count == 0)
+    private void Choose(IReadOnlyList<CellRange> areas, int count, string messageKey)
+    {
+        if (areas.Count == 0)
         {
             status.Report(texts["select.nothing"], NotificationSeverity.Warning);
             return;
         }
-
-        Context.SelectRange(new CellRange(
-            new CellAddress(range.Start.Row, visible.Min()),
-            new CellAddress(range.End.Row, visible.Max())));
-
-        status.Report(texts.Format("select.visibleColumns.count", visible.Count));
+        Context.SelectAreas(areas);
+        status.Report(texts.Format(messageKey, count));
     }
 }

@@ -4,9 +4,14 @@ namespace PulseOffice.Sheets.Engine.Operations;
 
 public sealed record SheetRangeReference(int SheetIndex, CellRange Range);
 
+public sealed record SheetAreasReference(int SheetIndex, IReadOnlyList<CellRange> Areas);
+
 public interface ISheetRangeReferences
 {
     SheetRangeReference? Parse(Workbook workbook, string text, int currentSheet);
+
+    SheetAreasReference? ParseAreas(Workbook workbook, string text, int currentSheet) =>
+        Parse(workbook, text, currentSheet) is { } single ? new SheetAreasReference(single.SheetIndex, [single.Range]) : null;
 
     string Qualify(Workbook workbook, int sheetIndex, string address, int currentSheet);
 }
@@ -33,6 +38,17 @@ public sealed class SheetRangeReferences : ISheetRangeReferences
 
         return null;
     }
+
+    public SheetAreasReference? ParseAreas(Workbook workbook, string text, int currentSheet)
+    {
+        ArgumentNullException.ThrowIfNull(workbook);
+        var areas = _unions.Parts(text ?? string.Empty).Select(part => Parse(workbook, part, currentSheet)).ToList();
+        return areas is [{ } first, ..] && areas.All(area => area?.SheetIndex == first.SheetIndex)
+            ? new SheetAreasReference(first.SheetIndex, [.. areas.Select(area => area!.Range)])
+            : null;
+    }
+
+    private readonly Parsing.ReferenceUnionText _unions = new();
 
     public string Qualify(Workbook workbook, int sheetIndex, string address, int currentSheet)
     {

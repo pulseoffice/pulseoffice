@@ -32,7 +32,7 @@ public class Round184ReversedCategoryTests
     [InlineData(ChartType.StackedBar, true)]
     public void Reversed_categories_swap_the_bar_order(ChartType type, bool horizontal)
     {
-        var plot = new BarPlot();
+        IChartPlot plot = type == ChartType.ColumnLine ? new CombinationPlot([new BarPlot(), new LinePlot()], new ChartCombination()) : new BarPlot();
 
         var normal = Frame(type, false);
         var reversed = Frame(type, true);

@@ -26,6 +26,8 @@ public sealed class LedgerNavigatorSource : INavigatorSource
         context.TargetChanged += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    private readonly PulseOffice.Sheets.Engine.Operations.SheetRangeReferences _ranges = new();
+
     public event EventHandler? Changed;
 
     public IReadOnlyList<NavigatorCategory> Categories =>
@@ -56,9 +58,9 @@ public sealed class LedgerNavigatorSource : INavigatorSource
                 _context.SelectSheet(sheet);
                 break;
             case Names when workbook.DefinedNames.FirstOrDefault(name => name.Name == id) is { } defined
-                            && _reader.Read(workbook, defined.Expression.TrimStart('='), _context.SheetIndex, Dialogs.ReferenceShape.Range) is [var reference, ..]:
+                            && _ranges.ParseAreas(workbook, defined.Expression, _context.SheetIndex) is { } reference:
                 _context.SelectSheet(reference.SheetIndex);
-                _context.SelectRange(reference.Range);
+                _context.SelectAreas(reference.Areas);
                 break;
             case Objects when Split(id) is ({ } index, var objectId) && workbook.Sheets[index].Objects.FirstOrDefault(item => item.Id == objectId) is { } placed:
                 _context.SelectSheet(index);

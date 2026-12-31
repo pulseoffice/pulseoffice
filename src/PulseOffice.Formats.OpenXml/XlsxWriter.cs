@@ -217,6 +217,8 @@ public sealed class XlsxWriter
         context.ValidationLists.Write(workbookPart, sheets, sheetId++);
 
         var definedNames = _metadata.BuildDefinedNames(workbook).Concat(_queries.DefinedNames(workbook)).Concat(_rangeFilters.DefinedNames(workbook)).ToList();
+        foreach (var name in definedNames.Where(name => name.Text.Contains('[', StringComparison.Ordinal)))
+            name.Text = context.ExternalLinks.Indexed(name.Text, context.ExternalPlan);
         context.ExternalLinks.Write(workbookPart, workbook, context.ExternalPlan, sheets);
         DocumentFormat.OpenXml.OpenXmlElement last = workbookPart.Workbook.GetFirstChild<ExternalReferences>() ?? (DocumentFormat.OpenXml.OpenXmlElement)sheets;
         if (definedNames.Count > 0) last = workbookPart.Workbook.InsertAfter(new DefinedNames(definedNames), last);

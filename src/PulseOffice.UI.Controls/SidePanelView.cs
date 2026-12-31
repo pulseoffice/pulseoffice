@@ -1,3 +1,4 @@
+using Avalonia.LogicalTree;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -123,6 +124,7 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
 
         this.Themed(BackgroundProperty, Palette.Keys.SurfaceRaised);
         Avalonia.Automation.AutomationProperties.SetName(_close, _texts["titlebar.close"]);
+        Avalonia.Automation.AutomationProperties.SetControlTypeOverride(this, Avalonia.Automation.Peers.AutomationControlType.Pane);
 
         KeyDown += (_, e) =>
         {
@@ -206,8 +208,13 @@ public sealed class SidePanelView : UserControl, ISidePanelHost
 
         if (!IsVisible && Focused() is { } before && !Contains(before)) _returnFocus = new WeakReference<IInputElement>(before);
         _current = key;
-        _title.Text = _texts[$"panel.{key}.title"];
-        _body.Child = Scrolling(page.Build());
+        var title = _texts[$"panel.{key}.title"];
+        var content = page.Build();
+        _title.Text = title;
+        Avalonia.Automation.AutomationProperties.SetName(this, title);
+        foreach (var list in content.GetSelfAndLogicalDescendants().OfType<ListBox>().Where(list => string.IsNullOrEmpty(Avalonia.Automation.AutomationProperties.GetName(list))))
+            Avalonia.Automation.AutomationProperties.SetName(list, title);
+        _body.Child = Scrolling(content);
 
         IsVisible = true;
 

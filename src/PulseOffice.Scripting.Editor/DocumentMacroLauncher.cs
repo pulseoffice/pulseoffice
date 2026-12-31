@@ -2,6 +2,7 @@ using PulseOffice.Document.Forms;
 using PulseOffice.Foundation.Modules;
 using PulseOffice.Localization;
 using PulseOffice.Security;
+using PulseOffice.UI.Commands.Shortcuts;
 using PulseOffice.UI.Controls;
 using PulseOffice.UI.Controls.Services;
 
@@ -24,7 +25,9 @@ public sealed class DocumentMacroLauncher(
     IDocumentMacroRunner runner,
     IBoundMacroNotices notices,
     IDialogService dialogs,
-    ITextCatalog texts) : IDocumentMacroLauncher
+    ITextCatalog texts,
+    IMacroShortcuts shortcuts,
+    IGestureNotation notation) : IDocumentMacroLauncher
 {
     public async Task ChooseAndRunAsync(MacroRunTarget target, CancellationToken ct = default)
     {
@@ -43,7 +46,7 @@ public sealed class DocumentMacroLauncher(
         var answer = await dialogs.ShowAsync<object>(
             new ChoicePromptView(texts["macro.runList.question"], texts["macro.runList.explanation"],
                 [
-                    .. macros.Select(macro => new PromptChoice(macro.Name, macro.Name) { Description = macro.Language.ToString() }),
+                    .. macros.Select(macro => new PromptChoice(macro.Name, macro.Name) { Description = Describe(target.Module, macro) }),
                     new PromptChoice(texts["prompt.cancel"], false, IsCancel: true),
                 ],
                 texts),
@@ -52,6 +55,9 @@ public sealed class DocumentMacroLauncher(
 
         if (answer is string name) await RunAsync(target, name, ct).ConfigureAwait(true);
     }
+
+    private string Describe(ModuleKind module, DocumentMacro macro) =>
+        shortcuts.GestureOf(module, macro.Name) is { } gesture ? $"{macro.Language} · {notation.Display(gesture)}" : macro.Language.ToString();
 
     public async Task RunAsync(MacroRunTarget target, string name, CancellationToken ct = default)
     {

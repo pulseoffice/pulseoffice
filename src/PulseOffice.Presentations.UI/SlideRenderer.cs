@@ -149,7 +149,7 @@ public sealed class SlideRenderer : ISlideRenderer
             layers.Add(new SlideLayer(Bounds(overlay, target, scale),
                 context => PaintElement(context, overlay, target, scale, theme, palette, fields, ElementVisual.Shown, backdrop)));
 
-        if (!chrome.IsEmpty) layers.Add(new SlideLayer(target, context => _chrome.Paint(context, chrome, new ChromeScene(target, size, theme, master, master.Template(slide), layoutBackground))));
+        if (!chrome.IsEmpty) layers.Add(new SlideLayer(target, context => _chrome.Paint(context, chrome, new ChromeScene(target, size, theme, master, slide, layoutBackground))));
 
         return layers;
     }

@@ -71,21 +71,26 @@ public sealed class LanguageSwitchTests : IDisposable
     }, CancellationToken.None);
 
     [Theory]
-    [InlineData("documents")]
-    [InlineData("sheets")]
-    [InlineData("presentations")]
-    public Task Nessuna_vista_dei_tre_moduli_resta_nella_lingua_precedente(string module) => _session.Dispatch(async () =>
+    [InlineData("documents", 0)]
+    [InlineData("documents", 1)]
+    [InlineData("sheets", 0)]
+    [InlineData("sheets", 1)]
+    [InlineData("presentations", 0)]
+    [InlineData("presentations", 1)]
+    public Task Nessuna_vista_dei_tre_moduli_resta_nella_lingua_precedente(string module, int half) => _session.Dispatch(async () =>
     {
         await using var provider = ServiceConfiguration.Register(Application.Current!, NullLoggerFactory.Instance, new FontFamilyMappingTable())
             .BuildServiceProvider(ServiceConfiguration.ProviderOptions);
         var registry = new ShellComposition(provider).Compose();
+        using var scrollBars = provider.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IScrollBarAutomationNames>().Attach();
         var window = provider.GetRequiredService<ShellWindow>();
         window.Show();
         var executor = provider.GetRequiredService<CommandExecutor>();
         var workspace = provider.GetRequiredService<IDocumentWorkspace>();
         var texts = provider.GetRequiredService<ITextCatalog>();
         var original = texts.Language;
-        var italianOnly = ItalianOnlyTexts();
+        var languages = new[] { UiLanguage.Italian, UiLanguage.English };
+        var only = new[] { TextsOnlyIn("it", "en"), TextsOnlyIn("en", "it") };
         var stale = new List<string>();
         try
         {
@@ -93,16 +98,16 @@ public sealed class LanguageSwitchTests : IDisposable
             await executor.ExecuteAsync(registry.Find(new CommandId($"shell.file.new.{module}"))!, workspace.Context);
             Dispatcher.UIThread.RunJobs();
             var side = window.GetVisualDescendants().OfType<SidePanelView>().Single();
-            foreach (var page in side.Pages)
+            foreach (var (turn, page) in side.Pages.Where((_, position) => position % 2 == half).Index())
             {
-                texts.Use(UiLanguage.Italian);
+                var before = turn % 2;
                 side.Show(page);
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
-                texts.Use(UiLanguage.English);
+                texts.Use(languages[1 - before]);
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
-                stale.AddRange(Shown(window).Where(italianOnly.Contains).Select(text => $"{module}/{page}: «{text}»"));
+                stale.AddRange(Shown(window).Where(only[before].Contains).Select(text => $"{module}/{page}: «{text}»"));
             }
         }
         finally
@@ -169,14 +174,16 @@ public sealed class LanguageSwitchTests : IDisposable
             .Select(text => text.Trim())
             .Where(text => text.Length > 3);
 
-    private static HashSet<string> ItalianOnlyTexts()
+    private static HashSet<string> ItalianOnlyTexts() => TextsOnlyIn("it", "en");
+
+    private static HashSet<string> TextsOnlyIn(string language, string other)
     {
         var resources = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "PulseOffice.Localization", "Resources");
-        HashSet<string> Values(string language) =>
-            JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(resources, language + ".json")))!
+        HashSet<string> Values(string tag) =>
+            JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(resources, tag + ".json")))!
                 .Values.SelectMany(value => new[] { value.Trim(), value.Trim().ToUpperInvariant() }).ToHashSet(StringComparer.Ordinal);
-        var italian = Values("it");
-        italian.ExceptWith(Values("en"));
-        return italian;
+        var own = Values(language);
+        own.ExceptWith(Values(other));
+        return own;
     }
 }

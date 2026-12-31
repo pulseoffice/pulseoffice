@@ -144,7 +144,7 @@ public sealed class GuiBatteryL13Tests
         sheet.Layout.HideRow(1);
         sheet.Layout.HideColumns(1, 1);
 
-        var totals = new SelectionSummary().Summarize(sheet, new CellRange(new CellAddress(0, 0), new CellAddress(2, 2)));
+        var totals = new SelectionSummary().Summarize(sheet, [new CellRange(new CellAddress(0, 0), new CellAddress(2, 2))]);
 
         Assert.Equal(1, totals.Sum);
         Assert.Equal(1, totals.Numbers);

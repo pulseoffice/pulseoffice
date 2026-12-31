@@ -21,6 +21,14 @@ public sealed record SheetTarget
 
     public Func<CellAddress>? ActiveCell { get; init; }
 
+    public Func<IReadOnlyList<CellRange>>? Areas { get; init; }
+
+    public Action<IReadOnlyList<CellRange>, CellAddress?>? WriteAreas { get; init; }
+
+    public Func<bool>? ReadAdding { get; init; }
+
+    public Action<bool>? WriteAdding { get; init; }
+
     public required Action<string, bool> WriteViewOption { get; init; }
 
     public required Func<string, bool> ReadViewOption { get; init; }
@@ -87,6 +95,8 @@ public interface ISheetReferencePickSink
     void Commit();
 
     void Cancel();
+
+    bool TakesAreas => false;
 }
 
 public interface IActiveSheetContext
@@ -97,7 +107,15 @@ public interface IActiveSheetContext
 
     CellAddress ActiveCell => Selection.Start;
 
+    IReadOnlyList<CellRange> Areas => [Selection];
+
     void SelectRange(CellRange range);
+
+    void SelectAreas(IReadOnlyList<CellRange> areas, CellAddress? active = null) => SelectRange(areas[^1]);
+
+    IDisposable? WithinArea(CellRange area) => null;
+
+    bool AddsToSelection { get => false; set { } }
 
     void RevealCell(CellAddress address) { }
 
@@ -194,11 +212,45 @@ public sealed class ActiveSheetContext : IActiveSheetContext
 
     public Engine.Recalculation.CalculationEngine? Engine => _target?.Engine;
 
-    public CellRange Selection => _target?.Selection() ?? CellRange.Single(CellAddress.First);
+    private CellRange? _within;
+
+    public CellRange Selection => _within ?? _target?.Selection() ?? CellRange.Single(CellAddress.First);
+
+    public IReadOnlyList<CellRange> Areas => _within is null && _target?.Areas is { } areas ? areas() : [Selection];
 
     public CellAddress ActiveCell => _target?.ActiveCell?.Invoke() is { } active && Selection.Contains(active) ? active : Selection.Start;
 
-    public void SelectRange(CellRange range) => _target?.WriteSelection(range);
+    public void SelectRange(CellRange range)
+    {
+        if (_within is null) _target?.WriteSelection(range);
+        else _within = range;
+    }
+
+    public void SelectAreas(IReadOnlyList<CellRange> areas, CellAddress? active = null)
+    {
+        ArgumentNullException.ThrowIfNull(areas);
+        if (areas.Count == 0) return;
+        if (_within is null && _target?.WriteAreas is { } write) write(areas, active);
+        else SelectRange(areas[^1]);
+    }
+
+    public IDisposable? WithinArea(CellRange area)
+    {
+        var outer = _within;
+        _within = area;
+        return new AreaScope(this, outer);
+    }
+
+    private sealed class AreaScope(ActiveSheetContext context, CellRange? outer) : IDisposable
+    {
+        public void Dispose() => context._within = outer;
+    }
+
+    public bool AddsToSelection
+    {
+        get => _target?.ReadAdding?.Invoke() ?? false;
+        set => _target?.WriteAdding?.Invoke(value);
+    }
 
     public void RevealCell(CellAddress address) => _target?.Reveal?.Invoke(address);
 
@@ -325,13 +377,19 @@ public sealed class SheetFormattingService(
     public void ApplyToSelection(string description, Func<CellStyle, CellStyle> change)
     {
         ArgumentNullException.ThrowIfNull(change);
-        ApplyToSelection(description, (_, _, style) => change(style));
+        Apply(description, _areas.Disjoint(context.Areas), (_, _, style) => change(style));
     }
 
     public void ApplyToSelection(string description, Func<CellRange, CellAddress, CellStyle, CellStyle> change)
     {
         ArgumentNullException.ThrowIfNull(change);
+        Apply(description, context.Areas, change);
+    }
 
+    private readonly RangeAreas _areas = new();
+
+    private void Apply(string description, IReadOnlyList<CellRange> areas, Func<CellRange, CellAddress, CellStyle, CellStyle> change)
+    {
         if (context.Workbook is not { } workbook) return;
 
         var sheet = workbook.Sheets[context.SheetIndex];
@@ -345,7 +403,14 @@ public sealed class SheetFormattingService(
 
         using var transaction = context.History?.BeginTransaction(description);
 
-        var range = context.Selection;
+        foreach (var range in areas) ApplyTo(workbook, sheet, range, description, change);
+
+        context.RequestRefresh();
+    }
+
+    private void ApplyTo(
+        Workbook workbook, Worksheet sheet, CellRange range, string description, Func<CellRange, CellAddress, CellStyle, CellStyle> change)
+    {
         var work = Plan(sheet, range);
         var changed = new List<(CellAddress Address, int? Before, int After)>();
 
@@ -370,8 +435,6 @@ public sealed class SheetFormattingService(
                 undo: () => { foreach (var entry in changed) sheet.SetOwnStyle(entry.Address, entry.Before); }));
 
         if (work.SetsDefaults) ApplyDefaults(workbook, sheet, range, work, description, change);
-
-        context.RequestRefresh();
     }
 
     private void ApplyDefaults(
@@ -402,12 +465,13 @@ public sealed class SheetFormattingService(
         }
 
         var sheet = workbook.Sheets[context.SheetIndex];
-        var work = Plan(sheet, context.Selection);
-
-        var styles = work.Cells.Select(sheet.StyleIdAt)
-            .Concat(bands.DefaultStyles(sheet.Layout, context.Selection, work));
-
-        var allHave = styles.All(id => read(workbook.Styles.Get(id)));
+        var allHave = context.Areas.All(area =>
+        {
+            var work = Plan(sheet, area);
+            return work.Cells.Select(sheet.StyleIdAt)
+                .Concat(bands.DefaultStyles(sheet.Layout, area, work))
+                .All(id => read(workbook.Styles.Get(id)));
+        });
 
         ApplyToSelection(style => write(style, !allHave));
     }

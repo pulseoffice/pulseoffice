@@ -20,7 +20,7 @@ internal sealed class GridHeaderPainter(GridViewport viewport, SheetSelection se
         var accentColor = (accent as SolidColorBrush)?.Color ?? Colors.SteelBlue;
         var selectedFill = new SolidColorBrush(accentColor, SelectedFillOpacity);
         var selectedText = new SolidColorBrush(headerBrush is ISolidColorBrush header ? SelectedInk(accentColor, header.Color) : accentColor);
-        var range = selection.Range;
+        var areas = selection.Areas;
         var filtered = FilteredSpan();
 
         context.FillRectangle(headerBrush, new Rect(0, 0, surface.Width, geometry.ColumnHeaderHeight));
@@ -31,7 +31,7 @@ internal sealed class GridHeaderPainter(GridViewport viewport, SheetSelection se
             var width = geometry.ColumnWidth(column);
             if (width <= 0) return;
 
-            var columnSelected = column >= range.Start.Column && column <= range.End.Column;
+            var columnSelected = areas.Any(area => column >= area.Start.Column && column <= area.End.Column);
             var columnArea = new Rect(x, geometry.ColumnGutterHeight, width, geometry.ColumnHeaderHeight - geometry.ColumnGutterHeight);
 
             if (columnSelected) context.FillRectangle(selectedFill, columnArea);
@@ -49,7 +49,7 @@ internal sealed class GridHeaderPainter(GridViewport viewport, SheetSelection se
             var height = geometry.RowHeight(row);
             if (height <= 0) return;
 
-            var rowSelected = row >= range.Start.Row && row <= range.End.Row;
+            var rowSelected = areas.Any(area => row >= area.Start.Row && row <= area.End.Row);
             var rowArea = new Rect(geometry.RowGutterWidth, y, geometry.RowHeaderWidth - geometry.RowGutterWidth, height);
 
             if (rowSelected) context.FillRectangle(selectedFill, rowArea);

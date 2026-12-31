@@ -284,6 +284,7 @@ internal sealed class PptxSlideReader(
     ColorMapCodec maps,
     PptxThemeReader themes,
     ShapeClassifier classifier,
+    PlaceholderTextRoles textRoles,
     PptxTransitionMapper transitions,
     TextShapeReader text,
     IReadOnlyList<IPptxSlidePartReader> parts,
@@ -317,7 +318,7 @@ internal sealed class PptxSlideReader(
         if (transitions.FromSlide(source.Slide.Slide) is { } transition)
             slide.Transition = transition;
 
-        var assembly = new SlideAssembly<uint>(slide, roles);
+        var assembly = new SlideAssembly<uint>(slide, [.. text.TextShapes(source).Select(shape => textRoles.OnSlide(shape, source.Slide, layout))]);
         text.Read(source, assembly);
         foreach (var part in parts) part.Read(source, assembly);
         foreach (var diagram in source.Diagrams)

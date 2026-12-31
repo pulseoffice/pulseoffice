@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+import gi
+
+gi.require_version("Atspi", "2.0")
+from gi.repository import Atspi
+
+TOLD = {"focused", "checked", "selected", "expanded", "collapsed", "pressed", "read-only"}
+
+
+def show(node, depth):
+    try:
+        role, name = node.get_role_name(), (node.get_name() or "").replace("\n", " / ")
+        states = {state.value_nick for state in node.get_state_set().get_states()}
+        description = (node.get_description() or "").replace("\n", " / ")
+        children = [node.get_child_at_index(index) for index in range(min(node.get_child_count(), 400))]
+    except Exception as failure:
+        print("  " * depth + f"unreadable: {failure}")
+        return
+    told = sorted(states & TOLD)
+    if "showing" not in states:
+        told.append("hidden")
+    if not states & {"enabled", "sensitive"}:
+        told.append("disabled")
+    if name or role not in {"panel", "filler"}:
+        print("  " * depth + " | ".join([role, name[:120], description[:120], ",".join(told)]).rstrip(" |"))
+        depth += 1
+    for child in children:
+        if child is not None:
+            show(child, depth)
+
+
+Atspi.init()
+Atspi.set_timeout(3000, 5000)
+desktop = Atspi.get_desktop(0)
+for index in range(desktop.get_child_count()):
+    application = desktop.get_child_at_index(index)
+    if application is not None and "portal" not in (application.get_name() or ""):
+        show(application, 0)

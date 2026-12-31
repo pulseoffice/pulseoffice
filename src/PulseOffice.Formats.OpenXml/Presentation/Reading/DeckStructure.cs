@@ -63,7 +63,7 @@ internal sealed class PptxThemeReader(IThemeCatalog themes, OoxmlValues values, 
 internal sealed class PptxMasterReader(
     IMasterFactory masters, OoxmlValues values, ShapeClassifier shapes, SchemeRoles schemes,
     PlaceholderInheritance inheritance, BodyFrameReader frames, ColorMapCodec maps, PptxDeckShapeMapper decorations, PptxBackgroundFillReader backgrounds, DrawingShapeColourNormalizer normalizer,
-    PptxLayoutIdentity identities)
+    PptxLayoutIdentity identities, PlaceholderTextRoles textRoles)
 {
     private const int MinimumSlideEmu = 914400;
     private const int MaximumSlideEmu = 51206400;
@@ -209,7 +209,7 @@ internal sealed class PptxMasterReader(
     private PlaceholderTemplate Placeholder(P.Shape shape, SlideMasterPart masterPart, SlideLayoutTemplate template, Theme theme)
     {
         var slot = shapes.Slot(shape);
-        var role = TextRoleOfSlot(template, slot) ?? shapes.Role(shape);
+        var role = textRoles.InLayout(shape, masterPart, template.Kind);
         var standard = template.Placeholders.FirstOrDefault(p => p.Role == role);
         var fallback = standard?.Seed ?? new TextParagraph(string.Empty);
         var chain = inheritance.ForLayout(shape, masterPart);
@@ -219,13 +219,6 @@ internal sealed class PptxMasterReader(
             Slot = slot,
         };
     }
-
-    private PlaceholderRole? TextRoleOfSlot(SlideLayoutTemplate template, PlaceholderSlot? slot) =>
-        slot is { Kind: "body", Index: { } index }
-        && Enumerable.Range(0, template.Placeholders.Count).Any(at => template.Placeholders[at].Role == PlaceholderRole.Text
-            && template.SlotAt(at) is { Kind: "body" } expected && expected.Index == index)
-            ? PlaceholderRole.Text
-            : null;
 
     private readonly PulseOffice.Text.Rich.Bidi.AlignMirroring _aligns = new();
 

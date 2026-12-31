@@ -80,7 +80,7 @@ public sealed class EffectGuardChannelTests : IDisposable
     public Task Una_modifica_dell_agente_a_una_sezione_protetta_si_annulla_e_l_agente_riceve_un_errore() => Session.Dispatch(async () =>
     {
         await using var folio = await OpenWithProtectedSection();
-        var agent = folio.Service<IAgentWorkspace>();
+        var agent = folio.Service<PulseOffice.Desktop.Composition.AgentModule>().Services.GetRequiredService<IAgentWorkspace>();
 
         var error = await Assert.ThrowsAsync<AgentHostException>(() => agent.WithDocumentAsync(
             new AgentTarget(null, ModuleKind.Documents), "scrivi",

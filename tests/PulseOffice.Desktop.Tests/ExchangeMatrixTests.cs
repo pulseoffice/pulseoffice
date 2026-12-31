@@ -139,10 +139,13 @@ public sealed class ExchangeMatrixTests : IClassFixture<SharedExchangeSuite>
         }
     }
 
-    [Fact]
-    public Task Celle_con_formule_stili_unioni_convalide_e_commenti_passano_in_ogni_modulo_con_ogni_rappresentazione() => _shared.Dispatch(async () =>
+    [Theory]
+    [InlineData(ModuleKind.Sheets)]
+    [InlineData(ModuleKind.Documents)]
+    [InlineData(ModuleKind.Presentations)]
+    public Task Celle_con_formule_stili_unioni_convalide_e_commenti_passano_in_ogni_modulo_con_ogni_rappresentazione(ModuleKind to) => _shared.Dispatch(async () =>
     {
-        var suite = await _shared.Renewed();
+        var suite = await _shared.Renewed(ModuleKind.Sheets, to);
         var context = suite.Ledger;
         var sheet = suite.Sheet;
         sheet[new CellAddress(0, 0)] = new Cell { Value = CellValue.Text("Mese") };
@@ -161,16 +164,16 @@ public sealed class ExchangeMatrixTests : IClassFixture<SharedExchangeSuite>
         var package = suite.Exchange.Last!;
         Assert.IsType<CellRangeContent>(package.Content);
 
-        foreach (var to in Modules)
+        if (to == ModuleKind.Sheets) context.SelectRange(new CellRange(new CellAddress(10, 0), new CellAddress(10, 0)));
+        if (to == ModuleKind.Presentations) suite.Deck.Select([]);
+        Assert.True(await suite.Paste(to), $"cells not pasted into {to}");
+        if (to == ModuleKind.Sheets)
         {
-            if (to == ModuleKind.Sheets) context.SelectRange(new CellRange(new CellAddress(10, 0), new CellAddress(10, 0)));
-            if (to == ModuleKind.Presentations) suite.Deck.Select([]);
-            Assert.True(await suite.Paste(to), $"cells not pasted into {to}");
+            Assert.Equal("=A12+18", suite.Sheet[new CellAddress(11, 1)].Formula);
+            Assert.NotNull(suite.Sheet.Merges.At(new CellAddress(10, 1)));
         }
-        Assert.Equal("=A12+18", suite.Sheet[new CellAddress(11, 1)].Formula);
-        Assert.NotNull(suite.Sheet.Merges.At(new CellAddress(10, 1)));
 
-        PasteEveryFlavourAlone(suite, package, "cells");
+        PasteEveryFlavourAloneInto(suite, Alone(package), "cells", to);
     }, CancellationToken.None);
 
     [Fact]
@@ -191,10 +194,13 @@ public sealed class ExchangeMatrixTests : IClassFixture<SharedExchangeSuite>
         PasteEveryFlavourAlone(suite, folio, "Folio text");
     }, CancellationToken.None);
 
-    [Fact]
-    public Task Una_casella_di_Deck_passa_in_ogni_modulo_con_ogni_rappresentazione() => _shared.Dispatch(async () =>
+    [Theory]
+    [InlineData(ModuleKind.Sheets)]
+    [InlineData(ModuleKind.Documents)]
+    [InlineData(ModuleKind.Presentations)]
+    public Task Una_casella_di_Deck_passa_in_ogni_modulo_con_ogni_rappresentazione(ModuleKind to) => _shared.Dispatch(async () =>
     {
-        var suite = await _shared.Renewed();
+        var suite = await _shared.Renewed(ModuleKind.Presentations, to);
         var target = suite.Deck;
         var box = new PulseOffice.Presentations.TextElement
         {
@@ -207,17 +213,23 @@ public sealed class ExchangeMatrixTests : IClassFixture<SharedExchangeSuite>
         Dispatcher.UIThread.RunJobs();
         Assert.True(await suite.Copy(ModuleKind.Presentations));
         var deck = suite.Exchange.Last!;
-        foreach (var to in Modules) Assert.True(await suite.Paste(to), $"Deck text box not pasted into {to}");
-        PasteEveryFlavourAlone(suite, deck, "Deck text box");
+        Assert.True(await suite.Paste(to), $"Deck text box not pasted into {to}");
+        PasteEveryFlavourAloneInto(suite, Alone(deck), "Deck text box", to);
     }, CancellationToken.None);
 
     [Theory]
-    [InlineData("chart")]
-    [InlineData("group-links")]
-    [InlineData("table")]
-    public Task Un_pacchetto_nativo_di_una_versione_precedente_si_incolla_o_ricade_sulle_altre_rappresentazioni(string kind) => _shared.Dispatch(async () =>
+    [InlineData("chart", ModuleKind.Sheets)]
+    [InlineData("chart", ModuleKind.Documents)]
+    [InlineData("chart", ModuleKind.Presentations)]
+    [InlineData("group-links", ModuleKind.Sheets)]
+    [InlineData("group-links", ModuleKind.Documents)]
+    [InlineData("group-links", ModuleKind.Presentations)]
+    [InlineData("table", ModuleKind.Sheets)]
+    [InlineData("table", ModuleKind.Documents)]
+    [InlineData("table", ModuleKind.Presentations)]
+    public Task Un_pacchetto_nativo_di_una_versione_precedente_si_incolla_o_ricade_sulle_altre_rappresentazioni(string kind, ModuleKind to) => _shared.Dispatch(async () =>
     {
-        var suite = await _shared.Renewed();
+        var suite = await _shared.Renewed(ModuleKind.Presentations, to);
         var package = await Captured(suite, kind, ModuleKind.Presentations);
         var serializer = suite.Service<IExchangeSerializer>();
         var json = System.Text.Json.Nodes.JsonNode.Parse(serializer.Write(package with { Origin = ModuleKind.Sheets }))!;
@@ -229,12 +241,12 @@ public sealed class ExchangeMatrixTests : IClassFixture<SharedExchangeSuite>
         var recognized = suite.Exchange.Recognize([older, .. package.Representations]);
 
         Assert.IsType<ObjectsContent>(recognized.Content);
-        foreach (var to in Modules) Assert.True(Received(suite, to, recognized), $"older {kind} not pasted into {to}");
+        Assert.True(Received(suite, to, recognized), $"older {kind} not pasted into {to}");
 
         obj["$type"] = "PulseOffice.Future.Hologram";
         var unknown = suite.Exchange.Recognize([new ExchangeRepresentation(ExchangeFlavor.Native, System.Text.Encoding.UTF8.GetBytes(json.ToJsonString())), .. package.Representations]);
         Assert.Null(unknown.Content);
-        foreach (var to in Modules) Assert.True(Received(suite, to, unknown), $"fallback for {kind} not pasted into {to}");
+        Assert.True(Received(suite, to, unknown), $"fallback for {kind} not pasted into {to}");
     }, CancellationToken.None);
 }
 
@@ -247,18 +259,19 @@ public abstract class ExchangeCrossingTests
         _shared = shared;
     }
 
-    protected static TheoryData<string, ModuleKind> Of(params string[] kinds)
+    protected static TheoryData<string, ModuleKind, ModuleKind> Of(params string[] kinds)
     {
-        var data = new TheoryData<string, ModuleKind>();
+        var data = new TheoryData<string, ModuleKind, ModuleKind>();
         foreach (var kind in kinds)
             foreach (var from in ExchangeMatrixTests.Modules)
-                data.Add(kind, from);
+                foreach (var to in ExchangeMatrixTests.Modules)
+                    data.Add(kind, from, to);
         return data;
     }
 
-    protected Task Cross(string kind, ModuleKind from) => _shared.Dispatch(async () =>
+    protected Task Cross(string kind, ModuleKind from, ModuleKind to) => _shared.Dispatch(async () =>
     {
-        var suite = await _shared.Renewed();
+        var suite = await _shared.Renewed(from, to);
         var package = await ExchangeMatrixTests.Captured(suite, kind, from);
         Assert.IsType<ObjectsContent>(package.Content);
         var original = Assert.Single(((ObjectsContent)package.Content!).Objects).Object;
@@ -268,69 +281,66 @@ public abstract class ExchangeCrossingTests
         var described = serializer.Read(serializer.Write(native));
         Assert.NotNull(described);
         var alones = ExchangeMatrixTests.Alone(package);
-        foreach (var to in ExchangeMatrixTests.Modules)
-        {
-            var before = suite.Objects(to).Count;
-            Assert.True(await suite.Paste(to), $"{kind} from {from} not pasted into {to}");
-            var pasted = suite.Objects(to).Skip(before).ToList();
-            Assert.Contains(pasted, item => item.GetType() == original.GetType());
+        var before = suite.Objects(to).Count;
+        Assert.True(await suite.Paste(to), $"{kind} from {from} not pasted into {to}");
+        var pasted = suite.Objects(to).Skip(before).ToList();
+        Assert.Contains(pasted, item => item.GetType() == original.GetType());
 
-            before = suite.Objects(to).Count;
-            Assert.True(suite.Exchange.Receive(to, described!, ExchangePasteMode.Objects) || to == from, $"{kind} described natively from {from} not pasted into {to}");
-            Dispatcher.UIThread.RunJobs();
-            Assert.True(suite.Objects(to).Count >= before);
+        before = suite.Objects(to).Count;
+        Assert.True(suite.Exchange.Receive(to, described!, ExchangePasteMode.Objects) || to == from, $"{kind} described natively from {from} not pasted into {to}");
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(suite.Objects(to).Count >= before);
 
-            ExchangeMatrixTests.PasteEveryFlavourAloneInto(suite, alones, $"{kind} from {from}", to);
-        }
+        ExchangeMatrixTests.PasteEveryFlavourAloneInto(suite, alones, $"{kind} from {from}", to);
     }, CancellationToken.None);
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
 public sealed class ExchangeCrossingChartsTests(SharedExchangeSuite shared) : ExchangeCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
-    public static TheoryData<string, ModuleKind> Crossings() => Of("chart", "shape-lists", "image-linked");
+    public static TheoryData<string, ModuleKind, ModuleKind> Crossings() => Of("chart", "shape-lists", "image-linked");
 
     [Theory]
     [MemberData(nameof(Crossings))]
-    public Task Ogni_tipo_di_oggetto_passa_in_ogni_modulo_in_forma_nativa_e_con_ogni_rappresentazione_da_sola(string kind, ModuleKind from) => Cross(kind, from);
+    public Task Ogni_tipo_di_oggetto_passa_in_ogni_modulo_in_forma_nativa_e_con_ogni_rappresentazione_da_sola(string kind, ModuleKind from, ModuleKind to) => Cross(kind, from, to);
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
 public sealed class ExchangeCrossingGroupsTests(SharedExchangeSuite shared) : ExchangeCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
-    public static TheoryData<string, ModuleKind> Crossings() => Of("group-links", "connector", "freeform");
+    public static TheoryData<string, ModuleKind, ModuleKind> Crossings() => Of("group-links", "connector", "freeform");
 
     [Theory]
     [MemberData(nameof(Crossings))]
-    public Task Ogni_tipo_di_oggetto_passa_in_ogni_modulo_in_forma_nativa_e_con_ogni_rappresentazione_da_sola(string kind, ModuleKind from) => Cross(kind, from);
+    public Task Ogni_tipo_di_oggetto_passa_in_ogni_modulo_in_forma_nativa_e_con_ogni_rappresentazione_da_sola(string kind, ModuleKind from, ModuleKind to) => Cross(kind, from, to);
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
 public sealed class ExchangeCrossingDrawingsTests(SharedExchangeSuite shared) : ExchangeCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
-    public static TheoryData<string, ModuleKind> Crossings() => Of("fontwork", "dimension", "scene");
+    public static TheoryData<string, ModuleKind, ModuleKind> Crossings() => Of("fontwork", "dimension", "scene");
 
     [Theory]
     [MemberData(nameof(Crossings))]
-    public Task Ogni_tipo_di_oggetto_passa_in_ogni_modulo_in_forma_nativa_e_con_ogni_rappresentazione_da_sola(string kind, ModuleKind from) => Cross(kind, from);
+    public Task Ogni_tipo_di_oggetto_passa_in_ogni_modulo_in_forma_nativa_e_con_ogni_rappresentazione_da_sola(string kind, ModuleKind from, ModuleKind to) => Cross(kind, from, to);
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
 public sealed class ExchangeCrossingControlsTests(SharedExchangeSuite shared) : ExchangeCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
-    public static TheoryData<string, ModuleKind> Crossings() => Of("control", "table", "formula");
+    public static TheoryData<string, ModuleKind, ModuleKind> Crossings() => Of("control", "table", "formula");
 
     [Theory]
     [MemberData(nameof(Crossings))]
-    public Task Ogni_tipo_di_oggetto_passa_in_ogni_modulo_in_forma_nativa_e_con_ogni_rappresentazione_da_sola(string kind, ModuleKind from) => Cross(kind, from);
+    public Task Ogni_tipo_di_oggetto_passa_in_ogni_modulo_in_forma_nativa_e_con_ogni_rappresentazione_da_sola(string kind, ModuleKind from, ModuleKind to) => Cross(kind, from, to);
 }
 
 [Collection(HeadlessDesktopCollection.Name)]
 public sealed class ExchangeCrossingPackagesTests(SharedExchangeSuite shared) : ExchangeCrossingTests(shared), IClassFixture<SharedExchangeSuite>
 {
-    public static TheoryData<string, ModuleKind> Crossings() => Of("package", "signature", "vector");
+    public static TheoryData<string, ModuleKind, ModuleKind> Crossings() => Of("package", "signature", "vector");
 
     [Theory]
     [MemberData(nameof(Crossings))]
-    public Task Ogni_tipo_di_oggetto_passa_in_ogni_modulo_in_forma_nativa_e_con_ogni_rappresentazione_da_sola(string kind, ModuleKind from) => Cross(kind, from);
+    public Task Ogni_tipo_di_oggetto_passa_in_ogni_modulo_in_forma_nativa_e_con_ogni_rappresentazione_da_sola(string kind, ModuleKind from, ModuleKind to) => Cross(kind, from, to);
 }

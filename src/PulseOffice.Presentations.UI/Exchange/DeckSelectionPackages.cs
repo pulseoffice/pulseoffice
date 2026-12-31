@@ -58,6 +58,8 @@ public sealed class DeckSelectionPackages(IPresentationFormatRegistry formats, I
             BackgroundFill = slide.BackgroundFill,
             ShowMasterBackground = slide.ShowMasterBackground,
             ShowMasterObjects = slide.ShowMasterObjects,
+            HeaderFooter = slide.HeaderFooter,
+            Chrome = slide.Chrome,
         };
         foreach (var element in chosen) copy.Add(element);
         foreach (var effect in behaviours.Animations) copy.AddAnimation(effect);

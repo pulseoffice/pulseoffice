@@ -22,13 +22,23 @@ public sealed class LedgerSelectionCommands(
             return Context.Selection.Contains(region.Start) && Context.Selection.Contains(region.End) ? WholeSheet : region;
         }),
 
-        Select("ledger.select.row", "Shift+Space", sheet => new CellRange(
-            new CellAddress(Context.Selection.Start.Row, 0),
-            new CellAddress(Context.Selection.End.Row, CellAddress.MaxColumns - 1))),
+        SelectAreas("ledger.select.row", "Shift+Space", _ => [.. Context.Areas.Select(area => new CellRange(
+            new CellAddress(area.Start.Row, 0),
+            new CellAddress(area.End.Row, CellAddress.MaxColumns - 1))).Distinct()]),
 
-        Select("ledger.select.column", "Ctrl+Shift+Space", sheet => new CellRange(
-            new CellAddress(0, Context.Selection.Start.Column),
-            new CellAddress(CellAddress.MaxRows - 1, Context.Selection.End.Column))),
+        SelectAreas("ledger.select.column", "Ctrl+Shift+Space", _ => [.. Context.Areas.Select(area => new CellRange(
+            new CellAddress(0, area.Start.Column),
+            new CellAddress(CellAddress.MaxRows - 1, area.End.Column))).Distinct()]),
+
+        SelectAreas("ledger.select.add", "Shift+F8", _ => null) with
+        {
+            CheckedWhen = _ => Context.AddsToSelection,
+            Execute = (_, _) =>
+            {
+                Context.AddsToSelection = !Context.AddsToSelection;
+                return Task.CompletedTask;
+            },
+        },
 
         Select("ledger.select.dataArea", "Ctrl+Shift+8",
             sheet => regions.CurrentRegion(sheet, Context.Selection.Start)),
@@ -62,6 +72,9 @@ public sealed class LedgerSelectionCommands(
         new(new CellAddress(0, 0), new CellAddress(CellAddress.MaxRows - 1, CellAddress.MaxColumns - 1));
 
     private CommandDefinition Select(string id, string? gesture, Func<Worksheet, CellRange?> range) =>
+        SelectAreas(id, gesture, sheet => range(sheet) is { } chosen ? [chosen] : null);
+
+    private CommandDefinition SelectAreas(string id, string? gesture, Func<Worksheet, IReadOnlyList<CellRange>?> areas) =>
         Prototype(id) with
         {
             MenuPath = "edit/select",
@@ -71,8 +84,8 @@ public sealed class LedgerSelectionCommands(
             EnabledWhen = _ => Context.HasTarget,
             Execute = (_, _) =>
             {
-                if (Context.Workbook is { } workbook && range(workbook.Sheets[Context.SheetIndex]) is { } chosen)
-                    Context.SelectRange(chosen);
+                if (Context.Workbook is { } workbook && areas(workbook.Sheets[Context.SheetIndex]) is { } chosen)
+                    Context.SelectAreas(chosen);
 
                 return Task.CompletedTask;
             },

@@ -146,6 +146,7 @@ public static class PulseMenuLayout
         ("deck.insert.qr", "insert/image"),
         ("deck.insert.media", "insert/media"),
         ("deck.insert.headerFooter", "insert/text"),
+        ("deck.chrome.reset", "insert/text"),
         ("deck.insert.field", "insert/text"),
         ("deck.insert.field.*", "insert/text/fields"),
         ("deck.insert.character.*", "insert/text/characters"),

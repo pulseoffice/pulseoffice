@@ -41,7 +41,8 @@ public sealed class PivotChartLinks(IChartSourceReferences references, IChartDat
         var leafColumns = Leaves([.. table.Columns.Select(column => column.Node)], columnFields);
         if (leafRows.Count == 0 || leafColumns.Count == 0) return chart;
 
-        var categoryColumn = _layout.LabelColumn(geometry, pivot, rowFields - 1);
+        var rowLevels = rowFields + (pivot.ValuesOnRows ? 1 : 0);
+        var categoryColumn = _layout.LabelColumn(geometry, pivot, rowLevels - 1);
         var lastRow = leafRows[^1];
         var nameRow = geometry.Body.Row + headerRows - 1;
         var sheet = pivot.DestinationSheet;
@@ -74,7 +75,7 @@ public sealed class PivotChartLinks(IChartSourceReferences references, IChartDat
             FirstRowIsHeader = true,
             FirstColumnIsCategory = true,
             PivotSource = (chart.PivotSource ?? new ChartPivotSource(pivot.Name)) with { PivotName = pivot.Name },
-            CategoryLevels = rowFields > 1 ? groups.Compact([.. Leaves(table.Rows, rowFields).Select(row => table.Rows[row].Path)], rowFields - 1) : null,
+            CategoryLevels = rowLevels > 1 ? groups.Compact([.. Leaves(table.Rows, rowFields).Select(row => Levels(table, table.Rows[row]))], rowLevels - 1) : null,
         };
     }
 
@@ -136,6 +137,9 @@ public sealed class PivotChartLinks(IChartSourceReferences references, IChartDat
     private static List<int> Leaves(IReadOnlyList<PivotNode> nodes, int fieldCount)
     {
         if (fieldCount == 0) return [.. Enumerable.Range(0, nodes.Count)];
-        return [.. Enumerable.Range(0, nodes.Count).Where(index => nodes[index].Kind == PivotNodeKind.Item && nodes[index].Path.Count == fieldCount)];
+        return [.. Enumerable.Range(0, nodes.Count).Where(index => nodes[index].Kind == PivotNodeKind.Item && nodes[index].Path.Count == fieldCount && nodes[index].HasValues)];
     }
+
+    private static IReadOnlyList<string> Levels(PivotTable table, PivotNode node) =>
+        table.ValueOf(node) is { } value ? [.. node.Path.Take(node.ValueLevel), value.Label, .. node.Path.Skip(node.ValueLevel)] : node.Path;
 }

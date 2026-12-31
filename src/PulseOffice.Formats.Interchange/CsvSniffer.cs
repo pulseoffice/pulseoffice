@@ -32,7 +32,7 @@ public sealed class CsvSniffer(IDelimitedText delimited, ICsvNumberParser number
         var rows = Rows(sample, format);
         var culture = BestCulture(rows, baseline.Culture);
 
-        return baseline with { Delimiter = format, Culture = culture };
+        return baseline with { Delimiter = format, Culture = culture ?? baseline.Culture, CultureAssumed = culture is null };
     }
 
     private List<IReadOnlyList<string>> Rows(string sample, DelimitedFormat format)
@@ -41,7 +41,7 @@ public sealed class CsvSniffer(IDelimitedText delimited, ICsvNumberParser number
         return [.. delimited.Read(reader, format).Take(20)];
     }
 
-    private CultureInfo BestCulture(List<IReadOnlyList<string>> rows, CultureInfo fallback)
+    private CultureInfo? BestCulture(List<IReadOnlyList<string>> rows, CultureInfo fallback)
     {
         var fields = rows
             .SelectMany(row => row)
@@ -49,13 +49,13 @@ public sealed class CsvSniffer(IDelimitedText delimited, ICsvNumberParser number
             .Where(field => field.Length > 0 && field.Any(char.IsAsciiDigit))
             .ToList();
 
-        if (fields.Count == 0) return fallback;
+        if (fields.Count == 0) return null;
 
         var point = Score(fields, CultureInfo.InvariantCulture);
         var commas = DecimalCommas(fallback)
             .Select(culture => (Culture: culture, Score: Score(fields, culture)))
             .MaxBy(candidate => candidate.Score);
-        if (point == commas.Score) return fallback;
+        if (point == commas.Score) return null;
         return point > commas.Score ? CultureInfo.InvariantCulture : commas.Culture;
     }
 

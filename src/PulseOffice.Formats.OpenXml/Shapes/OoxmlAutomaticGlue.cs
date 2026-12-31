@@ -26,15 +26,20 @@ internal sealed class OoxmlAutomaticGlue
         visual.AppendChild(extensions);
     }
 
-    public ConnectorObject Read(ConnectorObject connector, OpenXmlElement? visual)
+    public (bool Start, bool End) Ends(OpenXmlElement? visual)
     {
         var marker = visual?.Descendants().FirstOrDefault(element => element.LocalName == "automatic" && element.NamespaceUri == Namespace);
-        if (marker is null) return connector;
-        bool Flag(string name) => marker.GetAttributes().Any(attribute => attribute.LocalName == name && attribute.Value == "1");
+        bool Flag(string name) => marker?.GetAttributes().Any(attribute => attribute.LocalName == name && attribute.Value == "1") == true;
+        return (Flag("start"), Flag("end"));
+    }
+
+    public ConnectorObject Read(ConnectorObject connector, OpenXmlElement? visual)
+    {
+        var (start, end) = Ends(visual);
         return connector with
         {
-            Start = Flag("start") && connector.Start.IsAttached ? connector.Start with { Site = ConnectorSite.Automatic } : connector.Start,
-            End = Flag("end") && connector.End.IsAttached ? connector.End with { Site = ConnectorSite.Automatic } : connector.End,
+            Start = start && connector.Start.IsAttached ? connector.Start with { Site = ConnectorSite.Automatic } : connector.Start,
+            End = end && connector.End.IsAttached ? connector.End with { Site = ConnectorSite.Automatic } : connector.End,
         };
     }
 }

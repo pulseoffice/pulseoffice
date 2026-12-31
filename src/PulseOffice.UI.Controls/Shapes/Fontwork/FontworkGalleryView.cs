@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -240,7 +241,7 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
     private Button Swatch(int look)
     {
         var name = Texts[$"fontwork.palette.{_designer.Looks[look].Key}"];
-        var swatch = new Button
+        var swatch = new ChoiceButton
         {
             Padding = new Thickness(3),
             BorderThickness = default,
@@ -270,7 +271,7 @@ public sealed class FontworkGalleryView : UserControl, IDialogContent, IDialogFo
         var look = _designer.Look;
         foreach (var (swatch, index) in _swatches)
         {
-            swatch.Classes.Set("checked", index == look);
+            swatch.MarkChosen(index == look);
             (swatch.Content as Border)?.Child?.InvalidateVisual();
         }
 

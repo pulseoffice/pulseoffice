@@ -26,6 +26,7 @@ never as a code base.
 | [docs/realistic-scenarios.md](docs/realistic-scenarios.md) | **Hand-run usage scenarios on real Windows, Linux and macOS with the released packages; failures go to the audit queue** |
 | [docs/direct-tests-coverage.md](docs/direct-tests-coverage.md) | Direct-test coverage per module: every file-based feature and command, its generator category, manifest field, checker and status |
 | [docs/macro-api.md](docs/macro-api.md) | **Macro and agent API reference, generated from the catalog (diagnostic members apart); a test fails when it drifts** |
+| [docs/open-limits.md](docs/open-limits.md) | **Every open limit collected after 0.24.0, in blocks, with what needs a Mac, Office or a native speaker** |
 | [docs/languages.md](docs/languages.md) | **Interface languages: the language table, plurals, data files per language and the steps to add a language** |
 | [docs/design-patterns.md](docs/design-patterns.md) | Design patterns used across the code base |
 | [docs/refactoring-plan.md](docs/refactoring-plan.md) | Refactoring plan |
@@ -123,7 +124,7 @@ The rules below apply to every build and test run, by hand or by agents:
   (`TestTemp.Root`, `TestTemp.CreateFolder`, `TempFolder`): one `pulse-test-<pid>-…` folder under `$TMPDIR` per test
   process, removed when the process ends or, after a kill, at the next start. `Round373TestTemporaryFolderRuleTests`
   forbids the raw temporary-folder calls elsewhere in `tests/`.
-- **Startup assemblies are guarded** (round 397, 2026-12-23): `tests/PulseOffice.Startup.Tests` composes the app up to the first frame and fails when a deferred assembly (OpenXml SDK, database drivers, script engines, cloud, the agent listener) or another platform's assembly loads, or a PulseOffice assembly outside its allow-list; on a cold Windows each assembly loaded before the first window costs about a second (Defender scan). Platform providers choose through `IPlatformChoice`; heavy services are deferred proxies. `ShellStartup` holds the startup wiring that App and `ComposeHeadless()` share.
+- **Startup assemblies are guarded** (round 397, 2026-12-23): `tests/PulseOffice.Startup.Tests` composes the app up to the first frame and fails when a deferred assembly (OpenXml SDK, database drivers, script engines, cloud, the agent listener) or another platform's assembly loads, or a PulseOffice assembly outside its allow-list (both format assemblies and both agent assemblies are deferred since 2026-12-30: `OpenDocumentCodecs`, `OpenXmlCodecs`, and `AgentModule`, which composes the agent in a container of its own when it is switched on or its settings are shown; `PULSEOFFICE_TRACE_ASSEMBLIES=<names>` with `--compose-probe` prints who loads one); on a cold Windows each assembly loaded before the first window costs about a second (Defender scan). Platform providers choose through `IPlatformChoice`; heavy services are deferred proxies. `ShellStartup` holds the startup wiring that App and `ComposeHeadless()` share.
 - **Test processes use the workstation GC and give memory back**: `DOTNET_gcServer=0`, `DOTNET_GCConserveMemory=7`,
   `DOTNET_TieredPGO=0`.
 - **Direct tests are manual only** (user rule, 2026-11-28): `./pulse-cmd.py direct generate` and `./pulse-cmd.py direct
@@ -606,7 +607,26 @@ Central package management in `Directory.Packages.props`: **versions are never w
 
 49. **Date, footer and slide number have places** (2026-12-24): `SlideMaster.Chrome` and the chrome placeholders of a layout hold
     position, alignment, size and direction; `ISlideChromePlaces` resolves layout, then master, then the standard place, for the
-    slide, print, PDF, the dialogs' frames and both writers. A position set on a single slide is not kept.
+    slide, print, PDF, the dialogs' frames and both writers. Since 2026-12-30 a single slide can have its own (`Slide.Chrome`, resolved first): only what
+    was changed there is kept, so an inherited place stays inherited, and it can be reset. PPTX writes an inherited one without position (it follows
+    layout and master), ODP writes an own one as a frame of the page and turns the master's off with the `display-*` flags. In the editor they are chosen
+    beside the elements (`SlideView.SelectedChrome`), in the master view too, where they change layout or master (`ChosenChrome`).
+
+50. **Several selected areas in Ledger** (2026-12-30): `IActiveSheetContext.Areas` lists the selected areas, `Selection` is the current one. A command that uses the
+    selection handles every area, or is listed in `LedgerAreaUses` as run once per area or as needing a single one (refused in the status bar): a new command must
+    choose. `IRangeAreas` holds the arithmetic of areas, `ReferenceUnionText` the lists in brackets that stand for the union operator `~`.
+    A table's look is laid under the formats of its cells by `ITableLookLayer` and laid again whenever rows move.
+
+51. **Python environments and macro shortcuts** (2026-12-30): `IPythonEnvironments` and `IPythonPackages` (Scripting.CPython) run `venv` and `pip` of the base interpreter in a
+    separate process; ours live in the settings folder (`python-environments`), a foreign one is used but never deleted. pip gets package names and versions only,
+    ready-made packages only (`--only-binary :all:`: no setup code runs), after a consent each time; no macro, command or agent tool reaches them, only the field of the
+    setting `macro.pythonEnvironment`. A key for one macro is a command (`IsDocumentMacro`, `<module>.macro.run.<name>`) created by an `IShortcutTargetSource` when a
+    key is bound to it: the key stays in `shortcuts.json`, works in every document that has a macro of that name and passes the same consent as the menu; agents and
+    macros do not see these commands.
+
+52. **Spoken interface** (2026-12-30): a button whose state is a choice is a `ChoiceButton` marked with `MarkChosen`, never a style class alone; fields are named by the text beside them
+    (`IFieldLabels`) unless they carry a name; a `UserControl` is a group, and one with a peer of its own resets that default in its static constructor (`OwnAutomationPeerRuleTests`).
+    `IAutomationNameChanges` reports changed names, which Avalonia does not, and `ILiveAnnouncements` stands in for live regions on Linux.
 
 16. **Folio content controls**: a pair of inline markers with the properties on the start marker,
     not anchored objects. In DOCX form controls are distinguished by the `pulseoffice.form:` prefix in `w:tag`.
@@ -679,8 +699,6 @@ the reference for the *how* in practice, never code to copy. Then the shell: `IW
 native macOS menu, modal service, settings schema.
 
 ### Open points
-- **Agent on Windows and Linux**: server and client tested only on macOS; the owner-only ACL of `WindowsPrivateFiles`
-  (`PulseOffice.Platform`, access code and operation log) has not run on a real Windows.
 - **Layouts in PPTX exported by other office suites**: some suites write only a few OOXML layout types (`tx`, `obj`, `objAndTx`, `txAndTwoObj`, `blank`), so from such a PPTX some layouts come back approximated. It is their exporter; in ODP the round trip is exact.
 - **Printing on Windows** (2026-12-03): the shell `printto` verb on the PDF failed on a stock Windows 11 (Edge, the
   default PDF app, has no print verb). `WindowsPrintService` now sends the imposed pages through `IPrintSpooler`
@@ -689,26 +707,23 @@ native macOS menu, modal service, settings schema.
   `PrintPageRasterizer` (UI.Controls, the preview's Avalonia page canvas) at the printer's DPI capped at 300. Copies,
   collation and page range stay in the portable imposition (no native copies; two-sided comes from the driver since 2026-12-21); the shell verb remains
   only when no page source is given. Printers are listed natively (`WinspoolPrinterDirectory`: `EnumPrintersW` level 4 +
-  `GetDefaultPrinterW`, failures logged as PRN017), no PowerShell. Written but **not yet verified** on a real Windows printer.
-- **mp4 video export on Windows (Media Foundation via Vortice)**: written and wired, but **not
-  verified** on a real Windows. macOS (VideoToolbox) and Linux (ffmpeg, encoder chosen by `IFfmpegEncoderChoice`
-  among libx264, libopenh264 and mpeg4; verified on Fedora 2026-11-13) are verified. To be tested as soon as a Windows
-  is available.
+  `GetDefaultPrinterW`, failures logged as PRN017), no PowerShell. Seen working on the PDF printer of Windows 11 (2026-12-30); **not yet tried** on a paper printer.
 - **OOXML signature in Word**: verified by our tests, by `SignedXml` and by a headless
   check of the reference suite with `tools/verify-signatures` (ODT, ODS, DOCX, XLSX, PPTX, two signatures, broken signature: see log); not yet seen in Word.
 - **Signature line in Word and Excel**: the VML now shows a PNG (rasterized by `SkiaVectorRasterizer`),
   but it has not yet been seen open in real Word and Excel; other office suites show it.
 - **CPython** (`CPythonScriptEngine`, pythonnet): done, with the declared limits — it does not run in the sandbox (like
   IronPython), the memory cap does not apply, the time cap does not interrupt code stuck in a
-  native call, the runtime starts once per process (changing it requires a restart). Virtual environments and
-  package installation (pip/uv) are not there yet.
+  native call, the runtime starts once per process (changing it, or the chosen environment, requires a restart). Environments and
+  packages (decision 51) are managed only in the settings; environments were tried on Linux only.
 - **Slide show media player on Windows and macOS** (round 193): the Media Foundation/waveOut and AVFoundation/AudioQueue
   backends are written; on a real Windows 11 (2026-12-03) Media Foundation failed on the duration attribute (a wrapped
   PROPVARIANT, now unwrapped by `MediaDurationValue`) and the failure was an unobserved task, so neither the player nor
   the system-player fallback ran. Every decoder exception is now a failed open that falls back, and embedded media are
-  copied once per show (`ShowMediaCopies`). The fixed Windows path and the macOS backends are **not yet verified** on a
+  copied once per show (`ShowMediaCopies`). On Windows 11 a clip starts by itself and plays in the show (2026-12-30; sound not heard); the macOS backends are **not yet verified** on a
   real machine. Media can start by themselves since 2026-12-21 (decision 31); a file of ours with such media has not been opened
   in PowerPoint, and the system player used as fallback cannot be paused or stopped by the app.
+- **Screen readers on Linux** (2026-12-30): a stock Orca ignores Avalonia 12.1.2 applications (no parent in the accessibility tree, Avalonia issue 22697); look again at every Avalonia update.
 - **Screen reader text review in documents** (round 414): Avalonia 12.1.2 exposes no text provider, only
   `IValueProvider`, and its AT-SPI bridge reports caret offset 0 for every text field; the document surfaces
   (`IAccessibleSurface`) therefore announce the caret paragraph or selection as their value, and character, word and

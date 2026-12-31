@@ -26,6 +26,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     private readonly LedgerCellWriter _writer;
     private readonly Engine.Operations.IAutoInput _autoInput;
     private readonly LedgerEntryKeys _keys = new();
+    private readonly SelectionText _selectionText = new();
 
     private bool _updatingFromSelection;
     private SheetCell? _formulaTarget;
@@ -202,15 +203,11 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         return _canonicalNames.TryGet(shown, out var canonical) ? canonical : shown;
     }
 
-    public bool TryPoint(CellRange range)
+    public bool TryPoint()
     {
         var box = IsEditing ? CellEditor : _formulaTarget is not null ? FormulaBox : null;
         if (box is null) return false;
         var sheet = IsEditing ? _editingSheet : _formulaTarget!.Value.SheetIndex;
-        var reference = sheet == _grid.SheetIndex
-            ? range.ToString()
-            : Pointing.Qualify(_workbook.Sheets[_grid.SheetIndex].Name, range.ToString());
-
         var text = box.Text ?? string.Empty;
         int start, length;
         if (_pointed is { } pointed && pointed.Start + pointed.Length <= text.Length) (start, length) = pointed;
@@ -218,8 +215,12 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         {
             if (box.SelectionStart != box.SelectionEnd || !Pointing.AcceptsReference(text, box.CaretIndex)) return false;
             (start, length) = (box.CaretIndex, 0);
+            _selection.KeepCurrentArea();
         }
 
+        var reference = string.Join(ArgumentSeparator, _selection.Areas.Select(area => sheet == _grid.SheetIndex
+            ? area.ToString()
+            : Pointing.Qualify(_workbook.Sheets[_grid.SheetIndex].Name, area.ToString())));
         var placed = Pointing.Place(text, start, length, reference);
         _suggesting = true;
         try
@@ -296,9 +297,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
         var cell = sheet[_selection.Active];
 
         _updatingFromSelection = true;
-        NameBox.Text = _selection.IsSingleCell
-            ? _selection.Active.ToA1()
-            : _selection.Range.ToString();
+        NameBox.Text = _selectionText.Of(_selection, ArgumentSeparator);
         if (IsCarriedAcrossSheets)
         {
             _updatingFromSelection = false;
@@ -517,10 +516,10 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     private void AnnounceCell(Worksheet sheet, Cell cell)
     {
         var shown = _grid.PresentedText(_selection.Active);
-        var place = _selection.IsSingleCell ? _selection.Active.ToA1() : _selection.Range.ToString();
+        var place = _selectionText.Of(_selection, ArgumentSeparator);
         var name = _texts.Format("ledger.grid.accessibleName", sheet.Name, place, shown.Length > 0 ? shown : _texts["ledger.grid.accessibleEmpty"]);
-        Avalonia.Automation.AutomationProperties.SetName(_grid, name);
         Avalonia.Automation.AutomationProperties.SetHelpText(_grid, cell.HasFormula || cell.IsPartOfArrayFormula ? _writer.BarText(cell, sheet, _selection.Active) : string.Empty);
+        Avalonia.Automation.AutomationProperties.SetName(_grid, name);
         Avalonia.Automation.AutomationProperties.SetName(CellEditor, _texts.Format("ledger.grid.editorName", place));
     }
 
@@ -569,9 +568,9 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     private void FillSelection(SheetCell edited)
     {
         var text = CellEditor.Text ?? string.Empty;
-        var range = _selection.Range;
+        var areas = _selection.DistinctAreas;
         EndEdit();
-        _writer.Fill(text, range, edited.Address, edited.SheetIndex);
+        _writer.Fill(text, areas, edited.Address, edited.SheetIndex);
         if (IsEditing) return;
         ReturnToEditedCell(edited);
         _grid.Focus();
@@ -590,6 +589,12 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     private bool EnterArray(KeyEventArgs e, SheetCell edited, TextBox box)
     {
         if (!_keys.IsArrayEntry(e)) return false;
+        if (_selection.HasSeveralAreas)
+        {
+            _status.Report(_texts["status.areas.refused"], NotificationSeverity.Warning);
+            e.Handled = true;
+            return true;
+        }
         var text = box.Text ?? string.Empty;
         var range = _keys.ArrayArea(_workbook, _selection, edited);
         EndEdit();
@@ -749,8 +754,7 @@ internal sealed class LedgerCellEditing : IFormulaVocabulary
     {
         if (Resolver.Resolve(reference, _workbook, _grid.SheetIndex) is not { } target) return false;
         if (target.SheetIndex != _grid.SheetIndex) SheetRequested?.Invoke(this, target.SheetIndex);
-        _selection.MoveTo(target.Range.Start);
-        if (!target.Range.IsSingleCell) _selection.ExtendTo(target.Range.End);
+        _selection.SelectAreas(target.Areas);
         _grid.EnsureVisible(target.Range.Start);
         _grid.Focus();
         return true;

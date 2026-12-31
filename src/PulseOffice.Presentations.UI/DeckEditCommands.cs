@@ -100,16 +100,21 @@ public sealed class DeckEditCommands(
             Surface = CommandSurface.Common,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => Context.Target is { } t && t.CurrentSlide() is not null,
+            EnabledWhen = _ => Context.Target is { } t && HeaderFooterSlide(t) is not null,
             Execute = (_, ct) => HeaderFooterAsync(ct),
         };
 
+    private Slide? HeaderFooterSlide(DeckTarget target) =>
+        target.CurrentSlide() ?? (target.ViewMode() == DeckViewMode.Master && target.Deck.Slides.Count > 0
+            ? target.Deck.Slides.FirstOrDefault(slide => ReferenceEquals(target.Deck.MasterOf(slide), target.EditedMaster())) ?? target.Deck.Slides[0]
+            : null);
+
     private async Task HeaderFooterAsync(CancellationToken ct)
     {
-        if (Context.Target is not { } t || t.CurrentSlide() is not { } slide) return;
+        if (Context.Target is not { } t || HeaderFooterSlide(t) is not { } slide) return;
         var title = texts["command.deck.insert.headerFooter.title"];
         var result = await panels.EditInModalAsync<Design.HeaderFooterResult>(t, "command.deck.insert.headerFooter.title", title,
-            new Design.HeaderFooterView(t.Deck, slide, headerFooter), preview => ApplyHeaderFooter(t, preview), ct).ConfigureAwait(true);
+            new Design.HeaderFooterView(t.Deck, slide, headerFooter, forOneSlide: t.CurrentSlide() is not null), preview => ApplyHeaderFooter(t, preview), ct).ConfigureAwait(true);
         if (result is null || Context.Target is not { } target) return;
         using var step = target.Actions.History.BeginTransaction(title);
         if (result.CurrentSlideOnly && target.CurrentSlide() is { } current)

@@ -38,6 +38,8 @@ Rules that need no file:
   the Latin I; the Armenian ligature և becomes ԵՎ, or Եվ at the start of a sentence; Georgian stays in Mkhedruli), text of a document through
   `IDocumentCapitals` with the culture of its language (`ILanguageCultures`), never of the interface and never with a plain `ToUpper` or `ToTitleCase`:
   Georgian takes its capital letters only where the user asks for all capitals.
+- **Capitals that are two letters**: the formats "all capitals" and "small capitals" draw և as ԵՎ and ß as SS (`ICapitalLigatures`) while the document keeps one character; anything that turns a
+  position of the drawn text into one of the document goes through `LineOffsets` (Folio) or `TypesetLine.ContentOf` and `PositionOf` (Deck, shapes).
 - **Quotation marks**: `IQuotationMarks` gives the pair of the language of the text (CLDR, corrected where the established use differs: Spanish, Danish, Dutch,
   Croatian, Faroese, Arabic, Central Kurdish). A quotation closes with the pair it was opened with. `elided` lists the words that begin with an
   apostrophe ('s, 'n, 'tis), `spaced` asks for a narrow no-break space inside, `insideWords` keeps the marks of Hebrew acronyms. A language of the table
@@ -53,7 +55,8 @@ Rules that need no file:
 - **Units**: number fields show `unit.mm`, `unit.cm`, `unit.pt`, `unit.in`, `unit.px`, `unit.s` and `unit.ms` of the catalog and read the local and the
   Latin form (`IMeasureUnits.Caption`, `TypedMeasure`). Code names a unit by its Latin symbol only. A label ending with a unit in brackets gives it to its field:
   write there the same form as in `unit.*`.
-- **Sheet and defined names** may hold combining marks and joiners without quotes (`NameLetters`); files keep the quotes around such sheet names.
+- **Sheet and defined names** may hold combining marks and joiners without quotes (`NameLetters`); files keep the quotes around such sheet names
+  (`SheetReferenceText.Displayed` for what is shown, `Stored` for what is kept).
 - **System language**: the most specific tag wins (`zh-TW` is `zh-Hant`, `sr-RS` is `sr-Cyrl`), then the `fallback` of
   the table, then English. A tag in another script (`az-Cyrl`) does not match.
 

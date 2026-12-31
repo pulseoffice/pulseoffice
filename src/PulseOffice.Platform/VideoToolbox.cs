@@ -142,6 +142,13 @@ public sealed class VideoToolboxVideoEncoder : IVideoEncoder
             : Failure("VIDEO002", "The mp4 file was not written.");
     }
 
+    private static readonly IReadOnlyList<(string Property, string Value)> HighDefinitionColors =
+    [
+        ("kVTCompressionPropertyKey_ColorPrimaries", "kCVImageBufferColorPrimaries_ITU_R_709_2"),
+        ("kVTCompressionPropertyKey_TransferFunction", "kCVImageBufferTransferFunction_ITU_R_709_2"),
+        ("kVTCompressionPropertyKey_YCbCrMatrix", "kCVImageBufferYCbCrMatrix_ITU_R_709_2"),
+    ];
+
     private void ConfigureSession(IntPtr session)
     {
         var vt = NativeConstants.VideoToolbox;
@@ -160,6 +167,11 @@ public sealed class VideoToolboxVideoEncoder : IVideoEncoder
             VTSessionSetProperty(session, maxKey, number);
             CFRelease(number);
         }
+
+        var video = NativeConstants.CoreVideo;
+        foreach (var (property, value) in HighDefinitionColors)
+            if (vt.Constant(property) is { } key && video.Constant(value) is { } color)
+                VTSessionSetProperty(session, key, color);
     }
 
     private IntPtr CopyToPixelBuffer(byte[] bgra, int width, int height)

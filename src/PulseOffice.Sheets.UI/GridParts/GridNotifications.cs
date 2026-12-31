@@ -21,7 +21,7 @@ internal sealed class GridNotifications(object sender)
     public event EventHandler<FreeformEditedEventArgs>? FreeformEdited;
     public event EventHandler<ShapeAdjustedEventArgs>? ShapeAdjusted;
     public event EventHandler<IReadOnlyList<SheetGridView.ObjectChange>>? ObjectChangeRequested;
-    public event EventHandler<CellRange>? ClearRequested;
+    public event EventHandler<IReadOnlyList<CellRange>>? ClearRequested;
     public event EventHandler<IReadOnlyList<PlacedObject>>? ObjectsDeleteRequested;
     public event EventHandler<SheetGridView.ResizeRequest>? ResizeRequested;
     public event EventHandler<PulseOffice.Sheets.UI.Outline.OutlineButton>? OutlineRequested;
@@ -71,7 +71,7 @@ internal sealed class GridNotifications(object sender)
 
     public void ObjectChanges(IReadOnlyList<SheetGridView.ObjectChange> changes) => ObjectChangeRequested?.Invoke(sender, changes);
 
-    public void Clear(CellRange range) => ClearRequested?.Invoke(sender, range);
+    public void Clear(IReadOnlyList<CellRange> areas) => ClearRequested?.Invoke(sender, areas);
 
     public void DeleteObjects(IReadOnlyList<PlacedObject> objects) => ObjectsDeleteRequested?.Invoke(sender, objects);
 

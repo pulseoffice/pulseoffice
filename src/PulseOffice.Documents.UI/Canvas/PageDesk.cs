@@ -14,10 +14,21 @@ public sealed record PageSlot(int Index, double X, double Y, double Width, doubl
 
     public bool Contains(double x, double y) => x >= X && x <= X + Width && y >= VisibleTop && y <= VisibleBottom;
 
+    public double SquaredDistance(double x, double y)
+    {
+        var dx = Math.Max(0, Math.Max(X - x, x - X - Width));
+        var dy = Math.Max(0, Math.Max(VisibleTop - y, y - VisibleBottom));
+        return dx * dx + dy * dy;
+    }
+
     public bool Intersects(double top, double bottom) => VisibleTop < bottom && VisibleBottom > top;
 }
 
-public sealed record DeskArrangement(IReadOnlyList<PageSlot> Pages, double Width, double Height, double Scale);
+public sealed record DeskArrangement(IReadOnlyList<PageSlot> Pages, double Width, double Height, double Scale)
+{
+    public PageSlot Nearest(double x, double y) =>
+        Pages.FirstOrDefault(slot => slot.Contains(x, y)) ?? Pages.MinBy(slot => slot.SquaredDistance(x, y))!;
+}
 
 public enum DeskLayout { Single, Multiple, Book }
 

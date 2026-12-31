@@ -22,6 +22,8 @@ public interface ISlideResize
     DocumentRect Stretch(DocumentRect bounds, SlideSize from, SlideSize to);
 
     SlideElement Fit(SlideElement element, SlideSize from, SlideSize to);
+
+    PlaceholderTemplate FitChrome(PlaceholderTemplate chrome, SlideSize from, SlideSize to);
 }
 
 public sealed class SlideResize : ISlideResize
@@ -119,18 +121,24 @@ public sealed class SlideResize : ISlideResize
             : Math.Min((double)to.Width.Value / from.Width.Value, (double)to.Height.Value / from.Height.Value);
         return master with
         {
-            Chrome = [.. master.Chrome.Select(Edge)],
+            Chrome = [.. master.Chrome.Select(chrome => FitChrome(chrome, from, to))],
             Objects = [.. master.Objects.Select(element => element with { Bounds = Stretch(element.Bounds, from, to) })],
             Layouts = [.. master.Layouts.Select(layout => layout with
             {
-                Placeholders = [.. layout.Placeholders.Select(p => p.IsChrome ? Edge(p) : p with { Bounds = Fit(p.Bounds, from, to), Seed = Sized(p.Seed) })],
+                Placeholders = [.. layout.Placeholders.Select(p => p.IsChrome ? FitChrome(p, from, to) : p with { Bounds = Fit(p.Bounds, from, to), Seed = Sized(p.Seed) })],
                 Objects = [.. layout.Objects.Select(element => element with { Bounds = Stretch(element.Bounds, from, to) })],
             })],
         };
 
         TextParagraph Sized(TextParagraph seed) => Math.Abs(factor - 1) < 1e-6 ? seed : Scaled(seed, factor);
+    }
 
-        PlaceholderTemplate Edge(PlaceholderTemplate chrome) => chrome with { Bounds = Stretch(chrome.Bounds, from, to), Seed = Sized(chrome.Seed) };
+    public PlaceholderTemplate FitChrome(PlaceholderTemplate chrome, SlideSize from, SlideSize to)
+    {
+        ArgumentNullException.ThrowIfNull(chrome);
+        if (from.Width.Value <= 0 || from.Height.Value <= 0) return chrome;
+        var factor = Math.Min((double)to.Width.Value / from.Width.Value, (double)to.Height.Value / from.Height.Value);
+        return chrome with { Bounds = Stretch(chrome.Bounds, from, to), Seed = Math.Abs(factor - 1) < 1e-6 ? chrome.Seed : Scaled(chrome.Seed, factor) };
     }
 
     public DocumentRect Stretch(DocumentRect bounds, SlideSize from, SlideSize to)

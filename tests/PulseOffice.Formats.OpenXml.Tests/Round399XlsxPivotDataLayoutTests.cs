@@ -33,6 +33,8 @@ public sealed class Round399XlsxPivotDataLayoutTests
             var definition = document.WorkbookPart!.WorksheetParts.SelectMany(part => part.PivotTableParts).Single().PivotTableDefinition!;
             Assert.Equal([0, -2, 1], definition.RowFields!.Elements<DocumentFormat.OpenXml.Spreadsheet.Field>().Select(field => field.Index!.Value));
             Assert.Null(definition.ColumnFields);
+            Assert.True(definition.DataOnRows!.Value);
+            Assert.Contains(definition.RowItems!.Elements<DocumentFormat.OpenXml.Spreadsheet.RowItem>(), item => item.Index?.Value == 1);
         }
 
         var read = Assert.Single(new XlsxReader().Read(stream).Value!.Pivots);

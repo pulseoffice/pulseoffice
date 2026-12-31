@@ -185,7 +185,7 @@ public sealed class XlsxMetadataMapper(PulseOffice.Sheets.Engine.Operations.IVal
             var defined = new DocumentFormat.OpenXml.Spreadsheet.DefinedName
             {
                 Name = name.Name,
-                Text = _formulas.ToOpenXml("=" + Qualified(scope >= 0 ? name.Scope! : workbook.Sheets.FirstOrDefault()?.Name, name.Expression.TrimStart('='))).TrimStart('='),
+                Text = Written(scope >= 0 ? name.Scope! : workbook.Sheets.FirstOrDefault()?.Name, name.Expression.TrimStart('=')),
             };
             if (scope >= 0) defined.LocalSheetId = (uint)scope;
             yield return defined;
@@ -199,6 +199,18 @@ public sealed class XlsxMetadataMapper(PulseOffice.Sheets.Engine.Operations.IVal
     private readonly XlsxQueryTableNames _queryNames = new();
 
     private readonly XlsxRangeFilters _rangeFilters = new();
+
+    private readonly PulseOffice.Sheets.Engine.Parsing.ReferenceUnionText _unions = new();
+
+    private string Written(string? sheetName, string expression)
+    {
+        var parts = _unions.Parts(expression);
+        return parts.Count == 1
+            ? _formulas.ToOpenXml("=" + Qualified(sheetName, expression)).TrimStart('=')
+            : string.Join(',', parts.Select(part => _formulas.ToOpenXml("=" + Qualified(sheetName, part)).TrimStart('=')));
+    }
+
+    private string Listed(string text) => _unions.Parts(text) is { Count: > 1 } parts && !text.TrimStart().StartsWith('(') && parts.All(part => part.Any(char.IsLetter)) ? $"({text})" : text;
 
     private string Quoted(string sheetName) => $"'{sheetName.Replace("'", "''", StringComparison.Ordinal)}'";
 
@@ -226,7 +238,7 @@ public sealed class XlsxMetadataMapper(PulseOffice.Sheets.Engine.Operations.IVal
             if (name.Name?.Value is { Length: > 0 } user && !user.StartsWith("_xlnm.", StringComparison.Ordinal))
             {
                 var scope = name.LocalSheetId?.Value is { } local && local < workbook.Sheets.Count ? workbook.Sheets[(int)local].Name : null;
-                if (_formulas.ToInternal(name.Text) is { } expression)
+                if (_formulas.ToInternal(Listed(name.Text)) is { } expression)
                     workbook.DefineName(new PulseOffice.Sheets.DefinedName(user, expression.TrimStart('='), scope));
                 continue;
             }

@@ -12,7 +12,8 @@ public sealed record ChartSeriesRangeEditing(
     Func<ChartSettings, IReadOnlyList<ChartSeriesSource>> Expand,
     Func<string, string?> Normalize,
     PulseOffice.UI.Controls.References.IReferencePicker? Picker,
-    ChartSeriesTables? Tables = null);
+    ChartSeriesTables? Tables = null,
+    Func<string, string>? Shown = null);
 
 public sealed record ChartTableChoice(string Name, IReadOnlyList<string> Columns);
 
@@ -65,7 +66,7 @@ public sealed class ChartSeriesRanges : StackPanel
         for (var index = 0; index < _sources.Count; index++)
         {
             var name = index < data.Series.Count ? data.Series[index].Name : (index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture);
-            var box = new TextBox { Text = _sources[index].Values ?? string.Empty, PlaceholderText = _texts["chart.range"] }.HoldsCode();
+            var box = new TextBox { Text = _sources[index].Values is { } values ? _editing.Shown?.Invoke(values) ?? values : string.Empty, PlaceholderText = _texts["chart.range"] }.HoldsCode();
             Avalonia.Automation.AutomationProperties.SetName(box, _texts.Format("chart.seriesRange.values", name));
             box.TextChanged += (_, _) => Changed(box);
             _boxes.Add(box);

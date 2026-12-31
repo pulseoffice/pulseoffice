@@ -23,6 +23,8 @@ internal sealed class OdpPageWriter(
 
     private readonly OdfHeaderFooter _headerFooter = new();
 
+    private readonly OdpChromeFrames _chrome = new();
+
     private readonly OdpSectionXml _sections = new();
 
     private readonly OdpLayoutCatalogXml _layoutCatalog = new();
@@ -78,6 +80,7 @@ internal sealed class OdpPageWriter(
                     break;
             }
         }
+        page.Add(_chrome.WriteOwn(slide, session.Deck.HeaderFooter, session));
         nodes.Declare(slide.Groups);
         _groups.Wrap(nodes);
 
@@ -321,7 +324,7 @@ internal sealed class OdpFidelityRules
                 or PulseOffice.Drawing.Shapes.ConnectorObject or PulseOffice.Document.Forms.FormControlObject
                 or PulseOffice.Document.Embedding.PackagedObject or PulseOffice.Drawing.Fontwork.FontworkObject)),
             Diagnostic.Warning("ODP004", "Shapes, images, freeform, connectors, form controls and embedded packages (OLE) round-trip in ODP.")),
-        new FidelityRule<PulseOffice.Presentations.Presentation>(deck => Objects(deck).Select(o => o.Content).OfType<PulseOffice.Charts.ChartDefinition>().Any(chart => _charts.KeptOnlyByExtension(chart.Type)),
+        new FidelityRule<PulseOffice.Presentations.Presentation>(deck => Objects(deck).Select(o => o.Content).OfType<PulseOffice.Charts.ChartDefinition>().Any(chart => _charts.KeptOnlyByExtension(chart)),
             Diagnostic.Info("ODP191", "Chart types that ODF does not define, such as waterfall, statistical and other special charts, keep their type in a PulseOffice extension: other applications show them as the nearest standard chart, usually columns.")),
         new FidelityRule<PulseOffice.Presentations.Presentation>(deck => Objects(deck).Select(o => o.Content).OfType<PulseOffice.Charts.ChartDefinition>().Any(_chartExtensions.Needs),
             Diagnostic.Info("ODP287", OdfChartExtensions.Loss)),

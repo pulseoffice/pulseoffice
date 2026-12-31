@@ -12,7 +12,7 @@ public interface ILayoutQueries
 
     DocumentPosition? CharacterAt(DocumentLayout layout, int page, double x, double y);
 
-    CaretRect? Caret(DocumentLayout layout, DocumentPosition position);
+    CaretRect? Caret(DocumentLayout layout, DocumentPosition position, int? shown = null);
 
     IReadOnlyList<DocumentRange> Block(DocumentLayout layout, int page, double left, double top, double right, double bottom);
 }
@@ -77,7 +77,7 @@ public sealed class LayoutQueries(ILineOffsets offsets, ILayoutReadOnlyText read
         return null;
     }
 
-    public CaretRect? Caret(DocumentLayout layout, DocumentPosition position)
+    public CaretRect? Caret(DocumentLayout layout, DocumentPosition position, int? shown = null)
     {
         if (!Index(layout).TryGetValue(position.ParagraphId, out var lines) || lines.Count == 0) return null;
         var chosen = lines[^1];
@@ -90,9 +90,14 @@ public sealed class LayoutQueries(ILineOffsets offsets, ILayoutReadOnlyText read
                 break;
             }
         }
+        if (shown is { } near && near != chosen.Page && lines.Where(entry => Holds(entry.Line.Line, position.Offset)).ToList() is { Count: > 1 } copies)
+            chosen = copies.MinBy(entry => Math.Abs(entry.Page - near));
         var line = chosen.Line;
         return new CaretRect(chosen.Page, offsets.XOf(line, position.Offset), line.Top, line.Line.CaretHeight);
     }
+
+    private bool Holds(ComposedLine line, int offset) =>
+        (offset >= line.Start || line.IsFirst) && (offset < line.End || line.IsLast);
 
     public IReadOnlyList<DocumentRange> Block(DocumentLayout layout, int page, double left, double top, double right, double bottom)
     {

@@ -63,7 +63,7 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
     private readonly Control _notesPage;
 
 
-    public HeaderFooterView(Presentation deck, Slide slide, HeaderFooterServices services)
+    public HeaderFooterView(Presentation deck, Slide slide, HeaderFooterServices services, bool forOneSlide = true)
     {
         _deck = deck ?? throw new ArgumentNullException(nameof(deck));
         _slide = slide ?? throw new ArgumentNullException(nameof(slide));
@@ -104,11 +104,11 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
         _slidesPage = SlidesPage();
         _notesPage = NotesPage();
         var tabs = new PageTabStrip([Texts["deck.headerFooter.slidesTab"], Texts["deck.headerFooter.notesTab"]]) { ListName = Texts["a11y.sections"] };
-        Footer = new DialogFooter()
+        var footer = new DialogFooter()
             .WithCancel(Texts["prompt.cancel"], () => Completed?.Invoke(this, null))
-            .WithNote(Texts["deck.headerFooter.explanation"], out var note)
-            .WithAction(Texts["deck.headerFooter.apply"], () => Completed?.Invoke(this, Result() with { CurrentSlideOnly = true }))
-            .WithAction(Texts["deck.motion.applyAll"], () => Completed?.Invoke(this, Result()), primary: true);
+            .WithNote(Texts["deck.headerFooter.explanation"], out var note);
+        if (forOneSlide) footer.WithAction(Texts["deck.headerFooter.apply"], () => Completed?.Invoke(this, Result() with { CurrentSlideOnly = true }));
+        Footer = footer.WithAction(Texts["deck.motion.applyAll"], () => Completed?.Invoke(this, Result()), primary: true);
         tabs.SelectionChanged += (_, index) =>
         {
             _page.Content = index == 1 ? _notesPage : _slidesPage;
@@ -269,7 +269,7 @@ public sealed class HeaderFooterView : UserControl, ILivePreviewContent, IDialog
         var picture = _services.Pictures.Create(_deck, _slide, PreviewWidth, height, new SlidePictureOptions { HeaderFooter = settings });
         var master = _deck.MasterOf(_slide);
         var overlay = new FooterPlaceholderOverlay(_services.Places,
-            new FooterPlaceholderScene(master, master.Template(_slide), _deck.Size, new MasterElements(settings.ShowDate, settings.ShowFooter, settings.ShowSlideNumber)), PreviewWidth, height);
+            new FooterPlaceholderScene(master, master.Template(_slide), _deck.Size, new MasterElements(settings.ShowDate, settings.ShowFooter, settings.ShowSlideNumber)) { Slide = _slide }, PreviewWidth, height);
         Placeholders = overlay.Boxes;
         _slidePreview.Children.Clear();
         _slidePreview.Sized(Avalonia.Layout.Layoutable.WidthProperty, m => m.Scaled(PreviewWidth));

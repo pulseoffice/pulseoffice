@@ -83,12 +83,12 @@ public sealed class HyphenationLimits : IHyphenationLimits
 
 public interface IDropCapShaper
 {
-    DropShape? Shape(DropCap cap, string text, double[] advances, ShapedRun first);
+    DropShape? Shape(DropCap cap, string text, double[] advances, ShapedRun first, IReadOnlyDictionary<int, WideLetter> wide);
 }
 
 public sealed class DropCapShaper(ITextMeasurer measurer, Flow.LayoutOptions options) : IDropCapShaper
 {
-    public DropShape? Shape(DropCap cap, string text, double[] advances, ShapedRun first)
+    public DropShape? Shape(DropCap cap, string text, double[] advances, ShapedRun first, IReadOnlyDictionary<int, WideLetter> wide)
     {
         var length = cap.WholeWord ? WordLength(text) : Math.Min(Math.Max(0, cap.Characters), text.Length);
         if (length > 0 && length < text.Length && char.IsLowSurrogate(text[length])) length++;
@@ -97,9 +97,11 @@ public sealed class DropCapShaper(ITextMeasurer measurer, Flow.LayoutOptions opt
         var lowering = (cap.Lines - 1) * lineHeight;
         var capHeight = first.Font.Size * options.CapHeight;
         var font = first.Font with { Size = (lowering + capHeight) / options.CapHeight };
-        var measured = measurer.Advances(font, text[..length]);
+        var measured = measurer.Advances(font, text[..length]).ToArray();
+        var enlarged = wide.Where(letter => letter.Key < length).ToDictionary(letter => letter.Key, letter => letter.Value with { Advances = measurer.Advances(font, letter.Value.Text) });
+        foreach (var (index, letter) in enlarged) measured[index] = letter.Advances.Sum();
         for (var i = 0; i < length; i++) advances[i] = 0;
-        return new DropShape(length, font, measured, measured.Sum() + Math.Max(0, cap.Distance), cap.Lines, lowering);
+        return new DropShape(length, font, measured, measured.Sum() + Math.Max(0, cap.Distance), cap.Lines, lowering) { WideLetters = enlarged };
     }
 
     private int WordLength(string text)
@@ -122,6 +124,7 @@ public sealed class ParagraphShaper(ITextMeasurer measurer, IRunFonts fonts, IHy
         var display = new System.Text.StringBuilder(length);
         var runs = new List<ShapedRun>();
         double[]? turnedAdvances = null;
+        var wide = new Dictionary<int, WideLetter>();
         var offset = 0;
         foreach (var run in source)
         {
@@ -130,6 +133,7 @@ public sealed class ParagraphShaper(ITextMeasurer measurer, IRunFonts fonts, IHy
             display.Append(typeset.Text);
             Array.Copy(typeset.Advances, 0, advances, offset, typeset.Advances.Length);
             if (typeset.TurnedAdvances is { } natural) Array.Copy(natural, 0, turnedAdvances ??= new double[length], offset, natural.Length);
+            foreach (var (index, letter) in typeset.WideLetters) wide[offset + index] = letter;
             foreach (var span in typeset.Spans)
             {
                 for (var i = span.Start; i < span.End; i++) runOf[offset + i] = runs.Count;
@@ -153,8 +157,8 @@ public sealed class ParagraphShaper(ITextMeasurer measurer, IRunFonts fonts, IHy
             ? Raised(request.Label, runs[0].Style with { Baseline = TextBaseline.Superscript, FontSize = runs[0].Style.FontSize ?? fallbackFont.Size }, runs[0].Font.Family)
             : Label(request.Label, runs[0].Font with { Size = runs[0].Style.FontSize ?? fallbackFont.Size });
         var points = request.Hyphenation is { Enabled: true } rules ? limits.Apply(text, hyphenation.Find(text, request.Language), rules) : new HashSet<int>();
-        var drop = request.Paragraph.DropCap is { IsActive: true } cap ? drops.Shape(cap, text, advances, runs[0]) : null;
-        return new ShapedParagraph(text, advances, runOf, runs, measurer.Metrics(fallbackFont), label, points) { Drop = drop, Direction = request.Paragraph.Direction, TurnedAdvances = turnedAdvances };
+        var drop = request.Paragraph.DropCap is { IsActive: true } cap ? drops.Shape(cap, text, advances, runs[0], wide) : null;
+        return new ShapedParagraph(text, advances, runOf, runs, measurer.Metrics(fallbackFont), label, points) { Drop = drop, Direction = request.Paragraph.Direction, TurnedAdvances = turnedAdvances, WideLetters = wide };
     }
 
     private ShapedLabel Raised(ListLabelPlacement placement, TextRun style, string family)

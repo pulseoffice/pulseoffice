@@ -20,22 +20,23 @@ internal sealed class PptxHeaderFooter(IHeaderFooterDateFormats formats, PulseOf
         ArgumentNullException.ThrowIfNull(master);
         var shown = master.Elements;
         var layout = master.Template(slide);
+        PlaceholderTemplate? Own(ChromeKind kind) => places.IsOwn(slide, kind) ? places.Of(master, slide, kind, size) : null;
         if (!settings.Any || !slide.ShowMasterObjects) yield break;
         if (slide.Layout == SlideLayout.TitleSlide && !settings.ShowOnTitleSlide) yield break;
 
         var id = firstId;
 
         if (settings.ShowDate && shown.Date)
-            yield return Shape(id++, "Date Placeholder", P.PlaceholderValues.DateAndTime, Index(layout, "dt", 10), places.Of(master, layout, ChromeKind.Date, size), settings.DateIsFixed
+            yield return Shape(id++, "Date Placeholder", P.PlaceholderValues.DateAndTime, Index(layout, "dt", 10), Own(ChromeKind.Date), settings.DateIsFixed
                 ? Run(settings.FixedDate)
                 : Field(_formats.For(settings.DateFormat).PptxType,
                     _formats.Render(settings.DateFormat, DateTime.Now, cultures.For(language))));
 
         if (settings.ShowFooter && shown.Footer)
-            yield return Shape(id++, "Footer Placeholder", P.PlaceholderValues.Footer, Index(layout, "ftr", 11), places.Of(master, layout, ChromeKind.Footer, size), Run(settings.FooterText));
+            yield return Shape(id++, "Footer Placeholder", P.PlaceholderValues.Footer, Index(layout, "ftr", 11), Own(ChromeKind.Footer), Run(settings.FooterText));
 
         if (settings.ShowSlideNumber && shown.SlideNumber)
-            yield return Shape(id, "Slide Number Placeholder", P.PlaceholderValues.SlideNumber, Index(layout, "sldNum", 12), places.Of(master, layout, ChromeKind.Number, size),
+            yield return Shape(id, "Slide Number Placeholder", P.PlaceholderValues.SlideNumber, Index(layout, "sldNum", 12), Own(ChromeKind.Number),
                 Field("slidenum", number.ToString(System.Globalization.CultureInfo.InvariantCulture)));
     }
 
@@ -87,21 +88,80 @@ internal sealed class PptxHeaderFooter(IHeaderFooterDateFormats formats, PulseOf
             .Select(shape => shape.NonVisualShapeProperties?.ApplicationNonVisualDrawingProperties?.GetFirstChild<P.PlaceholderShape>()?.Type?.Value)
             .Any(type => type == P.PlaceholderValues.DateAndTime || type == P.PlaceholderValues.Footer || type == P.PlaceholderValues.SlideNumber);
 
-    private P.Shape Shape(uint id, string name, P.PlaceholderValues type, uint index, PlaceholderTemplate place, D.Paragraph paragraph) =>
+    private P.Shape Shape(uint id, string name, P.PlaceholderValues type, uint index, PlaceholderTemplate? place, D.Paragraph paragraph) =>
         new(new P.NonVisualShapeProperties(
                 new P.NonVisualDrawingProperties { Id = id, Name = name },
                 new P.NonVisualShapeDrawingProperties(new D.ShapeLocks { NoGrouping = true }),
                 new P.ApplicationNonVisualDrawingProperties(new P.PlaceholderShape { Type = type, Size = P.PlaceholderSizeValues.Quarter, Index = index })),
-            new P.ShapeProperties(units.Transform(place.Bounds)),
-            new P.TextBody(new D.BodyProperties(), new D.ListStyle(), Aligned(paragraph, place.Seed)));
+            place is null ? new P.ShapeProperties() : new P.ShapeProperties(units.Transform(place.Bounds)),
+            new P.TextBody(new D.BodyProperties(), new D.ListStyle(), place is null ? paragraph : Aligned(paragraph, place.Seed)));
 
     private readonly PulseOffice.Text.Rich.Bidi.AlignMirroring _aligns = new();
+
+    private readonly SchemeRoles _schemes = new();
+
+    private readonly OoxmlValues _values = new();
+
+    public IReadOnlyList<PlaceholderTemplate> ReadPlaces(SlidePart part, SlideMaster master, Slide slide, SlideSize size)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(master);
+        ArgumentNullException.ThrowIfNull(slide);
+        var own = new List<PlaceholderTemplate>();
+        foreach (var shape in part.Slide?.CommonSlideData?.ShapeTree?.Elements<P.Shape>() ?? [])
+        {
+            var slot = shape.NonVisualShapeProperties?.ApplicationNonVisualDrawingProperties?.GetFirstChild<P.PlaceholderShape>();
+            if (slot?.Type?.InnerText is not { } type || places.KindOf(new PulseOffice.Text.Rich.PlaceholderSlot(type)) is not { } kind) continue;
+            var inherited = places.Of(master, master.Template(slide), kind, size);
+            var read = inherited with { Bounds = BoundsOf(shape) ?? inherited.Bounds, Seed = SeedOf(shape, inherited.Seed) };
+            if (!places.Same(read, inherited) && own.All(place => places.KindOf(place.Slot) != kind)) own.Add(read);
+        }
+        return own;
+    }
+
+    private PulseOffice.Foundation.Units.DocumentRect? BoundsOf(P.Shape shape) =>
+        shape.ShapeProperties?.Transform2D is { Offset: { X.Value: var x, Y.Value: var y }, Extents: { Cx.Value: > 0 and var width, Cy.Value: > 0 and var height } }
+            ? new PulseOffice.Foundation.Units.DocumentRect(_values.Twips(x), _values.Twips(y), _values.Twips(width), _values.Twips(height))
+            : null;
+
+    private PulseOffice.Text.Rich.TextParagraph SeedOf(P.Shape shape, PulseOffice.Text.Rich.TextParagraph inherited)
+    {
+        var paragraph = shape.TextBody?.Elements<D.Paragraph>().FirstOrDefault();
+        var run = paragraph?.Descendants<D.RunProperties>().FirstOrDefault();
+        var direction = paragraph?.ParagraphProperties?.RightToLeft?.Value switch
+        {
+            true => PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft,
+            false when inherited.Direction is not null => PulseOffice.Text.Rich.Bidi.TextDirection.LeftToRight,
+            _ => inherited.Direction,
+        };
+        var fill = run?.GetFirstChild<D.SolidFill>();
+        var role = _schemes.Of(fill?.SchemeColor?.Val?.Value) is { } known and not PulseOffice.Text.Rich.ColorRole.Text ? known : (PulseOffice.Text.Rich.ColorRole?)null;
+        var colour = fill?.RgbColorModelHex?.Val?.Value is { } hex ? _values.Color(hex) : (uint?)null;
+        return inherited with
+        {
+            Direction = direction,
+            Align = paragraph?.ParagraphProperties?.Alignment?.Value is { } align ? _aligns.Physical(_values.Align(align), direction) : inherited.Align,
+            FontSize = run?.FontSize?.Value is { } size and > 0 ? size / 100.0 : inherited.FontSize,
+            Bold = run?.Bold?.Value ?? inherited.Bold,
+            Italic = run?.Italic?.Value ?? inherited.Italic,
+            Color = role is not null ? null : colour ?? inherited.Color,
+            ColorRole = role ?? (colour is null ? inherited.ColorRole : null),
+        };
+    }
 
     private D.Paragraph Aligned(D.Paragraph paragraph, PulseOffice.Text.Rich.TextParagraph seed)
     {
         var properties = new D.ParagraphProperties { Alignment = units.Align(_aligns.Physical(seed.Align, seed.Direction)) };
         if (seed.Direction is { } direction) properties.RightToLeft = direction == PulseOffice.Text.Rich.Bidi.TextDirection.RightToLeft;
         paragraph.PrependChild(properties);
+        foreach (var run in paragraph.Descendants<D.RunProperties>())
+        {
+            run.FontSize = (int)Math.Round(seed.FontSize * 100);
+            run.Bold = seed.Bold;
+            run.Italic = seed.Italic;
+            if (seed.ColorRole is { } role) run.Append(new D.SolidFill(new D.SchemeColor { Val = _schemes.SchemeOf(role) }));
+            else if (seed.Color is { } color) run.Append(new D.SolidFill(new D.RgbColorModelHex { Val = units.Hex(color) }));
+        }
         return paragraph;
     }
 

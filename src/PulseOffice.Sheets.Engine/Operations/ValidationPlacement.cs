@@ -9,7 +9,7 @@ public interface IValidationPlacement
 
 public sealed class ValidationPlacement : IValidationPlacement
 {
-    private readonly RangeCutter _cutter = new();
+    private readonly RangeAreas _cutter = new();
 
     public IReadOnlyList<DataValidation> Place(IReadOnlyList<DataValidation> existing, CellRange area, DataValidation? rule)
     {
@@ -23,7 +23,7 @@ public sealed class ValidationPlacement : IValidationPlacement
                 placed.Add(validation);
                 continue;
             }
-            placed.AddRange(_cutter.Outside(validation.Range, area).Select(piece => Reanchored(validation, piece)));
+            placed.AddRange(_cutter.Without([validation.Range], area).Select(piece => Reanchored(validation, piece)));
         }
         if (rule is not null) placed.Add(rule);
         return placed;

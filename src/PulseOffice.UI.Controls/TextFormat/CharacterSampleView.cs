@@ -28,13 +28,13 @@ public interface ICharacterSampleLayout
     FontFamily Family(string font);
 }
 
-public sealed class CharacterSampleLayout(Fonts.IDisplayFonts? fonts, IDocumentCapitals capitals) : ICharacterSampleLayout
+public sealed class CharacterSampleLayout(Fonts.IDisplayFonts? fonts, IDocumentCapitals capitals, ICapitalLigatures ligatures) : ICharacterSampleLayout
 {
-    public CharacterSampleLayout(Fonts.IDisplayFonts? fonts) : this(fonts, new DocumentCapitals())
+    public CharacterSampleLayout(Fonts.IDisplayFonts? fonts) : this(fonts, new DocumentCapitals(), new CapitalLigatures())
     {
     }
 
-    public CharacterSampleLayout() : this(null, new DocumentCapitals())
+    public CharacterSampleLayout() : this(null, new DocumentCapitals(), new CapitalLigatures())
     {
     }
 
@@ -50,7 +50,7 @@ public sealed class CharacterSampleLayout(Fonts.IDisplayFonts? fonts, IDocumentC
         var culture = CultureInfo.CurrentCulture;
         return textCase switch
         {
-            TextCase.Upper => capitals.Capitals(sample, culture),
+            TextCase.Upper => capitals.Capitals(string.Concat(sample.Select(letter => ligatures.Capitals(letter) ?? letter.ToString())), culture),
             TextCase.Lower => sample.ToLower(culture),
             TextCase.Capitalize => capitals.Titles(sample.ToLower(culture), culture),
             _ => sample,
@@ -62,7 +62,7 @@ public sealed class CharacterSampleLayout(Fonts.IDisplayFonts? fonts, IDocumentC
         ArgumentNullException.ThrowIfNull(text);
         var culture = CultureInfo.CurrentCulture;
         return [.. text.Select(character => smallCaps && char.IsLower(character) && !capitals.HasOneCase(character)
-            ? (capitals.Capitals(character.ToString(), culture), true)
+            ? (ligatures.Capitals(character) ?? capitals.Capitals(character.ToString(), culture), true)
             : (character.ToString(), false))];
     }
 

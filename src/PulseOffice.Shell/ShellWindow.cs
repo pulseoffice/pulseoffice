@@ -392,10 +392,13 @@ public sealed class ShellWindow : Window, IShellPresenter, INotificationActionRu
 
     public IDocumentWorkspace Workspace => _workspace;
 
-    public void Show(PixelPoint? position)
+    public void Show(PixelPoint? position) => Show(position, (position ?? Screens.Primary?.WorkingArea.Center) is { } at ? Screens.ScreenFromPoint(at) : null);
+
+    public void ShowOnScreenOf(IShellWindowHandle other) => Show(null, other is Window beside ? Screens.ScreenFromWindow(beside) : null);
+
+    private void Show(PixelPoint? position, Avalonia.Platform.Screen? wanted)
     {
-        var anchor = position ?? Screens.Primary?.WorkingArea.Center;
-        if (anchor is { } at && (Screens.ScreenFromPoint(at) ?? Screens.Primary) is { } screen)
+        if ((wanted ?? Screens.Primary) is { } screen)
         {
             var grabbed = position is { } pointer ? WorkAreaPlacement.UnderPointer(pointer, screen.Scaling) : (PixelPoint?)null;
             var placed = WorkAreaPlacement.Fit(screen.WorkingArea, screen.Scaling, new Size(Width, Height), grabbed);

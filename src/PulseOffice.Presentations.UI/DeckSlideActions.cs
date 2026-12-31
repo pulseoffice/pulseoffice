@@ -397,12 +397,16 @@ public sealed class DeckSlideActions(Presentation deck, ITextCatalog texts, Deck
             : before;
         var afterMasters = fitContents ? beforeMasters.Select(master => resize.Fit(master, beforeSize, size)).ToList() : beforeMasters;
 
+        var beforeChrome = deck.Slides.Where(slide => slide.Chrome.Count > 0).Select(slide => (slide, slide.Chrome)).ToList();
+
         Do(texts["deck.action.slideSize"],
             () =>
             {
                 deck.Size = size;
                 foreach (var master in afterMasters) deck.ReplaceMaster(master);
                 foreach (var (slide, element) in after) slide.Replace(element);
+                if (fitContents)
+                    foreach (var (slide, chrome) in beforeChrome) slide.Chrome = [.. chrome.Select(place => resize.FitChrome(place, beforeSize, size))];
                 deck.Raise();
             },
             () =>
@@ -410,6 +414,7 @@ public sealed class DeckSlideActions(Presentation deck, ITextCatalog texts, Deck
                 deck.Size = beforeSize;
                 foreach (var master in beforeMasters) deck.ReplaceMaster(master);
                 foreach (var (slide, element) in before) slide.Replace(element);
+                foreach (var (slide, chrome) in beforeChrome) slide.Chrome = chrome;
                 deck.Raise();
             });
     }

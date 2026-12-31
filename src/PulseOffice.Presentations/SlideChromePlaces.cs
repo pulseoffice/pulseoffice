@@ -18,6 +18,14 @@ public interface ISlideChromePlaces
 
     PlaceholderTemplate Of(SlideMaster master, SlideLayoutTemplate layout, ChromeKind kind, SlideSize size);
 
+    PlaceholderTemplate Of(SlideMaster master, Slide slide, ChromeKind kind, SlideSize size);
+
+    bool IsOwn(Slide slide, ChromeKind kind);
+
+    bool Same(PlaceholderTemplate first, PlaceholderTemplate second);
+
+    IReadOnlyList<PlaceholderTemplate> With(IReadOnlyList<PlaceholderTemplate> placeholders, ChromeKind kind, PlaceholderTemplate? place);
+
     IReadOnlyList<PlaceholderTemplate> Mirrored(SlideMaster master, SlideSize size);
 }
 
@@ -66,6 +74,40 @@ public sealed class SlideChromePlaces : ISlideChromePlaces
         ArgumentNullException.ThrowIfNull(layout);
         return Placed(layout.Placeholders, kind) ?? OfMaster(master, kind, size);
     }
+
+    public PlaceholderTemplate Of(SlideMaster master, Slide slide, ChromeKind kind, SlideSize size)
+    {
+        ArgumentNullException.ThrowIfNull(master);
+        ArgumentNullException.ThrowIfNull(slide);
+        return Placed(slide.Chrome, kind) ?? Of(master, master.Template(slide), kind, size);
+    }
+
+    public bool IsOwn(Slide slide, ChromeKind kind)
+    {
+        ArgumentNullException.ThrowIfNull(slide);
+        return Placed(slide.Chrome, kind) is not null;
+    }
+
+    public bool Same(PlaceholderTemplate first, PlaceholderTemplate second)
+    {
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(second);
+        return first.Seed.Align == second.Seed.Align && first.Seed.Direction == second.Seed.Direction && Math.Abs(first.Seed.FontSize - second.Seed.FontSize) <= PointTolerance
+            && first.Seed.Bold == second.Seed.Bold && first.Seed.Italic == second.Seed.Italic && first.Seed.Color == second.Seed.Color && first.Seed.ColorRole == second.Seed.ColorRole
+            && Near(first.Bounds.Left, second.Bounds.Left) && Near(first.Bounds.Top, second.Bounds.Top) && Near(first.Bounds.Width, second.Bounds.Width) && Near(first.Bounds.Height, second.Bounds.Height);
+    }
+
+    public IReadOnlyList<PlaceholderTemplate> With(IReadOnlyList<PlaceholderTemplate> placeholders, ChromeKind kind, PlaceholderTemplate? place)
+    {
+        ArgumentNullException.ThrowIfNull(placeholders);
+        var others = placeholders.Where(placeholder => KindOf(placeholder.Slot) != kind);
+        return place is null ? [.. others] : [.. others, place];
+    }
+
+    private const double PointTolerance = 0.05;
+    private const int TwipTolerance = 2;
+
+    private bool Near(Twip a, Twip b) => Math.Abs(a.Value - b.Value) <= TwipTolerance;
 
     public IReadOnlyList<PlaceholderTemplate> Mirrored(SlideMaster master, SlideSize size) =>
         [.. Kinds.Select(kind => Mirrored(OfMaster(master, kind, size), size))];

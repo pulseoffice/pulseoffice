@@ -83,7 +83,7 @@ public class ChartSeriesSourcesCommandTests
 
         public Worksheet Other { get; }
 
-        public PlacedObject Placed { get; }
+        public PlacedObject Placed { get; set; }
 
         public UndoStack History { get; } = new();
 
@@ -243,5 +243,58 @@ public class ChartSeriesSourcesCommandTests
         Assert.False(source.RangeValidator!("Nessuno!B1:B2"));
         var settled = source.Settle(chart with { SourceRange = "altro!B2:B3" });
         Assert.Equal(("Altro", "B2:B3"), (settled.SourceSheet, settled.SourceRange));
+    }
+
+    [Fact]
+    public void Ranges_of_a_sheet_named_with_combining_marks_are_shown_plain_and_stored_quoted()
+    {
+        var scene = new Scene(0);
+        scene.Other.Name = "हिन्दी";
+        var chart = (ChartDefinition)scene.Placed.Content with { SourceSheet = "हिन्दी", SourceRange = "B1:B3" };
+        var source = new LedgerChartEditSources(new ChartSettingsMapper(), new Engine.Operations.ChartDataExtractor(), Fake<Dialogs.ISheetReferenceSources>())
+            .For(scene.Workbook, chart, 0);
+
+        Assert.Equal("हिन्दी!B1:B3", source.ShownRange(chart));
+        Assert.Equal("हिन्दी", source.Settle(chart with { SourceRange = "हिन्दी!B1:B2" }).SourceSheet);
+        Assert.Equal("हिन्दी!B1:B3", source.SeriesRanges!.Shown!("'हिन्दी'!B1:B3"));
+        Assert.Equal("'हिन्दी'!B1:B3", source.SeriesRanges.Normalize("हिन्दी!B1:B3"));
+    }
+
+    private sealed class TypingDialogs : PulseOffice.UI.Controls.Forms.IFormControlDialogs
+    {
+        public PulseOffice.Document.Forms.FormControlProperties? Shown { get; private set; }
+
+        public Task<PulseOffice.Document.Forms.FormControlProperties?> EditAsync(
+            PulseOffice.Document.Forms.FormControlObject control, PulseOffice.UI.Controls.Macros.MacroEventsContext events, string titleKey, CancellationToken ct)
+        {
+            Shown = control.Properties;
+            return Task.FromResult<PulseOffice.Document.Forms.FormControlProperties?>(control.Properties with { Label = "x" });
+        }
+
+        public Task<IReadOnlyList<string>?> TabOrderAsync(IReadOnlyList<PulseOffice.Document.Forms.FormControlProperties> controls, string titleKey, CancellationToken ct) =>
+            Task.FromResult<IReadOnlyList<string>?>(null);
+    }
+
+    [Fact]
+    public async Task A_form_control_shows_its_links_plain_and_keeps_them_quoted()
+    {
+        var scene = new Scene(0);
+        var control = new PulseOffice.Document.Forms.FormControlObject
+        {
+            Id = "f",
+            ControlKind = PulseOffice.Document.Forms.FormControlKind.ListBox,
+            Properties = new PulseOffice.Document.Forms.FormControlProperties { Name = "f", LinkedCell = "'हिन्दी'!B1", SourceRange = "'Dati 2'!B1:B3" },
+        };
+        var placed = new PlacedObject { Id = "f", Anchor = new CellAddress(5, 5), Content = control };
+        scene.Workbook.Sheets[0].Objects.Add(placed);
+        scene.Placed = placed;
+        var dialogs = new TypingDialogs();
+        var macros = new LedgerMacroEventsSource(scene.Context, Fake<PulseOffice.Scripting.Editor.IScriptApiProvider>(), Fake<Scripting.IScriptGlobals>(), Fake<PulseOffice.Scripting.Editor.IMacroEditorLauncher>(), Texts);
+
+        await new LedgerFormDialogCommands(scene.Context, dialogs, macros, Texts).GetCommands().Single(command => command.Id.Value == "ledger.form.properties").Execute(null!, CancellationToken.None);
+
+        Assert.Equal(("हिन्दी!B1", "'Dati 2'!B1:B3"), (dialogs.Shown!.LinkedCell, dialogs.Shown.SourceRange));
+        var kept = scene.Workbook.Sheets[0].Objects.Select(item => item.Content).OfType<PulseOffice.Document.Forms.FormControlObject>().Single().Properties;
+        Assert.Equal(("x", "'हिन्दी'!B1", "'Dati 2'!B1:B3"), (kept.Label, kept.LinkedCell, kept.SourceRange));
     }
 }

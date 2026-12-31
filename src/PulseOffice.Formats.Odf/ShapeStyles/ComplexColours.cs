@@ -21,6 +21,8 @@ internal sealed class OdfComplexColours
 
     public static readonly XName Fill = Namespaces.Loext + "fill-complex-color";
 
+    public static readonly XName Text = Namespaces.Loext + "char-complex-color";
+
     public static readonly XName Stroke = Namespaces.Loext + "stroke-complex-color";
 
     public XElement? Write(XName name, ThemeColourLink? link, string hex)

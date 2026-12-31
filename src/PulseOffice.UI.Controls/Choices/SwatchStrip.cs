@@ -22,6 +22,8 @@ public sealed record Swatch(string Key, string Label, string Fill)
 
 public sealed class SwatchStrip : UserControl, INaturalWidth
 {
+    static SwatchStrip() => Avalonia.Automation.AutomationProperties.ControlTypeOverrideProperty.OverrideDefaultValue<SwatchStrip>(null);
+
     protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
         new PulseOffice.UI.Controls.Accessibility.FieldAutomationPeer(this, namedByField: false);
 

@@ -1,9 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Threading;
 
 namespace PulseOffice.Presentations.UI;
 
-public sealed class ShowWindowPlacement(int monitorIndex, bool windowed, bool withPresenter, IShowScreenChoice choice)
+public sealed class ShowWindowPlacement(int monitorIndex, bool windowed, bool withPresenter, IShowScreenChoice choice, Window? editor = null)
 {
     private ShowScreenAssignment? _assignment;
 
@@ -21,16 +22,29 @@ public sealed class ShowWindowPlacement(int monitorIndex, bool windowed, bool wi
     public void Place(Window window)
     {
         if (Assignment(window, window) is not { Show: { } index } || window.Screens.All is not { Count: > 0 } all || index >= all.Count) return;
-        var bounds = all[index].Bounds;
+        var screen = all[index];
+        var bounds = windowed ? screen.WorkingArea : screen.Bounds;
         window.WindowState = WindowState.Normal;
-        window.Position = bounds.Position;
-        if (!windowed)
+        if (windowed)
         {
-            window.Width = bounds.Width;
-            window.Height = bounds.Height;
+            window.Position = new PixelPoint(
+                bounds.X + Math.Max(0, (int)(bounds.Width - window.Width * screen.Scaling) / 2),
+                bounds.Y + Math.Max(0, (int)(bounds.Height - window.Height * screen.Scaling) / 2));
+        }
+        else
+        {
+            window.Position = bounds.Position;
+            Fill();
+            window.ScalingChanged += (_, _) => Dispatcher.UIThread.Post(Fill);
         }
 
         window.WindowState = Final;
+
+        void Fill()
+        {
+            window.Width = bounds.Width / window.RenderScaling;
+            window.Height = bounds.Height / window.RenderScaling;
+        }
     }
 
     public void PlacePresenter(Window presenter, Window show)
@@ -46,7 +60,7 @@ public sealed class ShowWindowPlacement(int monitorIndex, bool windowed, bool wi
     {
         if (_assignment is not null) return _assignment;
         if (asking.Screens.All is not { Count: > 0 } all) return null;
-        var home = asking.Screens.ScreenFromWindow(show) is { } current ? IndexOf(all, current) : -1;
+        var home = asking.Screens.ScreenFromWindow(editor ?? show) is { } current ? IndexOf(all, current) : -1;
         _assignment = choice.Choose([.. all.Select(screen => screen.IsPrimary)], home, monitorIndex, withPresenter);
         return _assignment;
     }

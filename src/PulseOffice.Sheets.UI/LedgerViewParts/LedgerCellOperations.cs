@@ -21,6 +21,8 @@ internal sealed class LedgerCellOperations(
 {
     public event EventHandler? SelectionStale;
 
+    private readonly RangeAreas _areas = new();
+
     public ISheetFill Fill { get; set; } = new SheetFill();
 
     public event EventHandler<SheetGridView.FillRequest>? Filled;
@@ -47,16 +49,16 @@ internal sealed class LedgerCellOperations(
         return true;
     }
 
-    public void ClearContents(CellRange range)
+    public void ClearContents(IReadOnlyList<CellRange> ranges)
     {
         if (!writer.CanEdit()) return;
 
         var index = grid.SheetIndex;
         var sheet = workbook.Sheets[index];
-        var area = sheet.Merges.Expand(range);
+        var areas = _areas.Disjoint([.. ranges.Select(sheet.Merges.Expand)]);
 
-        if (writer.SplitsArray(sheet, area)) return;
-        var cells = sheet.NonEmptyCellsIn(area).ToList();
+        if (areas.Any(area => writer.SplitsArray(sheet, area))) return;
+        var cells = areas.SelectMany(sheet.NonEmptyCellsIn).ToList();
         var arrays = cells.Where(pair => pair.Value.ArrayFormulaRange is not null).Select(pair => pair.Value.ArrayFormulaRange!.Value).Distinct().ToList();
 
         var filled = cells
@@ -92,7 +94,7 @@ internal sealed class LedgerCellOperations(
     public void FollowGridRequests()
     {
         grid.FillRequested += (_, request) => ApplyFill(request);
-        grid.ClearRequested += (_, range) => ClearContents(range);
+        grid.ClearRequested += (_, areas) => ClearContents(areas);
         grid.ResizeRequested += (_, request) => ApplyResize(request);
         grid.NoteBoxChanged += (_, change) => ApplyNoteBox(change);
         grid.PageBreakMoved += (_, move) => ApplyPageBreakMove(move);

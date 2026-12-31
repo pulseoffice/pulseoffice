@@ -13,6 +13,8 @@ public sealed record PanelChoice(string Key, string Title, string? Icon = null);
 
 public sealed class PanelChoiceBox : UserControl
 {
+    static PanelChoiceBox() => Avalonia.Automation.AutomationProperties.ControlTypeOverrideProperty.OverrideDefaultValue<PanelChoiceBox>(null);
+
     protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
         new PulseOffice.UI.Controls.Accessibility.FieldAutomationPeer(this, namedByField: true);
 

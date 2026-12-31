@@ -42,7 +42,7 @@ public sealed class LedgerRedactionCommands(
     {
         if (Context.Workbook is not { } workbook) return;
 
-        var hits = redaction.Plan(workbook.Sheets[Context.SheetIndex], Context.Selection);
+        var hits = DistinctAreas.SelectMany(area => redaction.Plan(workbook.Sheets[Context.SheetIndex], area)).ToList();
         if (hits.Count == 0)
         {
             status.Report(texts["redact.nothing"], NotificationSeverity.Warning);

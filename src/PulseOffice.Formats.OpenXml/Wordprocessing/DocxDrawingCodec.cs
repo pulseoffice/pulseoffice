@@ -76,11 +76,11 @@ public sealed class DocxDrawingCodec(IEnumerable<DocxGraphicCodec> codecs, IEnum
     public void Glue(TextDocument document, DocxReadContext context)
     {
         if (_codecs.OfType<DocxConnectorCodec>().FirstOrDefault() is not { } connectors) return;
-        foreach (var id in context.Connectors)
+        foreach (var (id, glued) in context.Connectors)
         {
             if (document.Objects.Find(id) is not { Content: EmbeddedContent { Value: ConnectorObject connector } content } item) continue;
-            var glued = connector with { Start = connectors.Resolve(connector.Start, context.Frames), End = connectors.Resolve(connector.End, context.Frames) };
-            document.Objects.Exchange(item.CopyAs(item.Id, item.Anchor, new EmbeddedContent(glued, content.Story, content.MemberStories)));
+            var settled = connector with { Start = connectors.Resolve(connector.Start, glued.Start, context.Frames, document), End = connectors.Resolve(connector.End, glued.End, context.Frames, document) };
+            document.Objects.Exchange(item.CopyAs(item.Id, item.Anchor, new EmbeddedContent(settled, content.Story, content.MemberStories)));
         }
     }
 

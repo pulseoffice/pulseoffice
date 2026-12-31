@@ -14,8 +14,15 @@ public sealed class StartupCompositionProbe
 {
     public const string Argument = "--compose-probe";
 
+    private const string TracedAssembliesVariable = "PULSEOFFICE_TRACE_ASSEMBLIES";
+
     public int Print(TextWriter output)
     {
+        if (Environment.GetEnvironmentVariable(TracedAssembliesVariable) is { Length: > 0 } traced)
+            AppDomain.CurrentDomain.AssemblyLoad += (_, load) =>
+            {
+                if (traced.Split(',').Contains(load.LoadedAssembly.GetName().Name)) Console.Error.WriteLine($"{load.LoadedAssembly.GetName().Name}{Environment.NewLine}{Environment.StackTrace}");
+            };
         var session = UiThreadSession.StartNew(typeof(HeadlessStartupApp));
         var loaded = session.Dispatch(() =>
         {

@@ -29,7 +29,8 @@ public sealed class TextPromptView : UserControl, IDialogContent, IDialogFooterO
     public TextPromptView(
         string explanation, string initialText, ITextCatalog texts,
         bool multiline = false,
-        IReadOnlyList<ITextInputRule>? rules = null)
+        IReadOnlyList<ITextInputRule>? rules = null,
+        string? label = null)
     {
         ArgumentNullException.ThrowIfNull(texts);
 
@@ -47,6 +48,7 @@ public sealed class TextPromptView : UserControl, IDialogContent, IDialogFooterO
             TextWrapping = multiline ? TextWrapping.Wrap : TextWrapping.NoWrap,
         };
 
+        Avalonia.Automation.AutomationProperties.SetName(_editor, label ?? explanation);
         if (multiline) _editor.MinHeight = 120;
 
         _message = new TextBlock
@@ -58,6 +60,7 @@ public sealed class TextPromptView : UserControl, IDialogContent, IDialogFooterO
             .Sized(TextBlock.MarginProperty, m => new Thickness(2, -m.SpacingSmall, 0, 0))
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.Danger);
         _message.Classes.Add("validation");
+        Avalonia.Automation.AutomationProperties.SetLiveSetting(_message, Avalonia.Automation.AutomationLiveSetting.Assertive);
 
         layout.Children.Add(_editor);
         layout.Children.Add(_message);

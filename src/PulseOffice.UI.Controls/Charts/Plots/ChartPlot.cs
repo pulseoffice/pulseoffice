@@ -11,6 +11,12 @@ public sealed record ChartFrame(
 {
     public bool Sketch { get; init; }
 
+    public PlotScale? SharedValues { get; init; }
+
+    public int Lane { get; init; }
+
+    public int Lanes { get; init; } = 1;
+
     public ChartInk Marks => Inks ?? ChartInk.Print;
 
     public IBrush LabelInk => Ink ?? Brushes.Gray;
@@ -193,6 +199,12 @@ public interface IChartPlot
 
     bool HorizontalAxis(ChartType type);
 
+    bool HorizontalSeries(ChartFrame frame, int series) => HorizontalAxis(frame.Definition.Type);
+
+    bool HorizontalSecondaryAxis(ChartType type) => HorizontalAxis(type);
+
+    IChartPlot For(ChartDefinition definition, int seriesCount) => this;
+
     bool DrawsReversedCategories { get; }
 
     bool KeepsGaps { get; }
@@ -224,7 +236,7 @@ public abstract class ChartPlotBase : IChartPlot
             : data;
 
     protected PlotScale PrimaryScale(ChartFrame frame, ChartData data, bool split, bool horizontal = false) =>
-        Scaled(ValueScale(Side(frame, data, false, split), frame.Plot, horizontal), frame.Definition.ValueAxis);
+        frame.SharedValues ?? Scaled(ValueScale(Side(frame, data, false, split), frame.Plot, horizontal), frame.Definition.ValueAxis);
 
     protected PlotScale? SecondaryScale(ChartFrame frame, ChartData data, bool split, bool horizontal = false) =>
         split && frame.Definition.HasSecondaryAxis ? Scaled(ValueScale(Side(frame, data, true, split), frame.Plot, horizontal), frame.Definition.SecondaryValueAxis) : null;
@@ -287,8 +299,8 @@ public abstract class ChartPlotBase : IChartPlot
             data.Series.Count == 0 ? 0 : data.Series.Max(series => series.Values.Count));
 
         return horizontal
-            ? new CategoryScale(Math.Max(count, 1), plot.Y, plot.Bottom, Reversed: !reversed)
-            : new CategoryScale(Math.Max(count, 1), plot.X, plot.Right, Reversed: reversed);
+            ? new CategoryScale(Math.Max(count, 1), plot.Y, plot.Bottom, Reversed: !reversed) { Lane = frame.Lane, Lanes = frame.Lanes }
+            : new CategoryScale(Math.Max(count, 1), plot.X, plot.Right, Reversed: reversed) { Lane = frame.Lane, Lanes = frame.Lanes };
     }
 
     protected CategoryScale Across(ChartFrame frame, int count) =>

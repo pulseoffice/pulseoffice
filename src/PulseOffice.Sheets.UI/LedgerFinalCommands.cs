@@ -185,19 +185,17 @@ public sealed class LedgerFinalCommands(
         }
         if (sheet.UsedRange() is not { } used) return;
 
-        var selection = Context.Selection;
         var layout = sheet.Layout;
-        var first = Math.Max(selection.Start.Column, used.Start.Column);
-        var last = Math.Min(selection.End.Column, used.End.Column);
-        if (first > last) return;
 
         var changes = new List<(int Index, Foundation.Units.Twip? Before, Foundation.Units.Twip? After)>();
 
-        for (var index = first; index <= last; index++)
+        for (var index = used.Start.Column; index <= used.End.Column; index++)
         {
-            if (layout.IsColumnHidden(index)) continue;
+            var parts = Context.Areas.Where(area => index >= area.Start.Column && index <= area.End.Column).ToList();
+            if (parts.Count == 0 || layout.IsColumnHidden(index)) continue;
 
-            var size = columnWidths.Measure(workbook, sheet, index, selection, padding);
+            var sizes = parts.Select(area => columnWidths.Measure(workbook, sheet, index, area, padding)).ToList();
+            var size = sizes.MaxBy(width => width?.Value ?? 0);
             Foundation.Units.Twip? before = layout.ColumnWidths.TryGetValue(index, out var existing) ? existing : null;
             if (before == size) continue;
             changes.Add((index, before, size));

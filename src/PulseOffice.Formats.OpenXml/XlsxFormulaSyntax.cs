@@ -28,16 +28,6 @@ public sealed class XlsxFormulaSyntax : FormulaDialect
         $@"(?<quote>'[^']+'|[A-Za-z_][A-Za-z0-9_]*)(?<separator>[.!])(?<cell>{Whole}|{Cell})",
         RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
-    private const string Area = $@"(?:(?:{Name})[.!])?{Cell}(?::{Cell})?|(?:(?:{Name})[.!])?(?:{Whole})";
-
-    private static readonly Regex InternalUnion = new(
-        $@"(?<![A-Za-z0-9_.$'])(?<areas>(?:{Area})(?:~(?:{Area}))+)",
-        RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
-
-    private static readonly Regex OpenXmlUnion = new(
-        $@"(?<![A-Za-z0-9_.$'])\((?<areas>(?:{Area})(?:;(?:{Area}))+)\)",
-        RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
-
     private static readonly Regex AnchorArray = new(
         $@"_xlfn\.ANCHORARRAY\(\s*(?<reference>(?:(?:{Name})!)?{Cell})\s*\)",
         RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
@@ -46,32 +36,36 @@ public sealed class XlsxFormulaSyntax : FormulaDialect
         $@"(?<![A-Za-z0-9_.$'])(?<reference>(?:(?:{Name})[.!])?{Cell})#",
         RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
-    public string ToOpenXml(string internalFormula) => FromInternal(internalFormula);
+    private readonly PulseOffice.Sheets.Engine.Parsing.ReferenceUnionText _unions = new();
+
+    public string ToOpenXml(string internalFormula)
+    {
+        ArgumentNullException.ThrowIfNull(internalFormula);
+        return FromInternal(_unions.ToList(internalFormula));
+    }
 
     public new string ToInternal(string openXmlFormula)
     {
         ArgumentNullException.ThrowIfNull(openXmlFormula);
-        return base.ToInternal(openXmlFormula) ?? "=";
+        return base.ToInternal(openXmlFormula) is { } formula ? _unions.ToOperator(formula) : "=";
     }
 
     protected override string Prepare(string formula) => _single.Export(formula);
 
     protected override string Export(string segment)
     {
-        var unions = InternalUnion.Replace(segment, match => $"({match.Groups["areas"].Value.Replace('~', '\u0001')})");
-        var spills = Spill.Replace(unions, match => $"_xlfn.ANCHORARRAY({match.Groups["reference"].Value})");
+        var spills = Spill.Replace(segment, match => $"_xlfn.ANCHORARRAY({match.Groups["reference"].Value})");
         var spans = InternalSpan.Replace(spills, match =>
             $"{Joined(Bare(match.Groups["first"].Value), Bare(match.Groups["last"].Value))}!{match.Groups["start"].Value}:{match.Groups["end"].Value}");
         var references = SheetReference.Replace(spans, match =>
             match.Groups["separator"].Value == "!" ? match.Value : match.Groups["quote"].Value + "!" + match.Groups["cell"].Value);
-        return Separators(references, ';', ',', '|', ';').Replace('\u0001', ',');
+        return Separators(references, ';', ',', '|', ';');
     }
 
     protected override string Import(string segment)
     {
         var separators = Separators(AnchorArray.Replace(_single.Import(segment), match => match.Groups["reference"].Value + "#"), ',', ';', ';', '|');
-        var unions = OpenXmlUnion.Replace(separators, match => match.Groups["areas"].Value.Replace(';', '~'));
-        var spans = OpenXmlSpan.Replace(unions, match =>
+        var spans = OpenXmlSpan.Replace(separators, match =>
         {
             var first = match.Groups["qfirst"].Success ? match.Groups["qfirst"].Value.Replace("''", "'", StringComparison.Ordinal) : match.Groups["first"].Value;
             var last = match.Groups["qlast"].Success ? match.Groups["qlast"].Value.Replace("''", "'", StringComparison.Ordinal) : match.Groups["last"].Value;

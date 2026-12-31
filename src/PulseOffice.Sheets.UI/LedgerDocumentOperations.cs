@@ -92,7 +92,7 @@ public sealed class LedgerDocumentOperations(
         !context.HasTarget ? null : content.Layout switch
         {
             1 => builder.BuildActiveSheet(Printed(document), content.Scaling),
-            2 => builder.BuildRange(Printed(document), context.Selection, content.Scaling),
+            2 => builder.BuildAreas(Printed(document), context.Areas, content.Scaling),
             _ => builder.Build(Printed(document), content.Scaling),
         };
 

@@ -14,4 +14,6 @@ public interface IPythonDownloadConsent
 public interface IPythonRuntimeLocator
 {
     PythonRuntimeDescriptor? Locate();
+
+    PythonRuntimeDescriptor? Base();
 }

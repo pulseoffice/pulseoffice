@@ -324,6 +324,12 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         AddHandler(KeyUpEvent, (_, _) => _segments.ShowMode(_editing.Mode), Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
         AddHandler(PointerReleasedEvent, (_, _) => _segments.ShowMode(_editing.Mode), Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
 
+        _selection.AddingChanged += (_, _) =>
+        {
+            _segments.ShowMode(_editing.Mode);
+            RibbonState?.Notify();
+        };
+
         _overlay.Children.Add(_editing.CellEditor);
         _overlay.Children.Add(_editing.AnnotatedRange);
         _overlay.Children.Add(_shapeText.Editor);
@@ -344,7 +350,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _selection.Changed += (_, _) =>
         {
             _fillOptions.Hide();
-            if (_editing.TryPoint(_selection.Range)) return;
+            if (_editing.TryPoint()) return;
             CommitEntry();
             if (_editing.IsEditing) return;
             OnSelectionChanged();
@@ -580,7 +586,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
     public ILedgerSelectionKinds SelectionKinds { get; init; } = new LedgerSelectionKinds(new PulseOffice.UI.Controls.Objects.ObjectSelectionKinds());
 
     private SelectionKind CurrentSelectionKind() =>
-        SelectionKinds.Of(_workbook, _grid.SheetIndex, _selection.Range, _grid.SelectedObject);
+        SelectionKinds.Of(_workbook, _grid.SheetIndex, _selection.Areas, _grid.SelectedObject);
 
     private SheetTarget CurrentTarget() => new SheetTarget
         {
@@ -596,6 +602,10 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
                 _selection.MoveTo(range.Start);
                 _selection.ExtendTo(range.End);
             },
+            Areas = () => _workbook.Sheets[_grid.SheetIndex].Merges.Expand(_selection.Areas),
+            WriteAreas = _selection.SelectAreas,
+            ReadAdding = () => _selection.IsAdding,
+            WriteAdding = _selection.SetAdding,
             Reveal = _grid.EnsureVisible,
             VisibleCells = _grid.VisibleCells,
             EditShapeText = _shapeText.Begin,
@@ -661,6 +671,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         _referencePick = sink;
         _grid.SelectObject(null);
         _grid.PickingReference = true;
+        _grid.PickingAreas = sink.TakesAreas;
         _editing.FormulaBox.IsEnabled = false;
 
         return new ReferencePickMode(() =>
@@ -781,7 +792,7 @@ public sealed class LedgerView : UserControl, PulseOffice.Shell.IDocumentViewRel
         OnSelectionChanged();
         PublishSelectionContext();
         _referencePick?.SelectionChanged();
-        if (pointing) _editing.TryPoint(_selection.Range);
+        if (pointing) _editing.TryPoint();
     }
 
     private void RetryEntry(LedgerViewParts.SheetCellRetry retry)

@@ -173,6 +173,18 @@ public sealed class DeckShowActions(Presentation deck, ITextCatalog texts, DeckA
             () => { slide.HeaderFooter = before; deck.Raise(); });
     }
 
+    public void SetSlideChrome(Slide slide, IReadOnlyList<PlaceholderTemplate> chrome)
+    {
+        ArgumentNullException.ThrowIfNull(slide);
+        ArgumentNullException.ThrowIfNull(chrome);
+        var before = slide.Chrome;
+        if (before.SequenceEqual(chrome)) return;
+
+        Do(texts["deck.action.headerFooter"],
+            () => { slide.Chrome = chrome; deck.Raise(); },
+            () => { slide.Chrome = before; deck.Raise(); });
+    }
+
     public void SetShowSetup(ShowSetup setup)
     {
         var before = deck.Setup;

@@ -88,6 +88,8 @@ public sealed class MergedRegions
         return found.OrderBy(region => _order[region]).ToList();
     }
 
+    public IReadOnlyList<CellRange> Expand(IReadOnlyList<CellRange> areas) => [.. areas.Select(Expand)];
+
     public CellRange Expand(CellRange selection)
     {
         var grown = selection;

@@ -5,20 +5,61 @@ using PulseOffice.Text.Rich;
 
 namespace PulseOffice.UI.Controls.Text.Rich;
 
-public sealed class RunText(TextFieldResolver resolver, ITextCultures cultures, IDocumentCapitals capitals)
+public sealed class RunText(TextFieldResolver resolver, ITextCultures cultures, IDocumentCapitals capitals, ICapitalLigatures ligatures)
 {
-    public RunText(TextFieldResolver resolver, ITextCultures cultures) : this(resolver, cultures, new DocumentCapitals())
+    public RunText(TextFieldResolver resolver, ITextCultures cultures) : this(resolver, cultures, new DocumentCapitals(), new CapitalLigatures())
     {
     }
 
-    public RunText() : this(new TextFieldResolver(), new TextCultures(), new DocumentCapitals())
+    public RunText() : this(new TextFieldResolver(), new TextCultures(), new DocumentCapitals(), new CapitalLigatures())
     {
     }
 
     public string Shown(TextRun run, TextFields fields)
     {
         var text = Resolved(run, fields);
-        var culture = Culture(run, fields);
+        var letters = InPlace(run, text, Culture(run, fields));
+        return Widened(run, text) is { Count: > 0 } wide ? Spread(letters, wide, (_, drawn) => drawn) : letters;
+    }
+
+    public string Aligned(TextRun run, TextFields fields)
+    {
+        var text = Resolved(run, fields);
+        return Widened(run, text) is { Count: > 0 } wide ? Spread(text, wide, (letter, drawn) => new string(letter, drawn.Length)) : text;
+    }
+
+    public IEnumerable<int> Extras(TextRun run, TextFields fields)
+    {
+        var added = 0;
+        foreach (var (index, letters) in Widened(run, Resolved(run, fields)))
+            for (var extra = 1; extra < letters.Length; extra++)
+                yield return index + ++added;
+    }
+
+    private string Spread(string text, IReadOnlyList<(int Index, string Letters)> wide, Func<char, string, string> written)
+    {
+        var spread = new System.Text.StringBuilder(text.Length + wide.Count);
+        var from = 0;
+        foreach (var (index, letters) in wide)
+        {
+            spread.Append(text, from, index - from).Append(written(text[index], letters));
+            from = index + 1;
+        }
+        return spread.Append(text, from, text.Length - from).ToString();
+    }
+
+    private IReadOnlyList<(int Index, string Letters)> Widened(TextRun run, string text)
+    {
+        var spread = run.SmallCaps || run.Case == TextCase.Upper;
+        if (!spread && run.Case != TextCase.Capitalize || !ligatures.Any(text)) return [];
+        var wide = new List<(int Index, string Letters)>();
+        for (var index = 0; index < text.Length; index++)
+            if ((spread ? ligatures.Capitals(text[index]) : ligatures.Initial(text, index)) is { } letters) wide.Add((index, letters));
+        return wide;
+    }
+
+    private string InPlace(TextRun run, string text, System.Globalization.CultureInfo culture)
+    {
         if (run.SmallCaps) return string.Concat(text.Select(letter => capitals.Letter(letter, culture)));
         return run.Case switch
         {
@@ -114,7 +155,7 @@ public sealed class RunStyler(ITextTheme theme, ParagraphTypesetter typesetter, 
 
     public void ReduceSmallCapitals(FormattedText formatted, TextRun run, TextParagraph paragraph, string original, int runOffset, int start, int length)
     {
-        if (!run.SmallCaps) return;
+        if (!run.SmallCaps || run.Case == TextCase.Upper) return;
         var em = typesetter.Em((run.FontSize ?? paragraph.FontSize) * (run.Baseline == TextBaseline.Normal ? 1.0 : 0.66) * SmallCapitalScale);
         for (var index = 0; index < length; index++)
             if (runOffset + index < original.Length && char.IsLower(original[runOffset + index]) && !capitals.HasOneCase(original[runOffset + index])) formatted.SetFontSize(em, start + index, 1);
@@ -188,6 +229,23 @@ public sealed record TypesetLine(
     public TypesetBulletPicture? Picture { get; init; }
 
     public double LabelY { get; init; }
+
+    public IReadOnlyList<int> Extras { get; init; } = [];
+
+    public int ContentOf(int position)
+    {
+        var content = Offset + position;
+        foreach (var extra in Extras)
+        {
+            if (extra > content) break;
+            content++;
+        }
+        return content;
+    }
+
+    public int PositionOf(int content) => content - Offset - Extras.Count(extra => extra < content);
+
+    public int CharacterAt(int content) => content - Extras.Count(extra => extra <= content);
 
     public IReadOnlyList<byte> Levels { get; init; } = [];
 
@@ -294,7 +352,7 @@ public sealed class StyledParagraph(
             if (to > from)
             {
                 styler.Apply(formatted, piece, run, paragraph, from - start, to - from);
-                if (run.SmallCaps && runText.Resolved(run, fields) is { } original && original.Length == shown.Length)
+                if (run.SmallCaps && runText.Aligned(run, fields) is { } original && original.Length == shown.Length)
                     styler.ReduceSmallCapitals(formatted, run, paragraph, original, from - position, from - start, to - from);
             }
             position += shown.Length;
@@ -402,6 +460,7 @@ public sealed class TextBlockTypesetter(
             {
                 Picture = placed,
                 Levels = levels,
+                Extras = Extras(runs, fields, inline.Length),
             });
         }
 
@@ -409,6 +468,17 @@ public sealed class TextBlockTypesetter(
     }
 
     private const double OverflowingLabelGap = 0.25;
+
+    private IReadOnlyList<int> Extras(IReadOnlyList<TextRun> runs, TextFields fields, int position)
+    {
+        var extras = new List<int>();
+        foreach (var run in runs)
+        {
+            extras.AddRange(runText.Extras(run, fields).Select(extra => position + extra));
+            position += runText.Shown(run, fields).Length;
+        }
+        return extras;
+    }
 
     private FormattedText Labelled(string label, TextParagraph paragraph, IReadOnlyList<TextRun> runs, ParagraphTypesetter typesetter, RunStyler styler, TextFields fields)
     {

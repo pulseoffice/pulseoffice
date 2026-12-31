@@ -80,7 +80,7 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
         var columnFields = definition.In(PivotArea.Column).ToList();
         var rowFields = definition.In(PivotArea.Row).ToList();
         var headerRows = geometry.HeaderRows;
-        var multipleValues = definition.In(PivotArea.Value).Count() > 1;
+        var multipleValues = definition.In(PivotArea.Value).Count() > 1 && !definition.HasOwnValuesLevel;
         var body = geometry.Body;
 
         for (var level = 0; level < headerRows; level++)
@@ -89,27 +89,31 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
             {
                 var column = table.Columns[c];
 
-                var isItem = column.Node.Kind != PivotNodeKind.GrandTotal && level < column.Node.Path.Count;
+                var ownCaption = table.ValueOf(column.Node) is { } value ? labels.ValueCaptionOf(value) : null;
+                var item = column.Node.FieldLevelAt(level);
+                var isItem = column.Node.Kind != PivotNodeKind.GrandTotal && !column.Node.IsValueLevel(level) && item < column.Node.Path.Count;
                 var text = column.Node.Kind == PivotNodeKind.GrandTotal
-                    ? (level == 0 ? labels.GrandTotal : string.Empty)
-                    : isItem ? _items.Display(column.Node.Path[level], FieldAt(columnFields, level), labels) : string.Empty;
+                    ? (level == 0 ? Captioned(labels.GrandTotal, ownCaption) : string.Empty)
+                    : isItem ? _items.Display(column.Node.Path[item], FieldAt(columnFields, item), labels)
+                    : column.Node.IsValueLevel(level) ? ownCaption ?? string.Empty
+                    : string.Empty;
 
-                CellValue? typed = isItem && column.Node.Kind == PivotNodeKind.Item && level == column.Node.Path.Count - 1
-                    ? _items.Value(column.Node.Path[level], FieldAt(columnFields, level), labels)
+                CellValue? typed = isItem && column.Node.Kind == PivotNodeKind.Item && item == column.Node.Path.Count - 1
+                    ? _items.Value(column.Node.Path[item], FieldAt(columnFields, item), labels)
                     : null;
 
-                if (columnFields.Count == 0) { text = labels.ValueCaptionOf(column.Field); typed = null; }
-                else if (multipleValues && level == headerRows - 1)
+                if (column.Field is { } field && columnFields.Count == 0) { text = labels.ValueCaptionOf(field); typed = null; }
+                else if (column.Field is { } measured && multipleValues && level == headerRows - 1)
                 {
-                    text = text.Length == 0 ? labels.ValueCaptionOf(column.Field) : $"{text} · {labels.ValueCaptionOf(column.Field)}";
+                    text = Captioned(text, labels.ValueCaptionOf(measured));
                     typed = null;
                 }
 
                 var address = new CellAddress(body.Row + level, geometry.FirstDataColumn + c);
 
-                if (typed is { } item) destination.SetValue(address, item);
+                if (typed is { } shownItem) destination.SetValue(address, shownItem);
                 else if (text.Length > 0) destination.SetValue(address, CellValue.Text(text));
-                destination.SetStyle(address, typed is { } shown && ItemFormatOf(FieldAt(columnFields, level), shown, sourceFormats) is var format and not 0
+                destination.SetStyle(address, typed is { } shown && ItemFormatOf(FieldAt(columnFields, item), shown, sourceFormats) is var format and not 0
                     ? styles.Intern(styles.Get(headerStyle) with { NumberFormatId = format })
                     : headerStyle);
             }
@@ -121,18 +125,20 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
             var captionRow = body.Row - 1;
             for (var column = body.Column; column <= geometry.LastColumn; column++)
                 destination.SetStyle(new CellAddress(captionRow, column), headerStyle);
-            var caption = values.Count == 1 ? labels.ValueCaptionOf(values[0]) : values.Count > 1 ? labels.Values : null;
+            var caption = values.Count == 1 ? labels.ValueCaptionOf(values[0]) : values.Count > 1 && !definition.ValuesOnRows ? labels.Values : null;
             if (caption is not null) destination.SetValue(new CellAddress(captionRow, body.Column), CellValue.Text(caption));
             destination.SetValue(new CellAddress(captionRow, geometry.FirstDataColumn), CellValue.Text(
                 definition.Layout == PivotLayout.Compact ? labels.ColumnLabels : FieldAt(columnFields, 0)?.Label ?? labels.ColumnLabels));
         }
 
+        var valuesLevel = definition.ValuesOnRows ? definition.ValuesPositionIn(PivotArea.Row) : -1;
+        var rowLevels = rowFields.Count + (definition.ValuesOnRows ? 1 : 0);
         for (var level = 0; level < geometry.RowHeaderColumns; level++)
         {
             var address = new CellAddress(body.Row + headerRows - 1, body.Column + level);
-            var caption = definition.Layout == PivotLayout.Compact && rowFields.Count > 0 ? labels.RowLabels
-                : level < rowFields.Count ? rowFields[level].Label
-                : null;
+            var caption = definition.Layout == PivotLayout.Compact && (rowFields.Count > 0 || definition.ValuesOnRows) ? labels.RowLabels
+                : valuesLevel == level ? labels.Values
+                : FieldAt(rowFields, valuesLevel >= 0 && level > valuesLevel ? level - 1 : level)?.Label;
 
             if (caption is not null) destination.SetValue(address, CellValue.Text(caption));
             destination.SetStyle(address, headerStyle);
@@ -147,26 +153,28 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
             foreach (var carried in placed.CarriedRows)
             {
                 var parent = table.Rows[carried];
-                WriteItem(destination, new CellAddress(row, _layout.LabelColumn(geometry, definition, parent.Depth)), parent.Label, FieldAt(rowFields, parent.Depth), styles, labels, sourceFormats);
+                WriteItem(destination, new CellAddress(row, _layout.LabelColumn(geometry, definition, parent.Depth)), parent, parent.Depth, table, rowFields, styles, labels, sourceFormats);
             }
+            var measure = table.ValueOf(node) is { } own ? labels.ValueCaptionOf(own) : null;
 
             var label = node.Kind switch
             {
-                PivotNodeKind.GrandTotal => CellValue.Text(labels.GrandTotal),
-                PivotNodeKind.Subtotal => CellValue.Text(labels.SubtotalOf(_items.Display(node.Label, FieldAt(rowFields, node.Depth), labels))),
-                _ => _items.Value(node.Label, FieldAt(rowFields, node.Depth), labels),
+                PivotNodeKind.GrandTotal => CellValue.Text(Captioned(labels.GrandTotal, measure)),
+                PivotNodeKind.Subtotal => CellValue.Text(Captioned(labels.SubtotalOf(_items.Display(node.Label, FieldAt(rowFields, node.FieldLevel), labels)), node.SpansValues ? measure : null)),
+                _ when node.IsValue => CellValue.Text(measure ?? string.Empty),
+                _ => _items.Value(node.Label, FieldAt(rowFields, node.FieldLevel), labels),
             };
 
             var labelAddress = new CellAddress(row, _layout.LabelColumn(geometry, definition, node.Depth));
             destination.SetValue(labelAddress, label);
-            var itemFormat = node.Kind == PivotNodeKind.Item ? ItemFormatOf(FieldAt(rowFields, node.Depth), label, sourceFormats) : 0;
+            var itemFormat = node.Kind == PivotNodeKind.Item && !node.IsValue ? ItemFormatOf(FieldAt(rowFields, node.FieldLevel), label, sourceFormats) : 0;
 
             if (definition.Layout != PivotLayout.Compact && definition.RepeatItemLabels && node.Kind == PivotNodeKind.Item)
                 for (var level = 0; level < node.Depth && level < geometry.RowHeaderColumns - 1; level++)
-                    WriteItem(destination, new CellAddress(row, body.Column + level), node.Path[level], FieldAt(rowFields, level), styles, labels, sourceFormats);
+                    WriteItem(destination, new CellAddress(row, body.Column + level), node, level, table, rowFields, styles, labels, sourceFormats);
 
             var indent = definition.Layout == PivotLayout.Compact ? node.Depth : 0;
-            var groupRow = node.Kind == PivotNodeKind.Item && node.Path.Count < rowFields.Count;
+            var groupRow = node.Kind == PivotNodeKind.Item && node.Depth < rowLevels - 1 && !(node.IsValue && node.HasValues);
             var rowIsTotal = node.Kind != PivotNodeKind.Item || groupRow;
             if (node.Kind == PivotNodeKind.Item && (indent > 0 || groupRow))
                 destination.SetStyle(labelAddress, styles.Intern(CellStyle.Default with { Indent = indent, NumberFormatId = itemFormat, Font = CellFont.Default with { Bold = groupRow } }));
@@ -175,7 +183,7 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
             else if (node.Kind != PivotNodeKind.Item)
                 destination.SetStyle(labelAddress, totalStyle);
 
-            for (var c = 0; c < table.Columns.Count; c++)
+            for (var c = 0; node.HasValues && c < table.Columns.Count; c++)
             {
                 var address = new CellAddress(row, geometry.FirstDataColumn + c);
                 var value = table.Value(r, c);
@@ -186,7 +194,7 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
                     destination.SetValue(address, value);
 
                 var isTotal = rowIsTotal || (columnFields.Count > 0 && table.Columns[c].Node.Kind != PivotNodeKind.Item);
-                var formatId = FormatIdOf(table.Columns[c].Field, formats, sourceFormats);
+                var formatId = table.FieldOf(r, c) is { } measured ? FormatIdOf(measured, formats, sourceFormats) : 0;
                 if (formatId != 0)
                     destination.SetStyle(address, styles.Intern(CellStyle.Default with
                     {
@@ -220,8 +228,18 @@ public sealed class PivotRenderer(IPivotSheetLayout? layout = null) : IPivotRend
         }
     }
 
-    private void WriteItem(Worksheet destination, CellAddress address, string key, PivotField? field, StyleCatalog styles, PivotLabels labels, IReadOnlyDictionary<int, int>? sourceFormats)
+    private string Captioned(string text, string? caption) =>
+        caption is not { Length: > 0 } ? text : text.Length == 0 ? caption : $"{text} · {caption}";
+
+    private void WriteItem(Worksheet destination, CellAddress address, PivotNode node, int depth, PivotTable table, IReadOnlyList<PivotField> fields, StyleCatalog styles, PivotLabels labels, IReadOnlyDictionary<int, int>? sourceFormats)
     {
+        if (node.IsValueLevel(depth))
+        {
+            if (table.ValueOf(node) is { } measure) destination.SetValue(address, CellValue.Text(labels.ValueCaptionOf(measure)));
+            return;
+        }
+        var key = node.Path[node.FieldLevelAt(depth)];
+        var field = FieldAt(fields, node.FieldLevelAt(depth));
         var value = _items.Value(key, field, labels);
         destination.SetValue(address, value);
         if (ItemFormatOf(field, value, sourceFormats) is var format and not 0)

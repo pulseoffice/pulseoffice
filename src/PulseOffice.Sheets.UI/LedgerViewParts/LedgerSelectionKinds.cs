@@ -6,16 +6,18 @@ namespace PulseOffice.Sheets.UI.LedgerViewParts;
 
 public interface ILedgerSelectionKinds
 {
-    SelectionKind Of(Workbook workbook, int sheetIndex, CellRange cells, PlacedObject? placed);
+    SelectionKind Of(Workbook workbook, int sheetIndex, IReadOnlyList<CellRange> areas, PlacedObject? placed);
 }
 
 public sealed class LedgerSelectionKinds(IObjectSelectionKinds objects) : ILedgerSelectionKinds
 {
-    public SelectionKind Of(Workbook workbook, int sheetIndex, CellRange cells, PlacedObject? placed)
+    public SelectionKind Of(Workbook workbook, int sheetIndex, IReadOnlyList<CellRange> areas, PlacedObject? placed)
     {
         ArgumentNullException.ThrowIfNull(workbook);
+        ArgumentNullException.ThrowIfNull(areas);
 
-        var kind = cells.IsSingleCell ? SelectionKind.Cell : SelectionKind.CellRange;
+        var cells = areas[^1];
+        var kind = areas.Count == 1 && cells.IsSingleCell ? SelectionKind.Cell : SelectionKind.CellRange;
         if (placed is not null) return kind | objects.KindOf(placed.Content);
         if (sheetIndex < 0 || sheetIndex >= workbook.Sheets.Count) return kind;
 

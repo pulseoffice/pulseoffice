@@ -8,7 +8,7 @@ public sealed class LedgerRecordedPlace(IActiveSheetContext context) : IRecorded
     {
         if (model is not Workbook workbook || !ReferenceEquals(context.Workbook, workbook)) return [];
 
-        var select = new ScriptCallStep("sheet", "Select", [context.Selection.ToString()]);
+        var select = new ScriptCallStep("sheet", "Select", [string.Join(';', context.Areas)]);
         return workbook.Sheets.Count > 1
             ? [new ScriptCallStep("doc", "Activate", [workbook.Sheets[context.SheetIndex].Name]), select]
             : [select];

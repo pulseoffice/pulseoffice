@@ -69,11 +69,11 @@ public sealed class SourcePivotPreviewer(IPivotEngine engine, IPivotSource sourc
         var shownRows = Kept(lines.Count, rows - 1, index => table.Rows[lines[index]].Kind == PivotNodeKind.GrandTotal).Select(index => lines[index]);
         var result = new List<IReadOnlyList<string>>
         {
-            (List<string>)[string.Empty, .. shownColumns.Select(column => columnFields.Count > 0 ? Header(table.Columns[column], columnFields) : table.Columns[column].Field.Label)],
+            (List<string>)[string.Empty, .. shownColumns.Select(column => columnFields.Count > 0 ? Header(table.Columns[column], columnFields) : table.Columns[column].Field?.Label ?? string.Empty)],
         };
         foreach (var row in shownRows)
             result.Add((List<string>)[new string(' ', table.Rows[row].Depth * 2) + Label(table.Rows[row], rowFields),
-                .. shownColumns.Select(column => Written(table.Value(row, column), table.Columns[column].Field))]);
+                .. shownColumns.Select(column => Written(table.Value(row, column), table.FieldOf(row, column)))]);
         return result;
     }
 
@@ -85,11 +85,11 @@ public sealed class SourcePivotPreviewer(IPivotEngine engine, IPivotSource sourc
         return [.. Enumerable.Range(0, count).Where(index => !isTotal(index)).Take(room - totals.Count), .. totals];
     }
 
-    private string Written(Values.CellValue value, PivotField field)
+    private string Written(Values.CellValue value, PivotField? field)
     {
         if (value.Kind != Values.ValueKind.Number) return value.ToString();
         var number = value.AsNumber();
-        var format = field.NumberFormat is { Length: > 0 } code && code.Contains('%', StringComparison.Ordinal) ? "0.##%"
+        var format = field?.NumberFormat is { Length: > 0 } code && code.Contains('%', StringComparison.Ordinal) ? "0.##%"
             : Math.Abs(number) is > 0 and < 0.01 ? "G4"
             : "#,0.##";
         return number.ToString(format, System.Globalization.CultureInfo.CurrentCulture);
@@ -118,7 +118,7 @@ public sealed class SourcePivotPreviewer(IPivotEngine engine, IPivotSource sourc
 
     private string Header(PivotColumn column, IReadOnlyList<PivotField> columnFields) =>
         column.Node.Kind == PivotNodeKind.Item
-            ? string.Join(" · ", column.Node.Path.Select((part, level) => Shown(part, level, columnFields)).Append(column.Field.Label).Where(part => part.Length > 0))
+            ? string.Join(" · ", column.Node.Path.Select((part, level) => Shown(part, level, columnFields)).Append(column.Field?.Label ?? string.Empty).Where(part => part.Length > 0))
             : Label(column.Node, columnFields);
 
     private string Label(PivotNode node, IReadOnlyList<PivotField> axis) => node.Kind switch

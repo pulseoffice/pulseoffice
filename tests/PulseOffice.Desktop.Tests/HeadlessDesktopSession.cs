@@ -22,7 +22,7 @@ public sealed class HeadlessDesktopApp
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }
 
-public sealed class HeadlessDesktopSession
+public sealed partial class HeadlessDesktopSession
 {
     public UiThreadSession Session { get; } = UiThreadSession.StartNew(typeof(HeadlessDesktopApp));
 }

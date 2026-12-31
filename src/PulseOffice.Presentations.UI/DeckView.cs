@@ -53,6 +53,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
     private readonly DeckCanvasMenus _menus;
     private readonly DeckCanvasEditing _canvasEditing;
     private readonly DeckStageKeys _stageKeys;
+    private readonly DeckChromeChoice _chrome;
     private readonly DeckTableCellEditor _cellEditor;
     private readonly DeckTableEdges _tableEdges;
     private readonly DeckInspector _inspector;
@@ -212,9 +213,11 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             new PulseOffice.Document.Embedding.TableEdgeResizing(new PulseOffice.Document.Tables.ColumnWidths(), new PulseOffice.Document.Embedding.TableGeometry()),
             new PulseOffice.Document.Embedding.TableGeometry(),
             tableEdges ?? new PulseOffice.UI.Controls.Tables.TableEdgeChrome(texts), guardedEdits);
+        var nudgeKeys = nudges ?? new PulseOffice.UI.Controls.Shapes.ObjectNudgeKeys();
         _stageKeys = new DeckStageKeys(_state, this, _text, _shapes, _canvasEditing, drawing, keyNavigation,
-            keys ?? new PulseOffice.UI.Controls.Services.DocumentKeyScope(), _chords, nudges ?? new PulseOffice.UI.Controls.Shapes.ObjectNudgeKeys(),
-            tableKeys, cellEditor, new SlideObjectCycle());
+            keys ?? new PulseOffice.UI.Controls.Services.DocumentKeyScope(), _chords, nudgeKeys,
+            tableKeys, cellEditor, new SlideObjectCycle(), new DeckPathKeys(_state, drawing, new PulseOffice.Drawing.Freeform.PathEditing(), new MotionPathGeometry(), nudgeKeys), new DeckChromeKeys(nudgeKeys));
+        _chrome = new DeckChromeChoice(_state);
         _inspector = new DeckInspector(_state, this, _player, new PulseOffice.Presentations.UI.Motion.DeckElementNames(_state.Texts));
         _modes = new DeckModeViews(_state, this, renderer,
             new DeckMasterViews(_state, this, renderer, handoutLayout ?? new HandoutLayout(), masterSlides ?? new SlideFactory(), new DeckChoiceNames(_state.Texts),
@@ -230,6 +233,9 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         cellEditor.Attach();
         _tableEdges.Attach();
         _canvas.SelectionChanged += OnCanvasSelectionChanged;
+        _canvas.MotionPathSelected += (_, _) => { _inspector.FollowEffect(_canvas.SelectedMotionPath?.Effect.Id); _announcer.Announce(); };
+        _canvas.ChromeSelected += (_, _) => _announcer.Announce();
+        _canvas.ChromeMoved += (_, moved) => _chrome.Current()?.Move(moved.Bounds);
         _comments.Attach();
         var live = new PulseOffice.UI.Controls.LiveLanguage.LiveTexts(texts);
         foreach (var (control, key) in new (Control, string)[] { (_rulers.Horizontal, "ruler.horizontal"), (_rulers.Vertical, "ruler.vertical"), (_canvas, "a11y.slideEditor") })
@@ -399,7 +405,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _shownLanguage = _texts.Language;
         _proofing.StartProofing(DictionaryChanges);
         if (FindHighlights is not null) FindHighlights.Changed += OnFindHighlightsChanged;
-        ApplyFindHighlights();
+        OnFindHighlightsChanged(this, EventArgs.Empty);
         StartForms();
         _state.SelectedChanged += OnSelectedChanged;
         PublishSelection();
@@ -415,9 +421,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         _inspector.FollowSelection(_state.Selected);
     }
 
-    private void OnFindHighlightsChanged(object? sender, EventArgs e) => ApplyFindHighlights();
-
-    private void ApplyFindHighlights() =>
+    private void OnFindHighlightsChanged(object? sender, EventArgs e) =>
         _canvas.Found = FindHighlights is { } highlights && highlights.QueryOf(_deck) is { } query ? text => highlights.SpansIn(query, text) : null;
 
     private void OnLanguageChanged(object? sender, EventArgs e)
@@ -462,13 +466,13 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
     private DeckTarget BuildTarget() => new(
         _deck, _actions,
-        () => EditsMaster ? null : _state.Current,
+        () => _state.EditsMaster ? null : _state.Current,
         () => CurrentSlideIndex,
         () => _player.TogglePlay(),
         ApplyTextFormat,
-        () => ActiveNotes() is not null || _state.Editing is not null || _state.SelectedText is not null || _shapes.Editor.IsEditing || _state.Selected is ObjectElement { Content: PulseOffice.Drawing.Shapes.ShapeObject { Text.Length: > 0 } },
-        () => EditsMaster ? null : _state.Selected,
-        () => EditsMaster ? [] : _canvas.Selection,
+        () => _chrome.Current() is not null || ActiveNotes() is not null || _state.Editing is not null || _state.SelectedText is not null || _shapes.Editor.IsEditing || _state.Selected is ObjectElement { Content: PulseOffice.Drawing.Shapes.ShapeObject { Text.Length: > 0 } },
+        () => _state.EditsMaster ? null : _state.Selected,
+        () => _state.EditsMaster ? [] : _canvas.Selection,
         SelectElements,
         GoToSlide,
         () => _text.Editor?.SelectedText is { Length: > 0 } s ? s : null,
@@ -494,6 +498,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         SelectLookupWord = _text.SelectWordForLookup,
         CommentAnchor = _comments.AnchorAt,
         CommentPoint = () => _pressed is { } pressed && _state.Current is { } current && pressed.SlideId == current.Id ? pressed.Point : null,
+        Chrome = _chrome.Current,
+        MotionPath = () => _state.EditsMaster ? null : _canvasEditing.ChosenMotionPath(),
         ShowMotion = panel =>
         {
             _options.SetInspector(true);
@@ -527,8 +533,8 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
             _state.MasterLayoutId = id;
             if (_state.Mode == DeckViewMode.Master) RefreshMode();
         },
-        ShapeText = () => ActiveNotes() is { } field ? field.PendingProbe()?.Text ?? field.Text : _shapes.ShapeRichTextInFocus(),
-        ShapeRange = () => ActiveNotes() is { } notes ? notes.PendingProbe() is { } pended ? (pended.Start, pended.End) : notes.Selection : _shapes.Editor.PendingProbe() is { } probe ? (probe.Start, probe.End) : _shapes.Editor.IsEditing ? _shapes.Editor.Selection : null,
+        ShapeText = () => _chrome.Current() is { } chrome ? chrome.Text : ActiveNotes() is { } field ? field.PendingProbe()?.Text ?? field.Text : _shapes.ShapeRichTextInFocus(),
+        ShapeRange = () => _chrome.Current() is not null ? null : ActiveNotes() is { } notes ? notes.PendingProbe() is { } pended ? (pended.Start, pended.End) : notes.Selection : _shapes.Editor.PendingProbe() is { } probe ? (probe.Start, probe.End) : _shapes.Editor.IsEditing ? _shapes.Editor.Selection : null,
         InsertParagraphsAtCaret = _text.InsertParagraphsAtCaret,
         EditTableCell = BeginTableCell,
         EditText = id =>
@@ -541,6 +547,11 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
 
     private void ApplyTextFormat(Func<RichText, (int Start, int End)?, RichText> transform)
     {
+        if (ActiveNotes() is null && _chrome.Current() is { } chrome)
+        {
+            if (!_actions.IsReadOnly) chrome.Format(transform);
+            return;
+        }
         if (!_notes.Format(transform) && !_modes.FormatNotes(transform)) _text.ApplyTextFormat(transform);
     }
 
@@ -635,6 +646,7 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         if (_columns is not null) _columns.InspectorOpen = _options.Inspector;
         _paneSizes.InspectorOpen = _options.Inspector;
         _colorBar.Panel.IsVisible = _options.ColorBar;
+        _canvas.ShowsEveryMotionPath = _options.Inspector;
         _canvas.ShowComments = _options.ShowComments;
         _canvas.OnionSkin = _options.OnionSkin ? _onion.Under(_deck, _state.Current) : null;
         _canvas.OnionSkinOpacity = _options.OnionSkinOpacity;
@@ -709,26 +721,11 @@ public sealed class DeckView : UserControl, PulseOffice.Shell.IDocumentViewRelea
         PublishSelection();
     }
 
-    private bool EditsMaster => _state.Mode is DeckViewMode.Master or DeckViewMode.NotesMaster or DeckViewMode.HandoutMaster;
-
-    private void PublishSelection() =>
-        Workspace?.UpdateContext(this, context => context with
-        {
-            Selection = EditsMaster ? PulseOffice.UI.Commands.SelectionKind.None : SelectionKindOf(_state.Selected),
-            SelectedObject = EditsMaster ? null : _state.Selected?.Id,
-        });
+    private void PublishSelection() => new DeckPublishedSelection(_state, ObjectKinds).Publish(Workspace, this);
 
     public PulseOffice.Shell.IDocumentWorkspace? Workspace { get; init; }
 
     public PulseOffice.UI.Controls.Objects.IObjectSelectionKinds ObjectKinds { get; init; } = new PulseOffice.UI.Controls.Objects.ObjectSelectionKinds();
-
-    private PulseOffice.UI.Commands.SelectionKind SelectionKindOf(SlideElement? element) => element switch
-    {
-        null => PulseOffice.UI.Commands.SelectionKind.Slide,
-        ObjectElement placed => ObjectKinds.KindOf(placed.Content),
-        MediaElement => PulseOffice.UI.Commands.SelectionKind.Media,
-        _ => PulseOffice.UI.Commands.SelectionKind.Shape,
-    };
 
     protected override void OnTextInput(TextInputEventArgs e)
     {

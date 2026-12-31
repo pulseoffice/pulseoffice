@@ -68,7 +68,7 @@ public class Round319ChartRenderingTests
     [Fact]
     public void Combination_column_labels_follow_the_drawn_column_slots_and_line_labels_the_category_centre()
     {
-        var plot = new BarPlot();
+        var plot = new CombinationPlot([new BarPlot(), new LinePlot()], new ChartCombination());
         var frame = Frame(ChartType.ColumnLine, new ChartData(["A"], [new ChartSeries("Columns", [2]), new ChartSeries("Line", [3])]));
         var categories = new CategoryScale(1, Plot.X, Plot.Right);
 

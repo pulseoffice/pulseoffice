@@ -14,14 +14,15 @@ public sealed record SelectionTotals(int Filled, int Numbers, double Sum)
 
 public interface ISelectionSummary
 {
-    SelectionTotals Summarize(Worksheet sheet, CellRange range);
+    SelectionTotals Summarize(Worksheet sheet, IReadOnlyList<CellRange> areas);
 }
 
 public sealed class SelectionSummary : ISelectionSummary
 {
-    public SelectionTotals Summarize(Worksheet sheet, CellRange range)
+    public SelectionTotals Summarize(Worksheet sheet, IReadOnlyList<CellRange> areas)
     {
         ArgumentNullException.ThrowIfNull(sheet);
+        ArgumentNullException.ThrowIfNull(areas);
 
         var filled = 0;
         var numbers = 0;
@@ -29,7 +30,7 @@ public sealed class SelectionSummary : ISelectionSummary
         var minimum = double.PositiveInfinity;
         var maximum = double.NegativeInfinity;
 
-        foreach (var (address, cell) in sheet.NonEmptyCellsIn(range))
+        foreach (var (address, cell) in areas.SelectMany(sheet.NonEmptyCellsIn))
         {
             if (cell.Value.IsEmpty || sheet.Layout.IsRowHidden(address.Row) || sheet.Layout.IsColumnHidden(address.Column)) continue;
 

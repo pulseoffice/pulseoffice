@@ -16,8 +16,11 @@ public sealed class LedgerTableResizeCommands(
     Dialogs.ISheetReferenceReader reader,
     ITextCatalog texts,
     ITableResize tables,
-    IWorkbookCheckpoints checkpoints) : LedgerCommandSet(context)
+    IWorkbookCheckpoints checkpoints,
+    PulseOffice.Sheets.Styling.ITableLookLayer? tableLooks = null) : LedgerCommandSet(context)
 {
+    private readonly PulseOffice.Sheets.Styling.ITableLookLayer _tableLooks = tableLooks ?? new PulseOffice.Sheets.Styling.TableLookLayer(new PulseOffice.Document.Tables.TableStylePresets());
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         Prototype("ledger.database.resize") with
@@ -64,6 +67,7 @@ public sealed class LedgerTableResizeCommands(
         Checkpointed(checkpoints, texts["command.ledger.database.resize.title"], () =>
         {
             tables.Resize(engine, current, range, column => texts.Format("table.insert.ledger.column", column));
+            if (workbook.DatabaseRanges.Find(current.Name) is { } resized) _tableLooks.Lay(workbook, current, resized);
             return true;
         });
 

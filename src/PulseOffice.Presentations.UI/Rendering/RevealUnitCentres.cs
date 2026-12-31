@@ -26,22 +26,22 @@ public sealed class RevealUnitCentres(ITextFrameComposer composer) : IRevealUnit
             if (line.Offset == 0) counted++;
             var paragraph = IndexOf(text, line.Paragraph) ?? Math.Clamp(counted, 0, starts.Count - 1);
             foreach (var segment in line.Segments)
-                Collect(composed, index, segment, starts[paragraph], units, wanted, areas);
+                Collect(composed, index, segment, at => starts[paragraph] + line.CharacterAt(at), units, wanted, areas);
         }
         return areas.ToDictionary(entry => entry.Key, entry => entry.Value.TransformToAABB(composed.Placement).Center);
     }
 
-    private void Collect(ComposedTextFrame composed, int line, TypesetSegment segment, int start, IReadOnlyList<int> units, IReadOnlySet<int> wanted, Dictionary<int, Rect> areas)
+    private void Collect(ComposedTextFrame composed, int line, TypesetSegment segment, Func<int, int> character, IReadOnlyList<int> units, IReadOnlySet<int> wanted, Dictionary<int, Rect> areas)
     {
         var origin = composed.Origin(line, segment);
         var at = segment.Start;
         while (at < segment.End)
         {
-            var position = start + at;
+            var position = character(at);
             if (position >= units.Count) return;
             var unit = units[position];
             var end = at + 1;
-            while (end < segment.End && start + end < units.Count && units[start + end] == unit) end++;
+            while (end < segment.End && character(end) < units.Count && units[character(end)] == unit) end++;
             if (wanted.Contains(unit) && segment.Text.SafeHighlight(origin, at - segment.Start, end - at) is { } area && area.Bounds.Width > 0)
                 areas[unit] = areas.TryGetValue(unit, out var known) ? known.Union(area.Bounds) : area.Bounds;
             at = end;

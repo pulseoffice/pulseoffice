@@ -98,6 +98,7 @@ internal static class SettingsComposition
                 provider.GetRequiredService<IScannerServiceProvider>(), ShellSettingKeys.ScannerDevices));
         services.AddSingleton<PulseOffice.Settings.Navigation.ISettingOptionSources, PulseOffice.Settings.Navigation.SettingOptionSources>();
         services.AddSingleton<PulseOffice.UI.Controls.Settings.ISettingEditor, PulseOffice.Shell.InterfaceModeSettingEditor>();
+        services.AddSingleton<PulseOffice.UI.Controls.Settings.ISettingEditor, PythonSettingEditor>();
         services.AddSingleton<PulseOffice.UI.Controls.Settings.ISettingEditor, PulseOffice.Shell.LanguageSettingEditor>();
         services.AddSingleton<PulseOffice.UI.Controls.Settings.ISettingEditor, PulseOffice.UI.Controls.Settings.OptionSourceSettingEditor>();
         services.AddSingleton<PulseOffice.UI.Controls.Settings.ISettingEditor, PulseOffice.UI.Controls.Settings.SwitchSettingEditor>();

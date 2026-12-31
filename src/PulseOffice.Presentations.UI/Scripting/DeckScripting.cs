@@ -214,7 +214,7 @@ public sealed class DeckScriptApi : IScriptApiSection
             new("GroupAnimationText", "boolean", "GroupAnimationText(slide, animation, level)", ["slide:slideNumber", "animation:animationNumber", "level:textGroupLevel"]),
             new("SetAnimationTiming", "boolean", "SetAnimationTiming(slide, animation, delayMs, durationMs, repeat, repeatUntil, rewind)", ["slide:slideNumber", "animation:animationNumber", "delayMs:milliseconds", "durationMs:milliseconds", "repeat:animationRepeat", "repeatUntil:animationRepeatEnd", "rewind:flag"]),
             new("SetAnimationOptions", "boolean", "SetAnimationOptions(slide, animation, subtype, textBy, sound)", ["slide:slideNumber", "animation:animationNumber", "subtype:animationSubtype", "textBy:textIteration", "sound:deckSound"]),
-            new("SetMotionPath", "boolean", "SetMotionPath(slide, animation, path)", ["slide:slideNumber", "animation:animationNumber", "path:motionPathData"]),
+            new("SetMotionPath", "boolean", "SetMotionPath(slide, animation, route)", ["slide:slideNumber", "animation:animationNumber", "route:motionPathData"]),
             new("MoveAnimation", "boolean", "MoveAnimation(slide, animation, to)", ["slide:slideNumber", "animation:animationNumber", "to:animationNumber"]),
             new("SetTransitionSound", "boolean", "SetTransitionSound(slide, sound, loop, stopPrevious)", ["slide:slideNumber", "sound:deckSound", "loop:flag", "stopPrevious:flag"]),
             new("SetMediaStart", "boolean", "SetMediaStart(slide, shape, start, delayMs)", ["slide:slideNumber", "shape:shapeNumber", "start:mediaStart", "delayMs:milliseconds"]),

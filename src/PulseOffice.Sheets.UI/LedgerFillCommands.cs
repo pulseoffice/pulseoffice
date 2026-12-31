@@ -21,8 +21,11 @@ public sealed class LedgerFillCommands(
     ISheetFormattingService formatting,
     ISheetEditGuard guard,
     IStatusBarService status,
-    ISheetUsedAreaVisibility? usedArea = null) : LedgerCommandSet(context)
+    ISheetUsedAreaVisibility? usedArea = null,
+    PulseOffice.Sheets.Styling.ITableLookLayer? tableLooks = null) : LedgerCommandSet(context)
 {
+    private readonly PulseOffice.Sheets.Styling.ITableLookLayer _tableLooks = tableLooks ?? new PulseOffice.Sheets.Styling.TableLookLayer(new PulseOffice.Document.Tables.TableStylePresets());
+
     private readonly ISheetUsedAreaVisibility _usedArea = usedArea ?? new SheetUsedAreaVisibility();
 
 
@@ -144,7 +147,11 @@ public sealed class LedgerFillCommands(
         {
             Execute = (_, _) =>
             {
-                formatting.ApplyToSelection(texts["command.ledger.format.clear.title"], _ => CellStyle.Default);
+                var label = texts["command.ledger.format.clear.title"];
+                using var step = Context.History?.BeginTransaction(label);
+                formatting.ApplyToSelection(label, _ => CellStyle.Default);
+                if (Context.Workbook is { } workbook && Context.ShapeText is not { IsActive: true } && guard.CanFormat(workbook.Sheets[Context.SheetIndex]))
+                    _tableLooks.Refresh(workbook, Context.SheetIndex, Context.Areas, Context.History, label);
                 return Task.CompletedTask;
             },
         };
@@ -206,6 +213,7 @@ public sealed class LedgerFillCommands(
 
         var sheet = workbook.Sheets[Context.SheetIndex];
         var selection = Context.Selection;
+        var areas = Context.Areas;
 
         var current = rows
             ? sheet.Layout.RowHeight(selection.Start.Row)
@@ -232,8 +240,9 @@ public sealed class LedgerFillCommands(
 
         Apply(rows ? "ledger.layout.rowHeight" : "ledger.layout.columnWidth", (target, _) =>
         {
-            if (rows) target.Layout.SetRowHeights(selection.Start.Row, selection.End.Row, size);
-            else target.Layout.SetColumnWidths(selection.Start.Column, selection.End.Column, size);
+            foreach (var area in areas)
+                if (rows) target.Layout.SetRowHeights(area.Start.Row, area.End.Row, size);
+                else target.Layout.SetColumnWidths(area.Start.Column, area.End.Column, size);
         });
     }
 }

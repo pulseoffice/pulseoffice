@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
@@ -143,7 +144,7 @@ public sealed class BorderGallerySlot : RibbonSlot
         button.HorizontalAlignment = HorizontalAlignment.Stretch;
         button.HorizontalContentAlignment = HorizontalAlignment.Center;
         button.Padding = default;
-        button.Classes.Set("checked", choice.Key == Spec.Last());
+        button.MarkChosen(choice.Key == Spec.Last());
         button.Click += (_, _) => Apply(choice.Key);
         ToolTip.SetTip(button, choice.Title);
 
@@ -157,7 +158,7 @@ public sealed class BorderGallerySlot : RibbonSlot
         foreach (var line in Spec.Lines)
         {
             var button = Context.Flat(Sample(line.Key), width: 40);
-            button.Classes.Set("checked", line.Key == _line);
+            button.MarkChosen(line.Key == _line);
             button.Click += (_, _) =>
             {
                 _line = line.Key;

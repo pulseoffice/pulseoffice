@@ -16,7 +16,7 @@ using PulseOffice.UI.Theming;
 
 namespace PulseOffice.UI.Controls.Sorting;
 
-public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint
+public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterOwner, IDialogSizeHint, IDialogInitialFocus
 {
     private readonly SortLevelsRequest _request;
     private readonly ITextCatalog _texts;
@@ -29,6 +29,11 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
     private readonly CheckBox _direction;
     private Button? _confirm;
     private readonly TextBlock _warning;
+    private readonly TextBox _newOrder;
+    private readonly Button _addOrder;
+    private IReadOnlyList<string> _orders;
+    private bool _headerShown;
+    private string? _refusal;
 
     public SortLevelsView(SortLevelsRequest request, ITextCatalog texts, IIconCatalog icons)
     {
@@ -43,6 +48,15 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
         _natural = new CheckBox { Content = texts["sort.levels.natural"], IsChecked = request.Natural, IsVisible = request.OffersNatural };
         _warning = new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false }.Sized(TextBlock.FontSizeProperty, m => m.FontSizeSmall)
             .Themed(TextBlock.ForegroundProperty, Palette.Keys.Warning);
+
+        _orders = request.CustomOrders;
+        _headerShown = request.HasHeader;
+        _newOrder = new TextBox { VerticalAlignment = VerticalAlignment.Center }.Sized(TextBox.MinWidthProperty, m => 18 * m.FontSize);
+        AutomationProperties.SetName(_newOrder, texts["setting.ledger.sort.customLists.title"]);
+        AutomationProperties.SetHelpText(_newOrder, texts["setting.ledger.sort.customLists.description"]);
+        ToolTip.SetTip(_newOrder, texts["setting.ledger.sort.customLists.description"]);
+        _addOrder = new Button { Content = texts["list.add"], IsEnabled = false, VerticalAlignment = VerticalAlignment.Center };
+        AutomationProperties.SetName(_addOrder, $"{texts["list.add"]} – {texts["setting.ledger.sort.customLists.title"]}");
 
         Actions = new PanelActionBar(icons,
         [
@@ -73,11 +87,31 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
         options.Add(null, _case, DialogRowKind.Indented);
         options.Add(null, _natural, DialogRowKind.Indented);
         options.Add(null, _direction, DialogRowKind.Indented);
-        options.IsVisible = request.OffersHeaderChoice || request.OffersCase || request.OffersNatural || request.OffersDirection;
+        if (request.AddOrder is not null)
+        {
+            var line = new FillingWrapPanel { Filling = _newOrder }.Sized(FillingWrapPanel.SpacingProperty, m => m.SpacingMedium).Sized(FillingWrapPanel.LineSpacingProperty, m => m.SpacingSmall);
+            line.Children.Add(_newOrder);
+            line.Children.Add(_addOrder);
+            options.Add(texts["setting.ledger.sort.customLists.title"], line);
+        }
+        options.IsVisible = request.AddOrder is not null || request.OffersHeaderChoice || request.OffersCase || request.OffersNatural || request.OffersDirection;
         Layout = layout;
         Content = layout;
 
-        _header.IsCheckedChanged += (_, _) => Rebuild();
+        _header.IsCheckedChanged += (_, _) => KeepMarks();
+        _addOrder.Click += (_, _) => AddOrder();
+        _newOrder.TextChanged += (_, _) =>
+        {
+            _refusal = null;
+            _addOrder.IsEnabled = !string.IsNullOrWhiteSpace(_newOrder.Text);
+            Refresh();
+        };
+        _newOrder.KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Enter || string.IsNullOrWhiteSpace(_newOrder.Text)) return;
+            AddOrder();
+            e.Handled = true;
+        };
         _direction.IsCheckedChanged += (_, _) => Model.Reset(Math.Max(1, ColumnNames.Count));
         Model.Changed += (_, _) => Rebuild();
         Model.SelectionChanged += (_, _) => Highlight();
@@ -96,7 +130,9 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
 
     public Control? Footer { get; }
 
-    public double? PreferredWidth => Math.Max(Layout.SuggestedWidth, (_request.CustomOrders.Count > 0 ? 63 : 52) * InterfaceMetrics.GetCurrent(this).FontSize);
+    public double? PreferredWidth => Math.Max(Layout.SuggestedWidth, (_orders.Count > 0 ? 63 : 52) * InterfaceMetrics.GetCurrent(this).FontSize);
+
+    public InputElement? InitialFocus => _shown.Count > 0 ? _shown[0].Column : null;
 
     public TwoPaneDialogLayout Layout { get; }
 
@@ -116,6 +152,12 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
 
     public IReadOnlyList<IconChoiceGroup> OrderGroups => [.. _shown.Select(row => row.Order)];
 
+    public IReadOnlyList<ComboBox?> CustomBoxes => [.. _shown.Select(row => row.Custom)];
+
+    public TextBox NewOrderBox => _newOrder;
+
+    public Button AddOrderButton => _addOrder;
+
     public string Warning => _warning.IsVisible ? _warning.Text ?? string.Empty : string.Empty;
 
     public SortLevelsChoice Choice => new(Model.Levels, _header.IsChecked == true, _case.IsChecked == true) { LeftToRight = LeftToRight, Natural = _natural.IsChecked == true };
@@ -126,6 +168,39 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
         _header.IsChecked == true || !_request.OffersHeaderChoice
             ? LeftToRight ? _request.RowHeaders : _request.Headers
             : LeftToRight ? _request.RowLetters : _request.Letters;
+
+    private IReadOnlyList<SortMarkChoice> MarksOf(SortLevel level, bool header) =>
+        _request.Marks?.Invoke(new SortMarkQuery(level.Column, level.SortOn, LeftToRight, header)) ?? [];
+
+    private void KeepMarks()
+    {
+        var header = _header.IsChecked == true;
+        for (var index = 0; index < Model.Levels.Count; index++)
+        {
+            var level = Model.Levels[index];
+            if (level.SortOn == 0 || MarksOf(level, _headerShown).ElementAtOrDefault(level.Mark) is not { } chosen) continue;
+            Model.Set(index, level with { Mark = Math.Max(0, MarksOf(level, header).ToList().IndexOf(chosen)) });
+        }
+        _headerShown = header;
+        Rebuild();
+    }
+
+    private void AddOrder()
+    {
+        if (_request.AddOrder is not { } add || string.IsNullOrWhiteSpace(_newOrder.Text)) return;
+        if (add(_newOrder.Text) is not { } added)
+        {
+            _refusal = _texts["setting.ledger.sort.customLists.description"];
+            Refresh();
+            return;
+        }
+        _orders = added.Orders;
+        var level = Model.Levels[Model.Selected];
+        if (level.SortOn == 0) Model.Set(Model.Selected, level with { CustomOrder = added.Added });
+        _newOrder.Text = string.Empty;
+        Rebuild();
+        _shown[Model.Selected].Custom?.Focus();
+    }
 
     private void Confirm()
     {
@@ -186,8 +261,8 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
         Actions.SetEnabled("delete", Model.CanRemove);
         Actions.SetEnabled("up", Model.CanMoveUp);
         Actions.SetEnabled("down", Model.CanMoveDown);
-        _warning.Text = _texts["sort.levels.duplicate"];
-        _warning.IsVisible = Model.HasDuplicates;
+        _warning.Text = Model.HasDuplicates ? _texts["sort.levels.duplicate"] : _refusal;
+        _warning.IsVisible = Model.HasDuplicates || _refusal is not null;
         if (_confirm is not null) _confirm.IsEnabled = !Model.HasDuplicates;
     }
 
@@ -260,7 +335,7 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
 
                 if (marked)
                 {
-                    var marks = view._request.Marks?.Invoke(level.Column, level.SortOn) ?? [];
+                    var marks = view.MarksOf(level, view._header.IsChecked == true);
                     Mark = new ComboBox
                     {
                         ItemsSource = marks.Count > 0 ? marks.Select(MarkItem).ToList() : [new TextBlock { Text = texts["sort.levels.noMarks"] }],
@@ -276,11 +351,11 @@ public sealed class SortLevelsView : UserControl, IDialogContent, IDialogFooterO
 
             line.Children.Add(Order);
 
-            if (view._request.CustomOrders.Count > 0)
+            if (view._orders.Count > 0)
             {
                 Custom = new ComboBox
                 {
-                    ItemsSource = (IReadOnlyList<string>)[texts["sort.levels.noCustomOrder"], .. view._request.CustomOrders],
+                    ItemsSource = (IReadOnlyList<string>)[texts["sort.levels.noCustomOrder"], .. view._orders],
                     SelectedIndex = level.CustomOrder + 1,
                     VerticalAlignment = VerticalAlignment.Center,
                 }.Sized(ComboBox.MaxWidthProperty, m => 15 * m.FontSize);

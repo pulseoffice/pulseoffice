@@ -36,7 +36,7 @@ public sealed class DeckDrawCommands(IActiveDeckContext context, IDeckDrawingSta
             Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
             RequiredState = DocumentState.DocumentOpen,
             ForbiddenState = DocumentState.ReadOnly,
-            EnabledWhen = _ => drawing.EditingPoints || Freeform() is not null,
+            EnabledWhen = _ => drawing.EditingPoints || Edited() is not null,
             CheckedWhen = _ => drawing.EditingPoints,
             Execute = (_, _) => { drawing.ToggleEditingPoints(); return Task.CompletedTask; },
         };
@@ -65,24 +65,27 @@ public sealed class DeckDrawCommands(IActiveDeckContext context, IDeckDrawingSta
         yield return Point("deck.draw.point.close", (path, handle) => editing.ToggleClosed(path, handle.Figure));
     }
 
-    private (Slide Slide, ObjectElement Element, FreeformObject Content)? Freeform() =>
-        Context.Target is { } t && t.CurrentSlide() is { } slide && t.Selected() is ObjectElement { Content: FreeformObject freeform } element
-            ? (slide, element, freeform)
+    private (FreeformPath Path, Action<FreeformPath> Commit)? Edited()
+    {
+        if (Context.Target is not { } t) return null;
+        if (t.MotionPath() is { } motion) return (motion.Shape, motion.Commit);
+        return t.CurrentSlide() is { } slide && t.Selected() is ObjectElement { Content: FreeformObject freeform } element
+            ? (freeform.Path, path => t.Actions.EditFreeformPath(slide, element, path))
             : null;
+    }
 
     private CommandDefinition Point(string id, Func<FreeformPath, PathHandle, FreeformPath> change) => Prototype(id) with
     {
         Surface = CommandSurface.Advanced | CommandSurface.ContextMenu,
         RequiredState = DocumentState.DocumentOpen,
         ForbiddenState = DocumentState.ReadOnly,
-        EnabledWhen = _ => drawing.EditingPoints && drawing.Handle.Exists && Freeform() is not null,
+        EnabledWhen = _ => drawing.EditingPoints && drawing.Handle.Exists && Edited() is not null,
         Execute = (_, _) =>
         {
-            if (Freeform() is not { } target || Context.Target is not { } t) return Task.CompletedTask;
+            if (Edited() is not { } target) return Task.CompletedTask;
             var handle = drawing.Handle;
-            if (handle.Figure >= target.Content.Path.Figures.Count) return Task.CompletedTask;
-            var path = change(target.Content.Path, handle);
-            t.Actions.EditFreeformPath(target.Slide, target.Element, path);
+            if (handle.Figure >= target.Path.Figures.Count || handle.Node >= target.Path.Figures[handle.Figure].Nodes.Count) return Task.CompletedTask;
+            target.Commit(change(target.Path, handle));
             drawing.Handle = PathHandle.None;
             return Task.CompletedTask;
         },

@@ -137,10 +137,9 @@ internal sealed class ChartObjectWriter(OdfDeckChartMapper charts, OdfAltTextMap
     {
         var style = session.NextStyle("gr");
         session.AddStyle(_frameStyle.Declaration(style));
-        return charts.BuildFrame(element, session.AddDocument("Object",
-            charts.BuildDocument(chart, Themed(chart.InlineData ?? PulseOffice.Charts.ChartData.Empty, element, session),
-                new PulseOffice.Foundation.Units.DocumentSize(element.Bounds.Width, element.Bounds.Height), session.Culture),
-            "application/vnd.oasis.opendocument.chart"), style);
+        var document = charts.BuildDocument(chart, Themed(chart.InlineData ?? PulseOffice.Charts.ChartData.Empty, element, session),
+            new PulseOffice.Foundation.Units.DocumentSize(element.Bounds.Width, element.Bounds.Height), session.Culture);
+        return charts.BuildFrame(element, session.AddDocument("Object", document, "application/vnd.oasis.opendocument.chart", charts.Files(document)), style);
     }
 
     private PulseOffice.Charts.ChartData Themed(PulseOffice.Charts.ChartData data, ObjectElement element, OdpWriteSession session)

@@ -73,6 +73,7 @@ public sealed class SpreadsheetDocumentService(
     Dialogs.ICsvUnattendedOptions unattendedOptions,
     Dialogs.ICsvExportDefaults exportDefaults,
     Dialogs.ICsvExportPrompt exportPrompt,
+    Dialogs.ICsvKeptOptions keptOptions,
     IUnattendedOpening unattended) : ModuleDocumentService<Workbook>(formats, context), ISpreadsheetDocumentService
 {
     public override ModuleKind Module => ModuleKind.Sheets;
@@ -82,10 +83,10 @@ public sealed class SpreadsheetDocumentService(
         if (formats.DelimitedReaderFor(path) is not { } reader) return await base.ReaderAsync(path, content, ct).ConfigureAwait(true);
 
         var detected = reader.Detect(content);
-        _lineEndings[path] = detected.LineEnding;
         if (unattended.IsActive)
         {
             var given = unattendedOptions.Apply(detected, unattended.Options);
+            Keep(path, given, detected);
             return stream => formats.ReadDelimited(path, stream, given);
         }
 
@@ -95,10 +96,19 @@ public sealed class SpreadsheetDocumentService(
         content.Position = origin;
 
         if (await delimited.AskAsync(Path.GetFileName(path), head[..length], detected, ct).ConfigureAwait(true) is not { } chosen) return null;
+        Keep(path, chosen, detected);
         return stream => formats.ReadDelimited(path, stream, chosen);
     }
 
-    private readonly Dictionary<string, string> _lineEndings = new(StringComparer.Ordinal);
+    private void Keep(string path, PulseOffice.Formats.Interchange.CsvOptions read, PulseOffice.Formats.Interchange.CsvOptions detected)
+    {
+        if (formats.DelimitedWriterFor(path) is { } writer) _exported[path] = keptOptions.For(read, detected, exportDefaults.For(writer.Format));
+    }
+
+    protected override IModuleWriter<Workbook> AsKept(IModuleWriter<Workbook> writer, string path) =>
+        formats.DelimitedWriterFor(path) is { } delimitedWriter
+            ? formats.DelimitedWriter(delimitedWriter, _exported.GetValueOrDefault(path) ?? exportDefaults.For(delimitedWriter.Format))
+            : writer;
 
     private readonly Dictionary<string, PulseOffice.Formats.Interchange.CsvOptions> _exported = new(StringComparer.Ordinal);
 
@@ -107,7 +117,6 @@ public sealed class SpreadsheetDocumentService(
         if (formats.DelimitedWriterFor(path) is not { } delimitedWriter) return writer;
 
         var options = _exported.GetValueOrDefault(path) ?? exportDefaults.For(delimitedWriter.Format);
-        if (_lineEndings.TryGetValue(path, out var lineEnding)) options = options with { LineEnding = lineEnding };
         if (ask)
         {
             if (await exportPrompt.AskAsync(Path.GetFileName(path), options, ct).ConfigureAwait(true) is not { } chosen) return null;

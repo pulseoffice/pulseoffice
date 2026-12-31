@@ -26,18 +26,20 @@ internal abstract class OdfChartDocumentReader(OdfChartVocabulary vocabulary, IO
         var chartClass = (string?)chart.Attribute(Chart + "class");
         var type = vocabulary.Declared((string?)chart.Attribute(PulseChart + "type"), chartClass,
             vocabulary.Refine(vocabulary.TypeOf(chartClass, Flags(chart, plot)), Traits(chart, plot)));
-        var seriesTypes = plot.Elements(Chart + "series").Select(series => SeriesType(series, chartClass, type)).ToList();
+        var flags = Flags(chart, plot);
+        var seriesTypes = plot.Elements(Chart + "series").Select(series => SeriesType(series, chartClass, type, flags)).ToList();
         var numbers = new OdfNumberStyleReader(chart.Document);
         var horizontalStyle = Named(chart, (string?)Axis(plot, "x")?.Attribute(Chart + "style-name"));
         var verticalStyle = Named(chart, (string?)Axis(plot, "y")?.Attribute(Chart + "style-name"));
         var secondaryStyle = Named(chart, (string?)SecondaryAxis(plot)?.Attribute(Chart + "style-name"));
         var formats = plot.Elements(Chart + "series").Select(series => _formats.Read(series, SeriesStyle(chart, series), name => Named(chart, name))).ToList();
         var labelled = plot.Elements(Chart + "series").Select(series => SeriesStyle(chart, series)).FirstOrDefault(style => _formats.LabelsShown(style?.Element(Style + "chart-properties")));
-        var combined = chartClass is "chart:bar" or "chart:line" or "chart:area" && seriesTypes.Select(vocabulary.ClassOf).Distinct().Count() > 1;
+        var classes = plot.Elements(Chart + "series").Select(series => (string?)series.Attribute(Chart + "class") ?? chartClass).ToList();
+        var combined = classes.All(vocabulary.Combines) && (type == ChartType.ColumnLine ? seriesTypes.Distinct().Count() > 1 : classes.Distinct(StringComparer.Ordinal).Count() > 1);
         return Source(chart, plot, new ChartDefinition
         {
             Id = id,
-            Type = combined ? ChartType.ColumnLine : type == ChartType.ColumnLine ? ChartType.Column : type,
+            Type = combined ? ChartType.ColumnLine : type == ChartType.ColumnLine ? seriesTypes.FirstOrDefault(ChartType.Column) : type,
             SeriesTypes = combined ? seriesTypes : null,
             SourceSheet = string.Empty,
             SourceRange = string.Empty,
@@ -62,17 +64,13 @@ internal abstract class OdfChartDocumentReader(OdfChartVocabulary vocabulary, IO
         });
     }
 
-    private ChartType SeriesType(XElement series, string? chartClass, ChartType chartType)
+    private ChartType SeriesType(XElement series, string? chartClass, ChartType chartType, ChartPlotFlags flags)
     {
         var seriesClass = (string?)series.Attribute(Chart + "class") ?? chartClass;
         if (Enum.TryParse<ChartType>((string?)series.Attribute(PulseChart + "series-type"), out var declared) && Enum.IsDefined(declared) && (vocabulary.ClassOf(declared) == seriesClass || declared is ChartType.Scatter or ChartType.ScatterWithLines && seriesClass == "chart:line" && chartClass != "chart:scatter"))
             return declared;
-        return seriesClass switch
-        {
-            "chart:line" => ChartType.Line,
-            "chart:area" => ChartType.Area,
-            _ => vocabulary.ClassOf(chartType) == "chart:bar" && chartType != ChartType.ColumnLine ? chartType : ChartType.Column,
-        };
+        if (vocabulary.ClassOf(chartType) == seriesClass && chartType != ChartType.ColumnLine) return chartType;
+        return vocabulary.TypeOf(seriesClass, seriesClass == "chart:bar" ? flags : default);
     }
 
     private ChartPivotSource? PivotOf(XElement chart)

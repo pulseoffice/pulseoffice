@@ -28,6 +28,8 @@ public sealed class Round190ChartLossTests
 
     private static readonly ChartSeriesFormat Trend = new() { Trendline = new ChartTrendline(TrendlineKind.Linear) };
 
+    private static readonly ChartSeriesFormat Dotted = new() { Marker = MarkerSymbol.Dot };
+
     private static readonly ChartSeriesFormat Dashed = new() { Dash = LineDash.Dash };
 
     private TextDocument Folio(ChartDefinition chart)
@@ -79,9 +81,9 @@ public sealed class Round190ChartLossTests
     [Fact]
     public void Odt_and_odp_declare_chart_extensions()
     {
-        Assert.Contains(new OdtWriter().CheckFidelity(Folio(Chart(ChartType.Line, Dashed))).Losses, loss => loss.Code == "ODT287");
-        Assert.DoesNotContain(new OdtWriter().CheckFidelity(Folio(Chart(ChartType.Line))).Losses, loss => loss.Code == "ODT287");
-        Assert.Contains(new OdpWriter().CheckFidelity(Deck(Chart(ChartType.Line, Dashed))).Losses, loss => loss.Code == "ODP287");
-        Assert.DoesNotContain(new OdpWriter().CheckFidelity(Deck(Chart(ChartType.Line))).Losses, loss => loss.Code == "ODP287");
+        Assert.Contains(new OdtWriter().CheckFidelity(Folio(Chart(ChartType.Line, Dotted))).Losses, loss => loss.Code == "ODT287");
+        Assert.DoesNotContain(new OdtWriter().CheckFidelity(Folio(Chart(ChartType.Line, Dashed))).Losses, loss => loss.Code == "ODT287");
+        Assert.Contains(new OdpWriter().CheckFidelity(Deck(Chart(ChartType.Line, Dotted))).Losses, loss => loss.Code == "ODP287");
+        Assert.DoesNotContain(new OdpWriter().CheckFidelity(Deck(Chart(ChartType.Line, Dashed))).Losses, loss => loss.Code == "ODP287");
     }
 }

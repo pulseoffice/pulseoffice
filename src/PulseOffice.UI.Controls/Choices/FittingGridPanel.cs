@@ -49,21 +49,22 @@ public sealed class FittingGridPanel : Panel, INaturalWidth
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        if (Children.Count == 0) return default;
         foreach (var child in Children) child.Measure(Size.Infinity);
+        var shown = Shown();
+        if (shown.Count == 0) return default;
 
-        var natural = Children.Max(child => child.DesiredSize.Width);
-        var least = Children.Max(child => child.MinWidth > 0 ? Math.Min(child.MinWidth, child.DesiredSize.Width) : child.DesiredSize.Width);
+        var natural = shown.Max(child => child.DesiredSize.Width);
+        var least = shown.Max(child => child.MinWidth > 0 ? Math.Min(child.MinWidth, child.DesiredSize.Width) : child.DesiredSize.Width);
         var fitting = double.IsInfinity(availableSize.Width) ? MaximumColumns : (int)((availableSize.Width + ColumnGap) / (least + ColumnGap));
-        _columns = Math.Clamp(fitting, 1, Math.Max(1, MaximumColumns));
+        _columns = Math.Clamp(fitting, 1, Math.Max(1, Math.Min(MaximumColumns, shown.Count)));
 
         var room = (availableSize.Width + ColumnGap) / _columns - ColumnGap;
         var width = Math.Max(0, Math.Min(natural, room));
-        _heights = new double[(Children.Count + _columns - 1) / _columns];
-        for (var index = 0; index < Children.Count; index++)
+        _heights = new double[(shown.Count + _columns - 1) / _columns];
+        for (var index = 0; index < shown.Count; index++)
         {
-            Children[index].Measure(new Size(width, double.PositiveInfinity));
-            _heights[index / _columns] = Math.Max(_heights[index / _columns], Children[index].DesiredSize.Height);
+            shown[index].Measure(new Size(width, double.PositiveInfinity));
+            _heights[index / _columns] = Math.Max(_heights[index / _columns], shown[index].DesiredSize.Height);
         }
 
         return new Size(_columns * (width + ColumnGap) - ColumnGap, _heights.Sum() + RowGap * (_heights.Length - 1));
@@ -71,15 +72,18 @@ public sealed class FittingGridPanel : Panel, INaturalWidth
 
     protected override Size ArrangeOverride(Size finalSize)
     {
+        var shown = Shown();
         var width = Math.Max(0, (finalSize.Width + ColumnGap) / _columns - ColumnGap);
         var top = 0.0;
-        for (var index = 0; index < Children.Count; index++)
+        for (var index = 0; index < shown.Count; index++)
         {
             var row = index / _columns;
             if (index > 0 && index % _columns == 0) top += _heights[row - 1] + RowGap;
-            Children[index].Arrange(new Rect(index % _columns * (width + ColumnGap), top, width, _heights[row]));
+            shown[index].Arrange(new Rect(index % _columns * (width + ColumnGap), top, width, _heights[row]));
         }
 
         return finalSize;
     }
+
+    private List<Control> Shown() => Children.Where(child => child.IsVisible).ToList();
 }

@@ -108,7 +108,7 @@ internal sealed class BarFamily : ChartFamily
         return new ChartFamilyRead(TypeOf(bar), [.. bar.Elements<C.BarChartSeries>()]) { ThreeDimensional = threeDimensional };
     }
 
-    public override ChartType? GroupType(OpenXmlCompositeElement group) => group is C.BarChart ? TypeOf(group) : null;
+    public override ChartType? GroupType(OpenXmlCompositeElement group) => group is C.BarChart or C.Bar3DChart ? TypeOf(group) : null;
 
     private ChartType TypeOf(OpenXmlCompositeElement bar)
     {
@@ -151,7 +151,7 @@ internal sealed class LineFamily : ChartFamily
         return new ChartFamilyRead(TypeOf(line), [.. line.Elements<C.LineChartSeries>()]) { ThreeDimensional = threeDimensional };
     }
 
-    public override ChartType? GroupType(OpenXmlCompositeElement group) => group is C.LineChart ? TypeOf(group) : null;
+    public override ChartType? GroupType(OpenXmlCompositeElement group) => group is C.LineChart or C.Line3DChart ? TypeOf(group) : null;
 
     private ChartType TypeOf(OpenXmlCompositeElement line)
     {
@@ -193,7 +193,7 @@ internal sealed class AreaFamily : ChartFamily
         return new ChartFamilyRead(TypeOf(area), [.. area.Elements<C.AreaChartSeries>()]) { ThreeDimensional = threeDimensional };
     }
 
-    public override ChartType? GroupType(OpenXmlCompositeElement group) => group is C.AreaChart ? TypeOf(group) : null;
+    public override ChartType? GroupType(OpenXmlCompositeElement group) => group is C.AreaChart or C.Area3DChart ? TypeOf(group) : null;
 
     private ChartType TypeOf(OpenXmlCompositeElement area)
     {
@@ -242,10 +242,15 @@ internal sealed class PieFamily : ChartFamily
             pie = solid;
             threeDimensional = true;
         }
-        if (pie is null) return null;
+        return pie is null ? null : new ChartFamilyRead(TypeOf(pie), [.. pie.Elements<C.PieChartSeries>()]) { ThreeDimensional = threeDimensional };
+    }
+
+    public override ChartType? GroupType(OpenXmlCompositeElement group) => group is C.PieChart or C.Pie3DChart ? TypeOf(group) : null;
+
+    private ChartType TypeOf(OpenXmlCompositeElement pie)
+    {
         var series = pie.Elements<C.PieChartSeries>().ToList();
-        var exploded = series.Count > 0 && series.All(element => element.GetFirstChild<C.Explosion>()?.Val?.Value is > 0);
-        return new ChartFamilyRead(exploded ? ChartType.ExplodedPie : ChartType.Pie, series) { ThreeDimensional = threeDimensional };
+        return series.Count > 0 && series.All(element => element.GetFirstChild<C.Explosion>()?.Val?.Value is > 0) ? ChartType.ExplodedPie : ChartType.Pie;
     }
 }
 
@@ -271,8 +276,12 @@ internal sealed class OfPieFamily : ChartFamily
 
     public override ChartFamilyRead? Read(C.PlotArea plot) =>
         plot.GetFirstChild<C.OfPieChart>() is { } pie
-            ? new ChartFamilyRead(pie.GetFirstChild<C.OfPieType>()?.Val?.Value == C.OfPieValues.Bar ? ChartType.BarOfPie : ChartType.PieOfPie, [.. pie.Elements<C.PieChartSeries>()])
+            ? new ChartFamilyRead(TypeOf(pie), [.. pie.Elements<C.PieChartSeries>()])
             : null;
+
+    public override ChartType? GroupType(OpenXmlCompositeElement group) => group is C.OfPieChart pie ? TypeOf(pie) : null;
+
+    private ChartType TypeOf(C.OfPieChart pie) => pie.GetFirstChild<C.OfPieType>()?.Val?.Value == C.OfPieValues.Bar ? ChartType.BarOfPie : ChartType.PieOfPie;
 }
 
 internal sealed class DoughnutFamily : ChartFamily
@@ -295,6 +304,8 @@ internal sealed class DoughnutFamily : ChartFamily
 
     public override ChartFamilyRead? Read(C.PlotArea plot) =>
         plot.GetFirstChild<C.DoughnutChart>() is { } doughnut ? new ChartFamilyRead(ChartType.Doughnut, [.. doughnut.Elements<C.PieChartSeries>()]) : null;
+
+    public override ChartType? GroupType(OpenXmlCompositeElement group) => group is C.DoughnutChart ? ChartType.Doughnut : null;
 }
 
 internal sealed class ScatterFamily : ChartFamily
@@ -472,12 +483,15 @@ internal sealed class StockFamily : ChartFamily
     public override ChartFamilyRead? Read(C.PlotArea plot)
     {
         if (plot.GetFirstChild<C.StockChart>() is not { } stock) return null;
-        var series = stock.Elements<C.LineChartSeries>().ToList();
-        var type = series.Count < 4 ? ChartType.StockHighLowClose
-            : stock.GetFirstChild<C.UpDownBars>() is not null ? ChartType.Candlestick
-            : ChartType.StockOpenHighLowClose;
-        return new ChartFamilyRead(type, series);
+        return new ChartFamilyRead(TypeOf(stock), [.. stock.Elements<C.LineChartSeries>()]);
     }
+
+    public override ChartType? GroupType(OpenXmlCompositeElement group) => group is C.StockChart stock ? TypeOf(stock) : null;
+
+    private ChartType TypeOf(C.StockChart stock) =>
+        stock.Elements<C.LineChartSeries>().Count() < 4 ? ChartType.StockHighLowClose
+        : stock.GetFirstChild<C.UpDownBars>() is not null ? ChartType.Candlestick
+        : ChartType.StockOpenHighLowClose;
 }
 
 internal sealed class RadarFamily : ChartFamily
@@ -493,8 +507,12 @@ internal sealed class RadarFamily : ChartFamily
 
     public override ChartFamilyRead? Read(C.PlotArea plot) =>
         plot.GetFirstChild<C.RadarChart>() is { } radar
-            ? new ChartFamilyRead(radar.GetFirstChild<C.RadarStyle>()?.Val?.Value == C.RadarStyleValues.Filled ? ChartType.FilledRadar : ChartType.Radar, [.. radar.Elements<C.RadarChartSeries>()])
+            ? new ChartFamilyRead(TypeOf(radar), [.. radar.Elements<C.RadarChartSeries>()])
             : null;
+
+    public override ChartType? GroupType(OpenXmlCompositeElement group) => group is C.RadarChart radar ? TypeOf(radar) : null;
+
+    private ChartType TypeOf(C.RadarChart radar) => radar.GetFirstChild<C.RadarStyle>()?.Val?.Value == C.RadarStyleValues.Filled ? ChartType.FilledRadar : ChartType.Radar;
 }
 
 internal sealed class CombinationFamily(IReadOnlyList<ChartFamily> groups) : ChartFamily
@@ -517,7 +535,11 @@ internal sealed class CombinationFamily(IReadOnlyList<ChartFamily> groups) : Cha
             .SelectMany(pair => pair.Group.ChildElements.OfType<OpenXmlCompositeElement>().Where(child => child.LocalName == "ser").Select(child => (Series: child, Type: pair.Type!.Value)))
             .OrderBy(pair => pair.Series.GetFirstChild<C.Order>()?.Val?.Value ?? uint.MaxValue)
             .ToList();
-        return new ChartFamilyRead(ChartType.ColumnLine, [.. series.Select(pair => pair.Series)]) { SeriesTypes = [.. series.Select(pair => pair.Type)] };
+        return new ChartFamilyRead(ChartType.ColumnLine, [.. series.Select(pair => pair.Series)])
+        {
+            SeriesTypes = [.. series.Select(pair => pair.Type)],
+            ThreeDimensional = typed.Any(pair => pair.Group is C.Bar3DChart or C.Line3DChart or C.Area3DChart or C.Pie3DChart),
+        };
     }
 }
 
@@ -542,9 +564,10 @@ internal sealed class ChartFamilies
     public ChartFamilies()
     {
         ChartFamily line = new LineFamily(), area = new AreaFamily(), bar = new BarFamily(), scatter = new ScatterFamily();
+        ChartFamily pie = new PieFamily(), ofPie = new OfPieFamily(), doughnut = new DoughnutFamily(), stock = new StockFamily(), radar = new RadarFamily();
         _families =
         [
-            new CombinationFamily([bar, line, area, scatter]), new PieFamily(), new OfPieFamily(), new DoughnutFamily(), scatter, new BubbleFamily(), new StockFamily(), new RadarFamily(),
+            new CombinationFamily([bar, line, area, scatter, pie, ofPie, doughnut, stock, radar]), pie, ofPie, doughnut, scatter, new BubbleFamily(), stock, radar,
             line, area, bar, new SurfaceFamily(),
         ];
     }

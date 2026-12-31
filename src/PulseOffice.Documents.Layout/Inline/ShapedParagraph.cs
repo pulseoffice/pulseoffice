@@ -21,6 +21,8 @@ public sealed record ShapedLabel(string Text, FontKey Font, FontMetrics Metrics,
 
 public sealed record DropShape(int Length, FontKey Font, IReadOnlyList<double> Advances, double Indent, int Lines, double Lowering)
 {
+    public IReadOnlyDictionary<int, WideLetter> WideLetters { get; init; } = WideLetter.None;
+
     public bool Covers(int lineIndex) => lineIndex < Lines;
 }
 
@@ -76,6 +78,8 @@ public sealed class ShapedParagraph(
     public IReadOnlyList<double>? TurnedAdvances { get; init; }
 
     public IReadOnlyDictionary<int, InlineGlyph> Inlines { get; init; } = new Dictionary<int, InlineGlyph>();
+
+    public IReadOnlyDictionary<int, WideLetter> WideLetters { get; init; } = WideLetter.None;
 
     public int SourceOf(int index) => SourceMap is null ? index : SourceMap[Math.Clamp(index, 0, SourceMap.Length - 1)];
 }

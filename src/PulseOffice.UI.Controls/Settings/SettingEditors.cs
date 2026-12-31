@@ -25,6 +25,8 @@ public sealed record SettingEditorContext(
 {
     public double FieldWidth => 220;
 
+    public double WidestField => 320;
+
     public string Text(string key) => Texts[key];
 
     public string? Optional(string key) => Texts.Contains(key) ? Texts[key] : null;
@@ -139,7 +141,7 @@ public abstract class ChoiceFieldBase : SettingField
             VerticalAlignment = VerticalAlignment.Center,
             ItemTemplate = new FuncDataTemplate<SettingChoiceItem>((item, _) => Item(item), supportsRecycling: false),
             SelectionBoxItemTemplate = new FuncDataTemplate<SettingChoiceItem>((item, _) => SelectionBox(item), supportsRecycling: false),
-        }.Sized(ComboBox.WidthProperty, m => m.Scaled(context.FieldWidth));
+        }.Sized(ComboBox.MinWidthProperty, m => m.Scaled(context.FieldWidth)).Sized(ComboBox.MaxWidthProperty, m => m.Scaled(context.WidestField));
 
         _combo.SelectionChanged += (_, _) =>
         {

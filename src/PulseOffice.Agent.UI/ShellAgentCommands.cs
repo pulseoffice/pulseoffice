@@ -24,7 +24,7 @@ public sealed class ShellAgentCommands(
     {
         var context = workspace.Context;
         var listed = registry.All
-            .Where(command => command.IsPresent(context))
+            .Where(command => command.IsPresent(context) && !command.IsDocumentMacro)
             .Select(command => new AgentCommandInfo(
                 command.Id.Value, protocol.TitleOf(command), protocol.DescriptionOf(command), protocol.CategoryOf(command),
                 registry.CategoryKeyOf(command), command.Module, command.IsEnabled(context), command.OutsideHistory, command.RunsDocumentQueries, command.ReachesOutsideDocument, command.Irreversible)
@@ -41,7 +41,7 @@ public sealed class ShellAgentCommands(
 
     private async Task<AgentCommandRun> RunHereAsync(string id, string undoLabel, CancellationToken ct)
     {
-        if (registry.Find(new CommandId(id)) is not { } command) return new AgentCommandRun(AgentCommandOutcome.NotFound);
+        if (registry.Find(new CommandId(id)) is not { IsDocumentMacro: false } command) return new AgentCommandRun(AgentCommandOutcome.NotFound);
         var context = workspace.Context;
         if (!command.IsEnabled(context)) return new AgentCommandRun(AgentCommandOutcome.Disabled);
 

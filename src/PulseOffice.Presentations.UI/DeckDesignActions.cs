@@ -15,6 +15,7 @@ public sealed class DeckDesignActions(Presentation deck, ITextCatalog texts, Dec
         var beforeTheme = deck.Theme;
         var beforeMaster = deck.Master;
         var followed = new ThemeFollowing(deck, follower);
+        master = follower.Recoloured(master, theme);
 
         Do(texts["deck.action.theme"],
             () => { deck.Theme = theme; deck.Master = master; followed.Redo(deck.Slides); deck.Raise(); },

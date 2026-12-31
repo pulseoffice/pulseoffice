@@ -4,6 +4,7 @@ set -euo pipefail
 STATE="${UIPROBE_STATE:-${XDG_RUNTIME_DIR:-/tmp}/uiprobe-linux}"
 DISPLAY_NUMBER="${UIPROBE_DISPLAY:-:99}"
 SIZE="${UIPROBE_SIZE:-1600x1000}"
+MONITORS="${UIPROBE_MONITORS:-1}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 usage() {
@@ -79,15 +80,24 @@ start() {
   echo "$data" >"$STATE/data"
 
   if ! running xvfb; then
-    Xvfb "$DISPLAY_NUMBER" -screen 0 "${SIZE}x24" -nolisten tcp >"$STATE/xvfb.log" 2>&1 &
+    local width="${SIZE%x*}" height="${SIZE#*x}" monitor
+    Xvfb "$DISPLAY_NUMBER" -screen 0 "$((width * MONITORS))x${height}x24" -noreset -nolisten tcp >"$STATE/xvfb.log" 2>&1 &
     echo $! >"$STATE/xvfb.pid"
     sleep 1
+    if (( MONITORS > 1 )); then
+      on_display xrandr --setmonitor '*M1' "${width}/300x${height}/200+0+0" screen >/dev/null
+      for monitor in $(seq 2 "$MONITORS"); do
+        on_display xrandr --setmonitor "M$monitor" "${width}/300x${height}/200+$((width * (monitor - 1)))+0" none
+      done
+    fi
   fi
 
-  local app="$REPO/src/PulseOffice.Desktop/bin/Debug/net10.0/PulseOffice"
+  local app="${UIPROBE_APP:-$REPO/src/PulseOffice.Desktop/bin/Debug/net10.0/PulseOffice}"
+  local launcher=("$app")
+  if [[ "${UIPROBE_A11Y:-0}" == 1 ]]; then launcher=("$REPO/tools/uiprobe-linux/with-accessibility" "$app"); fi
   env -u WAYLAND_DISPLAY -u XDG_SESSION_TYPE \
     DISPLAY="$DISPLAY_NUMBER" PULSEOFFICE_DATA_HOME="$data" PULSEOFFICE_SPLASH="${UIPROBE_SPLASH:-0}" XDG_CURRENT_DESKTOP=X-Uiprobe UIPROBE_SESSION="$STATE" \
-    dbus-run-session -- "$app" >"$STATE/app.out" 2>&1 &
+    dbus-run-session -- "${launcher[@]}" >"$STATE/app.out" 2>&1 &
   echo $! >"$STATE/session.pid"
 
   local pid=""

@@ -51,8 +51,8 @@ public sealed class Round402AgentDocumentSwitchTests : IDisposable
 
     private sealed class Agent(ServiceProvider provider)
     {
-        private readonly IAgentToolCatalog _catalog = provider.GetRequiredService<IAgentToolCatalog>();
-        private readonly IAgentToolInvoker _invoker = provider.GetRequiredService<IAgentToolInvoker>();
+        private readonly IAgentToolCatalog _catalog = provider.GetRequiredService<AgentModule>().Services.GetRequiredService<IAgentToolCatalog>();
+        private readonly IAgentToolInvoker _invoker = provider.GetRequiredService<AgentModule>().Services.GetRequiredService<IAgentToolInvoker>();
 
         public async Task<(bool Error, string Text)> Call(string tool, JsonObject arguments)
         {

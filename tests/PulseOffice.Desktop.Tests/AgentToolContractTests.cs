@@ -62,8 +62,8 @@ public sealed class AgentToolContractTests : IDisposable
 
     private sealed class Agent(ServiceProvider provider)
     {
-        private readonly IAgentToolCatalog _catalog = provider.GetRequiredService<IAgentToolCatalog>();
-        private readonly IAgentToolInvoker _invoker = provider.GetRequiredService<IAgentToolInvoker>();
+        private readonly IAgentToolCatalog _catalog = provider.GetRequiredService<AgentModule>().Services.GetRequiredService<IAgentToolCatalog>();
+        private readonly IAgentToolInvoker _invoker = provider.GetRequiredService<AgentModule>().Services.GetRequiredService<IAgentToolInvoker>();
 
         public async Task<(bool Error, string Text, AgentToolResult Result)> Call(string tool, JsonObject? arguments = null)
         {
@@ -135,7 +135,7 @@ public sealed class AgentToolContractTests : IDisposable
     public Task Ogni_strumento_che_non_viene_dal_catalogo_ha_il_suo_caso() => Session.Dispatch(async () =>
     {
         await using var provider = Register().BuildServiceProvider(ServiceConfiguration.ProviderOptions);
-        var handwritten = provider.GetServices<IAgentToolSource>()
+        var handwritten = provider.GetRequiredService<AgentModule>().Services.GetServices<IAgentToolSource>()
             .Where(source => source is not ScriptCatalogToolSource)
             .SelectMany(source => source.Tools)
             .Select(tool => tool.Name)
@@ -271,6 +271,7 @@ public sealed class AgentToolContractTests : IDisposable
 
         await agent.Create("deck");
         Assert.Equal(AgentAccessLevel.Read, agent.Tool("deck_deck_Shapes").Access);
+        Assert.Equal(AgentAccessLevel.Edit, agent.Tool("deck_deck_SetMotionPath").Access);
         Assert.Equal(AgentConfirmationKind.Destructive, (await agent.Tool("deck_deck_ClearAnimations").ConfirmationAsync(new AgentArguments([]), CancellationToken.None))!.Kind);
         await agent.Works("deck_deck_SetTransition", new JsonObject { ["slide"] = 1, ["kind"] = "Fade", ["direction"] = "", ["durationMs"] = 700 });
         Assert.Equal(700, (await agent.Reads("deck_deck_Transition", new JsonObject { ["slide"] = 1 })).GetProperty("durationMs").GetInt32());

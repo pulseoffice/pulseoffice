@@ -1,3 +1,4 @@
+using PulseOffice.UI.Controls.Choices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -36,7 +37,7 @@ public sealed class ChartTypeTiles(ChartRenderer renderer, IChartSampleData samp
             ShowGridLines = false,
         }, samples.For(families.FamilyOf(type), type));
         var name = Name(type);
-        var button = new Button
+        var button = new ChoiceButton
         {
             Content = new StackPanel
             {

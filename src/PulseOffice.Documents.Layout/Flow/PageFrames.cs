@@ -39,6 +39,8 @@ public sealed record PageGeometry(string StyleName, double Width, double Height,
     public double HeaderHeight { get; init; }
 
     public double FooterHeight { get; init; }
+
+    public IReadOnlyList<Obstacle> Obstacles { get; init; } = [];
 }
 
 public interface IPageGeometries
@@ -98,7 +100,7 @@ public interface IPageFrames
     void Clear();
 }
 
-public sealed class PageFrames(IFlowBuilder builder, IStoryComposer stories, IBlockTree tree, IPageFieldText fields, IPageNumberText numbers, IContinuousLayout continuous, IObjectStoriesFactory objectStories, IObjectBoxes boxes) : IPageFrames
+public sealed class PageFrames(IFlowBuilder builder, IStoryComposer stories, IBlockTree tree, IPageFieldText fields, IPageNumberText numbers, IContinuousLayout continuous, IObjectStoriesFactory objectStories, IObjectBoxes boxes, IObjectObstacles obstacles, IWrapSegments wrap, PageFlowOptions options) : IPageFrames
 {
     private readonly Dictionary<(string Style, bool First, bool Even, string Number, string Count, bool Mirrored), PageGeometry> _geometries = [];
     private sealed record StoryKey(BlockContainer Container, string Number, int Value, string Count, LayoutRect Content, bool Even, SectionPages? Section, PageChapters? Chapters);
@@ -151,7 +153,7 @@ public sealed class PageFrames(IFlowBuilder builder, IStoryComposer stories, IBl
         if (!style.Header.Enabled && !style.Footer.Enabled) return mirrored ? Mirror(basis) : basis;
         var rendered = numbers.Render(style.NumberFormat, side.Number);
         var number = style.NumberFormat == NumberFormat.Arabic ? new string('0', rendered.Length) : rendered;
-        var key = (basis.StyleName, side.First && style.FirstPageDifferent, side.Even && style.EvenPagesDifferent, number, side.Count, mirrored);
+        var key = (basis.StyleName, side.First && style.FirstPageDifferent, side.Even, number, side.Count, mirrored);
         if (_geometries.TryGetValue(key, out var cached)) return cached;
         var count = style.NumberFormat != NumberFormat.Arabic && int.TryParse(side.Count, System.Globalization.CultureInfo.InvariantCulture, out var total) ? numbers.Render(style.NumberFormat, total) : side.Count;
         var header = Height(document, style, style.Header, side, new Numbers(number, count, Placeholder(side), null), basis);
@@ -160,8 +162,35 @@ public sealed class PageFrames(IFlowBuilder builder, IStoryComposer stories, IBl
         var body = new LayoutRect(content.X, content.Y + header, content.Width, Math.Max(1, content.Height - header - footer));
         cached = basis with { Body = body, HeaderHeight = header, FooterHeight = footer };
         if (mirrored) cached = Mirror(cached);
+        cached = cached with { Obstacles = Intruding(document, style, cached, side, new Numbers(number, count, Placeholder(side), null)) };
         _geometries[key] = cached;
         return cached;
+    }
+
+    private IReadOnlyList<Obstacle> Intruding(TextDocument document, PageStyle style, PageGeometry geometry, PageSide side, Numbers shown)
+    {
+        var page = geometry with { Body = geometry.Content };
+        var areas = new List<AreaBox>();
+        if (style.Header.Enabled) areas.Add(Area(AreaKind.Header, StoryKind.Header, Story(document, style, style.Header, side, shown, page), page, side));
+        if (style.Footer.Enabled) areas.Add(Area(AreaKind.Footer, StoryKind.Footer, Story(document, style, style.Footer, side, shown, page), page, side));
+        var found = areas.SelectMany(area => area.Objects)
+            .Where(box => box.Layer == ObjectLayer.Wrapped)
+            .Select(box => document.Objects.Find(box.ObjectId) is { InBackground: false } item ? obstacles.Of(item, box.Bounds) : null)
+            .OfType<Obstacle>()
+            .Where(obstacle => obstacle.Blocks && obstacle.Rect.Intersects(geometry.Body))
+            .ToList();
+        return LeavesRoom(found, geometry.Body) ? found : [];
+    }
+
+    private const int RoomStrips = 40;
+
+    private bool LeavesRoom(IReadOnlyList<Obstacle> found, LayoutRect body)
+    {
+        if (found.Count == 0) return true;
+        var shapes = found.Select(obstacle => obstacle.Shape).ToList();
+        var strip = body.Height / RoomStrips;
+        var free = Enumerable.Range(0, RoomStrips).Count(index => wrap.Free(shapes, body.X, body.Width, body.Y + index * strip, strip).Count > 0);
+        return free >= RoomStrips * options.BodyReserve;
     }
 
     private PageGeometry Mirror(PageGeometry geometry) => geometry with
@@ -273,6 +302,16 @@ public interface IContinuousLayout
 public sealed class ContinuousLayout : IContinuousLayout
 {
     public ContinuousPage? Page { get; set; }
+}
+
+public interface IPagedLayoutEngines
+{
+    IDocumentLayoutEngine Create();
+}
+
+public sealed class PagedLayoutEngines(Func<IContinuousLayout, IDocumentLayoutEngine> engines) : IPagedLayoutEngines
+{
+    public IDocumentLayoutEngine Create() => engines(new ContinuousLayout());
 }
 
 public interface IPrintLayouts

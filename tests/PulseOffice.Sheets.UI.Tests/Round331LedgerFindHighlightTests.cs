@@ -38,7 +38,7 @@ public sealed class Round331LedgerFindHighlightTests
         sheet[new CellAddress(5, 0)] = new Cell { Value = CellValue.Text("x") };
         var highlights = new LedgerFindHighlights();
 
-        highlights.Show(workbook, new LedgerFindQuery("x", SearchOptions.Default, 0, new CellRange(new CellAddress(0, 0), new CellAddress(2, 2))));
+        highlights.Show(workbook, new LedgerFindQuery("x", SearchOptions.Default, 0, [new CellRange(new CellAddress(0, 0), new CellAddress(2, 2))]));
         Assert.Equal(new CellAddress(0, 0), Assert.Single(highlights.Found(workbook, 0)));
 
         var bold = new SearchOptions { Style = new StyleFilter { Bold = true } };

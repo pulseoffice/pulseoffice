@@ -69,14 +69,7 @@ public sealed class OdpReader : IPresentationReader
             ]);
     }
 
-    public PresentationFormat Format { get; } = new()
-    {
-        Id = "odp",
-        DisplayName = "OpenDocument Presentation",
-        Extensions = [".odp", ".fodp", ".otp", ".sxi", ".sti"],
-        MimeType = OdfPackage.MimeTypes.Presentation,
-        IsNative = true,
-    };
+    public PresentationFormat Format => OpenDocumentFormats.ReadablePresentation;
 
     private readonly OdpShapeIds _shapeIds = new();
 
@@ -195,6 +188,7 @@ public sealed class OdpReader : IPresentationReader
             if (body is not null) new OdfHeaderFooter().ReadOverrides(body, PageStyles(content), deck);
             new OdfMasterPages().Read(styles, body, deck, _themes, (masterTheme, masterName) => _master.Read(styles, masterTheme, deck.Size, masterName), package.ReadBytes,
                 (style, placeholder, theme) => _master.Seeded(styles, style, placeholder, theme));
+            if (body is not null) new OdpChromeFrames().ReadOwn(body, content, deck);
             new OdfGraphicStyles().Read(styles, deck);
             _sounds.Read(deck, package.ReadBytes);
 

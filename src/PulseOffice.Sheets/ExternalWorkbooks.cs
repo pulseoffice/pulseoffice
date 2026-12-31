@@ -33,6 +33,13 @@ public sealed class ExternalWorkbook(string target)
 
     public List<ExternalSheet> Sheets { get; } = [];
 
+    public Dictionary<string, string> Names { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public string NameKey(string? sheet, string name) => string.IsNullOrEmpty(sheet) ? name : $"{sheet}!{name}";
+
+    public string? FindName(string? sheet, string name) =>
+        Names.TryGetValue(NameKey(sheet, name), out var own) || Names.TryGetValue(name, out own) ? own : null;
+
     public ExternalSheet? Find(string sheet) =>
         Sheets.FirstOrDefault(candidate => string.Equals(candidate.Name, sheet, StringComparison.OrdinalIgnoreCase));
 
@@ -77,7 +84,10 @@ public sealed class ExternalWorkbookCollection
 
     public ExternalWorkbookMemento Save() => new([.. _books.Select(book =>
         (book.Target, (IReadOnlyList<(string, IReadOnlyDictionary<CellAddress, CellValue>)>)[.. book.Sheets.Select(sheet =>
-            (sheet.Name, (IReadOnlyDictionary<CellAddress, CellValue>)new Dictionary<CellAddress, CellValue>(sheet.Cells)))]))], Updates);
+            (sheet.Name, (IReadOnlyDictionary<CellAddress, CellValue>)new Dictionary<CellAddress, CellValue>(sheet.Cells)))]))], Updates)
+    {
+        Names = _books.ToDictionary(book => book.Target, book => (IReadOnlyDictionary<string, string>)new Dictionary<string, string>(book.Names)),
+    };
 
     public void Restore(ExternalWorkbookMemento memento)
     {
@@ -90,6 +100,7 @@ public sealed class ExternalWorkbookCollection
             foreach (var (name, cells) in sheets)
                 foreach (var (address, value) in cells) book.Sheet(name).Cells[address] = value;
             foreach (var (name, _) in sheets) book.Sheet(name);
+            foreach (var (name, expression) in memento.Names.GetValueOrDefault(target) ?? new Dictionary<string, string>()) book.Names[name] = expression;
         }
     }
 
@@ -101,4 +112,7 @@ public sealed class ExternalWorkbookCollection
 
 public sealed record ExternalWorkbookMemento(
     IReadOnlyList<(string Target, IReadOnlyList<(string Name, IReadOnlyDictionary<CellAddress, CellValue> Cells)> Sheets)> Books,
-    WorkbookLinkUpdates Updates = WorkbookLinkUpdates.Ask);
+    WorkbookLinkUpdates Updates = WorkbookLinkUpdates.Ask)
+{
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Names { get; init; } = new Dictionary<string, IReadOnlyDictionary<string, string>>();
+}

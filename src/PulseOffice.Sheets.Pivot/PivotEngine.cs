@@ -8,9 +8,11 @@ public interface IPivotEngine
     PivotTable Build(PivotDefinition definition, IPivotSource source);
 }
 
-public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grouping, IPivotFormulas formulas, IPivotItemFilters? itemFilters = null, IDateEpoch? epochs = null, IPivotKeyColumns? keyColumns = null) : IPivotEngine
+public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grouping, IPivotFormulas formulas, IPivotItemFilters? itemFilters = null, IDateEpoch? epochs = null, IPivotKeyColumns? keyColumns = null, IPivotValuesPlacement? placement = null) : IPivotEngine
 {
     private readonly IPivotKeyColumns _keys = keyColumns ?? new PivotKeyColumns(grouping);
+
+    private readonly IPivotValuesPlacement _placement = placement ?? new PivotValuesPlacement();
 
     private readonly PivotItemOrder _order = new(grouping);
 
@@ -68,7 +70,8 @@ public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grou
             {
                 var inCell = buckets.TryGetValue((r, c / valueFields.Count), out var bucket) ? bucket : [];
 
-                if (compiled.TryGetValue(columns[c].Field, out var formula))
+                var field = valueFields[columns[c].FieldIndex];
+                if (compiled.TryGetValue(field, out var formula))
                 {
                     cells[r, c] = inCell.Count == 0
                         ? CellValue.Empty
@@ -77,17 +80,17 @@ public sealed class PivotEngine(IPivotAggregator aggregator, IPivotGrouping grou
                 }
 
                 var matching = inCell
-                    .Select(row => source.ValueAt(row.Index, columns[c].Field.SourceColumnIndex))
+                    .Select(row => source.ValueAt(row.Index, field.SourceColumnIndex))
                     .ToList();
 
                 cells[r, c] = matching.Count == 0
                     ? CellValue.Empty
-                    : aggregator.Aggregate(columns[c].Field.Aggregation, matching);
+                    : aggregator.Aggregate(field.Aggregation, matching);
             }
 
         _displays.Apply(cells, rowNodes, columns, rowFields);
 
-        return new PivotTable(rowNodes, columns, cells, Pages(source, filterFields));
+        return _placement.Arrange(new PivotTable(rowNodes, columns, cells, Pages(source, filterFields), valueFields), definition);
     }
 
     private List<PivotPage> Pages(IPivotSource source, IReadOnlyList<PivotField> filterFields)
@@ -311,9 +314,9 @@ internal sealed class ValueDisplays
 
         for (var c = 0; c < columns.Count; c++)
         {
-            if (!_displays.TryGetValue(columns[c].Field.DisplayMode, out var display)) continue;
+            if (columns[c].Field is not { } field || !_displays.TryGetValue(field.DisplayMode, out var display)) continue;
 
-            var pass = new DisplayPass(raw, rows, columns, c) { BaseLevel = BaseLevelOf(columns[c].Field, rowFields), BaseItem = columns[c].Field.BaseItem };
+            var pass = new DisplayPass(raw, rows, columns, c) { BaseLevel = BaseLevelOf(field, rowFields), BaseItem = field.BaseItem };
             for (var r = 0; r < rows.Count; r++)
                 if (raw[r, c].IsNumeric && display.Show(pass, r, raw[r, c].AsNumber()) is { } shown)
                     cells[r, c] = shown;

@@ -29,7 +29,7 @@ public sealed partial class ChartRenderer
         var area = ContentArea(definition, bounds);
         if (InLegend(definition.Legend, area, bounds, point)) return ChartPart.Legend;
 
-        var painter = _plots.FirstOrDefault(candidate => candidate.Handles(definition.Type)) ?? _fallback;
+        var painter = Painter(definition);
         var plot = PlotArea(definition, painter, Reserved(definition.Legend, area), 0);
         if (plot.Contains(point)) return ChartPart.Plot;
         if (!painter.DrawsAxes) return ChartPart.None;
@@ -56,7 +56,7 @@ public sealed partial class ChartRenderer
 
         if (definition.ChartTitle is { Length: > 0 } && sizedPoint.Y < Padding + TitleHeight) return new ChartHit(ChartPart.Title);
         var coloured = definition.Coloured(data);
-        var painter = _plots.FirstOrDefault(candidate => candidate.Handles(definition.Type)) ?? _fallback;
+        var painter = Painter(definition, data.Series.Count);
         if (!painter.KeepsGaps) coloured = coloured.WithoutGaps();
         var legend = new ChartLegendPainter(new ChartText(culture, ChartInk.Print, _numbers));
         var items = painter.Legend(definition, coloured);

@@ -397,6 +397,7 @@ internal sealed class TextPartReader : DrawingPartReader
         var reference = context.Properties.Parent?.ChildElements.FirstOrDefault(child => child.LocalName == "style")?.ChildElements.FirstOrDefault(child => child.LocalName == "fontRef");
         var styled = context.Properties.Parent?.ChildElements.Any(child => child.LocalName == "style") == true;
         var referenced = reference is null ? null : context.Colours.HexOf(context.Colours.Colour(reference));
+        var ink = run?.GetFirstChild<A.SolidFill>()?.GetFirstChild<A.RgbColorModelHex>();
         var typeface = run?.GetFirstChild<A.LatinFont>()?.Typeface?.Value;
 
         return style with
@@ -409,7 +410,8 @@ internal sealed class TextPartReader : DrawingPartReader
                 Italic = run?.Italic?.Value ?? false,
                 Underline = run?.Underline?.InnerText is not null and not "none",
                 Language = run?.Language?.Value is { Length: > 0 } language ? language : null,
-                ColorHex = context.Colours.Hex(run?.GetFirstChild<A.SolidFill>()?.GetFirstChild<A.RgbColorModelHex>()) ?? referenced ?? (styled || _automatic.Carries(run) ? fallback.ColorHex : DefaultInk),
+                ColorHex = context.Colours.Hex(ink) ?? referenced ?? (styled || _automatic.Carries(run) ? fallback.ColorHex : DefaultInk),
+                Theme = context.Colours.Theme(ink) ?? (ink is null && reference is not null && referenced is not null ? context.Colours.Theme(context.Colours.Colour(reference)) : null),
                 AutomaticColor = run?.GetFirstChild<A.SolidFill>() is null && (_automatic.Carries(run) || referenced is null && styled),
                 Inset = new Emu(properties?.LeftInset?.Value ?? DefaultInset).ToTwips(),
                 Vertical = properties?.Anchor?.InnerText is { } anchor ? context.Vocabulary.Anchors.Value(anchor) : TextVerticalPlacement.Top,

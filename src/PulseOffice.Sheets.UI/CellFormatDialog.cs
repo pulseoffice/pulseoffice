@@ -30,7 +30,7 @@ public sealed class CellFormatDialog(
         var selection = context.Selection;
         var active = selection.Start;
         var value = workbook.Sheets[context.SheetIndex].GetValue(active);
-        var view = new FormatCellsView(original, workbook.NumberFormats, texts, fonts, borders, fills, frames, selection.RowCount > 1, selection.ColumnCount > 1,
+        var view = new FormatCellsView(original, workbook.NumberFormats, texts, fonts, borders, fills, frames, context.Areas.Any(area => area.RowCount > 1), context.Areas.Any(area => area.ColumnCount > 1),
             services, value, active.ToA1(), resolver);
 
         var updated = await dialogs.ShowAsync<FormatCellsResult>(

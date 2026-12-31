@@ -23,11 +23,10 @@ public sealed class LedgerWorkbookLinkRefresh(
     public string PathOf(string target, string? documentPath)
     {
         ArgumentNullException.ThrowIfNull(target);
-        if (Uri.TryCreate(target, UriKind.Absolute, out var uri) && uri.IsFile) return uri.LocalPath;
-        if (Path.IsPathRooted(target)) return Path.GetFullPath(target);
-        var folder = documentPath is { Length: > 0 } ? Path.GetDirectoryName(documentPath) : null;
-        return folder is null ? Path.GetFullPath(target) : Path.GetFullPath(Path.Combine(folder, target));
+        return _paths.PathOf(target, documentPath is { Length: > 0 } ? Path.GetDirectoryName(documentPath) : null, path => Open(path) is not null || File.Exists(path));
     }
+
+    private readonly ExternalBookPaths _paths = new();
 
     public bool Exists(string target, string? documentPath) => Open(PathOf(target, documentPath)) is not null || File.Exists(PathOf(target, documentPath));
 

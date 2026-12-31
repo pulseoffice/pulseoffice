@@ -31,8 +31,8 @@ public class LedgerSelectionKindsTests
     {
         var workbook = BookWithTable();
 
-        var inside = _kinds.Of(workbook, 0, new CellRange(new CellAddress(1, 1), new CellAddress(1, 1)), null);
-        var outside = _kinds.Of(workbook, 0, new CellRange(new CellAddress(9, 9), new CellAddress(9, 9)), null);
+        var inside = _kinds.Of(workbook, 0, [new CellRange(new CellAddress(1, 1), new CellAddress(1, 1))], null);
+        var outside = _kinds.Of(workbook, 0, [new CellRange(new CellAddress(9, 9), new CellAddress(9, 9))], null);
 
         Assert.Equal(SelectionKind.Cell | SelectionKind.Table, inside);
         Assert.Equal(SelectionKind.Cell, outside);
@@ -49,7 +49,7 @@ public class LedgerSelectionKindsTests
             Size = new DocumentSize(Twip.FromPoints(120), Twip.FromPoints(80)),
         };
 
-        var kind = _kinds.Of(BookWithTable(), 0, new CellRange(new CellAddress(1, 1), new CellAddress(1, 1)), placed);
+        var kind = _kinds.Of(BookWithTable(), 0, [new CellRange(new CellAddress(1, 1), new CellAddress(1, 1))], placed);
 
         Assert.Equal(SelectionKind.Cell | SelectionKind.Shape, kind);
     }

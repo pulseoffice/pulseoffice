@@ -33,8 +33,11 @@ public sealed class LedgerEditDataCommands(
     PulseOffice.UI.Controls.Search.IFindPanelPages pages,
     ILedgerFindHighlights highlights,
     ILedgerFindScope findScope,
-    IWorkbookSearch? search = null) : LedgerCommandSet(context)
+    IWorkbookSearch? search = null,
+    PulseOffice.Sheets.Styling.ITableLookLayer? tableLooks = null) : LedgerCommandSet(context)
 {
+    private readonly PulseOffice.Sheets.Styling.ITableLookLayer _tableLooks = tableLooks ?? new PulseOffice.Sheets.Styling.TableLookLayer(new PulseOffice.Document.Tables.TableStylePresets());
+
     public IEnumerable<CommandDefinition> GetCommands() =>
     [
         .. ClipboardCommands(),
@@ -119,6 +122,7 @@ public sealed class LedgerEditDataCommands(
         using (Context.History?.BeginTransaction(label))
         {
             sorting.Sorter.Sort(sheet, plan.Range, keys, plan.HasHeader, Context.History, label);
+            _tableLooks.Refresh(workbook, Context.SheetIndex, [plan.Range], Context.History, label);
             sorting.Memory.Remember(workbook, Context.SheetIndex, plan.Range, keys, Context.History, label, plan.HasHeader);
         }
         if (plan.ReappliesAutoFilter) rangeFilters.Refresh(Context, sheet);

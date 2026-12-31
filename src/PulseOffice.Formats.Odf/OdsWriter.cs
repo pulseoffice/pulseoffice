@@ -31,6 +31,8 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
     private readonly OdfAltTextMapper _altText = new();
     private readonly OdfParagraphText _paragraphs = new();
 
+    private readonly OdfChartDashes _chartDashes = new();
+
     private readonly string _mimeType = template ? MimeTypes.SpreadsheetTemplate : MimeTypes.Spreadsheet;
 
     public sealed record Metadata(string? Title = null, string? Creator = null)
@@ -65,6 +67,9 @@ public sealed class OdsWriter(bool template, SignatureLineImage signatureImages,
                 ? "application/vnd.oasis.opendocument.formula"
                 : MimeTypes.Chart));
             entries.Add(($"{path}/content.xml", "text/xml"));
+            if (_chartDashes.Styles(document) is not { } styles) continue;
+            package.WriteXml($"{path}/{OdfChartDashes.StylesPath}", styles);
+            entries.Add(($"{path}/{OdfChartDashes.StylesPath}", "text/xml"));
         }
 
         foreach (var (path, mediaType, bytes) in builder.Pictures)

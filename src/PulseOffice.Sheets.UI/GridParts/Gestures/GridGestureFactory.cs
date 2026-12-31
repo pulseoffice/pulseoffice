@@ -24,6 +24,8 @@ internal sealed class GridGestureFactory(
 
     public GridGesture HeaderSelection(bool rows) => new HeaderSelectionGesture(viewport, selection, rows);
 
+    public GridGesture TakingAway(IReadOnlyList<CellRange> from, SheetGridView.GridHit origin) => new DeselectionGesture(viewport, selection, from, origin);
+
     public GridGesture ColumnResize(int column, double origin) =>
         new ColumnResizeGesture(viewport.Geometry, surface, notifications, column, origin);
 

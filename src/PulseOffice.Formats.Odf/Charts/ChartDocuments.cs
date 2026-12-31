@@ -66,7 +66,8 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
         ArgumentNullException.ThrowIfNull(culture);
         definition = Prepared(definition, data);
         var size = frame.IsEmpty ? definition.NaturalSize : frame;
-        var chartClass = vocabulary.ClassOf(definition.Type);
+        var types = CombinedTypes(definition, data);
+        var chartClass = types.Count > 0 ? vocabulary.ClassOf(types) : vocabulary.ClassOf(definition.Type);
         var plot = new XElement(Chart + "plot-area", new XAttribute(Chart + "style-name", PlotStyleName), PlotAttributes(definition));
 
         var extraStyles = new List<XElement>();
@@ -138,10 +139,13 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
             new XAttribute(XNamespace.Xmlns + "number", OdfPackage.Namespaces.Number.NamespaceName),
             new XAttribute(XNamespace.Xmlns + "pulseoffice", PulseChart.NamespaceName),
             new XAttribute(Office + "version", "1.3"),
-            new XElement(Office + "automatic-styles", PlotStyle(definition), AxisStyles(definition, secondary, extraStyles), FrameStyles(),
+            new XElement(Office + "automatic-styles", PlotStyle(definition, types), AxisStyles(definition, secondary, extraStyles), FrameStyles(),
                 Enumerable.Range(0, data.Series.Count).Select(index => SeriesStyle(index, data.Series.Count, definition, circular ? null : definition.SeriesColor(index, (IChartPalette?)data.Palette ?? _palette), extraStyles)).ToList(), extraStyles),
             new XElement(Office + "body", new XElement(Office + "chart", chart))));
     }
+
+    private IReadOnlyList<ChartType> CombinedTypes(ChartDefinition definition, ChartData data) =>
+        definition.Type == ChartType.ColumnLine ? [.. Enumerable.Range(0, data.Series.Count).Select(index => definition.SeriesType(index, data.Series.Count))] : [];
 
     private readonly OdfPieSplits _pieSplits = new(PulseChart);
     private readonly OdfStatisticalLayouts _statistical = new(PulseChart);
@@ -244,7 +248,7 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
         var format = definition.SeriesFormat(index);
         var properties = new XElement(Style + "chart-properties", _formats.LabelProperties(definition.ShowDataLabels, definition.DataLabels), _formats.MarkerProperties(format),
             _formats.LabelSeparator(definition.ShowDataLabels, definition.DataLabels));
-        if (vocabulary.PieOffsetOf(definition.Type) is > 0 and var offset)
+        if (vocabulary.PieOffsetOf(definition.SeriesType(index, count)) is > 0 and var offset)
             properties.Add(new XAttribute(Chart + "pie-offset", offset.ToString(CultureInfo.InvariantCulture)));
 
         var lined = definition.IsPlottedLine(index, count) || vocabulary.ClassOf(definition.Type) == "chart:line";
@@ -258,7 +262,7 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
                 new XAttribute(Svg + "stroke-color", colour.ToLowerInvariant()));
         if (vocabulary.ScatterLinesOf(definition.IsScatterSeries(index, count) ? definition.SeriesType(index, count) : definition.Type) is false)
             graphic.Add(new XAttribute(Draw + "stroke", "none"));
-        graphic.Add(_formats.LineProperties(format));
+        graphic.Add(_formats.LineProperties(format, vocabulary.DrawsLine(definition.SeriesType(index, count))));
         if (lined && graphic.Attribute(Svg + "stroke-width") is null)
             graphic.Add(new XAttribute(Svg + "stroke-width", DefaultLineWidth));
 
@@ -270,16 +274,16 @@ internal abstract class OdfChartDocumentBuilder(OdfChartVocabulary vocabulary, O
             graphic.HasAttributes ? graphic : null);
     }
 
-    private XElement PlotStyle(ChartDefinition definition)
+    private XElement PlotStyle(ChartDefinition definition, IReadOnlyList<ChartType> types)
     {
-        var flags = vocabulary.FlagsOf(definition.Type);
+        var flags = types.Count > 0 ? vocabulary.FlagsOf(types) : vocabulary.FlagsOf(definition.Type);
         var properties = new XElement(Style + "chart-properties");
         if (flags.Horizontal) properties.Add(new XAttribute(Chart + "vertical", "true"));
         if (flags.Stacked) properties.Add(new XAttribute(Chart + "stacked", "true"));
         if (flags.Percent) properties.Add(new XAttribute(Chart + "percentage", "true"));
         if (definition.ThreeDimensional) properties.Add(new XAttribute(Chart + "three-dimensional", "true"));
         if (vocabulary.InterpolationOf(definition.Type) is { } interpolation) properties.Add(new XAttribute(Chart + "interpolation", interpolation));
-        if (vocabulary.IsCandlestick(definition.Type)) properties.Add(new XAttribute(Chart + "japanese-candle-stick", "true"));
+        if (vocabulary.IsCandlestick(definition.Type) || types.Any(vocabulary.IsCandlestick)) properties.Add(new XAttribute(Chart + "japanese-candle-stick", "true"));
 
         return new XElement(Style + "style",
             new XAttribute(Style + "name", PlotStyleName),

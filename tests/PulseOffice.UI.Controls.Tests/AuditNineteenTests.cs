@@ -14,14 +14,14 @@ public sealed class AuditNineteenTests
         var texts = new TextCatalog(UiLanguage.Italian);
         var naming = new FormControlNaming(texts);
 
-        Assert.Equal("Casella di controllo 1", naming.NextName(FormControlKind.CheckBox, []));
-        Assert.Equal("Casella di controllo 3", naming.NextName(FormControlKind.CheckBox, ["Casella di controllo 1", "casella di controllo 2"]));
+        Assert.Equal("Casella di spunta 1", naming.NextName(FormControlKind.CheckBox, []));
+        Assert.Equal("Casella di spunta 3", naming.NextName(FormControlKind.CheckBox, ["Casella di spunta 1", "casella di spunta 2"]));
 
         texts.Use(UiLanguage.English);
         Assert.Equal("Push Button 1", naming.NextName(FormControlKind.PushButton, []));
 
         texts.Use(UiLanguage.German);
-        Assert.Equal("Markierfeld 1", naming.NextName(FormControlKind.CheckBox, []));
+        Assert.Equal("Kontrollkästchen 1", naming.NextName(FormControlKind.CheckBox, []));
     }
 
     [Fact]

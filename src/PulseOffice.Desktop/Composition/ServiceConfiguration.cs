@@ -42,7 +42,6 @@ using PulseOffice.UI.Theming;
 
 using PulseOffice.UI.Controls.Forms;
 using PulseOffice.Text.Rich;
-using PulseOffice.Agent.UI;
 using PulseOffice.Documents.UI;
 using PulseOffice.Documents.Layout;
 
@@ -95,7 +94,9 @@ public static class ServiceConfiguration
         services.AddLedgerTools();
         services.AddShellWindow(paths);
 
-        services.AddAgent(paths);
+        services.AddSingleton<ISettingsProvider, AgentSettings>();
+        services.AddSingleton(provider => new AgentModule(provider, paths, provider.GetRequiredService<ISettingsService>()));
+        services.AddSingleton<PulseOffice.UI.Controls.Settings.ISettingEditor, DeferredAgentSettingEditor>();
         services.AddSheetsEngine();
         services.AddDocumentsModel();
         services.AddFolioMeasurement();

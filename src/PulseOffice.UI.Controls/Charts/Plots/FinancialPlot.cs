@@ -19,6 +19,7 @@ public sealed class FinancialPlot : ChartPlotBase
         var withOpen = frame.Definition.Type is not ChartType.StockHighLowClose;
         if (frame.Data.Series.Count < (withOpen ? 4 : 3)) return null;
 
+        if (frame.SharedValues is { } shared) return shared;
         var series = frame.Data.Series;
         var everything = series[withOpen ? 1 : 0].Values.Concat(series[withOpen ? 2 : 1].Values)
             .Concat(series[withOpen ? 3 : 2].Values).ToList();

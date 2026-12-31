@@ -101,7 +101,7 @@ internal sealed class ConnectorReader(OdfDeckShapeMapper shapes, OdfAltTextMappe
 internal sealed class ConnectorGlueReader(SlideConnectorGlue glue) : IOdpPageReader
 {
     public void Read(XElement page, SlideAssembly<string> assembly, OdpReadContext context) =>
-        glue.Resolve(assembly.Slide, raw => assembly.ElementByFrame.GetValueOrDefault(raw), _ => true);
+        glue.Resolve(assembly.Slide, raw => assembly.ElementByFrame.GetValueOrDefault(raw), end => end.Endpoint.Site);
 }
 
 internal sealed class SceneReader(OdfDeckShapeMapper shapes, OdfAltTextMapper altText) : OdpObjectReader(altText)

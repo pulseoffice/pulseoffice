@@ -8,16 +8,18 @@ public interface IShapeRichText
 {
     RichText ToRich(ShapeObject shape);
 
-    ShapeObject FromRich(ShapeObject shape, RichText text);
+    ShapeObject FromRich(ShapeObject shape, RichText text, ITextTheme? theme = null);
 
     TextParagraph Listed(TextParagraph paragraph, ShapeListItem? item);
 
     ShapeListItem? Item(TextParagraph paragraph);
 }
 
-public sealed class ShapeRichText(IShapeTextEditing editing, IShapeTextLists lists) : IShapeRichText
+public sealed class ShapeRichText(IShapeTextEditing editing, IShapeTextLists lists, IThemeColours colours) : IShapeRichText
 {
-    public ShapeRichText() : this(new ShapeTextEditing(), new ShapeTextLists()) { }
+    public ShapeRichText() : this(new ShapeTextEditing(), new ShapeTextLists(), new ThemeColours()) { }
+
+    public ShapeRichText(IShapeTextEditing editing, IShapeTextLists lists) : this(editing, lists, new ThemeColours()) { }
 
     public RichText ToRich(ShapeObject shape)
     {
@@ -58,7 +60,7 @@ public sealed class ShapeRichText(IShapeTextEditing editing, IShapeTextLists lis
         return new RichText(PlaceholderRole.Free, paragraphs);
     }
 
-    public ShapeObject FromRich(ShapeObject shape, RichText text)
+    public ShapeObject FromRich(ShapeObject shape, RichText text, ITextTheme? theme = null)
     {
         ArgumentNullException.ThrowIfNull(shape);
         ArgumentNullException.ThrowIfNull(text);
@@ -73,13 +75,23 @@ public sealed class ShapeRichText(IShapeTextEditing editing, IShapeTextLists lis
             Italic = shape.Style.Text.Italic && pieces.All(piece => piece.Run.Italic || piece.Paragraph.Italic),
             Underline = shape.Style.Text.Underline && pieces.All(piece => piece.Run.Underline || piece.Paragraph.Underline),
         };
+        var known = (shape.Runs ?? []).Select(run => run.Theme).Append(shape.Style.Text.Theme).OfType<ThemeColourLink>().ToList();
+        ThemeColourLink? Link(TextRun run, TextParagraph paragraph, string? hex) =>
+            Role(run, paragraph) is { } role && theme is not null ? colours.Linked(theme, role)
+            : hex is null ? null : known.FirstOrDefault(link => link.Describes(hex));
+        ShapeTextRun Shape(TextRun run, TextParagraph paragraph)
+        {
+            var plain = Unlinked(run, paragraph, style);
+            var link = Link(run, paragraph, plain.ColorHex);
+            return plain with { Theme = link, ColorHex = link?.ResolvedHex ?? plain.ColorHex };
+        }
         var runs = new List<ShapeTextRun>();
         for (var index = 0; index < text.Paragraphs.Count; index++)
         {
             var paragraph = text.Paragraphs[index];
             if (index > 0) runs.Add(runs.Count > 0 ? runs[^1] with { Text = "\n" } : new ShapeTextRun("\n"));
             var own = paragraph.Runs.Count > 0 ? paragraph.Runs : [new TextRun(paragraph.Text)];
-            runs.AddRange(own.Select(run => Shape(run, paragraph, style)));
+            runs.AddRange(own.Select(run => Shape(run, paragraph)));
         }
 
         var placements = text.Paragraphs.Select(paragraph => Placement(paragraph.Align)).ToList();
@@ -132,7 +144,10 @@ public sealed class ShapeRichText(IShapeTextEditing editing, IShapeTextLists lis
         Hyperlink = run.Link,
     };
 
-    private ShapeTextRun Shape(TextRun run, TextParagraph paragraph, ShapeTextStyle style)
+    private ColorRole? Role(TextRun run, TextParagraph paragraph) =>
+        run.Color is null && (run.ColorRole ?? (paragraph.Color is null ? paragraph.ColorRole : null)) is { } role and not ColorRole.Text ? role : null;
+
+    private ShapeTextRun Unlinked(TextRun run, TextParagraph paragraph, ShapeTextStyle style)
     {
         var size = run.FontSize ?? paragraph.FontSize;
         var colour = run.Color ?? paragraph.Color;

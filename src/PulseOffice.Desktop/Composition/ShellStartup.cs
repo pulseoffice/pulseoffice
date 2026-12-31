@@ -77,6 +77,8 @@ public sealed class ShellStartup(IServiceProvider services)
         _ = _services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IScrollBarAutomationNames>().Attach();
         _ = _services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IContentAutomationNames>().Attach();
         _ = _services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IStepButtonAutomationNames>().Attach();
+        _ = _services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.IAutomationNameChanges>().Attach();
+        _ = _services.GetRequiredService<PulseOffice.UI.Controls.Accessibility.ILiveAnnouncements>().Attach();
         _ = _services.GetRequiredService<PulseOffice.UI.Controls.Services.IContextMenuKeyRouting>().Attach();
         _ = _services.GetRequiredService<PulseOffice.UI.Controls.Services.IInterfaceArrowKeys>().Attach();
         _ = _services.GetRequiredService<RecoveryCoordinator>();
@@ -84,11 +86,7 @@ public sealed class ShellStartup(IServiceProvider services)
         _services.GetRequiredService<WindowPlacementCoordinator>().Attach(window);
     }
 
-    public void StartAfterFirstFrame()
-    {
-        _services.GetRequiredService<PulseOffice.Agent.UI.IAgentStatusIndicator>().Start();
-        _services.GetRequiredService<PulseOffice.Agent.Transport.IAgentServerController>().Start();
-    }
+    public void StartAfterFirstFrame() => _services.GetRequiredService<AgentModule>().Start();
 
     private void ApplyLogDetail(PulseOffice.Diagnostics.ILogDetail detail)
     {

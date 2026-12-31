@@ -303,7 +303,7 @@ public sealed class FolioEditor : IDisposable
             return;
         }
         var from = Caret;
-        var target = _services.Navigator.Move(Document, Layout, Caret, motion, _preferredX, pageLines);
+        var target = _services.Navigator.Move(Document, Layout, Caret, motion, _preferredX, pageLines, RegionPage);
         _beforeObject = !extend && _services.ObjectStops.Lands(Document, from, target.Position, motion);
         _anchor.Position = extend ? Anchor : target.Position;
         _caret.Position = target.Position;

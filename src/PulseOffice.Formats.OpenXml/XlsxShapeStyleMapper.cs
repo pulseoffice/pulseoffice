@@ -177,7 +177,7 @@ public sealed class XlsxShapeStyleMapper
         };
 
         if (text.Language is { Length: > 0 } language) properties.Language = language;
-        if (!text.AutomaticColor) properties.AppendChild(new A.SolidFill(Colour(text.ColorHex, 1)));
+        if (!text.AutomaticColor) properties.AppendChild(new A.SolidFill(Ink(text.ColorHex, text.Theme)));
         properties.AppendChild(new A.LatinFont { Typeface = text.Family });
         if (text.AutomaticColor) properties.AppendChild(_automatic.Marker());
 
@@ -189,5 +189,5 @@ public sealed class XlsxShapeStyleMapper
         Alignment = new A.TextAlignmentTypeValues(_vocabulary.Alignments.Token(text.Horizontal)),
     };
 
-    private A.RgbColorModelHex Colour(string hex, double opacity) => _colours.Of(hex, opacity);
+    internal OpenXmlElement Ink(string hex, ThemeColourLink? link) => _colours.Of(hex, 1, link);
 }

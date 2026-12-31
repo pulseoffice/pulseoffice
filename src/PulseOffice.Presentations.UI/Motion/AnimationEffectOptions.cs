@@ -36,7 +36,7 @@ internal sealed class AnimationEffectOptions(AnimationPane pane, AnimationPaneCo
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
         };
-        AutomationProperties.SetName(change, Texts["deck.animationDialog.preset"]);
+        AutomationProperties.SetName(change, $"{Texts["deck.animationDialog.preset"]}: {services.Looks.PresetName(effect.Preset)}");
         change.Flyout = pane.GalleryFlyout(choice => Rechoose(effect, choice), effect);
         section.Add(Texts["deck.animationDialog.preset"], change);
 

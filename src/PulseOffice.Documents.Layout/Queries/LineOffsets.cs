@@ -70,8 +70,8 @@ public sealed class LineOffsets(PulseOffice.Text.Rich.ITextClusters clusters) : 
 
     private double Edge(GlyphRun run, int count)
     {
-        var advance = 0.0;
-        for (var i = 0; i < count && i < run.Advances.Count; i++) advance += run.Advances[i];
+        var advance = run.IsWideLetter && count > 0 ? run.Width : 0.0;
+        for (var i = 0; !run.IsWideLetter && i < count && i < run.Advances.Count; i++) advance += run.Advances[i];
         return run.RightToLeft ? run.X + run.Width - advance : run.X + advance;
     }
 
@@ -110,6 +110,12 @@ public sealed class LineOffsets(PulseOffice.Text.Rich.ITextClusters clusters) : 
             var count = Math.Min(run.Advances.Count, run.Text.Length);
             var position = run.RightToLeft ? run.X + run.Width - local : local - run.X;
             var left = 0.0;
+            if (run.IsWideLetter)
+            {
+                if (position < run.Width / 2) return Math.Min(run.SourceOffset, last);
+                if (run.RightToLeft) return Math.Min(run.SourceOffset + 1, last);
+                continue;
+            }
             for (var i = 0; i < count;)
             {
                 var next = Math.Min(count, Math.Max(i + 1, clusters.Next(run.Text, i)));
@@ -144,7 +150,7 @@ public sealed class LineOffsets(PulseOffice.Text.Rich.ITextClusters clusters) : 
             var x = run.RightToLeft ? run.X + run.Width : run.X;
             for (var i = 0; i < run.Advances.Count && i < run.SourceLength; i++)
             {
-                var advance = run.Advances[i];
+                var advance = run.IsWideLetter ? run.Width : run.Advances[i];
                 var offset = run.SourceOffset + i;
                 var glyphLeft = run.RightToLeft ? x - advance : x;
                 if (offset < last && Intersects(glyphLeft, glyphLeft + advance, from, to))

@@ -243,6 +243,8 @@ public sealed class AngleDial : PictureSurface
 
 public sealed class AngleField : UserControl
 {
+    static AngleField() => Avalonia.Automation.AutomationProperties.ControlTypeOverrideProperty.OverrideDefaultValue<AngleField>(null);
+
     protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
         new PulseOffice.UI.Controls.Accessibility.FieldAutomationPeer(this, namedByField: false);
 

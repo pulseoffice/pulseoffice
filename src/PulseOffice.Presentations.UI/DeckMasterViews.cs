@@ -61,7 +61,21 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
         }.Sized(SlideView.PaddingProperty, m => m.SpacingLarge);
         var shown = surface.Slide;
         canvas.Fields = new PulseOffice.Presentations.SlideFieldsFactory().For(_deck, null);
+        var elements = master.Elements;
+        canvas.Chrome = new SlideChrome(elements.Date ? _texts["deck.master.elements.date"] : null, elements.Footer ? _texts["deck.master.elements.footer"] : null,
+            elements.SlideNumber ? _texts["deck.master.elements.number"] : null);
         canvas.Show(shown);
+        var chrome = new DeckChromeChoice(_state);
+        _state.MasterChrome = () => chrome.OnMaster(canvas, master, template);
+        canvas.ChromeMoved += (_, moved) =>
+        {
+            if (!_actions.IsReadOnly) _state.MasterChrome()?.Move(moved.Bounds);
+        };
+        canvas.ChromeSelected += (_, _) =>
+        {
+            _state.MasterChromeKind = canvas.SelectedChrome;
+            _host.Reannounce();
+        };
         var editable = template.Placeholders.Select((placeholder, index) => (placeholder, index))
             .Where(pair => !pair.placeholder.IsChrome).Select(pair => pair.index).ToList();
         int TemplateIndex(string elementId) =>
@@ -162,7 +176,13 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
         int PlaceholderIndex() => canvas.SelectedElement is TextElement selected ? TemplateIndex(selected.Id) : -1;
         void Restyle(Func<TextParagraph, TextParagraph> change)
         {
-            if (_actions.IsReadOnly || PlaceholderIndex() is var index && index < 0) return;
+            if (_actions.IsReadOnly) return;
+            if (_state.MasterChrome() is { } chosen)
+            {
+                chosen.Commit(chosen.Place with { Seed = change(chosen.Place.Seed) });
+                return;
+            }
+            if (PlaceholderIndex() is var index && index < 0) return;
             _state.MasterPlaceholderIndex = index;
             _actions.SetPlaceholderStyle(master, template.Id, index, change);
         }
@@ -177,19 +197,23 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
         var bullets = ToolButton("command.deck.paragraph.bullets.title", false, () => Restyle(seed => seed with { Bullet = !seed.Bullet }));
         var major = ToolButton("deck.master.headingFont", false, () => Restyle(seed => seed with { MajorFont = !seed.MajorFont }));
         var colours = names.ColorRoles();
+        ColorRole? InkOf() => _state.MasterChrome() is { } chosen ? chosen.Place.Seed.ColorRole
+            : PlaceholderIndex() is var at && at >= 0 ? template.Placeholders[at].Seed.ColorRole : null;
         var inkPicker = new ComboBox { ItemsSource = colours, IsEnabled = false };
         AutomationProperties.SetName(inkPicker, _texts["deck.master.textColour"]);
         inkPicker.SelectionChanged += (_, _) =>
         {
-            if (inkPicker.SelectedItem is DeckNamedChoice<ColorRole> { Value: var ink } && PlaceholderIndex() is var at && at >= 0 && template.Placeholders[at].Seed.ColorRole != ink)
+            if (inkPicker.SelectedItem is DeckNamedChoice<ColorRole> { Value: var ink } && InkOf() != ink)
                 Restyle(seed => seed with { ColorRole = ink, Color = null });
         };
         Control[] styleTools = [bold, italic, grow, shrink, left, centre, right, bullets, major, inkPicker];
         void Enable()
         {
             var at = PlaceholderIndex();
-            foreach (var tool in styleTools) tool.IsEnabled = at >= 0 && !_actions.IsReadOnly;
-            inkPicker.SelectedItem = at >= 0 ? colours.FirstOrDefault(choice => choice.Value == template.Placeholders[at].Seed.ColorRole) : null;
+            var onChrome = canvas.SelectedChrome is not null;
+            foreach (var tool in styleTools) tool.IsEnabled = (at >= 0 || onChrome && tool != bullets && tool != major) && !_actions.IsReadOnly;
+            inkPicker.SelectedItem = at >= 0 ? colours.FirstOrDefault(choice => choice.Value == template.Placeholders[at].Seed.ColorRole)
+                : _state.MasterChrome() is { } inked ? colours.FirstOrDefault(choice => choice.Value == inked.Place.Seed.ColorRole) : null;
         }
         var tools = _tools.Build(master, template, surface, canvas, PlaceholderIndex);
         canvas.SelectionChanged += (_, _) =>
@@ -204,8 +228,13 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
         else if (_state.MasterPlaceholderIndex is { } kept && editable.IndexOf(kept) is var position && position >= 0
             && surface.PlaceholderIds.ElementAtOrDefault(position) is { } keptId && shown.Find(keptId) is { } reselected)
             canvas.EnsureSelected(reselected);
+        else if (_state.MasterChromeKind is { } keptChrome) canvas.SelectChrome(keptChrome);
+        canvas.ChromeSelected += (_, _) => Enable();
         Enable();
         tools.Refresh();
+        var chromeKeys = new DeckChromeKeys(new PulseOffice.UI.Controls.Shapes.ObjectNudgeKeys());
+        canvas.Focusable = true;
+        if (_state.MasterKeepsFocus) canvas.AttachedToVisualTree += (_, _) => canvas.Focus();
         canvas.AddHandler(InputElement.KeyDownEvent, (_, e) =>
         {
             if (e.Key is Key.Delete or Key.Back && e.KeyModifiers == KeyModifiers.None && tools.DeleteSelected())
@@ -213,6 +242,11 @@ internal sealed class DeckMasterViews(DeckViewState state, IDeckViewHost host, I
                 e.Handled = true;
                 return;
             }
+            _state.MasterKeepsFocus = true;
+            var taken = chromeKeys.KeyDown(e, canvas, _state.MasterChrome(), _actions.IsReadOnly, new PulseOffice.UI.Controls.Shapes.NudgeSteps(120, 15))
+                || chromeKeys.Cycle(e, canvas, new SlideObjectCycle());
+            _state.MasterKeepsFocus = false;
+            if (taken) return;
             if ((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) == 0 || e.KeyModifiers.HasFlag(KeyModifiers.Alt)) return;
             if (e.Key == Key.B) Restyle(seed => seed with { Bold = !seed.Bold });
             else if (e.Key == Key.I) Restyle(seed => seed with { Italic = !seed.Italic });

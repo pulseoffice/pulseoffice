@@ -143,22 +143,23 @@ internal sealed class DeckShapeTextEditing(DeckViewState state, IDeckViewHost ho
         var id = _shapeText.EditingId ?? (_state.Selected as ObjectElement)?.Id;
         if (id is null || slide.Find(id) is not ObjectElement { Content: PulseOffice.Drawing.Shapes.ShapeObject } element) return false;
 
+        var theme = _state.Deck.ThemeOf(slide);
         if (_shapeText.IsEditing)
         {
             if (_shapeText.FormatRange() is not { } range)
             {
-                _shapeText.Pend((pending, from, to) => _shapeRichText.FromRich(pending, transform(_shapeRichText.ToRich(pending), (from, to))));
+                _shapeText.Pend((pending, from, to) => _shapeRichText.FromRich(pending, transform(_shapeRichText.ToRich(pending), (from, to)), theme));
                 return true;
             }
             var live = _shapeText.Live!;
-            var formatted = _shapeRichText.FromRich(live, transform(_shapeRichText.ToRich(live), range));
+            var formatted = _shapeRichText.FromRich(live, transform(_shapeRichText.ToRich(live), range), theme);
             _actions.EditShapeText(slide, element, formatted, format: true);
             _shapeText.Reformat(formatted, Backdrop());
             return true;
         }
 
         var shape = (PulseOffice.Drawing.Shapes.ShapeObject)element.Content;
-        var whole = _shapeRichText.FromRich(shape, transform(_shapeRichText.ToRich(shape), null));
+        var whole = _shapeRichText.FromRich(shape, transform(_shapeRichText.ToRich(shape), null), theme);
         _actions.EditShapeText(slide, element, whole, format: true);
         _state.Selected = slide.Find(id);
         _canvas.SelectedElement = _state.Selected;

@@ -39,13 +39,32 @@ public sealed class SortListText : ISortListText
                 .Where(items => items.Count > 1)];
 }
 
+public interface ISortListStore
+{
+    IReadOnlyList<CustomSortOrder> Add(string text);
+}
+
+public sealed class SortListStore(ISettingsService settings, ISortListText text) : ISortListStore
+{
+    public IReadOnlyList<CustomSortOrder> Add(string typed)
+    {
+        ArgumentNullException.ThrowIfNull(typed);
+        var added = text.Parse(typed);
+        if (added.Count == 0) return [];
+        var kept = text.Parse(settings.Get<string>(SortListSettings.Lists));
+        var fresh = added.Where(items => !kept.Any(list => list.SequenceEqual(items, StringComparer.CurrentCultureIgnoreCase))).ToList();
+        if (fresh.Count > 0) settings.Set(SortListSettings.Lists, string.Join("; ", kept.Concat(fresh).Select(items => string.Join(", ", items))));
+        return [.. added.Select(CustomSortOrder.Of)];
+    }
+}
+
 public sealed class UserSortOrders(ICustomSortOrders builtIn, ISettingsService settings, ISortListText text) : ICustomSortOrders
 {
     public IReadOnlyList<CustomSortOrder> For(CultureInfo culture) =>
     [
         .. builtIn.For(culture),
         .. text.Parse(settings.Get<string>(SortListSettings.Lists))
-            .Select(items => new CustomSortOrder(string.Join(", ", items.Take(3)) + (items.Count > 3 ? ", …" : string.Empty), items)),
+            .Select(CustomSortOrder.Of),
     ];
 }
 

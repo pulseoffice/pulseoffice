@@ -193,7 +193,7 @@ public sealed class DeckCommands(
 
         var renderer = new SlideRenderer(objectRenderer, texts);
         var window = new PresentationWindow(deck, scheduler, renderer,
-            new PresentationOptions(0) { Playlist = playlist, Rehearse = true, Texts = texts, Messages = messages.Create(), LinkFailed = ReportLink });
+            new PresentationOptions(0) { Playlist = playlist, Rehearse = true, Texts = texts, Messages = messages.Create(), LinkFailed = ReportLink, Editor = EditorOf(deck) });
 
         IReadOnlyDictionary<string, int>? recorded = null;
         window.RehearsalFinished += (_, times) => recorded = times;
@@ -260,6 +260,11 @@ public sealed class DeckCommands(
         if (answer == "yes") target.Actions.KeepShowInk(ink);
     }
 
+    private Avalonia.Controls.Window? EditorOf(Presentation deck) =>
+        workspace.Documents.FirstOrDefault(document => ReferenceEquals(document.Model, deck))?.View is { } view
+            ? Avalonia.Controls.TopLevel.GetTopLevel(view) as Avalonia.Controls.Window
+            : null;
+
     private void ReportLink(string address, bool supported) =>
         status.Report(texts.Format(supported ? "template.empty.openFailed" : "link.notOpened", address), NotificationSeverity.Warning);
 
@@ -299,6 +304,7 @@ public sealed class DeckCommands(
                 KioskRestartMs = deck.Setup.KioskRestartMs,
                 PenColor = deck.Setup.PenColor,
                 MonitorIndex = _monitorIndex,
+                Editor = EditorOf(deck),
                 EndOfShowText = texts["deck.present.endOfShow"],
                 Texts = texts,
                 Messages = messages.Create(),

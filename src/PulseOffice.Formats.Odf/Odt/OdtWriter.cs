@@ -19,7 +19,7 @@ public sealed class OdtWriter : ITextDocumentWriter
     {
     }
 
-    public OdtWriter(OdtFlavour? flavour, SignatureLineImage signatureImages)
+    public OdtWriter(OdtFlavour? flavour, SignatureLineImage signatureImages, PulseOffice.Documents.Annotations.INotePages? notePages = null)
     {
         Format = (flavour ?? OdtFlavour.Text).Format;
 
@@ -48,7 +48,7 @@ public sealed class OdtWriter : ITextDocumentWriter
             new ImageObjectWriter(shapes, new OdfUnits(), altText, new OdfImageClip(new PulseOffice.Formats.Odf.Odt.OdtMeasure())),
         ]), new OdfFormControlMapper());
         var tree = new PulseOffice.Documents.Blocks.BlockTree();
-        var marks = new OdtMarkWriter(new OdtCommentWriter(), new OdtNoteWriter(vocabulary, new PulseOffice.Documents.Annotations.NoteCitations(tree, resolver, new PulseOffice.Documents.Fields.SequenceNumerals())),
+        var marks = new OdtMarkWriter(new OdtCommentWriter(), new OdtNoteWriter(vocabulary, new PulseOffice.Documents.Annotations.NoteCitations(tree, resolver, new PulseOffice.Documents.Fields.SequenceNumerals(), notePages ?? new PulseOffice.Documents.Annotations.UnknownNotePages())),
             new OdtObjectWriter(measure, frames, names, new OdfImageTypes(), new OdfImageMapCodec(), drawings, new OdtContours(measure), new OdfSignatureLineCodec(signatureImages), new PulseOffice.Formulas.FormulaBaseline(new PulseOffice.Formulas.FormulaParser(), new PulseOffice.Formulas.FormulaLayout())));
         var catalog = new PulseOffice.Documents.Controls.ContentControlCatalog(new PulseOffice.Documents.Editing.StoryCatalog(tree), tree);
         _fidelity = new OdtFidelityRules(catalog);
@@ -100,14 +100,7 @@ public sealed class FlatOdtWriter(OdtWriter package) : ITextDocumentWriter
     {
     }
 
-    public TextDocumentFormat Format { get; } = new()
-    {
-        Id = "fodt",
-        DisplayName = "Flat OpenDocument Text",
-        Extensions = [".fodt"],
-        MimeType = OdtMimeTypes.FlatText,
-        IsNative = false,
-    };
+    public TextDocumentFormat Format => OpenDocumentFormats.FlatText;
 
     public FidelityReport CheckFidelity(TextDocument document)
     {
@@ -140,32 +133,11 @@ public sealed class FlatOdtWriter(OdtWriter package) : ITextDocumentWriter
 
 public sealed record OdtFlavour(TextDocumentFormat Format)
 {
-    public static readonly OdtFlavour Text = new(new TextDocumentFormat
-    {
-        Id = "odt",
-        DisplayName = "OpenDocument Text",
-        Extensions = [".odt"],
-        MimeType = OdfPackage.MimeTypes.Text,
-        IsNative = true,
-    });
+    public static readonly OdtFlavour Text = new(OpenDocumentFormats.Text);
 
-    public static readonly OdtFlavour Template = new(new TextDocumentFormat
-    {
-        Id = "ott",
-        DisplayName = "OpenDocument Text Template",
-        Extensions = [".ott"],
-        MimeType = OdtMimeTypes.TextTemplate,
-        IsNative = false,
-    });
+    public static readonly OdtFlavour Template = new(OpenDocumentFormats.TextTemplate);
 
-    public static readonly OdtFlavour Master = new(new TextDocumentFormat
-    {
-        Id = "odm",
-        DisplayName = "OpenDocument Master Document",
-        Extensions = [".odm"],
-        MimeType = OdtMimeTypes.TextMaster,
-        IsNative = false,
-    });
+    public static readonly OdtFlavour Master = new(OpenDocumentFormats.TextMaster);
 }
 
 public static class OdtMimeTypes
@@ -489,7 +461,7 @@ internal sealed class OdtFidelityRules
             Diagnostic.Info("ODT006", "ODF content controls live inside one paragraph: a control over several paragraphs is written as one control per paragraph. PulseOffice joins them again, other ODF applications show them as separate controls.")),
         new FidelityRule<TextDocument>(
             document => document.Objects.All.Select(item => item.Content).OfType<PulseOffice.Documents.Objects.EmbeddedContent>()
-                .Select(content => content.Value).OfType<PulseOffice.Charts.ChartDefinition>().Any(chart => _charts.KeptOnlyByExtension(chart.Type)),
+                .Select(content => content.Value).OfType<PulseOffice.Charts.ChartDefinition>().Any(chart => _charts.KeptOnlyByExtension(chart)),
             Diagnostic.Info("ODT182", "Chart types that ODF does not define, such as waterfall, statistical and other special charts, keep their type in a PulseOffice extension: other applications show them as the nearest standard chart, usually columns.")),
         new FidelityRule<TextDocument>(
             document => document.Objects.All.Select(item => item.Content).OfType<PulseOffice.Documents.Objects.EmbeddedContent>()

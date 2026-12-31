@@ -135,6 +135,12 @@ internal static class ObjectsAndScriptingComposition
         services.AddSingleton<PulseOffice.Scripting.Editor.IModuleMacroRunTarget, Sheets.UI.Scripting.LedgerMacroRunTarget>();
         services.AddSingleton<PulseOffice.Scripting.Editor.IModuleMacroRunTarget, Documents.UI.Scripting.FolioMacroRunTarget>();
         services.AddSingleton<PulseOffice.Scripting.Editor.IModuleMacroRunTarget, Presentations.UI.Scripting.DeckMacroRunTarget>();
+        services.AddSingleton<PulseOffice.Scripting.Editor.IMacroCommandIds, PulseOffice.Scripting.Editor.MacroCommandIds>();
+        services.AddSingleton<PulseOffice.UI.Commands.Shortcuts.IShortcutTargetSource>(provider => new PulseOffice.Scripting.Editor.MacroShortcutTargets(
+            provider.GetServices<PulseOffice.Scripting.Editor.IModuleMacroRunTarget>,
+            provider.GetRequiredService<PulseOffice.Scripting.Editor.IDocumentMacroLauncher>,
+            provider.GetRequiredService<PulseOffice.Scripting.Editor.IMacroCommandIds>()));
+        services.AddSingleton<PulseOffice.Scripting.Editor.IMacroShortcuts, PulseOffice.Scripting.Editor.MacroShortcuts>();
         services.AddSingleton<PulseOffice.Scripting.Editor.IMacroPaletteEntries, PulseOffice.Scripting.Editor.MacroPaletteEntries>();
         services.AddSingleton<PulseOffice.Shell.IDocumentPaletteEntries, MacroDocumentPaletteEntries>();
         services.AddSingleton<Sheets.UI.Scripting.DocumentFacade>();

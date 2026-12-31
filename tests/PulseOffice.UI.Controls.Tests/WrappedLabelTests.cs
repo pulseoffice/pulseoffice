@@ -57,6 +57,15 @@ public sealed class WrappedLabelTests
     }, CancellationToken.None);
 
     [Fact]
+    public Task A_label_that_wraps_reserves_its_whole_column() => MacroEventsViewTests.Session.Dispatch(() =>
+    {
+        var row = new DialogRow("Лозинка (празно за сосема без никаква лозинка)", new TextBox());
+
+        Assert.Equal(DialogLayoutMeasures.LabelMaxWidth, row.LabelWidth, 0.5);
+        Assert.True(new DialogRow("Дозволи", new TextBox()).LabelWidth < DialogLayoutMeasures.LabelMaxWidth / 2);
+    }, CancellationToken.None);
+
+    [Fact]
     public Task A_label_on_two_lines_does_not_stretch_its_field() => MacroEventsViewTests.Session.Dispatch(() =>
     {
         var view = new VersionsView([], new TextCatalog(UiLanguage.Of("fil")));

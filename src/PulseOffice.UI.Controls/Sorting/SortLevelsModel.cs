@@ -9,6 +9,10 @@ public sealed record SortLevel(int Column, bool Descending = false, int CustomOr
 
 public sealed record SortMarkChoice(string Label, string? ColorHex = null);
 
+public sealed record SortMarkQuery(int Column, int SortOn, bool LeftToRight, bool HasHeader);
+
+public sealed record SortOrderAddition(IReadOnlyList<string> Orders, int Added);
+
 public sealed record SortLevelsRequest(string TitleKey, IReadOnlyList<string> Headers, IReadOnlyList<string> Letters)
 {
     public bool HasHeader { get; init; } = true;
@@ -29,7 +33,9 @@ public sealed record SortLevelsRequest(string TitleKey, IReadOnlyList<string> He
 
     public IReadOnlyList<string> SortOnChoices { get; init; } = [];
 
-    public Func<int, int, IReadOnlyList<SortMarkChoice>>? Marks { get; init; }
+    public Func<SortMarkQuery, IReadOnlyList<SortMarkChoice>>? Marks { get; init; }
+
+    public Func<string, SortOrderAddition?>? AddOrder { get; init; }
 
     public IReadOnlyList<SortLevel> Initial { get; init; } = [];
 

@@ -49,6 +49,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
     private readonly FolioCanvas _canvas;
     private readonly PulseOffice.Documents.UI.Canvas.FolioTableEdges _tableEdges;
     private readonly TextInputSink _sink = new();
+    private readonly IFolioSpokenPlace _spokenPlace;
     private readonly InlineImeClient _ime;
     private readonly PulseOffice.UI.Controls.Shortcuts.TypingChordGuard _chords = new();
     private readonly FolioTarget _target;
@@ -125,6 +126,7 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
         };
         _canvas.Drawn += (_, sketch) => services.Drawing.Place(editor, sketch, services.Tools.Connector);
         _sink.Accessible = new FolioAccessibleText(editor);
+        _spokenPlace = new FolioSpokenPlace(services.Speech);
         _sink.AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         _sink.AddHandler(TextInputEvent, OnTextInput, RoutingStrategies.Tunnel);
         _chords.Attach(_sink);
@@ -138,6 +140,8 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
         {
             SetPreedit(null, null);
             Keyboard(false);
+            Avalonia.Automation.Peers.ControlAutomationPeer.FromElement(_sink)?.RaisePropertyChangedEvent(
+                Avalonia.Automation.AutomationElementIdentifiers.NameProperty, null, Avalonia.Automation.AutomationProperties.GetName(_sink));
         };
         editor.Changed += OnEditorChanged;
         editor.Refused += (_, verdict) => _services.Refusals.Report(verdict);
@@ -218,7 +222,9 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
 
     public void AimDrop(Point point)
     {
-        if (this.TranslatePoint(point, _canvas) is { } local && _canvas.PositionAt(local) is { } position) _editor.PlaceCaret(position, false);
+        if (this.TranslatePoint(point, _canvas) is not { } local || _canvas.PositionAt(local) is not { } position) return;
+        _canvas.ShowRegionAt(local);
+        _editor.PlaceCaret(position, false);
     }
 
     public void SetZoom(ViewZoom zoom)
@@ -466,8 +472,10 @@ public sealed class FolioView : Grid, IDocumentViewRelease, IPendingEditsOwner, 
     private void Speak()
     {
         var spoken = _services.Speech.Describe(_editor);
-        Avalonia.Automation.AutomationProperties.SetName(_sink, spoken.Name);
         Avalonia.Automation.AutomationProperties.SetHelpText(_sink, spoken.Help);
+        _sink.SetValue(PulseOffice.UI.Controls.Accessibility.AutomationNameChanges.HeldProperty, !_spokenPlace.HasMoved(_editor));
+        Avalonia.Automation.AutomationProperties.SetName(_sink, spoken.Name);
+        _sink.ClearValue(PulseOffice.UI.Controls.Accessibility.AutomationNameChanges.HeldProperty);
     }
 
     private bool Attached() => TopLevel.GetTopLevel(this) is not null;

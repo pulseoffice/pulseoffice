@@ -28,6 +28,8 @@ public sealed record PresentationOptions(int StartIndex = 0, bool Loop = false, 
 
     public int MonitorIndex { get; init; } = -1;
 
+    public Avalonia.Controls.Window? Editor { get; init; }
+
     public IShowScreenChoice ScreenChoice { get; init; } = new ShowScreenChoice();
 
     public string EndOfShowText { get; init; } = string.Empty;

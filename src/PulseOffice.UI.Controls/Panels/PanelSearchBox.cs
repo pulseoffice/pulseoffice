@@ -11,6 +11,8 @@ namespace PulseOffice.UI.Controls.Panels;
 
 public sealed class PanelSearchBox : UserControl
 {
+    static PanelSearchBox() => Avalonia.Automation.AutomationProperties.ControlTypeOverrideProperty.OverrideDefaultValue<PanelSearchBox>(null);
+
     protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
         new PulseOffice.UI.Controls.Accessibility.FieldAutomationPeer(this, namedByField: true);
 

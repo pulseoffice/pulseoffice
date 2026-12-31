@@ -16,7 +16,7 @@ public sealed class SlideThumbnailStamp : IEquatable<SlideThumbnailStamp>
         [
             slide, current, deck.IndexOf(slide), HasFields(slide) ? deck.Slides.Count : -1, deck.Size, deck.HeaderFooter, deck.FileName,
             deck.MasterOf(slide), deck.ThemeOf(slide), slide.Layout, slide.Background, slide.BackgroundImage,
-            slide.Name, slide.Hidden, slide.ShowMasterBackground, slide.ShowMasterObjects, slide.Elements.Count,
+            slide.Name, slide.Hidden, slide.ShowMasterBackground, slide.ShowMasterObjects, slide.Elements.Count, slide.HeaderFooter, slide.Chrome,
         ];
         return new SlideThumbnailStamp([.. header, .. slide.Elements, .. slide.Groups.Where(group => group.Effects is not null)]);
     }

@@ -13,7 +13,8 @@ public sealed class CPythonScriptEngine(
     ILogger<CPythonScriptEngine> logger) : IScriptEngine
 {
     private const string Capture = """
-        import sys as __pulse_sys, io as __pulse_io
+        import sys as __pulse_sys, io as __pulse_io, importlib as __pulse_importlib
+        __pulse_importlib.invalidate_caches()
         __pulse_buffer = __pulse_io.StringIO()
         __pulse_saved = (__pulse_sys.stdout, __pulse_sys.stderr)
         __pulse_sys.stdout = __pulse_sys.stderr = __pulse_buffer

@@ -7,6 +7,8 @@ public sealed class LedgerMacroRunTarget(IActiveSheetContext context, IScriptGlo
 {
     public ModuleKind Module => ModuleKind.Sheets;
 
+    public PulseOffice.Document.Forms.IMacroLibrary? Library => context.Workbook?.Macros;
+
     public MacroRunTarget? Current() =>
         context.Workbook is { } workbook ? new MacroRunTarget(ModuleKind.Sheets, workbook, workbook.Macros, facades.Globals) : null;
 }

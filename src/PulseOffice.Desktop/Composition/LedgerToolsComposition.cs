@@ -92,6 +92,7 @@ internal static class LedgerToolsComposition
         services.AddSingleton<LedgerTableDesignCommands>();
         services.AddSingleton<ILedgerTableDesign, LedgerTableDesign>();
         services.AddSingleton<ILedgerTableLooks, LedgerTableLooks>();
+        services.AddSingleton<PulseOffice.Sheets.Styling.ITableLookLayer, PulseOffice.Sheets.Styling.TableLookLayer>();
         services.AddSingleton<LedgerObjectCommands>();
         services.AddSingleton<ILedgerPlaceNavigation, LedgerPlaceNavigation>();
         services.AddSingleton<LedgerLinkCommands>();

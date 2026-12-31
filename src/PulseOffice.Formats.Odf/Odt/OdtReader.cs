@@ -61,14 +61,7 @@ public sealed class OdtReader : ITextDocumentReader
             new PulseOffice.Documents.DocumentIdInventory());
     }
 
-    public TextDocumentFormat Format { get; } = new()
-    {
-        Id = "odt",
-        DisplayName = "OpenDocument Text",
-        Extensions = [".odt", ".fodt", ".ott", ".odm", ".sxw", ".stw", ".sxg"],
-        MimeType = OdfPackage.MimeTypes.Text,
-        IsNative = true,
-    };
+    public TextDocumentFormat Format => OpenDocumentFormats.ReadableText;
 
     public bool CanRead(Stream stream)
     {

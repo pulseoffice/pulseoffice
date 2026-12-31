@@ -21594,3 +21594,212 @@ Installer seen in Afrikaans, Indonesian and Japanese. Found and fixed:
 `running.marker` there. Every test process now has its own data folder (`TestDataHome`, set by the assembly fixture; an architecture test forbids going back to the
 user's). Two real cases are covered too: SIGTERM/SIGHUP remove the marker (`TerminationSignals`), and the marker carries the machine session (`IMachineSession`: boot id
 on Linux and macOS, `BootId` on Windows), so a run cut short by a power failure or restart is only logged. Seen on Linux and Windows; macOS not verified.
+
+Released as 0.24.0 on 2026-12-30 (packages workflow green, checksums and signature verified, the AppImage and the Windows installer started); website updated with the 79 languages.
+
+## Open limits, block 1: capitals, dates, sheet names, Thai lines (2026-12-30)
+- **Letters whose capital is two letters** (`ICapitalLigatures`): Armenian և is drawn ԵՎ and German ß is drawn SS in "all capitals" and "small capitals" (both letters reduced), and և opens to Եվ
+  at the start of a word in "capitalize". Before, both stayed as they were. The document keeps its one character; only the drawing has two.
+  Folio: `RunTypesetter` measures the two letters (`WideLetter`), the advance of the character is their sum, and `LineComposer` gives them a glyph run of their own (`GlyphRun.IsWideLetter`, source length 1),
+  so screen, print and PDF draw them without knowing; `LineOffsets` treats the run as one character. Drop capitals too. Text turned by 90 or 270 degrees keeps the letter as it is.
+  Deck, shapes: `RunText.Shown` holds both letters; `TypesetLine.Extras` lists the added ones and `ContentOf`, `PositionOf`, `CharacterAt` map between document and drawing for caret, clicks, rows, selection, spelling
+  marks, found words and the units of text animations.
+- **Dates that follow the language in ODP**: `datetime3` and `datetime6` were written as a fixed style; they are written with `number:automatic-order`, as the footer date already was, and read back by their parts.
+  A fixed "d MMMM yyyy" or "MMMM yy" of a file was read as the pattern of the language: it stays fixed now, and PPTX, which has no fixed equivalent, declares the approximation.
+- **Sheet names with combining marks**: chart and form control dialogs and the tab order show them without quotes (`SheetReferenceText.Displayed`); what is typed or picked is quoted again for the document
+  (`Stored`), also from macros, so that files stay as they were. A name with a space typed without quotes gets them too.
+- **Thai lines**: the limit could not be reproduced. The density sweep in Thai is clean on every surface, and 11,508 wrapped texts of the Thai, Lao, Khmer and Burmese catalogs held no cut syllable;
+  the change that closed it was not identified. `UnspacedScriptLinesTests` guards the text of the change tracking dialog.
+
+## Open limits, block 1: second reading of the translations and pictures of what was left out (2026-12-30)
+- **Second reading**: agents that had not written them read the commands, menus, ribbon and dialog titles (about 2,450 texts) of every language, with the key as context, and corrected recurring terms in the
+  whole catalog. Most errors came from short English texts taken in the wrong sense and repeated from language to language: the signer's title as a heading, page breaks of a sheet as line breaks, change
+  tracking as a sound recording (in French, Turkish, Thai, Bulgarian and Lithuanian it read "save changes"), the fill command as a region, "start" as a beginning. The five first languages, which have no glossary,
+  had the most (Italian 304, French 219, Spanish 181, German 116 and then 191 to tell a sheet, "Blatt", from a table, "Tabelle").
+- **The English texts behind those errors are explicit now** ("Insert horizontal page break", "Job title", "Side panel", "New window", "Source code", "Fill…"), so a new language does not fall into them.
+- **Pictures** (menus, every settings page, an open list, side panels, tooltips; 79 languages, Linux): four defects. The section chosen with the arrows in Settings could stay out of view; the address in the
+  agent card wrapped beside empty room; a choice longer than its box was cut although there was room (the box grows to 320); menus cut entries wider than 456 pixels (the limit is 720 now).
+- **Headings without bold** in Chinese, Japanese and Korean: for a semi-bold request Avalonia reopened the font file, got the thin Japanese face of the collection and thickened it, so Korean and Chinese
+  headings had Japanese letter forms too. `HeadingFaceFallbacks` registers the real bold face of the script's font as its semi-bold. Malayalam names a font with a bold face.
+- **Mirrored sheet**: a timeline seen in Arabic (mirrored, a click on a month filters the pivot) and a sheet with sparklines exported to PDF (same as on screen).
+
+## Open limits, block 2: selection of several areas, names of unions, table look (2026-12-30)
+Closes 342-15, 415-8, 403-8 and 415-9.
+- **Selection model.** `SheetSelection` holds a list of areas, the last one being the current one (anchor, corner, active cell). Primary key + click or drag on
+  cells and headers adds an area; on something already selected it takes it away (`DeselectionGesture`, `IRangeAreas.Without`). Tab and Enter go through all areas.
+  `ledger.select.add` (Shift+F8, also in the menu, so usable by touch) keeps what is selected while arrows, taps and clicks add; Esc leaves it, and the status bar
+  says so. The fill handle is not shown with several areas. `RangeAreas` (Sheets, Addressing) is the one place of the rectangle arithmetic and replaced `RangeCutter`.
+- **Commands.** `IActiveSheetContext.Areas` beside `Selection` (the current area). Formats, borders, styles, clear, fill typed with Ctrl+Enter, validation,
+  conditional formatting, merge, row and column sizes, text case, redaction, find and replace, AutoSum, print range, printing the selection, rows, columns and
+  cells inserted or deleted, consolidation sources and pivot item groups take every area themselves. `LedgerAreaUses` lists the rest: those run once per area in one
+  history step (`LedgerAreaCommands`, with `IActiveSheetContext.WithinArea`; a refusal in one area undoes the step) and those that need one area, which say so in
+  the status bar, as Excel does. A command not listed works from the active cell or handles areas itself.
+- **Copy and charts.** Areas are copied together only when they form a grid of the same rows and columns (`AlignedAreas`), side by side and as values, as Excel
+  does; cut is refused. Paste repeats at each selected area unless the results would overlap. A chart of aligned areas gets per-series references to the original cells.
+- **Reading and saying.** Status bar totals count an overlapped cell once; name box, grid name for screen readers, macro `Selection` and `Select` use lists of areas.
+  In formulas and in list or name dialogs the picked areas are joined with the separator of the language; dialogs that take one range do not add areas.
+- **Selecting visible rows or columns and unprotected cells** gives the exact areas now, no longer the rectangle around them.
+- **Files.** XLSX keeps every area (`sqref`, `activeCellId`). OpenDocument has no place for a selection, only for the cursor position.
+- **Unions.** `ReferenceUnionText` turns a list in plain brackets into the union operator and back, for typed formulas, the display and XLSX; names of
+  unions can be defined (dialog, name box, from the selection), gone to and used in functions; ODS writes `~`, XLSX a plain comma list in `definedName`. Before, a
+  union could not be typed and a union with a name in it went into XLSX with an invalid operator.
+- **Table look (415-9).** `TableLookLayer` lays a table's look under the formats of its cells: fill, ink, bold and each border edge change only where the cell has no
+  format or still has what the previous look put there. It is laid again after a sort, a resize, inserted and deleted rows, columns or cells, and after clearing formats, so bands
+  stay regular; cells left out by a resize lose the look. The look stays written as cell formats in the files, which is what other applications draw; a format equal to the look's own cannot be told from it.
+- **Verified.** Command sweeps of the three modules, density sweep, startup, architecture and the existing Ledger, format and exchange tests; seen live on Linux: areas with mouse and
+  Shift+F8, also in an Arabic sheet in Touch density, and a table inserted over a filled bold cell and then sorted. Not opened in Excel.
+- **Windows** (same pictures, 36 languages: every non-Latin script): one more defect, the path in the agent card read backwards in mirrored languages.
+- **Installer**: the pages of the 59 languages were seen with a test installer that has the same pages and takes the language from the command line. "I agree" was cut in Catalan, Scottish Gaelic, Armenian and Danish:
+  the button of the licence page is half as wide again, and takes its size back on the next page.
+
+## Open limits, block 2: charts, pivots, links, CSV and sort lists of Ledger (2026-12-30)
+- **Combined charts.** `IChartCombination` (Charts) splits a combined chart into groups by type and axis; `CombinationPlot`
+  draws each group with the plot of its own type on one shared scale per axis, with bars of different stacking in lanes side
+  by side. Pie, doughnut, radar, stock and 3-D groups, and stacked, percent and horizontal bars, are read, drawn and
+  written; the format panel has a type per series in all three modules. Bubble and surface stay out and are declared. ODF
+  has one stacking and one orientation for a whole chart: other mixes are kept by our `series-type` attribute and declared
+  (ODF021, ODT182, ODP182), percent columns with a line included, because the percentage applies to the line too in ODF.
+- **Pivot values on rows.** `IPivotValuesPlacement` rearranges the computed table with the values as a level at any
+  position on rows or columns; geometry, renderer, lookups, chart links and the XLSX items follow. The fields panel shows a
+  "Σ Values" chip, moved like a field; macros and agents use `SetFieldArea` with the field `Values`.
+- **Manual calculation** was already closed by round 415; its tests were run again.
+- **Workbook links.** Formulas and defined names can refer to a name of another workbook (`[book]!Name`, `'[book]Sheet'!Name`)
+  and to whole rows and columns. The linked names are cached in `ExternalWorkbook.Names`, natively in XLSX
+  (`definedNames` of the external link) and by our element in ODS, which has no place for them. A linked file that is not
+  at its absolute place is looked for beside the document with up to four of its folders (`ExternalBookPaths`). The hidden
+  link tables of the reference suite were already read since round 382. A name is written in ODS as other applications write it (`['file'#$$'Name']`).
+- **ODF chart dashes.** Series lines and trendlines use `draw:stroke-dash`, defined in a `styles.xml` of the chart object;
+  other applications show them, and theirs are read. ODF287 no longer mentions dashes; the text was corrected in the 79 catalogs.
+- **CSV.** A plain Save writes separator, quoting (none, texts, all), number language, encoding and byte order mark as the
+  file was read (`ICsvKeptOptions`). Without decimals the file does not say its language: new decimals take the user's own
+  separator, unless it is the field separator. The question on lost characters now checks the encoding that will be written.
+- **Sort dialog.** A field adds own lists (kept in the settings) and chooses them for the selected level. Colour and icon
+  levels keep their colour when "Data has headers" changes the list.
+- **Found live:** opening the Series section of the format panel for a chart with explicit series colours hung the app with growing
+  memory: text boxes report their first text later, the editor took it for an edit, the mapper returned an equal list as a new
+  one, so each step rebuilt the panel. Unchanged fields no longer count as edits and equal lists are kept.
+
+
+## Open limits, block 3: Folio (2026-12-30)
+- **Text around header and footer objects.** `PageFrames.Geometry` gives each page geometry the obstacles of the floating objects of its header and footer that
+  reach into the body (`PageGeometry.Obstacles`), and `ObjectFlow` adds them to those of the page, so lines, tables, screen, print and PDF follow one layout. Objects
+  behind the text or run through are left out. Objects that leave less than a fifth of the body free are ignored: they are on every page, and the text would never end.
+- **Header of a later page.** A paragraph of a header is laid out on every page and the caret always took its first copy. `ILayoutQueries.Caret` takes the page shown
+  (`FolioEditor.RegionPage`, set by every click, by entering a region and by the command) and chooses the nearest copy; caret, scrolling, arrow keys, page number and
+  page style use it. `DocumentLayout.RegionPage` replaced two copies of the same search. Repeated heading rows of tables gain from it too.
+- **Notes restarting on every page.** The setting already crossed ODT and DOCX (`eachPage`); the numbers written in `text:note-citation` ran on. `INotePages` gives
+  the ODT writer the place of each note on its page: from the last layout of the same revision, otherwise from a paged layout of its own (`IPagedLayoutEngines`),
+  never the web view. Notes in text frames are counted on their page and in document order; before, they kept the running count on screen too.
+- **Connector sites.** The writers used sites 0 to 3 for every shape, right only for rectangles. `OoxmlConnectionSites` now finds the site of the preset nearest to the
+  side, and the side of a site when reading; `OoxmlConnectorSides` gives an automatic end the side its path leaves from (the marker of automatic ends stays). In Ledger
+  `SheetConnectorGlue` writes the glue after the whole drawing is built: a connector below its shapes lost its glue, and charts, shapes and pictures could share a
+  number, so a connector could name the wrong object. Deck still reads the sites of shapes other than rectangles as automatic.
+- **Chart picker accents.** `ITextTheme` recognises the theme applied to a document from its heading and link colours, as `WorkbookTheme` does for a workbook. The Folio
+  picker shows its accents and the chart is inserted with them as chosen colours (`IChartAccents`), because Folio draws and writes automatic series with the standard
+  palette; a theme applied later does not recolour it. The type tiles of the Ledger picker take the theme of the workbook, as its preview already did.
+- **Resize bars.** `TableEdgeLines` derives edges from the cells laid out: a bar exists only where a cell ends, in pieces beside a merged cell. The bar of a row with a
+  cell merged downwards was at the end of the merge and gave the row the height of all merged rows.
+- **Verified.** New tests per item (Folio layout, Folio interface, XLSX and DOCX packages, charts, edges); the layout, document, chart, architecture, format, Folio and Ledger interface
+  projects and the command and density sweeps of Folio. Two tests of the shared controls fail and were left: the default name of a check box in Italian and the width limit of a popover, both
+  older than this block. Seen live on Linux: text beside a letterhead frame on three pages, on screen and in the PDF, the header of page 3 edited in place, a row resized beside a merged cell.
+
+## Open limits, block 4: Deck (2026-12-30)
+- **Motion paths are objects on the slide.** `IMotionPaths` reads and writes a whole path (curves, closed and relative
+  commands), `IMotionPathGeometry` moves, fits, turns, flips it and moves one end. With the animation pane open every path of the
+  slide is drawn; a chosen one (`SlideView.SelectedMotionPath`, `DeckTarget.MotionPath`) has the frame with handles, its start and
+  end can be dragged, F2 or a double click edits its points like a curve. Paths are drawn with the polygon, curve and freehand
+  pens. Tab, arrows, Delete and Esc work on it, the screen reader hears it, rotate, flip and delete commands act on it; each
+  gesture is one undo step and both formats keep the path string.
+- **Date, footer and number on one slide** (decision 49). `Slide.Chrome` holds only what was changed there and is resolved before
+  layout and master. They are chosen, moved, resized and aligned beside the elements, "Header and footer: Reset" gives the
+  inherited place back; in the master view the same frames and commands change layout or master. PPTX writes an inherited
+  one without position and an own one with it; ODP writes an own one as a frame of the page with the master's switched off.
+  Found on the way: a duplicated or relaid slide lost its own header and footer settings.
+- **Theme-linked text.** `ShapeTextStyle` and `ShapeTextRun` carry a `ThemeColourLink` like fill and line: `schemeClr` in PPTX,
+  the complex text colour element of the extended ODF namespace in ODP. Changing the theme recolours linked text, and the
+  shapes of the master and its layouts, in the same undo step. Text formatted with a theme role in a shape keeps the role.
+- **Text placeholders in PPTX.** `PlaceholderTextRoles` decides the role by what the layout says (type `body` without bullets is a
+  text placeholder) and not by the standard layout's numbering, for layouts and slides alike; type and index are kept and
+  written back, those of other applications too.
+- **First key in a placeholder.** A trace of the running app showed that more than half of the time of the first key was the spelling
+  dictionary, read on the interface thread while the slide was painted (new documents do not pass through the loading
+  pipeline, which preloads it). Dictionaries now load outside the provider's lock (`IsReady`), and `DeckProofing` loads them in the
+  background from the start and marks the mistakes when they are ready.
+
+## Open limits, block 5: checks on Windows, colours of exported videos (2026-12-30)
+- On the Windows 11 virtual machine, with the build of the day: a presentation printed on the PDF printer (four right pages), an mp4 exported (1920x1080, 30 frames a second, 12 s), a clip that starts by itself in
+  the show, the access code readable only by its owner, the agent connected, asking before it reads or writes a file.
+- **Colours of exported videos**: on Linux ffmpeg converted to the matrix of standard definition and declared none, so players showed a shifted tint (a red of 153,27,27 came out as 161,39,26); on Windows the matrix was
+  right but not declared. All three encoders now use and declare BT.709; checked with ffmpeg on Linux, not yet on Windows, not possible on macOS.
+- **ODP with many pages**: the places of date, footer and number on a slide (block 4) read every style of the document again for each page; 10,000 pages took 7.4 s. The styles are read once.
+
+## Open limits, block 5: shell and platform (2026-12-30)
+- **Connection sites in Deck.** `OoxmlConnectionSites` serves slides too, both ways: a chosen site of an ellipse, a triangle or any other preset comes back from PPTX as chosen
+  instead of automatic. `SlideConnectorGlue.Resolve` receives the reader's own way to name a site, so ODP is unchanged.
+- **A key for one macro.** Under the list of the macro manager a field shows, sets and removes the key of the selected macro, with the conflict question of the shortcut
+  editor (`ShortcutAssignmentView`, now shared by both). The editor has a Macros category. A key bound to a macro is a command made by `IShortcutTargetSource`; it is kept in the
+  user's settings by module and macro name, follows a rename in the manager, runs through `IDocumentMacroLauncher` (same consent as the menu) and is hidden from agents and macros.
+  Deleting a macro keeps its key, because another document may have a macro of that name; it can be removed in the editor.
+- **Startup.** Format descriptors live in `PulseOffice.Formats`, the OpenDocument codecs are deferred like the OOXML ones, and `AgentModule` composes the agent in a container of its
+  own only when it is switched on or its settings are shown. Four assemblies fewer at the first frame (141 before, 137 after, agent on; Formats.Odf, Formats.OpenXml, Agent and Agent.UI no longer load
+  before it). Debug starts took 2.4 to 3.0 s after and about 2.7 s before, on a machine busy with other builds: no gain in time can be claimed from this. The startup test forbids all four.
+- **Portal.** Checked live with the system chooser: our own "read-only" choice opens the document read-only. The chooser's own box is not passed on to applications by the portal (the answer
+  has no `writable` entry), so it cannot be honoured; the text of our choice already says so.
+- **Accessibility of the side panels**, read through AT-SPI in the three modules. The panel had neither role nor name, its lists had no name, rows built from controls announced the
+  name of a class, and colour swatches had only a description. All are named now, the first three at one place each (`SidePanelView`, `ContentAutomationNames`).
+  `tools/uiprobe-linux/accessibility-tree` prints the tree of the running app. Not listened to with a screen reader.
+- **Two monitors**, simulated with two RandR monitors on one virtual display. A show without presenter view starts on the monitor of the editor and covers it (it was small and on the first
+  monitor); with presenter view the show takes the other one and the console stays; a document moved to a new window opens on the monitor of its window instead of the primary one. Context
+  menus and dialogs were right already. There was no window manager on that display, so full screen as granted by one was not seen, nor monitors with different scales.
+- **Python environments.** A setting under Macros (advanced, only with CPython) chooses, creates or removes an environment and lists, installs and removes packages. Every download asks first
+  (Cancel is the default) and names pypi.org; ready-made packages only, so no setup code runs; progress, Cancel and errors in plain words. Seen live: creation, list, install, unknown
+  package, removal.
+- **Slow tests.** The source rules read each file once and parse only the files that contain the words a rule looks for; the catalog check uses several processes (7.4 s to 1.5 s); two exchange
+  tests of 7 to 9 s are three each over the shared suite; the language switch goes back and forth instead of twice per page. Not closed: a
+  run of the exchange, show, format and window tests on a busy machine still listed 17 tests between 5 and 8.4 s, most of them exchange crossings (each new process starts the app and
+  compiles its code in the first one), the PPTX property audit, the malformed PPTX test, and two of the three parts split here (5.1 and 5.2 s).
+- **Verified.** New tests per item; the tests of the touched classes and the exchange, format, show, window, settings and shortcut tests are green. The command and density sweeps were not run.
+
+## Open limits, end of block 5: screen reader, monitors of different scale, slow tests (2026-12-30)
+- **How it was listened to.** Orca 51 on a virtual display with its own settings folder and its speech written to a file (`UIPROBE_READER` in `tools/uiprobe-linux`). A stock Orca
+  says nothing at all about the app: Avalonia's bridge gives the application no parent, and Orca drops every event of an application it does not find under the desktop. For the
+  session only, that check of Orca was switched off and the tree was read continuously, so that Avalonia attached its nodes. Everything below was heard under those conditions.
+- **Names.** `ContentAutomationNames` also names fields: `IFieldLabels` finds the text beside or above a field, otherwise the placeholder is the name. Entries inside number fields, their
+  two step buttons, unit buttons, effect lists, macro manager, formula editor, pivot settings and setting rows have names; a setting tells its description.
+- **States.** `ChoiceButton` with `MarkChosen` replaces buttons whose chosen state was only a colour (galleries, ribbon toggles, palettes, styles, animation rows, settings pages): they are
+  toggle buttons with a pressed state. Views without a role are groups, not "unknown"; a view with a peer of its own keeps that peer's role (`OwnAutomationPeerRuleTests`).
+- **Moves.** Avalonia does not report a changed name, and Orca ignores changed values of anything that is not a range. `IAutomationNameChanges` reports names; the
+  document surfaces put cell, slide selection and line in their name. Folio speaks when line, paragraph, selection or object changes and is silent while typing (`IFolioSpokenPlace`); its text
+  was announced as read-only. On Linux surfaces no longer send the value change that was heard as a second reading.
+- **Messages.** Linux has no live regions in Avalonia. `ILiveAnnouncements` passes toasts, status messages and search counts through the description of the window, which Orca reads.
+- **Keyboard.** The code editor of the macro manager kept Tab for ever: Esc, then Tab or Shift+Tab, leaves it, and its description says so (one new text, 79 languages). Space on a check box
+  inside a checklist ticked and unticked it at once, in every dialog with such a list: fixed. A pivot field moved to another area with Alt+arrows keeps the focus.
+- **Agent.** The parameter of `SetMotionPath` was called `path`, so agents were asked for the right to write files; it is `route` now.
+- **Two monitors.** On the second monitor menus, submenus, context menus, combo boxes, tooltips and dialogs open in the right place, also with scales 1 and 2 (simulated with
+  Avalonia's scale variable; the first monitor at 2 was only seen opening the app and moving its window away). The show covered a quarter of a second monitor with another scale: Avalonia counts the left edge of a
+  monitor as part of the one before it, so a window exactly there keeps the other scale. `ShowWindowPlacement` sizes the show with the scale the window really has and again when it changes.
+- **Only Avalonia can fix** (12.1.2): the application without parent (22697); first activation of a window and focus on nodes nobody has read not reported (23188), so a pivot field that changes area
+  is not read again; menu bar exposed as a menu, no shortcut keys nor submenu state on menu items (22858); children of lists that are not items (23376); value changes on Windows (23385); no
+  dialog role; tooltip and help text both sent as description, heard twice; no caret and text events, so moves inside a line are silent; scale at the edge of a monitor.
+- **Slow tests.** The exchange crossings, matrix and round trips are one test per target or content and renew only the documents they use (`Renewed(modules)`); the first test of a process no longer
+  pays the start of the app (`HeadlessDesktopFirstStart`); ribbon density is one test per module, the language switch and the PPTX property audit are split, the audits run in parallel. The
+  table of 4 million rows has 100,000 (the overflow is proved by the 2 million columns), typing in a long document 8 keys instead of 20, the memory test 4 rounds after a warm one. The
+  last two runs (exchange, architecture and catalog rules, windows, shows, large documents, memory, language) list no test over 5 s; the property audits, ribbon density and shared
+  exchange tests were under it in the run before. A slower or busier machine can still push one over.
+- **Verified.** New tests per fix; tests of the touched classes green. The command and density sweeps were not run with these changes.
+
+## Open limits: colours of exported videos on Windows (2026-12-30)
+With a build of the joined code on the Windows 11 virtual machine, an exported mp4 declares BT.709 (matrix, primaries, transfer, limited range; before: unknown) and a title of 153,27,27 is read back as
+154,26,28. Only macOS remains unchecked.
+
+## Open limits: density sweep in the 79 languages (2026-12-30)
+Every dialog, panel, menu and ribbon tab laid out in the three densities, once per interface language (`PULSEOFFICE_DENSITY_LANGUAGE`), about six minutes each.
+- **Texts.** Three labels too long for their place were shortened: wrap options of a frame in Danish and Swedish, "Update later" of the pivot panel in Irish.
+- **Components.** The count of a checklist wraps (`Checklist`). In the pivot panel the Update button goes below a long "Update later" (`FillingWrapPanel.KeepsFillingWhole`; Kazakh, Luxembourgish).
+  Rows of the lists in the fields dialog had no width limit, so a long category was cut: they wrap to two lines (Brazilian Portuguese). The buttons under the macro list were three fixed columns:
+  they are a `FittingGridPanel`, which now skips hidden children, and take a second row when a label is long (Malayalam, Touch).
+- **Dialog width.** A label that wrapped in Compact counted with the width of its broken line; in Touch it fitted on one line and took that room from the field beside it (an option cut by 13 px in
+  Macedonian). `DialogRow.LabelWidth` now reserves the whole label column for a label that wraps.
+- **Method.** The tree of a running sweep must not be updated during its build: one language failed that way and was repeated.
+- **Verified.** All 79 languages clean: each language with a finding was repeated after its fix; Tamil, Filipino and German were repeated too after the change of the dialog width. `--changed` over all
+  these corrections green.

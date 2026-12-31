@@ -60,10 +60,10 @@ public sealed class LedgerFunctionCommands(
 
         var sheetIndex = Context.SheetIndex;
         var sheet = workbook.Sheets[sheetIndex];
-        var placements = autoSum.Plan(sheet, Context.Selection);
+        var placements = DistinctAreas.SelectMany(area => autoSum.Plan(sheet, area)).DistinctBy(placement => placement.Target).ToList();
         if (placements.Count == 0)
         {
-            if (Context.Selection.IsSingleCell) EditsEmptySum();
+            if (!HasSeveralAreas && Context.Selection.IsSingleCell) EditsEmptySum();
             return;
         }
         if (EditsInPlace(placements)) return;
@@ -99,7 +99,7 @@ public sealed class LedgerFunctionCommands(
 
     private bool EditsInPlace(IReadOnlyList<Engine.Operations.AutoSumPlacement> placements)
     {
-        if (placements is not [var only] || Context.Selection.Start != Context.Selection.End || only.Target != Context.Selection.Start) return false;
+        if (HasSeveralAreas || placements is not [var only] || Context.Selection.Start != Context.Selection.End || only.Target != Context.Selection.Start) return false;
         var shown = localization.ToDisplay(only.Formula, texts.Language.Tag);
         var reference = only.Source.ToString();
         var at = shown.LastIndexOf(reference, StringComparison.Ordinal);

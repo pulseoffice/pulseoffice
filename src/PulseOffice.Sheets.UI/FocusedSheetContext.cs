@@ -78,7 +78,15 @@ public sealed class FocusedSheetContext : IActiveSheetContext
 
     public void Focus(SheetInputArea area) => Current.Focus(area);
 
+    public IReadOnlyList<CellRange> Areas => Current.Areas;
+
     public void SelectRange(CellRange range) => Current.SelectRange(range);
+
+    public void SelectAreas(IReadOnlyList<CellRange> areas, CellAddress? active = null) => Current.SelectAreas(areas, active);
+
+    public IDisposable? WithinArea(CellRange area) => Current.WithinArea(area);
+
+    public bool AddsToSelection { get => Current.AddsToSelection; set => Current.AddsToSelection = value; }
 
     public void RevealCell(CellAddress address) => Current.RevealCell(address);
 
